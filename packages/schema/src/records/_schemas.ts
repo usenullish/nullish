@@ -14,6 +14,7 @@ import * as UsersSchema from "./schemas/auth/users";
 import * as SessionsSchema from "./schemas/auth/sessions";
 import * as ApiKeysSchema from "./schemas/auth/api-keys";
 import * as ClientsSchema from "./schemas/billing/clients";
+import * as ProfilesSchema from "./schemas/billing/profiles";
 import * as InvoicesSchema from "./schemas/billing/invoices";
 import * as InvoiceJournalSchema from "./schemas/billing/invoice-journal";
 import * as StatementsSchema from "./schemas/banking/statements";
@@ -68,6 +69,7 @@ const RecordsSchema = {
   },
   Billing: {
     ClientsSchema,
+    ProfilesSchema,
     InvoicesSchema,
     InvoiceJournalSchema,
   },
