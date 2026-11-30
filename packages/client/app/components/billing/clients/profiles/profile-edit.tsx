@@ -1,4 +1,5 @@
 import { useActionState } from "react";
+import type { Option } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { useLocation, useNavigate } from "react-router";
 import { Button } from "~/ui/components/button";
@@ -18,13 +19,13 @@ export const ProfileEdit = ({
   profilesPath,
   vatRates,
   bankRelations,
-  systemAccounts,
+  defaultIncome,
 }: {
   profile: NonNullable<Api["Profiles"]["Client"]["GetProfileResponse"]["profile"]>;
   profilesPath: string;
   vatRates: Api["VatRates"]["Client"]["VatRate"][];
   bankRelations: Api["BankRelations"]["Client"]["BankRelation"][];
-  systemAccounts: Api["SystemAccounts"]["Client"]["SystemAccount"][];
+  defaultIncome: Option<Api["SystemAccounts"]["Client"]["SystemAccount"]>;
 }) => {
   const { i18n } = useI18n();
   const { notifySuccess } = useNotify();
@@ -64,7 +65,7 @@ export const ProfileEdit = ({
           profile={profile}
           vatRates={vatRates}
           bankRelations={bankRelations}
-          systemAccounts={systemAccounts}
+          defaultIncome={defaultIncome}
         />
 
         <Field>

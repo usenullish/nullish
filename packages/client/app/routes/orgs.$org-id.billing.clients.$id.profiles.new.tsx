@@ -1,4 +1,5 @@
 import type { Route } from "./+types/orgs.$org-id.billing.clients.$id.profiles.new";
+import { SystemAccountPurpose } from "@usenullish/nullish-schema/db";
 import { NewProfile } from "~/components/billing/clients/new/new-profile";
 import { useClient } from "~/context/contexts/client.context";
 import { useOrganization } from "~/context/contexts/organization.context";
@@ -21,10 +22,13 @@ export const loader = async (args: Route.LoaderArgs) => {
   const [vatRates, bankRelations, systemAccounts] = await Promise.all([
     VatRatesServer.create().listAllVatRates(args),
     BankRelationsServer.create().listAllBankRelations(args),
-    SystemAccountsServer.create().listAllSystemAccounts(args),
+    SystemAccountsServer.create().listSystemAccountsByPurpose({
+      args,
+      purpose: SystemAccountPurpose.DEFAULT_INCOME,
+    }),
   ]);
 
-  return { vatRates, bankRelations, systemAccounts };
+  return { vatRates, bankRelations, defaultIncome: systemAccounts?.data[0] };
 };
 
 const NewProfilePage = ({ loaderData }: Route.ComponentProps) => {
@@ -37,7 +41,7 @@ const NewProfilePage = ({ loaderData }: Route.ComponentProps) => {
       clientId={clientId}
       vatRates={loaderData.vatRates?.data ?? []}
       bankRelations={loaderData.bankRelations?.data ?? []}
-      systemAccounts={loaderData.systemAccounts?.data ?? []}
+      defaultIncome={loaderData.defaultIncome}
     />
   );
 };

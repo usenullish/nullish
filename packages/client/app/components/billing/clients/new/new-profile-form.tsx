@@ -1,3 +1,4 @@
+import type { Option } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { Button } from "~/ui/components/button";
 import { Field, FieldGroup } from "~/ui/components/field";
@@ -12,13 +13,13 @@ export const NewProfileForm = ({
   pending,
   vatRates,
   bankRelations,
-  systemAccounts,
+  defaultIncome,
 }: {
   onAction: (payload: FormData) => void;
   pending: boolean;
   vatRates: Api["VatRates"]["Client"]["VatRate"][];
   bankRelations: Api["BankRelations"]["Client"]["BankRelation"][];
-  systemAccounts: Api["SystemAccounts"]["Client"]["SystemAccount"][];
+  defaultIncome: Option<Api["SystemAccounts"]["Client"]["SystemAccount"]>;
 }) => {
   const { i18n } = useI18n();
 
@@ -30,7 +31,7 @@ export const NewProfileForm = ({
         <ProfileFields
           vatRates={vatRates}
           bankRelations={bankRelations}
-          systemAccounts={systemAccounts}
+          defaultIncome={defaultIncome}
         />
 
         <Field>

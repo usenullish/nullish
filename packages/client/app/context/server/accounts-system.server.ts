@@ -27,13 +27,25 @@ export class SystemAccountsServer extends ServerLoader {
     });
   }
 
-  async listAllSystemAccounts(
-    args: LoaderFunctionArgs,
-  ): Promise<Option<Api["SystemAccounts"]["Client"]["GetSystemAccountsResponse"]>> {
+  async listSystemAccountsByPurpose({
+    args,
+    purpose,
+  }: {
+    args: LoaderFunctionArgs;
+    purpose: Api["SystemAccounts"]["Client"]["SystemAccount"]["purpose"];
+  }): Promise<Option<Api["SystemAccounts"]["Client"]["GetSystemAccountsResponse"]>> {
     return await this._loadNested({
       args,
       errorFallbackMsg: "Unexpected error while loading the system-accounts",
-      loaderWithOrgIdFn: this.#service.listAll,
+      loaderWithOrgIdFn: async (params) =>
+        await this.#service.list({
+          ...params,
+          query: {
+            pagination: { limit: 1, offset: 0 },
+            sort: { field: "createdAt", direction: "asc" },
+          },
+          filters: { purpose },
+        }),
     });
   }
 

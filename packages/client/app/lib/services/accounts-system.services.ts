@@ -31,28 +31,6 @@ export class SystemAccountsService extends Service {
     });
   };
 
-  listAll = async ({
-    cookie,
-    orgId,
-  }: {
-    cookie: Cookie;
-  } & ApiOrganizationsGetByIdArgs): Promise<
-    Result<Api["SystemAccounts"]["Client"]["GetSystemAccountsResponse"]>
-  > => {
-    return await tryCatch(async () => {
-      const api = ApiSystemAccountsSsr.create({ cookie });
-
-      const systemAccounts = await this._listAll({
-        listFn: async (query) => {
-          const { data: systemAccounts } = await api.list({ orgId, query });
-          return systemAccounts;
-        },
-      });
-
-      return { data: systemAccounts };
-    });
-  };
-
   getById = async ({
     cookie,
     id,

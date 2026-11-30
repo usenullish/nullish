@@ -1,5 +1,6 @@
 import type { Route } from "./+types/orgs.$org-id.billing.clients.$id.profiles.$profile-id.edit";
 import { isNullish } from "@usenullish/nullish-common";
+import { SystemAccountPurpose } from "@usenullish/nullish-schema/db";
 import { Navigate } from "react-router";
 import { ProfileEdit } from "~/components/billing/clients/profiles/profile-edit";
 import { SystemAccountsServer } from "~/context/server/accounts-system.server";
@@ -25,10 +26,13 @@ export const loader = async (args: Route.LoaderArgs) => {
     ProfilesServer.create().getProfile(args),
     VatRatesServer.create().listAllVatRates(args),
     BankRelationsServer.create().listAllBankRelations(args),
-    SystemAccountsServer.create().listAllSystemAccounts(args),
+    SystemAccountsServer.create().listSystemAccountsByPurpose({
+      args,
+      purpose: SystemAccountPurpose.DEFAULT_INCOME,
+    }),
   ]);
 
-  return { profile, vatRates, bankRelations, systemAccounts };
+  return { profile, vatRates, bankRelations, defaultIncome: systemAccounts?.data[0] };
 };
 
 const ProfileEditPage = ({ loaderData }: Route.ComponentProps) => {
@@ -51,7 +55,7 @@ const ProfileEditPage = ({ loaderData }: Route.ComponentProps) => {
       profilesPath={profilesPath}
       vatRates={loaderData.vatRates?.data ?? []}
       bankRelations={loaderData.bankRelations?.data ?? []}
-      systemAccounts={loaderData.systemAccounts?.data ?? []}
+      defaultIncome={loaderData.defaultIncome}
     />
   );
 };

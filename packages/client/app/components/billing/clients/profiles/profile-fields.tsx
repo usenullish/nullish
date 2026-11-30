@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { isNullish, nonNullish } from "@usenullish/nullish-common";
+import { isNullish, nonNullish, type Option } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { AccountType, SystemAccountPurpose } from "@usenullish/nullish-schema/db";
 import { Field, FieldLabel } from "~/ui/components/field";
@@ -25,12 +25,12 @@ export const ProfileFields = ({
   profile,
   vatRates,
   bankRelations,
-  systemAccounts,
+  defaultIncome,
 }: {
   profile?: NonNullable<Api["Profiles"]["Client"]["GetProfileResponse"]["profile"]>;
   vatRates: Api["VatRates"]["Client"]["VatRate"][];
   bankRelations: Api["BankRelations"]["Client"]["BankRelation"][];
-  systemAccounts: Api["SystemAccounts"]["Client"]["SystemAccount"][];
+  defaultIncome: Option<Api["SystemAccounts"]["Client"]["SystemAccount"]>;
 }) => {
   const { i18n } = useI18n();
   const billingSettings = useBillingSettings();
@@ -59,10 +59,6 @@ export const ProfileFields = ({
 
   const defaultBankRelation = bankRelations.find(
     ({ id }) => id === billingSettings?.bankRelationId,
-  );
-
-  const defaultIncome = systemAccounts.find(
-    ({ purpose }) => purpose === SystemAccountPurpose.DEFAULT_INCOME,
   );
 
   const defaultIncomeAccount = accounts.find(
@@ -157,7 +153,7 @@ export const ProfileFields = ({
         </Select>
       </Field>
 
-      <Field>
+      <Field {...testId(testIds.profiles.incomeAccount)}>
         <FieldLabel htmlFor={incomeAccountId}>
           {i18n.billing_profiles.label.income_account}
         </FieldLabel>

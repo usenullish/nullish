@@ -78,6 +78,7 @@ export const testIds = {
     add: "link-billing-profile-add",
     name: "input-billing-profile-name",
     paymentTermDays: "input-billing-profile-payment-term-days",
+    incomeAccount: "input-billing-profile-income-account",
     create: "btn-billing-profile-create",
     save: "btn-billing-profile-save",
     actions: "btn-billing-profile-actions",
