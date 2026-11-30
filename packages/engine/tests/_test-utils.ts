@@ -25,7 +25,7 @@ const users = DbSchema.Auth.Auth.users;
 const organizations = DbSchema.Core.Organizations.OrganizationsSchema;
 const clients = DbSchema.Billing.Clients.ClientsSchema;
 const contacts = DbSchema.Billing.Clients.ContactsSchema;
-const profiles = DbSchema.Billing.Profiles.ProfilesSchema;
+const clientBillingSettings = DbSchema.Billing.ClientBilling.ClientBillingSettingsSchema;
 const invoices = DbSchema.Billing.Invoices.InvoicesSchema;
 const lines = DbSchema.Billing.Invoices.LinesSchema;
 const accounts = DbSchema.Ledger.Accounts.AccountsSchema;
@@ -203,13 +203,15 @@ export const createContact = async (db: TestDb, clientId: string): Promise<strin
   return row.id;
 };
 
-export const createProfile = async (db: TestDb, clientId: string): Promise<string> => {
+export const createClientBillingSettings = async (
+  db: TestDb,
+  clientId: string,
+): Promise<string> => {
   const [row] = await db
-    .insert(profiles)
+    .insert(clientBillingSettings)
     .values({
       organizationId: sql`(SELECT organization_id FROM billing.clients WHERE id = ${clientId})`,
       clientId,
-      name: "Test Profile",
     })
     .returning();
   assertNonNullish(row);
