@@ -576,23 +576,45 @@ interface Api {
       UpdateContactResponse: z.infer<typeof ApiSchema.Contacts.UpdateContactResponseSchema>;
     };
   };
-  Profiles: {
+  ClientBillingSettings: {
     Server: {
-      GetProfilesRequest: z.input<typeof ApiSchema.Profiles.GetProfilesRequestSchema>;
-      GetProfilesResponse: z.input<typeof ApiSchema.Profiles.GetProfilesResponseSchema>;
-      GetProfileResponse: z.input<typeof ApiSchema.Profiles.GetProfileResponseSchema>;
-      CreateProfileRequest: typeof ApiSchema.Profiles.CreateProfileRequestSchema;
-      CreateProfileResponse: z.input<typeof ApiSchema.Profiles.CreateProfileResponseSchema>;
-      UpdateProfileRequest: typeof ApiSchema.Profiles.UpdateProfileRequestSchema;
-      UpdateProfileResponse: z.input<typeof ApiSchema.Profiles.UpdateProfileResponseSchema>;
+      GetClientBillingSettingsRequest: z.input<
+        typeof ApiSchema.ClientBillingSettings.GetClientBillingSettingsRequestSchema
+      >;
+      GetClientBillingSettingsResponse: z.input<
+        typeof ApiSchema.ClientBillingSettings.GetClientBillingSettingsResponseSchema
+      >;
+      GetClientBillingSettingResponse: z.input<
+        typeof ApiSchema.ClientBillingSettings.GetClientBillingSettingResponseSchema
+      >;
+      CreateClientBillingSettingRequest: typeof ApiSchema.ClientBillingSettings.CreateClientBillingSettingRequestSchema;
+      CreateClientBillingSettingResponse: z.input<
+        typeof ApiSchema.ClientBillingSettings.CreateClientBillingSettingResponseSchema
+      >;
+      UpdateClientBillingSettingRequest: typeof ApiSchema.ClientBillingSettings.UpdateClientBillingSettingRequestSchema;
+      UpdateClientBillingSettingResponse: z.input<
+        typeof ApiSchema.ClientBillingSettings.UpdateClientBillingSettingResponseSchema
+      >;
     };
     Client: {
-      GetProfilesResponse: z.infer<typeof ApiSchema.Profiles.GetProfilesResponseSchema>;
-      GetProfileResponse: z.infer<typeof ApiSchema.Profiles.GetProfileResponseSchema>;
-      CreateProfileBody: z.infer<typeof ApiSchema.Profiles.CreateProfileRequestSchema>;
-      CreateProfileResponse: z.infer<typeof ApiSchema.Profiles.CreateProfileResponseSchema>;
-      UpdateProfileBody: z.infer<typeof ApiSchema.Profiles.UpdateProfileRequestSchema>;
-      UpdateProfileResponse: z.infer<typeof ApiSchema.Profiles.UpdateProfileResponseSchema>;
+      GetClientBillingSettingsResponse: z.infer<
+        typeof ApiSchema.ClientBillingSettings.GetClientBillingSettingsResponseSchema
+      >;
+      GetClientBillingSettingResponse: z.infer<
+        typeof ApiSchema.ClientBillingSettings.GetClientBillingSettingResponseSchema
+      >;
+      CreateClientBillingSettingBody: z.infer<
+        typeof ApiSchema.ClientBillingSettings.CreateClientBillingSettingRequestSchema
+      >;
+      CreateClientBillingSettingResponse: z.infer<
+        typeof ApiSchema.ClientBillingSettings.CreateClientBillingSettingResponseSchema
+      >;
+      UpdateClientBillingSettingBody: z.infer<
+        typeof ApiSchema.ClientBillingSettings.UpdateClientBillingSettingRequestSchema
+      >;
+      UpdateClientBillingSettingResponse: z.infer<
+        typeof ApiSchema.ClientBillingSettings.UpdateClientBillingSettingResponseSchema
+      >;
     };
   };
   JournalSummaries: {

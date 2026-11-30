@@ -20,9 +20,9 @@ import { assertNonNullish, type Nullish } from "@usenullish/nullish-common";
 import { McpHandler } from "../../../src/api/mcp/mcp";
 import {
   createClient,
+  createClientBillingSettings,
   createDraftInvoice,
   createOrganization,
-  createProfile,
   leafAccountId,
   resetDb,
   seedUsers,
@@ -131,11 +131,11 @@ const EXPECTED_TOOLS = [
   "create_contact",
   "update_contact",
   "delete_contact",
-  "list_billing_profiles",
-  "get_billing_profile",
-  "create_billing_profile",
-  "update_billing_profile",
-  "delete_billing_profile",
+  "list_client_billing_settings",
+  "get_client_billing_setting",
+  "create_client_billing_setting",
+  "update_client_billing_setting",
+  "delete_client_billing_setting",
   "list_invoices",
   "get_invoice",
   "create_invoice",
@@ -822,91 +822,69 @@ describe("mcp", () => {
       expect(structuredContent?.result.client).toBeUndefined();
     });
 
-    test("creates, lists, updates and deletes a billing profile of a client", async () => {
-      const accountId = await leafAccountId(db, orgId, AccountType.INCOME);
+    test("creates, lists, updates and deletes the billing settings of a client", async () => {
+      const incomeAccountId = await leafAccountId(db, orgId, AccountType.INCOME);
 
-      interface Profile {
-        profile: { id: string; name: string; version: number };
-        settings: { id: string; version: number; paymentTermDays: number } | null;
-        accounts: { id: string; version: number; accountId: string; purpose: string }[];
+      interface Setting {
+        id: string;
+        version: number;
+        paymentTermDays: number;
+        incomeAccountId: string;
       }
 
-      const created = await callTool<{ profile: Profile }>({
-        name: "create_billing_profile",
-        args: {
-          clientId,
-          values: {
-            profile: { name: "Standard" },
-            settings: { paymentTermDays: 10 },
-            accounts: [{ accountId, purpose: "default_income" }],
-          },
-        },
+      const created = await callTool<{ setting: Setting }>({
+        name: "create_client_billing_setting",
+        args: { clientId, values: { paymentTermDays: 10, incomeAccountId } },
       });
 
       expect(created.result.isError).toBeFalsy();
 
-      const createdProfile = created.result.structuredContent?.result.profile;
-      assertNonNullish(createdProfile);
+      const setting = created.result.structuredContent?.result.setting;
+      assertNonNullish(setting);
 
-      const { profile, settings, accounts } = createdProfile;
-
-      const listed = await callTool<{ data: Profile[] }>({
-        name: "list_billing_profiles",
+      const listed = await callTool<{ data: Setting[] }>({
+        name: "list_client_billing_settings",
         args: { clientId, query: LIST_QUERY },
       });
 
       expect(listed.result.isError).toBeFalsy();
-      expect(listed.result.structuredContent?.result.data).toEqual([createdProfile]);
+      expect(listed.result.structuredContent?.result.data).toEqual([setting]);
 
-      const updated = await callTool<{ profile: Profile }>({
-        name: "update_billing_profile",
-        args: {
-          id: profile.id,
-          values: {
-            profile: { version: profile.version, name: "60 days" },
-            settings: { id: settings?.id, version: settings?.version, paymentTermDays: 60 },
-            accounts: accounts.map(({ id, version, accountId, purpose }) => ({
-              id,
-              version,
-              accountId,
-              purpose,
-            })),
-          },
-        },
+      const updated = await callTool<{ setting: Setting }>({
+        name: "update_client_billing_setting",
+        args: { id: setting.id, values: { version: setting.version, paymentTermDays: 60 } },
       });
 
       expect(updated.result.isError).toBeFalsy();
 
-      const updatedProfile = updated.result.structuredContent?.result.profile;
+      const updatedSetting = updated.result.structuredContent?.result.setting;
 
-      expect(updatedProfile?.profile.name).toBe("60 days");
-      expect(updatedProfile?.settings?.id).toBe(settings?.id);
-      expect(updatedProfile?.settings?.paymentTermDays).toBe(60);
-      expect(updatedProfile?.accounts.map(({ id }) => id)).toEqual(accounts.map(({ id }) => id));
+      expect(updatedSetting?.paymentTermDays).toBe(60);
+      expect(updatedSetting?.incomeAccountId).toBe(incomeAccountId);
 
-      const deleted = await callTool<{ profile?: Profile }>({
-        name: "delete_billing_profile",
-        args: { id: profile.id },
+      const deleted = await callTool<{ setting?: Setting }>({
+        name: "delete_client_billing_setting",
+        args: { id: setting.id },
       });
 
       expect(deleted.result.isError).toBeFalsy();
-      expect(deleted.result.structuredContent?.result.profile).toEqual(updatedProfile);
+      expect(deleted.result.structuredContent?.result.setting).toEqual(updatedSetting);
 
-      const found = await callTool<{ profile?: unknown }>({
-        name: "get_billing_profile",
-        args: { id: profile.id },
+      const found = await callTool<{ setting?: unknown }>({
+        name: "get_client_billing_setting",
+        args: { id: setting.id },
       });
 
-      expect(found.result.structuredContent?.result.profile).toBeUndefined();
+      expect(found.result.structuredContent?.result.setting).toBeUndefined();
     });
 
-    test("lists no billing profile for a client of another user's organization", async () => {
-      await createProfile(db, otherClientId);
+    test("lists no billing settings for a client of another user's organization", async () => {
+      await createClientBillingSettings(db, otherClientId);
 
       const {
         result: { isError, structuredContent },
       } = await callTool<{ data: unknown[] }>({
-        name: "list_billing_profiles",
+        name: "list_client_billing_settings",
         args: { clientId: otherClientId, query: LIST_QUERY },
       });
 

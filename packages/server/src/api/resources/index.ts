@@ -9,7 +9,7 @@ import { PeriodsHandlers } from "./_organizations+periods";
 import { PeriodsCloseHandlers } from "./_periods+close";
 import { ClientsHandlers } from "./_organizations+clients";
 import { ContactsHandlers } from "./_clients+contacts";
-import { ProfilesHandlers } from "./_clients+profiles";
+import { ClientBillingSettingsHandlers } from "./_clients+billing+settings";
 import { InvoicesHandlers } from "./_organizations+invoices";
 import { InvoiceSummariesHandlers } from "./_organizations+invoice-summaries";
 import { JournalSummariesHandlers } from "./_organizations+journal-summaries";
@@ -118,7 +118,7 @@ const RESOURCES = [
   PeriodsCloseHandlers,
   ClientsHandlers,
   ContactsHandlers,
-  ProfilesHandlers,
+  ClientBillingSettingsHandlers,
   InvoicesHandlers,
   InvoiceSummariesHandlers,
   JournalSummariesHandlers,
