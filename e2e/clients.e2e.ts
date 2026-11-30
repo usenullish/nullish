@@ -4,6 +4,11 @@ import { ClientsPage } from "./page-objects/clients.page";
 
 const getClientsPage = initTestSuite(ClientsPage);
 
+const bankRelation = {
+  name: "E2E Bank",
+  iban: "CH3908704016075473007",
+  accountCode: "1020",
+};
 const client = { name: "E2E Client" };
 const contact = { firstName: "Alex", lastName: "Muster" };
 const editedLastName = "Beispiel";
@@ -28,6 +33,14 @@ test("signs up and creates an organization", async () => {
   await clientsPage.assertOnboardingVisible();
 
   clientsPage.rememberOrganization();
+});
+
+test("adds a bank account", async () => {
+  const clientsPage = getClientsPage();
+
+  await clientsPage.createBankRelation(bankRelation);
+
+  await clientsPage.openHome();
 });
 
 test("creates a client", async () => {
@@ -113,9 +126,22 @@ test("prefills a new invoice with the billing settings of the client", async () 
 
   await clientsPage.saveBillingSettings(billingSettings);
 
+  await clientsPage.openDetailsTab();
+  await clientsPage.openBillingSettingsTab();
+
+  await clientsPage.saveBankRelation({ name: bankRelation.name });
+
   await clientsPage.openHome();
 
   await clientsPage.startInvoice({ clientName: client.name });
 
   await clientsPage.assertInvoicePrefilled(billingSettings);
+});
+
+test("prefills the PDF of the invoice with the bank account of the client", async () => {
+  const clientsPage = getClientsPage();
+
+  await clientsPage.submitInvoice();
+
+  await clientsPage.assertPdfBankRelation({ name: bankRelation.name });
 });

@@ -94,6 +94,24 @@ export class ClientsPage extends OnboardingStepsPage {
     await this.#submitBillingSettings();
   }
 
+  async saveBankRelation({ name }: { name: string }): Promise<void> {
+    await this.click(testIds.clientBillingSettings.bankRelation);
+    await this.page.getByRole("option", { name, exact: true }).click();
+
+    await this.#submitBillingSettings();
+  }
+
+  async assertPdfBankRelation({ name }: { name: string }): Promise<void> {
+    await this.click(testIds.invoices.pdf);
+
+    await expect(this.page).toHaveURL(/\/billing\/invoices\/[0-9a-f-]{36}\/pdf$/);
+
+    await expect(this.page.getByTestId(testIds.invoices.pdfBankRelation)).toContainText(
+      name,
+      TIMEOUT_AVERAGE,
+    );
+  }
+
   async clearBillingSettings(): Promise<void> {
     await this.#paymentTermDays().fill("");
     await this.#incomeAccount().fill("");

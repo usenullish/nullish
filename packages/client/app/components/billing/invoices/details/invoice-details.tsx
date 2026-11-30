@@ -120,7 +120,12 @@ export const InvoiceDetails = ({ invoice }: { invoice: Api["Invoices"]["Client"]
             )}
           </WriteGuard>
 
-          <Button variant="outline" nativeButton={false} render={<Link to={invoicePath("/pdf")} />}>
+          <Button
+            variant="outline"
+            nativeButton={false}
+            render={<Link to={invoicePath("/pdf")} />}
+            {...testId(testIds.invoices.pdf)}
+          >
             {i18n.invoices.label.pdf}
           </Button>
         </div>

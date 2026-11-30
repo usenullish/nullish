@@ -58,12 +58,16 @@ export class OnboardingStepsPage extends BankingPage {
     await this.page.getByRole("option", { name: clientName }).click();
   }
 
-  async createInvoice({ clientName }: { clientName: string }): Promise<void> {
-    await this.startInvoice({ clientName });
-
+  async submitInvoice(): Promise<void> {
     await this.click(testIds.invoices.create);
 
     await expect(this.page).toHaveURL(/\/billing\/invoices\/[0-9a-f-]{36}$/);
+  }
+
+  async createInvoice({ clientName }: { clientName: string }): Promise<void> {
+    await this.startInvoice({ clientName });
+
+    await this.submitInvoice();
   }
 
   async assertChatOnHome(): Promise<void> {

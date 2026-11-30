@@ -165,7 +165,11 @@ export const ClientBillingSettingsEdit = ({
             name="bankRelationId"
             defaultValue={settings?.bankRelationId ?? null}
           >
-            <SelectTrigger id={bankRelationId} className="w-full">
+            <SelectTrigger
+              id={bankRelationId}
+              className="w-full"
+              {...testId(testIds.clientBillingSettings.bankRelation)}
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

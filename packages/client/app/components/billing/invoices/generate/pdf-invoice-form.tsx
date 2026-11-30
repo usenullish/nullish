@@ -16,6 +16,8 @@ import { useI18n } from "~/kit/i18n/i18n.context";
 import { useDefaultTemplateLanguages, useFormatLanguage } from "~/kit/format/language.hooks";
 import { DEFAULT_TEMPLATE } from "~/context/constants/templates.constants";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const PdfInvoiceForm = ({
   onAction,
@@ -133,7 +135,11 @@ export const PdfInvoiceForm = ({
               clientBillingSettings?.bankRelationId ?? billingSettings?.bankRelationId ?? null
             }
           >
-            <SelectTrigger id={bankRelationId} className="w-full">
+            <SelectTrigger
+              id={bankRelationId}
+              className="w-full"
+              {...testId(testIds.invoices.pdfBankRelation)}
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

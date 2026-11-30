@@ -75,6 +75,7 @@ export const testIds = {
   },
   clientBillingSettings: {
     paymentTermDays: "input-client-billing-settings-payment-term-days",
+    bankRelation: "input-client-billing-settings-bank-relation",
     incomeAccount: "input-client-billing-settings-income-account",
     save: "btn-client-billing-settings-save",
   },
@@ -88,6 +89,8 @@ export const testIds = {
     save: "btn-invoice-save",
     addLine: "link-invoice-add-line",
     open: "btn-invoice-open",
+    pdf: "link-invoice-pdf",
+    pdfBankRelation: "input-invoice-pdf-bank-relation",
   },
   lines: {
     description: "input-line-description",
