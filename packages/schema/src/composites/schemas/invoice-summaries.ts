@@ -24,6 +24,8 @@ export const InvoiceClientSchema = RecordsSchema.Billing.ClientsSchema.SelectCli
 export const SelectInvoiceSummariesSchema = z.strictObject({
   invoice: RecordsSchema.Billing.InvoicesSchema.SelectInvoicesSchema,
   client: InvoiceClientSchema,
+  clientBillingSettings:
+    RecordsSchema.Billing.ClientBillingSchema.SelectClientBillingSettingsSchema.nullable(),
   amounts: InvoiceAmountsSchema,
 });
 

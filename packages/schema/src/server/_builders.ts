@@ -166,10 +166,14 @@ export const encodeInvoiceResponse = (invoice: Records["Billing"]["Invoices"]["S
 export const encodeInvoiceSummaryResponse = ({
   invoice,
   client,
+  clientBillingSettings,
   amounts,
 }: Composites["InvoiceSummaries"]["Select"]) => ({
   invoice: encodeInvoiceResponse(invoice),
   client,
+  clientBillingSettings: nonNullish(clientBillingSettings)
+    ? encodeAuditFieldsResponse(clientBillingSettings)
+    : null,
   amounts: {
     totals: {
       subtotal: encodeWithCodecs({ schema: BigIntCodec, value: amounts.totals.subtotal }),

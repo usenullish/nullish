@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
 import { assertNonNullish } from "@usenullish/nullish-common";
@@ -21,7 +22,9 @@ import { UncollectibleInvoiceService } from "../../../src/billing/services/invoi
 import type { InvoiceServiceArgs } from "../../../src/billing/services/invoices/_invoice";
 import { envDbUrl } from "@usenullish/nullish-env";
 import {
+  createBankRelation,
   createClient,
+  createClientBillingSettings,
   createDraftInvoice,
   createLine,
   createOrganization,
@@ -34,6 +37,7 @@ import {
 const periods = DbSchema.Ledger.Periods.PeriodsSchema;
 const vatRates = DbSchema.Core.Vat.VatRatesSchema;
 const clients = DbSchema.Billing.Clients.ClientsSchema;
+const clientBillingSettings = DbSchema.Billing.ClientBilling.ClientBillingSettingsSchema;
 
 const client = new BunSQL(envDbUrl());
 const db = drizzle({ client });
@@ -285,9 +289,28 @@ describe("loadInvoiceSummaries", () => {
       const { orgId, clientId } = await setUpOrg();
       const invoiceId = await createInvoice({ orgId, clientId, unitPrice: 1000n });
 
-      const { client } = await findAmounts(invoiceId);
+      const summary = await findAmounts(invoiceId);
 
-      expect(client).toEqual({ name: "Test Client" });
+      expect(summary.client).toEqual({ name: "Test Client" });
+      expect(summary.clientBillingSettings).toBeNull();
+    });
+
+    test("gives the billing settings of the client", async () => {
+      const { orgId, clientId } = await setUpOrg();
+      const bankRelationId = await createBankRelation(db, orgId);
+      const settingsId = await createClientBillingSettings(db, clientId);
+
+      await db
+        .update(clientBillingSettings)
+        .set({ bankRelationId })
+        .where(eq(clientBillingSettings.id, settingsId));
+
+      const invoiceId = await createInvoice({ orgId, clientId, unitPrice: 1000n });
+
+      const summary = await findAmounts(invoiceId);
+
+      expect(summary.clientBillingSettings?.id).toBe(settingsId);
+      expect(summary.clientBillingSettings?.bankRelationId).toBe(bankRelationId);
     });
 
     test("gives each invoice the name of its own client", async () => {

@@ -36,6 +36,7 @@ export const loadInvoiceSummaries = async ({
 
   const linesTable = DbSchema.Billing.Invoices.LinesSchema;
   const clientsTable = DbSchema.Billing.Clients.ClientsSchema;
+  const clientBillingSettingsTable = DbSchema.Billing.ClientBilling.ClientBillingSettingsSchema;
   const ratesTable = DbSchema.Core.Vat.VatRatesSchema;
   const systemAccountsTable = DbSchema.Ledger.SystemAccounts.SystemAccountsSchema;
   const invoiceJournalTable = DbSchema.Billing.InvoiceJournal.InvoiceJournalEntriesSchema;
@@ -44,8 +45,16 @@ export const loadInvoiceSummaries = async ({
   const [lines, clients, rates, [accountsReceivable]] = await Promise.all([
     tx.select().from(linesTable).where(inArray(linesTable.invoiceId, invoiceIds)),
     tx
-      .select({ id: clientsTable.id, name: clientsTable.name })
+      .select({
+        id: clientsTable.id,
+        name: clientsTable.name,
+        billingSettings: clientBillingSettingsTable,
+      })
       .from(clientsTable)
+      .leftJoin(
+        clientBillingSettingsTable,
+        eq(clientBillingSettingsTable.clientId, clientsTable.id),
+      )
       .where(inArray(clientsTable.id, clientIds)),
     isArrayEmpty(vatRateIds)
       ? []
@@ -85,7 +94,12 @@ export const loadInvoiceSummaries = async ({
         );
 
   const ratesById = new Map(rates.map(({ id, rate }) => [id, rate]));
-  const clientsById = new Map(clients.map(({ id, name }) => [id, { name }]));
+  const clientsById = new Map(
+    clients.map(({ id, name, billingSettings }) => [
+      id,
+      { client: { name }, clientBillingSettings: billingSettings },
+    ]),
+  );
 
   const summarize = (invoice: Invoice): InvoiceAmounts => {
     const { total: subtotal } = computeLinesTotal({
@@ -116,7 +130,7 @@ export const loadInvoiceSummaries = async ({
   return invoices.map((invoice) =>
     CompositesSchema.InvoiceSummariesSchema.SelectInvoiceSummariesSchema.parse({
       invoice,
-      client: clientsById.get(invoice.clientId),
+      ...clientsById.get(invoice.clientId),
       amounts: summarize(invoice),
     }),
   );

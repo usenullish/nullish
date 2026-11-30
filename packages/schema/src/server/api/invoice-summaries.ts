@@ -2,6 +2,7 @@ import * as z from "zod";
 import { PaginationResponseSchema } from "../common/query";
 import { BigIntCodec } from "@usenullish/nullish-common";
 import { CompositesSchema } from "../../composites";
+import { ClientBillingSettingsResponseSchema } from "./clients+billing+settings";
 import { GetInvoicesFiltersQuerySchema, GetInvoicesFiltersSchema, InvoiceSchema } from "./invoices";
 
 const InvoiceTotalsSchema = z.strictObject({
@@ -18,6 +19,7 @@ const InvoiceBalanceSchema = z.strictObject({
 export const InvoiceSummarySchema = z.strictObject({
   invoice: InvoiceSchema,
   client: CompositesSchema.InvoiceSummariesSchema.InvoiceClientSchema,
+  clientBillingSettings: ClientBillingSettingsResponseSchema.nullable(),
   amounts: z.strictObject({
     totals: InvoiceTotalsSchema,
     balance: InvoiceBalanceSchema,
