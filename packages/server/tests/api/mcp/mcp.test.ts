@@ -22,6 +22,7 @@ import {
   createClient,
   createDraftInvoice,
   createOrganization,
+  createProfile,
   leafAccountId,
   resetDb,
   seedUsers,
@@ -130,6 +131,11 @@ const EXPECTED_TOOLS = [
   "create_contact",
   "update_contact",
   "delete_contact",
+  "list_billing_profiles",
+  "get_billing_profile",
+  "create_billing_profile",
+  "update_billing_profile",
+  "delete_billing_profile",
   "list_invoices",
   "get_invoice",
   "create_invoice",
@@ -814,6 +820,67 @@ describe("mcp", () => {
 
       expect(isError).toBeFalsy();
       expect(structuredContent?.result.client).toBeUndefined();
+    });
+
+    test("creates, lists, updates and deletes a billing profile of a client", async () => {
+      const accountId = await leafAccountId(db, orgId, AccountType.INCOME);
+
+      const created = await callTool<{ profile: { id: string; version: number } }>({
+        name: "create_billing_profile",
+        args: { clientId, values: { name: "Website", accountId, paymentTermDays: 10 } },
+      });
+
+      expect(created.result.isError).toBeFalsy();
+
+      const profile = created.result.structuredContent?.result.profile;
+      assertNonNullish(profile);
+
+      const listed = await callTool<{ data: { id: string; accountId: string }[] }>({
+        name: "list_billing_profiles",
+        args: { clientId, query: LIST_QUERY },
+      });
+
+      expect(listed.result.isError).toBeFalsy();
+      expect(listed.result.structuredContent?.result.data).toEqual([
+        expect.objectContaining({ id: profile.id, accountId }),
+      ]);
+
+      const updated = await callTool<{ profile: { name: string; version: number } }>({
+        name: "update_billing_profile",
+        args: { id: profile.id, values: { version: profile.version, name: "Maintenance" } },
+      });
+
+      expect(updated.result.isError).toBeFalsy();
+      expect(updated.result.structuredContent?.result.profile.name).toBe("Maintenance");
+
+      const deleted = await callTool<{ profile?: { id: string } }>({
+        name: "delete_billing_profile",
+        args: { id: profile.id },
+      });
+
+      expect(deleted.result.isError).toBeFalsy();
+      expect(deleted.result.structuredContent?.result.profile?.id).toBe(profile.id);
+
+      const found = await callTool<{ profile?: unknown }>({
+        name: "get_billing_profile",
+        args: { id: profile.id },
+      });
+
+      expect(found.result.structuredContent?.result.profile).toBeUndefined();
+    });
+
+    test("lists no billing profile for a client of another user's organization", async () => {
+      await createProfile(db, otherClientId);
+
+      const {
+        result: { isError, structuredContent },
+      } = await callTool<{ data: unknown[] }>({
+        name: "list_billing_profiles",
+        args: { clientId: otherClientId, query: LIST_QUERY },
+      });
+
+      expect(isError).toBeFalsy();
+      expect(structuredContent?.result.data).toEqual([]);
     });
 
     test("reports the account balances of a journal entry created with encoded amounts", async () => {

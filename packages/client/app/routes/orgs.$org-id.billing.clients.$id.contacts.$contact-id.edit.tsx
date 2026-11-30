@@ -12,7 +12,7 @@ export const handle: RouteHandle = {
   permission: { write: true },
   breadcrumb: {
     back: ({ organizationId, params }) =>
-      BillingPath.create({ organizationId }).to({ path: `/clients/${params.id ?? ""}` }),
+      BillingPath.create({ organizationId }).to({ path: `/clients/${params.id ?? ""}/contacts` }),
     label: ({ i18n }) => i18n.contacts.text.edit_title,
   },
 };
@@ -25,18 +25,18 @@ const ContactEditPage = ({ loaderData }: Route.ComponentProps) => {
   const organization = useOrganization();
   const client = useClient();
 
-  const clientPath = BillingPath.create({ organizationId: organization.id }).to({
-    path: `/clients/${client.id}`,
+  const contactsPath = BillingPath.create({ organizationId: organization.id }).to({
+    path: `/clients/${client.id}/contacts`,
   });
 
   const contact = loaderData?.contact;
 
   if (isNullish(contact)) {
-    return <Navigate to={clientPath} replace />;
+    return <Navigate to={contactsPath} replace />;
   }
 
-  return <ContactEdit contact={contact} clientPath={clientPath} />;
+  return <ContactEdit contact={contact} contactsPath={contactsPath} />;
 };
 
-// /orgs/:orgId/clients/:id/contacts/:contactId/edit
+// /orgs/:orgId/billing/clients/:id/contacts/:contactId/edit
 export default ContactEditPage;

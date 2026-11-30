@@ -13,17 +13,21 @@ import {
   type RecordReference,
 } from "~/components/core/record-details";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { testId } from "~/kit/tests/test.utils";
+import type { TestId } from "~/kit/tests/test-id";
 
 export const RecordActions = ({
   record,
   references,
   items,
   children,
+  testId: tid,
 }: {
   record: AuditedRecord;
   references?: RecordReference[];
   items?: ReactNode;
   children?: ReactNode;
+  testId?: TestId;
 }) => {
   const { i18n } = useI18n();
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -35,6 +39,7 @@ export const RecordActions = ({
           render={
             <Button variant="ghost" size="icon-sm" aria-label={i18n.core.action.more_actions} />
           }
+          {...testId(tid)}
         >
           <MoreHorizontal />
         </DropdownMenuTrigger>

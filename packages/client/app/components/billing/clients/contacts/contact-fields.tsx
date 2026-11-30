@@ -4,6 +4,8 @@ import { Field, FieldLabel } from "~/ui/components/field";
 import { Input } from "~/ui/components/input";
 import { EMAIL_PLACEHOLDER, PHONE_PLACEHOLDER } from "~/components/core/communication-fields";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const ContactFields = ({
   contact,
@@ -26,6 +28,7 @@ export const ContactFields = ({
             name="firstName"
             autoComplete="given-name"
             defaultValue={contact?.firstName ?? undefined}
+            {...testId(testIds.contacts.firstName)}
           />
         </Field>
 
@@ -39,6 +42,7 @@ export const ContactFields = ({
             autoComplete="family-name"
             defaultValue={contact?.lastName}
             required
+            {...testId(testIds.contacts.lastName)}
           />
         </Field>
       </div>

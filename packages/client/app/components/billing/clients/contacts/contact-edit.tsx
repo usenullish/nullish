@@ -10,13 +10,15 @@ import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
 import { useActionWithNotifyError } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const ContactEdit = ({
   contact,
-  clientPath,
+  contactsPath,
 }: {
   contact: NonNullable<Api["Contacts"]["Client"]["GetContactResponse"]["contact"]>;
-  clientPath: string;
+  contactsPath: string;
 }) => {
   const { i18n } = useI18n();
   const { notifySuccess } = useNotify();
@@ -32,7 +34,7 @@ export const ContactEdit = ({
       if (state.name === "ready") {
         notifySuccess({ msg: i18n.contacts.toast.update_success });
 
-        await (location.key === "default" ? navigate(clientPath) : navigate(-1));
+        await (location.key === "default" ? navigate(contactsPath) : navigate(-1));
       }
 
       return state;
@@ -55,7 +57,7 @@ export const ContactEdit = ({
         <ContactFields contact={contact} />
 
         <Field>
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" disabled={pending} {...testId(testIds.contacts.save)}>
             {pending ? i18n.core.state.saving : i18n.core.action.save}
           </Button>
         </Field>

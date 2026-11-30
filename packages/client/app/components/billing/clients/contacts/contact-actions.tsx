@@ -8,6 +8,8 @@ import { useOrganization } from "~/context/contexts/organization.context";
 import { BillingPath } from "~/navigation";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const ContactActions = ({
   contact,
@@ -23,6 +25,7 @@ export const ContactActions = ({
   return (
     <RecordActions
       record={contact}
+      testId={testIds.contacts.actions}
       items={
         <>
           <WriteGuard>
@@ -34,10 +37,14 @@ export const ContactActions = ({
                   })}
                 />
               }
+              {...testId(testIds.contacts.edit)}
             >
               {i18n.core.action.edit}
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setDeleteOpen(true)}>
+            <DropdownMenuItem
+              onClick={() => setDeleteOpen(true)}
+              {...testId(testIds.contacts.delete)}
+            >
               {i18n.core.action.delete}
             </DropdownMenuItem>
           </WriteGuard>

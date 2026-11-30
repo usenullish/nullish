@@ -135,7 +135,8 @@ export class McpToolsClients extends McpTools {
     this.registerTool({
       title: "delete_client",
       annotations: DELETE_TOOL,
-      description: "Deletes a client with its contacts. A client with invoices cannot be deleted.",
+      description:
+        "Deletes a client with its contacts and billing profiles. A client with invoices cannot be deleted.",
       inputSchema: z.strictObject({
         id: ApiSchema.Clients.GetClientsRequestSchema.shape.id,
       }),

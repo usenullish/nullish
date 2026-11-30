@@ -41,7 +41,9 @@ export const NewContact = ({
 
   if (state.name === "ready") {
     return (
-      <Navigate to={BillingPath.create({ organizationId }).to({ path: `/clients/${clientId}` })} />
+      <Navigate
+        to={BillingPath.create({ organizationId }).to({ path: `/clients/${clientId}/contacts` })}
+      />
     );
   }
 
