@@ -1,11 +1,7 @@
 import { DbCollectionProfiles, DbProfiles } from "@usenullish/nullish-engine/billing";
 import type { DbCollectionStore } from "@usenullish/nullish-engine";
-import {
-  ApiSchema,
-  CommonSchema,
-  encodeAuditFieldsResponse,
-} from "@usenullish/nullish-schema/server";
-import type { Records } from "@usenullish/nullish-schema/records";
+import { ApiSchema, CommonSchema, encodeProfileResponse } from "@usenullish/nullish-schema/server";
+import type { Composites } from "@usenullish/nullish-schema/composites";
 import { nonNullish } from "@usenullish/nullish-common";
 import * as z from "zod";
 import { toJsonSchema } from "../types/json-response";
@@ -18,7 +14,7 @@ import {
   UPDATE_TOOL,
 } from "./_tools";
 
-type SelectProfiles = Records["Billing"]["Profiles"]["Select"];
+type SelectProfiles = Composites["Profiles"]["Select"];
 
 export class McpToolsProfiles extends McpTools {
   private constructor(args: McpToolsInitArgs) {
@@ -44,7 +40,7 @@ export class McpToolsProfiles extends McpTools {
     this.registerTool({
       title: "list_billing_profiles",
       annotations: READ_ONLY_TOOL,
-      description: "Returns the billing profiles of a client.",
+      description: "Returns the billing profiles, with their settings and accounts, of a client.",
       inputSchema: z.strictObject({
         clientId: ApiSchema.Clients.GetClientsRequestSchema.shape.id,
         query: CommonSchema.Query.ListQuerySchema,
@@ -60,7 +56,7 @@ export class McpToolsProfiles extends McpTools {
         const result = await store.list(query);
 
         return this.mapResult(result, ({ data: profiles, pagination }) => ({
-          data: profiles.map(this.#encodeResponse),
+          data: profiles.map(encodeProfileResponse),
           pagination,
         }));
       },
@@ -71,16 +67,16 @@ export class McpToolsProfiles extends McpTools {
     this.registerTool({
       title: "get_billing_profile",
       annotations: READ_ONLY_TOOL,
-      description: "Returns a billing profile by its ID.",
+      description: "Returns a billing profile, with its settings and accounts, by its ID.",
       inputSchema: z.strictObject({
-        id: ApiSchema.Profiles.GetProfilesRequestSchema.shape.id,
+        id: ApiSchema.Profiles.GetProfilesRequestSchema.shape.profile.shape.id,
       }),
       outputSchema: toJsonSchema(ApiSchema.Profiles.GetProfileResponseSchema),
       fn: async ({ id }) => {
         const result = await DbProfiles.create(this._args).find({ pKey: id });
 
         return this.mapResult(result, (profile) => ({
-          profile: nonNullish(profile) ? this.#encodeResponse(profile) : profile,
+          profile: nonNullish(profile) ? encodeProfileResponse(profile) : profile,
         }));
       },
     });
@@ -91,7 +87,7 @@ export class McpToolsProfiles extends McpTools {
       title: "create_billing_profile",
       annotations: WRITE_TOOL,
       description:
-        "Creates a billing profile for a client. The account must be an income account without child accounts.",
+        "Creates a billing profile for a client, with its settings (null for none) and its accounts (empty for none). The default income account must be an income account without child accounts.",
       inputSchema: z.strictObject({
         clientId: ApiSchema.Clients.GetClientsRequestSchema.shape.id,
         values: ApiSchema.Profiles.CreateProfileRequestSchema,
@@ -104,7 +100,7 @@ export class McpToolsProfiles extends McpTools {
         }).insert({ values });
 
         return this.mapResult(result, (profile) => ({
-          profile: this.#encodeResponse(profile),
+          profile: encodeProfileResponse(profile),
         }));
       },
     });
@@ -115,9 +111,9 @@ export class McpToolsProfiles extends McpTools {
       title: "update_billing_profile",
       annotations: UPDATE_TOOL,
       description:
-        "Updates a billing profile. The current version must be provided for optimistic locking.",
+        "Updates a billing profile with its settings and accounts: the settings or an account with an ID are updated, without one they are added and those left out (null settings) are removed. The current versions of the profile, the updated settings and the updated accounts must be provided for optimistic locking.",
       inputSchema: z.strictObject({
-        id: ApiSchema.Profiles.GetProfilesRequestSchema.shape.id,
+        id: ApiSchema.Profiles.GetProfilesRequestSchema.shape.profile.shape.id,
         values: ApiSchema.Profiles.UpdateProfileRequestSchema,
       }),
       outputSchema: toJsonSchema(ApiSchema.Profiles.UpdateProfileResponseSchema),
@@ -125,7 +121,7 @@ export class McpToolsProfiles extends McpTools {
         const result = await DbProfiles.create(this._args).update({ values, pKey: id });
 
         return this.mapResult(result, (profile) => ({
-          profile: this.#encodeResponse(profile),
+          profile: encodeProfileResponse(profile),
         }));
       },
     });
@@ -135,20 +131,18 @@ export class McpToolsProfiles extends McpTools {
     this.registerTool({
       title: "delete_billing_profile",
       annotations: DELETE_TOOL,
-      description: "Deletes a billing profile of a client.",
+      description: "Deletes a billing profile of a client with its settings and accounts.",
       inputSchema: z.strictObject({
-        id: ApiSchema.Profiles.GetProfilesRequestSchema.shape.id,
+        id: ApiSchema.Profiles.GetProfilesRequestSchema.shape.profile.shape.id,
       }),
       outputSchema: toJsonSchema(ApiSchema.Profiles.GetProfileResponseSchema),
       fn: async ({ id }) => {
         const result = await DbProfiles.create(this._args).delete({ pKey: id });
 
         return this.mapResult(result, (profile) => ({
-          profile: nonNullish(profile) ? this.#encodeResponse(profile) : profile,
+          profile: nonNullish(profile) ? encodeProfileResponse(profile) : profile,
         }));
       },
     });
   }
-
-  #encodeResponse = (profile: SelectProfiles) => encodeAuditFieldsResponse(profile);
 }

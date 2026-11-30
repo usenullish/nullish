@@ -12,8 +12,13 @@ import {
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { type DbInstance, openDb } from "@usenullish/nullish-db";
 import { createAuth } from "@usenullish/nullish-auth/server";
-import { ApiSchema, CommonSchema, ErrorCode } from "@usenullish/nullish-schema/server";
-import { AccountType, DbSchema, type PostgresDbInstance } from "@usenullish/nullish-schema/db";
+import { type Api, ApiSchema, CommonSchema, ErrorCode } from "@usenullish/nullish-schema/server";
+import {
+  AccountType,
+  DbSchema,
+  type PostgresDbInstance,
+  SystemAccountPurpose,
+} from "@usenullish/nullish-schema/db";
 import { assertNonNullish, nonNullish } from "@usenullish/nullish-common";
 import { eq } from "drizzle-orm";
 import type { ApiEnv } from "../../../src/api/types/api";
@@ -34,6 +39,8 @@ const profiles = DbSchema.Billing.Profiles.ProfilesSchema;
 
 const LIST_QUERY = "limit=100&offset=0&sort=createdAt&direction=asc";
 
+type CreatedProfile = Api["Profiles"]["Client"]["CreateProfileResponse"]["profile"];
+
 describe("client billing profiles", () => {
   let instance: DbInstance;
   let db: PostgresDbInstance;
@@ -43,6 +50,7 @@ describe("client billing profiles", () => {
   let outsider: { id: string; cookie: string };
   let organizationId: string;
   let clientId: string;
+  let incomeAccountId: string;
 
   let consoleErrorSpy: Mock<typeof console.error>;
 
@@ -90,6 +98,52 @@ describe("client billing profiles", () => {
   const create = ({ cookie, body }: { cookie?: string; body: unknown }): Promise<Response> =>
     request({ path: `/billing/clients/${clientId}/profiles`, method: "POST", cookie, body });
 
+  const update = ({
+    id,
+    cookie,
+    body,
+  }: {
+    id: string;
+    cookie: string;
+    body: unknown;
+  }): Promise<Response> =>
+    request({ path: `/billing/profiles/${id}`, method: "PATCH", cookie, body });
+
+  const nameOnlyBody = (name: string) => ({ profile: { name }, settings: null, accounts: [] });
+
+  const fullBody = () => ({
+    profile: { name: "Standard" },
+    settings: { paymentTermDays: 10 },
+    accounts: [{ accountId: incomeAccountId, purpose: SystemAccountPurpose.DEFAULT_INCOME }],
+  });
+
+  const createFullProfile = async (): Promise<CreatedProfile> => {
+    const response = await create({ cookie: owner.cookie, body: fullBody() });
+
+    const { profile } = ApiSchema.Profiles.CreateProfileResponseSchema.parse(await response.json());
+
+    return profile;
+  };
+
+  const updateBody = ({ profile, settings, accounts }: CreatedProfile) => {
+    assertNonNullish(settings);
+
+    return {
+      profile: { version: profile.version, name: profile.name },
+      settings: {
+        id: settings.id,
+        version: settings.version,
+        paymentTermDays: settings.paymentTermDays,
+      },
+      accounts: accounts.map(({ id, version, accountId, purpose }) => ({
+        id,
+        version,
+        accountId,
+        purpose,
+      })),
+    };
+  };
+
   const profileNames = async (id: string): Promise<string[]> => {
     const rows = await db.select().from(profiles).where(eq(profiles.id, id));
     return rows.map(({ name }) => name);
@@ -120,6 +174,7 @@ describe("client billing profiles", () => {
     outsider = await signUp({ email: "profiles-outsider@test.local" });
 
     organizationId = await createOrganization(db, owner.id);
+    incomeAccountId = await leafAccountId(db, organizationId, AccountType.INCOME);
   });
 
   beforeEach(async () => {
@@ -139,47 +194,53 @@ describe("client billing profiles", () => {
 
   describe("create", () => {
     test("answers 401 without a session", async () => {
-      const response = await create({ body: { name: "Website" } });
+      const response = await create({ body: nameOnlyBody("Standard") });
 
       expect(response.status).toBe(401);
     });
 
     test("creates a profile with only a name", async () => {
-      const response = await create({ cookie: owner.cookie, body: { name: "Website" } });
+      const response = await create({ cookie: owner.cookie, body: nameOnlyBody("Standard") });
 
       expect(response.status).toBe(201);
 
-      const { profile } = ApiSchema.Profiles.CreateProfileResponseSchema.parse(
-        await response.json(),
-      );
+      const {
+        profile: { profile, settings, accounts },
+      } = ApiSchema.Profiles.CreateProfileResponseSchema.parse(await response.json());
 
-      expect(profile.name).toBe("Website");
-      expect(profile.accountId).toBeNull();
-      expect(profile.paymentTermDays).toBeNull();
-      expect(profile.vatRateId).toBeNull();
-      expect(profile.bankRelationId).toBeNull();
+      expect(profile.name).toBe("Standard");
+      expect(settings).toBeNull();
+      expect(accounts).toEqual([]);
     });
 
-    test("creates a profile with an income account and a payment term", async () => {
-      const accountId = await leafAccountId(db, organizationId, AccountType.INCOME);
-
-      const response = await create({
-        cookie: owner.cookie,
-        body: { name: "Website", accountId, paymentTermDays: 10 },
-      });
+    test("creates a profile with settings and a default income account", async () => {
+      const response = await create({ cookie: owner.cookie, body: fullBody() });
 
       expect(response.status).toBe(201);
 
-      const { profile } = ApiSchema.Profiles.CreateProfileResponseSchema.parse(
-        await response.json(),
-      );
+      const {
+        profile: { settings, accounts },
+      } = ApiSchema.Profiles.CreateProfileResponseSchema.parse(await response.json());
 
-      expect(profile.accountId).toBe(accountId);
-      expect(profile.paymentTermDays).toBe(10);
+      expect(settings?.paymentTermDays).toBe(10);
+      expect(settings?.vatRateId).toBeNull();
+      expect(settings?.bankRelationId).toBeNull();
+      expect(accounts.map(({ accountId }) => accountId)).toEqual([incomeAccountId]);
     });
 
-    test("answers 400 for a blank name", async () => {
-      const response = await create({ cookie: owner.cookie, body: { name: "  " } });
+    test.each([
+      { title: "a blank name", body: () => nameOnlyBody("  ") },
+      { title: "missing settings", body: () => ({ profile: { name: "A" }, accounts: [] }) },
+      { title: "missing accounts", body: () => ({ profile: { name: "A" }, settings: null }) },
+      {
+        title: "a purpose a profile cannot override",
+        body: () => ({
+          ...nameOnlyBody("A"),
+          accounts: [{ accountId: incomeAccountId, purpose: SystemAccountPurpose.DEBTOR }],
+        }),
+      },
+    ])("answers 400 for $title", async ({ body }) => {
+      const response = await create({ cookie: owner.cookie, body: body() });
 
       expect(response.status).toBe(400);
     });
@@ -189,7 +250,10 @@ describe("client billing profiles", () => {
 
       const response = await create({
         cookie: owner.cookie,
-        body: { name: "Website", accountId },
+        body: {
+          ...fullBody(),
+          accounts: [{ accountId, purpose: SystemAccountPurpose.DEFAULT_INCOME }],
+        },
       });
 
       expect(response.status).toBe(422);
@@ -197,12 +261,12 @@ describe("client billing profiles", () => {
       const { code, error } = CommonSchema.Error.ErrorSchema.parse(await response.json());
 
       expect(code).toBe(ErrorCode.REJECTED);
-      expect(error).toContain("is not an income account of the organization");
+      expect(error).toContain("is not an income account");
       expect(consoleErrorSpy).toHaveBeenCalledTimes(1);
     });
 
     test("creates no profile for a user outside the organization", async () => {
-      const response = await create({ cookie: outsider.cookie, body: { name: "Intruder" } });
+      const response = await create({ cookie: outsider.cookie, body: nameOnlyBody("Intruder") });
 
       expect(response.status).toBe(500);
       expect(consoleErrorSpy).toHaveBeenCalledTimes(1);
@@ -230,7 +294,21 @@ describe("client billing profiles", () => {
         await response.json(),
       );
 
-      expect(listed.map(({ id }) => id)).toEqual([profileId]);
+      expect(listed.map(({ profile: { id } }) => id)).toEqual([profileId]);
+    });
+
+    test("lists the profiles with their settings and accounts", async () => {
+      const created = await createFullProfile();
+
+      const response = await request({
+        path: `/billing/clients/${clientId}/profiles?${LIST_QUERY}`,
+        method: "GET",
+        cookie: owner.cookie,
+      });
+
+      expect(
+        ApiSchema.Profiles.GetProfilesResponseSchema.parse(await response.json()).data,
+      ).toEqual([created]);
     });
 
     test("lists no profile to a user outside the organization", async () => {
@@ -250,19 +328,19 @@ describe("client billing profiles", () => {
   });
 
   describe("get", () => {
-    test("returns the profile", async () => {
-      const profileId = await createProfile(db, clientId);
+    test("returns the profile with its settings and accounts", async () => {
+      const created = await createFullProfile();
 
       const response = await request({
-        path: `/billing/profiles/${profileId}`,
+        path: `/billing/profiles/${created.profile.id}`,
         method: "GET",
         cookie: owner.cookie,
       });
 
       expect(response.status).toBe(200);
       expect(
-        ApiSchema.Profiles.GetProfileResponseSchema.parse(await response.json()).profile?.id,
-      ).toBe(profileId);
+        ApiSchema.Profiles.GetProfileResponseSchema.parse(await response.json()).profile,
+      ).toEqual(created);
     });
 
     test("answers 404 to a user outside the organization", async () => {
@@ -279,48 +357,130 @@ describe("client billing profiles", () => {
   });
 
   describe("update", () => {
-    test("updates the profile and bumps its version", async () => {
-      const profileId = await createProfile(db, clientId);
+    test("updates the profile, its settings and its accounts", async () => {
+      const created = await createFullProfile();
+      const body = updateBody(created);
 
-      const response = await request({
-        path: `/billing/profiles/${profileId}`,
-        method: "PATCH",
+      const response = await update({
+        id: created.profile.id,
         cookie: owner.cookie,
-        body: { version: 1, name: "Maintenance" },
+        body: {
+          ...body,
+          profile: { ...body.profile, name: "60 days" },
+          settings: { ...body.settings, paymentTermDays: 60 },
+        },
       });
 
       expect(response.status).toBe(200);
 
-      const { profile } = ApiSchema.Profiles.UpdateProfileResponseSchema.parse(
-        await response.json(),
-      );
+      const {
+        profile: { profile, settings, accounts },
+      } = ApiSchema.Profiles.UpdateProfileResponseSchema.parse(await response.json());
 
-      expect(profile.name).toBe("Maintenance");
+      expect(profile.name).toBe("60 days");
       expect(profile.version).toBe(2);
+      expect(settings?.id).toBe(created.settings?.id);
+      expect(settings?.paymentTermDays).toBe(60);
+      expect(settings?.version).toBe(2);
+      expect(accounts.map(({ id }) => id)).toEqual(created.accounts.map(({ id }) => id));
     });
 
-    test("answers 409 for a stale version", async () => {
+    test("adds settings and an account without an ID", async () => {
       const profileId = await createProfile(db, clientId);
 
-      const response = await request({
-        path: `/billing/profiles/${profileId}`,
-        method: "PATCH",
+      const response = await update({
+        id: profileId,
         cookie: owner.cookie,
-        body: { version: 999, name: "Maintenance" },
+        body: { ...fullBody(), profile: { version: 1 } },
+      });
+
+      expect(response.status).toBe(200);
+
+      const {
+        profile: { settings, accounts },
+      } = ApiSchema.Profiles.UpdateProfileResponseSchema.parse(await response.json());
+
+      expect(settings?.paymentTermDays).toBe(10);
+      expect(accounts.map(({ accountId }) => accountId)).toEqual([incomeAccountId]);
+    });
+
+    test("removes the settings and the accounts left out", async () => {
+      const created = await createFullProfile();
+
+      const response = await update({
+        id: created.profile.id,
+        cookie: owner.cookie,
+        body: { profile: { version: created.profile.version }, settings: null, accounts: [] },
+      });
+
+      expect(response.status).toBe(200);
+
+      const {
+        profile: { settings, accounts },
+      } = ApiSchema.Profiles.UpdateProfileResponseSchema.parse(await response.json());
+
+      expect(settings).toBeNull();
+      expect(accounts).toEqual([]);
+    });
+
+    test("answers 409 for a stale version of the profile", async () => {
+      const profileId = await createProfile(db, clientId);
+
+      const response = await update({
+        id: profileId,
+        cookie: owner.cookie,
+        body: { profile: { version: 999, name: "60 days" }, settings: null, accounts: [] },
       });
 
       expect(response.status).toBe(409);
       expect(consoleErrorSpy).toHaveBeenCalledTimes(1);
     });
 
+    test("answers 409 for a stale version of the settings and changes nothing", async () => {
+      const created = await createFullProfile();
+      const body = updateBody(created);
+
+      const response = await update({
+        id: created.profile.id,
+        cookie: owner.cookie,
+        body: {
+          ...body,
+          profile: { ...body.profile, name: "60 days" },
+          settings: { ...body.settings, version: 999 },
+        },
+      });
+
+      expect(response.status).toBe(409);
+      expect(consoleErrorSpy).toHaveBeenCalledTimes(1);
+      expect(await profileNames(created.profile.id)).toEqual(["Standard"]);
+    });
+
+    test("answers 409 for a stale version of an account and changes nothing", async () => {
+      const created = await createFullProfile();
+      const body = updateBody(created);
+
+      const response = await update({
+        id: created.profile.id,
+        cookie: owner.cookie,
+        body: {
+          ...body,
+          profile: { ...body.profile, name: "60 days" },
+          accounts: body.accounts.map((account) => ({ ...account, version: 999 })),
+        },
+      });
+
+      expect(response.status).toBe(409);
+      expect(consoleErrorSpy).toHaveBeenCalledTimes(1);
+      expect(await profileNames(created.profile.id)).toEqual(["Standard"]);
+    });
+
     test("updates no profile for a user outside the organization", async () => {
       const profileId = await createProfile(db, clientId);
 
-      const response = await request({
-        path: `/billing/profiles/${profileId}`,
-        method: "PATCH",
+      const response = await update({
+        id: profileId,
         cookie: outsider.cookie,
-        body: { version: 1, name: "Intruder" },
+        body: { profile: { version: 1, name: "Intruder" }, settings: null, accounts: [] },
       });
 
       expect(response.status).toBe(500);
@@ -331,16 +491,16 @@ describe("client billing profiles", () => {
 
   describe("delete", () => {
     test("deletes the profile", async () => {
-      const profileId = await createProfile(db, clientId);
+      const { profile } = await createFullProfile();
 
       const response = await request({
-        path: `/billing/profiles/${profileId}`,
+        path: `/billing/profiles/${profile.id}`,
         method: "DELETE",
         cookie: owner.cookie,
       });
 
       expect(response.status).toBe(204);
-      expect(await profileNames(profileId)).toEqual([]);
+      expect(await profileNames(profile.id)).toEqual([]);
     });
 
     test("answers 404 to a user outside the organization", async () => {

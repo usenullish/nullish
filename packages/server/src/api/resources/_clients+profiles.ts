@@ -1,9 +1,5 @@
 import { DbCollectionProfiles, DbProfiles } from "@usenullish/nullish-engine/billing";
-import {
-  ApiSchema,
-  CommonSchema,
-  encodeAuditFieldsResponse,
-} from "@usenullish/nullish-schema/server";
+import { ApiSchema, CommonSchema, encodeProfileResponse } from "@usenullish/nullish-schema/server";
 import { defineChildListHandler } from "../handlers/child/list";
 import { defineGetByIdHandler } from "../handlers/root/get-by-id";
 import { defineChildCreateHandler } from "../handlers/child/create";
@@ -12,7 +8,7 @@ import { defineDeleteHandler } from "../handlers/root/delete";
 import { nonNullish } from "@usenullish/nullish-common";
 import { CrudResource } from "./_factories/crud-resource";
 import { type ResourceArgs, ResourceProvider } from "./_factories/resource";
-import type { Records } from "@usenullish/nullish-schema/records";
+import type { Composites } from "@usenullish/nullish-schema/composites";
 import {
   definePostRoute,
   defineGetByIdRoute,
@@ -116,11 +112,11 @@ export class ProfilesHandlers extends CrudResource<{
 
   protected override readonly defineList = {
     route: listRoute,
-    handler: defineChildListHandler<ListRoute, Records["Billing"]["Profiles"]["Select"]>({
+    handler: defineChildListHandler<ListRoute, Composites["Profiles"]["Select"]>({
       store: (args) => DbCollectionProfiles.create(args),
       resourceKey: "profiles",
       build: ({ result: { data: profiles, pagination } }) => ({
-        data: profiles.map(encodeAuditFieldsResponse),
+        data: profiles.map(encodeProfileResponse),
         pagination,
       }),
     }),
@@ -128,22 +124,22 @@ export class ProfilesHandlers extends CrudResource<{
 
   protected override readonly defineGetById = {
     route: getByIdRoute,
-    handler: defineGetByIdHandler<GetByIdRoute, Records["Billing"]["Profiles"]["Select"]>({
+    handler: defineGetByIdHandler<GetByIdRoute, Composites["Profiles"]["Select"]>({
       store: (args) => DbProfiles.create(args),
       resourceKey: "profile",
       build: ({ result: profile }) => ({
-        profile: nonNullish(profile) ? encodeAuditFieldsResponse(profile) : profile,
+        profile: nonNullish(profile) ? encodeProfileResponse(profile) : profile,
       }),
     }),
   };
 
   protected override readonly defineCreate = {
     route: createRoute,
-    handler: defineChildCreateHandler<CreateRoute, Records["Billing"]["Profiles"]["Select"]>({
+    handler: defineChildCreateHandler<CreateRoute, Composites["Profiles"]["Select"]>({
       store: (args) => DbCollectionProfiles.create(args),
       resourceKey: "profile",
       build: ({ result: profile }) => ({
-        profile: encodeAuditFieldsResponse(profile),
+        profile: encodeProfileResponse(profile),
       }),
     }),
   };
@@ -152,15 +148,15 @@ export class ProfilesHandlers extends CrudResource<{
     route: updateRoute,
     handler: defineUpdateHandler<
       UpdateRoute,
-      Records["Billing"]["Profiles"]["Select"],
-      Records["Billing"]["Profiles"]["Select"]["id"]
+      Composites["Profiles"]["Select"],
+      Composites["Profiles"]["Select"]["profile"]["id"]
     >({
       store: (args) => DbProfiles.create(args),
       resourceKey: "profile",
       build: ({ result: profile }) => ({
-        profile: encodeAuditFieldsResponse(profile),
+        profile: encodeProfileResponse(profile),
       }),
-      pKeySchema: ApiSchema.Profiles.GetProfilesRequestSchema.shape.id,
+      pKeySchema: ApiSchema.Profiles.GetProfilesRequestSchema.shape.profile.shape.id,
     }),
   };
 
@@ -168,12 +164,12 @@ export class ProfilesHandlers extends CrudResource<{
     route: deleteRoute,
     handler: defineDeleteHandler<
       DeleteRoute,
-      Records["Billing"]["Profiles"]["Select"],
-      Records["Billing"]["Profiles"]["Select"]["id"]
+      Composites["Profiles"]["Select"],
+      Composites["Profiles"]["Select"]["profile"]["id"]
     >({
       store: (args) => DbProfiles.create(args),
       resourceKey: "profile",
-      pKeySchema: ApiSchema.Profiles.GetProfilesRequestSchema.shape.id,
+      pKeySchema: ApiSchema.Profiles.GetProfilesRequestSchema.shape.profile.shape.id,
     }),
   };
 }
