@@ -20,6 +20,7 @@ export const VatRateSelect = ({
   value,
   defaultValue,
   onValueChange,
+  emptyLabel,
 }: {
   id: string;
   name: string;
@@ -27,12 +28,13 @@ export const VatRateSelect = ({
   value?: VatRateId;
   defaultValue?: VatRateId;
   onValueChange?: (value: VatRateId) => void;
+  emptyLabel?: string;
 }) => {
   const { i18n } = useI18n();
   const vatRateLabel = useFormatVatRate();
 
   const rateItems = [
-    { value: null, label: i18n.vat.label.no_vat_rate },
+    { value: null, label: emptyLabel ?? i18n.vat.label.no_vat_rate },
     ...vatRates.map((rate) => ({ value: rate.id, label: vatRateLabel(rate) })),
   ];
 

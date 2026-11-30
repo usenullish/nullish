@@ -26,6 +26,11 @@ export const ClientTabs = () => {
       path: path.to({ path: `/clients/${clientId}/contacts` }),
       label: i18n.contacts.text.title,
     },
+    {
+      key: "profiles",
+      path: path.to({ path: `/clients/${clientId}/profiles` }),
+      label: i18n.billing_profiles.text.title,
+    },
   ];
 
   return (

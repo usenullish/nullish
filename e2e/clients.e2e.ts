@@ -6,6 +6,7 @@ const getClientsPage = initTestSuite(ClientsPage);
 
 const contact = { firstName: "Alex", lastName: "Muster" };
 const editedLastName = "Beispiel";
+const profile = { name: "E2E Profile" };
 
 test("signs up and creates an organization", async () => {
   const clientsPage = getClientsPage();
@@ -61,6 +62,38 @@ test("deletes the contact", async () => {
   await clientsPage.deleteContact();
 
   await clientsPage.assertNoContact();
+});
+
+test("opens the billing profiles of the client", async () => {
+  const clientsPage = getClientsPage();
+
+  await clientsPage.openProfilesTab();
+
+  await clientsPage.assertNoProfile();
+});
+
+test("adds a billing profile", async () => {
+  const clientsPage = getClientsPage();
+
+  await clientsPage.addProfile({ name: profile.name, paymentTermDays: "10" });
+
+  await clientsPage.assertProfile({ texts: [profile.name, "10"] });
+});
+
+test("edits the billing profile", async () => {
+  const clientsPage = getClientsPage();
+
+  await clientsPage.editProfile({ paymentTermDays: "45" });
+
+  await clientsPage.assertProfile({ texts: [profile.name, "45"] });
+});
+
+test("deletes the billing profile", async () => {
+  const clientsPage = getClientsPage();
+
+  await clientsPage.deleteProfile();
+
+  await clientsPage.assertNoProfile();
 });
 
 test("goes back to the details of the client", async () => {

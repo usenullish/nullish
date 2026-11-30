@@ -363,6 +363,27 @@ const I18nContactsSchema = z.strictObject({
   }),
 });
 
+const I18nBilling_profilesSchema = z.strictObject({
+  action: z.strictObject({ create: z.string(), add: z.string() }),
+  state: z.strictObject({ creating: z.string() }),
+  label: z.strictObject({ income_account: z.string(), default: z.string() }),
+  text: z.strictObject({
+    title: z.string(),
+    empty: z.string(),
+    edit_title: z.string(),
+    delete_title: z.string(),
+    delete_description: z.string(),
+  }),
+  toast: z.strictObject({
+    create_success: z.string(),
+    create_error: z.string(),
+    update_success: z.string(),
+    update_error: z.string(),
+    delete_success: z.string(),
+    delete_error: z.string(),
+  }),
+});
+
 const I18nInvoicesSchema = z.strictObject({
   action: z.strictObject({
     create: z.string(),
@@ -1408,6 +1429,7 @@ export const I18nSchema = z.strictObject({
   organizations: I18nOrganizationsSchema,
   clients: I18nClientsSchema,
   contacts: I18nContactsSchema,
+  billing_profiles: I18nBilling_profilesSchema,
   invoices: I18nInvoicesSchema,
   lines: I18nLinesSchema,
   journal: I18nJournalSchema,

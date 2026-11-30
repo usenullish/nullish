@@ -73,6 +73,17 @@ export const testIds = {
     edit: "link-contact-edit",
     delete: "btn-contact-delete",
   },
+  profiles: {
+    profile: "text-billing-profile",
+    add: "link-billing-profile-add",
+    name: "input-billing-profile-name",
+    paymentTermDays: "input-billing-profile-payment-term-days",
+    create: "btn-billing-profile-create",
+    save: "btn-billing-profile-save",
+    actions: "btn-billing-profile-actions",
+    edit: "link-billing-profile-edit",
+    delete: "btn-billing-profile-delete",
+  },
   invoices: {
     client: "input-invoice-client",
     dueOn: "input-invoice-due-on",

@@ -397,6 +397,34 @@
       "delete_error": "The contact could not be deleted."
     }
   },
+  "billing_profiles": {
+    "action": {
+      "create": "Create a billing profile",
+      "add": "Add billing profile"
+    },
+    "state": {
+      "creating": "Creating…"
+    },
+    "label": {
+      "income_account": "Income account",
+      "default": "Organization's default"
+    },
+    "text": {
+      "title": "Profiles",
+      "empty": "No billing profile yet.",
+      "edit_title": "Edit billing profile",
+      "delete_title": "Delete {name}?",
+      "delete_description": "The billing profile is removed from the client. This action is irreversible."
+    },
+    "toast": {
+      "create_success": "The billing profile is created.",
+      "create_error": "The billing profile could not be created.",
+      "update_success": "The billing profile is saved.",
+      "update_error": "The billing profile could not be saved.",
+      "delete_success": "The billing profile is deleted.",
+      "delete_error": "The billing profile could not be deleted."
+    }
+  },
   "invoices": {
     "action": {
       "create": "Create an invoice",

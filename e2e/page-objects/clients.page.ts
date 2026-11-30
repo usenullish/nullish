@@ -5,6 +5,7 @@ import { TIMEOUT_AVERAGE } from "../_e2e.constants";
 
 const CLIENT_URL = /\/billing\/clients\/[0-9a-f-]{36}$/;
 const CONTACTS_URL = /\/billing\/clients\/[0-9a-f-]{36}\/contacts$/;
+const PROFILES_URL = /\/billing\/clients\/[0-9a-f-]{36}\/profiles$/;
 
 export class ClientsPage extends OnboardingStepsPage {
   async openDetailsTab(): Promise<void> {
@@ -71,5 +72,65 @@ export class ClientsPage extends OnboardingStepsPage {
 
   async assertNoContact(): Promise<void> {
     await expect(this.page.getByTestId(testIds.contacts.contact)).toHaveCount(0, TIMEOUT_AVERAGE);
+  }
+
+  async openProfilesTab(): Promise<void> {
+    await this.click(`${testIds.clients.tab}-profiles`);
+
+    await expect(this.page).toHaveURL(PROFILES_URL);
+  }
+
+  async addProfile({
+    name,
+    paymentTermDays,
+  }: {
+    name: string;
+    paymentTermDays: string;
+  }): Promise<void> {
+    await this.click(testIds.profiles.add);
+
+    await expect(this.page).toHaveURL(/\/billing\/clients\/[0-9a-f-]{36}\/profiles\/new$/);
+
+    await this.page.getByTestId(testIds.profiles.name).fill(name);
+    await this.page.getByTestId(testIds.profiles.paymentTermDays).fill(paymentTermDays);
+
+    await this.click(testIds.profiles.create);
+
+    await expect(this.page).toHaveURL(PROFILES_URL);
+  }
+
+  async editProfile({ paymentTermDays }: { paymentTermDays: string }): Promise<void> {
+    await this.click(testIds.profiles.actions);
+    await this.click(testIds.profiles.edit);
+
+    await expect(this.page).toHaveURL(
+      /\/billing\/clients\/[0-9a-f-]{36}\/profiles\/[0-9a-f-]{36}\/edit$/,
+    );
+
+    await this.page.getByTestId(testIds.profiles.paymentTermDays).fill(paymentTermDays);
+
+    await this.click(testIds.profiles.save);
+
+    await expect(this.page).toHaveURL(PROFILES_URL);
+  }
+
+  async deleteProfile(): Promise<void> {
+    await this.click(testIds.profiles.actions);
+    await this.click(testIds.profiles.delete);
+    await this.click(`${testIds.profiles.delete}-confirm`);
+  }
+
+  async assertProfile({ texts }: { texts: string[] }): Promise<void> {
+    const profile = this.page.getByTestId(testIds.profiles.profile);
+
+    await expect(profile).toHaveCount(1, TIMEOUT_AVERAGE);
+
+    for (const text of texts) {
+      await expect(profile).toContainText(text, TIMEOUT_AVERAGE);
+    }
+  }
+
+  async assertNoProfile(): Promise<void> {
+    await expect(this.page.getByTestId(testIds.profiles.profile)).toHaveCount(0, TIMEOUT_AVERAGE);
   }
 }
