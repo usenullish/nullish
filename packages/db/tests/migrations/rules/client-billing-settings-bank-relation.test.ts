@@ -6,13 +6,12 @@ import { envDbUrl } from "@usenullish/nullish-env";
 import { AccountType } from "@usenullish/nullish-schema/db";
 import {
   causeMessage,
+  clientBillingSettings,
   createBankRelation,
   createClient,
+  createClientBillingSettings,
   createOrganization,
-  createProfile,
-  createProfileSettings,
   leafAccountId,
-  profileSettings,
   resetDb,
   seedUsers,
 } from "../_test-utils";
@@ -25,9 +24,9 @@ const createOrganizationBankRelation = async (organizationId: string): Promise<s
   return await createBankRelation(db, organizationId, { accountId });
 };
 
-describe("check_profile_settings_bank_relation", () => {
+describe("check_client_billing_settings_bank_relation", () => {
   let organizationId: string;
-  let profileId: string;
+  let clientId: string;
   let bankRelationId: string;
   let otherBankRelationId: string;
 
@@ -43,9 +42,7 @@ describe("check_profile_settings_bank_relation", () => {
 
   beforeEach(async () => {
     organizationId = await createOrganization(db);
-    const clientId = await createClient(db, organizationId);
-
-    ({ id: profileId } = await createProfile(db, organizationId, clientId));
+    clientId = await createClient(db, organizationId);
     bankRelationId = await createOrganizationBankRelation(organizationId);
 
     const otherOrganizationId = await createOrganization(db);
@@ -53,7 +50,7 @@ describe("check_profile_settings_bank_relation", () => {
   });
 
   test("accepts a bank relation of the organization", async () => {
-    const settings = await createProfileSettings(db, organizationId, profileId, {
+    const settings = await createClientBillingSettings(db, organizationId, clientId, {
       bankRelationId,
     });
 
@@ -61,7 +58,7 @@ describe("check_profile_settings_bank_relation", () => {
   });
 
   test("rejects a bank relation of another organization", async () => {
-    const error = await createProfileSettings(db, organizationId, profileId, {
+    const error = await createClientBillingSettings(db, organizationId, clientId, {
       bankRelationId: otherBankRelationId,
     }).catch((e: unknown) => e);
 
@@ -69,24 +66,28 @@ describe("check_profile_settings_bank_relation", () => {
   });
 
   test("rejects changing the bank relation to one of another organization", async () => {
-    const { id } = await createProfileSettings(db, organizationId, profileId, { bankRelationId });
+    const { id } = await createClientBillingSettings(db, organizationId, clientId, {
+      bankRelationId,
+    });
 
     const error = await db
-      .update(profileSettings)
+      .update(clientBillingSettings)
       .set({ bankRelationId: otherBankRelationId })
-      .where(eq(profileSettings.id, id))
+      .where(eq(clientBillingSettings.id, id))
       .catch((e: unknown) => e);
 
     expect(causeMessage(error)).toContain("does not belong to the organization");
   });
 
   test("allows clearing the bank relation", async () => {
-    const { id } = await createProfileSettings(db, organizationId, profileId, { bankRelationId });
+    const { id } = await createClientBillingSettings(db, organizationId, clientId, {
+      bankRelationId,
+    });
 
     const [updated] = await db
-      .update(profileSettings)
+      .update(clientBillingSettings)
       .set({ bankRelationId: null })
-      .where(eq(profileSettings.id, id))
+      .where(eq(clientBillingSettings.id, id))
       .returning();
 
     expect(updated?.bankRelationId).toBeNull();

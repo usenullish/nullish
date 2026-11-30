@@ -22,7 +22,7 @@ export * from "./ledger/posting-manual-vat-postings";
 
 export * from "./billing/_schema";
 export * from "./billing/clients";
-export * from "./billing/profiles";
+export * from "./billing/client-billing";
 export * from "./billing/invoices";
 export * from "./billing/invoice-journal";
 

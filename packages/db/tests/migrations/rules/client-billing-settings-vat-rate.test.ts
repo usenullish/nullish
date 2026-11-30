@@ -5,12 +5,11 @@ import { drizzle } from "drizzle-orm/bun-sql";
 import { envDbUrl } from "@usenullish/nullish-env";
 import {
   causeMessage,
+  clientBillingSettings,
   createClient,
+  createClientBillingSettings,
   createOrganization,
-  createProfile,
-  createProfileSettings,
   createVatRate,
-  profileSettings,
   resetDb,
   seedUsers,
 } from "../_test-utils";
@@ -18,9 +17,9 @@ import {
 const client = new BunSQL(envDbUrl());
 const db = drizzle({ client });
 
-describe("check_profile_settings_vat_rate", () => {
+describe("check_client_billing_settings_vat_rate", () => {
   let organizationId: string;
-  let profileId: string;
+  let clientId: string;
   let vatRateId: string;
   let otherVatRateId: string;
 
@@ -36,9 +35,7 @@ describe("check_profile_settings_vat_rate", () => {
 
   beforeEach(async () => {
     organizationId = await createOrganization(db);
-    const clientId = await createClient(db, organizationId);
-
-    ({ id: profileId } = await createProfile(db, organizationId, clientId));
+    clientId = await createClient(db, organizationId);
     vatRateId = await createVatRate(db, organizationId);
 
     const otherOrganizationId = await createOrganization(db);
@@ -46,13 +43,13 @@ describe("check_profile_settings_vat_rate", () => {
   });
 
   test("accepts a VAT rate of the organization", async () => {
-    const settings = await createProfileSettings(db, organizationId, profileId, { vatRateId });
+    const settings = await createClientBillingSettings(db, organizationId, clientId, { vatRateId });
 
     expect(settings.vatRateId).toBe(vatRateId);
   });
 
   test("rejects a VAT rate of another organization", async () => {
-    const error = await createProfileSettings(db, organizationId, profileId, {
+    const error = await createClientBillingSettings(db, organizationId, clientId, {
       vatRateId: otherVatRateId,
     }).catch((e: unknown) => e);
 
@@ -60,24 +57,24 @@ describe("check_profile_settings_vat_rate", () => {
   });
 
   test("rejects changing the VAT rate to one of another organization", async () => {
-    const { id } = await createProfileSettings(db, organizationId, profileId, { vatRateId });
+    const { id } = await createClientBillingSettings(db, organizationId, clientId, { vatRateId });
 
     const error = await db
-      .update(profileSettings)
+      .update(clientBillingSettings)
       .set({ vatRateId: otherVatRateId })
-      .where(eq(profileSettings.id, id))
+      .where(eq(clientBillingSettings.id, id))
       .catch((e: unknown) => e);
 
     expect(causeMessage(error)).toContain("does not belong to the organization");
   });
 
   test("allows clearing the VAT rate", async () => {
-    const { id } = await createProfileSettings(db, organizationId, profileId, { vatRateId });
+    const { id } = await createClientBillingSettings(db, organizationId, clientId, { vatRateId });
 
     const [updated] = await db
-      .update(profileSettings)
+      .update(clientBillingSettings)
       .set({ vatRateId: null })
-      .where(eq(profileSettings.id, id))
+      .where(eq(clientBillingSettings.id, id))
       .returning();
 
     expect(updated?.vatRateId).toBeNull();

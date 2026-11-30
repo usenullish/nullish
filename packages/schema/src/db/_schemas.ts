@@ -10,7 +10,7 @@ import * as PeriodJournalSchema from "./schemas/ledger/period-journal";
 import * as PostingManualVatPostingsSchema from "./schemas/ledger/posting-manual-vat-postings";
 import * as AuthSchema from "./schemas/auth/auth";
 import * as ClientsSchema from "./schemas/billing/clients";
-import * as ProfilesSchema from "./schemas/billing/profiles";
+import * as ClientBillingSchema from "./schemas/billing/client-billing";
 import * as InvoicesSchema from "./schemas/billing/invoices";
 import * as InvoiceJournalSchema from "./schemas/billing/invoice-journal";
 import * as StatementsSchema from "./schemas/banking/statements";
@@ -66,7 +66,7 @@ const DbSchema = {
   },
   Billing: {
     Clients: ClientsSchema,
-    Profiles: ProfilesSchema,
+    ClientBilling: ClientBillingSchema,
     Invoices: InvoicesSchema,
     InvoiceJournal: InvoiceJournalSchema,
   },

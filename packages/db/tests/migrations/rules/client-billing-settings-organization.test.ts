@@ -5,10 +5,10 @@ import { drizzle } from "drizzle-orm/bun-sql";
 import { envDbUrl } from "@usenullish/nullish-env";
 import {
   causeMessage,
+  clientBillingSettings,
   createClient,
+  createClientBillingSettings,
   createOrganization,
-  createProfile,
-  profiles,
   resetDb,
   seedUsers,
 } from "../_test-utils";
@@ -16,7 +16,7 @@ import {
 const client = new BunSQL(envDbUrl());
 const db = drizzle({ client });
 
-describe("check_profiles_organization", () => {
+describe("check_client_billing_settings_organization", () => {
   let organizationId: string;
   let clientId: string;
   let otherOrganizationId: string;
@@ -40,37 +40,39 @@ describe("check_profiles_organization", () => {
     otherClientId = await createClient(db, otherOrganizationId);
   });
 
-  test("accepts a profile with the organization of its client", async () => {
-    const profile = await createProfile(db, organizationId, clientId);
+  test("accepts settings with the organization of their client", async () => {
+    const settings = await createClientBillingSettings(db, organizationId, clientId);
 
-    expect(profile.organizationId).toBe(organizationId);
+    expect(settings.organizationId).toBe(organizationId);
   });
 
-  test("rejects a profile with another organization than its client", async () => {
-    const error = await createProfile(db, otherOrganizationId, clientId).catch((e: unknown) => e);
+  test("rejects settings with another organization than their client", async () => {
+    const error = await createClientBillingSettings(db, otherOrganizationId, clientId).catch(
+      (e: unknown) => e,
+    );
 
     expect(causeMessage(error)).toContain("organization_id must match the parent billing.clients");
   });
 
-  test("rejects changing the organization of a profile", async () => {
-    const { id } = await createProfile(db, organizationId, clientId);
+  test("rejects changing the organization of the settings", async () => {
+    const { id } = await createClientBillingSettings(db, organizationId, clientId);
 
     const error = await db
-      .update(profiles)
+      .update(clientBillingSettings)
       .set({ organizationId: otherOrganizationId })
-      .where(eq(profiles.id, id))
+      .where(eq(clientBillingSettings.id, id))
       .catch((e: unknown) => e);
 
     expect(causeMessage(error)).toContain("organization_id must match the parent billing.clients");
   });
 
-  test("rejects moving a profile to a client of another organization", async () => {
-    const { id } = await createProfile(db, organizationId, clientId);
+  test("rejects moving the settings to a client of another organization", async () => {
+    const { id } = await createClientBillingSettings(db, organizationId, clientId);
 
     const error = await db
-      .update(profiles)
+      .update(clientBillingSettings)
       .set({ clientId: otherClientId })
-      .where(eq(profiles.id, id))
+      .where(eq(clientBillingSettings.id, id))
       .catch((e: unknown) => e);
 
     expect(causeMessage(error)).toContain("organization_id must match the parent billing.clients");
