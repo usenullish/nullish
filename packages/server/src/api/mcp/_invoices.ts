@@ -1,4 +1,8 @@
-import { DbCollectionInvoices, DbInvoices } from "@usenullish/nullish-engine/billing";
+import {
+  CopyInvoiceService,
+  DbCollectionInvoices,
+  DbInvoices,
+} from "@usenullish/nullish-engine/billing";
 import type { DbCollectionStore } from "@usenullish/nullish-engine";
 import { ApiSchema, CommonSchema, encodeInvoiceResponse } from "@usenullish/nullish-schema/server";
 import type { Records } from "@usenullish/nullish-schema/records";
@@ -33,6 +37,7 @@ export class McpToolsInvoices extends McpTools {
 
   override registerWriteTools() {
     this.#registerCreateInvoice();
+    this.#registerCopyInvoice();
     this.#registerUpdateInvoice();
     this.#registerDeleteInvoice();
   }
@@ -100,6 +105,27 @@ export class McpToolsInvoices extends McpTools {
           ...this._args,
           foreignKeyId: organizationId,
         }).insert({ values });
+
+        return this.mapResult(result, (invoice) => ({
+          invoice: encodeInvoiceResponse(invoice),
+        }));
+      },
+    });
+  }
+
+  #registerCopyInvoice() {
+    this.registerTool({
+      title: "copy_invoice",
+      annotations: WRITE_TOOL,
+      description:
+        "Copies the lines, the currency and the exchange rate of an invoice, of any status, to a new draft for a client, the same or another. The due date, the VAT rate and the income account come from the current billing settings of that client and, for the due date and the VAT rate, from those of the organization if they are empty. The copied invoice is left as it is.",
+      inputSchema: z.strictObject({
+        invoiceId: ApiSchema.Invoices.InvoiceSchema.shape.id,
+        values: ApiSchema.InvoicesCopy.CopyInvoiceRequestSchema,
+      }),
+      outputSchema: toJsonSchema(ApiSchema.InvoicesCopy.CopyInvoiceResponseSchema),
+      fn: async ({ invoiceId, values }) => {
+        const result = await CopyInvoiceService.create({ ...this._args, invoiceId }).copy(values);
 
         return this.mapResult(result, (invoice) => ({
           invoice: encodeInvoiceResponse(invoice),

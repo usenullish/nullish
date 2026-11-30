@@ -140,6 +140,7 @@ const EXPECTED_TOOLS = [
   "list_invoices",
   "get_invoice",
   "create_invoice",
+  "copy_invoice",
   "update_invoice",
   "delete_invoice",
   "list_invoice_summaries",
@@ -651,6 +652,25 @@ describe("mcp", () => {
           remaining: { __bigint__: "0" },
         },
       });
+    });
+
+    test("copies an invoice to a draft from encoded dates", async () => {
+      const {
+        result: { isError, structuredContent },
+      } = await callTool<{
+        invoice: { id: string; status: string; issueOn: { __date__: string } };
+      }>({
+        name: "copy_invoice",
+        args: { invoiceId, values: { clientId, issueOn: { __date__: "2026-06-01" } } },
+      });
+
+      expect(isError).toBeFalsy();
+
+      const copy = structuredContent?.result.invoice;
+
+      expect(copy?.id).not.toBe(invoiceId);
+      expect(copy?.status).toBe("draft");
+      expect(copy?.issueOn).toEqual({ __date__: "2026-06-01" });
     });
 
     test("updates an invoice from encoded dates", async () => {

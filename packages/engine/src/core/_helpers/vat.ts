@@ -1,12 +1,18 @@
 import type { Tx } from "@usenullish/nullish-db";
 import {
+  assertArrayAtMostOne,
   assertArrayExactlyOne,
   isArrayEmpty,
   isNullish,
   type Option,
 } from "@usenullish/nullish-common";
 import { selectMany } from "@usenullish/nullish-db";
-import { DbSchema, VatPeriodStatus, VatType } from "@usenullish/nullish-schema/db";
+import {
+  DbSchema,
+  INVOICE_VAT_TYPES,
+  VatPeriodStatus,
+  VatType,
+} from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import { and, eq, gte, inArray, isNull, lte, or } from "drizzle-orm";
 import { EngineError } from "../../errors";
@@ -143,15 +149,14 @@ export const getVatRate = async ({
   return vatRate;
 };
 
-export const getVatRateById = async ({
+export const findVatRateById = async ({
   tx,
   id,
   organizationId,
   validOn,
-}: { tx: Tx; validOn: VatRates["startOn"] } & Pick<
-  VatRates,
-  "id" | "organizationId"
->): Promise<VatRates> => {
+}: { tx: Tx; validOn: VatRates["startOn"] } & Pick<VatRates, "id" | "organizationId">): Promise<
+  Option<VatRates>
+> => {
   const vatRates = await selectMany({
     tx,
     table: DbSchema.Core.Vat.VatRatesSchema,
@@ -167,16 +172,48 @@ export const getVatRateById = async ({
     ),
   });
 
-  if (isArrayEmpty(vatRates)) {
+  assertArrayAtMostOne(vatRates);
+
+  const [vatRate] = vatRates;
+  return vatRate;
+};
+
+export const getVatRateById = async ({
+  id,
+  organizationId,
+  validOn,
+  ...rest
+}: { tx: Tx; validOn: VatRates["startOn"] } & Pick<
+  VatRates,
+  "id" | "organizationId"
+>): Promise<VatRates> => {
+  const vatRate = await findVatRateById({ id, organizationId, validOn, ...rest });
+
+  if (isNullish(vatRate)) {
     throw new GetVatRateError(
       `No VAT rate (${id}) valid on ${validOn.toISOString()} for the organization (${organizationId})`,
     );
   }
 
-  assertArrayExactlyOne(vatRates);
-
-  const [vatRate] = vatRates;
   return vatRate;
+};
+
+// The rate if an invoice issued on the date can use it, i.e. it is valid and of the type of the
+// payment method.
+export const findInvoiceVatRateById = async (
+  args: { tx: Tx; validOn: VatRates["startOn"] } & Pick<VatRates, "id" | "organizationId">,
+): Promise<Option<VatRates>> => {
+  const vatRate = await findVatRateById(args);
+
+  if (isNullish(vatRate)) {
+    return undefined;
+  }
+
+  const methods = await getVatMethods(args);
+
+  return isNullish(methods) || vatRate.type === INVOICE_VAT_TYPES[methods.paymentMethod]
+    ? vatRate
+    : undefined;
 };
 
 export const getVatData = async ({

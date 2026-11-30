@@ -449,7 +449,9 @@
       "write_off_description": "Le montant ouvert sera comptabilisé comme perte sur clients. Cette action est irréversible.",
       "delete_title": "Supprimer le brouillon de facture pour {client} du {date} ?",
       "delete_description": "Le brouillon de facture et ses lignes sont supprimés. Cette action est irréversible.",
-      "edit_title": "Modifier la facture"
+      "edit_title": "Modifier la facture",
+      "copy_title": "Copier la facture",
+      "copy_description": "Les lignes sont copiées dans un nouveau brouillon. La date d'échéance, le taux TVA et le compte de produits viennent des paramètres actuels du client."
     },
     "toast": {
       "create_success": "La facture est créée.",

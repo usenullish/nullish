@@ -5,6 +5,7 @@ import { InvoicesPage } from "./page-objects/invoices.page";
 const getInvoicesPage = initTestSuite(InvoicesPage);
 
 const client = { name: "E2E Client" };
+const line = { description: "Consulting", quantity: "2", unitPrice: "150" };
 
 test("signs up and creates an organization", async () => {
   const invoicesPage = getInvoicesPage();
@@ -49,7 +50,7 @@ test("edits the draft invoice", async () => {
 test("adds a line to the draft invoice", async () => {
   const invoicesPage = getInvoicesPage();
 
-  await invoicesPage.addLine({ description: "Consulting", quantity: "2", unitPrice: "150" });
+  await invoicesPage.addLine(line);
 });
 
 test("opens the invoice", async () => {
@@ -64,4 +65,12 @@ test("no longer edits the open invoice", async () => {
   await invoicesPage.assertNotEditable();
 
   await invoicesPage.assertEditRedirects();
+});
+
+test("copies the open invoice and its line to a draft", async () => {
+  const invoicesPage = getInvoicesPage();
+
+  await invoicesPage.copyInvoice();
+
+  await invoicesPage.assertDraftWithLine({ description: line.description });
 });

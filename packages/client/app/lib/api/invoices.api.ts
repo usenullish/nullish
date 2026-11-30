@@ -130,6 +130,36 @@ export class ApiInvoices extends AppApi {
     return ApiSchema.InvoicesPay.PayInvoiceResponseSchema.parse(result);
   };
 
+  copy = async ({
+    invoiceId,
+    body,
+  }: {
+    body: Api["Invoices"]["Client"]["CopyInvoiceBody"];
+  } & ApiWithInvoiceIdArgs): Promise<Api["Invoices"]["Client"]["CopyInvoiceResponse"]> => {
+    const response = await fetch(`${this.apiUrl}/billing/invoices/${invoiceId}/copy`, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: encodeJsonBody({
+        schema: ApiSchema.InvoicesCopy.CopyInvoiceRequestSchema,
+        body,
+      }),
+    });
+
+    if (!response.ok) {
+      return await this.throwError({
+        response,
+        message: `Cannot post /billing/invoices/${invoiceId}/copy`,
+      });
+    }
+
+    const result = await response.json();
+
+    return ApiSchema.InvoicesCopy.CopyInvoiceResponseSchema.parse(result);
+  };
+
   void = async ({
     invoiceId,
     body,

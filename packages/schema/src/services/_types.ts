@@ -6,6 +6,9 @@ interface Services {
     Pay: {
       Args: z.infer<typeof ServicesSchema.InvoicesSchema.PayInvoiceArgsSchema>;
     };
+    Copy: {
+      Args: z.infer<typeof ServicesSchema.InvoicesSchema.CopyInvoiceArgsSchema>;
+    };
     Void: {
       Args: z.infer<typeof ServicesSchema.InvoicesSchema.VoidInvoiceArgsSchema>;
     };

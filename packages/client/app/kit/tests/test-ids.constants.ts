@@ -89,6 +89,7 @@ export const testIds = {
     save: "btn-invoice-save",
     addLine: "link-invoice-add-line",
     open: "btn-invoice-open",
+    copy: "btn-invoice-copy",
     pdf: "link-invoice-pdf",
     pdfBankRelation: "input-invoice-pdf-bank-relation",
   },
@@ -97,6 +98,7 @@ export const testIds = {
     quantity: "input-line-quantity",
     unitPrice: "input-line-unit-price",
     create: "btn-line-create",
+    line: "text-line",
   },
   bankRelations: {
     name: "input-bank-relation-name",

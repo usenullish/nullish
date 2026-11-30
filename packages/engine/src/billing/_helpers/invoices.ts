@@ -1,5 +1,5 @@
 import type { SelectManyFilterArgs, Tx } from "@usenullish/nullish-db";
-import { selectMany, updateMany } from "@usenullish/nullish-db";
+import { insertMany, selectMany, updateMany } from "@usenullish/nullish-db";
 import { type Db, DbSchema } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import { and, eq, gte, inArray, lte, type SQL } from "drizzle-orm";
@@ -13,6 +13,7 @@ import {
 import type { LockStrength } from "drizzle-orm/pg-core";
 
 type SelectInvoice = Records["Billing"]["Invoices"]["Select"];
+type InsertInvoice = Records["Billing"]["Invoices"]["Insert"];
 type UpdateInvoice = Records["Billing"]["Invoices"]["Update"];
 type FilterInvoices = Records["Billing"]["Invoices"]["Filter"];
 
@@ -88,6 +89,26 @@ export const getInvoice = async ({
     schema: RecordsSchema.Billing.InvoicesSchema.SelectInvoicesSchema,
     where: eq(DbSchema.Billing.Invoices.InvoicesSchema.id, invoiceId),
     lock,
+  });
+
+  assertArrayExactlyOne(invoices);
+
+  const [invoice] = invoices;
+  return invoice;
+};
+
+export const insertInvoice = async ({
+  tx,
+  values,
+}: {
+  tx: Tx;
+  values: InsertInvoice & Pick<SelectInvoice, "organizationId">;
+}): Promise<SelectInvoice> => {
+  const invoices = await insertMany({
+    tx,
+    table: DbSchema.Billing.Invoices.InvoicesSchema,
+    values: [values],
+    returningSchema: RecordsSchema.Billing.InvoicesSchema.SelectInvoicesSchema,
   });
 
   assertArrayExactlyOne(invoices);

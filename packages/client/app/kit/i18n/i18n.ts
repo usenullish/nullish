@@ -416,6 +416,8 @@ const I18nInvoicesSchema = z.strictObject({
     delete_title: z.string(),
     delete_description: z.string(),
     edit_title: z.string(),
+    copy_title: z.string(),
+    copy_description: z.string(),
   }),
   toast: z.strictObject({
     create_success: z.string(),

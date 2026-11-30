@@ -84,6 +84,25 @@ export class InvoicesService extends Service {
     }
   };
 
+  copy = async ({
+    invoiceId,
+    args: body,
+  }: {
+    invoiceId: Api["Invoices"]["Client"]["Invoice"]["id"];
+    args: Api["Invoices"]["Client"]["CopyInvoiceBody"];
+  }): Promise<Result<Api["Invoices"]["Client"]["CopyInvoiceResponse"]>> => {
+    try {
+      const result = await ApiInvoices.create().copy({
+        invoiceId,
+        body,
+      });
+
+      return { status: "success", result };
+    } catch (err: unknown) {
+      return { status: "error", err };
+    }
+  };
+
   void = async ({
     invoiceId,
     args: body,

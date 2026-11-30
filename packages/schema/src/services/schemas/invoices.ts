@@ -17,6 +17,11 @@ export const PayInvoiceArgsSchema = z.strictObject({
     ),
 });
 
+export const CopyInvoiceArgsSchema = z.strictObject({
+  clientId: RecordsSchema.Billing.InvoicesSchema.InsertInvoicesSchema.shape.clientId,
+  issueOn: z.date(),
+});
+
 export const VoidInvoiceArgsSchema = z.strictObject({
   validOn: z.date().nullable(),
 });

@@ -67,6 +67,25 @@ export class InvoicesPage extends OnboardingStepsPage {
     await expect(this.page.getByTestId(testIds.invoices.open)).toHaveCount(0);
   }
 
+  async copyInvoice(): Promise<void> {
+    assertNonNullish(this.#invoiceUrl);
+
+    await this.click(testIds.invoices.copy);
+    await this.click(`${testIds.invoices.copy}-confirm`);
+
+    await expect(this.page).not.toHaveURL(this.#invoiceUrl);
+    await expect(this.page).toHaveURL(INVOICE_URL);
+  }
+
+  async assertDraftWithLine({ description }: { description: string }): Promise<void> {
+    await expect(this.page.getByTestId(testIds.invoices.edit)).toBeVisible(TIMEOUT_AVERAGE);
+
+    const line = this.page.getByTestId(testIds.lines.line);
+
+    await expect(line).toHaveCount(1, TIMEOUT_AVERAGE);
+    await expect(line).toContainText(description, TIMEOUT_AVERAGE);
+  }
+
   async assertNotEditable(): Promise<void> {
     await expect(this.page.getByTestId(testIds.invoices.edit)).toHaveCount(0);
   }

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { isNullish, nonNullish } from "@usenullish/nullish-common";
 import { Link } from "react-router";
 import { Plus } from "lucide-react";
@@ -5,6 +6,7 @@ import type { Api } from "@usenullish/nullish-schema/server";
 import { InvoiceStatus } from "@usenullish/nullish-schema/db";
 import { Button } from "~/ui/components/button";
 import { InvoiceStatusBadge } from "~/components/billing/invoices/list/invoice-status-badge";
+import { CopyInvoice } from "~/components/billing/invoices/copy/copy-invoice";
 import { InvoiceLifecycleAction } from "~/components/billing/invoices/lifecycle/invoice-lifecycle-action";
 import { buildUseOpenInvoiceAction } from "~/context/form/open-invoice.form";
 import { buildUseVoidInvoiceAction } from "~/context/form/void-invoice.form";
@@ -25,6 +27,7 @@ export const InvoiceDetails = ({ invoice }: { invoice: Api["Invoices"]["Client"]
   const organization = useOrganization();
   const clients = useClients();
   const accountingSettings = useAccountingSettings();
+  const [copyOpen, setCopyOpen] = useState(false);
 
   const invoicePath = (path: "" | `/${string}`) =>
     BillingPath.create({ organizationId: organization.id }).to({
@@ -118,6 +121,18 @@ export const InvoiceDetails = ({ invoice }: { invoice: Api["Invoices"]["Client"]
                 />
               </>
             )}
+          </WriteGuard>
+
+          <WriteGuard>
+            <Button
+              variant="outline"
+              onClick={() => setCopyOpen(true)}
+              {...testId(testIds.invoices.copy)}
+            >
+              {i18n.core.action.copy}
+            </Button>
+
+            <CopyInvoice invoice={invoice} open={copyOpen} onOpenChange={setCopyOpen} />
           </WriteGuard>
 
           <Button

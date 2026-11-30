@@ -13,6 +13,8 @@ import {
 import {
   GetVatRateError,
   GetVatMethodsError,
+  findInvoiceVatRateById,
+  findVatRateById,
   getVatData,
   getVatPeriod,
   getVatRate,
@@ -309,6 +311,104 @@ describe("core/_helpers/vat", () => {
           getVatRateById({ tx, id: TEST_MISSING_ID, organizationId: orgId, validOn: VALID_ON }),
         ),
       ).rejects.toBeInstanceOf(GetVatRateError);
+    });
+  });
+
+  describe("findVatRateById", () => {
+    test("returns the rate of the organization valid on the date", async () => {
+      const vatRateId = await seedVatRate();
+
+      const result = await db.transaction((tx) =>
+        findVatRateById({ tx, id: vatRateId, organizationId: orgId, validOn: VALID_ON }),
+      );
+
+      expect(result?.id).toBe(vatRateId);
+    });
+
+    test("resolves to undefined when the rate is not valid on the date", async () => {
+      const vatRateId = await seedVatRate();
+
+      const result = await db.transaction((tx) =>
+        findVatRateById({
+          tx,
+          id: vatRateId,
+          organizationId: orgId,
+          validOn: new Date("2025-01-01"),
+        }),
+      );
+
+      expect(result).toBeUndefined();
+    });
+
+    test("resolves to undefined for a rate of another organization", async () => {
+      const otherVatRateId = await seedVatRate(otherOrgId);
+
+      const result = await db.transaction((tx) =>
+        findVatRateById({ tx, id: otherVatRateId, organizationId: orgId, validOn: VALID_ON }),
+      );
+
+      expect(result).toBeUndefined();
+    });
+  });
+
+  describe("findInvoiceVatRateById", () => {
+    test("returns a rate of the type of the payment method", async () => {
+      await seedVatSettings();
+      const vatRateId = await seedVatRate();
+
+      const result = await db.transaction((tx) =>
+        findInvoiceVatRateById({ tx, id: vatRateId, organizationId: orgId, validOn: VALID_ON }),
+      );
+
+      expect(result?.id).toBe(vatRateId);
+    });
+
+    test("returns a valid rate without VAT methods on the date", async () => {
+      const vatRateId = await seedVatRate();
+
+      const result = await db.transaction((tx) =>
+        findInvoiceVatRateById({ tx, id: vatRateId, organizationId: orgId, validOn: VALID_ON }),
+      );
+
+      expect(result?.id).toBe(vatRateId);
+    });
+
+    test("resolves to undefined for a rate of another type", async () => {
+      await seedVatSettings();
+
+      const [rate] = await db
+        .insert(vatRates)
+        .values({
+          organizationId: orgId,
+          code: "UEX",
+          type: VatType.NON_TAXABLE_TURNOVER,
+          rate: 0,
+          startOn: new Date("2026-01-01"),
+        })
+        .returning();
+      assertNonNullish(rate);
+
+      const result = await db.transaction((tx) =>
+        findInvoiceVatRateById({ tx, id: rate.id, organizationId: orgId, validOn: VALID_ON }),
+      );
+
+      expect(result).toBeUndefined();
+    });
+
+    test("resolves to undefined when the rate is not valid on the date", async () => {
+      await seedVatSettings();
+      const vatRateId = await seedVatRate();
+
+      const result = await db.transaction((tx) =>
+        findInvoiceVatRateById({
+          tx,
+          id: vatRateId,
+          organizationId: orgId,
+          validOn: new Date("2025-01-01"),
+        }),
+      );
+
+      expect(result).toBeUndefined();
     });
   });
 

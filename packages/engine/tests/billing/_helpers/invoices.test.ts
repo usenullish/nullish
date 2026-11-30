@@ -7,6 +7,7 @@ import { DbSchema, InvoiceStatus } from "@usenullish/nullish-schema/db";
 import {
   findInvoiceById,
   getInvoice,
+  insertInvoice,
   listInvoices,
   listInvoicesByPaymentReferences,
   updateInvoice,
@@ -202,6 +203,30 @@ describe("billing/_helpers/invoices", () => {
       );
 
       expect(result.map(({ id }) => id)).toEqual([februaryId]);
+    });
+  });
+
+  describe("insertInvoice", () => {
+    test("creates a draft for the organization", async () => {
+      const organizationId = await createOrganization(db, TEST_USER_ID);
+      const newClientId = await createClient(db, organizationId);
+
+      const invoice = await db.transaction((tx) =>
+        insertInvoice({
+          tx,
+          values: {
+            organizationId,
+            clientId: newClientId,
+            issueOn: new Date("2026-06-01"),
+            currency: "CHF",
+          },
+        }),
+      );
+
+      expect(invoice.organizationId).toBe(organizationId);
+      expect(invoice.clientId).toBe(newClientId);
+      expect(invoice.status).toBe(InvoiceStatus.DRAFT);
+      expect(invoice.issueOn).toEqual(new Date("2026-06-01"));
     });
   });
 

@@ -19,6 +19,8 @@ import { divideAndRoundUp } from "@usenullish/nullish-common";
 import { InvoiceLineType, QUANTITY_DECIMALS } from "@usenullish/nullish-schema/db";
 import type { BreadcrumbHandle } from "~/kit/router/route-handle";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 import { BillingPath } from "~/navigation";
 
 export const handle: BreadcrumbHandle = {
@@ -97,7 +99,7 @@ const OrganizationInvoicePage = ({ loaderData }: Route.ComponentProps) => {
               </TableRow>
             ) : (
               lines.map((line) => (
-                <TableRow key={line.id}>
+                <TableRow key={line.id} {...testId(testIds.lines.line)}>
                   <TableCell>{i18n.lines.type[line.type]}</TableCell>
                   <TableCell className="whitespace-normal">{line.description}</TableCell>
                   <TableCell className="tabular-nums">{line.quantity}</TableCell>

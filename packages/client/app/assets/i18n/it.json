@@ -449,7 +449,9 @@
       "write_off_description": "L'importo aperto verrà contabilizzato come perdita su crediti. L'operazione è irreversibile.",
       "delete_title": "Eliminare la bozza di fattura per {client} del {date}?",
       "delete_description": "La bozza di fattura e le sue righe vengono eliminate. Questa azione è irreversibile.",
-      "edit_title": "Modifica fattura"
+      "edit_title": "Modifica fattura",
+      "copy_title": "Copia fattura",
+      "copy_description": "Le righe vengono copiate in una nuova bozza. Data di scadenza, aliquota IVA e conto di ricavi vengono dalle impostazioni attuali del cliente."
     },
     "toast": {
       "create_success": "La fattura è stata creata.",
