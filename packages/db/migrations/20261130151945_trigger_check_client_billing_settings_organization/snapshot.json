@@ -1,6 +1,6 @@
 {
-  "id": "01dd4428-99e5-440c-873a-d8358624ea8a",
-  "prevIds": ["08ac5675-555a-463c-a3e0-95cc69386091"],
+  "id": "b7b03768-4abd-4f9d-a453-75244571f666",
+  "prevIds": ["5f674696-b66d-4efc-8d24-b0fe8d615a8b"],
   "version": "8",
   "dialect": "postgres",
   "ddl": [
@@ -2442,6 +2442,19 @@
       "generated": null,
       "identity": null,
       "name": "exchange_rate",
+      "entityType": "columns",
+      "schema": "billing",
+      "table": "invoices"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "income_account_id",
       "entityType": "columns",
       "schema": "billing",
       "table": "invoices"
@@ -8622,6 +8635,19 @@
       "onUpdate": "NO ACTION",
       "onDelete": "NO ACTION",
       "name": "invoices_currency_currencies_code_fkey",
+      "entityType": "fks",
+      "schema": "billing",
+      "table": "invoices"
+    },
+    {
+      "nameExplicit": false,
+      "columns": ["income_account_id"],
+      "schemaTo": "ledger",
+      "tableTo": "accounts",
+      "columnsTo": ["id"],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "name": "invoices_income_account_id_accounts_id_fkey",
       "entityType": "fks",
       "schema": "billing",
       "table": "invoices"

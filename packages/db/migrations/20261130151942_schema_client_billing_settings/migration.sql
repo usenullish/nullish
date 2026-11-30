@@ -16,6 +16,10 @@ CREATE TABLE "billing"."client_billing_settings" (
 ALTER TABLE "billing"."client_billing_settings" ENABLE ROW LEVEL SECURITY;
 
 --> statement-breakpoint
+ALTER TABLE "billing"."invoices"
+ADD COLUMN "income_account_id" uuid;
+
+--> statement-breakpoint
 CREATE UNIQUE INDEX "client_billing_settings_client_uidx" ON "billing"."client_billing_settings" ("client_id");
 
 --> statement-breakpoint
@@ -37,6 +41,10 @@ ADD CONSTRAINT "client_billing_settings_bank_relation_id_bank_relations_id_fkey"
 --> statement-breakpoint
 ALTER TABLE "billing"."client_billing_settings"
 ADD CONSTRAINT "client_billing_settings_income_account_id_accounts_id_fkey" FOREIGN KEY ("income_account_id") REFERENCES "ledger"."accounts" ("id");
+
+--> statement-breakpoint
+ALTER TABLE "billing"."invoices"
+ADD CONSTRAINT "invoices_income_account_id_accounts_id_fkey" FOREIGN KEY ("income_account_id") REFERENCES "ledger"."accounts" ("id");
 
 --> statement-breakpoint
 CREATE POLICY "client_billing_settings_select_policy" ON "billing"."client_billing_settings" AS PERMISSIVE FOR
