@@ -397,34 +397,6 @@
       "delete_error": "Der Kontakt konnte nicht gelöscht werden."
     }
   },
-  "billing_profiles": {
-    "action": {
-      "create": "Rechnungsprofil erstellen",
-      "add": "Rechnungsprofil hinzufügen"
-    },
-    "state": {
-      "creating": "Wird erstellt…"
-    },
-    "label": {
-      "income_account": "Ertragskonto",
-      "default": "{value} (Standard)"
-    },
-    "text": {
-      "title": "Profile",
-      "empty": "Noch keine Rechnungsprofile.",
-      "edit_title": "Rechnungsprofil bearbeiten",
-      "delete_title": "{name} löschen?",
-      "delete_description": "Das Rechnungsprofil wird vom Kunden entfernt. Diese Aktion kann nicht rückgängig gemacht werden."
-    },
-    "toast": {
-      "create_success": "Das Rechnungsprofil ist erstellt.",
-      "create_error": "Das Rechnungsprofil konnte nicht erstellt werden.",
-      "update_success": "Das Rechnungsprofil ist gespeichert.",
-      "update_error": "Das Rechnungsprofil konnte nicht gespeichert werden.",
-      "delete_success": "Das Rechnungsprofil wurde gelöscht.",
-      "delete_error": "Das Rechnungsprofil konnte nicht gelöscht werden."
-    }
-  },
   "invoices": {
     "action": {
       "create": "Rechnung erstellen",
@@ -953,7 +925,9 @@
       "payment_term_days": "Zahlungsfrist (Tage)",
       "default_vat_rate": "Standard-MWST-Satz",
       "default_bank_relation": "Standard-Bankkonto",
-      "no_bank_relation": "Kein Bankkonto"
+      "no_bank_relation": "Kein Bankkonto",
+      "income_account": "Ertragskonto",
+      "default": "{value} (Standard)"
     },
     "toast": {
       "update_success": "Die Rechnungseinstellungen wurden aktualisiert.",

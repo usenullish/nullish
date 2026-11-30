@@ -397,34 +397,6 @@
       "delete_error": "Non è stato possibile eliminare il contatto."
     }
   },
-  "billing_profiles": {
-    "action": {
-      "create": "Crea un profilo di fatturazione",
-      "add": "Aggiungi profilo di fatturazione"
-    },
-    "state": {
-      "creating": "Creazione…"
-    },
-    "label": {
-      "income_account": "Conto di ricavi",
-      "default": "{value} (predefinito)"
-    },
-    "text": {
-      "title": "Profili",
-      "empty": "Ancora nessun profilo di fatturazione.",
-      "edit_title": "Modifica profilo di fatturazione",
-      "delete_title": "Eliminare {name}?",
-      "delete_description": "Il profilo di fatturazione viene rimosso dal cliente. Questa azione è irreversibile."
-    },
-    "toast": {
-      "create_success": "Il profilo di fatturazione è stato creato.",
-      "create_error": "Impossibile creare il profilo di fatturazione.",
-      "update_success": "Il profilo di fatturazione è stato salvato.",
-      "update_error": "Impossibile salvare il profilo di fatturazione.",
-      "delete_success": "Il profilo di fatturazione è stato eliminato.",
-      "delete_error": "Non è stato possibile eliminare il profilo di fatturazione."
-    }
-  },
   "invoices": {
     "action": {
       "create": "Crea una fattura",
@@ -953,7 +925,9 @@
       "payment_term_days": "Termine di pagamento (giorni)",
       "default_vat_rate": "Aliquota IVA predefinita",
       "default_bank_relation": "Conto bancario predefinito",
-      "no_bank_relation": "Nessun conto bancario"
+      "no_bank_relation": "Nessun conto bancario",
+      "income_account": "Conto di ricavi",
+      "default": "{value} (predefinito)"
     },
     "toast": {
       "update_success": "Le impostazioni di fatturazione sono state aggiornate.",

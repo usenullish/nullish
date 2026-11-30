@@ -397,34 +397,6 @@
       "delete_error": "Le contact n'a pas pu être supprimé."
     }
   },
-  "billing_profiles": {
-    "action": {
-      "create": "Créer un profil de facturation",
-      "add": "Ajouter un profil de facturation"
-    },
-    "state": {
-      "creating": "Création…"
-    },
-    "label": {
-      "income_account": "Compte de produits",
-      "default": "{value} (par défaut)"
-    },
-    "text": {
-      "title": "Profils",
-      "empty": "Aucun profil de facturation pour l'instant.",
-      "edit_title": "Modifier le profil de facturation",
-      "delete_title": "Supprimer {name} ?",
-      "delete_description": "Le profil de facturation est retiré du client. Cette action est irréversible."
-    },
-    "toast": {
-      "create_success": "Le profil de facturation est créé.",
-      "create_error": "Le profil de facturation n'a pas pu être créé.",
-      "update_success": "Le profil de facturation est enregistré.",
-      "update_error": "Le profil de facturation n'a pas pu être enregistré.",
-      "delete_success": "Le profil de facturation est supprimé.",
-      "delete_error": "Le profil de facturation n'a pas pu être supprimé."
-    }
-  },
   "invoices": {
     "action": {
       "create": "Créer une facture",
@@ -953,7 +925,9 @@
       "payment_term_days": "Délai de paiement (jours)",
       "default_vat_rate": "Taux de TVA par défaut",
       "default_bank_relation": "Compte bancaire par défaut",
-      "no_bank_relation": "Aucun compte bancaire"
+      "no_bank_relation": "Aucun compte bancaire",
+      "income_account": "Compte de produits",
+      "default": "{value} (par défaut)"
     },
     "toast": {
       "update_success": "Les paramètres de facturation ont été mis à jour.",

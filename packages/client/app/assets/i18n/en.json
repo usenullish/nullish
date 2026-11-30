@@ -397,34 +397,6 @@
       "delete_error": "The contact could not be deleted."
     }
   },
-  "billing_profiles": {
-    "action": {
-      "create": "Create a billing profile",
-      "add": "Add billing profile"
-    },
-    "state": {
-      "creating": "Creating…"
-    },
-    "label": {
-      "income_account": "Income account",
-      "default": "{value} (default)"
-    },
-    "text": {
-      "title": "Profiles",
-      "empty": "No billing profile yet.",
-      "edit_title": "Edit billing profile",
-      "delete_title": "Delete {name}?",
-      "delete_description": "The billing profile is removed from the client. This action is irreversible."
-    },
-    "toast": {
-      "create_success": "The billing profile is created.",
-      "create_error": "The billing profile could not be created.",
-      "update_success": "The billing profile is saved.",
-      "update_error": "The billing profile could not be saved.",
-      "delete_success": "The billing profile is deleted.",
-      "delete_error": "The billing profile could not be deleted."
-    }
-  },
   "invoices": {
     "action": {
       "create": "Create an invoice",
@@ -953,7 +925,9 @@
       "payment_term_days": "Payment term (days)",
       "default_vat_rate": "Default VAT rate",
       "default_bank_relation": "Default bank account",
-      "no_bank_relation": "No bank account"
+      "no_bank_relation": "No bank account",
+      "income_account": "Income account",
+      "default": "{value} (default)"
     },
     "toast": {
       "update_success": "The billing settings have been updated.",
