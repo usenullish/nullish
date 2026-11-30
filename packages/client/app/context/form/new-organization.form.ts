@@ -1,4 +1,4 @@
-import { withoutSpaces } from "@usenullish/nullish-common";
+import { withHttps, withoutSpaces } from "@usenullish/nullish-common";
 import { OrganizationsService } from "~/lib/services/organizations.services";
 import type { UseActionStateFn } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
@@ -12,6 +12,7 @@ export type UseNewOrganizationResult = Pick<
 const FormCreateOrganizationSchema = ApiSchema.Organizations.CreateOrganizationRequestSchema.extend(
   {
     phone: withoutSpaces(ApiSchema.Organizations.CreateOrganizationRequestSchema.shape.phone),
+    website: withHttps(ApiSchema.Organizations.CreateOrganizationRequestSchema.shape.website),
   },
 );
 

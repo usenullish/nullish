@@ -7,7 +7,7 @@ import { useI18n } from "~/kit/i18n/i18n.context";
 
 export const EMAIL_PLACEHOLDER = "name@example.com";
 export const PHONE_PLACEHOLDER = "+41791234567";
-const WEBSITE_PLACEHOLDER = "https://example.com";
+const WEBSITE_PLACEHOLDER = "example.com";
 
 export interface CommunicationValues {
   email: Nullable<string>;
@@ -64,7 +64,7 @@ export const CommunicationFields = ({ values }: { values?: CommunicationValues }
         <Input
           id={fieldId("website")}
           name="website"
-          type="url"
+          inputMode="url"
           autoComplete="url"
           placeholder={WEBSITE_PLACEHOLDER}
           defaultValue={values?.website ?? undefined}

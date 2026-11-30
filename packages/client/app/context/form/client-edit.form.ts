@@ -1,4 +1,4 @@
-import { withoutSpaces } from "@usenullish/nullish-common";
+import { withHttps, withoutSpaces } from "@usenullish/nullish-common";
 import type { UseActionStateFn } from "~/context/form/form";
 import { ApiSchema } from "@usenullish/nullish-schema/server";
 import * as z from "zod";
@@ -9,6 +9,7 @@ import type { ApiClientsGetByIdArgs } from "~/lib/api/_clients";
 const FormClientEditSchema = ApiSchema.Clients.UpdateClientRequestSchema.extend({
   version: z.coerce.number(),
   phone: withoutSpaces(ApiSchema.Clients.UpdateClientRequestSchema.shape.phone),
+  website: withHttps(ApiSchema.Clients.UpdateClientRequestSchema.shape.website),
 });
 
 export const buildUseClientEditAction = ({ id }: ApiClientsGetByIdArgs): UseActionStateFn => {

@@ -1,4 +1,4 @@
-import { withoutSpaces } from "@usenullish/nullish-common";
+import { withHttps, withoutSpaces } from "@usenullish/nullish-common";
 import type { UseActionStateFn } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import * as z from "zod";
@@ -8,6 +8,7 @@ import { readOrganizationFormFields } from "~/context/form/_organization.form";
 const FormOrganizationEditSchema = ApiSchema.Organizations.UpdateOrganizationRequestSchema.extend({
   version: z.coerce.number(),
   phone: withoutSpaces(ApiSchema.Organizations.UpdateOrganizationRequestSchema.shape.phone),
+  website: withHttps(ApiSchema.Organizations.UpdateOrganizationRequestSchema.shape.website),
 });
 
 export const buildUseOrganizationEditAction = ({

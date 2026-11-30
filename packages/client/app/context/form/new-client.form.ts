@@ -1,4 +1,4 @@
-import { type Result, withoutSpaces } from "@usenullish/nullish-common";
+import { type Result, withHttps, withoutSpaces } from "@usenullish/nullish-common";
 import { ClientsService } from "~/lib/services/clients.services";
 import type { UseActionStateFn } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
@@ -29,6 +29,7 @@ export const buildUseNewClientAction = ({
 
 const FormCreateClientSchema = ApiSchema.Clients.CreateClientRequestSchema.extend({
   phone: withoutSpaces(ApiSchema.Clients.CreateClientRequestSchema.shape.phone),
+  website: withHttps(ApiSchema.Clients.CreateClientRequestSchema.shape.website),
 });
 
 const submitClient = async ({
