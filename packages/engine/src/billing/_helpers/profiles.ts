@@ -10,7 +10,7 @@ import { type Composites, CompositesSchema } from "@usenullish/nullish-schema/co
 import { selectMany, type SelectManyFilterArgs, type Tx } from "@usenullish/nullish-db";
 import { DbSchema } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
-import { and, eq, inArray, ne, notInArray } from "drizzle-orm";
+import { and, eq, inArray, notInArray } from "drizzle-orm";
 import { EngineError } from "../../errors";
 import { getClient } from "./clients";
 
@@ -220,14 +220,7 @@ export const updateProfile = async ({
   const deleteSettings = async () => {
     await tx
       .delete(DbSchema.Billing.Profiles.ProfileSettingsSchema)
-      .where(
-        and(
-          eq(DbSchema.Billing.Profiles.ProfileSettingsSchema.profileId, profileId),
-          nonNullish(settings) && "id" in settings
-            ? ne(DbSchema.Billing.Profiles.ProfileSettingsSchema.id, settings.id)
-            : undefined,
-        ),
-      );
+      .where(eq(DbSchema.Billing.Profiles.ProfileSettingsSchema.profileId, profileId));
   };
 
   const updateSettings = async ({ id, ...settingsValues }: UpdatedCompositesSettings) => {
@@ -261,11 +254,13 @@ export const updateProfile = async ({
   };
 
   const saveSettings = async () => {
-    if (isNullish(settings)) {
-      return null;
+    if (nonNullish(settings) && "id" in settings) {
+      return await updateSettings(settings);
     }
 
-    return "id" in settings ? await updateSettings(settings) : await insertSettings(settings);
+    await deleteSettings();
+
+    return isNullish(settings) ? null : await insertSettings(settings);
   };
 
   const deleteAccounts = async () => {
@@ -324,8 +319,6 @@ export const updateProfile = async ({
 
     return await Promise.all(newAccounts.map(insertAccount));
   };
-
-  await deleteSettings();
 
   const txSettings = await saveSettings();
 
