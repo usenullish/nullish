@@ -88,7 +88,8 @@ export class McpToolsInvoices extends McpTools {
     this.registerTool({
       title: "create_invoice",
       annotations: WRITE_TOOL,
-      description: "Creates an invoice for an organization. The invoice is created as a draft.",
+      description:
+        "Creates an invoice for an organization. The invoice is created as a draft. The billing settings are not applied automatically: read those of the client (list_client_billing_settings) and, for what they leave empty, those of the organization (list_billing_settings), and pass the due date, the VAT rate and the income account. Without an income account, opening the invoice books the revenue on the default income system account.",
       inputSchema: z.strictObject({
         organizationId: ApiSchema.Organizations.OrganizationSchema.shape.id,
         values: ApiSchema.Invoices.CreateInvoiceRequestSchema,

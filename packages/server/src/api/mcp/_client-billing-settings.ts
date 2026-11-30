@@ -48,7 +48,7 @@ export class McpToolsClientBillingSettings extends McpTools {
       title: "list_client_billing_settings",
       annotations: READ_ONLY_TOOL,
       description:
-        "Returns the billing settings of a client, at most one. They take precedence over the billing settings and the default income system account of the organization, which apply to the null values.",
+        "Returns the billing settings of a client, at most one. They are used to prepare the invoices of the client, before the billing settings of the organization.",
       inputSchema: z.strictObject({
         clientId: ApiSchema.Clients.GetClientsRequestSchema.shape.id,
         query: CommonSchema.Query.ListQuerySchema,
@@ -99,7 +99,7 @@ export class McpToolsClientBillingSettings extends McpTools {
       title: "create_client_billing_setting",
       annotations: WRITE_TOOL,
       description:
-        "Creates the billing settings of a client, which can only have one. They take precedence over the billing settings and the default income system account of the organization, which apply to the null values. The income account must be an income account without child accounts.",
+        "Creates the billing settings of a client, which can only have one. They are used to prepare the invoices of the client, before the billing settings of the organization. The income account must be an income account without child accounts.",
       inputSchema: z.strictObject({
         clientId: ApiSchema.Clients.GetClientsRequestSchema.shape.id,
         values: ApiSchema.ClientBillingSettings.CreateClientBillingSettingRequestSchema,
@@ -125,7 +125,7 @@ export class McpToolsClientBillingSettings extends McpTools {
       title: "update_client_billing_setting",
       annotations: UPDATE_TOOL,
       description:
-        "Updates a client billing setting. Setting a value to null applies the one of the organization again. The current version must be provided for optimistic locking.",
+        "Updates a client billing setting. Setting a value to null leaves it to the organization. The current version must be provided for optimistic locking.",
       inputSchema: z.strictObject({
         id: ApiSchema.ClientBillingSettings.GetClientBillingSettingsRequestSchema.shape.id,
         values: ApiSchema.ClientBillingSettings.UpdateClientBillingSettingRequestSchema,
