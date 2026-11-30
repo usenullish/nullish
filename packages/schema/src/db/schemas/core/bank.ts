@@ -22,7 +22,7 @@ export const BankRelationsSchema = CoreSchema.table(
     // Switzerland and Liechtenstein, a QR-IBAN for QR-bills with a QR reference.
     invoiceIban: pg.text(),
     currency: currencyCodeReference(),
-    accountId: accountIdReference(),
+    accountId: accountIdReference().notNull(),
     ...auditFields(),
   },
   (table) => [

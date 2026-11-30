@@ -49,7 +49,7 @@ export const PostingsSchema = LedgerSchema.table(
     id: primaryKey(),
     organizationId: organizationIdReference(),
     journalEntryId: journalEntryIdReference(),
-    accountId: accountIdReference(),
+    accountId: accountIdReference().notNull(),
     description: pg.text(),
     debit: currencyValue().notNull().default(0n),
     credit: currencyValue().notNull().default(0n),

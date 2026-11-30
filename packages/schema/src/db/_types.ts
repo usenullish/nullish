@@ -34,6 +34,7 @@ interface Db {
   Billing: {
     Clients: typeof DbSchema.Billing.Clients.ClientsSchema;
     Contacts: typeof DbSchema.Billing.Clients.ContactsSchema;
+    Profiles: typeof DbSchema.Billing.Profiles.ProfilesSchema;
     Invoices: typeof DbSchema.Billing.Invoices.InvoicesSchema;
     Lines: typeof DbSchema.Billing.Invoices.LinesSchema;
     InvoiceJournal: typeof DbSchema.Billing.InvoiceJournal.InvoiceJournalEntriesSchema;

@@ -43,7 +43,7 @@ export const clientIdReference = () =>
     .references(() => ClientsSchema.id)
     .notNull();
 
-const clientIdCascadeReference = () =>
+export const clientIdCascadeReference = () =>
   pg
     .uuid()
     .references(() => ClientsSchema.id, { onDelete: "cascade" })
