@@ -135,7 +135,7 @@ describe("OpenOrganizationService", () => {
 
   test("schedules the reminder three days before the end of a trial", async () => {
     await useInitialPlan({ trialDays: 14 });
-    const trigger = spyOn(jobs, "trigger");
+    const trigger = spyOn(jobs, "trigger").mockResolvedValue({ jobId: crypto.randomUUID() });
 
     const result = await open({ withPayments: true });
 
@@ -161,7 +161,7 @@ describe("OpenOrganizationService", () => {
 
   test("schedules the reminder halfway through a trial shorter than six days", async () => {
     await useInitialPlan({ trialDays: 2 });
-    const trigger = spyOn(jobs, "trigger");
+    const trigger = spyOn(jobs, "trigger").mockResolvedValue({ jobId: crypto.randomUUID() });
 
     const result = await open({ withPayments: true });
 
