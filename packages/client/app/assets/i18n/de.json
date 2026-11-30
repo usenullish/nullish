@@ -407,17 +407,12 @@
     },
     "label": {
       "income_account": "Ertragskonto",
-      "billing_settings": "Rechnungseinstellungen",
-      "system_accounts": "Systemkonten",
-      "empty": "Leer"
+      "default": "{value} (Standard)"
     },
     "text": {
       "title": "Profile",
       "empty": "Noch keine Rechnungsprofile.",
       "edit_title": "Rechnungsprofil bearbeiten",
-      "settings_title": "Standardeinstellungen",
-      "settings_description": "Lass ein Feld leer, um die {link} der Organisation zu verwenden.",
-      "accounts_description": "Lass es leer, um den Standard aus den {link} zu verwenden.",
       "delete_title": "{name} löschen?",
       "delete_description": "Das Rechnungsprofil wird vom Kunden entfernt. Diese Aktion kann nicht rückgängig gemacht werden."
     },

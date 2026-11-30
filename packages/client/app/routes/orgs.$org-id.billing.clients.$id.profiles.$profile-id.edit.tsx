@@ -2,6 +2,7 @@ import type { Route } from "./+types/orgs.$org-id.billing.clients.$id.profiles.$
 import { isNullish } from "@usenullish/nullish-common";
 import { Navigate } from "react-router";
 import { ProfileEdit } from "~/components/billing/clients/profiles/profile-edit";
+import { SystemAccountsServer } from "~/context/server/accounts-system.server";
 import { BankRelationsServer } from "~/context/server/bank-relations.server";
 import { ProfilesServer } from "~/context/server/clients+profiles.server";
 import { VatRatesServer } from "~/context/server/vat+rates.server";
@@ -20,13 +21,14 @@ export const handle: RouteHandle = {
 };
 
 export const loader = async (args: Route.LoaderArgs) => {
-  const [profile, vatRates, bankRelations] = await Promise.all([
+  const [profile, vatRates, bankRelations, systemAccounts] = await Promise.all([
     ProfilesServer.create().getProfile(args),
     VatRatesServer.create().listAllVatRates(args),
     BankRelationsServer.create().listAllBankRelations(args),
+    SystemAccountsServer.create().listAllSystemAccounts(args),
   ]);
 
-  return { profile, vatRates, bankRelations };
+  return { profile, vatRates, bankRelations, systemAccounts };
 };
 
 const ProfileEditPage = ({ loaderData }: Route.ComponentProps) => {
@@ -49,6 +51,7 @@ const ProfileEditPage = ({ loaderData }: Route.ComponentProps) => {
       profilesPath={profilesPath}
       vatRates={loaderData.vatRates?.data ?? []}
       bankRelations={loaderData.bankRelations?.data ?? []}
+      systemAccounts={loaderData.systemAccounts?.data ?? []}
     />
   );
 };

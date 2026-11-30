@@ -27,6 +27,16 @@ export class SystemAccountsServer extends ServerLoader {
     });
   }
 
+  async listAllSystemAccounts(
+    args: LoaderFunctionArgs,
+  ): Promise<Option<Api["SystemAccounts"]["Client"]["GetSystemAccountsResponse"]>> {
+    return await this._loadNested({
+      args,
+      errorFallbackMsg: "Unexpected error while loading the system-accounts",
+      loaderWithOrgIdFn: this.#service.listAll,
+    });
+  }
+
   async getSystemAccount(
     args: LoaderFunctionArgs,
   ): Promise<Option<Api["SystemAccounts"]["Client"]["GetSystemAccountResponse"]>> {

@@ -12,11 +12,13 @@ export const NewProfileForm = ({
   pending,
   vatRates,
   bankRelations,
+  systemAccounts,
 }: {
   onAction: (payload: FormData) => void;
   pending: boolean;
   vatRates: Api["VatRates"]["Client"]["VatRate"][];
   bankRelations: Api["BankRelations"]["Client"]["BankRelation"][];
+  systemAccounts: Api["SystemAccounts"]["Client"]["SystemAccount"][];
 }) => {
   const { i18n } = useI18n();
 
@@ -25,7 +27,11 @@ export const NewProfileForm = ({
       <FieldGroup>
         <h1 className="text-xs font-medium">{i18n.billing_profiles.action.create}</h1>
 
-        <ProfileFields vatRates={vatRates} bankRelations={bankRelations} />
+        <ProfileFields
+          vatRates={vatRates}
+          bankRelations={bankRelations}
+          systemAccounts={systemAccounts}
+        />
 
         <Field>
           <Button type="submit" disabled={pending} {...testId(testIds.profiles.create)}>

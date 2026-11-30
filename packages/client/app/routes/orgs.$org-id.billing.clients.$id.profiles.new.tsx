@@ -2,6 +2,7 @@ import type { Route } from "./+types/orgs.$org-id.billing.clients.$id.profiles.n
 import { NewProfile } from "~/components/billing/clients/new/new-profile";
 import { useClient } from "~/context/contexts/client.context";
 import { useOrganization } from "~/context/contexts/organization.context";
+import { SystemAccountsServer } from "~/context/server/accounts-system.server";
 import { BankRelationsServer } from "~/context/server/bank-relations.server";
 import { VatRatesServer } from "~/context/server/vat+rates.server";
 import type { RouteHandle } from "~/kit/router/route-handle";
@@ -17,12 +18,13 @@ export const handle: RouteHandle = {
 };
 
 export const loader = async (args: Route.LoaderArgs) => {
-  const [vatRates, bankRelations] = await Promise.all([
+  const [vatRates, bankRelations, systemAccounts] = await Promise.all([
     VatRatesServer.create().listAllVatRates(args),
     BankRelationsServer.create().listAllBankRelations(args),
+    SystemAccountsServer.create().listAllSystemAccounts(args),
   ]);
 
-  return { vatRates, bankRelations };
+  return { vatRates, bankRelations, systemAccounts };
 };
 
 const NewProfilePage = ({ loaderData }: Route.ComponentProps) => {
@@ -35,6 +37,7 @@ const NewProfilePage = ({ loaderData }: Route.ComponentProps) => {
       clientId={clientId}
       vatRates={loaderData.vatRates?.data ?? []}
       bankRelations={loaderData.bankRelations?.data ?? []}
+      systemAccounts={loaderData.systemAccounts?.data ?? []}
     />
   );
 };

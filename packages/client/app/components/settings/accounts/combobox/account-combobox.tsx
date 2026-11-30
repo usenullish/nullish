@@ -18,6 +18,7 @@ export const AccountCombobox = ({
   postableOnly = false,
   required = true,
   excludedAccountIds = [],
+  placeholder,
   onAccountChange,
 }: {
   id: string;
@@ -26,6 +27,7 @@ export const AccountCombobox = ({
   postableOnly?: boolean;
   required?: boolean;
   excludedAccountIds?: AccountUi["account"]["id"][];
+  placeholder?: string;
   onAccountChange?: (accountId: Option<AccountUi["account"]["id"]>) => void;
 }) => {
   const { i18n } = useI18n();
@@ -61,7 +63,7 @@ export const AccountCombobox = ({
     >
       <ComboboxInput
         id={id}
-        placeholder={i18n.system_accounts.label.search_account}
+        placeholder={placeholder ?? i18n.system_accounts.label.search_account}
         required={required}
       />
 

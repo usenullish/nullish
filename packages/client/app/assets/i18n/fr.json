@@ -407,17 +407,12 @@
     },
     "label": {
       "income_account": "Compte de produits",
-      "billing_settings": "paramètres de facturation",
-      "system_accounts": "comptes système",
-      "empty": "Vide"
+      "default": "{value} (par défaut)"
     },
     "text": {
       "title": "Profils",
       "empty": "Aucun profil de facturation pour l'instant.",
       "edit_title": "Modifier le profil de facturation",
-      "settings_title": "Paramètres par défaut",
-      "settings_description": "Laisse un champ vide pour utiliser les {link} de l'organisation.",
-      "accounts_description": "Laisse-le vide pour utiliser celui par défaut des {link}.",
       "delete_title": "Supprimer {name} ?",
       "delete_description": "Le profil de facturation est retiré du client. Cette action est irréversible."
     },

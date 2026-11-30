@@ -15,10 +15,12 @@ export const NewProfile = ({
   organizationId,
   vatRates,
   bankRelations,
+  systemAccounts,
 }: ApiWithClientIdArgs & {
   organizationId: Api["Organizations"]["Client"]["Organization"]["id"];
   vatRates: Api["VatRates"]["Client"]["VatRate"][];
   bankRelations: Api["BankRelations"]["Client"]["BankRelation"][];
+  systemAccounts: Api["SystemAccounts"]["Client"]["SystemAccount"][];
 }) => {
   const { i18n } = useI18n();
   const { notifySuccess } = useNotify();
@@ -57,6 +59,7 @@ export const NewProfile = ({
       pending={pending}
       vatRates={vatRates}
       bankRelations={bankRelations}
+      systemAccounts={systemAccounts}
     />
   );
 };
