@@ -1,8 +1,8 @@
 {
-  "id": "08542b18-e174-4521-af1e-e5a9e1fb2177",
-  "prevIds": ["f88d5675-454f-4997-86fd-f226d3bfb336"],
   "version": "8",
   "dialect": "postgres",
+  "id": "13fe01e0-067d-4058-8100-ccbe5bca307f",
+  "prevIds": ["f21cdd9d-de9a-45de-9aef-e2d851050008"],
   "ddl": [
     {
       "name": "audit",
