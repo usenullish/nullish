@@ -104,6 +104,7 @@ describe("ExportJob", () => {
       "banking/movement_journal_entries.json",
       "banking/movements.json",
       "banking/statements.json",
+      "billing/client_billing_settings.json",
       "billing/clients.json",
       "billing/contacts.json",
       "billing/invoice_journal_entries.json",
