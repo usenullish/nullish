@@ -1,0 +1,41 @@
+import { describe, expect, test } from "bun:test";
+import { ApiSchema } from "@usenullish/nullish-schema/server";
+import { InvoiceSummariesHandlers } from "../../../src/api/resources/_organizations+invoice-summaries";
+import { createDraftInvoiceWithLine, ResourceTest, testGet, testList } from "./_test-utils";
+
+describe("organization invoice summaries", () => {
+  const context = ResourceTest.init({ resource: InvoiceSummariesHandlers });
+
+  const rootPath = "/billing/invoice-summaries";
+
+  const seed = (organizationId: string): Promise<string> =>
+    createDraftInvoiceWithLine({ db: context.db, organizationId });
+
+  const idOf = ({ invoice }: Record<string, unknown>): unknown => (invoice as { id: string }).id;
+
+  const { GetInvoiceSummariesResponseSchema: listSchema, GetInvoiceSummaryResponseSchema: schema } =
+    ApiSchema.InvoiceSummaries;
+
+  testList({
+    context,
+    schema: listSchema,
+    childPath: (organizationId) => `/organizations/${organizationId}/billing/invoice-summaries`,
+    seed,
+    idOf,
+  });
+
+  testGet({ context, schema, rootPath, resourceKey: "invoiceSummary", seed, idOf });
+
+  test("returns the totals of the lines of the invoice", async () => {
+    const invoiceId = await seed(context.organizationId);
+
+    const response = await context.request({
+      path: `${rootPath}/${invoiceId}`,
+      user: context.owner,
+    });
+
+    const { invoiceSummary } = schema.parse(await response.json());
+
+    expect(invoiceSummary?.amounts.totals).toEqual({ subtotal: 1000n, vat: 0n, total: 1000n });
+  });
+});

@@ -1,0 +1,38 @@
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { type DbInstance, openDb } from "@usenullish/nullish-db";
+import type { TriggerJobs } from "@usenullish/nullish-schema/jobs";
+import { FsStorageProvider } from "@usenullish/nullish-storage/fs";
+import { defineApi } from "../../../src/api";
+
+describe("health", () => {
+  let instance: DbInstance;
+
+  beforeAll(async () => {
+    const opened = await openDb();
+
+    if (opened.status === "error") {
+      throw opened.err;
+    }
+
+    instance = opened.result;
+  });
+
+  afterAll(async () => {
+    await instance.close();
+  });
+
+  test("is public and answers ok", async () => {
+    const { fetch } = defineApi({
+      db: instance,
+      jobs: {} as TriggerJobs,
+      storage: FsStorageProvider.create(),
+      mail: null,
+      payments: null,
+    });
+
+    const response = await fetch(new Request("http://localhost/health"));
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ status: "ok" });
+  });
+});
