@@ -83,9 +83,11 @@ export class ClientsPage extends OnboardingStepsPage {
   async addProfile({
     name,
     paymentTermDays,
+    accountCode,
   }: {
     name: string;
     paymentTermDays: string;
+    accountCode: string;
   }): Promise<void> {
     await this.click(testIds.profiles.add);
 
@@ -93,25 +95,56 @@ export class ClientsPage extends OnboardingStepsPage {
 
     await this.page.getByTestId(testIds.profiles.name).fill(name);
     await this.page.getByTestId(testIds.profiles.paymentTermDays).fill(paymentTermDays);
+    await this.#selectIncomeAccount({ accountCode });
 
     await this.click(testIds.profiles.create);
 
     await expect(this.page).toHaveURL(PROFILES_URL);
   }
 
-  async editProfile({ paymentTermDays }: { paymentTermDays: string }): Promise<void> {
+  async editProfile({
+    paymentTermDays,
+    accountCode,
+  }: {
+    paymentTermDays: string;
+    accountCode: string;
+  }): Promise<void> {
+    await this.#openProfileEdit();
+
+    await this.page.getByTestId(testIds.profiles.paymentTermDays).fill(paymentTermDays);
+    await this.#selectIncomeAccount({ accountCode });
+
+    await this.click(testIds.profiles.save);
+
+    await expect(this.page).toHaveURL(PROFILES_URL);
+  }
+
+  async clearProfile(): Promise<void> {
+    await this.#openProfileEdit();
+
+    await this.page.getByTestId(testIds.profiles.paymentTermDays).fill("");
+    await this.page.getByTestId(testIds.profiles.incomeAccount).getByRole("combobox").fill("");
+
+    await this.click(testIds.profiles.save);
+
+    await expect(this.page).toHaveURL(PROFILES_URL);
+  }
+
+  async #openProfileEdit(): Promise<void> {
     await this.click(testIds.profiles.actions);
     await this.click(testIds.profiles.edit);
 
     await expect(this.page).toHaveURL(
       /\/billing\/clients\/[0-9a-f-]{36}\/profiles\/[0-9a-f-]{36}\/edit$/,
     );
+  }
 
-    await this.page.getByTestId(testIds.profiles.paymentTermDays).fill(paymentTermDays);
-
-    await this.click(testIds.profiles.save);
-
-    await expect(this.page).toHaveURL(PROFILES_URL);
+  async #selectIncomeAccount({ accountCode }: { accountCode: string }): Promise<void> {
+    await this.page
+      .getByTestId(testIds.profiles.incomeAccount)
+      .getByRole("combobox")
+      .fill(accountCode);
+    await this.page.getByRole("option").first().click();
   }
 
   async deleteProfile(): Promise<void> {
@@ -120,13 +153,23 @@ export class ClientsPage extends OnboardingStepsPage {
     await this.click(`${testIds.profiles.delete}-confirm`);
   }
 
-  async assertProfile({ texts }: { texts: string[] }): Promise<void> {
+  async assertProfile({
+    texts,
+    missingTexts = [],
+  }: {
+    texts: string[];
+    missingTexts?: string[];
+  }): Promise<void> {
     const profile = this.page.getByTestId(testIds.profiles.profile);
 
     await expect(profile).toHaveCount(1, TIMEOUT_AVERAGE);
 
     for (const text of texts) {
       await expect(profile).toContainText(text, TIMEOUT_AVERAGE);
+    }
+
+    for (const text of missingTexts) {
+      await expect(profile).not.toContainText(text, TIMEOUT_AVERAGE);
     }
   }
 
