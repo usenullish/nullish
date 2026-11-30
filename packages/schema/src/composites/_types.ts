@@ -12,6 +12,9 @@ interface Composites {
     Select: z.infer<typeof CompositesSchema.JournalSummariesSchema.SelectJournalSummariesSchema>;
     Filter: z.infer<typeof CompositesSchema.JournalSummariesSchema.FilterJournalSummariesSchema>;
   };
+  ClientSummaries: {
+    Select: z.infer<typeof CompositesSchema.ClientSummariesSchema.SelectClientSummariesSchema>;
+  };
   InvoiceSummaries: {
     Select: z.infer<typeof CompositesSchema.InvoiceSummariesSchema.SelectInvoiceSummariesSchema>;
     Amounts: z.infer<typeof CompositesSchema.InvoiceSummariesSchema.InvoiceAmountsSchema>;
