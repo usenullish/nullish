@@ -1,7 +1,7 @@
 import { BillingSchema } from "./_schema";
 import { primaryKey } from "../_common";
 import { organizationIdReference } from "../core/organizations";
-import { accountIdReference } from "../ledger/accounts";
+import { accountIdReferenceOptional } from "../ledger/accounts";
 import { clientIdCascadeReference } from "./clients";
 import * as pg from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
@@ -16,7 +16,7 @@ export const ProfilesSchema = BillingSchema.table(
     organizationId: organizationIdReference(),
     clientId: clientIdCascadeReference(),
     name: pg.text().notNull(),
-    accountId: accountIdReference(),
+    accountId: accountIdReferenceOptional(),
     // billing_settings requires paymentTermDays and has 30 days default
     paymentTermDays: pg.integer(),
     ...billingFields(),

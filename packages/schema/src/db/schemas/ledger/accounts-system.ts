@@ -17,7 +17,7 @@ export const SystemAccountsSchema = LedgerSchema.table(
   {
     id: primaryKey(),
     organizationId: organizationIdReference(),
-    accountId: accountIdReference().notNull(),
+    accountId: accountIdReference(),
     purpose: systemAccountPurpose().notNull(),
     ...auditFields(),
   },
