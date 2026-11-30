@@ -165,6 +165,7 @@ export const InvoiceFields = ({
               }
             }}
             required
+            {...testId(testIds.invoices.issueOn)}
           />
         </Field>
 
@@ -198,7 +199,7 @@ export const InvoiceFields = ({
         />
       </Field>
 
-      <Field>
+      <Field {...testId(testIds.invoices.incomeAccount)}>
         <FieldLabel htmlFor={incomeAccountId}>{i18n.billing.label.income_account}</FieldLabel>
         <IncomeAccountCombobox
           key={clientSettings?.id}

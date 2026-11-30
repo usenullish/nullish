@@ -4,6 +4,7 @@ import { ClientsPage } from "./page-objects/clients.page";
 
 const getClientsPage = initTestSuite(ClientsPage);
 
+const client = { name: "E2E Client" };
 const contact = { firstName: "Alex", lastName: "Muster" };
 const editedLastName = "Beispiel";
 const billingSettings = { paymentTermDays: "10", accountCode: "3200" };
@@ -25,12 +26,14 @@ test("signs up and creates an organization", async () => {
   await clientsPage.letsGo();
 
   await clientsPage.assertOnboardingVisible();
+
+  clientsPage.rememberOrganization();
 });
 
 test("creates a client", async () => {
   const clientsPage = getClientsPage();
 
-  await clientsPage.createClient({ name: "E2E Client" });
+  await clientsPage.createClient(client);
 });
 
 test("opens the contacts of the client", async () => {
@@ -101,4 +104,18 @@ test("goes back to the details of the client", async () => {
   const clientsPage = getClientsPage();
 
   await clientsPage.openDetailsTab();
+});
+
+test("prefills a new invoice with the billing settings of the client", async () => {
+  const clientsPage = getClientsPage();
+
+  await clientsPage.openBillingSettingsTab();
+
+  await clientsPage.saveBillingSettings(billingSettings);
+
+  await clientsPage.openHome();
+
+  await clientsPage.startInvoice({ clientName: client.name });
+
+  await clientsPage.assertInvoicePrefilled(billingSettings);
 });

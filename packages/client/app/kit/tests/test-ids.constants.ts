@@ -80,7 +80,9 @@ export const testIds = {
   },
   invoices: {
     client: "input-invoice-client",
+    issueOn: "input-invoice-issue-on",
     dueOn: "input-invoice-due-on",
+    incomeAccount: "input-invoice-income-account",
     create: "btn-invoice-create",
     edit: "link-invoice-edit",
     save: "btn-invoice-save",

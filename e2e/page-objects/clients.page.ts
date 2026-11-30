@@ -124,6 +124,25 @@ export class ClientsPage extends OnboardingStepsPage {
     await expect(this.#incomeAccount()).toHaveValue("", TIMEOUT_AVERAGE);
   }
 
+  async assertInvoicePrefilled({
+    paymentTermDays,
+    accountCode,
+  }: {
+    paymentTermDays: string;
+    accountCode: string;
+  }): Promise<void> {
+    const dueOn = new Date(await this.page.getByTestId(testIds.invoices.issueOn).inputValue());
+    dueOn.setUTCDate(dueOn.getUTCDate() + Number(paymentTermDays));
+
+    await expect(this.page.getByTestId(testIds.invoices.dueOn)).toHaveValue(
+      dueOn.toISOString().slice(0, 10),
+      TIMEOUT_AVERAGE,
+    );
+    await expect(
+      this.page.getByTestId(testIds.invoices.incomeAccount).getByRole("combobox"),
+    ).toHaveValue(new RegExp(`^${accountCode} · `), TIMEOUT_AVERAGE);
+  }
+
   async #reopenBillingSettingsTab(): Promise<void> {
     await this.openDetailsTab();
     await this.openBillingSettingsTab();

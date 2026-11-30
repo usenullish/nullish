@@ -49,13 +49,17 @@ export class OnboardingStepsPage extends BankingPage {
     await expect(this.page).toHaveURL(/\/billing\/clients\/[0-9a-f-]{36}$/);
   }
 
-  async createInvoice({ clientName }: { clientName: string }): Promise<void> {
+  async startInvoice({ clientName }: { clientName: string }): Promise<void> {
     await this.click(`${testIds.onboarding.task}-invoice`);
 
     await expect(this.page).toHaveURL(/\/billing\/invoices\/new$/);
 
     await this.page.getByTestId(testIds.invoices.client).getByRole("combobox").fill(clientName);
     await this.page.getByRole("option", { name: clientName }).click();
+  }
+
+  async createInvoice({ clientName }: { clientName: string }): Promise<void> {
+    await this.startInvoice({ clientName });
 
     await this.click(testIds.invoices.create);
 
