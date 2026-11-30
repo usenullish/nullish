@@ -9,6 +9,7 @@ export * from "./format/amount";
 export * from "./format/date";
 export * from "./format/decimal";
 export * from "./format/iban";
+export * from "./format/url";
 export * from "./utils/json";
 export * from "./utils/language";
 export * from "./asserts/strings";

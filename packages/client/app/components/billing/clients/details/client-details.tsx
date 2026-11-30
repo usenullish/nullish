@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { isEmptyString, nonNullish } from "@usenullish/nullish-common";
+import { formatUrl, isEmptyString, nonNullish } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { Button } from "~/ui/components/button";
 import { useOrganization } from "~/context/contexts/organization.context";
@@ -44,7 +44,10 @@ export const ClientDetails = ({
     },
     { label: i18n.core.label.email, value: client.email },
     { label: i18n.core.label.phone, value: client.phone },
-    { label: i18n.organizations.label.website, value: client.website },
+    {
+      label: i18n.organizations.label.website,
+      value: nonNullish(client.website) ? formatUrl(client.website) : null,
+    },
   ];
 
   return (
