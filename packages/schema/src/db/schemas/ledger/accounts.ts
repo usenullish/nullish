@@ -33,8 +33,6 @@ export const AccountsSchema = LedgerSchema.table(
   ],
 );
 
-export const accountIdReference = () =>
-  pg
-    .uuid()
-    .references(() => AccountsSchema.id)
-    .notNull();
+export const accountIdReferenceOptional = () => pg.uuid().references(() => AccountsSchema.id);
+
+export const accountIdReference = () => accountIdReferenceOptional().notNull();
