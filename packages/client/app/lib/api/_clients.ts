@@ -13,5 +13,5 @@ export interface ApiContactsGetByIdArgs {
 }
 
 export interface ApiProfilesGetByIdArgs {
-  id: NonNullable<Api["Profiles"]["Client"]["GetProfileResponse"]["profile"]>["id"];
+  id: NonNullable<Api["Profiles"]["Client"]["GetProfileResponse"]["profile"]>["profile"]["id"];
 }

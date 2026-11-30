@@ -18,10 +18,10 @@ export const DeleteProfile = ({
 
   return (
     <DeleteRecord
-      delete={() => ProfilesService.create().delete({ id: profile.id })}
+      delete={() => ProfilesService.create().delete({ id: profile.profile.id })}
       texts={{
         title: replacePlaceholders(i18n.billing_profiles.text.delete_title, {
-          "{name}": profile.name,
+          "{name}": profile.profile.name,
         }),
         description: i18n.billing_profiles.text.delete_description,
         success: i18n.billing_profiles.toast.delete_success,

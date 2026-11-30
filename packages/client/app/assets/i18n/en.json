@@ -407,12 +407,17 @@
     },
     "label": {
       "income_account": "Income account",
-      "default": "Organization's default"
+      "billing_settings": "billing settings",
+      "system_accounts": "system accounts",
+      "empty": "Empty"
     },
     "text": {
       "title": "Profiles",
       "empty": "No billing profile yet.",
       "edit_title": "Edit billing profile",
+      "settings_title": "Default settings",
+      "settings_description": "Leave a field empty to use the organization's {link}.",
+      "accounts_description": "Leave it empty to use the default from {link}.",
       "delete_title": "Delete {name}?",
       "delete_description": "The billing profile is removed from the client. This action is irreversible."
     },

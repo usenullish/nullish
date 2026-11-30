@@ -24,7 +24,7 @@ export const ProfileActions = ({
 
   return (
     <RecordActions
-      record={profile}
+      record={profile.profile}
       testId={testIds.profiles.actions}
       items={
         <WriteGuard>
@@ -32,7 +32,7 @@ export const ProfileActions = ({
             render={
               <Link
                 to={BillingPath.create({ organizationId: organization.id }).to({
-                  path: `/clients/${clientId}/profiles/${profile.id}/edit`,
+                  path: `/clients/${clientId}/profiles/${profile.profile.id}/edit`,
                 })}
               />
             }

@@ -366,11 +366,19 @@ const I18nContactsSchema = z.strictObject({
 const I18nBilling_profilesSchema = z.strictObject({
   action: z.strictObject({ create: z.string(), add: z.string() }),
   state: z.strictObject({ creating: z.string() }),
-  label: z.strictObject({ income_account: z.string(), default: z.string() }),
+  label: z.strictObject({
+    income_account: z.string(),
+    billing_settings: z.string(),
+    system_accounts: z.string(),
+    empty: z.string(),
+  }),
   text: z.strictObject({
     title: z.string(),
     empty: z.string(),
     edit_title: z.string(),
+    settings_title: z.string(),
+    settings_description: z.string(),
+    accounts_description: z.string(),
     delete_title: z.string(),
     delete_description: z.string(),
   }),

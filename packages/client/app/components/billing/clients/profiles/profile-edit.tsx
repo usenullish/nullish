@@ -29,7 +29,7 @@ export const ProfileEdit = ({
   const navigate = useNavigate();
   const location = useLocation();
 
-  const editAction = buildUseProfileEditAction({ id: profile.id });
+  const editAction = buildUseProfileEditAction({ id: profile.profile.id });
 
   const editWithToastAction = useActionWithNotifyError({
     action: async (prevState, formData) => {
@@ -53,7 +53,7 @@ export const ProfileEdit = ({
 
   return (
     <form onSubmit={buildFormSubmit({ onAction })} className="mx-auto w-full max-w-2xl py-10">
-      <input type="hidden" name="version" value={profile.version} />
+      <input type="hidden" name="version" value={profile.profile.version} />
 
       <FieldGroup>
         <h1 className="text-xs font-medium">{i18n.billing_profiles.text.edit_title}</h1>

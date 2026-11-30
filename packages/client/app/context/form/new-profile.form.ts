@@ -1,7 +1,7 @@
 import type { Result } from "@usenullish/nullish-common";
 import type { UseActionStateFn } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
-import { ProfileFormFieldsSchema, readProfileFormFields } from "~/context/form/_profile.form";
+import { FORM_SETTINGS, readProfileFormFields } from "~/context/form/_profile.form";
 import { ProfilesService } from "~/lib/services/clients+profiles.services";
 import type { ApiWithClientIdArgs } from "~/lib/api/_clients";
 
@@ -26,9 +26,12 @@ export const buildUseNewProfileAction = ({
   return useNewProfileAction;
 };
 
-const FormCreateProfileSchema = ApiSchema.Profiles.CreateProfileRequestSchema.extend(
-  ProfileFormFieldsSchema.shape,
-);
+const FormCreateProfileSchema = ApiSchema.Profiles.CreateProfileRequestSchema.extend({
+  settings: ApiSchema.Profiles.CreateProfileRequestSchema.shape.settings
+    .unwrap()
+    .extend(FORM_SETTINGS)
+    .nullable(),
+});
 
 const submitProfile = async ({
   formData,

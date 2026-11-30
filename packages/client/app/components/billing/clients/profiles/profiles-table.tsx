@@ -1,5 +1,6 @@
-import { isNullish, type Nullable } from "@usenullish/nullish-common";
+import { isNullish, type Nullish, type Option } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
+import { SystemAccountPurpose } from "@usenullish/nullish-schema/db";
 import {
   Table,
   TableBody,
@@ -34,18 +35,21 @@ export const ProfilesTable = ({
   const vatRateLabels = new Map(vatRates.map((rate) => [rate.id, formatVatRate(rate)]));
   const bankRelationNames = new Map(bankRelations.map(({ id, name }) => [id, name]));
 
-  const labelOf = ({ id, labels }: { id: Nullable<string>; labels: Map<string, string> }): string =>
+  const labelOf = ({ id, labels }: { id: Nullish<string>; labels: Map<string, string> }): string =>
     isNullish(id) ? "—" : (labels.get(id) ?? "—");
+
+  const incomeAccountIdOf = ({ accounts }: (typeof profiles)[number]): Option<string> =>
+    accounts.find(({ purpose }) => purpose === SystemAccountPurpose.DEFAULT_INCOME)?.accountId;
 
   return (
     <Table>
       <TableHeader>
         <TableRow>
           <TableHead>{i18n.core.label.name}</TableHead>
-          <TableHead>{i18n.billing_profiles.label.income_account}</TableHead>
           <TableHead>{i18n.billing.label.payment_term_days}</TableHead>
           <TableHead>{i18n.invoices.label.vat_rate}</TableHead>
           <TableHead>{i18n.invoices.label.bank_relation}</TableHead>
+          <TableHead>{i18n.billing_profiles.label.income_account}</TableHead>
           <TableHead className="w-px" />
         </TableRow>
       </TableHeader>
@@ -59,17 +63,17 @@ export const ProfilesTable = ({
           </TableRow>
         ) : (
           profiles.map((profile) => (
-            <TableRow key={profile.id} {...testId(testIds.profiles.profile)}>
-              <TableCell className="whitespace-normal">{profile.name}</TableCell>
+            <TableRow key={profile.profile.id} {...testId(testIds.profiles.profile)}>
+              <TableCell className="whitespace-normal">{profile.profile.name}</TableCell>
+              <TableCell>{profile.settings?.paymentTermDays ?? "—"}</TableCell>
               <TableCell className="whitespace-normal">
-                {labelOf({ id: profile.accountId, labels: accountLabels })}
-              </TableCell>
-              <TableCell>{profile.paymentTermDays ?? "—"}</TableCell>
-              <TableCell className="whitespace-normal">
-                {labelOf({ id: profile.vatRateId, labels: vatRateLabels })}
+                {labelOf({ id: profile.settings?.vatRateId, labels: vatRateLabels })}
               </TableCell>
               <TableCell className="whitespace-normal">
-                {labelOf({ id: profile.bankRelationId, labels: bankRelationNames })}
+                {labelOf({ id: profile.settings?.bankRelationId, labels: bankRelationNames })}
+              </TableCell>
+              <TableCell className="whitespace-normal">
+                {labelOf({ id: incomeAccountIdOf(profile), labels: accountLabels })}
               </TableCell>
               <TableCell className="w-px">
                 <ProfileActions profile={profile} clientId={clientId} />

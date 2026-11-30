@@ -407,12 +407,17 @@
     },
     "label": {
       "income_account": "Conto di ricavi",
-      "default": "Predefinito dell'organizzazione"
+      "billing_settings": "impostazioni di fatturazione",
+      "system_accounts": "conti di sistema",
+      "empty": "Vuoto"
     },
     "text": {
       "title": "Profili",
       "empty": "Ancora nessun profilo di fatturazione.",
       "edit_title": "Modifica profilo di fatturazione",
+      "settings_title": "Impostazioni predefinite",
+      "settings_description": "Lascia vuoto un campo per usare le {link} dell'organizzazione.",
+      "accounts_description": "Lascialo vuoto per usare quello predefinito dei {link}.",
       "delete_title": "Eliminare {name}?",
       "delete_description": "Il profilo di fatturazione viene rimosso dal cliente. Questa azione è irreversibile."
     },
