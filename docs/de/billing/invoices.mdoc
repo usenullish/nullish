@@ -14,6 +14,8 @@ Wirf zuerst einen Blick in **Einstellungen → Rechnungsstellung**. Drei Standar
 - **Standard-MWST-Satz**: ist bei neuen Rechnungen schon gewählt.
 - **Standard-Bankkonto**: dieses Konto steht auf deinen QR-Rechnungen und wird beim Erfassen von Zahlungen verwendet.
 
+Ein Kunde kann [eigene](/de/billing/clients/) haben.
+
 Für QR-Rechnungen brauchst du zudem ein [Bankkonto](/de/banking/bank-accounts/) und die vollständige Adresse deiner Organisation unter **Einstellungen → Details**.
 
 ## Eine Rechnung erstellen
@@ -26,9 +28,11 @@ Für QR-Rechnungen brauchst du zudem ein [Bankkonto](/de/banking/bank-accounts/)
 
 3. Wähle den **MWST-Satz**. Er gilt für die ganze Rechnung.
 
-4. Wähle die **Währung**. Für eine Fremdwährung gib den **Wechselkurs** ein.
+4. Wähle ein **Ertragskonto**, wenn der Ertrag nicht auf das Standardkonto gehen soll.
 
-5. Erfasse die Positionen mit **Position hinzufügen**: **Beschreibung**, **Menge** und **Einzelpreis**. Soll etwas vom Total abgezogen werden, nimm den Typ **Rabatt**.
+5. Wähle die **Währung**. Für eine Fremdwährung gib den **Wechselkurs** ein.
+
+6. Erfasse die Positionen mit **Position hinzufügen**: **Beschreibung**, **Menge** und **Einzelpreis**. Soll etwas vom Total abgezogen werden, nimm den Typ **Rabatt**.
 
 {% /steps %}
 
@@ -36,7 +40,7 @@ Die neue Rechnung ist ein **Entwurf**. Du kannst noch Positionen hinzufügen und
 
 ## Ausstellen
 
-Ist alles bereit, wähle **Ausstellen**. nullish vergibt die Rechnungsnummer, bucht die Rechnung im Journal und erzeugt die Zahlungsreferenz. Ab dann sind die Positionen fix.
+Ist alles bereit, wähle **Ausstellen**. nullish vergibt die Rechnungsnummer, bucht die Rechnung im Journal und erzeugt die Zahlungsreferenz. Ab dann sind Angaben und Positionen fix.
 
 {% aside %}
 Rechnungsnummern zählen pro Kunde hoch. Zahlungsreferenzen sind zufällig, damit niemand daraus ablesen kann, wie viele

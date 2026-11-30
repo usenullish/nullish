@@ -14,6 +14,8 @@ Passe par **Paramètres → Facturation**. Trois valeurs par défaut t'évitent 
 - **Taux de TVA par défaut** : présélectionné sur les nouvelles factures.
 - **Compte bancaire par défaut** : le compte imprimé sur tes factures QR et utilisé pour saisir les paiements.
 
+Un client peut avoir [les siennes](/fr/billing/clients/).
+
 Pour les factures QR, il te faut aussi un [compte bancaire](/fr/banking/bank-accounts/) et l'adresse complète de ton organisation sous **Paramètres → Détails**.
 
 ## Créer une facture
@@ -26,9 +28,11 @@ Pour les factures QR, il te faut aussi un [compte bancaire](/fr/banking/bank-acc
 
 3. Choisis le **Taux TVA**. Il vaut pour toute la facture.
 
-4. Choisis la **Devise**. Pour une devise étrangère, indique le **Taux de change**.
+4. Choisis un **Compte de produits** si le revenu ne doit pas aller sur celui par défaut.
 
-5. Ajoute les lignes avec **Ajouter une ligne** : une **Description**, une **Quantité** et un **Prix unitaire**. Le type **Rabais** sert pour une ligne à déduire du total.
+5. Choisis la **Devise**. Pour une devise étrangère, indique le **Taux de change**.
+
+6. Ajoute les lignes avec **Ajouter une ligne** : une **Description**, une **Quantité** et un **Prix unitaire**. Le type **Rabais** sert pour une ligne à déduire du total.
 
 {% /steps %}
 
@@ -36,7 +40,7 @@ La nouvelle facture est un **Brouillon**. Tu peux encore ajouter et retirer des 
 
 ## L'émettre
 
-Quand elle est prête, choisis **Émettre**. nullish lui attribue son numéro, la comptabilise dans ton journal et génère sa référence de paiement. Dès là, ses lignes sont figées.
+Quand elle est prête, choisis **Émettre**. nullish lui attribue son numéro, la comptabilise dans ton journal et génère sa référence de paiement. Dès là, ses données et ses lignes sont figées.
 
 {% aside %}
 Les numéros de facture se suivent par client. Les références de paiement sont aléatoires : elles ne

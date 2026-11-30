@@ -14,6 +14,8 @@ Have a look at **Settings → Billing**. Three defaults save you typing on every
 - **Default VAT rate**: preselected on new invoices.
 - **Default bank account**: the account printed on your QR-bills and used when recording payments.
 
+A client can have [its own](/en/billing/clients/).
+
 For QR-bills, you also need a [bank account](/en/banking/bank-accounts/) and your organization's full address under **Settings → Details**.
 
 ## Create an invoice
@@ -26,9 +28,11 @@ For QR-bills, you also need a [bank account](/en/banking/bank-accounts/) and you
 
 3. Pick the **VAT rate**. It applies to the whole invoice.
 
-4. Pick the **Currency**. For a foreign currency, enter the **Exchange rate**.
+4. Pick an **Income account** if the revenue shouldn't go to your default one.
 
-5. Add the lines with **Add a line**: a **Description**, a **Quantity** and a **Unit price**. Use the **Discount** type for a line that's taken off the total.
+5. Pick the **Currency**. For a foreign currency, enter the **Exchange rate**.
+
+6. Add the lines with **Add a line**: a **Description**, a **Quantity** and a **Unit price**. Use the **Discount** type for a line that's taken off the total.
 
 {% /steps %}
 
@@ -36,7 +40,7 @@ The new invoice is a **Draft**. You can still add and remove lines, or delete it
 
 ## Open it
 
-When it's ready, choose **Open**. nullish gives the invoice its number, books it in your journal and generates its payment reference. From then on its lines can't change.
+When it's ready, choose **Open**. nullish gives the invoice its number, books it in your journal and generates its payment reference. From then on its details and lines can't change.
 
 {% aside %}
 Invoice numbers count up per client. Payment references are random, so they don't reveal how many
