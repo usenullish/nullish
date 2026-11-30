@@ -60,7 +60,7 @@ describe("invoice lines", () => {
       path: `${rootPath}/${lineId}`,
       method: "PATCH",
       user: context.owner,
-      body: { unitPrice: { __bigint__: "1" } },
+      body: { type: InvoiceLineType.ITEM, unitPrice: { __bigint__: "1" } },
     });
 
     expect(response.status).toBe(422);
