@@ -1,6 +1,6 @@
-import { useActionState, useId } from "react";
+import { useActionState, useId, useState } from "react";
 import { useRevalidator } from "react-router";
-import { isNullish, nonNullish, type Option } from "@usenullish/nullish-common";
+import { isNullish, nonNullish, type Option, toLocalDateString } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { buildUseClientBillingSettingsEditAction } from "~/context/form/client-billing-settings-edit.form";
@@ -24,6 +24,7 @@ import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import { useNotify } from "~/kit/notifications/notify.hook";
 import { useActionWithNotifyError } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
+import { selectableInvoiceVatRates } from "~/kit/utils/vat-rates.utils";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
 import type { ApiWithClientIdArgs } from "~/lib/api/_clients";
 import { testId } from "~/kit/tests/test.utils";
@@ -33,6 +34,8 @@ export const ClientBillingSettingsEdit = ({
   clientId,
   settings,
   vatRates,
+  vatMethods,
+  periods,
   bankRelations,
   defaultIncome,
 }: ApiWithClientIdArgs & {
@@ -40,6 +43,8 @@ export const ClientBillingSettingsEdit = ({
     Api["ClientBillingSettings"]["Client"]["GetClientBillingSettingsResponse"]["data"][number]
   >;
   vatRates: Api["VatRates"]["Client"]["VatRate"][];
+  vatMethods: Api["VatMethods"]["Client"]["VatMethod"][];
+  periods: Api["Periods"]["Client"]["Period"][];
   bankRelations: Api["BankRelations"]["Client"]["BankRelation"][];
   defaultIncome: Option<Api["SystemAccounts"]["Client"]["SystemAccount"]>;
 }) => {
@@ -56,6 +61,16 @@ export const ClientBillingSettingsEdit = ({
 
   const defaultLabel = (value: string): string =>
     replacePlaceholders(i18n.billing.label.default, { "{value}": value });
+
+  const [today] = useState(() => toLocalDateString(new Date()));
+
+  const selectableVatRates = selectableInvoiceVatRates({
+    vatRates,
+    selectedId: settings?.vatRateId,
+    date: today,
+    vatMethods,
+    periods,
+  });
 
   const defaultVatRate = vatRates.find(({ id }) => id === billingSettings?.vatRateId);
 
@@ -133,7 +148,7 @@ export const ClientBillingSettingsEdit = ({
           <VatRateSelect
             id={vatRateId}
             name="vatRateId"
-            vatRates={vatRates}
+            vatRates={selectableVatRates}
             defaultValue={settings?.vatRateId ?? null}
             emptyLabel={defaultLabel(
               isNullish(defaultVatRate)

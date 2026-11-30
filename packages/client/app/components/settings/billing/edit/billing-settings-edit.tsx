@@ -1,5 +1,6 @@
-import { useActionState, useId } from "react";
+import { useActionState, useId, useState } from "react";
 import { useRevalidator } from "react-router";
+import { toLocalDateString } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { buildUseBillingSettingsEditAction } from "~/context/form/billing-settings-edit.form";
@@ -18,6 +19,7 @@ import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
 import { useActionWithNotifyError } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
+import { selectableInvoiceVatRates } from "~/kit/utils/vat-rates.utils";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
 
 type VatRate = Api["VatRates"]["Client"]["VatRate"];
@@ -26,10 +28,14 @@ type BankRelation = Api["BankRelations"]["Client"]["BankRelation"];
 export const BillingSettingsEdit = ({
   billingSettings,
   vatRates,
+  vatMethods,
+  periods,
   bankRelations,
 }: {
   billingSettings: Api["BillingSettings"]["Client"]["GetBillingSettingsResponse"]["data"][number];
   vatRates: VatRate[];
+  vatMethods: Api["VatMethods"]["Client"]["VatMethod"][];
+  periods: Api["Periods"]["Client"]["Period"][];
   bankRelations: BankRelation[];
 }) => {
   const { i18n } = useI18n();
@@ -38,6 +44,16 @@ export const BillingSettingsEdit = ({
   const paymentTermDaysId = useId();
   const vatRateId = useId();
   const bankRelationId = useId();
+
+  const [today] = useState(() => toLocalDateString(new Date()));
+
+  const selectableVatRates = selectableInvoiceVatRates({
+    vatRates,
+    selectedId: billingSettings.vatRateId,
+    date: today,
+    vatMethods,
+    periods,
+  });
 
   const bankRelationItems = [
     { value: null, label: i18n.billing.label.no_bank_relation },
@@ -93,7 +109,7 @@ export const BillingSettingsEdit = ({
           <VatRateSelect
             id={vatRateId}
             name="vatRateId"
-            vatRates={vatRates}
+            vatRates={selectableVatRates}
             defaultValue={billingSettings.vatRateId}
           />
         </Field>

@@ -1,4 +1,4 @@
-import { isNullish, nonNullish, type Option } from "@usenullish/nullish-common";
+import { isNullish, nonNullish, type Nullish, type Option } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
 import {
   ACQUISITION_TAX_TYPES,
@@ -98,6 +98,19 @@ export const isInvoiceVatRateUsableOn = ({
 
   return isNullish(method) || rate.type === INVOICE_VAT_TYPES[method.paymentMethod];
 };
+
+export const selectableInvoiceVatRates = ({
+  vatRates,
+  selectedId,
+  ...rest
+}: {
+  vatRates: VatRate[];
+  selectedId: Nullish<VatRate["id"]>;
+  date: string;
+  vatMethods: VatMethod[];
+  periods: Period[];
+}): VatRate[] =>
+  vatRates.filter((rate) => rate.id === selectedId || isInvoiceVatRateUsableOn({ rate, ...rest }));
 
 const findVatMethodOn = ({
   date,

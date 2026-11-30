@@ -1,17 +1,17 @@
 import type { Route } from "./+types/orgs.$org-id.billing.settings.general";
 import { isNullish } from "@usenullish/nullish-common";
 import { useBillingSettings } from "~/context/contexts/billing-settings.context";
-import { VatRatesServer } from "~/context/server/vat+rates.server";
+import { loadVatAndPeriod } from "~/context/loaders/vat-period.loader.server";
 import { BankRelationsServer } from "~/context/server/bank-relations.server";
 import { BillingSettingsEdit } from "~/components/settings/billing/edit/billing-settings-edit";
 
 export const loader = async (args: Route.LoaderArgs) => {
-  const [vatRates, bankRelations] = await Promise.all([
-    VatRatesServer.create().listAllVatRates(args),
+  const [vatAndPeriod, bankRelations] = await Promise.all([
+    loadVatAndPeriod(args),
     BankRelationsServer.create().listAllBankRelations(args),
   ]);
 
-  return { vatRates, bankRelations };
+  return { ...vatAndPeriod, bankRelations };
 };
 
 const BillingSettingsPage = ({ loaderData }: Route.ComponentProps) => {
@@ -24,7 +24,9 @@ const BillingSettingsPage = ({ loaderData }: Route.ComponentProps) => {
   return (
     <BillingSettingsEdit
       billingSettings={billingSettings}
-      vatRates={loaderData.vatRates?.data ?? []}
+      vatRates={loaderData.rates?.data ?? []}
+      vatMethods={loaderData.methods?.data ?? []}
+      periods={loaderData.periods?.data ?? []}
       bankRelations={loaderData.bankRelations?.data ?? []}
     />
   );
