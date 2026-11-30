@@ -115,6 +115,14 @@ export const encodeBankRelationSummaryResponse = ({
     : null,
 });
 
+export const encodeClientSummaryResponse = ({
+  client,
+  billingSettings,
+}: Composites["ClientSummaries"]["Select"]) => ({
+  client: encodeAuditFieldsResponse(client),
+  billingSettings: nonNullish(billingSettings) ? encodeAuditFieldsResponse(billingSettings) : null,
+});
+
 export const encodeVatMethodSummaryResponse = ({
   vatMethod,
   period,

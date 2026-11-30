@@ -136,6 +136,7 @@ const EXPECTED_TOOLS = [
   "create_client_billing_setting",
   "update_client_billing_setting",
   "delete_client_billing_setting",
+  "list_client_summaries",
   "list_invoices",
   "get_invoice",
   "create_invoice",
