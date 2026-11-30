@@ -18,6 +18,7 @@ export const AccountCombobox = ({
   postableOnly = false,
   required = true,
   excludedAccountIds = [],
+  filter = () => true,
   placeholder,
   onAccountChange,
 }: {
@@ -27,6 +28,7 @@ export const AccountCombobox = ({
   postableOnly?: boolean;
   required?: boolean;
   excludedAccountIds?: AccountUi["account"]["id"][];
+  filter?: (accountUi: AccountUi) => boolean;
   placeholder?: string;
   onAccountChange?: (accountId: Option<AccountUi["account"]["id"]>) => void;
 }) => {
@@ -41,6 +43,7 @@ export const AccountCombobox = ({
     postableOnly ? accounts.filter(({ account }) => !parentIds.has(account.id)) : accounts
   )
     .filter(({ account }) => !excludedAccountIds.includes(account.id))
+    .filter(filter)
     .toSorted((a, b) => a.account.code.localeCompare(b.account.code));
 
   const selected = accounts.find(({ account }) => account.id === accountId) ?? null;

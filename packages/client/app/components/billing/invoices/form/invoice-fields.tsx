@@ -11,6 +11,7 @@ import { Field, FieldLabel } from "~/ui/components/field";
 import { Input } from "~/ui/components/input";
 import { VatRateSelect } from "~/components/settings/vat/rates/select/vat-rate-select";
 import { ClientCombobox } from "~/components/billing/clients/combobox/client-combobox";
+import { IncomeAccountCombobox } from "~/components/billing/income-account/income-account-combobox";
 import { CurrencyFields } from "~/components/core/currency-fields";
 import { useBillingSettings } from "~/context/contexts/billing-settings.context";
 import { useI18n } from "~/kit/i18n/i18n.context";
@@ -48,6 +49,7 @@ export const InvoiceFields = ({
   const issueOnId = useId();
   const dueOnId = useId();
   const vatRateId = useId();
+  const incomeAccountId = useId();
 
   const billingSettings = useBillingSettings();
 
@@ -149,6 +151,11 @@ export const InvoiceFields = ({
           value={vatRate}
           onValueChange={setVatRate}
         />
+      </Field>
+
+      <Field>
+        <FieldLabel htmlFor={incomeAccountId}>{i18n.billing.label.income_account}</FieldLabel>
+        <IncomeAccountCombobox id={incomeAccountId} incomeAccountId={invoice?.incomeAccountId} />
       </Field>
 
       <CurrencyFields

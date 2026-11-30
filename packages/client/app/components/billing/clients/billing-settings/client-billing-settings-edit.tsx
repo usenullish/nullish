@@ -2,7 +2,6 @@ import { useActionState, useId } from "react";
 import { useRevalidator } from "react-router";
 import { isNullish, nonNullish, type Option } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
-import { AccountType } from "@usenullish/nullish-schema/db";
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { buildUseClientBillingSettingsEditAction } from "~/context/form/client-billing-settings-edit.form";
 import { Button } from "~/ui/components/button";
@@ -15,7 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/ui/components/select";
-import { AccountCombobox } from "~/components/settings/accounts/combobox/account-combobox";
+import { IncomeAccountCombobox } from "~/components/billing/income-account/income-account-combobox";
 import { VatRateSelect } from "~/components/settings/vat/rates/select/vat-rate-select";
 import { useBillingSettings } from "~/context/contexts/billing-settings.context";
 import { useAccountsUi } from "~/kit/data/accounts.hooks";
@@ -54,10 +53,6 @@ export const ClientBillingSettingsEdit = ({
   const vatRateId = useId();
   const bankRelationId = useId();
   const incomeAccountId = useId();
-
-  const notIncomeAccountIds = accounts
-    .filter(({ account: { type } }) => type !== AccountType.INCOME)
-    .map(({ account: { id } }) => id);
 
   const defaultLabel = (value: string): string =>
     replacePlaceholders(i18n.billing.label.default, { "{value}": value });
@@ -170,16 +165,12 @@ export const ClientBillingSettingsEdit = ({
 
         <Field {...testId(testIds.clientBillingSettings.incomeAccount)}>
           <FieldLabel htmlFor={incomeAccountId}>{i18n.billing.label.income_account}</FieldLabel>
-          <AccountCombobox
+          <IncomeAccountCombobox
             id={incomeAccountId}
-            name="incomeAccountId"
-            defaultAccountId={settings?.incomeAccountId ?? undefined}
-            excludedAccountIds={notIncomeAccountIds}
+            incomeAccountId={settings?.incomeAccountId}
             placeholder={
               isNullish(defaultIncomeAccount) ? undefined : defaultLabel(defaultIncomeAccount.label)
             }
-            required={false}
-            postableOnly
           />
         </Field>
 
