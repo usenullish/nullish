@@ -703,6 +703,19 @@ interface Api {
       >;
     };
   };
+  ClientSummaries: {
+    Server: {
+      GetClientSummariesResponse: z.input<
+        typeof ApiSchema.ClientSummaries.GetClientSummariesResponseSchema
+      >;
+    };
+    Client: {
+      ClientSummary: z.infer<typeof ApiSchema.ClientSummaries.ClientSummarySchema>;
+      GetClientSummariesResponse: z.infer<
+        typeof ApiSchema.ClientSummaries.GetClientSummariesResponseSchema
+      >;
+    };
+  };
   VatMethodSummaries: {
     Server: {
       GetVatMethodSummariesResponse: z.input<

@@ -1,3 +1,4 @@
+import type { Nullable, Option } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
 import {
   Combobox,
@@ -16,10 +17,12 @@ export const ClientCombobox = ({
   id,
   name,
   defaultClientId,
+  onClientChange,
 }: {
   id: string;
   name: string;
   defaultClientId?: Client["id"];
+  onClientChange?: (clientId: Option<Client["id"]>) => void;
 }) => {
   const { i18n } = useI18n();
   const clients = useClients();
@@ -31,6 +34,7 @@ export const ClientCombobox = ({
       items={items}
       name={name}
       defaultValue={items.find(({ id }) => id === defaultClientId) ?? null}
+      onValueChange={(client: Nullable<Client>) => onClientChange?.(client?.id)}
       itemToStringLabel={({ name }: Client) => name}
       itemToStringValue={({ id }: Client) => id}
       isItemEqualToValue={(item: Client, value: Client) => item.id === value.id}

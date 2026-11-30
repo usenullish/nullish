@@ -3,6 +3,7 @@ import {
   isNullish,
   nonNullish,
   type Nullable,
+  type Nullish,
   type Option,
   toLocalDateString,
 } from "@usenullish/nullish-common";
@@ -20,6 +21,8 @@ import { testId } from "~/kit/tests/test.utils";
 import { testIds } from "~/kit/tests/test-ids.constants";
 
 type VatRate = Api["VatRates"]["Client"]["VatRate"];
+type ClientSummary = Api["ClientSummaries"]["Client"]["ClientSummary"];
+type ClientBillingSettings = NonNullable<ClientSummary["billingSettings"]>;
 
 const dueDate = ({ issueOn, days }: { issueOn: string; days: Option<number> }): string => {
   const date = new Date(issueOn);
@@ -38,11 +41,13 @@ export const InvoiceFields = ({
   vatRates,
   vatMethods,
   periods,
+  clientSummaries = [],
 }: {
   invoice?: Api["InvoiceSummaries"]["Client"]["InvoiceSummary"]["invoice"];
   vatRates: VatRate[];
   vatMethods: Api["VatMethods"]["Client"]["VatMethod"][];
   periods: Api["Periods"]["Client"]["Period"][];
+  clientSummaries?: ClientSummary[];
 }) => {
   const { i18n } = useI18n();
   const clientId = useId();
@@ -62,18 +67,50 @@ export const InvoiceFields = ({
         : toLocalDateString(invoice.dueOn),
   );
   const [dueOnEdited, setDueOnEdited] = useState(nonNullish(invoice));
-  const [vatRate, setVatRate] = useState<Nullable<VatRate["id"]>>(() => {
-    if (nonNullish(invoice)) {
-      return invoice.vatRateId;
+
+  const usableVatRate = (vatRateId: Nullish<VatRate["id"]>): Nullable<VatRate["id"]> => {
+    const rate = vatRates.find(({ id }) => id === vatRateId);
+
+    return nonNullish(rate) &&
+      isInvoiceVatRateUsableOn({ rate, date: issueOn, vatMethods, periods })
+      ? rate.id
+      : null;
+  };
+
+  const [vatRate, setVatRate] = useState<Nullable<VatRate["id"]>>(() =>
+    nonNullish(invoice) ? invoice.vatRateId : usableVatRate(billingSettings?.vatRateId),
+  );
+  const [vatRateEdited, setVatRateEdited] = useState(false);
+  const [incomeAccount, setIncomeAccount] = useState<
+    Nullish<ClientBillingSettings["incomeAccountId"]>
+  >(invoice?.incomeAccountId);
+  const [incomeAccountEdited, setIncomeAccountEdited] = useState(false);
+
+  const [clientSettings, setClientSettings] = useState<Nullish<ClientBillingSettings>>();
+
+  const paymentTermDays = clientSettings?.paymentTermDays ?? billingSettings?.paymentTermDays;
+
+  const applyClientSettings = (selectedClientId: Option<ClientSummary["client"]["id"]>) => {
+    const settings = clientSummaries.find(
+      ({ client: { id } }) => id === selectedClientId,
+    )?.billingSettings;
+
+    setClientSettings(settings);
+
+    if (!dueOnEdited) {
+      setDueOn(
+        dueDate({ issueOn, days: settings?.paymentTermDays ?? billingSettings?.paymentTermDays }),
+      );
     }
 
-    const defaultRate = vatRates.find(({ id }) => id === billingSettings?.vatRateId);
+    if (!vatRateEdited) {
+      setVatRate(usableVatRate(settings?.vatRateId ?? billingSettings?.vatRateId));
+    }
 
-    return nonNullish(defaultRate) &&
-      isInvoiceVatRateUsableOn({ rate: defaultRate, date: issueOn, vatMethods, periods })
-      ? defaultRate.id
-      : null;
-  });
+    if (!incomeAccountEdited) {
+      setIncomeAccount(settings?.incomeAccountId);
+    }
+  };
 
   const validRates = vatRates.filter((rate) =>
     isInvoiceVatRateUsableOn({ rate, date: issueOn, vatMethods, periods }),
@@ -85,7 +122,12 @@ export const InvoiceFields = ({
         <FieldLabel htmlFor={clientId}>
           {i18n.invoices.label.client} <span aria-hidden="true">*</span>
         </FieldLabel>
-        <ClientCombobox id={clientId} name="clientId" defaultClientId={invoice?.clientId} />
+        <ClientCombobox
+          id={clientId}
+          name="clientId"
+          defaultClientId={invoice?.clientId}
+          onClientChange={isNullish(invoice) ? applyClientSettings : undefined}
+        />
       </Field>
 
       <div className="grid grid-cols-2 gap-4">
@@ -103,7 +145,7 @@ export const InvoiceFields = ({
                 setDueOn(
                   dueDate({
                     issueOn: $event.target.value,
-                    days: billingSettings?.paymentTermDays,
+                    days: paymentTermDays,
                   }),
                 );
               }
@@ -149,13 +191,24 @@ export const InvoiceFields = ({
           name="vatRateId"
           vatRates={validRates}
           value={vatRate}
-          onValueChange={setVatRate}
+          onValueChange={(value) => {
+            setVatRate(value);
+            setVatRateEdited(true);
+          }}
         />
       </Field>
 
       <Field>
         <FieldLabel htmlFor={incomeAccountId}>{i18n.billing.label.income_account}</FieldLabel>
-        <IncomeAccountCombobox id={incomeAccountId} incomeAccountId={invoice?.incomeAccountId} />
+        <IncomeAccountCombobox
+          key={clientSettings?.id}
+          id={incomeAccountId}
+          incomeAccountId={incomeAccount}
+          onAccountChange={(accountId) => {
+            setIncomeAccount(accountId);
+            setIncomeAccountEdited(true);
+          }}
+        />
       </Field>
 
       <CurrencyFields

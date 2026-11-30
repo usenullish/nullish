@@ -14,12 +14,14 @@ export const NewInvoiceForm = ({
   vatRates,
   vatMethods,
   periods,
+  clientSummaries,
 }: {
   onAction: (payload: FormData) => void;
   pending: boolean;
   vatRates: Api["VatRates"]["Client"]["VatRate"][];
   vatMethods: Api["VatMethods"]["Client"]["VatMethod"][];
   periods: Api["Periods"]["Client"]["Period"][];
+  clientSummaries: Api["ClientSummaries"]["Client"]["ClientSummary"][];
 }) => {
   const { i18n } = useI18n();
 
@@ -30,7 +32,12 @@ export const NewInvoiceForm = ({
       <FieldGroup>
         <h1 className="text-xs font-medium">{i18n.invoices.action.create}</h1>
 
-        <InvoiceFields vatRates={vatRates} vatMethods={vatMethods} periods={periods} />
+        <InvoiceFields
+          vatRates={vatRates}
+          vatMethods={vatMethods}
+          periods={periods}
+          clientSummaries={clientSummaries}
+        />
 
         <Field>
           <Button type="submit" disabled={pending} {...testId(testIds.invoices.create)}>

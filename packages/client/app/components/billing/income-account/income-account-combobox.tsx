@@ -7,10 +7,12 @@ export const IncomeAccountCombobox = ({
   id,
   incomeAccountId,
   placeholder,
+  onAccountChange,
 }: {
   id: string;
   incomeAccountId: Option<Nullable<AccountUi["account"]["id"]>>;
   placeholder?: string;
+  onAccountChange?: (accountId: Option<AccountUi["account"]["id"]>) => void;
 }) => (
   <AccountCombobox
     id={id}
@@ -18,6 +20,7 @@ export const IncomeAccountCombobox = ({
     defaultAccountId={incomeAccountId ?? undefined}
     filter={({ account: { type } }) => type === AccountType.INCOME}
     placeholder={placeholder}
+    onAccountChange={onAccountChange}
     required={false}
     postableOnly
   />

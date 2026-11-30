@@ -12,6 +12,7 @@ import * as ClientsSchema from "./api/clients";
 import * as ContactsSchema from "./api/clients+contacts";
 import * as ClientBillingSettingsSchema from "./api/clients+billing+settings";
 import * as InvoicesSchema from "./api/invoices";
+import * as ClientSummariesSchema from "./api/client-summaries";
 import * as InvoiceSummariesSchema from "./api/invoice-summaries";
 import * as InvoicesOpenSchema from "./api/invoices+open";
 import * as InvoicesPaySchema from "./api/invoices+pay";
@@ -87,6 +88,7 @@ const ApiSchema = {
   Clients: ClientsSchema,
   Contacts: ContactsSchema,
   ClientBillingSettings: ClientBillingSettingsSchema,
+  ClientSummaries: ClientSummariesSchema,
   Invoices: InvoicesSchema,
   InvoiceSummaries: InvoiceSummariesSchema,
   Lines: LinesSchema,

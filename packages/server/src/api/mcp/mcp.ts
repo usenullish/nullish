@@ -33,6 +33,7 @@ import { McpToolsClients } from "./_clients";
 import { McpToolsContacts } from "./_contacts";
 import { McpToolsClientBillingSettings } from "./_client-billing-settings";
 import { McpToolsInvoices } from "./_invoices";
+import { McpToolsClientSummaries } from "./_client-summaries";
 import { McpToolsInvoiceSummaries } from "./_invoice-summaries";
 import { McpToolsJournalSummaries } from "./_journal-summaries";
 import { McpToolsInvoicesLines } from "./_invoices-lines";
@@ -84,6 +85,7 @@ export class McpHandler {
       McpToolsClients.create({ server, args, readOnly }),
       McpToolsContacts.create({ server, args, readOnly }),
       McpToolsClientBillingSettings.create({ server, args, readOnly }),
+      McpToolsClientSummaries.create({ server, args, readOnly }),
       McpToolsInvoices.create({ server, args, readOnly }),
       McpToolsInvoiceSummaries.create({ server, args, readOnly }),
       McpToolsJournalSummaries.create({ server, args, readOnly }),

@@ -3,6 +3,7 @@ import { NewInvoice } from "~/components/billing/invoices/new/new-invoice";
 import { useOrganization } from "~/context/contexts/organization.context";
 import type { RouteHandle } from "~/kit/router/route-handle";
 import { loadVatAndPeriod } from "~/context/loaders/vat-period.loader.server";
+import { ClientSummariesServer } from "~/context/server/client-summaries.server";
 import { BillingPath } from "~/navigation";
 
 export const handle: RouteHandle = {
@@ -14,7 +15,12 @@ export const handle: RouteHandle = {
 };
 
 export const loader = async (args: Route.LoaderArgs) => {
-  return await loadVatAndPeriod(args);
+  const [vatAndPeriod, clientSummaries] = await Promise.all([
+    loadVatAndPeriod(args),
+    ClientSummariesServer.create().listAll(args),
+  ]);
+
+  return { ...vatAndPeriod, clientSummaries };
 };
 
 const NewInvoicesPage = ({ loaderData }: Route.ComponentProps) => {
@@ -26,6 +32,7 @@ const NewInvoicesPage = ({ loaderData }: Route.ComponentProps) => {
       vatRates={loaderData.rates?.data ?? []}
       vatMethods={loaderData.methods?.data ?? []}
       periods={loaderData.periods?.data ?? []}
+      clientSummaries={loaderData.clientSummaries?.data ?? []}
     />
   );
 };

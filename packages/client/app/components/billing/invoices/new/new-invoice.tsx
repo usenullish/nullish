@@ -16,11 +16,13 @@ export const NewInvoice = ({
   vatRates,
   vatMethods,
   periods,
+  clientSummaries,
 }: {
   organizationId: Api["Organizations"]["Client"]["Organization"]["id"];
   vatRates: Api["VatRates"]["Client"]["VatRate"][];
   vatMethods: Api["VatMethods"]["Client"]["VatMethod"][];
   periods: Api["Periods"]["Client"]["Period"][];
+  clientSummaries: Api["ClientSummaries"]["Client"]["ClientSummary"][];
 }) => {
   const { i18n } = useI18n();
   const { notifySuccess } = useNotify();
@@ -65,6 +67,7 @@ export const NewInvoice = ({
       vatRates={vatRates}
       vatMethods={vatMethods}
       periods={periods}
+      clientSummaries={clientSummaries}
     />
   );
 };
