@@ -60,6 +60,18 @@ export const testIds = {
   clients: {
     name: "input-client-name",
     create: "btn-client-create",
+    tab: "link-client-tab",
+  },
+  contacts: {
+    contact: "text-contact",
+    add: "link-contact-add",
+    firstName: "input-contact-first-name",
+    lastName: "input-contact-last-name",
+    create: "btn-contact-create",
+    save: "btn-contact-save",
+    actions: "btn-contact-actions",
+    edit: "link-contact-edit",
+    delete: "btn-contact-delete",
   },
   invoices: {
     client: "input-invoice-client",

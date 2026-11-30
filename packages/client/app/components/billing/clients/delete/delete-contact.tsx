@@ -4,6 +4,7 @@ import { ContactsService } from "~/lib/services/clients+contacts.services";
 import { nonNullish } from "@usenullish/nullish-common";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const DeleteContact = ({
   contact,
@@ -32,6 +33,7 @@ export const DeleteContact = ({
       open={open}
       onOpenChange={onOpenChange}
       onDeleted={onDeleted}
+      testId={`${testIds.contacts.delete}-confirm`}
     />
   );
 };

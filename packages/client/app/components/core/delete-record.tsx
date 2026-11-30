@@ -17,6 +17,8 @@ import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
 import { useActionWithNotifyError } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
+import { testId } from "~/kit/tests/test.utils";
+import type { TestId } from "~/kit/tests/test-id";
 
 export const DeleteRecord = ({
   delete: deleteRecord,
@@ -24,12 +26,14 @@ export const DeleteRecord = ({
   open,
   onOpenChange,
   onDeleted,
+  testId: tid,
 }: {
   delete: () => Promise<Result<void>>;
   texts: { title: string; description: string; success: string; error: string };
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onDeleted?: () => Promise<void>;
+  testId?: TestId;
 }) => {
   const { i18n } = useI18n();
   const { notifySuccess } = useNotify();
@@ -64,7 +68,7 @@ export const DeleteRecord = ({
 
           <AlertDialogFooter>
             <AlertDialogCancel disabled={pending}>{i18n.core.action.cancel}</AlertDialogCancel>
-            <AlertDialogAction type="submit" disabled={pending}>
+            <AlertDialogAction type="submit" disabled={pending} {...testId(tid)}>
               {pending ? i18n.core.state.deleting : i18n.core.action.delete}
             </AlertDialogAction>
           </AlertDialogFooter>
