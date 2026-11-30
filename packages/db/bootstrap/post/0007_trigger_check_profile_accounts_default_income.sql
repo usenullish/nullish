@@ -17,5 +17,6 @@ END;
 $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER enforce_profile_accounts_default_income
-BEFORE INSERT OR UPDATE OF account_id, purpose ON billing.profile_accounts FOR EACH ROW
+BEFORE INSERT OR UPDATE OF account_id,
+purpose ON billing.profile_accounts FOR EACH ROW
 EXECUTE FUNCTION billing.check_profile_accounts_default_income ();
