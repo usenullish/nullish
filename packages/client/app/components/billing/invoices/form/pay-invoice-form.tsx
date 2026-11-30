@@ -13,6 +13,7 @@ import {
 } from "~/ui/components/select";
 import { CurrencyFields } from "~/components/core/currency-fields";
 import { useBillingSettings } from "~/context/contexts/billing-settings.context";
+import { useInvoiceClientBillingSettings } from "~/context/contexts/invoice.context";
 import { useCurrencyDecimals } from "~/kit/data/currencies.hooks";
 import { amountStep } from "~/kit/utils/amount.utils";
 import { useI18n } from "~/kit/i18n/i18n.context";
@@ -36,6 +37,7 @@ export const PayInvoiceForm = ({
   const bankRelationId = useId();
   const [today] = useState(() => toLocalDateString(new Date()));
   const billingSettings = useBillingSettings();
+  const clientBillingSettings = useInvoiceClientBillingSettings();
 
   const bankRelationItems = [
     { value: null, label: i18n.billing.label.no_bank_relation },
@@ -60,7 +62,9 @@ export const PayInvoiceForm = ({
             <Select
               items={bankRelationItems}
               name="bankRelationId"
-              defaultValue={billingSettings?.bankRelationId ?? null}
+              defaultValue={
+                clientBillingSettings?.bankRelationId ?? billingSettings?.bankRelationId ?? null
+              }
             >
               <SelectTrigger id={bankRelationId} className="w-full">
                 <SelectValue />

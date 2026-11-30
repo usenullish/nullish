@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from "~/ui/components/select";
 import { useBillingSettings } from "~/context/contexts/billing-settings.context";
+import { useInvoiceClientBillingSettings } from "~/context/contexts/invoice.context";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useDefaultTemplateLanguages, useFormatLanguage } from "~/kit/format/language.hooks";
 import { DEFAULT_TEMPLATE } from "~/context/constants/templates.constants";
@@ -33,6 +34,7 @@ export const PdfInvoiceForm = ({
 }) => {
   const { i18n } = useI18n();
   const billingSettings = useBillingSettings();
+  const clientBillingSettings = useInvoiceClientBillingSettings();
   const formatLanguage = useFormatLanguage();
   const defaultLanguages = useDefaultTemplateLanguages();
   const templateId = useId();
@@ -127,7 +129,9 @@ export const PdfInvoiceForm = ({
           <Select
             items={bankRelationItems}
             name="bankRelationId"
-            defaultValue={billingSettings?.bankRelationId ?? null}
+            defaultValue={
+              clientBillingSettings?.bankRelationId ?? billingSettings?.bankRelationId ?? null
+            }
           >
             <SelectTrigger id={bankRelationId} className="w-full">
               <SelectValue />

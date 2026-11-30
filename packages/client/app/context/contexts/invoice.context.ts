@@ -12,6 +12,14 @@ export const useInvoice = () => {
   return invoice;
 };
 
+export const InvoiceClientBillingSettingsContext =
+  createContext<
+    Option<Api["InvoiceSummaries"]["Client"]["InvoiceSummary"]["clientBillingSettings"]>
+  >(undefined);
+
+export const useInvoiceClientBillingSettings = () =>
+  useContext(InvoiceClientBillingSettingsContext);
+
 export const NonNullishInvoiceAmountsContext =
   createContext<Option<Api["InvoiceSummaries"]["Client"]["InvoiceSummary"]["amounts"]>>(undefined);
 
