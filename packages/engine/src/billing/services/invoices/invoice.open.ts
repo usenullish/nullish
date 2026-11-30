@@ -41,6 +41,7 @@ type JournalInsertPostings = Composites["Journal"]["Insert"]["postings"];
 type JournalInsertPosting = JournalInsertPostings[number];
 
 type SystemAccount = Records["Ledger"]["SystemAccounts"]["Select"];
+type SystemAccountId = Pick<SystemAccount, "accountId">;
 type SystemAccountsByPurpose = Record<SystemAccountPurpose, Option<SystemAccount>>;
 
 type Vat = VatData & { account: SystemAccount };
@@ -96,12 +97,21 @@ export class OpenInvoiceService extends InvoiceService {
           ? await this.#loadVat({ tx, ...invoice, vatRateId })
           : undefined;
 
-        // 6. Assert + map system accounts and vat
-        const { accountsReceivable, incomeAccount, roundingAccount } =
-          this.#assertAndMapSystemAccounts({
-            systemAccounts,
-            organizationId: invoice.organizationId,
-          });
+        // 6. Assert + map system accounts + vat + income account
+        const {
+          accountsReceivable,
+          incomeAccount: systemIncomeAccount,
+          roundingAccount,
+        } = this.#assertAndMapSystemAccounts({
+          systemAccounts,
+          organizationId: invoice.organizationId,
+        });
+
+        const { incomeAccount } = this.#assertAndMapIncomeAccount({
+          incomeAccountId: invoice.incomeAccountId,
+          organizationId: invoice.organizationId,
+          systemIncomeAccount,
+        });
 
         const vat = this.#assertAndMapVat({
           systemAccounts,
@@ -188,9 +198,9 @@ export class OpenInvoiceService extends InvoiceService {
     invoice,
     ...rest
   }: {
-    incomeAccount: SystemAccount;
-    roundingAccount: SystemAccount;
-    accountsReceivable: SystemAccount;
+    incomeAccount: SystemAccountId;
+    roundingAccount: SystemAccountId;
+    accountsReceivable: SystemAccountId;
     invoiceTotal: InvoiceTotal;
     invoice: Invoice;
     vat: Option<Vat>;
@@ -217,9 +227,9 @@ export class OpenInvoiceService extends InvoiceService {
     vat,
     ...rest
   }: {
-    incomeAccount: SystemAccount;
-    roundingAccount: SystemAccount;
-    accountsReceivable: SystemAccount;
+    incomeAccount: SystemAccountId;
+    roundingAccount: SystemAccountId;
+    accountsReceivable: SystemAccountId;
     invoiceTotal: InvoiceTotal;
     invoice: Invoice;
     vat: Option<Vat>;
@@ -250,9 +260,9 @@ export class OpenInvoiceService extends InvoiceService {
     invoiceTotal: { total: invoiceTotal, roundingDifference },
     postingCommon,
   }: {
-    incomeAccount: SystemAccount;
-    roundingAccount: SystemAccount;
-    accountsReceivable: SystemAccount;
+    incomeAccount: SystemAccountId;
+    roundingAccount: SystemAccountId;
+    accountsReceivable: SystemAccountId;
     invoiceTotal: InvoiceTotal;
     postingCommon: Pick<JournalInsertPosting, "currency" | "exchangeRate">;
   }): JournalInsertPostings {
@@ -305,9 +315,9 @@ export class OpenInvoiceService extends InvoiceService {
     },
     postingCommon,
   }: {
-    incomeAccount: SystemAccount;
-    roundingAccount: SystemAccount;
-    accountsReceivable: SystemAccount;
+    incomeAccount: SystemAccountId;
+    roundingAccount: SystemAccountId;
+    accountsReceivable: SystemAccountId;
     invoiceTotal: InvoiceTotal;
     vat: Vat;
     postingCommon: Pick<JournalInsertPosting, "currency" | "exchangeRate">;
@@ -406,6 +416,25 @@ export class OpenInvoiceService extends InvoiceService {
     });
   }
 
+  #assertAndMapIncomeAccount({
+    organizationId,
+    incomeAccountId,
+    systemIncomeAccount,
+  }: {
+    systemIncomeAccount: Option<SystemAccount>;
+  } & Pick<Invoice, "incomeAccountId" | "organizationId">): { incomeAccount: SystemAccountId } {
+    const incomeAccount = nonNullish(incomeAccountId)
+      ? { accountId: incomeAccountId }
+      : systemIncomeAccount;
+
+    assertNonNullish(
+      incomeAccount,
+      `Organization ${organizationId} has no specific income account nor default_income system account`,
+    );
+
+    return { incomeAccount };
+  }
+
   #assertAndMapSystemAccounts({
     systemAccounts: {
       debtor: accountsReceivable,
@@ -417,17 +446,12 @@ export class OpenInvoiceService extends InvoiceService {
     systemAccounts: SystemAccountsByPurpose;
   } & Pick<Invoice, "organizationId">): {
     accountsReceivable: SystemAccount;
-    incomeAccount: SystemAccount;
+    incomeAccount: Option<SystemAccount>;
     roundingAccount: SystemAccount;
   } {
     assertNonNullish(
       accountsReceivable,
       `Organization ${organizationId} has no debtor system account`,
-    );
-
-    assertNonNullish(
-      incomeAccount,
-      `Organization ${organizationId} has no default_income system account`,
     );
 
     assertNonNullish(

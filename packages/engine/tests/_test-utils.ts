@@ -283,6 +283,7 @@ export const createDraftInvoice = async (
     currency?: string;
     exchangeRate?: number;
     vatRateId?: string | null;
+    incomeAccountId?: string;
   },
 ): Promise<string> => {
   const [row] = await db
@@ -294,6 +295,7 @@ export const createDraftInvoice = async (
       currency: args.currency ?? "CHF",
       exchangeRate: args.exchangeRate,
       vatRateId: args.vatRateId,
+      incomeAccountId: args.incomeAccountId,
     })
     .returning();
   assertNonNullish(row);

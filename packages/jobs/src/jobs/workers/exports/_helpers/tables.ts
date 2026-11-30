@@ -5,6 +5,7 @@ import {
   DbCollectionStatements,
 } from "@usenullish/nullish-engine/banking";
 import {
+  DbCollectionClientBillingSettings,
   DbCollectionClients,
   DbCollectionContacts,
   DbCollectionInvoiceJournal,
@@ -42,7 +43,7 @@ interface ExportCollection<T> {
 
 export interface ExportTable<T = unknown, TChild = unknown> {
   collection: ExportCollection<T> & { build: () => Promise<T[]> };
-  childCollection?: ExportCollection<TChild> & { build(parents: T[]): Promise<TChild[]> };
+  childCollections?: (ExportCollection<TChild> & { build(parents: T[]): Promise<TChild[]> })[];
 }
 
 type SelectClients = Records["Billing"]["Clients"]["Select"];
@@ -151,18 +152,35 @@ export const buildExportTables = ({
         schema: ApiSchema.Clients.ClientsResponseSchema,
         build: () => listAll({ list: (query) => DbCollectionClients.create(args).list(query) }),
       },
-      childCollection: {
-        table: DbSchema.Billing.Clients.ContactsSchema,
-        schema: ApiSchema.Contacts.ContactsResponseSchema,
-        build: (parents: SelectClients[]) =>
-          listChildren({
-            parents,
-            list:
-              ({ id }) =>
-              (query) =>
-                DbCollectionContacts.create({ ...storeArgs, foreignKeyId: id }).list(query),
-          }),
-      },
+      childCollections: [
+        {
+          table: DbSchema.Billing.Clients.ContactsSchema,
+          schema: ApiSchema.Contacts.ContactsResponseSchema,
+          build: (parents: SelectClients[]) =>
+            listChildren({
+              parents,
+              list:
+                ({ id }) =>
+                (query) =>
+                  DbCollectionContacts.create({ ...storeArgs, foreignKeyId: id }).list(query),
+            }),
+        },
+        {
+          table: DbSchema.Billing.ClientBilling.ClientBillingSettingsSchema,
+          schema: ApiSchema.ClientBillingSettings.ClientBillingSettingsResponseSchema,
+          build: (parents: SelectClients[]) =>
+            listChildren({
+              parents,
+              list:
+                ({ id }) =>
+                (query) =>
+                  DbCollectionClientBillingSettings.create({
+                    ...storeArgs,
+                    foreignKeyId: id,
+                  }).list(query),
+            }),
+        },
+      ],
     },
     {
       collection: {
@@ -170,18 +188,20 @@ export const buildExportTables = ({
         schema: ApiSchema.Invoices.InvoiceSchema,
         build: () => listAll({ list: (query) => DbCollectionInvoices.create(args).list(query) }),
       },
-      childCollection: {
-        table: DbSchema.Billing.Invoices.LinesSchema,
-        schema: ApiSchema.Lines.LinesResponseSchema,
-        build: (parents: SelectInvoices[]) =>
-          listChildren({
-            parents,
-            list:
-              ({ id }) =>
-              (query) =>
-                DbCollectionLines.create({ ...storeArgs, foreignKeyId: id }).list(query),
-          }),
-      },
+      childCollections: [
+        {
+          table: DbSchema.Billing.Invoices.LinesSchema,
+          schema: ApiSchema.Lines.LinesResponseSchema,
+          build: (parents: SelectInvoices[]) =>
+            listChildren({
+              parents,
+              list:
+                ({ id }) =>
+                (query) =>
+                  DbCollectionLines.create({ ...storeArgs, foreignKeyId: id }).list(query),
+            }),
+        },
+      ],
     },
     {
       collection: {
@@ -198,18 +218,20 @@ export const buildExportTables = ({
         build: () =>
           listAll({ list: (query) => DbCollectionBankRelations.create(args).list(query) }),
       },
-      childCollection: {
-        table: DbSchema.Banking.Movements.MovementsSchema,
-        schema: ApiSchema.BankMovements.BankMovementSchema,
-        build: (parents: SelectBankRelations[]) =>
-          listChildren({
-            parents,
-            list:
-              ({ id }) =>
-              (query) =>
-                DbCollectionMovements.create({ ...storeArgs, foreignKeyId: id }).list(query),
-          }),
-      },
+      childCollections: [
+        {
+          table: DbSchema.Banking.Movements.MovementsSchema,
+          schema: ApiSchema.BankMovements.BankMovementSchema,
+          build: (parents: SelectBankRelations[]) =>
+            listChildren({
+              parents,
+              list:
+                ({ id }) =>
+                (query) =>
+                  DbCollectionMovements.create({ ...storeArgs, foreignKeyId: id }).list(query),
+            }),
+        },
+      ],
     },
     {
       collection: {

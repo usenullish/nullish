@@ -26,15 +26,16 @@ describe("buildExportTables", () => {
   });
 
   test("lists every table of the organization once", () => {
-    const names = tables.flatMap(({ collection, childCollection }) => [
+    const names = tables.flatMap(({ collection, childCollections = [] }) => [
       nameOf(collection.table),
-      ...(isNullish(childCollection) ? [] : [nameOf(childCollection.table)]),
+      ...childCollections.map(({ table }) => nameOf(table)),
     ]);
 
     expect(names.sort()).toEqual([
       "banking.movement_journal_entries",
       "banking.movements",
       "banking.statements",
+      "billing.client_billing_settings",
       "billing.clients",
       "billing.contacts",
       "billing.invoice_journal_entries",
@@ -55,19 +56,19 @@ describe("buildExportTables", () => {
     ]);
   });
 
-  test("lists the contacts, the lines and the movements per parent", () => {
+  test("lists the contacts, the billing settings, the lines and the movements per parent", () => {
     const children = Object.fromEntries(
-      tables.flatMap(({ collection, childCollection }) =>
-        isNullish(childCollection)
+      tables.flatMap(({ collection, childCollections }) =>
+        isNullish(childCollections)
           ? []
-          : [[nameOf(collection.table), nameOf(childCollection.table)]],
+          : [[nameOf(collection.table), childCollections.map(({ table }) => nameOf(table))]],
       ),
     );
 
     expect(children).toEqual({
-      "billing.clients": "billing.contacts",
-      "billing.invoices": "billing.lines",
-      "core.bank_relations": "banking.movements",
+      "billing.clients": ["billing.contacts", "billing.client_billing_settings"],
+      "billing.invoices": ["billing.lines"],
+      "core.bank_relations": ["banking.movements"],
     });
   });
 });

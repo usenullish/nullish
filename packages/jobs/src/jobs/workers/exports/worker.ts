@@ -1,7 +1,6 @@
 import {
   assertNonNullish,
   encodeWithCodecs,
-  nonNullish,
   type Result,
   tryCatch,
 } from "@usenullish/nullish-common";
@@ -74,7 +73,7 @@ export class ExportsWorker {
   async #exportTables(): Promise<File[]> {
     const files: File[] = [];
 
-    for (const { collection, childCollection } of buildExportTables({
+    for (const { collection, childCollections = [] } of buildExportTables({
       storeArgs: this.#storeArgs,
       organizationId: this.#organizationId,
     })) {
@@ -82,7 +81,7 @@ export class ExportsWorker {
 
       files.push(this.#toFile({ ...collection, rows }));
 
-      if (nonNullish(childCollection)) {
+      for (const childCollection of childCollections) {
         files.push(this.#toFile({ ...childCollection, rows: await childCollection.build(rows) }));
       }
     }
