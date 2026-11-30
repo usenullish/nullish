@@ -4,6 +4,7 @@ import { organizationIdReference } from "../core/organizations";
 import * as pg from "drizzle-orm/pg-core";
 import { auditFields } from "../_audit";
 import { organizationPolicies } from "../_policies";
+import { accountIdReferenceOptional } from "../ledger/accounts";
 import { clientIdReference } from "./clients";
 import { currencyValue } from "../_currency";
 import { monetaryFields } from "../_monetary";
@@ -25,6 +26,7 @@ export const InvoicesSchema = BillingSchema.table(
     issueOn: date().notNull(),
     dueOn: date(),
     ...monetaryFields(),
+    incomeAccountId: accountIdReferenceOptional(),
     ...auditFields(),
   },
   (table) => [

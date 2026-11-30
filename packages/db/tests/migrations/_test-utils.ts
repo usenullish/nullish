@@ -362,7 +362,13 @@ export const createDraftInvoice = async (
   db: TestDb,
   organizationId: string,
   clientId: string,
-  overrides: { currency?: string; exchangeRate?: number; vatRateId?: string; issueOn?: Date } = {},
+  overrides: {
+    currency?: string;
+    exchangeRate?: number;
+    vatRateId?: string;
+    issueOn?: Date;
+    incomeAccountId?: string;
+  } = {},
 ): Promise<string> => {
   const [row] = await db
     .insert(invoices)
@@ -373,6 +379,7 @@ export const createDraftInvoice = async (
       currency: overrides.currency ?? "CHF",
       exchangeRate: overrides.exchangeRate ?? 1,
       vatRateId: overrides.vatRateId,
+      incomeAccountId: overrides.incomeAccountId,
     })
     .returning();
   assertNonNullish(row);
