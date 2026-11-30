@@ -65,7 +65,7 @@ export const LinesSchema = BillingSchema.table(
     // We denormalize the organization_id in child tables such as "lines"
     // to improve the deletion process, notably the cleanup of the audit table,
     // which is also indexed by the same field. Furthermore, it improves RLS performance,
-    // // as no join on the parent table is required to assert permissions.
+    // as no join on the parent table is required to assert permissions.
     organizationId: organizationIdReference(),
     invoiceId: invoiceIdCascadeReference(),
     type: lineType().notNull(),

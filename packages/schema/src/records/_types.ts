@@ -147,6 +147,16 @@ interface Records {
       Insert: z.infer<typeof RecordsSchema.Billing.ProfilesSchema.InsertProfilesSchema>;
       Update: z.infer<typeof RecordsSchema.Billing.ProfilesSchema.UpdateProfilesSchema>;
     };
+    ProfileSettings: {
+      Select: z.infer<typeof RecordsSchema.Billing.ProfilesSchema.SelectProfileSettingsSchema>;
+      Insert: z.infer<typeof RecordsSchema.Billing.ProfilesSchema.InsertProfileSettingsSchema>;
+      Update: z.infer<typeof RecordsSchema.Billing.ProfilesSchema.UpdateProfileSettingsSchema>;
+    };
+    ProfileAccounts: {
+      Select: z.infer<typeof RecordsSchema.Billing.ProfilesSchema.SelectProfileAccountsSchema>;
+      Insert: z.infer<typeof RecordsSchema.Billing.ProfilesSchema.InsertProfileAccountsSchema>;
+      Update: z.infer<typeof RecordsSchema.Billing.ProfilesSchema.UpdateProfileAccountsSchema>;
+    };
     Invoices: {
       Select: z.infer<typeof RecordsSchema.Billing.InvoicesSchema.SelectInvoicesSchema>;
       Insert: z.infer<typeof RecordsSchema.Billing.InvoicesSchema.InsertInvoicesSchema>;

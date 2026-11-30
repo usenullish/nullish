@@ -8,6 +8,11 @@ interface Composites {
     Update: z.infer<typeof CompositesSchema.JournalSchema.UpdateJournalSchema>;
     Filter: z.infer<typeof CompositesSchema.JournalSchema.FilterJournalSchema>;
   };
+  Profiles: {
+    Select: z.infer<typeof CompositesSchema.ProfilesSchema.SelectProfilesSchema>;
+    Insert: z.infer<typeof CompositesSchema.ProfilesSchema.InsertProfilesSchema>;
+    Update: z.infer<typeof CompositesSchema.ProfilesSchema.UpdateProfilesSchema>;
+  };
   JournalSummaries: {
     Select: z.infer<typeof CompositesSchema.JournalSummariesSchema.SelectJournalSummariesSchema>;
     Filter: z.infer<typeof CompositesSchema.JournalSummariesSchema.FilterJournalSummariesSchema>;

@@ -1,11 +1,18 @@
 import { RecordsSchema } from "../../records";
+import { CompositesSchema } from "../../composites";
 import * as z from "zod";
 import { PaginationResponseSchema } from "../common/query";
 import { withAuditFieldsCodecs } from "./_audit";
 
-export const ProfilesResponseSchema = withAuditFieldsCodecs(
-  RecordsSchema.Billing.ProfilesSchema.SelectProfilesSchema,
-);
+export const ProfilesResponseSchema = z.strictObject({
+  profile: withAuditFieldsCodecs(RecordsSchema.Billing.ProfilesSchema.SelectProfilesSchema),
+  settings: withAuditFieldsCodecs(
+    RecordsSchema.Billing.ProfilesSchema.SelectProfileSettingsSchema,
+  ).nullable(),
+  accounts: z.array(
+    withAuditFieldsCodecs(RecordsSchema.Billing.ProfilesSchema.SelectProfileAccountsSchema),
+  ),
+});
 
 export const GetProfilesResponseSchema = z.strictObject({
   data: z.array(ProfilesResponseSchema),
@@ -19,6 +26,6 @@ export const CreateProfileResponseSchema = z.strictObject({
 });
 export const UpdateProfileResponseSchema = CreateProfileResponseSchema;
 
-export const GetProfilesRequestSchema = RecordsSchema.Billing.ProfilesSchema.SelectProfilesSchema;
-export const CreateProfileRequestSchema = RecordsSchema.Billing.ProfilesSchema.InsertProfilesSchema;
-export const UpdateProfileRequestSchema = RecordsSchema.Billing.ProfilesSchema.UpdateProfilesSchema;
+export const GetProfilesRequestSchema = CompositesSchema.ProfilesSchema.SelectProfilesSchema;
+export const CreateProfileRequestSchema = CompositesSchema.ProfilesSchema.InsertProfilesSchema;
+export const UpdateProfileRequestSchema = CompositesSchema.ProfilesSchema.UpdateProfilesSchema;

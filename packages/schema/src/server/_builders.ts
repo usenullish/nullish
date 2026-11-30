@@ -147,6 +147,16 @@ export const encodeJournalResponse = ({ entry, postings }: Composites["Journal"]
   })),
 });
 
+export const encodeProfileResponse = ({
+  profile,
+  settings,
+  accounts,
+}: Composites["Profiles"]["Select"]) => ({
+  profile: encodeAuditFieldsResponse(profile),
+  settings: nonNullish(settings) ? encodeAuditFieldsResponse(settings) : null,
+  accounts: accounts.map(encodeAuditFieldsResponse),
+});
+
 export const encodeInvoiceResponse = (invoice: Records["Billing"]["Invoices"]["Select"]) => ({
   ...encodeAuditFieldsResponse(invoice),
   issueOn: encodeWithCodecs({ schema: DateCodec, value: invoice.issueOn }),
