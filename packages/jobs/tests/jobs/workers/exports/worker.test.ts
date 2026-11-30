@@ -26,12 +26,14 @@ const accounts = DbSchema.Ledger.Accounts.AccountsSchema;
 const periods = DbSchema.Ledger.Periods.PeriodsSchema;
 const clients = DbSchema.Billing.Clients.ClientsSchema;
 const contacts = DbSchema.Billing.Clients.ContactsSchema;
+const clientBillingSettings = DbSchema.Billing.ClientBilling.ClientBillingSettingsSchema;
 const bankRelations = DbSchema.Core.Bank.BankRelationsSchema;
 const statements = DbSchema.Banking.Statements.StatementsSchema;
 const movements = DbSchema.Banking.Movements.MovementsSchema;
 
 interface Seeded {
   contactId: string;
+  clientBillingSettingsId: string;
   movementId: string;
   journalEntryId: string;
   postingIds: string[];
@@ -90,6 +92,26 @@ const seedContact = async ({ organizationId }: { organizationId: string }): Prom
   assertNonNullish(contact);
 
   return contact.id;
+};
+
+const seedClientBillingSettings = async ({
+  organizationId,
+}: {
+  organizationId: string;
+}): Promise<string> => {
+  const [clientRow] = await db
+    .insert(clients)
+    .values({ organizationId, name: "Client with billing settings" })
+    .returning();
+  assertNonNullish(clientRow);
+
+  const [settings] = await db
+    .insert(clientBillingSettings)
+    .values({ organizationId, clientId: clientRow.id, paymentTermDays: 10 })
+    .returning();
+  assertNonNullish(settings);
+
+  return settings.id;
 };
 
 const seedMovement = async ({ organizationId }: { organizationId: string }): Promise<string> => {
@@ -201,10 +223,11 @@ const seed = async ({
   userId: string;
 }): Promise<Seeded> => {
   const contactId = await seedContact({ organizationId });
+  const clientBillingSettingsId = await seedClientBillingSettings({ organizationId });
   const movementId = await seedMovement({ organizationId });
   const journal = await seedJournal({ organizationId, userId });
 
-  return { contactId, movementId, ...journal };
+  return { contactId, clientBillingSettingsId, movementId, ...journal };
 };
 
 describe("ExportsWorker", () => {
@@ -243,6 +266,12 @@ describe("ExportsWorker", () => {
     expect(idsOf(files.get("billing/contacts.json"))).toEqual([seeded.contactId]);
   });
 
+  test("exports the billing settings of the clients", () => {
+    expect(idsOf(files.get("billing/client_billing_settings.json"))).toEqual([
+      seeded.clientBillingSettingsId,
+    ]);
+  });
+
   test("exports the movements of the bank relations", () => {
     expect(idsOf(files.get("banking/movements.json"))).toEqual([seeded.movementId]);
   });
@@ -265,6 +294,7 @@ describe("ExportsWorker", () => {
 
     expect(exported).not.toContain(otherOrganizationId);
     expect(exported).not.toContain(otherSeeded.contactId);
+    expect(exported).not.toContain(otherSeeded.clientBillingSettingsId);
     expect(exported).not.toContain(otherSeeded.movementId);
     expect(exported).not.toContain(otherSeeded.journalEntryId);
   });
