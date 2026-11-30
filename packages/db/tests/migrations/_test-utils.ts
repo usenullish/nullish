@@ -34,6 +34,7 @@ export const vatMethods = DbSchema.Core.Vat.VatMethodsSchema;
 export const vatRates = DbSchema.Core.Vat.VatRatesSchema;
 export const vatPeriods = DbSchema.Core.Vat.VatPeriodsSchema;
 export const clients = DbSchema.Billing.Clients.ClientsSchema;
+export const profiles = DbSchema.Billing.Profiles.ProfilesSchema;
 export const lines = DbSchema.Billing.Invoices.LinesSchema;
 export const invoiceJournalEntries = DbSchema.Billing.InvoiceJournal.InvoiceJournalEntriesSchema;
 export const periodJournalEntries = DbSchema.Ledger.PeriodJournal.PeriodJournalEntriesSchema;
@@ -336,6 +337,25 @@ export const createClient = async (db: TestDb, organizationId: string): Promise<
     .returning();
   assertNonNullish(row);
   return row.id;
+};
+
+export const createProfile = async (
+  db: TestDb,
+  organizationId: string,
+  clientId: string,
+  overrides: Partial<
+    Pick<
+      typeof profiles.$inferInsert,
+      "name" | "accountId" | "paymentTermDays" | "vatRateId" | "bankRelationId"
+    >
+  > = {},
+): Promise<typeof profiles.$inferSelect> => {
+  const [row] = await db
+    .insert(profiles)
+    .values({ organizationId, clientId, name: "Website", ...overrides })
+    .returning();
+  assertNonNullish(row);
+  return row;
 };
 
 export const createDraftInvoice = async (
