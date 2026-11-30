@@ -29,6 +29,7 @@ import {
   waitFor,
 } from "../../../_test-utils";
 
+const accounts = DbSchema.Ledger.Accounts.AccountsSchema;
 const periods = DbSchema.Ledger.Periods.PeriodsSchema;
 const lines = DbSchema.Billing.Invoices.LinesSchema;
 const invoiceJournalEntries = DbSchema.Billing.InvoiceJournal.InvoiceJournalEntriesSchema;
@@ -77,6 +78,16 @@ const getSystemAccountId = async (
   assertNonNullish(row);
 
   return row.accountId;
+};
+
+const getAccountIdByCode = async (organizationId: string, code: string): Promise<string> => {
+  const [row] = await db
+    .select()
+    .from(accounts)
+    .where(and(eq(accounts.organizationId, organizationId), eq(accounts.code, code)));
+  assertNonNullish(row);
+
+  return row.id;
 };
 
 const removeSystemAccount = (organizationId: string, purpose: SystemAccountPurpose) =>
@@ -261,6 +272,53 @@ describe("OpenInvoiceService", () => {
       expect(receivablePosting.debit).toBe(500n);
       expect(revenuePosting.credit + roundingPosting.credit).toBe(receivablePosting.debit);
     });
+
+    test("books the revenue on the income account of the invoice", async () => {
+      const incomeAccountId = await getAccountIdByCode(orgId, "3200");
+      const defaultIncomeAccountId = await getSystemAccountId(
+        orgId,
+        SystemAccountPurpose.DEFAULT_INCOME,
+      );
+      expect(incomeAccountId).not.toBe(defaultIncomeAccountId);
+
+      const invId = await createDraftInvoice(db, {
+        organizationId: orgId,
+        clientId,
+        incomeAccountId,
+      });
+      await createLine(db, invId, "Item line");
+
+      const result = await openService(invId).open();
+      expect(result.status).toBe("success");
+
+      const postings = await loadOpenPostings(invId);
+      const revenuePosting = postings.find((posting) => posting.accountId === incomeAccountId);
+      assertNonNullish(revenuePosting);
+
+      expect(postings).toHaveLength(2);
+      expect(revenuePosting.credit).toBe(1000n);
+      expect(postings.map(({ accountId }) => accountId)).not.toContain(defaultIncomeAccountId);
+    });
+
+    test("books the revenue on the income account of the invoice without default_income", async () => {
+      const { orgId: caseOrgId, clientId: caseClientId } = await setUpOrgWithPeriod();
+      await removeSystemAccount(caseOrgId, SystemAccountPurpose.DEFAULT_INCOME);
+      const incomeAccountId = await getAccountIdByCode(caseOrgId, "3200");
+
+      const invId = await createDraftInvoice(db, {
+        organizationId: caseOrgId,
+        clientId: caseClientId,
+        incomeAccountId,
+      });
+      await createLine(db, invId, "Item line");
+
+      const result = await openService(invId).open();
+      expect(result.status).toBe("success");
+
+      const postings = await loadOpenPostings(invId);
+
+      expect(postings.map(({ accountId }) => accountId)).toContain(incomeAccountId);
+    });
   });
 
   describe("VAT", () => {
@@ -338,6 +396,31 @@ describe("OpenInvoiceService", () => {
       expect(revenuePosting.vatRateId).toBe(vatRateId);
       expect(vatPosting.vatRateId).toBeNull();
       expect(receivablePosting.vatRateId).toBeNull();
+    });
+
+    test("books the revenue with its VAT rate on the income account of the invoice", async () => {
+      const { orgId: vatOrgId, clientId: vatClientId } = await setUpOrgWithPeriod();
+      const vatRateId = await seedVat(vatOrgId, VatRemunerationMethod.AGREED);
+      const incomeAccountId = await getAccountIdByCode(vatOrgId, "3200");
+
+      const invId = await createDraftInvoice(db, {
+        organizationId: vatOrgId,
+        clientId: vatClientId,
+        vatRateId,
+        incomeAccountId,
+      });
+      await createLine(db, invId, "Taxable item", { unitPrice: 10000n });
+
+      const result = await openService(invId).open();
+      expect(result.status).toBe("success");
+
+      const postings = await loadOpenPostings(invId);
+      const revenuePosting = postings.find((posting) => posting.accountId === incomeAccountId);
+      assertNonNullish(revenuePosting);
+
+      expect(postings).toHaveLength(3);
+      expect(revenuePosting.credit).toBe(10140n);
+      expect(revenuePosting.vatRateId).toBe(vatRateId);
     });
 
     test("uses the vat-remuneration-received account on the received method", async () => {
