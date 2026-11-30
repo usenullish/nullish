@@ -8,7 +8,7 @@ export const handle: RouteHandle = {
   permission: { write: true },
   breadcrumb: {
     back: ({ organizationId, params }) =>
-      BillingPath.create({ organizationId }).to({ path: `/clients/${params.id ?? ""}` }),
+      BillingPath.create({ organizationId }).to({ path: `/clients/${params.id ?? ""}/contacts` }),
     label: ({ i18n }) => i18n.contacts.action.create,
   },
 };
@@ -20,5 +20,5 @@ const NewContactPage = () => {
   return <NewContact organizationId={organizationId} clientId={clientId} />;
 };
 
-// /orgs/:orgId/clients/$id/new
+// /orgs/:orgId/billing/clients/:id/contacts/new
 export default NewContactPage;

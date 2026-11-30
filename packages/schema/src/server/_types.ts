@@ -576,6 +576,25 @@ interface Api {
       UpdateContactResponse: z.infer<typeof ApiSchema.Contacts.UpdateContactResponseSchema>;
     };
   };
+  Profiles: {
+    Server: {
+      GetProfilesRequest: z.input<typeof ApiSchema.Profiles.GetProfilesRequestSchema>;
+      GetProfilesResponse: z.input<typeof ApiSchema.Profiles.GetProfilesResponseSchema>;
+      GetProfileResponse: z.input<typeof ApiSchema.Profiles.GetProfileResponseSchema>;
+      CreateProfileRequest: typeof ApiSchema.Profiles.CreateProfileRequestSchema;
+      CreateProfileResponse: z.input<typeof ApiSchema.Profiles.CreateProfileResponseSchema>;
+      UpdateProfileRequest: typeof ApiSchema.Profiles.UpdateProfileRequestSchema;
+      UpdateProfileResponse: z.input<typeof ApiSchema.Profiles.UpdateProfileResponseSchema>;
+    };
+    Client: {
+      GetProfilesResponse: z.infer<typeof ApiSchema.Profiles.GetProfilesResponseSchema>;
+      GetProfileResponse: z.infer<typeof ApiSchema.Profiles.GetProfileResponseSchema>;
+      CreateProfileBody: z.infer<typeof ApiSchema.Profiles.CreateProfileRequestSchema>;
+      CreateProfileResponse: z.infer<typeof ApiSchema.Profiles.CreateProfileResponseSchema>;
+      UpdateProfileBody: z.infer<typeof ApiSchema.Profiles.UpdateProfileRequestSchema>;
+      UpdateProfileResponse: z.infer<typeof ApiSchema.Profiles.UpdateProfileResponseSchema>;
+    };
+  };
   JournalSummaries: {
     Server: {
       GetJournalSummariesResponse: z.input<
