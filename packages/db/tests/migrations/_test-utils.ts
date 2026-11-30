@@ -35,6 +35,8 @@ export const vatRates = DbSchema.Core.Vat.VatRatesSchema;
 export const vatPeriods = DbSchema.Core.Vat.VatPeriodsSchema;
 export const clients = DbSchema.Billing.Clients.ClientsSchema;
 export const profiles = DbSchema.Billing.Profiles.ProfilesSchema;
+export const profileSettings = DbSchema.Billing.Profiles.ProfileSettingsSchema;
+export const profileAccounts = DbSchema.Billing.Profiles.ProfileAccountsSchema;
 export const lines = DbSchema.Billing.Invoices.LinesSchema;
 export const invoiceJournalEntries = DbSchema.Billing.InvoiceJournal.InvoiceJournalEntriesSchema;
 export const periodJournalEntries = DbSchema.Ledger.PeriodJournal.PeriodJournalEntriesSchema;
@@ -343,16 +345,45 @@ export const createProfile = async (
   db: TestDb,
   organizationId: string,
   clientId: string,
-  overrides: Partial<
-    Pick<
-      typeof profiles.$inferInsert,
-      "name" | "accountId" | "paymentTermDays" | "vatRateId" | "bankRelationId"
-    >
-  > = {},
+  overrides: Partial<Pick<typeof profiles.$inferInsert, "name">> = {},
 ): Promise<typeof profiles.$inferSelect> => {
   const [row] = await db
     .insert(profiles)
-    .values({ organizationId, clientId, name: "Website", ...overrides })
+    .values({ organizationId, clientId, name: "Standard", ...overrides })
+    .returning();
+  assertNonNullish(row);
+  return row;
+};
+
+export const createProfileSettings = async (
+  db: TestDb,
+  organizationId: string,
+  profileId: string,
+  overrides: Partial<
+    Pick<typeof profileSettings.$inferInsert, "paymentTermDays" | "vatRateId" | "bankRelationId">
+  > = {},
+): Promise<typeof profileSettings.$inferSelect> => {
+  const [row] = await db
+    .insert(profileSettings)
+    .values({ organizationId, profileId, ...overrides })
+    .returning();
+  assertNonNullish(row);
+  return row;
+};
+
+export const createProfileAccount = async (
+  db: TestDb,
+  organizationId: string,
+  profileId: string,
+  {
+    accountId,
+    purpose = SystemAccountPurpose.DEFAULT_INCOME,
+  }: Pick<typeof profileAccounts.$inferInsert, "accountId"> &
+    Partial<Pick<typeof profileAccounts.$inferInsert, "purpose">>,
+): Promise<typeof profileAccounts.$inferSelect> => {
+  const [row] = await db
+    .insert(profileAccounts)
+    .values({ organizationId, profileId, accountId, purpose })
     .returning();
   assertNonNullish(row);
   return row;

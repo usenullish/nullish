@@ -3,13 +3,13 @@ import { SQL as BunSQL } from "bun";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { envDbUrl } from "@usenullish/nullish-env";
-import { assertNonNullish } from "@usenullish/nullish-common";
-import { DbSchema } from "@usenullish/nullish-schema/db";
 import {
   causeMessage,
   clients,
   createClient,
   createOrganization,
+  createProfile,
+  profiles,
   resetDb,
   seedUsers,
 } from "../_test-utils";
@@ -17,20 +17,9 @@ import {
 const client = new BunSQL(envDbUrl());
 const db = drizzle({ client });
 
-const profiles = DbSchema.Billing.Profiles.ProfilesSchema;
-
 describe("billing.profiles", () => {
   let organizationId: string;
   let clientId: string;
-
-  const insertProfile = ({
-    name = "Website",
-    ...rest
-  }: Partial<Pick<typeof profiles.$inferInsert, "name" | "paymentTermDays">> = {}) =>
-    db
-      .insert(profiles)
-      .values({ organizationId, clientId, name, ...rest })
-      .returning();
 
   beforeAll(async () => {
     await resetDb(db);
@@ -48,49 +37,30 @@ describe("billing.profiles", () => {
   });
 
   test("accepts a profile with only a name", async () => {
-    const [row] = await insertProfile();
-    assertNonNullish(row);
+    const { name } = await createProfile(db, organizationId, clientId, { name: "Standard" });
 
-    const { name, accountId, paymentTermDays, vatRateId, bankRelationId } = row;
-
-    expect({ name, accountId, paymentTermDays, vatRateId, bankRelationId }).toEqual({
-      name: "Website",
-      accountId: null,
-      paymentTermDays: null,
-      vatRateId: null,
-      bankRelationId: null,
-    });
+    expect(name).toBe("Standard");
   });
 
   test("accepts several profiles for a client", async () => {
-    await insertProfile({ name: "Website" });
-    await insertProfile({ name: "Maintenance" });
+    await createProfile(db, organizationId, clientId, { name: "Standard" });
+    await createProfile(db, organizationId, clientId, { name: "60 days" });
 
     const rows = await db.select().from(profiles).where(eq(profiles.clientId, clientId));
 
-    expect(rows.map(({ name }) => name).sort()).toEqual(["Maintenance", "Website"]);
+    expect(rows.map(({ name }) => name).sort()).toEqual(["60 days", "Standard"]);
   });
 
   test("rejects a blank name", async () => {
-    const error = await insertProfile({ name: "  " }).catch((e: unknown) => e);
+    const error = await createProfile(db, organizationId, clientId, { name: "  " }).catch(
+      (e: unknown) => e,
+    );
 
     expect(causeMessage(error)).toContain("profiles_name_not_blank");
   });
 
-  test("accepts a payment term of zero days", async () => {
-    const [row] = await insertProfile({ paymentTermDays: 0 });
-
-    expect(row?.paymentTermDays).toBe(0);
-  });
-
-  test("rejects a negative payment term", async () => {
-    const error = await insertProfile({ paymentTermDays: -1 }).catch((e: unknown) => e);
-
-    expect(causeMessage(error)).toContain("profiles_payment_term_days_non_negative");
-  });
-
   test("deletes the profiles with their client", async () => {
-    await insertProfile();
+    await createProfile(db, organizationId, clientId);
 
     await db.delete(clients).where(eq(clients.id, clientId));
 

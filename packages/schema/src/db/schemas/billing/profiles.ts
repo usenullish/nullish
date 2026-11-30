@@ -2,6 +2,7 @@ import { BillingSchema } from "./_schema";
 import { primaryKey } from "../_common";
 import { organizationIdReference } from "../core/organizations";
 import { accountIdReference } from "../ledger/accounts";
+import { systemAccountPurpose } from "../ledger/accounts-system";
 import { clientIdCascadeReference } from "./clients";
 import * as pg from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
@@ -63,11 +64,14 @@ export const ProfileAccountsSchema = BillingSchema.table(
     id: primaryKey(),
     organizationId: organizationIdReference(),
     profileId: profileIdCascadeReference(),
-    incomeAccountId: accountIdReference(),
+    accountId: accountIdReference(),
+    // We only accept a subset through a check (see below)
+    purpose: systemAccountPurpose().notNull(),
     ...auditFields(),
   },
   (table) => [
-    pg.uniqueIndex("profile_accounts_profile_uidx").on(table.profileId),
+    pg.uniqueIndex("profile_accounts_profile_purpose_uidx").on(table.profileId, table.purpose),
+    pg.check("profile_accounts_purpose_default_income", sql`${table.purpose} = 'default_income'`),
     ...organizationPolicies({
       organizationId: table.organizationId,
       tableName: "profile_accounts",

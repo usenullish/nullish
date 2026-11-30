@@ -3,11 +3,17 @@ import { SQL as BunSQL } from "bun";
 import { eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { envDbUrl } from "@usenullish/nullish-env";
+import { AccountType } from "@usenullish/nullish-schema/db";
 import {
   createClient,
   createOrganization,
   createProfile,
+  createProfileAccount,
+  createProfileSettings,
+  leafAccountId,
+  profileAccounts,
   profiles,
+  profileSettings,
   resetDb,
   seedUsers,
 } from "../_test-utils";
@@ -25,7 +31,7 @@ const logsOf = (recordId: string) =>
     sql`SELECT table_schema, table_name, organization_id, operation FROM audit.logs WHERE record_id = ${recordId} ORDER BY logged_at`,
   );
 
-describe("audit.logs of billing.profiles", () => {
+describe("audit.logs of the billing profiles", () => {
   let organizationId: string;
   let profileId: string;
 
@@ -44,28 +50,107 @@ describe("audit.logs of billing.profiles", () => {
     await client.close();
   });
 
-  test("records the creation of a profile", async () => {
-    const [log] = await logsOf(profileId);
+  describe("billing.profile_settings", () => {
+    let settingsId: string;
 
-    expect(log?.table_schema).toBe("billing");
-    expect(log?.table_name).toBe("profiles");
-    expect(log?.organization_id).toBe(organizationId);
-    expect(log?.operation).toBe("insert");
+    beforeAll(async () => {
+      ({ id: settingsId } = await createProfileSettings(db, organizationId, profileId));
+    });
+
+    test("records the creation of the settings", async () => {
+      const [log] = await logsOf(settingsId);
+
+      expect(log?.table_schema).toBe("billing");
+      expect(log?.table_name).toBe("profile_settings");
+      expect(log?.organization_id).toBe(organizationId);
+      expect(log?.operation).toBe("insert");
+    });
+
+    test("records a change of payment term", async () => {
+      await db
+        .update(profileSettings)
+        .set({ paymentTermDays: 60 })
+        .where(eq(profileSettings.id, settingsId));
+
+      const logs = await logsOf(settingsId);
+
+      expect(logs.at(-1)?.operation).toBe("update");
+    });
+
+    test("records the deletion of the settings", async () => {
+      await db.delete(profileSettings).where(eq(profileSettings.id, settingsId));
+
+      const logs = await logsOf(settingsId);
+
+      expect(logs.at(-1)?.operation).toBe("delete");
+    });
   });
 
-  test("records a change of name", async () => {
-    await db.update(profiles).set({ name: "Maintenance" }).where(eq(profiles.id, profileId));
+  describe("billing.profile_accounts", () => {
+    let profileAccountId: string;
+    let accountId: string;
 
-    const logs = await logsOf(profileId);
+    beforeAll(async () => {
+      accountId = await leafAccountId(db, organizationId, AccountType.INCOME);
 
-    expect(logs.at(-1)?.operation).toBe("update");
+      ({ id: profileAccountId } = await createProfileAccount(db, organizationId, profileId, {
+        accountId,
+      }));
+    });
+
+    test("records the creation of an account", async () => {
+      const [log] = await logsOf(profileAccountId);
+
+      expect(log?.table_schema).toBe("billing");
+      expect(log?.table_name).toBe("profile_accounts");
+      expect(log?.organization_id).toBe(organizationId);
+      expect(log?.operation).toBe("insert");
+    });
+
+    test("records an update of an account", async () => {
+      await db
+        .update(profileAccounts)
+        .set({ accountId })
+        .where(eq(profileAccounts.id, profileAccountId));
+
+      const logs = await logsOf(profileAccountId);
+
+      expect(logs.at(-1)?.operation).toBe("update");
+    });
+
+    test("records the deletion of an account", async () => {
+      await db.delete(profileAccounts).where(eq(profileAccounts.id, profileAccountId));
+
+      const logs = await logsOf(profileAccountId);
+
+      expect(logs.at(-1)?.operation).toBe("delete");
+    });
   });
 
-  test("records the deletion of a profile", async () => {
-    await db.delete(profiles).where(eq(profiles.id, profileId));
+  describe("billing.profiles", () => {
+    test("records the creation of a profile", async () => {
+      const [log] = await logsOf(profileId);
 
-    const logs = await logsOf(profileId);
+      expect(log?.table_schema).toBe("billing");
+      expect(log?.table_name).toBe("profiles");
+      expect(log?.organization_id).toBe(organizationId);
+      expect(log?.operation).toBe("insert");
+    });
 
-    expect(logs.at(-1)?.operation).toBe("delete");
+    test("records a change of name", async () => {
+      await db.update(profiles).set({ name: "60 days" }).where(eq(profiles.id, profileId));
+
+      const logs = await logsOf(profileId);
+
+      expect(logs.at(-1)?.operation).toBe("update");
+    });
+
+    test("records the deletion of a profile", async () => {
+      await db.delete(profiles).where(eq(profiles.id, profileId));
+
+      const logs = await logsOf(profileId);
+
+      expect(logs.at(-1)?.operation).toBe("delete");
+    });
   });
 });
