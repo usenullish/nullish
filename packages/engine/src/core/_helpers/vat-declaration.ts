@@ -31,6 +31,7 @@ const PostingsByVatResultSchema = z.strictObject({
   type: RecordsSchema.Core.VatSchema.SelectVatRatesSchema.shape.type,
   rate: RecordsSchema.Core.VatSchema.SelectVatRatesSchema.shape.rate,
   netRate: RecordsSchema.Core.VatSchema.SelectVatRatesSchema.shape.netRate,
+  declarationBox: RecordsSchema.Core.VatSchema.SelectVatRatesSchema.shape.declarationBox,
   startOn: RecordsSchema.Core.VatSchema.SelectVatRatesSchema.shape.startOn,
   endOn: RecordsSchema.Core.VatSchema.SelectVatRatesSchema.shape.endOn,
   totalDebit: z.coerce.bigint(),
@@ -65,6 +66,7 @@ const createSelect = ({ tx, totals }: { tx: Tx; totals: SelectTotalColumns }) =>
       type: DbSchema.Core.Vat.VatRatesSchema.type,
       rate: DbSchema.Core.Vat.VatRatesSchema.rate,
       netRate: DbSchema.Core.Vat.VatRatesSchema.netRate,
+      declarationBox: DbSchema.Core.Vat.VatRatesSchema.declarationBox,
       startOn: DbSchema.Core.Vat.VatRatesSchema.startOn,
       endOn: DbSchema.Core.Vat.VatRatesSchema.endOn,
       totalDebit: castCurrencyValue(totals.debit).as("total_debit"),
@@ -133,6 +135,7 @@ const selectPostingsByVat = async ({
       DbSchema.Core.Vat.VatRatesSchema.type,
       DbSchema.Core.Vat.VatRatesSchema.rate,
       DbSchema.Core.Vat.VatRatesSchema.netRate,
+      DbSchema.Core.Vat.VatRatesSchema.declarationBox,
       DbSchema.Core.Vat.VatRatesSchema.startOn,
       DbSchema.Core.Vat.VatRatesSchema.endOn,
     );

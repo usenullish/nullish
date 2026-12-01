@@ -358,6 +358,19 @@ describe("core/_helpers/vat-declaration", () => {
         ]);
       });
 
+      test("returns the declaration box of the VAT rates", async () => {
+        const rows = await incomes(VatRemunerationMethod.AGREED, "2026-03-01", "2026-03-31");
+
+        expect(
+          rows
+            .map(({ type, declarationBox }) => ({ type, declarationBox }))
+            .toSorted((a, b) => a.type.localeCompare(b.type)),
+        ).toEqual([
+          { type: VatType.NET_RATE_TAX, declarationBox: null },
+          { type: VatType.NON_TAXABLE_TURNOVER, declarationBox: VatDeclarationBox.BOX_220 },
+        ]);
+      });
+
       test("ignores the payment entries", async () => {
         const rows = await incomes(VatRemunerationMethod.AGREED, "2026-04-01", "2026-04-30");
 
