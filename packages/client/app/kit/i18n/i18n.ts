@@ -1092,8 +1092,11 @@ const I18nReportsSchema = z.strictObject({
   box: z.strictObject({
     200: z.string(),
     220: z.string(),
+    221: z.string(),
     225: z.string(),
+    230: z.string(),
     235: z.string(),
+    280: z.string(),
     289: z.string(),
     299: z.string(),
     382: z.string(),

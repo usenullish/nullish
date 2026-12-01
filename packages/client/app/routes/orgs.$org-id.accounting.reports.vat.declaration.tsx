@@ -38,8 +38,11 @@ const OrganizationVatDeclarationPage = ({ loaderData }: Route.ComponentProps) =>
             rows={[
               { box: "200", label: i18n.reports.box["200"], amount: declaration.box200 },
               { box: "220", label: i18n.reports.box["220"], amount: declaration.box220 },
+              { box: "221", label: i18n.reports.box["221"], amount: declaration.box221 },
               { box: "225", label: i18n.reports.box["225"], amount: declaration.box225 },
+              { box: "230", label: i18n.reports.box["230"], amount: declaration.box230 },
               { box: "235", label: i18n.reports.box["235"], amount: declaration.box235 },
+              { box: "280", label: i18n.reports.box["280"], amount: declaration.box280 },
               {
                 box: "289",
                 label: i18n.reports.box["289"],

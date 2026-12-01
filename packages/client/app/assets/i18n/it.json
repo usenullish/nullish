@@ -1193,8 +1193,11 @@
     "box": {
       "200": "Totale delle controprestazioni",
       "220": "Prestazioni esenti",
+      "221": "Prestazioni fornite all'estero",
       "225": "Trasferimenti mediante procedura di notifica",
+      "230": "Prestazioni escluse dall'imposta (art. 21) per le quali non si è optato secondo l'art. 22",
       "235": "Diminuzioni della controprestazione (perdite su debitori)",
+      "280": "Diversi",
       "289": "Totale delle deduzioni",
       "299": "Cifra d'affari imponibile",
       "399": "Totale dell'imposta dovuta",

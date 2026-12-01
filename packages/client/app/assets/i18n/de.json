@@ -1193,8 +1193,11 @@
     "box": {
       "200": "Total der Entgelte",
       "220": "Von der Steuer befreite Leistungen",
+      "221": "Im Ausland erbrachte Leistungen",
       "225": "Übertragungen im Meldeverfahren",
+      "230": "Von der Steuer ausgenommene Leistungen (Art. 21), für die nicht nach Art. 22 optiert wurde",
       "235": "Entgeltsminderungen (Debitorenverluste)",
+      "280": "Diverses",
       "289": "Total Abzüge",
       "299": "Steuerbarer Gesamtumsatz",
       "399": "Total geschuldete Steuer",

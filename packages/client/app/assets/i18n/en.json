@@ -1193,8 +1193,11 @@
     "box": {
       "200": "Total gross turnover",
       "220": "Tax-exempt turnover",
+      "221": "Services provided abroad",
       "225": "Transfers via notification procedure",
+      "230": "Services excluded from the tax (art. 21) without option under art. 22",
       "235": "Reductions of consideration (bad debts)",
+      "280": "Miscellaneous",
       "289": "Total deductions",
       "299": "Taxable turnover",
       "399": "Total tax liability",

@@ -92,14 +92,13 @@ export const VatDeclarationResultSchema = z.object({
    */
   box220: z.bigint(),
 
-  // TODO: box 221 not supported yet
   /**
    * Box 221
    * EN: Exports and foreign place of performance
    * FR: Prestations fournies à l'étranger
    * DE: Leistungen im Ausland
    */
-  // box221: z.bigint(),
+  box221: z.bigint(),
 
   /**
    * Box 225
@@ -109,14 +108,13 @@ export const VatDeclarationResultSchema = z.object({
    */
   box225: z.bigint(),
 
-  // TODO: box 230 not supported yet
   /**
    * Box 230
    * EN: Out-of-scope turnover (not opted for)
    * FR: Prestations exclues du champ de l'impôt non optées
    * DE: Von der Steuer ausgenommene Umsätze ohne Option
    */
-  // box230: z.bigint(),
+  box230: z.bigint(),
 
   /**
    * Box 235
@@ -129,14 +127,13 @@ export const VatDeclarationResultSchema = z.object({
    */
   box235: z.bigint(),
 
-  // TODO: box 280 not supported yet
   /**
    * Box 280
    * EN: Miscellaneous deductions (e.g. land value)
    * FR: Divers (p. ex. valeur du terrain)
    * DE: Diverses (z.B. Wert des Bodens)
    */
-  // box280: z.bigint(),
+  box280: z.bigint(),
 
   /**
    * Box 289

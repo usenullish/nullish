@@ -53,8 +53,11 @@ type Declaration = Reports["Vat"]["Declaration"]["Result"];
 const ZERO: Declaration = {
   box200: 0n,
   box220: 0n,
+  box221: 0n,
   box225: 0n,
+  box230: 0n,
   box235: 0n,
+  box280: 0n,
   box289: 0n,
   box299: 0n,
   box302: [],
@@ -171,6 +174,7 @@ const seedRate = async (
     type: VatType;
     rate: number;
     netRate?: number;
+    declarationBox?: VatDeclarationBox;
     startOn: string;
     endOn?: string;
   },
@@ -183,8 +187,7 @@ const seedRate = async (
       type: values.type,
       rate: values.rate,
       netRate: values.netRate,
-      declarationBox:
-        values.type === VatType.NON_TAXABLE_TURNOVER ? VatDeclarationBox.BOX_220 : null,
+      declarationBox: values.declarationBox,
       startOn: new Date(values.startOn),
       endOn: values.endOn === undefined ? undefined : new Date(values.endOn),
     })
@@ -255,6 +258,7 @@ describe("vat-declaration", () => {
     | "empty"
     | "unlinked"
     | "badDebt"
+    | "declarationBoxes"
     | "received"
     | "sibling"
     | "foreignCurrency",
@@ -334,6 +338,7 @@ describe("vat-declaration", () => {
     periodIds.empty = await seedVatPeriod(orgId, "2026-09-01", "2026-09-30");
     periodIds.unlinked = await seedVatPeriod(orgId, "2026-10-01", "2026-10-31");
     periodIds.badDebt = await seedVatPeriod(orgId, "2026-11-01", "2026-11-30");
+    periodIds.declarationBoxes = await seedVatPeriod(orgId, "2026-12-01", "2026-12-31");
     periodIds.sibling = await seedVatPeriod(siblingOrgId, "2026-01-01", "2026-06-30");
     periodIds.received = await seedVatPeriod(receivedOrgId, "2026-01-01", "2026-01-31");
     periodIds.foreignCurrency = await seedVatPeriod(
@@ -361,6 +366,7 @@ describe("vat-declaration", () => {
       code: "NON-TAXABLE",
       type: VatType.NON_TAXABLE_TURNOVER,
       rate: 0,
+      declarationBox: VatDeclarationBox.BOX_220,
       startOn: "2023-01-01",
     });
     const nonConsideration = await seedRate(orgId, {
@@ -463,6 +469,33 @@ describe("vat-declaration", () => {
       orgId,
       "2026-11-20",
       [debit(expense, 400_000n), credit(asset, 400_000n)],
+    );
+
+    const postNonTaxable = async (
+      declarationBox: VatDeclarationBox,
+      amount: bigint,
+    ): Promise<string> => {
+      const vatRateId = await seedRate(orgId, {
+        code: `NON-TAXABLE-${declarationBox}`,
+        type: VatType.NON_TAXABLE_TURNOVER,
+        rate: 0,
+        declarationBox,
+        startOn: "2024-01-01",
+      });
+      return await postOpen(vatRateId, "2026-12-10", amount);
+    };
+
+    await postOpen(nonTaxable, "2026-12-10", 100_000n);
+    const abroadInvoiceId = await postNonTaxable(VatDeclarationBox.BOX_221, 200_000n);
+    await postNonTaxable(VatDeclarationBox.BOX_225, 300_000n);
+    await postNonTaxable(VatDeclarationBox.BOX_230, 400_000n);
+    await postNonTaxable(VatDeclarationBox.BOX_280, 500_000n);
+    await postInvoiceEntry(
+      abroadInvoiceId,
+      InvoiceJournalEntryType.UNCOLLECTIBLE,
+      orgId,
+      "2026-12-20",
+      [debit(expense, 50_000n), credit(asset, 50_000n)],
     );
 
     const receivedNetRate = await seedRate(receivedOrgId, {
@@ -597,6 +630,20 @@ describe("vat-declaration", () => {
         box323: [{ rate: 6200n, taxableBase: 600_000n, taxAmount: 37_200n }],
         box399: 37_200n,
         box500: 37_200n,
+      });
+    });
+
+    test("deducts the non-taxable turnover in the declaration box of its VAT rate, minus the invoices written off", async () => {
+      expect(await declaration(orgId, periodIds.declarationBoxes)).toEqual({
+        ...ZERO,
+        box200: 1_500_000n,
+        box220: 100_000n,
+        box221: 150_000n,
+        box225: 300_000n,
+        box230: 400_000n,
+        box235: 50_000n,
+        box280: 500_000n,
+        box289: 1_500_000n,
       });
     });
 

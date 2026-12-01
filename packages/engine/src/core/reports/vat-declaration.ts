@@ -12,6 +12,7 @@ import { parseRate } from "../../_utils/vat";
 import { getAccountingSetting } from "../_helpers/accounting-settings";
 import {
   RATE_SCALE_IN_PERCENT,
+  VatDeclarationBox,
   VatPaymentMethod,
   VatRemunerationMethod,
   VatType,
@@ -36,11 +37,8 @@ export type VatReportArgs = DbUserContextArgs & {
 // TODO: document in the docs, once they exist, the boxes the app doesn't compute.
 // Add these in the ESTV ePortal if they apply to you:
 // - 205: Services excluded from tax for which you opted
-// - 221: Services provided abroad
-// - 230: Domestic services excluded from tax, without option
 // - 235: Discounts, rebates and other reductions of consideration. Bad debts (invoices written off
 //   with the agreed method) are computed; add the rest yourself.
-// - 280: Miscellaneous (e.g. value of land, purchase prices under margin taxation)
 // - 410 (effective method only): Subsequent input tax deduction (de-taxation)
 // - 420 (effective method only): Input tax reductions (e.g. subsidies)
 export class VatDeclarationReport extends DbUserContext {
@@ -144,13 +142,30 @@ export class VatDeclarationReport extends DbUserContext {
         let box200_grossTurnover = 0n;
         // TODO: box 205 not supported yet
 
-        let box220_exemptTurnover = 0n;
-        // TODO: box 221 not supported yet
-        let box225_subsidiesNonTurnover = 0n;
-        // TODO: box 230 not supported yet
+        // Boxes 220, 221, 225, 230 and 280: the non-taxable turnover, by the box of its VAT rate
+        const nonTaxableTurnovers: Record<VatDeclarationBox, bigint> = {
+          [VatDeclarationBox.BOX_220]: 0n,
+          [VatDeclarationBox.BOX_221]: 0n,
+          [VatDeclarationBox.BOX_225]: 0n,
+          [VatDeclarationBox.BOX_230]: 0n,
+          [VatDeclarationBox.BOX_280]: 0n,
+        };
+
+        const addNonTaxableTurnover = ({
+          declarationBox,
+          amount,
+        }: Pick<Records["Core"]["VatRates"]["Select"], "declarationBox"> & { amount: bigint }) => {
+          // The declaration box is never null for a non-taxable VAT rate, the database enforces it.
+          // It's asserted here because without its box, the turnover would be declared
+          // in Box 200 without being deducted. Unless the DB changes this should never throw or if it
+          // does, it's because it's unexpected.
+          assertNonNullish(declarationBox, "Non-taxable VAT rate without declaration box");
+
+          nonTaxableTurnovers[declarationBox] += amount;
+        };
+
         // Box 235: only the bad debts are computed, not the discounts or rebates
         let box235_reductions = 0n;
-        // TODO: box 280 not supported yet
 
         // Rate Buckets for Net Tax Rates (322/332 vs 323/333)
         const netRatesPost2024 = new Map<bigint, bigint>();
@@ -221,7 +236,7 @@ export class VatDeclarationReport extends DbUserContext {
 
             case VatType.NON_TAXABLE_TURNOVER:
               box200_grossTurnover += grossTurnover;
-              box220_exemptTurnover += grossTurnover;
+              addNonTaxableTurnover({ declarationBox: row.declarationBox, amount: grossTurnover });
               break;
           }
         }
@@ -268,10 +283,10 @@ export class VatDeclarationReport extends DbUserContext {
               break;
             }
 
-            // The exempt turnover was already deducted in Box 220, the loss reduces it instead of being
-            // deducted twice.
+            // The non-taxable turnover was already deducted in its box, the loss reduces it instead of
+            // being deducted twice.
             case VatType.NON_TAXABLE_TURNOVER:
-              box220_exemptTurnover -= grossLoss;
+              addNonTaxableTurnover({ declarationBox: row.declarationBox, amount: -grossLoss });
               box235_reductions += grossLoss;
               break;
           }
@@ -361,9 +376,11 @@ export class VatDeclarationReport extends DbUserContext {
 
         // --- DERIVED CALCULATIONS ---
 
-        // Box 289: Total Deductions (220 + 221 + 225 + 230 + 235)
-        const box289_totalDeductions =
-          box220_exemptTurnover + box225_subsidiesNonTurnover + box235_reductions;
+        // Box 289: Total Deductions (220 + 221 + 225 + 230 + 235 + 280)
+        const box289_totalDeductions = Object.values(nonTaxableTurnovers).reduce(
+          (acc, turnover) => acc + turnover,
+          box235_reductions,
+        );
 
         // Box 299: Taxable Turnover Base (200 - 289)
         const box299_taxableTurnover = box200_grossTurnover - box289_totalDeductions;
@@ -429,9 +446,12 @@ export class VatDeclarationReport extends DbUserContext {
         const report = {
           // SECTION I: TURNOVER & DEDUCTIONS (CHIFFRE D'AFFAIRES ET DÉDUCTIONS / UMSATZ & ABZÜGE)
           box200: box200_grossTurnover,
-          box220: box220_exemptTurnover,
-          box225: box225_subsidiesNonTurnover,
+          box220: nonTaxableTurnovers[VatDeclarationBox.BOX_220],
+          box221: nonTaxableTurnovers[VatDeclarationBox.BOX_221],
+          box225: nonTaxableTurnovers[VatDeclarationBox.BOX_225],
+          box230: nonTaxableTurnovers[VatDeclarationBox.BOX_230],
           box235: box235_reductions,
+          box280: nonTaxableTurnovers[VatDeclarationBox.BOX_280],
           box289: box289_totalDeductions,
           box299: box299_taxableTurnover,
 
