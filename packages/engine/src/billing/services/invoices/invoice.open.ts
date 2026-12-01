@@ -481,11 +481,11 @@ export class OpenInvoiceService extends InvoiceService {
       return undefined;
     }
 
-    const expectedType = INVOICE_VAT_TYPES[vat.methods.paymentMethod];
+    const expectedTypes = INVOICE_VAT_TYPES[vat.methods.paymentMethod];
 
-    if (vat.rate.type !== expectedType) {
+    if (!expectedTypes.includes(vat.rate.type)) {
       throw new InvoiceUnsupportedVatRateError(
-        `Only ${expectedType} VAT rates are supported with the ${vat.methods.paymentMethod} payment method, got ${vat.rate.type}`,
+        `VAT rates type ${vat.rate.type} is not supported for the ${vat.methods.paymentMethod} payment method`,
       );
     }
 

@@ -54,9 +54,9 @@ export const IMPORT_TAX_TYPES: VatType[] = [
   VatType.IMPORT_TAX_INVESTMENTS,
 ];
 
-export const INVOICE_VAT_TYPES: Record<VatPaymentMethod, VatType> = {
-  [VatPaymentMethod.NET_RATE]: VatType.NET_RATE_TAX,
-  [VatPaymentMethod.EFFECTIVE]: VatType.SALES_TAX_DUE,
+export const INVOICE_VAT_TYPES: Record<VatPaymentMethod, VatType[]> = {
+  [VatPaymentMethod.NET_RATE]: [VatType.NET_RATE_TAX, VatType.NON_TAXABLE_TURNOVER],
+  [VatPaymentMethod.EFFECTIVE]: [VatType.SALES_TAX_DUE, VatType.NON_TAXABLE_TURNOVER],
 };
 
 // The VAT types for which the journal generates VAT postings when they are used on a posting:
