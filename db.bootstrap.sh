@@ -6,7 +6,7 @@ PRE_DIR="./packages/db/bootstrap/pre"
 POST_DIR="./packages/db/bootstrap/post"
 OUT_DIR="./packages/db/migrations"
 
-LAST_KEPT_MIGRATION="20261201090202_seed_vat_rates_templates_ula"
+LAST_KEPT_MIGRATION="20261201112541_trigger_check_period_journal_entries_journal_entry"
 
 SCHEMA_NAME="${1:-schema_init}"
 
