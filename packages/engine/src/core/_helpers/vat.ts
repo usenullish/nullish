@@ -6,7 +6,7 @@ import {
   type Option,
 } from "@usenullish/nullish-common";
 import { selectMany } from "@usenullish/nullish-db";
-import { DbSchema, VatPeriodStatus, VatType } from "@usenullish/nullish-schema/db";
+import { DbSchema, VatPeriodStatus } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import { and, eq, gte, inArray, isNull, lte, or } from "drizzle-orm";
 import { EngineError } from "../../errors";
@@ -108,44 +108,7 @@ export const listOpenVatPeriods = async ({
     ),
   });
 
-// TODO: rename to getNetRateTax.
-export const getVatRate = async ({
-  tx,
-  organizationId,
-  validOn,
-}: { tx: Tx; validOn: VatRates["startOn"] } & Pick<
-  VatRates,
-  "organizationId"
->): Promise<VatRates> => {
-  const vatRates = await selectMany({
-    tx,
-    table: DbSchema.Core.Vat.VatRatesSchema,
-    schema: RecordsSchema.Core.VatSchema.SelectVatRatesSchema,
-    where: and(
-      eq(DbSchema.Core.Vat.VatRatesSchema.organizationId, organizationId),
-      eq(DbSchema.Core.Vat.VatRatesSchema.type, VatType.NET_RATE_TAX),
-      lte(DbSchema.Core.Vat.VatRatesSchema.startOn, validOn),
-      or(
-        isNull(DbSchema.Core.Vat.VatRatesSchema.endOn),
-        gte(DbSchema.Core.Vat.VatRatesSchema.endOn, validOn),
-      ),
-    ),
-  });
-
-  if (isArrayEmpty(vatRates)) {
-    throw new GetVatRateError(
-      `No VAT rate (${VatType.NET_RATE_TAX}) defined for the organization (${organizationId})`,
-    );
-  }
-
-  assertArrayExactlyOne(vatRates);
-
-  const [vatRate] = vatRates;
-  return vatRate;
-};
-
-// TODO: rename getVatRateValidOn
-export const getVatRateById = async ({
+const getVatRateValidOn = async ({
   tx,
   id,
   organizationId,
@@ -181,8 +144,7 @@ export const getVatRateById = async ({
   return vatRate;
 };
 
-// TODO: rename getVatRateById
-export const findVatRateById = async ({
+export const getVatRate = async ({
   tx,
   id,
   organizationId,
@@ -203,8 +165,7 @@ export const findVatRateById = async ({
   return vatRate;
 };
 
-// TODO: rename getVatDataValidOn
-export const getVatData = async ({
+export const getVatDataValidOn = async ({
   tx,
   organizationId,
   vatRateId,
@@ -222,7 +183,7 @@ export const getVatData = async ({
     );
   }
 
-  const rate = await getVatRateById({
+  const rate = await getVatRateValidOn({
     tx,
     id: vatRateId,
     organizationId,

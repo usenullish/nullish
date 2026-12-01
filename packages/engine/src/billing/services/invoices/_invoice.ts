@@ -16,7 +16,7 @@ import { getJournalEntry, insertJournal, listPostings } from "../../../ledger/_h
 import { type Composites } from "@usenullish/nullish-schema/composites";
 import { getInvoice, updateInvoice } from "../../_helpers/invoices";
 import { getSystemAccounts } from "../../../ledger/_helpers/accounts-system";
-import { findVatRateById, getVatMethods, type VatData } from "../../../core/_helpers/vat";
+import { getVatRate, getVatMethods, type VatData } from "../../../core/_helpers/vat";
 import {
   getInvoiceJournalEntryForInvoice,
   listInvoiceJournalEntries,
@@ -137,7 +137,7 @@ export abstract class InvoiceService extends ServiceContext {
   }): Promise<InvoiceVatData> {
     const [methods, rate] = await Promise.all([
       getVatMethods({ tx, organizationId, validOn: issueOn }),
-      findVatRateById({ tx, id: vatRateId, organizationId }),
+      getVatRate({ tx, id: vatRateId, organizationId }),
     ]);
 
     return { methods, rate };

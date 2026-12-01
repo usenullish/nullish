@@ -26,7 +26,7 @@ import {
 } from "./_invoice";
 import { divideAndRoundToNearest } from "@usenullish/nullish-common";
 import { listLines } from "../../_helpers/lines";
-import { getVatData, type VatData } from "../../../core/_helpers/vat";
+import { getVatDataValidOn, type VatData } from "../../../core/_helpers/vat";
 import { parseRate } from "../../../_utils/vat";
 import { insertInvoiceJournalEntry } from "../../_helpers/invoice-journal";
 import { computeLinesTotal, computeVat } from "../../_helpers/invoice-amounts";
@@ -170,7 +170,7 @@ export class OpenInvoiceService extends InvoiceService {
     Invoice,
     "organizationId" | "issueOn"
   >): Promise<Option<VatData>> {
-    return await getVatData({
+    return await getVatDataValidOn({
       validOn,
       ...rest,
     });
