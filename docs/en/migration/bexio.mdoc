@@ -11,7 +11,7 @@ Switching from Bexio? Bring your data along instead of starting from scratch. Yo
 | ----------------- | ------------- | ----------------------------------------------------------- |
 | Chart of accounts | `.xlsx`       | Your accounts, including the ones you added yourself.       |
 | Clients           | `.csv`        | Your clients and their contacts.                            |
-| Opening balances  | `.xlsx`       | The balance of each account on a given date.                |
+| Opening balances  | `.xlsx`       | Your balance sheet on a given date.                         |
 | Journal           | `.xlsx`       | Every entry you booked, one by one.                         |
 | Invoices          | `.xlsx`       | Your paid invoices, linked to their entries in the journal. |
 
@@ -21,11 +21,13 @@ You don't need all of them. Exports in German, French, Italian and English all w
 
 They answer two different needs.
 
-**Opening balances** are a snapshot: what each account held on one date, e.g. on 1 January. nullish books them as a single opening entry. Choose them when you want to start fresh in nullish from that date and leave the history in Bexio.
+**Opening balances** are a snapshot of your balance sheet on one date. Your income and expenses aren't part of it, so it's made for the first day of a year, e.g. 1 January. nullish books them as a single opening entry. Choose them when you want to start fresh in nullish from that date and leave the history in Bexio.
 
-**The journal** is the history: every entry, with its date, accounts, amounts and VAT. Choose it when you want your past years in nullish too, to see their reports, look up an entry or prepare a VAT declaration.
+**The journal** is the history: every entry, with its date, accounts, amounts and VAT. Choose it when you switch during a year, or when you want your past years in nullish too, to see their reports, look up an entry or prepare a VAT declaration.
 
-Most of the time, you pick one or the other.
+{% aside type="caution" %}
+Don't import both for the same year: the journal already starts with its opening balances.
+{% /aside %}
 
 ## Bring your invoices for VAT
 
