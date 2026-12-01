@@ -31,7 +31,7 @@ export class StorageInvoiceService extends InvoiceService {
       return await this._withAuth(async (tx) => {
         // 1. Ensure the user has privileges to access the invoice
         // TODO: _withInvoice? or local?
-        const invoice = await this._loadInvoice({ tx });
+        const invoice = await this._loadInvoice({ tx, lock: null });
 
         // 2. Retrieve the document
         const { documentId } = args;

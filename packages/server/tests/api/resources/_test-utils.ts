@@ -20,6 +20,7 @@ import {
   AccountType,
   DbSchema,
   EXCHANGE_RATE_ONE,
+  MembershipRole,
   type PostgresDbInstance,
 } from "@usenullish/nullish-schema/db";
 import type { TriggerJobs } from "@usenullish/nullish-schema/jobs";
@@ -44,6 +45,7 @@ import {
 
 const periods = DbSchema.Ledger.Periods.PeriodsSchema;
 const invoices = DbSchema.Billing.Invoices.InvoicesSchema;
+const memberships = DbSchema.Core.Memberships.MembershipsSchema;
 
 type Json = Record<string, unknown>;
 
@@ -731,6 +733,14 @@ export const createDraftInvoiceWithLine = async ({
   await createLine(db, invoiceId, "Item line", { unitPrice: 1000n });
 
   return invoiceId;
+};
+
+export const addReviewer = async ({
+  db,
+  organizationId,
+  user: { id: userId },
+}: Pick<ResourceTest, "db" | "organizationId"> & { user: TestUser }): Promise<void> => {
+  await db.insert(memberships).values({ organizationId, userId, role: MembershipRole.REVIEWER });
 };
 
 export const createOpenInvoice = async ({

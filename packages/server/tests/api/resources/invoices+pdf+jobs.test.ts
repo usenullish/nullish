@@ -1,7 +1,12 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { ApiSchema } from "@usenullish/nullish-schema/server";
 import { InvoicesPdfJobsHandlers } from "../../../src/api/resources/_invoices+pdf+jobs";
-import { createDraftInvoiceWithLine, ResourceTest, type TestUser } from "./_test-utils";
+import {
+  addReviewer,
+  createDraftInvoiceWithLine,
+  ResourceTest,
+  type TestUser,
+} from "./_test-utils";
 import { TEST_JOB_ID, TestJobs, TestStorage } from "./_test-workers";
 
 describe("invoice PDF jobs", () => {
@@ -51,6 +56,19 @@ describe("invoice PDF jobs", () => {
     expect(
       ApiSchema.InvoicesPdf.PdfInvoiceJobStateResponseSchema.parse(await response.json()),
     ).toEqual({ status: "active" });
+  });
+
+  test("returns the state to a reviewer", async () => {
+    const invoiceId = await seed();
+    await addReviewer({
+      db: context.db,
+      organizationId: context.organizationId,
+      user: context.outsider,
+    });
+
+    const response = await jobState({ invoiceId, user: context.outsider });
+
+    expect(response.status).toBe(200);
   });
 
   test("returns the document of a completed job", async () => {

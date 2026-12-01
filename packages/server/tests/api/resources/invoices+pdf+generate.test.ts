@@ -3,7 +3,12 @@ import { ApiSchema } from "@usenullish/nullish-schema/server";
 import { DefaultTemplateLanguage } from "@usenullish/nullish-schema/db";
 import { RATE_LIMITS } from "../../../src/api/middlewares/rate-limit";
 import { InvoicesPdfGenerateHandlers } from "../../../src/api/resources/_invoices+pdf+generate";
-import { createDraftInvoiceWithLine, ResourceTest, testInvoiceAction } from "./_test-utils";
+import {
+  addReviewer,
+  createDraftInvoiceWithLine,
+  ResourceTest,
+  testInvoiceAction,
+} from "./_test-utils";
 import { TEST_JOB_ID, TestJobs, TestStorage } from "./_test-workers";
 
 describe("invoice PDF generate", () => {
@@ -43,6 +48,25 @@ describe("invoice PDF generate", () => {
       jobId: TEST_JOB_ID,
     });
     expect(jobs.triggered).toEqual([{ invoiceId, userId: context.owner.id, ...body }]);
+  });
+
+  test("queues the generation for a reviewer", async () => {
+    const invoiceId = await seed();
+    await addReviewer({
+      db: context.db,
+      organizationId: context.organizationId,
+      user: context.outsider,
+    });
+
+    const response = await context.request({
+      path: pathOf(invoiceId),
+      method: "POST",
+      user: context.outsider,
+      body,
+    });
+
+    expect(response.status).toBe(200);
+    expect(jobs.triggered).toEqual([{ invoiceId, userId: context.outsider.id, ...body }]);
   });
 
   test("queues nothing for a user outside the organization", async () => {

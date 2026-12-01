@@ -2,7 +2,12 @@ import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
 import { StoragePath } from "@usenullish/nullish-schema/jobs";
 import { InvoicesPdfDocumentsDownloadHandlers } from "../../../src/api/resources/_invoices+pdf+documents+download";
-import { createDraftInvoiceWithLine, ResourceTest, type TestUser } from "./_test-utils";
+import {
+  addReviewer,
+  createDraftInvoiceWithLine,
+  ResourceTest,
+  type TestUser,
+} from "./_test-utils";
 import { TestJobs, TestStorage } from "./_test-workers";
 
 describe("invoice PDF documents download", () => {
@@ -58,6 +63,20 @@ describe("invoice PDF documents download", () => {
     expect(response.headers.get("Content-Disposition")).toBe(
       `inline; filename="invoice-${invoiceId}.pdf"`,
     );
+    expect(await response.text()).toBe("the document");
+  });
+
+  test("downloads the document as a reviewer", async () => {
+    const { invoiceId, documentId } = await seed();
+    await addReviewer({
+      db: context.db,
+      organizationId: context.organizationId,
+      user: context.outsider,
+    });
+
+    const response = await download({ invoiceId, documentId, user: context.outsider });
+
+    expect(response.status).toBe(200);
     expect(await response.text()).toBe("the document");
   });
 

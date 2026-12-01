@@ -36,7 +36,7 @@ export class JobsInvoiceService extends InvoiceService {
     return tryCatch(async () => {
       return await this._withAuth(async (tx) => {
         // 1. Ensure the user has privileges to access the invoice
-        const invoice = await this._loadInvoice({ tx });
+        const invoice = await this._loadInvoice({ tx, lock: null });
 
         // 2. Trigger the job
         return await this.#jobs.trigger({
@@ -58,7 +58,7 @@ export class JobsInvoiceService extends InvoiceService {
       return await this._withAuth(async (tx) => {
         // 1. Ensure the user has privileges to access the invoice
         // TODO: _withInvoice? or local?
-        const invoice = await this._loadInvoice({ tx });
+        const invoice = await this._loadInvoice({ tx, lock: null });
 
         // 2. Ensure the job is the one of the invoice
         const { invoiceId } = await this.#jobs.getPayload<JobsType["PdfInvoices"]["Payload"]>({
