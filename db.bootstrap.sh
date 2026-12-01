@@ -6,7 +6,7 @@ PRE_DIR="./packages/db/bootstrap/pre"
 POST_DIR="./packages/db/bootstrap/post"
 OUT_DIR="./packages/db/migrations"
 
-LAST_KEPT_MIGRATION="20261130163416_trigger_check_invoice_editable"
+LAST_KEPT_MIGRATION="20261201090202_seed_vat_rates_templates_ula"
 
 SCHEMA_NAME="${1:-schema_init}"
 
