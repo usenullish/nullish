@@ -108,6 +108,15 @@ describe("seed_common_vat_rates and seed_payment_method_vat_rates", () => {
         startOn,
         endOn: null,
       },
+      {
+        code: "ULA",
+        type: VatType.NON_TAXABLE_TURNOVER,
+        rate: 0,
+        netRate: null,
+        declarationBox: VatDeclarationBox.BOX_221,
+        startOn,
+        endOn: null,
+      },
     ]);
   });
 
@@ -123,6 +132,7 @@ describe("seed_common_vat_rates and seed_payment_method_vat_rates", () => {
       { code: "DOUACE", type: VatType.IMPORT_TAX_INVESTMENTS, rate: 100 },
       { code: "DOUAM", type: VatType.IMPORT_TAX_MATERIALS, rate: 100 },
       { code: "SPE", type: VatType.NON_CONSIDERATION, rate: 0 },
+      { code: "ULA", type: VatType.NON_TAXABLE_TURNOVER, rate: 0 },
       { code: "UN81", type: VatType.SALES_TAX_DUE, rate: 8.1 },
       { code: "UR26", type: VatType.SALES_TAX_DUE, rate: 2.6 },
       { code: "US38", type: VatType.SALES_TAX_DUE, rate: 3.8 },

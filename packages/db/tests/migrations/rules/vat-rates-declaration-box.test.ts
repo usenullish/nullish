@@ -117,6 +117,9 @@ describe("vat_rates_declaration_box", () => {
       sql`SELECT code, declaration_box FROM templates.vat_rates WHERE declaration_box IS NOT NULL ORDER BY code`,
     );
 
-    expect([...rows]).toEqual([{ code: "CEX", declaration_box: VatDeclarationBox.BOX_220 }]);
+    expect([...rows]).toEqual([
+      { code: "CEX", declaration_box: VatDeclarationBox.BOX_220 },
+      { code: "ULA", declaration_box: VatDeclarationBox.BOX_221 },
+    ]);
   });
 });
