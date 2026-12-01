@@ -1,0 +1,69 @@
+---
+title: Migrate from Banana
+description: Bring your accounts, clients and balances over from Banana.
+---
+
+Switching from Banana? Export one file, add it to a migration in nullish, and continue from there.
+
+## What you can bring
+
+| From Banana | What it brings                                                |
+| ----------- | ------------------------------------------------------------- |
+| Accounts    | Your chart of accounts, including the ones you added.         |
+| Clients     | The accounts of your customers group, with their addresses.   |
+| Balances    | What each account holds on the day before you switch.         |
+
+{% aside type="caution" %}
+Your entries, your invoices and your VAT declarations stay in Banana.
+{% /aside %}
+
+## When to switch
+
+Switch on the first day of an accounting or VAT period: for example 1 January, 1 April, 1 July or 1 October if you declare quarterly. Everything before that day is declared in Banana, everything after it in nullish.
+
+{% aside type="caution" %}
+Declare your VAT up to the day before you switch in Banana. nullish doesn't know your entries and invoices from before, so it can't declare them.
+{% /aside %}
+
+## Before you start
+
+In nullish, make sure the [period](/en/accounting/periods/) you switch in is open.
+
+In Banana, book everything up to the day before you switch. If you switch on the first day of your year, create the new year in Banana first.
+
+## Export from Banana
+
+1. Open the file of your current year.
+2. Go to **File → Export file → JCSV**.
+3. Under **Include**, untick **Transactions** and leave the rest as it is.
+4. Under **Period**, choose **Specified period**, from the first day of your year to the day before you switch, e.g. from 1 January to 30 June. If you switch on the first day of your year, keep **All**.
+5. Choose **OK** and save the file.
+
+## Run a migration
+
+The **Migrations** menu is only visible to admins.
+
+{% steps %}
+
+1. Go to **Migrations**, choose **Start a migration** and pick **Banana** as the source.
+
+2. Choose **Add a file** and pick your export.
+
+3. Enter the date of your balances: the day before you switch, e.g. 30 June. If you switch on the first day of your year, enter that day, e.g. 1 January.
+
+4. Choose **Run the migration**.
+
+{% /steps %}
+
+A migration is all or nothing: either everything is imported, or nothing is and nullish tells you why. Fix the issue and choose **Run it again**.
+
+## After the migration
+
+A few things from before the switch are booked by hand:
+
+- **An old invoice gets paid**: book the payment on the account of the client. If you declare VAT when you're paid, book its VAT at that point as well.
+- **A credit note on an old invoice**: book it in the [journal](/en/accounting/journal/), with its VAT code.
+- **An old invoice that won't be paid**: book the loss in the journal. nullish doesn't count it in your VAT declaration.
+- **VAT you still owe**: it's on the account Banana used for it. Book its payment in the journal.
+
+Keep your Banana files. They're where you find everything from before the switch.
