@@ -33,6 +33,8 @@ nullish connaît les taux suisses actuels : avec la méthode effective, 8,1 %, 2
 
 Avec la méthode des taux de la dette fiscale nette, ajoute sous **Taux** celui que l'AFC t'a accordé. En attendant, nullish te rappelle que ta configuration TVA est presque complète.
 
+Les taux de type **Chiffre d'affaires non imposable** sont sans TVA, mais ils vont quand même dans ton décompte. Chacun a un **Chiffre du décompte TVA** : `CEX` va au 220, et `ULA`, pour les prestations fournies à l'étranger, au 221. Pas de `ULA` dans ta liste ? Ajoute-le à 0 %, avec le chiffre 221.
+
 ## Périodes TVA
 
 nullish découpe chaque année en périodes TVA pour toi : des trimestres avec la méthode effective, des semestres avec les taux de la dette fiscale nette. Elles se trouvent sous **Périodes**.
@@ -51,9 +53,6 @@ précisément pour ça qu'on cherche des testeurs. En attendant, remplis-le toi-
 | Chiffre | Ce qu'il couvre                                                                      |
 | ------- | ------------------------------------------------------------------------------------ |
 | 205     | Prestations exclues du champ de l'impôt, avec option                                 |
-| 221     | Prestations fournies à l'étranger                                                    |
-| 230     | Prestations exclues sur le territoire suisse, sans option                            |
 | 235     | Diminutions de la contre-prestation. Seules les pertes sur débiteurs sont calculées. |
-| 280     | Divers                                                                               |
 | 410     | Dégrèvement ultérieur de l'impôt préalable                                           |
 | 420     | Réductions de la déduction de l'impôt préalable, p. ex. subventions                  |
