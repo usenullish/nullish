@@ -25,7 +25,7 @@ import {
   type JournalInsertWithOrgId,
 } from "./_invoice";
 import { divideAndRoundToNearest } from "@usenullish/nullish-common";
-import { listLines } from "../../_helpers/lines";
+import { getLines } from "../../_helpers/lines";
 import { getVatDataValidOn, type VatData } from "../../../core/_helpers/vat";
 import { parseRate } from "../../../_utils/vat";
 import { insertInvoiceJournalEntry } from "../../_helpers/invoice-journal";
@@ -160,7 +160,7 @@ export class OpenInvoiceService extends InvoiceService {
   }
 
   async #loadLines(args: { tx: Tx; invoiceId: Invoice["id"] }): Promise<Lines> {
-    return await listLines(args);
+    return await getLines(args);
   }
 
   async #loadVat({

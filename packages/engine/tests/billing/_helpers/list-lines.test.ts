@@ -4,7 +4,7 @@ import { SQL as BunSQL } from "bun";
 import { InvoiceLineType } from "@usenullish/nullish-schema/db";
 import type { Records } from "@usenullish/nullish-schema/records";
 import { getInvoice } from "../../../src/billing/_helpers/invoices";
-import { insertLines, listLinesByCreation } from "../../../src/billing/_helpers/lines";
+import { insertLines, listLines } from "../../../src/billing/_helpers/lines";
 import { envDbUrl } from "@usenullish/nullish-env";
 import {
   createClient,
@@ -18,7 +18,7 @@ import {
 const client = new BunSQL(envDbUrl());
 const db = drizzle({ client });
 
-describe("billing/_helpers/lines creation", () => {
+describe("listLines", () => {
   let invoice: Records["Billing"]["Invoices"]["Select"];
 
   const line = (description: string) => ({
@@ -36,7 +36,10 @@ describe("billing/_helpers/lines creation", () => {
   beforeEach(async () => {
     const organizationId = await createOrganization(db, TEST_USER_ID);
     const clientId = await createClient(db, organizationId);
-    const invoiceId = await createDraftInvoice(db, { organizationId, clientId });
+    const invoiceId = await createDraftInvoice(db, {
+      organizationId,
+      clientId,
+    });
 
     invoice = await db.transaction((tx) => getInvoice({ tx, id: invoiceId }));
   });
@@ -57,7 +60,11 @@ describe("billing/_helpers/lines creation", () => {
 
   test("gives each line a later creation date than the one before", async () => {
     const lines = await db.transaction((tx) =>
-      insertLines({ tx, invoice, values: [line("First"), line("Second"), line("Third")] }),
+      insertLines({
+        tx,
+        invoice,
+        values: [line("First"), line("Second"), line("Third")],
+      }),
     );
 
     const created = lines.map(({ createdAt }) => createdAt.getTime());
@@ -74,13 +81,13 @@ describe("billing/_helpers/lines creation", () => {
       insertLines({ tx, invoice, values: [first ?? line("E"), ...others] }),
     );
 
-    const lines = await db.transaction((tx) => listLinesByCreation({ tx, invoiceId: invoice.id }));
+    const lines = await db.transaction((tx) => listLines({ tx, invoiceId: invoice.id }));
 
     expect(lines.map(({ description }) => description)).toEqual(descriptions);
   });
 
   test("lists nothing for an invoice without lines", async () => {
-    const lines = await db.transaction((tx) => listLinesByCreation({ tx, invoiceId: invoice.id }));
+    const lines = await db.transaction((tx) => listLines({ tx, invoiceId: invoice.id }));
 
     expect(lines).toEqual([]);
   });

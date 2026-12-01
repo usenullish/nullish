@@ -4,7 +4,7 @@ import { type Records } from "@usenullish/nullish-schema/records";
 import { type Services, ServicesSchema } from "@usenullish/nullish-schema/services";
 import { InvoiceService, type InvoiceServiceArgs } from "./_invoice";
 import { insertInvoice } from "../../_helpers/invoices";
-import { insertLines, listLinesByCreation } from "../../_helpers/lines";
+import { insertLines, listLines } from "../../_helpers/lines";
 import { findClientBillingSetting } from "../../_helpers/client-billing-settings";
 import { getBillingSetting } from "../../../core/_helpers/billing-settings";
 
@@ -37,7 +37,7 @@ export class CopyInvoiceService extends InvoiceService {
         } = await this._loadInvoice({ tx, lock: null });
 
         // 2. Load its lines, if any, a draft can have none
-        const lines = await listLinesByCreation({ tx, invoiceId });
+        const lines = await listLines({ tx, invoiceId });
 
         // 3. Prepare the values that depend on the client and the date
         const settings = await this.#prepareSettings({ tx, organizationId, clientId, issueOn });
