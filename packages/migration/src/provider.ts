@@ -2,19 +2,8 @@ import type { Result } from "@usenullish/nullish-common";
 import type { Migration } from "@usenullish/nullish-schema/migration";
 import type { MigrationProvider } from "@usenullish/nullish-schema/db";
 
-export type ForeignAccountingSourceExtension = ".xlsx" | ".csv";
-
-export interface ForeignAccountingSourceExtensions {
-  accounts: ForeignAccountingSourceExtension;
-  balances: ForeignAccountingSourceExtension;
-  journal: ForeignAccountingSourceExtension;
-  clients: ForeignAccountingSourceExtension;
-  invoices: ForeignAccountingSourceExtension;
-}
-
 export interface ForeignAccountingProvider {
   get name(): MigrationProvider;
-  get sourceExtensions(): ForeignAccountingSourceExtensions;
 
   prepareAccounts(args: {
     bytes: Uint8Array;
