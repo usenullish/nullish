@@ -87,29 +87,6 @@ export const VatRateFields = ({
         </Select>
       </Field>
 
-      {nonTaxableTurnover && (
-        <Field>
-          <FieldLabel htmlFor={declarationBoxId}>{i18n.vat.label.declaration_box}</FieldLabel>
-          <Select
-            items={declarationBoxes}
-            name="declarationBox"
-            defaultValue={rate?.declarationBox ?? VatDeclarationBox.BOX_220}
-            required
-          >
-            <SelectTrigger id={declarationBoxId} className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {declarationBoxes.map(({ value, label }) => (
-                <SelectItem key={value} value={value}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
-      )}
-
       <div className="grid grid-cols-2 gap-4">
         <Field>
           <FieldLabel htmlFor={rateId}>{i18n.vat.label.rate_percent}</FieldLabel>
@@ -124,19 +101,20 @@ export const VatRateFields = ({
           />
         </Field>
 
-        <Field>
-          <FieldLabel htmlFor={netRateId}>{i18n.vat.label.net_rate_percent}</FieldLabel>
-          <Input
-            id={netRateId}
-            name="netRate"
-            type="number"
-            step="0.001"
-            defaultValue={rate?.netRate ?? undefined}
-            disabled={!netRateTax}
-            required={netRateTax}
-            {...testId(testIds.vatRate.netRate)}
-          />
-        </Field>
+        {netRateTax && (
+          <Field>
+            <FieldLabel htmlFor={netRateId}>{i18n.vat.label.net_rate_percent}</FieldLabel>
+            <Input
+              id={netRateId}
+              name="netRate"
+              type="number"
+              step="0.001"
+              defaultValue={rate?.netRate ?? undefined}
+              required
+              {...testId(testIds.vatRate.netRate)}
+            />
+          </Field>
+        )}
       </div>
 
       <div className="grid grid-cols-2 gap-4">
@@ -166,6 +144,31 @@ export const VatRateFields = ({
           />
         </Field>
       </div>
+
+      {nonTaxableTurnover && (
+        <div className="grid grid-cols-2 gap-4">
+          <Field>
+            <FieldLabel htmlFor={declarationBoxId}>{i18n.vat.label.declaration_box}</FieldLabel>
+            <Select
+              items={declarationBoxes}
+              name="declarationBox"
+              defaultValue={rate?.declarationBox ?? VatDeclarationBox.BOX_220}
+              required
+            >
+              <SelectTrigger id={declarationBoxId} className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {declarationBoxes.map(({ value, label }) => (
+                  <SelectItem key={value} value={value}>
+                    {label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+        </div>
+      )}
     </>
   );
 };

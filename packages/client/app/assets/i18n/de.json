@@ -957,7 +957,7 @@
       "payment_method": "Abrechnungsmethode",
       "select_payment_method": "Abrechnungsmethode auswählen",
       "rate_percent": "Satz (%)",
-      "net_rate_percent": "Saldosteuersatz (%, nur Saldosteuer)",
+      "net_rate_percent": "Saldosteuersatz (%)",
       "net_rate": "Saldosteuersatz",
       "declaration_box": "Ziffer der MWST-Abrechnung",
       "no_vat_rate": "Kein MWST-Satz"

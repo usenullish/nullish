@@ -957,7 +957,7 @@
       "payment_method": "Payment method",
       "select_payment_method": "Select a payment method",
       "rate_percent": "Rate (%)",
-      "net_rate_percent": "Net rate (%, net rate tax only)",
+      "net_rate_percent": "Net rate (%)",
       "net_rate": "Net rate",
       "declaration_box": "Box of the VAT declaration",
       "no_vat_rate": "No VAT rate"
