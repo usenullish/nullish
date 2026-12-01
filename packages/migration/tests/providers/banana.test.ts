@@ -263,13 +263,70 @@ describe("Banana", () => {
       expect(status).toBe("error");
     });
 
-    test("returns an error when the date is not the opening date of the file", async () => {
-      const { status } = await Banana.create().prepareBalances({
-        validOn: new Date(Date.UTC(2026, 0, 1)),
-        bytes: accountsFile([["", "", "1020", "Bank", "1", "", 100]]),
+    describe("at the end of a period", () => {
+      const prepareBalances = (date: Date) =>
+        Banana.create().prepareBalances({
+          validOn: date,
+          bytes: encodeLines([
+            { table: { name: "FileInfo" } },
+            { columnNames: ["IdXml", "ValueXml"] },
+            ["OpeningDate", "2026-01-01"],
+            { table: { name: "AccountsReport" } },
+            {
+              columnNames: [
+                "Group",
+                "Account",
+                "BClass",
+                "Balance_1",
+                "BalanceBudget_2",
+                "Balance_3",
+              ],
+            },
+            {
+              columns: [
+                { name: "Account" },
+                { name: "Balance_1", header2: "31.03.2026" },
+                { name: "BalanceBudget_2", header2: "30.06.2026" },
+                { name: "Balance_3", header2: "30.06.2026" },
+              ],
+            },
+            ["100", "", "", 70, 0, 120],
+            ["", "1020", "1", 70, 99, 120],
+            ["", "2800", "2", -100, 99, -100],
+            ["", "6000", "3", 40, 99, 30],
+            ["", "3000", "4", -10, 99, -50],
+            ["", ".EMB", "", 5, 99, 5],
+          ]),
+        });
+
+      test("reads the balances of the date, expenses and income included", async () => {
+        const result = await prepareBalances(new Date(Date.UTC(2026, 5, 30)));
+
+        expect(result).toEqual({
+          status: "success",
+          result: [
+            { code: "1020", amount: 120 },
+            { code: "2800", amount: -100 },
+            { code: "6000", amount: 30 },
+            { code: "3000", amount: -50 },
+          ],
+        });
       });
 
-      expect(status).toBe("error");
+      test("returns an error when no period ends on the date", async () => {
+        const { status } = await prepareBalances(new Date(Date.UTC(2026, 7, 17)));
+
+        expect(status).toBe("error");
+      });
+
+      test("returns an error when the file has no balances by period", async () => {
+        const { status } = await Banana.create().prepareBalances({
+          validOn: new Date(Date.UTC(2026, 8, 30)),
+          bytes: accountsFile([["", "", "1020", "Bank", "1", "", 100]]),
+        });
+
+        expect(status).toBe("error");
+      });
     });
 
     test("returns an error when the file has no opening date", async () => {

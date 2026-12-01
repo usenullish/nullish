@@ -23,6 +23,10 @@ const JcsvDocumentSchema = z.object({ document: z.unknown() });
 
 const JcsvColumnNamesSchema = z.object({ columnNames: z.array(z.string()) });
 
+const JcsvColumnsSchema = z.object({
+  columns: z.array(z.object({ name: z.string(), header2: z.string().optional() })),
+});
+
 const JcsvRowSchema = z.array(z.unknown());
 
 const AccountRowSchema = z.object({
@@ -62,6 +66,7 @@ type AccountRow = z.infer<typeof AccountRowSchema>;
 type ClientRow = z.infer<typeof ClientRowSchema>;
 
 type ForeignAccount = Migration["Foreign"]["Account"];
+type ForeignBalances = Migration["Foreign"]["Balances"];
 
 @ForeignAccounting
 export class Banana {
@@ -205,13 +210,11 @@ export class Banana {
     validOn: Date;
   }): Promise<Result<Migration["ForeignEncoded"]["Balances"]>> {
     return await tryCatch(async () => {
-      this.#assertOpeningDate({ bytes, validOn });
-
-      const rows = this.#readTable({ bytes, name: "Accounts", schema: BalanceRowSchema });
-
-      const balances = rows
-        .filter(({ Account, BClass }) => notEmptyString(Account) && ["1", "2"].includes(BClass))
-        .map(({ Account, Opening }) => ({ code: Account, amount: Opening }));
+      // On the first day of the year, we take what the accounts open with. Later in the year, what they
+      // hold on that day, with the expenses and income since the beginning of the year.
+      const balances = this.#isOpeningDate({ bytes, validOn })
+        ? this.#readOpeningBalances({ bytes })
+        : this.#readBalancesOnDate({ bytes, validOn });
 
       return encodeWithCodecs({
         schema: MigrationSchema.Foreign.ForeignBalancesSchema,
@@ -329,12 +332,44 @@ export class Banana {
     return { status: "error", err: new Error("The invoices of Banana are not supported.") };
   }
 
-  #assertOpeningDate({ bytes, validOn }: { bytes: Uint8Array; validOn: Date }) {
+  #isOpeningDate({ bytes, validOn }: { bytes: Uint8Array; validOn: Date }): boolean {
     const openingDate = z.iso.date().parse(this.#readFileInfo({ bytes, id: "OpeningDate" }));
 
-    if (new Date(openingDate).getTime() !== validOn.getTime()) {
-      throw new Error(`The opening date of the file is ${openingDate}.`);
-    }
+    return new Date(openingDate).getTime() === validOn.getTime();
+  }
+
+  #readOpeningBalances({ bytes }: { bytes: Uint8Array }): ForeignBalances {
+    return this.#readTable({ bytes, name: "Accounts", schema: BalanceRowSchema })
+      .filter(({ Account, BClass }) => notEmptyString(Account) && ["1", "2"].includes(BClass))
+      .map(({ Account, Opening }) => ({ code: Account, amount: Opening }));
+  }
+
+  // The balances of the accounts at the end of each period of the file (e.g. quarter), one column per
+  // period with its date as second header, e.g. Balance_3 on 30.06.2026.
+  #readBalancesOnDate({ bytes, validOn }: { bytes: Uint8Array; validOn: Date }): ForeignBalances {
+    const date = new Intl.DateTimeFormat("de-CH", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(validOn);
+
+    const column = this.#readTableLines({ bytes, name: "AccountsReport" })
+      .flatMap((line) => JcsvColumnsSchema.safeParse(line).data?.columns ?? [])
+      .find(({ name, header2 }) => /^Balance_\d+$/.test(name) && header2 === date);
+
+    assertNonNullish(column, `The file has no balances on ${date}.`);
+
+    const schema = z
+      .looseObject({ Account: z.string(), BClass: z.string() })
+      .transform(({ Account, BClass, [column.name]: amount }) => ({ Account, BClass, amount }));
+
+    return this.#readTable({ bytes, name: "AccountsReport", schema })
+      .filter(
+        ({ Account, BClass }) =>
+          notEmptyString(Account) && ["1", "2", "3", "4"].includes(BClass),
+      )
+      .map(({ Account, amount }) => ({ code: Account, amount: z.number().parse(amount) }));
   }
 
   #readFileInfo({ bytes, id }: { bytes: Uint8Array; id: string }): Option<string> {
@@ -343,8 +378,6 @@ export class Banana {
     )?.ValueXml;
   }
 
-  // A JCSV file holds one JSON value per line: the name of a table, then its column names, then its
-  // rows as arrays, until the next table.
   #readTable<T extends z.ZodType>({
     bytes,
     name,
@@ -354,6 +387,28 @@ export class Banana {
     name: string;
     schema: T;
   }): z.output<T>[] {
+    const lines = this.#readTableLines({ bytes, name });
+
+    const columnNames = lines
+      .map((line) => JcsvColumnNamesSchema.safeParse(line).data?.columnNames)
+      .find(nonNullish);
+
+    assertNonNullish(columnNames, `The table ${name} has no column names.`);
+
+    return lines
+      .filter((line) => Array.isArray(line))
+      .map((line) => {
+        const cells = JcsvRowSchema.length(columnNames.length).parse(line);
+
+        return schema.parse(
+          Object.fromEntries(columnNames.map((columnName, index) => [columnName, cells[index]])),
+        );
+      });
+  }
+
+  // A JCSV file holds one JSON value per line: the name of a table, then its column names, then its
+  // rows as arrays, until the next table.
+  #readTableLines({ bytes, name }: { bytes: Uint8Array; name: string }): unknown[] {
     const lines = new TextDecoder()
       .decode(bytes)
       .split(/\r?\n/)
@@ -373,22 +428,7 @@ export class Banana {
       (line) =>
         JcsvTableSchema.safeParse(line).success || JcsvDocumentSchema.safeParse(line).success,
     );
-    const section = end === -1 ? rest : rest.slice(0, end);
 
-    const columnNames = section
-      .map((line) => JcsvColumnNamesSchema.safeParse(line).data?.columnNames)
-      .find(nonNullish);
-
-    assertNonNullish(columnNames, `The table ${name} has no column names.`);
-
-    return section
-      .filter((line) => Array.isArray(line))
-      .map((line) => {
-        const cells = JcsvRowSchema.length(columnNames.length).parse(line);
-
-        return schema.parse(
-          Object.fromEntries(columnNames.map((columnName, index) => [columnName, cells[index]])),
-        );
-      });
+    return end === -1 ? rest : rest.slice(0, end);
   }
 }
