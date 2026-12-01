@@ -11,5 +11,6 @@ END;
 $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER enforce_parent_organization
-BEFORE INSERT OR UPDATE OF organization_id, client_id ON billing.invoices FOR EACH ROW
+BEFORE INSERT OR UPDATE OF organization_id,
+client_id ON billing.invoices FOR EACH ROW
 EXECUTE FUNCTION billing.check_invoices_organization ();
