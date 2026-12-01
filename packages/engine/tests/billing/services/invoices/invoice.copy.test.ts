@@ -379,6 +379,20 @@ describe("CopyInvoiceService", () => {
     expect(await invoicesOf(organizationId)).toHaveLength(1);
   });
 
+  test("creates nothing for a client of another organization of the user", async () => {
+    const otherOrganizationId = await createOrganization(db, TEST_USER_ID);
+    const otherClientId = await createClient(db, otherOrganizationId);
+
+    const result = await CopyInvoiceService.create(serviceArgs({ invoiceId })).copy({
+      ...args,
+      clientId: otherClientId,
+    });
+
+    expect(result.status).toBe("error");
+    expect(await invoicesOf(organizationId)).toHaveLength(1);
+    expect(await invoicesOf(otherOrganizationId)).toEqual([]);
+  });
+
   test("returns an error Result when the invoice does not exist", async () => {
     const result = await CopyInvoiceService.create(
       serviceArgs({ invoiceId: TEST_MISSING_ID }),
