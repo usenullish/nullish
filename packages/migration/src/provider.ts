@@ -10,6 +10,7 @@ export interface ForeignAccountingProvider {
   }): Promise<Result<Migration["ForeignEncoded"]["Accounts"]>>;
   prepareBalances(args: {
     bytes: Uint8Array;
+    validOn: Date;
   }): Promise<Result<Migration["ForeignEncoded"]["Balances"]>>;
   prepareJournal(args: {
     bytes: Uint8Array;

@@ -17,6 +17,7 @@ const accountsFile = (rows: unknown[][]): Uint8Array =>
     { table: { name: "FileInfo", header: "Info fichier" } },
     { columnNames: ["IdXml", "ValueXml"] },
     ["BasicCurrency", "CHF"],
+    ["OpeningDate", "2026-07-01"],
     { table: { name: "Accounts", header: "Comptes" } },
     { columns: ACCOUNTS_COLUMNS.map((name) => ({ name })) },
     { columnNames: ACCOUNTS_COLUMNS },
@@ -304,8 +305,11 @@ describe("Banana", () => {
   });
 
   describe("prepareBalances", () => {
+    const validOn = new Date(Date.UTC(2026, 6, 1));
+
     test("reads the opening balances with the sign of Banana", async () => {
       const result = await Banana.create().prepareBalances({
+        validOn,
         bytes: accountsFile([
           ["", "", "1020", "Bank", "1", "", 150.35],
           ["", "", "2000", "Creditors", "2", "", -50.35],
@@ -325,6 +329,7 @@ describe("Banana", () => {
 
     test("ignores sections, groups, cost centers, expenses and income", async () => {
       const result = await Banana.create().prepareBalances({
+        validOn,
         bytes: accountsFile([
           ["*", "", "", "BALANCE SHEET", "", "", 0],
           ["", "", "1020", "Bank", "1", "100", 100],
@@ -340,7 +345,33 @@ describe("Banana", () => {
 
     test("returns an error when an opening balance is not a number", async () => {
       const { status } = await Banana.create().prepareBalances({
+        validOn,
         bytes: accountsFile([["", "", "1020", "Bank", "1", "", "100.00"]]),
+      });
+
+      expect(status).toBe("error");
+    });
+
+    test("returns an error when the date is not the opening date of the file", async () => {
+      const { status } = await Banana.create().prepareBalances({
+        validOn: new Date(Date.UTC(2026, 0, 1)),
+        bytes: accountsFile([["", "", "1020", "Bank", "1", "", 100]]),
+      });
+
+      expect(status).toBe("error");
+    });
+
+    test("returns an error when the file has no opening date", async () => {
+      const { status } = await Banana.create().prepareBalances({
+        validOn,
+        bytes: encodeLines([
+          { table: { name: "FileInfo" } },
+          { columnNames: ["IdXml", "ValueXml"] },
+          ["BasicCurrency", "CHF"],
+          { table: { name: "Accounts" } },
+          { columnNames: ACCOUNTS_COLUMNS },
+          ["", "", "1020", "Bank", "1", "", 100],
+        ]),
       });
 
       expect(status).toBe("error");

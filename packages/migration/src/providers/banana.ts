@@ -239,10 +239,14 @@ export class Banana {
 
   async prepareBalances({
     bytes,
+    validOn,
   }: {
     bytes: Uint8Array;
+    validOn: Date;
   }): Promise<Result<Migration["ForeignEncoded"]["Balances"]>> {
     return await tryCatch(async () => {
+      this.#assertOpeningDate({ bytes, validOn });
+
       const rows = this.#readTable({ bytes, name: "Accounts", schema: BalanceRowSchema });
 
       const balances = rows
@@ -451,6 +455,14 @@ export class Banana {
     assertNotEmptyString(currency, "The file has no base currency.");
 
     return currency;
+  }
+
+  #assertOpeningDate({ bytes, validOn }: { bytes: Uint8Array; validOn: Date }) {
+    const openingDate = z.iso.date().parse(this.#readFileInfo({ bytes, id: "OpeningDate" }));
+
+    if (new Date(openingDate).getTime() !== validOn.getTime()) {
+      throw new Error(`The opening date of the file is ${openingDate}.`);
+    }
   }
 
   #readFileInfo({ bytes, id }: { bytes: Uint8Array; id: string }): Option<string> {

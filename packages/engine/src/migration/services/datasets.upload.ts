@@ -110,6 +110,7 @@ export class UploadDatasetsService extends ServiceContext {
     >): Promise<Result<InsertDatasets["data"]>> => {
       const balances = await foreignAccounting.prepareBalances({
         bytes: file,
+        validOn,
       });
 
       if (balances.status === "error") {
