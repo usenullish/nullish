@@ -957,7 +957,7 @@
       "payment_method": "Méthode de calcul",
       "select_payment_method": "Choisir une méthode de calcul",
       "rate_percent": "Taux (%)",
-      "net_rate_percent": "Taux net (%, TDFN uniquement)",
+      "net_rate_percent": "Taux net (%)",
       "net_rate": "Taux net",
       "declaration_box": "Chiffre du décompte TVA",
       "no_vat_rate": "Pas de taux de TVA"
