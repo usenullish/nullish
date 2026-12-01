@@ -268,9 +268,7 @@ export class Banana {
 
       // An entry is either a row with a debit and a credit account or several rows with one of them, which
       // ends when its debits equal its credits.
-      const groupRows = (
-        rows: TransactionRow[],
-      ): [TransactionRow, ...TransactionRow[]][] => {
+      const groupRows = (rows: TransactionRow[]): [TransactionRow, ...TransactionRow[]][] => {
         const { groups, open } = rows.reduce<{
           groups: [TransactionRow, ...TransactionRow[]][];
           open: TransactionRow[];
@@ -298,9 +296,7 @@ export class Banana {
         );
 
         if (isArrayAtLeastOne(open)) {
-          throw new Error(
-            `The entry of ${open[0].Date} "${open[0].Description}" is not balanced.`,
-          );
+          throw new Error(`The entry of ${open[0].Date} "${open[0].Description}" is not balanced.`);
         }
 
         return groups;
@@ -316,9 +312,7 @@ export class Banana {
         return {
           ...row,
           Amount: -Amount,
-          AmountCurrency: nonNullish(AmountCurrency)
-            ? -AmountCurrency
-            : undefined,
+          AmountCurrency: nonNullish(AmountCurrency) ? -AmountCurrency : undefined,
           AccountDebit: AccountCredit,
           AccountCredit: AccountDebit,
         };
@@ -331,14 +325,11 @@ export class Banana {
       })
         .filter(
           ({ Amount, AccountDebit, AccountCredit }) =>
-            Amount !== 0 &&
-            (notEmptyString(AccountDebit) || notEmptyString(AccountCredit)),
+            Amount !== 0 && (notEmptyString(AccountDebit) || notEmptyString(AccountCredit)),
         )
         .map(normalizeNegativeAmount);
 
-      const entries = groupRows(rows).map((group) =>
-        this.#mapEntry({ rows: group, baseCurrency }),
-      );
+      const entries = groupRows(rows).map((group) => this.#mapEntry({ rows: group, baseCurrency }));
 
       this.#assertClosingBalances({ bytes, entries });
 
@@ -570,9 +561,7 @@ export class Banana {
       const { foreign } = side;
 
       const splitForeign = (amount: number): Option<ForeignAmount> =>
-        nonNullish(foreign) && amount !== 0
-          ? { ...foreign, amount }
-          : undefined;
+        nonNullish(foreign) && amount !== 0 ? { ...foreign, amount } : undefined;
 
       const foreignUnits = toUnits(foreign?.amount ?? 0);
       const splitUnits = Math.round((foreignUnits * units) / side.units);
@@ -767,4 +756,3 @@ export class Banana {
       });
   }
 }
-
