@@ -451,7 +451,7 @@
       "delete_description": "Der Rechnungsentwurf und seine Positionen werden gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.",
       "edit_title": "Rechnung bearbeiten",
       "copy_title": "Rechnung kopieren",
-      "copy_description": "Die Positionen werden in einen neuen Entwurf kopiert. Fälligkeitsdatum, MWST-Satz und Ertragskonto kommen aus den aktuellen Einstellungen des Kunden."
+      "copy_description": "Wenn du diese Rechnung kopierst, erstellst du einen neuen Entwurf mit ähnlichem Inhalt und den aktuellen Einstellungen."
     },
     "toast": {
       "create_success": "Die Rechnung ist erstellt.",

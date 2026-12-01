@@ -451,7 +451,7 @@
       "delete_description": "La bozza di fattura e le sue righe vengono eliminate. Questa azione è irreversibile.",
       "edit_title": "Modifica fattura",
       "copy_title": "Copia fattura",
-      "copy_description": "Le righe vengono copiate in una nuova bozza. Data di scadenza, aliquota IVA e conto di ricavi vengono dalle impostazioni attuali del cliente."
+      "copy_description": "Copiando questa fattura, crei una nuova bozza con un contenuto simile e le impostazioni attuali."
     },
     "toast": {
       "create_success": "La fattura è stata creata.",

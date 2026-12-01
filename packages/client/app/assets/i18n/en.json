@@ -451,7 +451,7 @@
       "delete_description": "The draft invoice and its lines are deleted. This action is irreversible.",
       "edit_title": "Edit invoice",
       "copy_title": "Copy invoice",
-      "copy_description": "The lines are copied to a new draft. The due date, VAT rate and income account come from the client's current settings."
+      "copy_description": "By copying this invoice, you create a new draft with similar content and the current settings."
     },
     "toast": {
       "create_success": "The invoice is created.",
