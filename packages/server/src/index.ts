@@ -8,6 +8,7 @@ import { envMailEnabled, envPaymentsEnabled } from "@usenullish/nullish-env";
 import type { Nullable, Result } from "@usenullish/nullish-common";
 import type { SendMail } from "@usenullish/nullish-schema/mail";
 import type { ProcessPayments } from "@usenullish/nullish-schema/payments";
+import { version } from "../../../package.json";
 
 // https://zod.dev/blog/zod-4-5#zcompile
 import "zod/compile";
@@ -93,4 +94,4 @@ const close = async () => {
 process.on("SIGINT", close);
 process.on("SIGTERM", close);
 
-console.log(`nullish running on http://localhost:${apiServer.port}`);
+console.log(`nullish v${version} running on http://localhost:${apiServer.port}`);
