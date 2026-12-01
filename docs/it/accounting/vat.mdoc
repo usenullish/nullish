@@ -31,6 +31,28 @@ Ogni nuovo anno riprende i metodi di quello prima. Non sai quali fanno al caso t
 
 In nullish ci sono già le aliquote svizzere in vigore: con il metodo effettivo, 8,1 %, 2,6 % e 3,8 % per le vendite e l'imposta precedente, più, per tutti, quelle per l'imposta sull'acquisto e la cifra d'affari non soggetta all'IVA. Ognuna ha un **Codice**, un **Tipo**, un'**Aliquota (%)** e il periodo in cui vale.
 
+Con entrambi i metodi:
+
+| Codice  | Aliquota | A cosa serve                                    | Cifra                                |
+| ------- | -------- | ----------------------------------------------- | ------------------------------------ |
+| `CEX`   | 0 %      | Prestazioni esenti, ad es. esportazioni         | 220                                  |
+| `ULA`   | 0 %      | Prestazioni fornite all'estero                  | 221                                  |
+| `SPE`   | 0 %      | Doni, dividendi                                 | 910                                  |
+| `BZM81` | 8,1 %    | Acquisti all'estero: materiale e servizi        | 383, più 400 con il metodo effettivo |
+| `BZB81` | 8,1 %    | Acquisti all'estero: investimenti e altri costi | 383, più 405 con il metodo effettivo |
+
+Solo con il metodo effettivo:
+
+| Codice                 | Aliquota            | A cosa serve                                          | Cifra |
+| ---------------------- | ------------------- | ----------------------------------------------------- | ----- |
+| `UN81`                 | 8,1 %               | Vendite, aliquota normale                             | 303   |
+| `UR26`                 | 2,6 %               | Vendite, aliquota ridotta                             | 313   |
+| `US38`                 | 3,8 %               | Vendite, aliquota speciale per l'alloggio             | 343   |
+| `VM81`, `VM26`, `VM38` | 8,1 %, 2,6 %, 3,8 % | Acquisti: materiale e servizi                         | 400   |
+| `VB81`, `VB26`, `VB38` | 8,1 %, 2,6 %, 3,8 % | Acquisti: investimenti e altri costi                  | 405   |
+| `DOUAM`                | 100 %               | Imposta sull'importazione: materiale e servizi        | 400   |
+| `DOUACE`               | 100 %               | Imposta sull'importazione: investimenti e altri costi | 405   |
+
 Con l'aliquota saldo, aggiungi sotto **Aliquote** quella che ti ha concesso l'AFC. Finché manca, nullish ti ricorda che la configurazione IVA non è ancora finita.
 
 Le aliquote di tipo **Cifra d'affari non imponibile** sono senza IVA, ma vanno comunque nel tuo rendiconto. Ognuna ha una **Cifra del rendiconto IVA**: `CEX` va nella 220 e `ULA`, per le prestazioni fornite all'estero, nella 221. Non trovi `ULA` nella lista? Aggiungila allo 0 %, con la cifra 221.
