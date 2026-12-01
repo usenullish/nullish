@@ -1417,9 +1417,6 @@
       "clients": "Clienti",
       "invoices": "Fatture"
     },
-    "provider": {
-      "bexio": "Bexio"
-    },
     "text": {
       "probably_imported": "Probabilmente già importato in una migrazione precedente.",
       "details": "Dettagli della migrazione",

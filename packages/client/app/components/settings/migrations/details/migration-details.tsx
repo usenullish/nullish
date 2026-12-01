@@ -3,6 +3,7 @@ import type { Api } from "@usenullish/nullish-schema/server";
 import { MigrationStatus } from "@usenullish/nullish-schema/db";
 import { Button } from "~/ui/components/button";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
+import { MIGRATION_PROVIDER_NAMES } from "~/context/constants/migrations.constants";
 import { useOrganization } from "~/context/contexts/organization.context";
 import { OrganizationPath } from "~/navigation";
 import { MigrationStatusBadge } from "~/components/settings/migrations/list/migration-status-badge";
@@ -28,7 +29,7 @@ export const MigrationDetails = ({
         <div className="flex items-center gap-2">
           <h1 className="text-xs font-medium">
             {replacePlaceholders(i18n.migrations.text.title, {
-              "{provider}": i18n.migrations.provider[migration.provider],
+              "{provider}": MIGRATION_PROVIDER_NAMES[migration.provider],
             })}
           </h1>
           <MigrationStatusBadge status={migration.status} />

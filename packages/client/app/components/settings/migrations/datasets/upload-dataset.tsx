@@ -3,6 +3,7 @@ import { useRevalidator } from "react-router";
 import { isNullish, nonNullish, type Nullable } from "@usenullish/nullish-common";
 import { type Api, MIGRATION_DATASET_FILE_MAX_SIZE } from "@usenullish/nullish-schema/server";
 import { MigrationDatasetType } from "@usenullish/nullish-schema/db";
+import { MIGRATION_PROVIDER_NAMES } from "~/context/constants/migrations.constants";
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { buildUseUploadDatasetAction } from "~/context/form/upload-dataset.form";
 import { Button } from "~/ui/components/button";
@@ -63,7 +64,7 @@ export const UploadDataset = ({
     label: i18n.migrations.type[value],
   }));
 
-  const provider = i18n.migrations.provider[migration.provider];
+  const provider = MIGRATION_PROVIDER_NAMES[migration.provider];
 
   const uploadDatasetAction = buildUseUploadDatasetAction({
     migrationId: migration.id,

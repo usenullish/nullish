@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 import { nonNullish, type Nullable } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { MigrationProvider } from "@usenullish/nullish-schema/db";
+import { MIGRATION_PROVIDER_NAMES } from "~/context/constants/migrations.constants";
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { buildUseNewMigrationAction } from "~/context/form/new-migration.form";
 import { OrganizationPath } from "~/navigation";
@@ -37,7 +38,7 @@ export const MigrationSource = ({
 
   const providers = Object.values(MigrationProvider).map((value) => ({
     value,
-    label: i18n.migrations.provider[value],
+    label: MIGRATION_PROVIDER_NAMES[value],
   }));
 
   const newMigrationAction = buildUseNewMigrationAction({ organizationId });

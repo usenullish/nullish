@@ -10,6 +10,7 @@ import { DatasetsTable } from "~/components/settings/migrations/datasets/dataset
 import { UploadDataset } from "~/components/settings/migrations/datasets/upload-dataset";
 import { RunMigration } from "~/components/settings/migrations/run/run-migration";
 import { MigrationJobState } from "~/components/settings/migrations/run/migration-job-state";
+import { MIGRATION_PROVIDER_NAMES } from "~/context/constants/migrations.constants";
 import { OrganizationPath } from "~/navigation";
 import { Alert, AlertDescription, AlertTitle } from "~/ui/components/alert";
 import { Button } from "~/ui/components/button";
@@ -47,7 +48,7 @@ export const MigrationWizard = ({
 
   const onDone = useCallback((state: JobState) => startTransition(() => setJobState(state)), []);
 
-  const provider = i18n.migrations.provider[migration.provider];
+  const provider = MIGRATION_PROVIDER_NAMES[migration.provider];
   const backTo = OrganizationPath.create({ organizationId }).to({ path: "/migrations" });
 
   const processing = nonNullish(jobId) && isNullish(jobState);

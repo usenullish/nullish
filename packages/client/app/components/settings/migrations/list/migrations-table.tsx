@@ -10,6 +10,7 @@ import {
 import { SortableHeader } from "~/components/core/sortable-header";
 import { MigrationStatusBadge } from "~/components/settings/migrations/list/migration-status-badge";
 import { MigrationActions } from "~/components/settings/migrations/list/migration-actions";
+import { MIGRATION_PROVIDER_NAMES } from "~/context/constants/migrations.constants";
 import { useFormatDateTime } from "~/kit/format/date.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
 
@@ -44,7 +45,7 @@ export const MigrationsTable = ({
             <TableRow key={migration.id}>
               <TableCell className="tabular-nums">{formatDateTime(migration.createdAt)}</TableCell>
               <TableCell className="whitespace-normal">
-                {i18n.migrations.provider[migration.provider]}
+                {MIGRATION_PROVIDER_NAMES[migration.provider]}
               </TableCell>
               <TableCell>
                 <MigrationStatusBadge status={migration.status} />

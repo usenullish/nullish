@@ -1275,7 +1275,6 @@ const I18nMigrationsSchema = z.strictObject({
     clients: z.string(),
     invoices: z.string(),
   }),
-  provider: z.strictObject({ bexio: z.string() }),
   text: z.strictObject({
     probably_imported: z.string(),
     details: z.string(),
