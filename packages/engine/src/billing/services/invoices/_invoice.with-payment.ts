@@ -3,6 +3,7 @@ import {
   InvoiceService,
   type InvoiceServiceArgs,
   type InvoiceSystemAccounts,
+  type InvoiceVatAccounts,
   type JournalInsertEntryWithOrgId,
   type JournalInsertWithOrgId,
   type VatSystemAccounts,
@@ -14,7 +15,6 @@ import {
   isNullish,
   nonNullish,
   type Nullable,
-  type Nullish,
   type Option,
 } from "@usenullish/nullish-common";
 import { type Records } from "@usenullish/nullish-schema/records";
@@ -112,14 +112,15 @@ export abstract class InvoiceWithPaymentService extends InvoiceService {
       organizationId: invoice.organizationId,
     });
 
-    // 6. Load the vat methods and accounting settings of the organization
-    const [vatMethods, accountingSetting, currency] = await Promise.all([
+    // 6. Load the vat methods and rate, and the accounting settings of the organization
+    const [vatData, accountingSetting, currency] = await Promise.all([
       nonNullish(invoice.vatRateId)
-        ? this._loadVatMethods({
+        ? this._loadVatData({
             tx,
             invoice,
+            vatRateId: invoice.vatRateId,
           })
-        : // If the invoice does not user VAT there is not VAT methods to load or use
+        : // If the invoice does not use VAT there is not VAT methods to load or use
           Promise.resolve(null),
       this.#loadAccountingSetting({
         tx,
@@ -142,7 +143,7 @@ export abstract class InvoiceWithPaymentService extends InvoiceService {
     const vatAccounts = this._assertAndMapVatSystemAccounts({
       systemAccounts,
       organizationId: invoice.organizationId,
-      vatMethods,
+      vatData,
       invoice,
     });
 
@@ -292,7 +293,7 @@ export abstract class InvoiceWithPaymentService extends InvoiceService {
     bankRelation: Option<BankRelation>;
     invoiceId: Invoice["id"];
     postings: { invoice: PostingsSelect; payments: PostingsSelect };
-    vatAccounts: Nullish<VatSystemAccounts>;
+    vatAccounts: InvoiceVatAccounts;
     accountingSetting: AccountingSettings;
     decimalsShift: PayData["accounting"]["decimalsShift"];
   }): PayData {
@@ -325,7 +326,7 @@ export abstract class InvoiceWithPaymentService extends InvoiceService {
     invoice,
     ...rest
   }: PreparePaymentPostingsArgs & {
-    vatAccounts: Nullish<VatSystemAccounts>;
+    vatAccounts: InvoiceVatAccounts;
   }): JournalInsertWithOrgId {
     const { organizationId } = invoice;
     const { validOn } = payment;
@@ -351,22 +352,25 @@ export abstract class InvoiceWithPaymentService extends InvoiceService {
     payData: { vat, ...payDataRest },
     ...rest
   }: PreparePaymentPostingsArgs & {
-    vatAccounts: Nullish<VatSystemAccounts>;
+    vatAccounts: InvoiceVatAccounts;
   }): JournalInsertPostings {
-    if (isNullish(vatAccounts)) {
-      return this.#prepareJournalPostingsWithoutVat({
-        payData: { vat, ...payDataRest },
-        ...rest,
-      });
+    switch (vatAccounts.type) {
+      case "no-vat":
+      case "zero-vat":
+      case "vat-agreed":
+        return this.#prepareJournalPostingsWithoutVat({
+          payData: { vat, ...payDataRest },
+          ...rest,
+        });
+      case "vat-received":
+        assertNonNullish(vat);
+
+        return this.#prepareJournalPostingsWithVat({
+          vatAccounts: vatAccounts.accounts,
+          payData: { vat, ...payDataRest },
+          ...rest,
+        });
     }
-
-    assertNonNullish(vat);
-
-    return this.#prepareJournalPostingsWithVat({
-      vatAccounts,
-      payData: { vat, ...payDataRest },
-      ...rest,
-    });
   }
 
   #prepareJournalPostingsWithoutVat(args: PreparePaymentPostingsArgs): JournalInsertPostings {

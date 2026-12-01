@@ -16,7 +16,7 @@ import { getJournalEntry, insertJournal, listPostings } from "../../../ledger/_h
 import { type Composites } from "@usenullish/nullish-schema/composites";
 import { getInvoice, updateInvoice } from "../../_helpers/invoices";
 import { getSystemAccounts } from "../../../ledger/_helpers/accounts-system";
-import { getVatMethods } from "../../../core/_helpers/vat";
+import { findVatRateById, getVatMethods, type VatData } from "../../../core/_helpers/vat";
 import {
   getInvoiceJournalEntryForInvoice,
   listInvoiceJournalEntries,
@@ -49,7 +49,7 @@ type PaymentsSelect = PaymentSelect[];
 type SystemAccount = Records["Ledger"]["SystemAccounts"]["Select"];
 type SystemAccountsByPurpose = Record<SystemAccountPurpose, Option<SystemAccount>>;
 
-type VatMethods = Records["Core"]["VatMethods"]["Select"];
+type InvoiceVatData = Omit<VatData, "methods"> & { methods: Option<VatData["methods"]> };
 
 export type InvoiceServiceArgs = DbUserContextArgs & { invoiceId: InvoiceId };
 
@@ -57,6 +57,12 @@ export interface VatSystemAccounts {
   remunerationReceived: SystemAccount;
   taxDue: SystemAccount;
 }
+
+export type InvoiceVatAccounts =
+  | { type: "no-vat" }
+  | { type: "zero-vat" }
+  | { type: "vat-agreed" }
+  | { type: "vat-received"; accounts: VatSystemAccounts };
 
 export interface InvoiceSystemAccounts {
   receivable: SystemAccount;
@@ -120,14 +126,21 @@ export abstract class InvoiceService extends ServiceContext {
     return await getSystemAccounts(args);
   }
 
-  protected async _loadVatMethods({
+  protected async _loadVatData({
     tx,
     invoice: { organizationId, issueOn },
+    vatRateId,
   }: {
     tx: Tx;
     invoice: Invoice;
-  }): Promise<Option<VatMethods>> {
-    return await getVatMethods({ tx, organizationId, validOn: issueOn });
+    vatRateId: VatData["rate"]["id"];
+  }): Promise<InvoiceVatData> {
+    const [methods, rate] = await Promise.all([
+      getVatMethods({ tx, organizationId, validOn: issueOn }),
+      findVatRateById({ tx, id: vatRateId, organizationId }),
+    ]);
+
+    return { methods, rate };
   }
 
   protected async _createJournal({
@@ -224,27 +237,31 @@ export abstract class InvoiceService extends ServiceContext {
       vat_tax_due: vatTaxDueAccount,
     },
     organizationId,
-    vatMethods,
+    vatData,
     invoice: { vatRateId: invoiceVatRateId, id: invoiceId },
   }: {
     systemAccounts: SystemAccountsByPurpose;
-    vatMethods: Nullish<VatMethods>;
+    vatData: Nullish<InvoiceVatData>;
     invoice: Invoice;
-  } & Pick<Invoice, "organizationId">): Nullish<VatSystemAccounts> {
-    if (isNullish(vatMethods)) {
+  } & Pick<Invoice, "organizationId">): InvoiceVatAccounts {
+    if (isNullish(vatData?.methods)) {
       if (nonNullish(invoiceVatRateId)) {
         throw new InvoiceUndefinedVatMethodsError(
           `Invoice ${invoiceId} has a vatRateId but organization ${organizationId} has no VAT methods for its issue date`,
         );
       }
 
-      return undefined;
+      return { type: "no-vat" };
+    }
+
+    if (vatData.rate.rate === 0) {
+      return { type: "zero-vat" };
     }
 
     // On agreed basis (prestations convenues), VAT was already claimed/booked upon invoice issuance,
     // so no unrealized VAT account needs to be processed.
-    if (vatMethods.remunerationMethod === VatRemunerationMethod.AGREED) {
-      return null;
+    if (vatData.methods.remunerationMethod === VatRemunerationMethod.AGREED) {
+      return { type: "vat-agreed" };
     }
 
     if (isNullish(vatRemunerationReceivedAccount)) {
@@ -260,8 +277,11 @@ export abstract class InvoiceService extends ServiceContext {
     }
 
     return {
-      remunerationReceived: vatRemunerationReceivedAccount,
-      taxDue: vatTaxDueAccount,
+      type: "vat-received",
+      accounts: {
+        remunerationReceived: vatRemunerationReceivedAccount,
+        taxDue: vatTaxDueAccount,
+      },
     };
   }
 
@@ -274,7 +294,7 @@ export abstract class InvoiceService extends ServiceContext {
     invoiceAccounts: InvoiceSystemAccounts;
     invoiceId: Invoice["id"];
     postings: { invoice: PostingsSelect; payments: PostingsSelect };
-    vatAccounts: Nullish<VatSystemAccounts>;
+    vatAccounts: InvoiceVatAccounts;
   }): InvoiceData {
     const buildInvoiceTotal = (): bigint => {
       const {
@@ -337,9 +357,10 @@ export abstract class InvoiceService extends ServiceContext {
     return {
       invoiceTotal: buildInvoiceTotal(),
       alreadyReceivedPaymentsTotal: buildAlreadyPaid(),
-      vat: isNullish(vatAccounts)
-        ? vatAccounts
-        : { ...buildVat(vatAccounts), accounts: vatAccounts },
+      vat:
+        vatAccounts.type === "vat-received"
+          ? { ...buildVat(vatAccounts.accounts), accounts: vatAccounts.accounts }
+          : null,
     };
   }
 }

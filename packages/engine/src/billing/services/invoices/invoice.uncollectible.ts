@@ -4,6 +4,7 @@ import {
   InvoiceService,
   type InvoiceServiceArgs,
   type InvoiceSystemAccounts,
+  type InvoiceVatAccounts,
   type JournalInsertEntryWithOrgId,
   type JournalInsertWithOrgId,
 } from "./_invoice";
@@ -40,11 +41,6 @@ type SystemAccountsByPurpose = Record<SystemAccountPurpose, Option<SystemAccount
 
 interface UncollectibleSystemAccounts extends InvoiceSystemAccounts {
   badDebts: SystemAccount;
-}
-
-interface VatSystemAccounts {
-  remunerationReceived: SystemAccount;
-  taxDue: SystemAccount;
 }
 
 interface UncollectibleData extends Omit<InvoiceData, "vat"> {
@@ -91,16 +87,17 @@ export class UncollectibleInvoiceService extends InvoiceService {
           invoiceId: invoice.id,
         });
 
-        // 4. Load system accounts & VAT methods
-        const [systemAccounts, vatMethods] = await Promise.all([
+        // 4. Load system accounts & VAT methods and rate
+        const [systemAccounts, vatData] = await Promise.all([
           this._loadSystemAccounts({
             tx,
             organizationId: invoice.organizationId,
           }),
           nonNullish(invoice.vatRateId)
-            ? this._loadVatMethods({
+            ? this._loadVatData({
                 tx,
                 invoice,
+                vatRateId: invoice.vatRateId,
               })
             : Promise.resolve(null),
         ]);
@@ -114,7 +111,7 @@ export class UncollectibleInvoiceService extends InvoiceService {
         const vatAccounts = this._assertAndMapVatSystemAccounts({
           systemAccounts,
           organizationId: invoice.organizationId,
-          vatMethods,
+          vatData,
           invoice,
         });
 
@@ -185,7 +182,7 @@ export class UncollectibleInvoiceService extends InvoiceService {
   }: {
     invoice: Invoice;
     uncollectibleAccounts: UncollectibleSystemAccounts;
-    vatAccounts: Nullish<VatSystemAccounts>;
+    vatAccounts: InvoiceVatAccounts;
     postings: { invoice: PostingsSelect; payments: PostingsSelect };
   }): UncollectibleData {
     const { vat: invoiceDataVat, ...invoiceDataRest } = this._assertAndMapInvoiceData({

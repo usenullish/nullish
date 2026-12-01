@@ -108,6 +108,7 @@ export const listOpenVatPeriods = async ({
     ),
   });
 
+// TODO: rename to getNetRateTax.
 export const getVatRate = async ({
   tx,
   organizationId,
@@ -143,6 +144,7 @@ export const getVatRate = async ({
   return vatRate;
 };
 
+// TODO: rename getVatRateValidOn
 export const getVatRateById = async ({
   tx,
   id,
@@ -179,6 +181,29 @@ export const getVatRateById = async ({
   return vatRate;
 };
 
+// TODO: rename getVatRateById
+export const findVatRateById = async ({
+  tx,
+  id,
+  organizationId,
+}: { tx: Tx } & Pick<VatRates, "id" | "organizationId">): Promise<VatRates> => {
+  const vatRates = await selectMany({
+    tx,
+    table: DbSchema.Core.Vat.VatRatesSchema,
+    schema: RecordsSchema.Core.VatSchema.SelectVatRatesSchema,
+    where: and(
+      eq(DbSchema.Core.Vat.VatRatesSchema.id, id),
+      eq(DbSchema.Core.Vat.VatRatesSchema.organizationId, organizationId),
+    ),
+  });
+
+  assertArrayExactlyOne(vatRates);
+
+  const [vatRate] = vatRates;
+  return vatRate;
+};
+
+// TODO: rename getVatDataValidOn
 export const getVatData = async ({
   tx,
   organizationId,
