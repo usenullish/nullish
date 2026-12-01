@@ -2,9 +2,11 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:tes
 import { SQL as BunSQL } from "bun";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sql";
+import { assertNonNullish } from "@usenullish/nullish-common";
 import { envDbUrl } from "@usenullish/nullish-env";
 import { AccountType } from "@usenullish/nullish-schema/db";
 import {
+  accounts,
   causeMessage,
   createOrganization,
   leafAccountId,
@@ -40,11 +42,15 @@ describe("check_system_accounts_account", () => {
   });
 
   test("accepts an account of the organization", async () => {
-    const accountId = await leafAccountId(db, organizationId, AccountType.ASSET);
+    const [account] = await db
+      .insert(accounts)
+      .values({ organizationId, code: crypto.randomUUID(), type: AccountType.ASSET })
+      .returning();
+    assertNonNullish(account);
 
-    const [row] = await setAccount(accountId);
+    const [row] = await setAccount(account.id);
 
-    expect(row?.accountId).toBe(accountId);
+    expect(row?.accountId).toBe(account.id);
   });
 
   test("rejects an account of another organization", async () => {
