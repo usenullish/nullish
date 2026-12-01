@@ -15,7 +15,7 @@ import {
 import * as z from "zod";
 import { type CellValue, readSheet } from "read-excel-file/node";
 import { parse as parseCsv } from "papaparse";
-import { ForeignAccounting, type ForeignAccountingSourceExtensions } from "../provider";
+import { ForeignAccounting } from "../provider";
 import {
   AccountType,
   ClientType,
@@ -33,16 +33,6 @@ export class Bexio {
 
   get name(): MigrationProvider {
     return MigrationProvider.BEXIO;
-  }
-
-  get sourceExtensions(): ForeignAccountingSourceExtensions {
-    return {
-      accounts: ".xlsx",
-      balances: ".xlsx",
-      journal: ".xlsx",
-      clients: ".csv",
-      invoices: ".xlsx",
-    };
   }
 
   async prepareAccounts({

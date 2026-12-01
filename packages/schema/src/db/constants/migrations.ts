@@ -1,5 +1,6 @@
 export enum MigrationProvider {
   BEXIO = "bexio",
+  BANANA = "banana",
 }
 
 export enum MigrationStatus {
