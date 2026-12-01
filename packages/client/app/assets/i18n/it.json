@@ -957,6 +957,7 @@
       "rate_percent": "Aliquota (%)",
       "net_rate_percent": "Aliquota saldo (%, solo aliquota saldo)",
       "net_rate": "Aliquota saldo",
+      "declaration_box": "Cifra del rendiconto IVA",
       "no_vat_rate": "Nessuna aliquota IVA"
     },
     "text": {

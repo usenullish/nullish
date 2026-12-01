@@ -957,6 +957,7 @@
       "rate_percent": "Rate (%)",
       "net_rate_percent": "Net rate (%, net rate tax only)",
       "net_rate": "Net rate",
+      "declaration_box": "Box of the VAT declaration",
       "no_vat_rate": "No VAT rate"
     },
     "text": {

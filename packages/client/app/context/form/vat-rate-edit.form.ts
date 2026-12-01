@@ -45,6 +45,7 @@ const submitVatRateEdit = async ({
     type: formData.get("type"),
     rate: formData.get("rate"),
     netRate: formData.get("netRate"),
+    declarationBox: formData.get("declarationBox"),
     startOn: formData.get("startOn"),
     endOn: formData.get("endOn"),
     version: formData.get("version"),

@@ -957,6 +957,7 @@
       "rate_percent": "Satz (%)",
       "net_rate_percent": "Saldosteuersatz (%, nur Saldosteuer)",
       "net_rate": "Saldosteuersatz",
+      "declaration_box": "Ziffer der MWST-Abrechnung",
       "no_vat_rate": "Kein MWST-Satz"
     },
     "text": {
