@@ -18,6 +18,14 @@ export enum VatType {
   // sales_tax_opted_vat_due, Taxe sur le chiffre d'affaires - TVA due optée
 }
 
+export enum VatDeclarationBox {
+  BOX_220 = "220",
+  BOX_221 = "221",
+  BOX_225 = "225",
+  BOX_230 = "230",
+  BOX_280 = "280",
+}
+
 // VAT in Switzerland simplified
 // https://www.bexio.com/en-CH/mwst-vat
 

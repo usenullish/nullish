@@ -8,6 +8,7 @@ import {
   DbSchema,
   EXCHANGE_RATE_ONE,
   InvoiceJournalEntryType,
+  VatDeclarationBox,
   VatPaymentMethod,
   VatRemunerationMethod,
   VatType,
@@ -144,6 +145,7 @@ const seedRate = async (
       type,
       rate,
       netRate,
+      declarationBox: type === VatType.NON_TAXABLE_TURNOVER ? VatDeclarationBox.BOX_220 : null,
       startOn: new Date("2024-01-01"),
     })
     .returning();

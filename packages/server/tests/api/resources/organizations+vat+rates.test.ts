@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { assertNonNullish } from "@usenullish/nullish-common";
 import { ApiSchema } from "@usenullish/nullish-schema/server";
-import { DbSchema, VatType } from "@usenullish/nullish-schema/db";
+import { DbSchema, VatDeclarationBox, VatType } from "@usenullish/nullish-schema/db";
 import { VatRatesHandlers } from "../../../src/api/resources/_organizations+vat+rates";
 import { ResourceTest, testCreate, testGet, testList, testUpdate } from "./_test-utils";
 
@@ -21,6 +21,7 @@ describe("organization VAT rates", () => {
         code: "TEST",
         type: VatType.NON_TAXABLE_TURNOVER,
         rate: 0,
+        declarationBox: VatDeclarationBox.BOX_220,
         startOn: new Date("2026-01-01"),
       })
       .returning();
@@ -43,6 +44,7 @@ describe("organization VAT rates", () => {
     code: "NEW",
     type: VatType.NON_TAXABLE_TURNOVER,
     rate: 0,
+    declarationBox: VatDeclarationBox.BOX_221,
     startOn: { __date__: "2026-01-01" },
     endOn: null,
   };
@@ -67,7 +69,19 @@ describe("organization VAT rates", () => {
       path: childPath(context.organizationId),
       method: "POST",
       user: context.owner,
-      body: { ...values, type: VatType.NET_RATE_TAX, rate: 8.1 },
+      body: { ...values, type: VatType.NET_RATE_TAX, rate: 8.1, declarationBox: null },
+    });
+
+    expect(response.status).toBe(500);
+    expect(context.consoleError).toHaveBeenCalled();
+  });
+
+  test("refuses a non-taxable turnover without its declaration box", async () => {
+    const response = await context.request({
+      path: childPath(context.organizationId),
+      method: "POST",
+      user: context.owner,
+      body: { ...values, declarationBox: null },
     });
 
     expect(response.status).toBe(500);

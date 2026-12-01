@@ -9,6 +9,7 @@ import {
   EXCHANGE_RATE_ONE,
   InvoiceJournalEntryType,
   SystemAccountPurpose,
+  VatDeclarationBox,
   VatPaymentMethod,
   VatPeriodStatus,
   VatRemunerationMethod,
@@ -182,6 +183,8 @@ const seedRate = async (
       type: values.type,
       rate: values.rate,
       netRate: values.netRate,
+      declarationBox:
+        values.type === VatType.NON_TAXABLE_TURNOVER ? VatDeclarationBox.BOX_220 : null,
       startOn: new Date(values.startOn),
       endOn: values.endOn === undefined ? undefined : new Date(values.endOn),
     })

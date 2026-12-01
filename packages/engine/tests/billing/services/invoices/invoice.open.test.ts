@@ -9,6 +9,7 @@ import {
   InvoiceStatus,
   InvoiceJournalEntryType,
   SystemAccountPurpose,
+  VatDeclarationBox,
   VatPaymentMethod,
   VatRemunerationMethod,
   VatType,
@@ -342,6 +343,7 @@ describe("OpenInvoiceService", () => {
           type,
           rate: type === VatType.NET_RATE_TAX ? 8.1 : 0,
           netRate: type === VatType.NET_RATE_TAX ? 6.2 : null,
+          declarationBox: type === VatType.NON_TAXABLE_TURNOVER ? VatDeclarationBox.BOX_220 : null,
           startOn,
         })
         .returning();

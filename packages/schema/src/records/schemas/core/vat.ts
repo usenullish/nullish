@@ -12,7 +12,13 @@ import {
   UPDATE_REQUIRED_FIELDS,
 } from "../../../primitives";
 import * as z from "zod";
-import { VatPaymentMethod, VatPeriodStatus, VatRemunerationMethod, VatType } from "../../../db";
+import {
+  VatDeclarationBox,
+  VatPaymentMethod,
+  VatPeriodStatus,
+  VatRemunerationMethod,
+  VatType,
+} from "../../../db";
 import { VatNumberSchema } from "@usenullish/nullish-common";
 
 // Drizzle does not correctly infer the enum
@@ -23,6 +29,7 @@ const refineVatMethodsEnums = {
 
 const refineVatRatesEnums = {
   type: z.enum(VatType),
+  declarationBox: z.enum(VatDeclarationBox).nullable(),
 };
 
 const refineVatPeriodStatusEnums = {
@@ -67,7 +74,10 @@ export const UpdateVatMethodsSchema = createUpdateSchema(VatMethodsSchema, refin
   .required(UPDATE_REQUIRED_FIELDS);
 
 export const SelectVatRatesSchema = createSelectSchema(VatRatesSchema, refineVatRatesEnums);
-export const InsertVatRatesSchema = createInsertSchema(VatRatesSchema, refineVatRatesEnums).omit({
+export const InsertVatRatesSchema = createInsertSchema(VatRatesSchema, {
+  ...refineVatRatesEnums,
+  declarationBox: refineVatRatesEnums.declarationBox.optional(),
+}).omit({
   ...ORGANIZATION_ID_OMIT_FIELD,
   ...INSERT_OMIT_FIELDS,
 });

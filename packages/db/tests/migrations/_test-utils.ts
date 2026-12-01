@@ -1,7 +1,7 @@
 import { CryptoHasher } from "bun";
 import { and, eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sql";
-import { assertNonNullish } from "@usenullish/nullish-common";
+import { assertNonNullish, type Nullable } from "@usenullish/nullish-common";
 import {
   AccountType,
   DbSchema,
@@ -12,6 +12,7 @@ import {
   PeriodJournalEntryType,
   PeriodStatus,
   SystemAccountPurpose,
+  VatDeclarationBox,
   VatPaymentMethod,
   VatPeriodStatus,
   VatRemunerationMethod,
@@ -274,18 +275,25 @@ export const createVatRate = async (
     type?: VatType;
     rate?: number;
     netRate?: number;
+    declarationBox?: Nullable<VatDeclarationBox>;
     startOn?: Date;
     endOn?: Date;
   } = {},
 ): Promise<string> => {
+  const type = overrides.type ?? VatType.NON_TAXABLE_TURNOVER;
+
   const [row] = await db
     .insert(vatRates)
     .values({
       organizationId,
       code: overrides.code ?? "UN81",
-      type: overrides.type ?? VatType.NON_TAXABLE_TURNOVER,
+      type,
       rate: overrides.rate ?? 0,
       netRate: overrides.netRate,
+      declarationBox:
+        overrides.declarationBox === undefined && type === VatType.NON_TAXABLE_TURNOVER
+          ? VatDeclarationBox.BOX_220
+          : overrides.declarationBox,
       startOn: overrides.startOn ?? new Date("2026-01-01"),
       endOn: overrides.endOn,
     })

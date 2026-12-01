@@ -5,6 +5,7 @@ import { type DbInstance, openDb, type Tx } from "@usenullish/nullish-db";
 import {
   DbSchema,
   type SystemAccountPurpose,
+  VatDeclarationBox,
   VatPaymentMethod,
   VatRemunerationMethod,
   VatType,
@@ -236,6 +237,7 @@ export const createVatRate = async (
       type,
       rate: 8.1,
       netRate: type === VatType.NET_RATE_TAX ? 6.2 : null,
+      declarationBox: type === VatType.NON_TAXABLE_TURNOVER ? VatDeclarationBox.BOX_220 : null,
       startOn: new Date("2026-01-01"),
     })
     .returning();
