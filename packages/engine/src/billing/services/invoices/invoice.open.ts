@@ -46,6 +46,11 @@ type SystemAccountsByPurpose = Record<SystemAccountPurpose, Option<SystemAccount
 
 type Vat = VatData & { account: SystemAccount };
 
+type InvoiceVat =
+  | { type: "no-vat" } // The invoice was created without VAT
+  | { type: "zero-vat"; rate: VatData["rate"] } // The vat rates used is 0.0% for example with ULA (invoice abroad)
+  | { type: "vat"; vat: Vat };
+
 type JournalEntrySelect = Records["Ledger"]["JournalEntries"]["Select"];
 
 class InvoiceOpenNegativeTotalError extends EngineError {}
@@ -113,7 +118,7 @@ export class OpenInvoiceService extends InvoiceService {
           systemIncomeAccount,
         });
 
-        const vat = this.#assertAndMapVat({
+        const invoiceVat = this.#assertAndMapVat({
           systemAccounts,
           organizationId: invoice.organizationId,
           vat: vatData,
@@ -128,7 +133,7 @@ export class OpenInvoiceService extends InvoiceService {
           incomeAccount,
           accountsReceivable,
           roundingAccount,
-          vat,
+          invoiceVat,
         });
 
         // 8. Create journal ("insert into DB")
@@ -203,7 +208,7 @@ export class OpenInvoiceService extends InvoiceService {
     accountsReceivable: SystemAccountId;
     invoiceTotal: InvoiceTotal;
     invoice: Invoice;
-    vat: Option<Vat>;
+    invoiceVat: InvoiceVat;
   }): JournalInsertWithOrgId {
     const { organizationId, issueOn } = invoice;
 
@@ -224,7 +229,7 @@ export class OpenInvoiceService extends InvoiceService {
 
   #prepareJournalPostings({
     invoice: { currency, exchangeRate },
-    vat,
+    invoiceVat,
     ...rest
   }: {
     incomeAccount: SystemAccountId;
@@ -232,25 +237,33 @@ export class OpenInvoiceService extends InvoiceService {
     accountsReceivable: SystemAccountId;
     invoiceTotal: InvoiceTotal;
     invoice: Invoice;
-    vat: Option<Vat>;
+    invoiceVat: InvoiceVat;
   }): JournalInsertPostings {
     const postingCommon: Pick<JournalInsertPosting, "currency" | "exchangeRate"> = {
       currency,
       exchangeRate,
     };
 
-    if (isNullish(vat)) {
-      return this.#prepareJournalPostingsWithoutVat({
-        ...rest,
-        postingCommon,
-      });
+    switch (invoiceVat.type) {
+      case "no-vat":
+        return this.#prepareJournalPostingsWithoutVat({
+          ...rest,
+          postingCommon,
+          revenueVatRateId: null,
+        });
+      case "zero-vat":
+        return this.#prepareJournalPostingsWithoutVat({
+          ...rest,
+          postingCommon,
+          revenueVatRateId: invoiceVat.rate.id,
+        });
+      case "vat":
+        return this.#prepareJournalPostingsWithVat({
+          ...rest,
+          postingCommon,
+          vat: invoiceVat.vat,
+        });
     }
-
-    return this.#prepareJournalPostingsWithVat({
-      ...rest,
-      postingCommon,
-      vat,
-    });
   }
 
   #prepareJournalPostingsWithoutVat({
@@ -259,12 +272,14 @@ export class OpenInvoiceService extends InvoiceService {
     accountsReceivable: { accountId: accountsReceivableId },
     invoiceTotal: { total: invoiceTotal, roundingDifference },
     postingCommon,
+    revenueVatRateId,
   }: {
     incomeAccount: SystemAccountId;
     roundingAccount: SystemAccountId;
     accountsReceivable: SystemAccountId;
     invoiceTotal: InvoiceTotal;
     postingCommon: Pick<JournalInsertPosting, "currency" | "exchangeRate">;
+    revenueVatRateId: JournalInsertPosting["vatRateId"];
   }): JournalInsertPostings {
     const common: Pick<JournalInsertPosting, "currency" | "exchangeRate" | "vatRateId"> = {
       ...postingCommon,
@@ -277,6 +292,9 @@ export class OpenInvoiceService extends InvoiceService {
       debit: 0n,
       credit: invoiceTotal - roundingDifference,
       ...common,
+      // We attach vatRateId ONLY to the revenue posting line because it defines
+      // the taxable turnover. Same as in #prepareJournalPostingsWithVat.
+      vatRateId: revenueVatRateId,
     };
 
     const roundingDifferencePosting: JournalInsertPosting = {
@@ -310,7 +328,7 @@ export class OpenInvoiceService extends InvoiceService {
     invoiceTotal: { total: invoiceTotal, roundingDifference },
     vat: {
       methods: { paymentMethod },
-      rate: { id: vatRateId, rate, netRate },
+      rate: { id: revenueVatRateId, rate, netRate },
       account: { accountId: vatAccountId },
     },
     postingCommon,
@@ -350,7 +368,7 @@ export class OpenInvoiceService extends InvoiceService {
       // the taxable turnover. Attaching vatRateId to Accounts Receivable, VAT Payable,
       // or Rounding would duplicate tax metadata across non-income lines and break
       // AGREED/RECEIVED aggregation queries (vat-declaration).
-      vatRateId,
+      vatRateId: revenueVatRateId,
     };
 
     const vatPosting: JournalInsertPosting = {
@@ -422,7 +440,9 @@ export class OpenInvoiceService extends InvoiceService {
     systemIncomeAccount,
   }: {
     systemIncomeAccount: Option<SystemAccount>;
-  } & Pick<Invoice, "incomeAccountId" | "organizationId">): { incomeAccount: SystemAccountId } {
+  } & Pick<Invoice, "incomeAccountId" | "organizationId">): {
+    incomeAccount: SystemAccountId;
+  } {
     const incomeAccount = nonNullish(incomeAccountId)
       ? { accountId: incomeAccountId }
       : systemIncomeAccount;
@@ -476,9 +496,9 @@ export class OpenInvoiceService extends InvoiceService {
   }: {
     systemAccounts: SystemAccountsByPurpose;
     vat: Option<VatData>;
-  } & Pick<Invoice, "organizationId">): Option<Vat> {
+  } & Pick<Invoice, "organizationId">): InvoiceVat {
     if (isNullish(vat)) {
-      return undefined;
+      return { type: "no-vat" };
     }
 
     const expectedTypes = INVOICE_VAT_TYPES[vat.methods.paymentMethod];
@@ -487,6 +507,10 @@ export class OpenInvoiceService extends InvoiceService {
       throw new InvoiceUnsupportedVatRateError(
         `VAT rates type ${vat.rate.type} is not supported for the ${vat.methods.paymentMethod} payment method`,
       );
+    }
+
+    if (vat.rate.rate === 0) {
+      return { type: "zero-vat", rate: vat.rate };
     }
 
     const vatAccount =
@@ -500,7 +524,7 @@ export class OpenInvoiceService extends InvoiceService {
       );
     }
 
-    return { account: vatAccount, ...vat };
+    return { type: "vat", vat: { account: vatAccount, ...vat } };
   }
 
   async #recordOpen(args: {

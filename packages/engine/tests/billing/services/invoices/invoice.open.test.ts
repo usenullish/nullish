@@ -551,17 +551,66 @@ describe("OpenInvoiceService", () => {
       expect(result.status).toBe("error");
     });
 
-    test("returns an error Result when the invoice VAT rate is not a net rate tax", async () => {
+    test.each(
+      Object.values(VatPaymentMethod).flatMap((paymentMethod) =>
+        Object.values(VatRemunerationMethod).map((remunerationMethod) => ({
+          paymentMethod,
+          remunerationMethod,
+        })),
+      ),
+    )(
+      "books an invoice with a 0% rate without VAT posting and its rate on the revenue ($paymentMethod, $remunerationMethod)",
+      async (methods) => {
+        const { orgId: vatOrgId, clientId: vatClientId } = await setUpOrgWithPeriod();
+        await createVatSettings(db, { organizationId: vatOrgId, ...methods });
+        const vatRateId = await seedVatRate(vatOrgId, VatType.NON_TAXABLE_TURNOVER);
+
+        const invId = await createDraftInvoice(db, {
+          organizationId: vatOrgId,
+          clientId: vatClientId,
+          vatRateId,
+        });
+        await createLine(db, invId, "Non-taxable item", { unitPrice: 10000n });
+
+        const result = await openService(invId).open();
+        expect(result.status).toBe("success");
+
+        const postings = await loadOpenPostings(invId);
+        const incomeAccountId = await getSystemAccountId(
+          vatOrgId,
+          SystemAccountPurpose.DEFAULT_INCOME,
+        );
+        const accountsReceivableId = await getSystemAccountId(
+          vatOrgId,
+          SystemAccountPurpose.DEBTOR,
+        );
+
+        const revenuePosting = postings.find((posting) => posting.accountId === incomeAccountId);
+        const receivablePosting = postings.find(
+          (posting) => posting.accountId === accountsReceivableId,
+        );
+        assertNonNullish(revenuePosting);
+        assertNonNullish(receivablePosting);
+
+        expect(postings).toHaveLength(2);
+        expect(revenuePosting.credit).toBe(10000n);
+        expect(revenuePosting.vatRateId).toBe(vatRateId);
+        expect(receivablePosting.debit).toBe(10000n);
+        expect(receivablePosting.vatRateId).toBeNull();
+      },
+    );
+
+    test("returns an error Result when the invoice VAT rate is neither a net rate tax nor non-taxable", async () => {
       const { orgId: vatOrgId, clientId: vatClientId } = await setUpOrgWithPeriod();
       await seedVatSettings(vatOrgId, VatRemunerationMethod.AGREED);
-      const vatRateId = await seedVatRate(vatOrgId, VatType.NON_TAXABLE_TURNOVER);
+      const vatRateId = await seedVatRate(vatOrgId, VatType.NON_CONSIDERATION);
 
       const invId = await createDraftInvoice(db, {
         organizationId: vatOrgId,
         clientId: vatClientId,
         vatRateId,
       });
-      await createLine(db, invId, "Exempt item", { unitPrice: 10000n });
+      await createLine(db, invId, "Donation", { unitPrice: 10000n });
 
       const result = await openService(invId).open();
       expect(result.status).toBe("error");
