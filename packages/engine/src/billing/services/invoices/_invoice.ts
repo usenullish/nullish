@@ -9,6 +9,7 @@ import {
   assertNonNullish,
   isNullish,
   nonNullish,
+  type Nullable,
   type Nullish,
   type Option,
 } from "@usenullish/nullish-common";
@@ -23,6 +24,7 @@ import {
 } from "../../_helpers/invoice-journal";
 import { EngineError } from "../../../errors";
 import { ServiceContext } from "../../../_service/service";
+import type { LockStrength } from "drizzle-orm/pg-core";
 
 type Invoice = Records["Billing"]["Invoices"]["Select"];
 type InvoiceId = Records["Billing"]["Invoices"]["Select"]["id"];
@@ -98,11 +100,17 @@ export abstract class InvoiceService extends ServiceContext {
    * Get the invoice and lock it for the transaction to avoid any changes in the meantime as
    * we aim to update its status if we are able to create all the journal and postings.
    */
-  protected async _loadInvoice({ tx }: { tx: Tx }): Promise<Invoice> {
+  protected async _loadInvoice({
+    tx,
+    lock = "no key update",
+  }: {
+    tx: Tx;
+    lock?: Nullable<LockStrength>;
+  }): Promise<Invoice> {
     return await getInvoice({
       tx,
       id: this.#invoiceId,
-      lock: "no key update",
+      lock: lock ?? undefined,
     });
   }
 
