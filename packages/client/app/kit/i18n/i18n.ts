@@ -859,6 +859,7 @@ const I18nBillingSchema = z.strictObject({
     default_bank_relation: z.string(),
     no_bank_relation: z.string(),
     income_account: z.string(),
+    default_income_account: z.string(),
     default: z.string(),
   }),
   toast: z.strictObject({ update_success: z.string(), update_error: z.string() }),

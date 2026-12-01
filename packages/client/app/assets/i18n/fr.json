@@ -929,6 +929,7 @@
       "default_bank_relation": "Compte bancaire par défaut",
       "no_bank_relation": "Aucun compte bancaire",
       "income_account": "Compte de produits",
+      "default_income_account": "Compte de produits par défaut",
       "default": "{value} (par défaut)"
     },
     "toast": {

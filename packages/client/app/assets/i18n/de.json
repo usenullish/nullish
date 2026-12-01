@@ -929,6 +929,7 @@
       "default_bank_relation": "Standard-Bankkonto",
       "no_bank_relation": "Kein Bankkonto",
       "income_account": "Ertragskonto",
+      "default_income_account": "Standard-Ertragskonto",
       "default": "{value} (Standard)"
     },
     "toast": {

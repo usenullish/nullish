@@ -185,6 +185,11 @@ export const InvoiceFields = ({
         </Field>
       </div>
 
+      <CurrencyFields
+        defaultCurrency={invoice?.currency}
+        defaultExchangeRate={invoice?.exchangeRate}
+      />
+
       <Field>
         <FieldLabel htmlFor={vatRateId}>{i18n.invoices.label.vat_rate}</FieldLabel>
         <VatRateSelect
@@ -205,17 +210,13 @@ export const InvoiceFields = ({
           key={clientSettings?.id}
           id={incomeAccountId}
           incomeAccountId={incomeAccount}
+          placeholder={i18n.billing.label.default_income_account}
           onAccountChange={(accountId) => {
             setIncomeAccount(accountId);
             setIncomeAccountEdited(true);
           }}
         />
       </Field>
-
-      <CurrencyFields
-        defaultCurrency={invoice?.currency}
-        defaultExchangeRate={invoice?.exchangeRate}
-      />
     </>
   );
 };

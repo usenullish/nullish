@@ -929,6 +929,7 @@
       "default_bank_relation": "Conto bancario predefinito",
       "no_bank_relation": "Nessun conto bancario",
       "income_account": "Conto di ricavi",
+      "default_income_account": "Conto di ricavi predefinito",
       "default": "{value} (predefinito)"
     },
     "toast": {

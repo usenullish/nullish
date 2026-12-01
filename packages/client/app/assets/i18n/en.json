@@ -929,6 +929,7 @@
       "default_bank_relation": "Default bank account",
       "no_bank_relation": "No bank account",
       "income_account": "Income account",
+      "default_income_account": "Default income account",
       "default": "{value} (default)"
     },
     "toast": {
