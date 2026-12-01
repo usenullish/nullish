@@ -42,9 +42,10 @@ describe("check_invoice_journal_entries_organization", () => {
       organizationId,
       await createClient(db, organizationId),
     );
-    journalEntryId = await createJournalEntry(db, organizationId, new Date("2026-01-15"));
 
     otherOrganizationId = await createOrganization(db);
+    await createPeriod(db, otherOrganizationId, { startOn: new Date("2026-01-01") });
+    journalEntryId = await createJournalEntry(db, otherOrganizationId, new Date("2026-01-15"));
   });
 
   test("rejects a link with another organization than its invoice", async () => {

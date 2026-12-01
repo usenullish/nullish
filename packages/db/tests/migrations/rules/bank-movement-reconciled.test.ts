@@ -56,6 +56,8 @@ describe("check_bank_movement_reconciled", () => {
     bankDebit = 0n,
     bankCredit = 0n,
     entryOrganizationId = organizationId,
+    entryBankAccountId = bankLedgerAccountId,
+    entryCounterAccountId = counterAccountId,
     link = true,
     status = BankMovementStatus.RECONCILED,
   }: {
@@ -63,6 +65,8 @@ describe("check_bank_movement_reconciled", () => {
     bankDebit?: bigint;
     bankCredit?: bigint;
     entryOrganizationId?: string;
+    entryBankAccountId?: string;
+    entryCounterAccountId?: string;
     link?: boolean;
     status?: BankMovementStatus;
   }): Promise<void> =>
@@ -83,7 +87,7 @@ describe("check_bank_movement_reconciled", () => {
         {
           organizationId: entryOrganizationId,
           journalEntryId: entry.id,
-          accountId: bankLedgerAccountId,
+          accountId: entryBankAccountId,
           debit: bankDebit,
           credit: bankCredit,
           currency: "CHF",
@@ -92,7 +96,7 @@ describe("check_bank_movement_reconciled", () => {
         {
           organizationId: entryOrganizationId,
           journalEntryId: entry.id,
-          accountId: counterAccountId,
+          accountId: entryCounterAccountId,
           debit: bankCredit,
           credit: bankDebit,
           currency: "CHF",
@@ -209,6 +213,8 @@ describe("check_bank_movement_reconciled", () => {
       movementId,
       bankDebit: 1000n,
       entryOrganizationId: otherOrganizationId,
+      entryBankAccountId: await leafAccountId(db, otherOrganizationId, AccountType.ASSET),
+      entryCounterAccountId: await leafAccountId(db, otherOrganizationId, AccountType.EXPENSE),
     }).catch((e: unknown) => e);
 
     expect(causeMessage(error)).toContain("does not belong to the organization of bank movement");
