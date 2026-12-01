@@ -366,8 +366,7 @@ export class Banana {
 
     return this.#readTable({ bytes, name: "AccountsReport", schema })
       .filter(
-        ({ Account, BClass }) =>
-          notEmptyString(Account) && ["1", "2", "3", "4"].includes(BClass),
+        ({ Account, BClass }) => notEmptyString(Account) && ["1", "2", "3", "4"].includes(BClass),
       )
       .map(({ Account, amount }) => ({ code: Account, amount: z.number().parse(amount) }));
   }
