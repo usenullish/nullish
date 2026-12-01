@@ -882,6 +882,7 @@ const I18nVatSchema = z.strictObject({
     rate_percent: z.string(),
     net_rate_percent: z.string(),
     net_rate: z.string(),
+    declaration_box: z.string(),
     no_vat_rate: z.string(),
   }),
   text: z.strictObject({
@@ -1092,8 +1093,11 @@ const I18nReportsSchema = z.strictObject({
   box: z.strictObject({
     200: z.string(),
     220: z.string(),
+    221: z.string(),
     225: z.string(),
+    230: z.string(),
     235: z.string(),
+    280: z.string(),
     289: z.string(),
     299: z.string(),
     382: z.string(),

@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import { type Nullable, toLocalDateString } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
-import { VatType } from "@usenullish/nullish-schema/db";
+import { VatDeclarationBox, VatType } from "@usenullish/nullish-schema/db";
 import { Field, FieldLabel } from "~/ui/components/field";
 import { Input } from "~/ui/components/input";
 import {
@@ -31,6 +31,7 @@ export const VatRateFields = ({
   const { i18n } = useI18n();
   const codeId = useId();
   const typeId = useId();
+  const declarationBoxId = useId();
   const rateId = useId();
   const netRateId = useId();
   const startOnId = useId();
@@ -43,7 +44,13 @@ export const VatRateFields = ({
     label: i18n.vat.type[value],
   }));
 
+  const declarationBoxes = Object.values(VatDeclarationBox).map((value) => ({
+    value,
+    label: `${value} ${i18n.reports.box[value]}`,
+  }));
+
   const netRateTax = type === VatType.NET_RATE_TAX;
+  const nonTaxableTurnover = type === VatType.NON_TAXABLE_TURNOVER;
 
   return (
     <>
@@ -79,6 +86,29 @@ export const VatRateFields = ({
           </SelectContent>
         </Select>
       </Field>
+
+      {nonTaxableTurnover && (
+        <Field>
+          <FieldLabel htmlFor={declarationBoxId}>{i18n.vat.label.declaration_box}</FieldLabel>
+          <Select
+            items={declarationBoxes}
+            name="declarationBox"
+            defaultValue={rate?.declarationBox ?? VatDeclarationBox.BOX_220}
+            required
+          >
+            <SelectTrigger id={declarationBoxId} className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {declarationBoxes.map(({ value, label }) => (
+                <SelectItem key={value} value={value}>
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+      )}
 
       <div className="grid grid-cols-2 gap-4">
         <Field>

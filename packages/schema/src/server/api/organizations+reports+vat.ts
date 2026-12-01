@@ -25,8 +25,11 @@ export const GenerateVatDeclarationResponseSchema =
   ReportsSchema.VatSchema.VatDeclarationResultSchema.extend({
     box200: BigIntCodec,
     box220: BigIntCodec,
+    box221: BigIntCodec,
     box225: BigIntCodec,
+    box230: BigIntCodec,
     box235: BigIntCodec,
+    box280: BigIntCodec,
     box289: BigIntCodec,
     box299: BigIntCodec,
     box303: z.array(VatSalesTaxItemResponseSchema),
