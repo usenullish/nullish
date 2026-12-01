@@ -840,6 +840,8 @@ interface Api {
       OpenInvoiceResponse: z.infer<typeof ApiSchema.InvoicesOpen.OpenInvoiceResponseSchema>;
       PayInvoiceBody: z.infer<typeof ApiSchema.InvoicesPay.PayInvoiceRequestSchema>;
       PayInvoiceResponse: z.infer<typeof ApiSchema.InvoicesPay.PayInvoiceResponseSchema>;
+      CopyInvoiceBody: z.infer<typeof ApiSchema.InvoicesCopy.CopyInvoiceRequestSchema>;
+      CopyInvoiceResponse: z.infer<typeof ApiSchema.InvoicesCopy.CopyInvoiceResponseSchema>;
       VoidInvoiceBody: z.infer<typeof ApiSchema.InvoicesVoid.VoidInvoiceRequestSchema>;
       VoidInvoiceResponse: z.infer<typeof ApiSchema.InvoicesVoid.VoidInvoiceResponseSchema>;
       UncollectibleInvoiceBody: z.infer<

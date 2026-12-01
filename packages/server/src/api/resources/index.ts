@@ -46,6 +46,7 @@ import { BankMovementSummariesHandlers } from "./_bank-relations+movement-summar
 import { BankMovementsReconcileHandlers } from "./_bank-movements+reconcile";
 import { BankMovementsIgnoreHandlers } from "./_bank-movements+ignore";
 import { InvoicesPayHandlers } from "./_invoices+pay";
+import { InvoicesCopyHandlers } from "./_invoices+copy";
 import { InvoicesVoidHandlers } from "./_invoices+void";
 import { InvoicesUncollectibleHandlers } from "./_invoices+uncollectible";
 import { SystemAccountsHandlers } from "./_organizations+accounts-system";
@@ -127,6 +128,7 @@ const RESOURCES = [
   LinesHandlers,
   InvoicesOpenHandlers,
   InvoicesPayHandlers,
+  InvoicesCopyHandlers,
   InvoicesVoidHandlers,
   InvoicesUncollectibleHandlers,
   InvoicesPdfGenerateHandlers,
