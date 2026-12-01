@@ -8,6 +8,7 @@ import {
   InvoiceStatus,
   InvoiceJournalEntryType,
   SystemAccountPurpose,
+  VatDeclarationBox,
   VatPaymentMethod,
   VatRemunerationMethod,
   VatType,
@@ -168,6 +169,22 @@ const seedEffectiveVat = async ({
       code: "UN81",
       type: VatType.SALES_TAX_DUE,
       rate: 8.1,
+      startOn: new Date("2026-01-01"),
+    })
+    .returning();
+  assertNonNullish(row);
+  return row.id;
+};
+
+const seedZeroVatRate = async (organizationId: string): Promise<string> => {
+  const [row] = await db
+    .insert(vatRates)
+    .values({
+      organizationId,
+      code: "ULA",
+      type: VatType.NON_TAXABLE_TURNOVER,
+      rate: 0,
+      declarationBox: VatDeclarationBox.BOX_221,
       startOn: new Date("2026-01-01"),
     })
     .returning();
@@ -489,6 +506,44 @@ describe("PayInvoiceService", () => {
       const postings = await loadLatestPaymentPostings(invId);
       expect(postings).toHaveLength(2);
       expect(postings.every((posting) => posting.vatRateId === null)).toBeTrue();
+    });
+
+    test.each(Object.values(VatRemunerationMethod))(
+      "pays an invoice with a zero VAT rate under the %s method with no VAT postings",
+      async (remunerationMethod) => {
+        const { orgId: vatOrgId, clientId: vatClientId } = await setUpOrgWithPeriod();
+        await seedVat(vatOrgId, remunerationMethod);
+        const vatRateId = await seedZeroVatRate(vatOrgId);
+
+        const invId = await openInvoice(vatOrgId, vatClientId, { vatRateId, unitPrice: 10000n });
+
+        const partial = await payService(invId).pay(makePayment({ amount: 4000n }));
+        expect(partial.status).toBe("success");
+
+        const result = await payService(invId).pay(makePayment({ amount: 6000n }));
+        expect(result.status).toBe("success");
+        if (result.status !== "success") return;
+        expect(result.result.status).toBe(InvoiceStatus.PAID);
+
+        const postings = await loadLatestPaymentPostings(invId);
+        expect(postings).toHaveLength(2);
+        expect(postings.every((posting) => posting.vatRateId === null)).toBeTrue();
+      },
+    );
+
+    test("pays an invoice whose VAT rate is no longer valid on its issue date", async () => {
+      const { orgId: vatOrgId, clientId: vatClientId } = await setUpOrgWithPeriod();
+      await seedVat(vatOrgId, VatRemunerationMethod.RECEIVED);
+      const vatRateId = await seedZeroVatRate(vatOrgId);
+
+      const invId = await openInvoice(vatOrgId, vatClientId, { vatRateId, unitPrice: 10000n });
+      await db
+        .update(vatRates)
+        .set({ startOn: new Date("2025-01-01"), endOn: new Date("2025-12-31") })
+        .where(eq(vatRates.id, vatRateId));
+
+      const result = await payService(invId).pay(makePayment({ amount: 10000n }));
+      expect(result.status).toBe("success");
     });
 
     test("returns an error Result when the received method's VAT system account is missing", async () => {

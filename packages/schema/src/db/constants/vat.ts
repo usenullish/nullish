@@ -6,7 +6,7 @@ export enum VatType {
   ACQUISITION_TAX_INVESTMENTS = "acquisition_tax_investments", // BZB81 - 8.10% - 1171
   ACQUISITION_TAX_MATERIALS = "acquisition_tax_materials", // BZM81 - 8.10% - 1170
   NON_CONSIDERATION = "non_consideration", // Prestations n'étant pas considérées comme des contre-prestations - SPE - 0.00% - 2200
-  NON_TAXABLE_TURNOVER = "non_taxable_turnover", // Chiffre d'affaires non imposable - CEX - 0.00% - 220
+  NON_TAXABLE_TURNOVER = "non_taxable_turnover", // Chiffre d'affaires non imposable - CEX - 0.00% - 220 / ULA - 0.00% - 221
   IMPORT_TAX_MATERIALS = "import_tax_materials", // DOUAM - 100.00% - 1170
   IMPORT_TAX_INVESTMENTS = "import_tax_investments", // DOUACE - 100.00% - 1171
   SALES_TAX_DUE = "sales_tax_due", // Taxe sur le chiffre d'affaires - TVA due - UN81 8.10% / UR26 2.60% / US38 3.80% - 2200
@@ -16,6 +16,14 @@ export enum VatType {
   // "opted_net_rate_tax", // Taxe de dette fiscale nette optée - Pour les produits agricoles obtenus dans l'exploitation propre
   // TODO: not supported currently
   // sales_tax_opted_vat_due, Taxe sur le chiffre d'affaires - TVA due optée
+}
+
+export enum VatDeclarationBox {
+  BOX_220 = "220",
+  BOX_221 = "221",
+  BOX_225 = "225",
+  BOX_230 = "230",
+  BOX_280 = "280",
 }
 
 // VAT in Switzerland simplified
@@ -46,9 +54,9 @@ export const IMPORT_TAX_TYPES: VatType[] = [
   VatType.IMPORT_TAX_INVESTMENTS,
 ];
 
-export const INVOICE_VAT_TYPES: Record<VatPaymentMethod, VatType> = {
-  [VatPaymentMethod.NET_RATE]: VatType.NET_RATE_TAX,
-  [VatPaymentMethod.EFFECTIVE]: VatType.SALES_TAX_DUE,
+export const INVOICE_VAT_TYPES: Record<VatPaymentMethod, VatType[]> = {
+  [VatPaymentMethod.NET_RATE]: [VatType.NET_RATE_TAX, VatType.NON_TAXABLE_TURNOVER],
+  [VatPaymentMethod.EFFECTIVE]: [VatType.SALES_TAX_DUE, VatType.NON_TAXABLE_TURNOVER],
 };
 
 // The VAT types for which the journal generates VAT postings when they are used on a posting:

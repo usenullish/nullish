@@ -31,7 +31,31 @@ Chaque nouvelle année reprend les méthodes de la précédente. Tu ne sais pas 
 
 nullish connaît les taux suisses actuels : avec la méthode effective, 8,1 %, 2,6 % et 3,8 % pour la TVA sur les ventes et l'impôt préalable, et pour tout le monde, les taux de l'impôt sur les acquisitions et du chiffre d'affaires non soumis. Chaque taux a un **Code**, un **Type**, un **Taux (%)** et ses dates de validité.
 
+Avec les deux méthodes :
+
+| Code    | Taux  | À quoi il sert                                          | Chiffre                                 |
+| ------- | ----- | ------------------------------------------------------- | --------------------------------------- |
+| `CEX`   | 0 %   | Prestations exonérées, p. ex. exportations              | 220                                     |
+| `ULA`   | 0 %   | Prestations fournies à l'étranger                       | 221                                     |
+| `SPE`   | 0 %   | Dons, dividendes                                        | 910                                     |
+| `BZM81` | 8,1 % | Achats à l'étranger : matériel et services              | 383, plus 400 avec la méthode effective |
+| `BZB81` | 8,1 % | Achats à l'étranger : investissements et autres charges | 383, plus 405 avec la méthode effective |
+
+Avec la méthode effective seulement :
+
+| Code                   | Taux                | À quoi il sert                                                 | Chiffre |
+| ---------------------- | ------------------- | -------------------------------------------------------------- | ------- |
+| `UN81`                 | 8,1 %               | Ventes, taux normal                                            | 303     |
+| `UR26`                 | 2,6 %               | Ventes, taux réduit                                            | 313     |
+| `US38`                 | 3,8 %               | Ventes, taux spécial pour l'hébergement                        | 343     |
+| `VM81`, `VM26`, `VM38` | 8,1 %, 2,6 %, 3,8 % | Achats : matériel et services                                  | 400     |
+| `VB81`, `VB26`, `VB38` | 8,1 %, 2,6 %, 3,8 % | Achats : investissements et autres charges                     | 405     |
+| `DOUAM`                | 100 %               | Impôt sur les importations : matériel et services              | 400     |
+| `DOUACE`               | 100 %               | Impôt sur les importations : investissements et autres charges | 405     |
+
 Avec la méthode des taux de la dette fiscale nette, ajoute sous **Taux** celui que l'AFC t'a accordé. En attendant, nullish te rappelle que ta configuration TVA est presque complète.
+
+Les taux de type **Chiffre d'affaires non imposable** sont sans TVA, mais ils vont quand même dans ton décompte. Chacun a un **Chiffre du décompte TVA** : `CEX` va au 220, et `ULA`, pour les prestations fournies à l'étranger, au 221. Pas de `ULA` dans ta liste ? Ajoute-le à 0 %, avec le chiffre 221.
 
 ## Périodes TVA
 
@@ -51,9 +75,6 @@ précisément pour ça qu'on cherche des testeurs. En attendant, remplis-le toi-
 | Chiffre | Ce qu'il couvre                                                                      |
 | ------- | ------------------------------------------------------------------------------------ |
 | 205     | Prestations exclues du champ de l'impôt, avec option                                 |
-| 221     | Prestations fournies à l'étranger                                                    |
-| 230     | Prestations exclues sur le territoire suisse, sans option                            |
 | 235     | Diminutions de la contre-prestation. Seules les pertes sur débiteurs sont calculées. |
-| 280     | Divers                                                                               |
 | 410     | Dégrèvement ultérieur de l'impôt préalable                                           |
 | 420     | Réductions de la déduction de l'impôt préalable, p. ex. subventions                  |

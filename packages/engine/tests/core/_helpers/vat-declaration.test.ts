@@ -8,6 +8,7 @@ import {
   DbSchema,
   EXCHANGE_RATE_ONE,
   InvoiceJournalEntryType,
+  VatDeclarationBox,
   VatPaymentMethod,
   VatRemunerationMethod,
   VatType,
@@ -144,6 +145,7 @@ const seedRate = async (
       type,
       rate,
       netRate,
+      declarationBox: type === VatType.NON_TAXABLE_TURNOVER ? VatDeclarationBox.BOX_220 : null,
       startOn: new Date("2024-01-01"),
     })
     .returning();
@@ -353,6 +355,19 @@ describe("core/_helpers/vat-declaration", () => {
         expect(totals(rows)).toEqual([
           { type: VatType.NET_RATE_TAX, totalDebit: 40_000n, totalCredit: 0n },
           { type: VatType.NON_TAXABLE_TURNOVER, totalDebit: 20_000n, totalCredit: 0n },
+        ]);
+      });
+
+      test("returns the declaration box of the VAT rates", async () => {
+        const rows = await incomes(VatRemunerationMethod.AGREED, "2026-03-01", "2026-03-31");
+
+        expect(
+          rows
+            .map(({ type, declarationBox }) => ({ type, declarationBox }))
+            .toSorted((a, b) => a.type.localeCompare(b.type)),
+        ).toEqual([
+          { type: VatType.NET_RATE_TAX, declarationBox: null },
+          { type: VatType.NON_TAXABLE_TURNOVER, declarationBox: VatDeclarationBox.BOX_220 },
         ]);
       });
 

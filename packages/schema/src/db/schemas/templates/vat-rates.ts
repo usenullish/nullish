@@ -3,7 +3,7 @@ import { auditFields } from "../_audit";
 import * as pg from "drizzle-orm/pg-core";
 import { numeric, primaryKey } from "../_common";
 import { readonlyPolicies } from "../_policies";
-import { vatPaymentMethod, vatType } from "../core/vat";
+import { vatDeclarationBox, vatPaymentMethod, vatType } from "../core/vat";
 import { RATE_DECIMALS } from "../../constants/vat";
 import { date } from "../_temporal";
 import { sql } from "drizzle-orm";
@@ -18,6 +18,7 @@ export const VatRatesTemplatesSchema = TemplatesSchema.table(
     rate: numeric({ precision: 6, scale: RATE_DECIMALS }).notNull(),
     startOn: date().notNull(),
     endOn: date(),
+    declarationBox: vatDeclarationBox(),
     ...auditFields(),
   },
   (table) => [

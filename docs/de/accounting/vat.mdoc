@@ -31,7 +31,31 @@ Ein neues Jahr übernimmt die Methoden vom Vorjahr. Unsicher, was für dich gilt
 
 nullish bringt die aktuellen Schweizer Sätze schon mit: bei der effektiven Methode 8,1 %, 2,6 % und 3,8 % für Umsatz- und Vorsteuer, dazu für alle die Sätze für Bezugsteuer und nicht steuerbare Umsätze. Jeder hat einen **Code**, einen **Typ**, einen **Satz (%)** und ein Datum, ab und bis wann er gilt.
 
+Bei beiden Methoden:
+
+| Code    | Satz  | Wofür                                                  | Ziffer                                   |
+| ------- | ----- | ------------------------------------------------------ | ---------------------------------------- |
+| `CEX`   | 0 %   | Von der Steuer befreite Leistungen, z. B. Exporte      | 220                                      |
+| `ULA`   | 0 %   | Im Ausland erbrachte Leistungen                        | 221                                      |
+| `SPE`   | 0 %   | Spenden, Dividenden                                    | 910                                      |
+| `BZM81` | 8,1 % | Einkäufe im Ausland: Material und Dienstleistungen     | 383, dazu 400 bei der effektiven Methode |
+| `BZB81` | 8,1 % | Einkäufe im Ausland: Investitionen und übriger Aufwand | 383, dazu 405 bei der effektiven Methode |
+
+Nur bei der effektiven Methode:
+
+| Code                   | Satz                | Wofür                                            | Ziffer |
+| ---------------------- | ------------------- | ------------------------------------------------ | ------ |
+| `UN81`                 | 8,1 %               | Verkäufe, Normalsatz                             | 303    |
+| `UR26`                 | 2,6 %               | Verkäufe, reduzierter Satz                       | 313    |
+| `US38`                 | 3,8 %               | Verkäufe, Sondersatz für Beherbergung            | 343    |
+| `VM81`, `VM26`, `VM38` | 8,1 %, 2,6 %, 3,8 % | Einkäufe: Material und Dienstleistungen          | 400    |
+| `VB81`, `VB26`, `VB38` | 8,1 %, 2,6 %, 3,8 % | Einkäufe: Investitionen und übriger Aufwand      | 405    |
+| `DOUAM`                | 100 %               | Einfuhrsteuer: Material und Dienstleistungen     | 400    |
+| `DOUACE`               | 100 %               | Einfuhrsteuer: Investitionen und übriger Aufwand | 405    |
+
 Rechnest du mit Saldosteuersatz ab, füge unter **Sätze** den Satz hinzu, den dir die ESTV bewilligt hat. Bis dahin erinnert dich nullish daran, dass bei der MWST noch etwas fehlt.
+
+Sätze vom Typ **Nicht steuerbarer Umsatz** sind ohne MWST, gehören aber trotzdem in deine Abrechnung. Jeder hat eine **Ziffer der MWST-Abrechnung**: `CEX` kommt in 220, `ULA`, für im Ausland erbrachte Leistungen, in 221. Fehlt `ULA` in deiner Liste? Füge ihn mit 0 % und Ziffer 221 hinzu.
 
 ## MWST-Perioden
 
@@ -51,9 +75,6 @@ dafür suchen wir Tester. Bis dahin trägst du sie im ePortal selbst ein.
 | Ziffer | Was sie umfasst                                              |
 | ------ | ------------------------------------------------------------ |
 | 205    | Von der Steuer ausgenommene Leistungen, mit Option           |
-| 221    | Im Ausland erbrachte Leistungen                              |
-| 230    | Ausgenommene Inlandleistungen, ohne Option                   |
 | 235    | Entgeltsminderungen. Nur Debitorenverluste werden berechnet. |
-| 280    | Diverses                                                     |
 | 410    | Einlageentsteuerung                                          |
 | 420    | Vorsteuerkürzungen, z. B. Subventionen                       |

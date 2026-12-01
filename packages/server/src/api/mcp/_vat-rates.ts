@@ -84,7 +84,8 @@ export class McpToolsVatRates extends McpTools {
     this.registerTool({
       title: "create_vat_rate",
       annotations: WRITE_TOOL,
-      description: "Creates a VAT rate for an organization.",
+      description:
+        "Creates a VAT rate for an organization. A non_taxable_turnover rate requires a declarationBox, the box of the VAT declaration its turnover is deducted in (e.g. 221 for services provided abroad). The other types have none.",
       inputSchema: z.strictObject({
         organizationId: ApiSchema.Organizations.OrganizationSchema.shape.id,
         values: ApiSchema.VatRates.CreateVatRateRequestSchema,

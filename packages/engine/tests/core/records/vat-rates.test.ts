@@ -3,7 +3,7 @@ import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
 import { assertNonNullish, InvalidArrayLengthError } from "@usenullish/nullish-common";
-import { DbSchema, VatType } from "@usenullish/nullish-schema/db";
+import { DbSchema, VatDeclarationBox, VatType } from "@usenullish/nullish-schema/db";
 import { DbCollectionVatRates, DbVatRates } from "../../../src/core/records/vat-rates";
 import { envDbUrl } from "@usenullish/nullish-env";
 import {
@@ -192,6 +192,7 @@ describe("vat-rates", () => {
           code: "CEX",
           type: VatType.NON_TAXABLE_TURNOVER,
           rate: 0,
+          declarationBox: VatDeclarationBox.BOX_220,
           startOn: new Date("2026-01-01"),
         },
       });
@@ -203,6 +204,7 @@ describe("vat-rates", () => {
 
       expect(result.result.organizationId).toBe(orgId);
       expect(result.result.code).toBe("CEX");
+      expect(result.result.declarationBox).toBe(VatDeclarationBox.BOX_220);
       expect(result.result.version).toBe(1);
     });
   });
@@ -249,6 +251,7 @@ describe("vat-rates", () => {
           code: "NON-TAXABLE",
           type: VatType.NON_TAXABLE_TURNOVER,
           rate: 0,
+          declarationBox: VatDeclarationBox.BOX_220,
           startOn: new Date("2026-01-01"),
         },
       ]) {

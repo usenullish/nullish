@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
-import { assertNonNullish } from "@usenullish/nullish-common";
+import { assertNonNullish, InvalidArrayLengthError } from "@usenullish/nullish-common";
 import {
   DbSchema,
   VatPaymentMethod,
@@ -13,12 +13,9 @@ import {
 import {
   GetVatRateError,
   GetVatMethodsError,
-  findInvoiceVatRateById,
-  findVatRateById,
-  getVatData,
-  getVatPeriod,
   getVatRate,
-  getVatRateById,
+  getVatDataValidOn,
+  getVatPeriod,
   getVatMethods,
   listOpenVatPeriods,
 } from "../../../src/core/_helpers/vat";
@@ -240,189 +237,52 @@ describe("core/_helpers/vat", () => {
   });
 
   describe("getVatRate", () => {
-    test("returns the applicable net-rate-tax rate for the date", async () => {
-      await seedVatRate();
-
-      const result = await db.transaction((tx) =>
-        getVatRate({ tx, organizationId: orgId, validOn: VALID_ON }),
-      );
-
-      expect(result.organizationId).toBe(orgId);
-      expect(result.type).toBe(VatType.NET_RATE_TAX);
-    });
-
-    test("throws GetVatRateError when no rate applies to the date", async () => {
-      await seedVatRate();
-
-      await expect(
-        db.transaction((tx) =>
-          getVatRate({ tx, organizationId: orgId, validOn: new Date("2025-01-01") }),
-        ),
-      ).rejects.toBeInstanceOf(GetVatRateError);
-    });
-
-    test("throws GetVatRateError when the organization has no rate", async () => {
-      await expect(
-        db.transaction((tx) => getVatRate({ tx, organizationId: orgId, validOn: VALID_ON })),
-      ).rejects.toBeInstanceOf(GetVatRateError);
-    });
-  });
-
-  describe("getVatRateById", () => {
-    test("returns the rate of the organization valid on the date", async () => {
+    test("returns the rate of the organization whatever its dates", async () => {
       const vatRateId = await seedVatRate();
+      await db
+        .update(vatRates)
+        .set({ startOn: new Date("2020-01-01"), endOn: new Date("2020-12-31") })
+        .where(eq(vatRates.id, vatRateId));
 
       const result = await db.transaction((tx) =>
-        getVatRateById({ tx, id: vatRateId, organizationId: orgId, validOn: VALID_ON }),
+        getVatRate({ tx, id: vatRateId, organizationId: orgId }),
       );
 
       expect(result.id).toBe(vatRateId);
-      expect(result.organizationId).toBe(orgId);
     });
 
-    test("throws GetVatRateError when the rate is not valid on the date", async () => {
-      const vatRateId = await seedVatRate();
-
-      await expect(
-        db.transaction((tx) =>
-          getVatRateById({
-            tx,
-            id: vatRateId,
-            organizationId: orgId,
-            validOn: new Date("2025-01-01"),
-          }),
-        ),
-      ).rejects.toBeInstanceOf(GetVatRateError);
-    });
-
-    test("throws GetVatRateError for a rate of another organization", async () => {
+    test("throws for a rate of another organization", async () => {
       const otherVatRateId = await seedVatRate(otherOrgId);
 
       await expect(
-        db.transaction((tx) =>
-          getVatRateById({ tx, id: otherVatRateId, organizationId: orgId, validOn: VALID_ON }),
-        ),
-      ).rejects.toBeInstanceOf(GetVatRateError);
+        db.transaction((tx) => getVatRate({ tx, id: otherVatRateId, organizationId: orgId })),
+      ).rejects.toBeInstanceOf(InvalidArrayLengthError);
     });
 
-    test("throws GetVatRateError when no rate matches the id", async () => {
+    test("throws when no rate matches the id", async () => {
       await expect(
-        db.transaction((tx) =>
-          getVatRateById({ tx, id: TEST_MISSING_ID, organizationId: orgId, validOn: VALID_ON }),
-        ),
-      ).rejects.toBeInstanceOf(GetVatRateError);
+        db.transaction((tx) => getVatRate({ tx, id: TEST_MISSING_ID, organizationId: orgId })),
+      ).rejects.toBeInstanceOf(InvalidArrayLengthError);
     });
   });
 
-  describe("findVatRateById", () => {
-    test("returns the rate of the organization valid on the date", async () => {
-      const vatRateId = await seedVatRate();
-
-      const result = await db.transaction((tx) =>
-        findVatRateById({ tx, id: vatRateId, organizationId: orgId, validOn: VALID_ON }),
-      );
-
-      expect(result?.id).toBe(vatRateId);
-    });
-
-    test("resolves to undefined when the rate is not valid on the date", async () => {
-      const vatRateId = await seedVatRate();
-
-      const result = await db.transaction((tx) =>
-        findVatRateById({
-          tx,
-          id: vatRateId,
-          organizationId: orgId,
-          validOn: new Date("2025-01-01"),
-        }),
-      );
-
-      expect(result).toBeUndefined();
-    });
-
-    test("resolves to undefined for a rate of another organization", async () => {
-      const otherVatRateId = await seedVatRate(otherOrgId);
-
-      const result = await db.transaction((tx) =>
-        findVatRateById({ tx, id: otherVatRateId, organizationId: orgId, validOn: VALID_ON }),
-      );
-
-      expect(result).toBeUndefined();
-    });
-  });
-
-  describe("findInvoiceVatRateById", () => {
-    test("returns a rate of the type of the payment method", async () => {
-      await seedVatSettings();
-      const vatRateId = await seedVatRate();
-
-      const result = await db.transaction((tx) =>
-        findInvoiceVatRateById({ tx, id: vatRateId, organizationId: orgId, validOn: VALID_ON }),
-      );
-
-      expect(result?.id).toBe(vatRateId);
-    });
-
-    test("returns a valid rate without VAT methods on the date", async () => {
-      const vatRateId = await seedVatRate();
-
-      const result = await db.transaction((tx) =>
-        findInvoiceVatRateById({ tx, id: vatRateId, organizationId: orgId, validOn: VALID_ON }),
-      );
-
-      expect(result?.id).toBe(vatRateId);
-    });
-
-    test("resolves to undefined for a rate of another type", async () => {
-      await seedVatSettings();
-
-      const [rate] = await db
-        .insert(vatRates)
-        .values({
-          organizationId: orgId,
-          code: "UEX",
-          type: VatType.NON_TAXABLE_TURNOVER,
-          rate: 0,
-          startOn: new Date("2026-01-01"),
-        })
-        .returning();
-      assertNonNullish(rate);
-
-      const result = await db.transaction((tx) =>
-        findInvoiceVatRateById({ tx, id: rate.id, organizationId: orgId, validOn: VALID_ON }),
-      );
-
-      expect(result).toBeUndefined();
-    });
-
-    test("resolves to undefined when the rate is not valid on the date", async () => {
-      await seedVatSettings();
-      const vatRateId = await seedVatRate();
-
-      const result = await db.transaction((tx) =>
-        findInvoiceVatRateById({
-          tx,
-          id: vatRateId,
-          organizationId: orgId,
-          validOn: new Date("2025-01-01"),
-        }),
-      );
-
-      expect(result).toBeUndefined();
-    });
-  });
-
-  describe("getVatData", () => {
+  describe("getVatDataValidOn", () => {
     test("returns the methods and the given rate", async () => {
       await seedVatSettings();
       const vatRateId = await seedVatRate();
 
       const result = await db.transaction((tx) =>
-        getVatData({ tx, organizationId: orgId, vatRateId, validOn: VALID_ON }),
+        getVatDataValidOn({
+          tx,
+          organizationId: orgId,
+          vatRateId,
+          validOn: VALID_ON,
+        }),
       );
 
       expect(result?.methods.organizationId).toBe(orgId);
       expect(result?.rate.id).toBe(vatRateId);
+      expect(result?.rate.organizationId).toBe(orgId);
     });
 
     test("throws GetVatMethodsError when a rate is given but the organization has no VAT methods on the date", async () => {
@@ -430,7 +290,12 @@ describe("core/_helpers/vat", () => {
 
       await expect(
         db.transaction((tx) =>
-          getVatData({ tx, organizationId: orgId, vatRateId, validOn: VALID_ON }),
+          getVatDataValidOn({
+            tx,
+            organizationId: orgId,
+            vatRateId,
+            validOn: VALID_ON,
+          }),
         ),
       ).rejects.toBeInstanceOf(GetVatMethodsError);
     });
@@ -452,7 +317,43 @@ describe("core/_helpers/vat", () => {
 
       await expect(
         db.transaction((tx) =>
-          getVatData({ tx, organizationId: orgId, vatRateId: row.id, validOn: VALID_ON }),
+          getVatDataValidOn({
+            tx,
+            organizationId: orgId,
+            vatRateId: row.id,
+            validOn: VALID_ON,
+          }),
+        ),
+      ).rejects.toBeInstanceOf(GetVatRateError);
+    });
+
+    test("throws GetVatRateError for a rate of another organization", async () => {
+      await seedVatSettings();
+      const otherVatRateId = await seedVatRate(otherOrgId);
+
+      await expect(
+        db.transaction((tx) =>
+          getVatDataValidOn({
+            tx,
+            organizationId: orgId,
+            vatRateId: otherVatRateId,
+            validOn: VALID_ON,
+          }),
+        ),
+      ).rejects.toBeInstanceOf(GetVatRateError);
+    });
+
+    test("throws GetVatRateError when no rate matches the id", async () => {
+      await seedVatSettings();
+
+      await expect(
+        db.transaction((tx) =>
+          getVatDataValidOn({
+            tx,
+            organizationId: orgId,
+            vatRateId: TEST_MISSING_ID,
+            validOn: VALID_ON,
+          }),
         ),
       ).rejects.toBeInstanceOf(GetVatRateError);
     });

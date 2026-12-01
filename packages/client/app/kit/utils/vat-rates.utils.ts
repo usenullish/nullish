@@ -96,7 +96,7 @@ export const isInvoiceVatRateUsableOn = ({
 
   const method = findVatMethodOn({ date, vatMethods, periods });
 
-  return isNullish(method) || rate.type === INVOICE_VAT_TYPES[method.paymentMethod];
+  return isNullish(method) || INVOICE_VAT_TYPES[method.paymentMethod].includes(rate.type);
 };
 
 export const selectableInvoiceVatRates = ({

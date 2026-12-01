@@ -31,7 +31,31 @@ A new year takes over the previous year's methods. Not sure which ones apply to 
 
 nullish comes with the current Swiss rates: on the effective method, 8.1 %, 2.6 % and 3.8 % for sales and input tax, plus, for everyone, the rates for acquisition tax and turnover not subject to VAT. Each has a **Code**, a **Type**, a **Rate (%)** and the dates it applies.
 
+With both methods:
+
+| Code    | Rate  | What it's for                                      | Box                                     |
+| ------- | ----- | -------------------------------------------------- | --------------------------------------- |
+| `CEX`   | 0 %   | Tax-exempt turnover, e.g. exports                  | 220                                     |
+| `ULA`   | 0 %   | Services provided abroad                           | 221                                     |
+| `SPE`   | 0 %   | Donations, dividends                               | 910                                     |
+| `BZM81` | 8.1 % | Purchases from abroad: materials and services      | 383, plus 400 with the effective method |
+| `BZB81` | 8.1 % | Purchases from abroad: investments and other costs | 383, plus 405 with the effective method |
+
+With the effective method only:
+
+| Code                   | Rate                | What it's for                           | Box |
+| ---------------------- | ------------------- | --------------------------------------- | --- |
+| `UN81`                 | 8.1 %               | Sales, standard rate                    | 303 |
+| `UR26`                 | 2.6 %               | Sales, reduced rate                     | 313 |
+| `US38`                 | 3.8 %               | Sales, accommodation rate               | 343 |
+| `VM81`, `VM26`, `VM38` | 8.1 %, 2.6 %, 3.8 % | Purchases: materials and services       | 400 |
+| `VB81`, `VB26`, `VB38` | 8.1 %, 2.6 %, 3.8 % | Purchases: investments and other costs  | 405 |
+| `DOUAM`                | 100 %               | Import tax: materials and services      | 400 |
+| `DOUACE`               | 100 %               | Import tax: investments and other costs | 405 |
+
 On the net rate method, add the rate the tax administration granted you under **Rates**. Until then, nullish reminds you that your VAT configuration is almost complete.
+
+Rates of type **Non-taxable turnover** have no VAT, but they still go in your declaration. Each one has a **Box of the VAT declaration**: `CEX` goes in 220, and `ULA`, for services provided abroad, in 221. No `ULA` in your list? Add it at 0 %, with box 221.
 
 ## VAT periods
 
@@ -51,9 +75,6 @@ exactly why we're looking for testers. Until then, fill them in yourself in the 
 | Box | What it covers                                        |
 | --- | ----------------------------------------------------- |
 | 205 | Services excluded from the tax, with option           |
-| 221 | Services provided abroad                              |
-| 230 | Excluded domestic services, without option            |
 | 235 | Discounts and rebates. Only bad debts are calculated. |
-| 280 | Miscellaneous                                         |
 | 410 | Subsequent input tax deduction                        |
 | 420 | Input tax reductions, e.g. subsidies                  |

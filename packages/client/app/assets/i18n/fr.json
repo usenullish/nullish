@@ -959,6 +959,7 @@
       "rate_percent": "Taux (%)",
       "net_rate_percent": "Taux net (%, TDFN uniquement)",
       "net_rate": "Taux net",
+      "declaration_box": "Chiffre du décompte TVA",
       "no_vat_rate": "Pas de taux de TVA"
     },
     "text": {
@@ -1195,8 +1196,11 @@
     "box": {
       "200": "Total des contre-prestations",
       "220": "Prestations exonérées",
+      "221": "Prestations fournies à l'étranger",
       "225": "Transferts avec la procédure de déclaration",
+      "230": "Prestations exclues du champ de l'impôt (art. 21) pour lesquelles il n'a pas été opté selon l'art. 22",
       "235": "Diminutions de la contre-prestation (pertes sur débiteurs)",
+      "280": "Divers",
       "289": "Total des déductions",
       "299": "Chiffre d'affaires imposable",
       "399": "Total de l'impôt dû",

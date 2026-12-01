@@ -1,18 +1,12 @@
 import type { Tx } from "@usenullish/nullish-db";
 import {
-  assertArrayAtMostOne,
   assertArrayExactlyOne,
   isArrayEmpty,
   isNullish,
   type Option,
 } from "@usenullish/nullish-common";
 import { selectMany } from "@usenullish/nullish-db";
-import {
-  DbSchema,
-  INVOICE_VAT_TYPES,
-  VatPeriodStatus,
-  VatType,
-} from "@usenullish/nullish-schema/db";
+import { DbSchema, VatPeriodStatus } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import { and, eq, gte, inArray, isNull, lte, or } from "drizzle-orm";
 import { EngineError } from "../../errors";
@@ -114,49 +108,15 @@ export const listOpenVatPeriods = async ({
     ),
   });
 
-export const getVatRate = async ({
-  tx,
-  organizationId,
-  validOn,
-}: { tx: Tx; validOn: VatRates["startOn"] } & Pick<
-  VatRates,
-  "organizationId"
->): Promise<VatRates> => {
-  const vatRates = await selectMany({
-    tx,
-    table: DbSchema.Core.Vat.VatRatesSchema,
-    schema: RecordsSchema.Core.VatSchema.SelectVatRatesSchema,
-    where: and(
-      eq(DbSchema.Core.Vat.VatRatesSchema.organizationId, organizationId),
-      eq(DbSchema.Core.Vat.VatRatesSchema.type, VatType.NET_RATE_TAX),
-      lte(DbSchema.Core.Vat.VatRatesSchema.startOn, validOn),
-      or(
-        isNull(DbSchema.Core.Vat.VatRatesSchema.endOn),
-        gte(DbSchema.Core.Vat.VatRatesSchema.endOn, validOn),
-      ),
-    ),
-  });
-
-  if (isArrayEmpty(vatRates)) {
-    throw new GetVatRateError(
-      `No VAT rate (${VatType.NET_RATE_TAX}) defined for the organization (${organizationId})`,
-    );
-  }
-
-  assertArrayExactlyOne(vatRates);
-
-  const [vatRate] = vatRates;
-  return vatRate;
-};
-
-export const findVatRateById = async ({
+const getVatRateValidOn = async ({
   tx,
   id,
   organizationId,
   validOn,
-}: { tx: Tx; validOn: VatRates["startOn"] } & Pick<VatRates, "id" | "organizationId">): Promise<
-  Option<VatRates>
-> => {
+}: { tx: Tx; validOn: VatRates["startOn"] } & Pick<
+  VatRates,
+  "id" | "organizationId"
+>): Promise<VatRates> => {
   const vatRates = await selectMany({
     tx,
     table: DbSchema.Core.Vat.VatRatesSchema,
@@ -172,51 +132,40 @@ export const findVatRateById = async ({
     ),
   });
 
-  assertArrayAtMostOne(vatRates);
-
-  const [vatRate] = vatRates;
-  return vatRate;
-};
-
-export const getVatRateById = async ({
-  id,
-  organizationId,
-  validOn,
-  ...rest
-}: { tx: Tx; validOn: VatRates["startOn"] } & Pick<
-  VatRates,
-  "id" | "organizationId"
->): Promise<VatRates> => {
-  const vatRate = await findVatRateById({ id, organizationId, validOn, ...rest });
-
-  if (isNullish(vatRate)) {
+  if (isArrayEmpty(vatRates)) {
     throw new GetVatRateError(
       `No VAT rate (${id}) valid on ${validOn.toISOString()} for the organization (${organizationId})`,
     );
   }
 
+  assertArrayExactlyOne(vatRates);
+
+  const [vatRate] = vatRates;
   return vatRate;
 };
 
-// The rate if an invoice issued on the date can use it, i.e. it is valid and of the type of the
-// payment method.
-export const findInvoiceVatRateById = async (
-  args: { tx: Tx; validOn: VatRates["startOn"] } & Pick<VatRates, "id" | "organizationId">,
-): Promise<Option<VatRates>> => {
-  const vatRate = await findVatRateById(args);
+export const getVatRate = async ({
+  tx,
+  id,
+  organizationId,
+}: { tx: Tx } & Pick<VatRates, "id" | "organizationId">): Promise<VatRates> => {
+  const vatRates = await selectMany({
+    tx,
+    table: DbSchema.Core.Vat.VatRatesSchema,
+    schema: RecordsSchema.Core.VatSchema.SelectVatRatesSchema,
+    where: and(
+      eq(DbSchema.Core.Vat.VatRatesSchema.id, id),
+      eq(DbSchema.Core.Vat.VatRatesSchema.organizationId, organizationId),
+    ),
+  });
 
-  if (isNullish(vatRate)) {
-    return undefined;
-  }
+  assertArrayExactlyOne(vatRates);
 
-  const methods = await getVatMethods(args);
-
-  return isNullish(methods) || vatRate.type === INVOICE_VAT_TYPES[methods.paymentMethod]
-    ? vatRate
-    : undefined;
+  const [vatRate] = vatRates;
+  return vatRate;
 };
 
-export const getVatData = async ({
+export const getVatDataValidOn = async ({
   tx,
   organizationId,
   vatRateId,
@@ -234,7 +183,7 @@ export const getVatData = async ({
     );
   }
 
-  const rate = await getVatRateById({
+  const rate = await getVatRateValidOn({
     tx,
     id: vatRateId,
     organizationId,

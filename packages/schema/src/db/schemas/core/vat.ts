@@ -7,6 +7,7 @@ import { sql } from "drizzle-orm";
 import { CoreSchema } from "./_schema";
 import {
   RATE_DECIMALS,
+  VatDeclarationBox,
   VatPaymentMethod,
   VatPeriodStatus,
   VatRemunerationMethod,
@@ -68,6 +69,8 @@ export const VatMethodsSchema = CoreSchema.table(
 
 export const vatType = CoreSchema.enum("vat_type", VatType);
 
+export const vatDeclarationBox = CoreSchema.enum("vat_declaration_box", VatDeclarationBox);
+
 export const VatRatesSchema = CoreSchema.table(
   "vat_rates",
   {
@@ -79,6 +82,7 @@ export const VatRatesSchema = CoreSchema.table(
     netRate: numeric({ precision: 6, scale: RATE_DECIMALS }), // Taux de la dette fiscalle nette
     startOn: date().notNull(),
     endOn: date(),
+    declarationBox: vatDeclarationBox(),
     ...auditFields(),
   },
   (table) => [

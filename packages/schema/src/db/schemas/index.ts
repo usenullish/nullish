@@ -32,8 +32,8 @@ export * from "./banking/movements";
 export * from "./banking/movement-journal";
 
 export * from "./templates/_schema";
-export * from "./templates/ledger_accounts";
-export * from "./templates/vat_rates";
+export * from "./templates/ledger-accounts";
+export * from "./templates/vat-rates";
 
 export * from "./auth/auth";
 
