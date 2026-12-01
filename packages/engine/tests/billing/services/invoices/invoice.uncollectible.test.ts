@@ -8,6 +8,7 @@ import {
   InvoiceStatus,
   InvoiceJournalEntryType,
   SystemAccountPurpose,
+  VatDeclarationBox,
   VatPaymentMethod,
   VatRemunerationMethod,
   VatType,
@@ -445,6 +446,46 @@ describe("UncollectibleInvoiceService", () => {
       await seedVat(vatOrgId, VatRemunerationMethod.RECEIVED);
 
       const invId = await openInvoice(vatOrgId, vatClientId, { unitPrice: 10000n });
+
+      const result = await uncollectibleService(invId).writeOff(makeArgs());
+      expect(result.status).toBe("success");
+
+      const postings = await loadUncollectiblePostings(invId);
+      const accountsReceivableId = await getSystemAccountId(vatOrgId, SystemAccountPurpose.DEBTOR);
+      const badDebtsId = await getSystemAccountId(vatOrgId, SystemAccountPurpose.BAD_DEBTS);
+
+      const receivablePosting = postings.find(
+        (posting) => posting.accountId === accountsReceivableId,
+      );
+      const badDebtPosting = postings.find((posting) => posting.accountId === badDebtsId);
+      assertNonNullish(receivablePosting);
+      assertNonNullish(badDebtPosting);
+
+      expect(postings).toHaveLength(2);
+      expect(receivablePosting.credit).toBe(10000n);
+      expect(badDebtPosting.debit).toBe(10000n);
+    });
+
+    test("writes off an invoice with a zero VAT rate with no VAT reversal", async () => {
+      const { orgId: vatOrgId, clientId: vatClientId } = await setUpOrgWithPeriod();
+      await seedVat(vatOrgId, VatRemunerationMethod.RECEIVED);
+      const [rate] = await db
+        .insert(vatRates)
+        .values({
+          organizationId: vatOrgId,
+          code: "ULA",
+          type: VatType.NON_TAXABLE_TURNOVER,
+          rate: 0,
+          declarationBox: VatDeclarationBox.BOX_221,
+          startOn: new Date("2026-01-01"),
+        })
+        .returning();
+      assertNonNullish(rate);
+
+      const invId = await openInvoice(vatOrgId, vatClientId, {
+        vatRateId: rate.id,
+        unitPrice: 10000n,
+      });
 
       const result = await uncollectibleService(invId).writeOff(makeArgs());
       expect(result.status).toBe("success");

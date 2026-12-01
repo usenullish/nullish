@@ -19,7 +19,7 @@ class TestInvoiceService extends InvoiceService {
 
   assertAndMapVatSystemAccounts(args: {
     systemAccounts: Partial<Record<string, Account | undefined>>;
-    vatMethods: { remunerationMethod: string } | undefined;
+    vatData: { methods: { remunerationMethod: string } | undefined; rate: { rate: number } } | null;
     invoice: { id: string; vatRateId: string | null };
     organizationId: string;
   }): unknown {
@@ -30,7 +30,9 @@ class TestInvoiceService extends InvoiceService {
     invoiceAccounts: { receivable: Account };
     invoiceId: string;
     postings: { invoice: Posting[]; payments: Posting[] };
-    vatAccounts: { remunerationReceived: Account; taxDue: Account } | null | undefined;
+    vatAccounts:
+      | { type: "no-vat" | "zero-vat" | "vat-agreed" }
+      | { type: "vat-received"; accounts: { remunerationReceived: Account; taxDue: Account } };
   }): unknown {
     return this._assertAndMapInvoiceData(args as never);
   }
@@ -58,44 +60,75 @@ describe("InvoiceService", () => {
   });
 
   describe("_assertAndMapVatSystemAccounts", () => {
-    test("returns undefined when there are no VAT methods and no invoice vat rate", () => {
+    test("returns no-vat when there is no VAT data and no invoice vat rate", () => {
       const result = service.assertAndMapVatSystemAccounts({
         systemAccounts: {},
-        vatMethods: undefined,
+        vatData: null,
         invoice: { id: "inv-1", vatRateId: null },
         organizationId: "org-1",
       });
 
-      expect(result).toBeUndefined();
+      expect(result).toEqual({ type: "no-vat" });
     });
 
     test("throws when there are no VAT methods but the invoice carries a vat rate", () => {
       expect(() =>
         service.assertAndMapVatSystemAccounts({
           systemAccounts: {},
-          vatMethods: undefined,
+          vatData: { methods: undefined, rate: { rate: 8.1 } },
           invoice: { id: "inv-1", vatRateId: "rate-1" },
           organizationId: "org-1",
         }),
       ).toThrow();
     });
 
-    test("returns null on the agreed remuneration method", () => {
+    test("throws when there are no VAT methods but the invoice carries a zero vat rate", () => {
+      expect(() =>
+        service.assertAndMapVatSystemAccounts({
+          systemAccounts: {},
+          vatData: { methods: undefined, rate: { rate: 0 } },
+          invoice: { id: "inv-1", vatRateId: "rate-1" },
+          organizationId: "org-1",
+        }),
+      ).toThrow();
+    });
+
+    test.each(Object.values(VatRemunerationMethod))(
+      "returns zero-vat for a zero vat rate on the %s remuneration method, without VAT accounts",
+      (remunerationMethod) => {
+        const result = service.assertAndMapVatSystemAccounts({
+          systemAccounts: {},
+          vatData: { methods: { remunerationMethod }, rate: { rate: 0 } },
+          invoice: { id: "inv-1", vatRateId: "rate-1" },
+          organizationId: "org-1",
+        });
+
+        expect(result).toEqual({ type: "zero-vat" });
+      },
+    );
+
+    test("returns vat-agreed on the agreed remuneration method", () => {
       const result = service.assertAndMapVatSystemAccounts({
         systemAccounts: {},
-        vatMethods: { remunerationMethod: VatRemunerationMethod.AGREED },
+        vatData: {
+          methods: { remunerationMethod: VatRemunerationMethod.AGREED },
+          rate: { rate: 8.1 },
+        },
         invoice: { id: "inv-1", vatRateId: "rate-1" },
         organizationId: "org-1",
       });
 
-      expect(result).toBeNull();
+      expect(result).toEqual({ type: "vat-agreed" });
     });
 
     test("throws on the received method when the remuneration-received account is missing", () => {
       expect(() =>
         service.assertAndMapVatSystemAccounts({
           systemAccounts: { [SystemAccountPurpose.VAT_TAX_DUE]: { accountId: "td" } },
-          vatMethods: { remunerationMethod: VatRemunerationMethod.RECEIVED },
+          vatData: {
+            methods: { remunerationMethod: VatRemunerationMethod.RECEIVED },
+            rate: { rate: 8.1 },
+          },
           invoice: { id: "inv-1", vatRateId: "rate-1" },
           organizationId: "org-1",
         }),
@@ -106,7 +139,10 @@ describe("InvoiceService", () => {
       expect(() =>
         service.assertAndMapVatSystemAccounts({
           systemAccounts: { [SystemAccountPurpose.VAT_REMUNERATION_RECEIVED]: { accountId: "rr" } },
-          vatMethods: { remunerationMethod: VatRemunerationMethod.RECEIVED },
+          vatData: {
+            methods: { remunerationMethod: VatRemunerationMethod.RECEIVED },
+            rate: { rate: 8.1 },
+          },
           invoice: { id: "inv-1", vatRateId: "rate-1" },
           organizationId: "org-1",
         }),
@@ -119,14 +155,20 @@ describe("InvoiceService", () => {
           [SystemAccountPurpose.VAT_REMUNERATION_RECEIVED]: { accountId: "rr" },
           [SystemAccountPurpose.VAT_TAX_DUE]: { accountId: "td" },
         },
-        vatMethods: { remunerationMethod: VatRemunerationMethod.RECEIVED },
+        vatData: {
+          methods: { remunerationMethod: VatRemunerationMethod.RECEIVED },
+          rate: { rate: 8.1 },
+        },
         invoice: { id: "inv-1", vatRateId: "rate-1" },
         organizationId: "org-1",
       });
 
       expect(result).toEqual({
-        remunerationReceived: { accountId: "rr" },
-        taxDue: { accountId: "td" },
+        type: "vat-received",
+        accounts: {
+          remunerationReceived: { accountId: "rr" },
+          taxDue: { accountId: "td" },
+        },
       });
     });
   });
@@ -147,7 +189,7 @@ describe("InvoiceService", () => {
             { accountId: "ar", debit: 0n, credit: 100n },
           ],
         },
-        vatAccounts: null,
+        vatAccounts: { type: "vat-agreed" },
       });
 
       expect(result).toEqual({
@@ -157,7 +199,7 @@ describe("InvoiceService", () => {
       });
     });
 
-    test("passes vatAccounts through unchanged when it is undefined", () => {
+    test.each(["no-vat", "zero-vat", "vat-agreed"] as const)("returns no VAT for %s", (type) => {
       const result = service.assertAndMapInvoiceData({
         invoiceAccounts: { receivable: { accountId: "ar" } },
         invoiceId: "inv-1",
@@ -165,13 +207,13 @@ describe("InvoiceService", () => {
           invoice: [{ accountId: "ar", debit: 1000n, credit: 0n }],
           payments: [],
         },
-        vatAccounts: undefined,
+        vatAccounts: { type },
       });
 
       expect(result).toEqual({
         invoiceTotal: 1000n,
         alreadyReceivedPaymentsTotal: 0n,
-        vat: undefined,
+        vat: null,
       });
     });
 
@@ -184,13 +226,13 @@ describe("InvoiceService", () => {
             invoice: [{ accountId: "revenue", debit: 0n, credit: 1000n }],
             payments: [],
           },
-          vatAccounts: null,
+          vatAccounts: { type: "vat-agreed" },
         }),
       ).toThrow();
     });
 
-    test("computes vat due and already-received amounts when vatAccounts is present", () => {
-      const vatAccounts = {
+    test("computes vat due and already-received amounts for vat-received", () => {
+      const accounts = {
         remunerationReceived: { accountId: "rr" },
         taxDue: { accountId: "td" },
       };
@@ -209,17 +251,17 @@ describe("InvoiceService", () => {
             { accountId: "td", debit: 0n, credit: 40n },
           ],
         },
-        vatAccounts,
+        vatAccounts: { type: "vat-received", accounts },
       });
 
       expect(result).toEqual({
         invoiceTotal: 1080n,
         alreadyReceivedPaymentsTotal: 540n,
-        vat: { due: 80n, alreadyReceivedAmount: 40n, accounts: vatAccounts },
+        vat: { due: 80n, alreadyReceivedAmount: 40n, accounts },
       });
     });
 
-    test("throws when vatAccounts is present but the vat_remuneration_received posting is missing", () => {
+    test("throws for vat-received when the vat_remuneration_received posting is missing", () => {
       expect(() =>
         service.assertAndMapInvoiceData({
           invoiceAccounts: { receivable: { accountId: "ar" } },
@@ -229,8 +271,11 @@ describe("InvoiceService", () => {
             payments: [],
           },
           vatAccounts: {
-            remunerationReceived: { accountId: "rr" },
-            taxDue: { accountId: "td" },
+            type: "vat-received",
+            accounts: {
+              remunerationReceived: { accountId: "rr" },
+              taxDue: { accountId: "td" },
+            },
           },
         }),
       ).toThrow();

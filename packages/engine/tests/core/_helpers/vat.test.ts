@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
-import { assertNonNullish } from "@usenullish/nullish-common";
+import { assertNonNullish, InvalidArrayLengthError } from "@usenullish/nullish-common";
 import {
   DbSchema,
   VatPaymentMethod,
@@ -13,6 +13,7 @@ import {
 import {
   GetVatRateError,
   GetVatMethodsError,
+  findVatRateById,
   getVatData,
   getVatPeriod,
   getVatRate,
@@ -309,6 +310,36 @@ describe("core/_helpers/vat", () => {
           getVatRateById({ tx, id: TEST_MISSING_ID, organizationId: orgId, validOn: VALID_ON }),
         ),
       ).rejects.toBeInstanceOf(GetVatRateError);
+    });
+  });
+
+  describe("findVatRateById", () => {
+    test("returns the rate of the organization whatever its dates", async () => {
+      const vatRateId = await seedVatRate();
+      await db
+        .update(vatRates)
+        .set({ startOn: new Date("2020-01-01"), endOn: new Date("2020-12-31") })
+        .where(eq(vatRates.id, vatRateId));
+
+      const result = await db.transaction((tx) =>
+        findVatRateById({ tx, id: vatRateId, organizationId: orgId }),
+      );
+
+      expect(result.id).toBe(vatRateId);
+    });
+
+    test("throws for a rate of another organization", async () => {
+      const otherVatRateId = await seedVatRate(otherOrgId);
+
+      await expect(
+        db.transaction((tx) => findVatRateById({ tx, id: otherVatRateId, organizationId: orgId })),
+      ).rejects.toBeInstanceOf(InvalidArrayLengthError);
+    });
+
+    test("throws when no rate matches the id", async () => {
+      await expect(
+        db.transaction((tx) => findVatRateById({ tx, id: TEST_MISSING_ID, organizationId: orgId })),
+      ).rejects.toBeInstanceOf(InvalidArrayLengthError);
     });
   });
 
