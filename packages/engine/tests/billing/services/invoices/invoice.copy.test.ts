@@ -261,6 +261,14 @@ describe("CopyInvoiceService", () => {
       expect(dueOn).toEqual(new Date("2026-06-21"));
     });
 
+    test("falls in the next year when the payment term crosses it", async () => {
+      await setClientSettings({ clientId, values: { paymentTermDays: 30 } });
+
+      const { dueOn } = await copy({ issueOn: new Date("2026-12-15") });
+
+      expect(dueOn).toEqual(new Date("2027-01-14"));
+    });
+
     test("is the issue date for a payment term of zero days", async () => {
       await setClientSettings({ clientId, values: { paymentTermDays: 0 } });
 
@@ -340,26 +348,22 @@ describe("CopyInvoiceService", () => {
       expect(copied.vatRateId).toBeNull();
     });
 
-    test("is empty when the rate ended before the issue date", async () => {
-      await setClientSettings({
-        clientId,
-        values: { vatRateId: await createVatRate({ endOn: new Date("2026-03-31") }) },
-      });
+    test("is the one of the client even when it ended before the issue date", async () => {
+      const vatRateId = await createVatRate({ endOn: new Date("2026-03-31") });
+      await setClientSettings({ clientId, values: { vatRateId } });
 
       const copied = await copy();
 
-      expect(copied.vatRateId).toBeNull();
+      expect(copied.vatRateId).toBe(vatRateId);
     });
 
-    test("is empty when the type of the rate cannot be used on an invoice", async () => {
-      await setClientSettings({
-        clientId,
-        values: { vatRateId: await createVatRate({ type: VatType.NON_TAXABLE_TURNOVER }) },
-      });
+    test("is the one of the client even when its type cannot be used on an invoice", async () => {
+      const vatRateId = await createVatRate({ type: VatType.NON_CONSIDERATION });
+      await setClientSettings({ clientId, values: { vatRateId } });
 
       const copied = await copy();
 
-      expect(copied.vatRateId).toBeNull();
+      expect(copied.vatRateId).toBe(vatRateId);
     });
   });
 

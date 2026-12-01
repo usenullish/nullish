@@ -11,6 +11,7 @@ type Line = Records["Billing"]["Lines"]["Select"];
 type Lines = Line[];
 type InsertLine = Records["Billing"]["Lines"]["Insert"];
 
+// TODO: rename getLines
 export const listLines = async ({
   tx,
   invoiceId,
@@ -30,6 +31,7 @@ export const listLines = async ({
   return lines;
 };
 
+// TODO: rename listLines
 export const listLinesByCreation = async ({
   tx,
   invoiceId,
