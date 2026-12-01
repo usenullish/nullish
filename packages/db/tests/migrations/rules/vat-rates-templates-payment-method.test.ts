@@ -69,7 +69,7 @@ describe("vat_rates_templates_payment_method", () => {
   test("rejects a template common to both methods bound to a payment method", async () => {
     const error = await insertTemplate({
       code: "TEST_COMMON",
-      type: VatType.NON_TAXABLE_TURNOVER,
+      type: VatType.NON_CONSIDERATION,
       paymentMethod: VatPaymentMethod.EFFECTIVE,
     }).catch((e: unknown) => e);
 
