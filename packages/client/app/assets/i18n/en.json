@@ -1403,7 +1403,8 @@
       "file": "File",
       "created_at": "Started",
       "valid_on": "Balances as of",
-      "source": "Source"
+      "source": "Source",
+      "select_source": "Select…"
     },
     "status": {
       "draft": "Draft",
@@ -1421,7 +1422,7 @@
       "probably_imported": "Probably already imported in a previous migration.",
       "details": "Migration details",
       "title": "Migration from {provider}",
-      "description": "Add the files exported from {provider}, then run the migration.",
+      "description": "Add the file exported from {provider}, then run the migration.",
       "empty": "No migration yet.",
       "empty_files": "No file yet.",
       "upload_title": "Add a file",

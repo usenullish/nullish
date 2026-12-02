@@ -1,6 +1,6 @@
 import { startTransition, useActionState, useId, useState, ViewTransition } from "react";
 import { useNavigate } from "react-router";
-import { nonNullish, type Nullable } from "@usenullish/nullish-common";
+import { isNullish, nonNullish, type Nullable } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { MigrationProvider } from "@usenullish/nullish-schema/db";
 import { MIGRATION_PROVIDER_NAMES } from "~/context/constants/migrations.constants";
@@ -33,7 +33,7 @@ export const MigrationSource = ({
   const navigate = useNavigate();
   const providerId = useId();
 
-  const [provider, setProvider] = useState(MigrationProvider.BEXIO);
+  const [provider, setProvider] = useState<Nullable<MigrationProvider>>(null);
   const [error, setError] = useState<Nullable<string>>(null);
 
   const providers = Object.values(MigrationProvider).map((value) => ({
@@ -76,17 +76,19 @@ export const MigrationSource = ({
             items={providers}
             name="provider"
             value={provider}
-            onValueChange={(value: Nullable<MigrationProvider>) =>
-              setProvider(value ?? MigrationProvider.BEXIO)
-            }
+            onValueChange={(value: Nullable<MigrationProvider>) => setProvider(value)}
             required
           >
-            <SelectTrigger id={providerId} className="w-full">
-              <SelectValue />
+            <SelectTrigger id={providerId} className="w-full" {...testId(testIds.migration.source)}>
+              <SelectValue placeholder={i18n.migrations.label.select_source} />
             </SelectTrigger>
             <SelectContent>
               {providers.map(({ value, label }) => (
-                <SelectItem key={value} value={value}>
+                <SelectItem
+                  key={value}
+                  value={value}
+                  {...testId(`${testIds.migration.source}-${value}`)}
+                >
                   {label}
                 </SelectItem>
               ))}
@@ -101,7 +103,11 @@ export const MigrationSource = ({
         )}
 
         <Field>
-          <Button type="submit" disabled={pending} {...testId(testIds.migration.next)}>
+          <Button
+            type="submit"
+            disabled={pending || isNullish(provider)}
+            {...testId(testIds.migration.next)}
+          >
             {pending ? i18n.migrations.state.creating : i18n.core.action.next}
           </Button>
         </Field>

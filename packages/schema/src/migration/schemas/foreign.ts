@@ -8,6 +8,11 @@ const AccountSchema = RecordsSchema.Ledger.AccountsSchema.SelectAccountsSchema;
 const CodeSchema = AccountSchema.shape.code.min(1, { message: "Required" });
 const AccountTypeSchema = AccountSchema.shape.type;
 
+const PostingSideSchema = RecordsSchema.Ledger.PostingsSchema.SelectPostingsSchema.pick({
+  debit: true,
+  credit: true,
+}).keyof();
+
 export const ForeignAccountSchema = z.strictObject({
   name: z.string().optional(),
   type: AccountTypeSchema,
@@ -28,6 +33,7 @@ export const ForeignBalancesSchema = z.array(ForeignBalanceSchema);
 export const ForeignOpeningBalancesSchema = z.strictObject({
   validOn: DateCodec,
   balances: ForeignBalancesSchema,
+  accountTypes: z.record(AccountTypeSchema, PostingSideSchema.nullable()).optional(),
 });
 
 export const ForeignJournalLineSchema = z.strictObject({

@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import type { Api } from "@usenullish/nullish-schema/server";
-import { MigrationStatus } from "@usenullish/nullish-schema/db";
+import { MigrationProvider, MigrationStatus } from "@usenullish/nullish-schema/db";
 import { Button } from "~/ui/components/button";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
 import { MIGRATION_PROVIDER_NAMES } from "~/context/constants/migrations.constants";
@@ -8,6 +8,7 @@ import { useOrganization } from "~/context/contexts/organization.context";
 import { OrganizationPath } from "~/navigation";
 import { MigrationStatusBadge } from "~/components/settings/migrations/list/migration-status-badge";
 import { DatasetsTable } from "~/components/settings/migrations/datasets/datasets-table";
+import { BundleTable } from "~/components/settings/migrations/datasets/bundle-table";
 import { useFormatDateTime } from "~/kit/format/date.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
@@ -58,7 +59,11 @@ export const MigrationDetails = ({
         <dd className="tabular-nums">{formatDateTime(migration.createdAt)}</dd>
       </dl>
 
-      <DatasetsTable migration={migration} datasets={datasets} />
+      {migration.provider === MigrationProvider.BANANA ? (
+        <BundleTable migration={migration} datasets={datasets} />
+      ) : (
+        <DatasetsTable migration={migration} datasets={datasets} />
+      )}
     </div>
   );
 };

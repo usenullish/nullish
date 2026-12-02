@@ -993,6 +993,7 @@ interface Api {
       UploadDatasetResponse: z.input<
         typeof ApiSchema.MigrationsDatasets.UploadDatasetResponseSchema
       >;
+      UploadBundleResponse: z.input<typeof ApiSchema.MigrationsDatasets.UploadBundleResponseSchema>;
     };
     Client: {
       Dataset: z.infer<typeof ApiSchema.MigrationsDatasets.DatasetSchema>;
@@ -1001,6 +1002,9 @@ interface Api {
       UploadDatasetResponse: z.infer<
         typeof ApiSchema.MigrationsDatasets.UploadDatasetResponseSchema
       >;
+      UploadBundleBody: z.infer<typeof ApiSchema.MigrationsDatasets.UploadBundleRequestSchema>;
+      ReplaceBundleBody: z.infer<typeof ApiSchema.MigrationsDatasets.ReplaceBundleRequestSchema>;
+      UploadBundleResponse: z.infer<typeof ApiSchema.MigrationsDatasets.UploadBundleResponseSchema>;
     };
   };
   MigrationsRun: {

@@ -11,7 +11,7 @@ Tu quittes Bexio ? Emporte tes données plutôt que de repartir de zéro. Tu exp
 | ------------------ | --------------- | -------------------------------------------------------- |
 | Plan comptable     | `.xlsx`         | Tes comptes, y compris ceux que tu as ajoutés toi-même.  |
 | Clients            | `.csv`          | Tes clients et leurs contacts.                           |
-| Soldes d'ouverture | `.xlsx`         | Le solde de chaque compte à une date donnée.             |
+| Soldes d'ouverture | `.xlsx`         | Ton bilan à une date donnée.                             |
 | Journal            | `.xlsx`         | Toutes les écritures comptabilisées, une par une.        |
 | Factures           | `.xlsx`         | Tes factures payées, liées à leurs écritures du journal. |
 
@@ -21,11 +21,13 @@ Pas besoin de tout prendre. Les exports en allemand, français, italien et angla
 
 Les deux ne servent pas à la même chose.
 
-**Les soldes d'ouverture** sont une photo : ce qu'il y avait sur chaque compte à une date, p. ex. au 1er janvier. nullish les comptabilise en une seule écriture d'ouverture. Prends-les si tu veux repartir à neuf dans nullish dès cette date et laisser l'historique chez Bexio.
+**Les soldes d'ouverture** sont une photo de ton bilan à une date. Tes produits et tes charges n'en font pas partie : c'est donc fait pour le premier jour d'une année, p. ex. le 1er janvier. nullish les comptabilise en une seule écriture d'ouverture. Prends-les si tu veux repartir à neuf dans nullish dès cette date et laisser l'historique chez Bexio.
 
-**Le journal**, c'est l'historique : chaque écriture, avec sa date, ses comptes, ses montants et sa TVA. Prends-le si tu veux aussi tes années passées dans nullish, pour en voir les rapports, retrouver une écriture ou préparer un décompte TVA.
+**Le journal**, c'est l'historique : chaque écriture, avec sa date, ses comptes, ses montants et sa TVA. Prends-le si tu changes en cours d'année, ou si tu veux aussi tes années passées dans nullish, pour en voir les rapports, retrouver une écriture ou préparer un décompte TVA.
 
-En général, c'est l'un ou l'autre.
+{% aside type="caution" %}
+N'importe pas les deux pour la même année : le journal commence déjà par ses soldes d'ouverture.
+{% /aside %}
 
 ## Reprendre tes factures pour la TVA
 

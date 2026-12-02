@@ -1,9 +1,15 @@
-import type { Result } from "@usenullish/nullish-common";
+import type { Nullable, Result } from "@usenullish/nullish-common";
 import type { Migration } from "@usenullish/nullish-schema/migration";
 import type { MigrationProvider } from "@usenullish/nullish-schema/db";
 
+export interface ForeignAccountingBalancesFilter {
+  accountTypes: NonNullable<Migration["Foreign"]["OpeningBalances"]["accountTypes"]>;
+}
+
 export interface ForeignAccountingProvider {
   get name(): MigrationProvider;
+
+  getBalancesFilter(): Nullable<ForeignAccountingBalancesFilter>;
 
   prepareAccounts(args: {
     bytes: Uint8Array;

@@ -1266,6 +1266,7 @@ const I18nMigrationsSchema = z.strictObject({
     created_at: z.string(),
     valid_on: z.string(),
     source: z.string(),
+    select_source: z.string(),
   }),
   status: z.strictObject({ draft: z.string(), succeeded: z.string(), failed: z.string() }),
   type: z.strictObject({

@@ -1,8 +1,6 @@
 import {
   assertNonNullish,
-  assertNotEmptyString,
   encodeWithCodecs,
-  isArrayAtLeastOne,
   isEmptyString,
   isNullish,
   nonNullish,
@@ -16,7 +14,7 @@ import {
 import * as z from "zod";
 import { AccountType, ClientType, MigrationProvider } from "@usenullish/nullish-schema/db";
 import { countryCode } from "../_countries";
-import { ForeignAccounting } from "../provider";
+import { ForeignAccounting, type ForeignAccountingBalancesFilter } from "../provider";
 import { type Migration, MigrationSchema } from "@usenullish/nullish-schema/migration";
 
 const JcsvTableSchema = z.object({ table: z.object({ name: z.string() }) });
@@ -24,6 +22,10 @@ const JcsvTableSchema = z.object({ table: z.object({ name: z.string() }) });
 const JcsvDocumentSchema = z.object({ document: z.unknown() });
 
 const JcsvColumnNamesSchema = z.object({ columnNames: z.array(z.string()) });
+
+const JcsvColumnsSchema = z.object({
+  columns: z.array(z.object({ name: z.string(), header2: z.string().optional() })),
+});
 
 const JcsvRowSchema = z.array(z.unknown());
 
@@ -39,24 +41,7 @@ const BalanceRowSchema = AccountRowSchema.pick({ Account: true, BClass: true }).
   Opening: z.number(),
 });
 
-const ClosingBalanceRowSchema = BalanceRowSchema.extend({ Balance: z.number() });
-
 const FileInfoRowSchema = z.object({ IdXml: z.string(), ValueXml: z.string() });
-
-// The columns of the VAT and of the foreign currencies are only exported when the file uses them.
-const TransactionRowSchema = z.object({
-  Date: z.string(),
-  Doc: z.string(),
-  DocInvoice: z.string().optional(),
-  Description: z.string(),
-  AccountDebit: z.string(),
-  AccountCredit: z.string(),
-  AmountCurrency: z.number().optional(),
-  ExchangeCurrency: z.string().optional(),
-  Amount: z.number(),
-  VatAccount: z.string().optional(),
-  VatPosted: z.number().optional(),
-});
 
 // The columns of the addresses are only exported when the file has them.
 const ClientRowSchema = AccountRowSchema.extend({
@@ -79,29 +64,9 @@ const ClientRowSchema = AccountRowSchema.extend({
 
 type AccountRow = z.infer<typeof AccountRowSchema>;
 type ClientRow = z.infer<typeof ClientRowSchema>;
-type TransactionRow = z.infer<typeof TransactionRowSchema>;
 
 type ForeignAccount = Migration["Foreign"]["Account"];
-type ForeignJournalEntry = Migration["Foreign"]["JournalEntry"];
-type ForeignJournalLine = Migration["Foreign"]["JournalLine"];
-
-interface ForeignAmount {
-  currency: string;
-  amount: number;
-}
-
-interface JournalSide {
-  code: string;
-  units: number;
-  foreign: Option<ForeignAmount>;
-  description: string;
-}
-
-const AMOUNT_UNITS = 100;
-const EXCHANGE_RATE_DECIMALS = 10;
-
-const toUnits = (amount: number): number => Math.round(amount * AMOUNT_UNITS);
-const fromUnits = (units: number): number => units / AMOUNT_UNITS;
+type ForeignBalances = Migration["Foreign"]["Balances"];
 
 @ForeignAccounting
 export class Banana {
@@ -111,6 +76,22 @@ export class Banana {
 
   get name(): MigrationProvider {
     return MigrationProvider.BANANA;
+  }
+
+  getBalancesFilter(): Nullable<ForeignAccountingBalancesFilter> {
+    return {
+      // By default, the migration doesn't book the balances of the expenses and income, because it was
+      // originally implemented for Bexio, whose balances come only from the balance sheet (rest with journal).
+      // With Banana, they are booked as well.
+      accountTypes: {
+        [AccountType.ASSET]: "debit",
+        [AccountType.LIABILITY]: "credit",
+        [AccountType.EQUITY]: "credit",
+        [AccountType.EXPENSE]: "debit",
+        [AccountType.INCOME]: "credit",
+        [AccountType.CLOSING]: null,
+      },
+    };
   }
 
   async prepareAccounts({
@@ -245,13 +226,11 @@ export class Banana {
     validOn: Date;
   }): Promise<Result<Migration["ForeignEncoded"]["Balances"]>> {
     return await tryCatch(async () => {
-      this.#assertOpeningDate({ bytes, validOn });
-
-      const rows = this.#readTable({ bytes, name: "Accounts", schema: BalanceRowSchema });
-
-      const balances = rows
-        .filter(({ Account, BClass }) => notEmptyString(Account) && ["1", "2"].includes(BClass))
-        .map(({ Account, Opening }) => ({ code: Account, amount: Opening }));
+      // On the first day of the year, we take what the accounts open with. Later in the year, what they
+      // hold on that day, with the expenses and income since the beginning of the year.
+      const balances = this.#isOpeningDate({ bytes, validOn })
+        ? this.#readOpeningBalances({ bytes })
+        : this.#readBalancesOnDate({ bytes, validOn });
 
       return encodeWithCodecs({
         schema: MigrationSchema.Foreign.ForeignBalancesSchema,
@@ -260,88 +239,8 @@ export class Banana {
     });
   }
 
-  // ⚠️ The VAT codes are not migrated. The VAT is booked as Banana posted it but the declarations of the
-  // migrated entries are done in Banana.
-  async prepareJournal({
-    bytes,
-  }: {
-    bytes: Uint8Array;
-  }): Promise<Result<Migration["ForeignEncoded"]["Journal"]>> {
-    return await tryCatch(async () => {
-      const baseCurrency = this.#readBaseCurrency({ bytes });
-
-      // An entry is either a row with a debit and a credit account or several rows with one of them, which
-      // ends when its debits equal its credits.
-      const groupRows = (rows: TransactionRow[]): [TransactionRow, ...TransactionRow[]][] => {
-        const { groups, open } = rows.reduce<{
-          groups: [TransactionRow, ...TransactionRow[]][];
-          open: TransactionRow[];
-          units: number;
-        }>(
-          ({ groups, open, units }, row) => {
-            const { AccountDebit, AccountCredit, Amount } = row;
-
-            const total =
-              units +
-              (notEmptyString(AccountDebit) ? toUnits(Amount) : 0) -
-              (notEmptyString(AccountCredit) ? toUnits(Amount) : 0);
-
-            const [first, ...others] = [...open, row];
-
-            if (total !== 0 || isNullish(first)) {
-              return { groups, open: [...open, row], units: total };
-            }
-
-            groups.push([first, ...others]);
-
-            return { groups, open: [], units: 0 };
-          },
-          { groups: [], open: [], units: 0 },
-        );
-
-        if (isArrayAtLeastOne(open)) {
-          throw new Error(`The entry of ${open[0].Date} "${open[0].Description}" is not balanced.`);
-        }
-
-        return groups;
-      };
-
-      const normalizeNegativeAmount = (row: TransactionRow): TransactionRow => {
-        const { Amount, AmountCurrency, AccountDebit, AccountCredit } = row;
-
-        if (Amount > 0) {
-          return row;
-        }
-
-        return {
-          ...row,
-          Amount: -Amount,
-          AmountCurrency: nonNullish(AmountCurrency) ? -AmountCurrency : undefined,
-          AccountDebit: AccountCredit,
-          AccountCredit: AccountDebit,
-        };
-      };
-
-      const rows = this.#readTable({
-        bytes,
-        name: "Transactions",
-        schema: TransactionRowSchema,
-      })
-        .filter(
-          ({ Amount, AccountDebit, AccountCredit }) =>
-            Amount !== 0 && (notEmptyString(AccountDebit) || notEmptyString(AccountCredit)),
-        )
-        .map(normalizeNegativeAmount);
-
-      const entries = groupRows(rows).map((group) => this.#mapEntry({ rows: group, baseCurrency }));
-
-      this.#assertClosingBalances({ bytes, entries });
-
-      return encodeWithCodecs({
-        schema: MigrationSchema.Foreign.ForeignJournalSchema,
-        value: entries,
-      });
-    });
+  async prepareJournal(): Promise<Result<Migration["ForeignEncoded"]["Journal"]>> {
+    return { status: "error", err: new Error("The journal of Banana is not supported.") };
   }
 
   // The clients are the accounts of the group set as customers group in the file, directly or through
@@ -449,20 +348,43 @@ export class Banana {
     return { status: "error", err: new Error("The invoices of Banana are not supported.") };
   }
 
-  #readBaseCurrency({ bytes }: { bytes: Uint8Array }): string {
-    const currency = this.#readFileInfo({ bytes, id: "BasicCurrency" });
-
-    assertNotEmptyString(currency, "The file has no base currency.");
-
-    return currency;
-  }
-
-  #assertOpeningDate({ bytes, validOn }: { bytes: Uint8Array; validOn: Date }) {
+  #isOpeningDate({ bytes, validOn }: { bytes: Uint8Array; validOn: Date }): boolean {
     const openingDate = z.iso.date().parse(this.#readFileInfo({ bytes, id: "OpeningDate" }));
 
-    if (new Date(openingDate).getTime() !== validOn.getTime()) {
-      throw new Error(`The opening date of the file is ${openingDate}.`);
-    }
+    return new Date(openingDate).getTime() === validOn.getTime();
+  }
+
+  #readOpeningBalances({ bytes }: { bytes: Uint8Array }): ForeignBalances {
+    return this.#readTable({ bytes, name: "Accounts", schema: BalanceRowSchema })
+      .filter(({ Account, BClass }) => notEmptyString(Account) && ["1", "2"].includes(BClass))
+      .map(({ Account, Opening }) => ({ code: Account, amount: Opening }));
+  }
+
+  // The balances of the accounts at the end of each period of the file (e.g. quarter), one column per
+  // period with its date as second header, e.g. Balance_3 on 30.06.2026.
+  #readBalancesOnDate({ bytes, validOn }: { bytes: Uint8Array; validOn: Date }): ForeignBalances {
+    const date = new Intl.DateTimeFormat("de-CH", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(validOn);
+
+    const column = this.#readTableLines({ bytes, name: "AccountsReport" })
+      .flatMap((line) => JcsvColumnsSchema.safeParse(line).data?.columns ?? [])
+      .find(({ name, header2 }) => /^Balance_\d+$/.test(name) && header2 === date);
+
+    assertNonNullish(column, `The file has no balances on ${date}.`);
+
+    const schema = z
+      .looseObject({ Account: z.string(), BClass: z.string() })
+      .transform(({ Account, BClass, [column.name]: amount }) => ({ Account, BClass, amount }));
+
+    return this.#readTable({ bytes, name: "AccountsReport", schema })
+      .filter(
+        ({ Account, BClass }) => notEmptyString(Account) && ["1", "2", "3", "4"].includes(BClass),
+      )
+      .map(({ Account, amount }) => ({ code: Account, amount: z.number().parse(amount) }));
   }
 
   #readFileInfo({ bytes, id }: { bytes: Uint8Array; id: string }): Option<string> {
@@ -471,256 +393,6 @@ export class Banana {
     )?.ValueXml;
   }
 
-  #mapEntry({
-    rows,
-    baseCurrency,
-  }: {
-    rows: [TransactionRow, ...TransactionRow[]];
-    baseCurrency: string;
-  }): ForeignJournalEntry {
-    const [{ Date: date, Description }] = rows;
-
-    if (rows.some((row) => row.Date !== date)) {
-      throw new Error(`The rows of the entry of ${date} "${Description}" have different dates.`);
-    }
-
-    const reference = rows
-      .flatMap(({ Doc, DocInvoice, Description }) => [Doc, DocInvoice, Description])
-      .map((value) => value?.trim())
-      .find(notEmptyString);
-
-    assertNotEmptyString(reference, `The entry of ${date} has no reference.`);
-
-    const doubleRows = rows.filter(
-      ({ AccountDebit, AccountCredit }) =>
-        notEmptyString(AccountDebit) && notEmptyString(AccountCredit),
-    );
-
-    const mapSide = ({
-      row: { Amount, AmountCurrency, ExchangeCurrency, Description },
-      code,
-      baseCurrency,
-    }: {
-      row: TransactionRow;
-      code: string;
-      baseCurrency: string;
-    }): JournalSide => ({
-      code,
-      units: toUnits(Amount),
-      foreign:
-        notEmptyString(ExchangeCurrency) &&
-        ExchangeCurrency !== baseCurrency &&
-        nonNullish(AmountCurrency) &&
-        AmountCurrency !== 0
-          ? { currency: ExchangeCurrency, amount: AmountCurrency }
-          : undefined,
-      description: Description.trim(),
-    });
-
-    const debits = rows
-      .filter(({ AccountCredit }) => isEmptyString(AccountCredit))
-      .map((row) => mapSide({ row, code: row.AccountDebit, baseCurrency }));
-
-    const credits = rows
-      .filter(({ AccountDebit }) => isEmptyString(AccountDebit))
-      .map((row) => mapSide({ row, code: row.AccountCredit, baseCurrency }));
-
-    const lines = [
-      ...doubleRows.map((row) =>
-        this.#mapLine({
-          debit: mapSide({ row, code: row.AccountDebit, baseCurrency }),
-          credit: mapSide({ row, code: row.AccountCredit, baseCurrency }),
-          baseCurrency,
-        }),
-      ),
-      ...this.#pairSides({ debits, credits, baseCurrency }),
-      ...rows.flatMap((row) => this.#mapVatLine({ row, baseCurrency })),
-    ];
-
-    if (!isArrayAtLeastOne(lines)) {
-      throw new Error(`The entry of ${date} "${Description}" has no lines.`);
-    }
-
-    return { reference, validOn: new Date(`${date}T00:00:00.000Z`), lines };
-  }
-
-  #pairSides({
-    debits: [debit, ...debits],
-    credits: [credit, ...credits],
-    baseCurrency,
-  }: {
-    debits: JournalSide[];
-    credits: JournalSide[];
-    baseCurrency: string;
-  }): ForeignJournalLine[] {
-    if (isNullish(debit) || isNullish(credit)) {
-      return [];
-    }
-
-    const units = Math.min(debit.units, credit.units);
-
-    const splitSide = ({
-      side,
-      units,
-    }: {
-      side: JournalSide;
-      units: number;
-    }): [JournalSide, JournalSide[]] => {
-      if (side.units === units) {
-        return [side, []];
-      }
-
-      const { foreign } = side;
-
-      const splitForeign = (amount: number): Option<ForeignAmount> =>
-        nonNullish(foreign) && amount !== 0 ? { ...foreign, amount } : undefined;
-
-      const foreignUnits = toUnits(foreign?.amount ?? 0);
-      const splitUnits = Math.round((foreignUnits * units) / side.units);
-
-      return [
-        { ...side, units, foreign: splitForeign(fromUnits(splitUnits)) },
-        [
-          {
-            ...side,
-            units: side.units - units,
-            foreign: splitForeign(fromUnits(foreignUnits - splitUnits)),
-          },
-        ],
-      ];
-    };
-
-    const [pairedDebit, debitRest] = splitSide({ side: debit, units });
-    const [pairedCredit, creditRest] = splitSide({ side: credit, units });
-
-    return [
-      this.#mapLine({ debit: pairedDebit, credit: pairedCredit, baseCurrency }),
-      ...this.#pairSides({
-        debits: [...debitRest, ...debits],
-        credits: [...creditRest, ...credits],
-        baseCurrency,
-      }),
-    ];
-  }
-
-  #mapLine({
-    debit,
-    credit,
-    baseCurrency,
-  }: {
-    debit: JournalSide;
-    credit: JournalSide;
-    baseCurrency: string;
-  }): ForeignJournalLine {
-    const { units } = debit;
-    const foreign = debit.foreign ?? credit.foreign;
-
-    // A line has a single currency and exchange rate for both its accounts.
-    if (
-      nonNullish(debit.foreign) &&
-      nonNullish(credit.foreign) &&
-      (debit.foreign.currency !== credit.foreign.currency ||
-        toUnits(debit.foreign.amount) !== toUnits(credit.foreign.amount))
-    ) {
-      throw new Error(
-        `The entry "${debit.description}" mixes foreign currencies or exchange rates, which is not supported.`,
-      );
-    }
-
-    return {
-      codes: { debit: debit.code, credit: credit.code },
-      amount: foreign?.amount ?? fromUnits(units),
-      currency: foreign?.currency ?? baseCurrency,
-      exchangeRate: nonNullish(foreign)
-        ? Number((fromUnits(units) / foreign.amount).toFixed(EXCHANGE_RATE_DECIMALS))
-        : 1,
-      description: notEmptyString(debit.description) ? debit.description : undefined,
-    };
-  }
-
-  // The rows hold the amounts with their VAT. Banana posts the VAT on its account, on the debit when
-  // positive, and takes it back from the debit account of the row, or on the credit when negative, and
-  // takes it back from the credit account.
-  #mapVatLine({
-    row: { Date: date, Description, AccountDebit, AccountCredit, VatAccount, VatPosted },
-    baseCurrency,
-  }: {
-    row: TransactionRow;
-    baseCurrency: string;
-  }): ForeignJournalLine[] {
-    if (isNullish(VatPosted) || VatPosted === 0) {
-      return [];
-    }
-
-    const isDebit = VatPosted > 0;
-    const code = isDebit ? AccountDebit : AccountCredit;
-
-    assertNotEmptyString(VatAccount, `The entry of ${date} "${Description}" has no VAT account.`);
-    assertNotEmptyString(
-      code,
-      `The VAT of the entry of ${date} "${Description}" cannot be taken back from an account.`,
-    );
-
-    const description = Description.trim();
-
-    return [
-      {
-        codes: isDebit ? { debit: VatAccount, credit: code } : { debit: code, credit: VatAccount },
-        amount: Math.abs(VatPosted),
-        currency: baseCurrency,
-        exchangeRate: 1,
-        description: notEmptyString(description) ? description : undefined,
-      },
-    ];
-  }
-
-  // The file holds the closing balance of each account. Opening balance + converted entries must give
-  // the same amount. If not, the conversion is wrong and the file is refused.
-  #assertClosingBalances({
-    bytes,
-    entries,
-  }: {
-    bytes: Uint8Array;
-    entries: ForeignJournalEntry[];
-  }) {
-    const accounts = this.#readTable({
-      bytes,
-      name: "Accounts",
-      schema: ClosingBalanceRowSchema,
-    }).filter(({ Account, BClass }) => notEmptyString(Account) && /^[1-4]$/.test(BClass));
-
-    const movements = entries
-      .flatMap(({ lines }) => lines)
-      .reduce<Map<string, number>>((acc, { codes: { debit, credit }, amount, exchangeRate }) => {
-        const units = toUnits(amount * exchangeRate);
-
-        acc.set(debit, (acc.get(debit) ?? 0) + units);
-        acc.set(credit, (acc.get(credit) ?? 0) - units);
-
-        return acc;
-      }, new Map());
-
-    const codes = new Set(accounts.map(({ Account }) => Account));
-
-    const different = [
-      ...accounts
-        .filter(
-          ({ Account, Opening, Balance }) =>
-            toUnits(Opening) + (movements.get(Account) ?? 0) !== toUnits(Balance),
-        )
-        .map(({ Account }) => Account),
-      ...[...movements.keys()].filter((code) => !codes.has(code)),
-    ];
-
-    if (isArrayAtLeastOne(different)) {
-      throw new Error(
-        `The converted journal does not match the balances of the accounts: ${different.join(", ")}`,
-      );
-    }
-  }
-
-  // A JCSV file holds one JSON value per line: the name of a table, then its column names, then its
-  // rows as arrays, until the next table.
   #readTable<T extends z.ZodType>({
     bytes,
     name,
@@ -730,6 +402,28 @@ export class Banana {
     name: string;
     schema: T;
   }): z.output<T>[] {
+    const lines = this.#readTableLines({ bytes, name });
+
+    const columnNames = lines
+      .map((line) => JcsvColumnNamesSchema.safeParse(line).data?.columnNames)
+      .find(nonNullish);
+
+    assertNonNullish(columnNames, `The table ${name} has no column names.`);
+
+    return lines
+      .filter((line) => Array.isArray(line))
+      .map((line) => {
+        const cells = JcsvRowSchema.length(columnNames.length).parse(line);
+
+        return schema.parse(
+          Object.fromEntries(columnNames.map((columnName, index) => [columnName, cells[index]])),
+        );
+      });
+  }
+
+  // A JCSV file holds one JSON value per line: the name of a table, then its column names, then its
+  // rows as arrays, until the next table.
+  #readTableLines({ bytes, name }: { bytes: Uint8Array; name: string }): unknown[] {
     const lines = new TextDecoder()
       .decode(bytes)
       .split(/\r?\n/)
@@ -749,22 +443,7 @@ export class Banana {
       (line) =>
         JcsvTableSchema.safeParse(line).success || JcsvDocumentSchema.safeParse(line).success,
     );
-    const section = end === -1 ? rest : rest.slice(0, end);
 
-    const columnNames = section
-      .map((line) => JcsvColumnNamesSchema.safeParse(line).data?.columnNames)
-      .find(nonNullish);
-
-    assertNonNullish(columnNames, `The table ${name} has no column names.`);
-
-    return section
-      .filter((line) => Array.isArray(line))
-      .map((line) => {
-        const cells = JcsvRowSchema.length(columnNames.length).parse(line);
-
-        return schema.parse(
-          Object.fromEntries(columnNames.map((columnName, index) => [columnName, cells[index]])),
-        );
-      });
+    return end === -1 ? rest : rest.slice(0, end);
   }
 }

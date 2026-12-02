@@ -1403,7 +1403,8 @@
       "file": "File",
       "created_at": "Avviata",
       "valid_on": "Saldi al",
-      "source": "Fonte"
+      "source": "Fonte",
+      "select_source": "Seleziona…"
     },
     "status": {
       "draft": "Bozza",
@@ -1421,7 +1422,7 @@
       "probably_imported": "Probabilmente già importato in una migrazione precedente.",
       "details": "Dettagli della migrazione",
       "title": "Migrazione da {provider}",
-      "description": "Aggiungi i file esportati da {provider}, poi esegui la migrazione.",
+      "description": "Aggiungi il file esportato da {provider}, poi esegui la migrazione.",
       "empty": "Ancora nessuna migrazione.",
       "empty_files": "Ancora nessun file.",
       "upload_title": "Aggiungi un file",

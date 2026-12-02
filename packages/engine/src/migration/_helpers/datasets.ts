@@ -54,6 +54,21 @@ export const getDataset = async ({
   return dataset;
 };
 
+export const getDatasets = async ({
+  tx,
+  migrationId,
+}: {
+  tx: Tx;
+  migrationId: SelectMigrations["id"];
+}): Promise<SelectDatasets[]> => {
+  return await selectMany({
+    tx,
+    table: DbSchema.Migration.Datasets.DatasetsSchema,
+    schema: RecordsSchema.Migration.DatasetsSchema.SelectDatasetsSchema,
+    where: eq(DbSchema.Migration.Datasets.DatasetsSchema.migrationId, migrationId),
+  });
+};
+
 export const updateDataset = async ({
   tx,
   id,

@@ -1,7 +1,7 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
 import { tryCatch } from "@usenullish/nullish-common";
 import { and, eq } from "drizzle-orm";
-import { DbSchema } from "@usenullish/nullish-schema/db";
+import { AccountType, DbSchema } from "@usenullish/nullish-schema/db";
 import {
   MigrateBalancesDuplicateError,
   MigrateBalancesNoPeriodError,
@@ -165,5 +165,92 @@ describe("MigrateBalancesService", () => {
       { accountId: bank.id, debit: 100000n, credit: 0n },
       { accountId: equity.id, debit: 0n, credit: 100000n },
     ]);
+  });
+
+  describe("expenses and income", () => {
+    const balances = [
+      { code: "1020", amount: 1020 },
+      { code: "2800", amount: -1000 },
+      { code: "6000", amount: 30 },
+      { code: "3200", amount: -50 },
+    ];
+
+    const validOn = new Date(Date.UTC(2026, 5, 30));
+
+    let organizationId: string;
+
+    beforeEach(async () => {
+      organizationId = await createOrganization(db, TEST_USER_ID);
+
+      await withUser(db, TEST_USER_ID, (tx) =>
+        createPeriod({
+          tx,
+          organizationId,
+          startOn: VALID_ON,
+          endOn: new Date(Date.UTC(2026, 11, 31)),
+        }),
+      );
+    });
+
+    test("skips them by default", async () => {
+      const result = await migrate({ organizationId, balances, validOn });
+
+      if (result.status === "success") {
+        expect(true).toBeFalse();
+        return;
+      }
+
+      expect(result.err).toBeInstanceOf(MigrateBalancesUnbalancedError);
+    });
+
+    test("books them when their account types are provided", async () => {
+      const result = await migrate({
+        organizationId,
+        balances,
+        validOn,
+        accountTypes: {
+          [AccountType.ASSET]: "debit",
+          [AccountType.LIABILITY]: "credit",
+          [AccountType.EQUITY]: "credit",
+          [AccountType.EXPENSE]: "debit",
+          [AccountType.INCOME]: "credit",
+          [AccountType.CLOSING]: null,
+        },
+      });
+
+      expect(result.status).toBe("success");
+
+      const [entry] = await db
+        .select()
+        .from(journalEntries)
+        .where(
+          and(eq(journalEntries.organizationId, organizationId), eq(journalEntries.migrated, true)),
+        );
+
+      expect(entry?.validOn).toEqual(validOn);
+
+      const bank = await accountByCode(db, organizationId, "1020");
+      const equity = await accountByCode(db, organizationId, "2800");
+      const expense = await accountByCode(db, organizationId, "6000");
+      const income = await accountByCode(db, organizationId, "3200");
+
+      const booked = await db
+        .select()
+        .from(postings)
+        .where(eq(postings.journalEntryId, entry?.id ?? ""));
+
+      const amounts = new Map(
+        booked.map(({ accountId, debit, credit }) => [accountId, { debit, credit }]),
+      );
+
+      expect(amounts).toEqual(
+        new Map([
+          [bank.id, { debit: 102000n, credit: 0n }],
+          [equity.id, { debit: 0n, credit: 100000n }],
+          [expense.id, { debit: 3000n, credit: 0n }],
+          [income.id, { debit: 0n, credit: 5000n }],
+        ]),
+      );
+    });
   });
 });
