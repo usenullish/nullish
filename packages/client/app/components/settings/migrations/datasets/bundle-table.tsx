@@ -45,44 +45,44 @@ export const BundleTable = ({
 
   return (
     <>
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>{i18n.migrations.label.file}</TableHead>
-          <TableHead>{i18n.core.label.type}</TableHead>
-          <TableHead>{i18n.core.label.updated_at}</TableHead>
-          <TableHead className="w-px" />
-        </TableRow>
-      </TableHeader>
-
-      <TableBody>
-        {bundles.length === 0 ? (
+      <Table>
+        <TableHeader>
           <TableRow>
-            <TableCell colSpan={4} className="text-muted-foreground">
-              {i18n.migrations.text.empty_files}
-            </TableCell>
+            <TableHead>{i18n.migrations.label.file}</TableHead>
+            <TableHead>{i18n.core.label.type}</TableHead>
+            <TableHead>{i18n.core.label.updated_at}</TableHead>
+            <TableHead className="w-px" />
           </TableRow>
-        ) : (
-          bundles.map(({ name, datasets: files }) => (
-            <TableRow key={name}>
-              <TableCell className="whitespace-normal">
-                {name}
-                {probablyImported(files) && (
-                  <TriangleAlert className="ml-2 inline size-3 text-amber-700 dark:text-amber-400" />
-                )}
-              </TableCell>
-              <TableCell className="whitespace-normal">
-                {files.map(({ type }) => i18n.migrations.type[type]).join(", ")}
-              </TableCell>
-              <TableCell className="tabular-nums">{formatDateTime(files[0].updatedAt)}</TableCell>
-              <TableCell className="w-px">
-                <BundleActions migration={migration} name={name} datasets={files} />
+        </TableHeader>
+
+        <TableBody>
+          {bundles.length === 0 ? (
+            <TableRow>
+              <TableCell colSpan={4} className="text-muted-foreground">
+                {i18n.migrations.text.empty_files}
               </TableCell>
             </TableRow>
-          ))
-        )}
-      </TableBody>
-    </Table>
+          ) : (
+            bundles.map(({ name, datasets: files }) => (
+              <TableRow key={name}>
+                <TableCell className="whitespace-normal">
+                  {name}
+                  {probablyImported(files) && (
+                    <TriangleAlert className="ml-2 inline size-3 text-amber-700 dark:text-amber-400" />
+                  )}
+                </TableCell>
+                <TableCell className="whitespace-normal">
+                  {files.map(({ type }) => i18n.migrations.type[type]).join(", ")}
+                </TableCell>
+                <TableCell className="tabular-nums">{formatDateTime(files[0].updatedAt)}</TableCell>
+                <TableCell className="w-px">
+                  <BundleActions migration={migration} name={name} datasets={files} />
+                </TableCell>
+              </TableRow>
+            ))
+          )}
+        </TableBody>
+      </Table>
 
       {bundles.some(({ datasets: files }) => probablyImported(files)) && (
         <p className="flex items-center gap-2 text-xs text-amber-700 dark:text-amber-400">
