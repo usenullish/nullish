@@ -15,7 +15,7 @@ import {
 import * as z from "zod";
 import { type CellValue, readSheet } from "read-excel-file/node";
 import { parse as parseCsv } from "papaparse";
-import { ForeignAccounting } from "../provider";
+import { ForeignAccounting, type ForeignAccountingBalancesFilter } from "../provider";
 import {
   AccountType,
   ClientType,
@@ -33,6 +33,10 @@ export class Bexio {
 
   get name(): MigrationProvider {
     return MigrationProvider.BEXIO;
+  }
+
+  getBalancesFilter(): Nullable<ForeignAccountingBalancesFilter> {
+    return null;
   }
 
   async prepareAccounts({

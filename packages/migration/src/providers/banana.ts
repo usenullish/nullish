@@ -14,7 +14,7 @@ import {
 import * as z from "zod";
 import { AccountType, ClientType, MigrationProvider } from "@usenullish/nullish-schema/db";
 import { countryCode } from "../_countries";
-import { ForeignAccounting } from "../provider";
+import { ForeignAccounting, type ForeignAccountingBalancesFilter } from "../provider";
 import { type Migration, MigrationSchema } from "@usenullish/nullish-schema/migration";
 
 const JcsvTableSchema = z.object({ table: z.object({ name: z.string() }) });
@@ -76,6 +76,22 @@ export class Banana {
 
   get name(): MigrationProvider {
     return MigrationProvider.BANANA;
+  }
+
+  getBalancesFilter(): Nullable<ForeignAccountingBalancesFilter> {
+    return {
+      // By default, the migration doesn't book the balances of the expenses and income, because it was
+      // originally implemented for Bexio, whose balances come only from the balance sheet (rest with journal).
+      // With Banana, they are booked as well.
+      accountTypes: {
+        [AccountType.ASSET]: "debit",
+        [AccountType.LIABILITY]: "credit",
+        [AccountType.EQUITY]: "credit",
+        [AccountType.EXPENSE]: "debit",
+        [AccountType.INCOME]: "credit",
+        [AccountType.CLOSING]: null,
+      },
+    };
   }
 
   async prepareAccounts({

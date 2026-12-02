@@ -46,6 +46,19 @@ const findAccount = async ({ rows, code }: { rows: unknown[][]; code: string }) 
 };
 
 describe("Banana", () => {
+  test("books the balances of the expenses and income as well", () => {
+    expect(Banana.create().getBalancesFilter()).toEqual({
+      accountTypes: {
+        [AccountType.ASSET]: "debit",
+        [AccountType.LIABILITY]: "credit",
+        [AccountType.EQUITY]: "credit",
+        [AccountType.EXPENSE]: "debit",
+        [AccountType.INCOME]: "credit",
+        [AccountType.CLOSING]: null,
+      },
+    });
+  });
+
   describe("prepareAccounts", () => {
     test("maps the base classes to the account types", async () => {
       const accounts = await prepareAccounts([

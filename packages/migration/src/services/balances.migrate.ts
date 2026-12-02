@@ -24,6 +24,7 @@ type Account = Records["Ledger"]["Accounts"]["Select"];
 type JournalEntry = Records["Ledger"]["JournalEntries"]["Select"];
 
 type ForeignBalances = Migration["Foreign"]["Balances"];
+type ForeignOpeningBalances = Migration["Foreign"]["OpeningBalances"];
 
 export class MigrateBalancesDuplicateError extends Error {}
 export class MigrateBalancesNoPeriodError extends Error {}
@@ -46,10 +47,12 @@ export class MigrateBalancesService extends MigrationContext {
     tx,
     balances,
     validOn,
+    accountTypes,
   }: {
     tx: Tx;
     balances: ForeignBalances;
     validOn: JournalEntry["validOn"];
+    accountTypes?: ForeignOpeningBalances["accountTypes"];
   }): Promise<void> {
     // TODO: also use in an assertion step
     assertNoDuplicateBalances({ balances });
@@ -106,6 +109,7 @@ export class MigrateBalancesService extends MigrationContext {
       balances,
       accounts: accounts.result,
       baseCurrency: baseCurrency.result,
+      accountTypes,
     });
 
     if (!isArrayAtLeastOne(postings)) {
@@ -163,10 +167,12 @@ const buildBalancesPostings = ({
   balances,
   accounts,
   baseCurrency,
+  accountTypes,
 }: {
   balances: ForeignBalances;
   accounts: Account[];
   baseCurrency: BaseCurrency;
+  accountTypes: ForeignOpeningBalances["accountTypes"];
 }): OpeningPosting[] => {
   const accountByCode = new Map<Account["code"], Account>(
     accounts.map((account) => [account.code, account]),
@@ -214,7 +220,7 @@ const buildBalancesPostings = ({
       return acc;
     }
 
-    const application = OpeningPostingApplication[account.type];
+    const application = (accountTypes ?? OpeningPostingApplication)[account.type];
 
     // Closing amount should not be present
     if (isNullish(application)) {

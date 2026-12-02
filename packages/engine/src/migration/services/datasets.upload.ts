@@ -121,7 +121,11 @@ export class UploadDatasetsService extends ServiceContext {
         status: "success",
         result: encodeWithCodecs({
           schema: MigrationSchema.Foreign.ForeignOpeningBalancesSchema,
-          value: { validOn, balances: balances.result },
+          value: {
+            validOn,
+            balances: balances.result,
+            ...foreignAccounting.getBalancesFilter(),
+          },
         }),
       };
     };
