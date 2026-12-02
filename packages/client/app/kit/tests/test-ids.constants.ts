@@ -129,6 +129,11 @@ export const testIds = {
   accountLedger: {
     posting: "link-account-ledger-posting",
   },
+  reports: {
+    notBalanced: "text-report-not-balanced",
+    totalLiabilitiesEquity: "text-report-total-liabilities-equity",
+    result: "text-report-result",
+  },
   organizations: {
     locked: "card-organization-locked",
     seePlans: "link-organization-see-plans",

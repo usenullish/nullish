@@ -12,6 +12,8 @@ import type {
 const FIXTURES = join(process.cwd(), "e2e", "fixtures", "bexio");
 const BANANA_FIXTURES = join(process.cwd(), "e2e", "fixtures", "banana");
 
+const toCents = (text: string): number => Number(text.replace(/[^\d-]/g, ""));
+
 const TIMEOUT_MIGRATION = { timeout: 60_000 };
 const TIMEOUT_EXPORT = { timeout: 60_000 };
 
@@ -130,6 +132,39 @@ export class MigrationPage extends OnboardingPage {
     expect(archive).toContain("billing/clients.json");
     expect(archive).toContain("ledger/journal_entries.json");
     clientNames.forEach((clientName) => expect(archive).toContain(clientName));
+  }
+
+  async assertClients({ names, notNames }: { names: string[]; notNames: string[] }): Promise<void> {
+    await this.page.goto(`${this.#organizationPath}/billing/clients`);
+
+    for (const name of names) {
+      await expect(this.page.getByText(name, { exact: true })).toBeVisible();
+    }
+
+    for (const name of notNames) {
+      await expect(this.page.getByText(name, { exact: true })).toBeHidden();
+    }
+  }
+
+  async assertBalanceSheet({ totalInCents }: { totalInCents: number }): Promise<void> {
+    await this.page.goto(`${this.#organizationPath}/accounting/reports/balance-sheet`);
+
+    const total = this.page.getByTestId(testIds.reports.totalLiabilitiesEquity);
+
+    await expect(total).toBeVisible();
+    await expect(this.page.getByTestId(testIds.reports.notBalanced)).toBeHidden();
+
+    expect(toCents(await total.innerText())).toBe(totalInCents);
+  }
+
+  async assertIncomeStatement({ resultInCents }: { resultInCents: number }): Promise<void> {
+    await this.page.goto(`${this.#organizationPath}/accounting/reports/income-statement`);
+
+    const result = this.page.getByTestId(testIds.reports.result);
+
+    await expect(result).toBeVisible();
+
+    expect(toCents(await result.innerText())).toBe(resultInCents);
   }
 
   async openAccountLedger(): Promise<void> {

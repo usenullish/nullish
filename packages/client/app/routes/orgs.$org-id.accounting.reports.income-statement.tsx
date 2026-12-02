@@ -11,6 +11,8 @@ import { useAccountingSettings } from "~/context/contexts/accounting-settings.co
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { loadIncomeStatementData } from "~/context/loaders/income-statement.loader.server";
 import { PERIOD_ID_KEY } from "~/context/constants/periods.constants";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const loader = async (args: Route.LoaderArgs) => {
   return await loadIncomeStatementData(args);
@@ -55,7 +57,10 @@ const IncomeStatementPage = ({ loaderData }: Route.ComponentProps) => {
             total={{ label: i18n.reports.label.total, amount: totalExpenses }}
           />
 
-          <div className="flex justify-between gap-4 px-2 text-xs font-medium tabular-nums">
+          <div
+            className="flex justify-between gap-4 px-2 text-xs font-medium tabular-nums"
+            {...testId(testIds.reports.result)}
+          >
             <span>{i18n.reports.label.result}</span>
             <Amount
               amount={totalIncome - totalExpenses}

@@ -41,6 +41,27 @@ test("runs the migration", async () => {
   await migrationPage.runMigration();
 });
 
+test("migrates the customers as clients, not the suppliers", async () => {
+  const migrationPage = getMigrationPage();
+
+  await migrationPage.assertClients({
+    names: ["Seeblick Atelier GmbH", "Lea Muster", "Bergbach Holz AG"],
+    notNames: ["Druckerei Nord GmbH"],
+  });
+});
+
+test("balances the balance sheet on the balances of 30 June", async () => {
+  const migrationPage = getMigrationPage();
+
+  await migrationPage.assertBalanceSheet({ totalInCents: 2_600_035 });
+});
+
+test("shows the result of the first half-year in the income statement", async () => {
+  const migrationPage = getMigrationPage();
+
+  await migrationPage.assertIncomeStatement({ resultInCents: 770_000 });
+});
+
 test("shows the postings of an account in the account ledger", async () => {
   const migrationPage = getMigrationPage();
 

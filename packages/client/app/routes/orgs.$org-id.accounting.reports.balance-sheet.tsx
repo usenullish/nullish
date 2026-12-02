@@ -11,6 +11,8 @@ import { useAccountingSettings } from "~/context/contexts/accounting-settings.co
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { loadBalanceSheetData } from "~/context/loaders/balance-sheet.loader.server";
 import { PERIOD_ID_KEY } from "~/context/constants/periods.constants";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const loader = async (args: Route.LoaderArgs) => {
   return loadBalanceSheetData(args);
@@ -55,7 +57,9 @@ const BalanceSheetPage = ({ loaderData }: Route.ComponentProps) => {
       </div>
 
       {totalAssets !== totalLiabilitiesAndEquity && (
-        <p className="text-xs text-destructive">{i18n.reports.text.not_balanced}</p>
+        <p className="text-xs text-destructive" {...testId(testIds.reports.notBalanced)}>
+          {i18n.reports.text.not_balanced}
+        </p>
       )}
 
       <div className="grid gap-8 md:grid-cols-2">
@@ -84,7 +88,10 @@ const BalanceSheetPage = ({ loaderData }: Route.ComponentProps) => {
             total={{ label: i18n.reports.label.total, amount: totalEquity }}
           />
 
-          <div className="flex justify-between gap-4 px-2 text-xs font-medium tabular-nums">
+          <div
+            className="flex justify-between gap-4 px-2 text-xs font-medium tabular-nums"
+            {...testId(testIds.reports.totalLiabilitiesEquity)}
+          >
             <span>{i18n.reports.label.total_liabilities_equity}</span>
             <Amount
               amount={totalLiabilitiesAndEquity}
