@@ -5,6 +5,7 @@ import { AccountType, DbSchema } from "@usenullish/nullish-schema/db";
 import {
   MigrateBalancesDuplicateError,
   MigrateBalancesNoPeriodError,
+  MigrateBalancesNotPeriodStartError,
   MigrateBalancesService,
   MigrateBalancesUnbalancedError,
   MigrateBalancesUnknownAccountsError,
@@ -193,7 +194,7 @@ describe("MigrateBalancesService", () => {
     });
 
     test("skips them by default", async () => {
-      const result = await migrate({ organizationId, balances, validOn });
+      const result = await migrate({ organizationId, balances, validOn: VALID_ON });
 
       if (result.status === "success") {
         expect(true).toBeFalse();
@@ -201,6 +202,24 @@ describe("MigrateBalancesService", () => {
       }
 
       expect(result.err).toBeInstanceOf(MigrateBalancesUnbalancedError);
+    });
+
+    test("refuses balances without them after the first day of the period", async () => {
+      const result = await migrate({
+        organizationId,
+        balances: [
+          { code: "1020", amount: 1000 },
+          { code: "2800", amount: -1000 },
+        ],
+        validOn,
+      });
+
+      if (result.status === "success") {
+        expect(true).toBeFalse();
+        return;
+      }
+
+      expect(result.err).toBeInstanceOf(MigrateBalancesNotPeriodStartError);
     });
 
     test("books them when their account types are provided", async () => {

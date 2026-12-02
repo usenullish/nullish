@@ -22,12 +22,14 @@ import { getOpenPeriod } from "../_helpers/periods";
 
 type Account = Records["Ledger"]["Accounts"]["Select"];
 type JournalEntry = Records["Ledger"]["JournalEntries"]["Select"];
+type Period = Records["Ledger"]["Periods"]["Select"];
 
 type ForeignBalances = Migration["Foreign"]["Balances"];
 type ForeignOpeningBalances = Migration["Foreign"]["OpeningBalances"];
 
 export class MigrateBalancesDuplicateError extends Error {}
 export class MigrateBalancesNoPeriodError extends Error {}
+export class MigrateBalancesNotPeriodStartError extends Error {}
 export class MigrateBalancesNoAccountingSettingsError extends Error {}
 export class MigrateBalancesNoOpeningAccountError extends Error {}
 export class MigrateBalancesUnknownAccountsError extends Error {}
@@ -64,6 +66,8 @@ export class MigrateBalancesService extends MigrationContext {
         `No accounting period covering ${toLocalDateString(validOn)}. Open one or pick another date.`,
       );
     }
+
+    assertBalancesOnPeriodStart({ validOn, period: period.result, accountTypes });
 
     const accounts = await listAccountsByOrgId({ tx, organizationId: this._organizationId });
 
@@ -133,6 +137,47 @@ export class MigrateBalancesService extends MigrationContext {
   }
 }
 
+const OpeningPostingApplication: Record<AccountType, "debit" | "credit" | null> = {
+  [AccountType.ASSET]: "debit",
+  [AccountType.LIABILITY]: "credit",
+  [AccountType.EQUITY]: "credit",
+  [AccountType.EXPENSE]: null,
+  [AccountType.INCOME]: null,
+  [AccountType.CLOSING]: null,
+};
+
+// Balances that don't book the expenses and income must be dated on the first day of their
+// accounting period, otherwise that information would be missing.
+// E.g. dated 31 March: the bank holds the money of the first quarter, but the income statement
+// shows no sales or expenses for it.
+const assertBalancesOnPeriodStart = ({
+  validOn,
+  period,
+  accountTypes,
+}: {
+  validOn: JournalEntry["validOn"];
+  period: Period;
+  accountTypes: ForeignOpeningBalances["accountTypes"];
+}) => {
+  const application = accountTypes ?? OpeningPostingApplication;
+
+  const withIncomeStatement =
+    nonNullish(application[AccountType.EXPENSE]) || nonNullish(application[AccountType.INCOME]);
+
+  if (withIncomeStatement) {
+    return;
+  }
+
+  const startOn = toLocalDateString(period.startOn);
+
+  // TODO: replace and refactor with consistent date comparison
+  if (toLocalDateString(validOn) !== startOn) {
+    throw new MigrateBalancesNotPeriodStartError(
+      `Opening balances must start on the first day of the fiscal year (${startOn}).`,
+    );
+  }
+};
+
 const assertNoDuplicateBalances = ({ balances }: { balances: ForeignBalances }) => {
   const counts = balances.reduce<Map<string, number>>((acc, { code }) => {
     acc.set(code, (acc.get(code) ?? 0) + 1);
@@ -191,15 +236,6 @@ const buildBalancesPostings = ({
   const parentIds = new Set<Account["id"]>(
     accounts.map((account) => account.parentId).filter(nonNullish),
   );
-
-  const OpeningPostingApplication: Record<AccountType, "debit" | "credit" | null> = {
-    [AccountType.ASSET]: "debit",
-    [AccountType.LIABILITY]: "credit",
-    [AccountType.EQUITY]: "credit",
-    [AccountType.EXPENSE]: null,
-    [AccountType.INCOME]: null,
-    [AccountType.CLOSING]: null,
-  };
 
   const tokenSchema = createTokenSchema({
     decimals: baseCurrency.decimals,
