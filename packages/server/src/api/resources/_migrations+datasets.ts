@@ -150,8 +150,12 @@ export class MigrationsDatasetsHandlers extends Resource {
   }
 
   override useCustomMiddleware() {
-    [datasetsRoute.path, bundlesRoute.path, replaceDatasetsRoute.path, replaceBundlesRoute.path].forEach(
-      (path) => {
+    [
+      datasetsRoute.path,
+      bundlesRoute.path,
+      replaceDatasetsRoute.path,
+      replaceBundlesRoute.path,
+    ].forEach((path) => {
       this.app.on(
         "POST",
         this._toHonoPath(path),
@@ -172,8 +176,7 @@ export class MigrationsDatasetsHandlers extends Resource {
             }),
         }),
       );
-      },
-    );
+    });
   }
 
   override register(): void {
@@ -319,7 +322,10 @@ export class MigrationsDatasetsHandlers extends Resource {
     return respond(result.result);
   }
 
-  #defineReplace = withRest<ReplaceDatasetsRoute, OpenAPIFormDataHandlerContext<ReplaceDatasetsRoute>>(
+  #defineReplace = withRest<
+    ReplaceDatasetsRoute,
+    OpenAPIFormDataHandlerContext<ReplaceDatasetsRoute>
+  >(
     withPermission<ReplaceDatasetsRoute, OpenAPIFormDataHandlerContext<ReplaceDatasetsRoute>>(
       async ({ context, caller }) => {
         const {
