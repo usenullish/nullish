@@ -3,11 +3,12 @@ import { Link } from "react-router";
 import { Check, CircleAlert, Plus } from "lucide-react";
 import { isNullish, nonNullish, type Option } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
-import { MigrationStatus } from "@usenullish/nullish-schema/db";
+import { MigrationProvider, MigrationStatus } from "@usenullish/nullish-schema/db";
 import { MigrationStep } from "~/components/settings/migrations/wizard/migration-step";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
 import { DatasetsTable } from "~/components/settings/migrations/datasets/datasets-table";
 import { UploadDataset } from "~/components/settings/migrations/datasets/upload-dataset";
+import { UploadBundle } from "~/components/settings/migrations/datasets/upload-bundle";
 import { RunMigration } from "~/components/settings/migrations/run/run-migration";
 import { MigrationJobState } from "~/components/settings/migrations/run/migration-job-state";
 import { MIGRATION_PROVIDER_NAMES } from "~/context/constants/migrations.constants";
@@ -118,7 +119,11 @@ const MigrationFiles = ({
             {i18n.migrations.action.add_file}
           </Button>
         </div>
-        <UploadDataset migration={migration} open={uploadOpen} onOpenChange={setUploadOpen} />
+        {migration.provider === MigrationProvider.BANANA ? (
+          <UploadBundle migration={migration} open={uploadOpen} onOpenChange={setUploadOpen} />
+        ) : (
+          <UploadDataset migration={migration} open={uploadOpen} onOpenChange={setUploadOpen} />
+        )}
       </WriteGuard>
 
       <DatasetsTable

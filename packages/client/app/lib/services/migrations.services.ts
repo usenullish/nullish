@@ -89,6 +89,19 @@ export class MigrationsService extends Service {
     });
   };
 
+  uploadBundle = async ({
+    migrationId,
+    bundle: body,
+  }: {
+    bundle: Api["MigrationsDatasets"]["Client"]["UploadBundleBody"];
+  } & ApiMigrationsWritableArgs): Promise<
+    Result<Api["MigrationsDatasets"]["Client"]["UploadBundleResponse"]>
+  > => {
+    return await tryCatch(async () => {
+      return await ApiMigrations.create().uploadBundle({ migrationId, body });
+    });
+  };
+
   replaceDataset = async ({
     dataset: body,
     ...rest

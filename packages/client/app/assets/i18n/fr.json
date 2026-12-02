@@ -1421,7 +1421,7 @@
       "probably_imported": "Probablement déjà importé dans une migration précédente.",
       "details": "Détails de la migration",
       "title": "Migration depuis {provider}",
-      "description": "Ajoute les fichiers exportés de {provider}, puis lance la migration.",
+      "description": "Ajoute le fichier exporté de {provider}, puis lance la migration.",
       "empty": "Aucune migration pour l'instant.",
       "empty_files": "Aucun fichier pour l'instant.",
       "upload_title": "Ajouter un fichier",

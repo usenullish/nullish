@@ -2,7 +2,7 @@ import { startTransition, useActionState, useId, useState, ViewTransition } from
 import { useRevalidator } from "react-router";
 import { isNullish, nonNullish, type Nullable } from "@usenullish/nullish-common";
 import { type Api, MIGRATION_DATASET_FILE_MAX_SIZE } from "@usenullish/nullish-schema/server";
-import { MigrationDatasetType } from "@usenullish/nullish-schema/db";
+import { MigrationDatasetType, MigrationProvider } from "@usenullish/nullish-schema/db";
 import { MIGRATION_PROVIDER_NAMES } from "~/context/constants/migrations.constants";
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { buildUseUploadDatasetAction } from "~/context/form/upload-dataset.form";
@@ -168,7 +168,12 @@ export const UploadDataset = ({
 
             <Field {...testId(testIds.migration.file)}>
               <FieldLabel htmlFor={fileId}>{i18n.migrations.label.file}</FieldLabel>
-              <FileInput id={fileId} name="file" accept=".xlsx,.csv" required />
+              <FileInput
+                id={fileId}
+                name="file"
+                accept={migration.provider === MigrationProvider.BANANA ? ".jcsv" : ".xlsx,.csv"}
+                required
+              />
             </Field>
 
             {nonNullish(error) && (

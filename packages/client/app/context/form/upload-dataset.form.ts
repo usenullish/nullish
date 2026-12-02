@@ -9,6 +9,7 @@ import type {
 } from "~/lib/api/_migrations";
 
 type UploadDatasetResponse = Api["MigrationsDatasets"]["Client"]["UploadDatasetResponse"];
+type UploadBundleResponse = Api["MigrationsDatasets"]["Client"]["UploadBundleResponse"];
 
 export const buildUseUploadDatasetAction = ({
   migrationId,
@@ -41,6 +42,33 @@ export const buildUseUploadDatasetAction = ({
   return useUploadDatasetAction;
 };
 
+export const buildUseUploadBundleAction = ({
+  migrationId,
+}: ApiMigrationsWritableArgs): UseActionStateFn<UploadBundleResponse> => {
+  const useUploadBundleAction: UseActionStateFn<UploadBundleResponse> = async (
+    _prevState,
+    formData,
+  ) => {
+    const parsed = await tryCatch(async () => parseBundle({ formData }));
+
+    if (parsed.status === "error") {
+      return { name: "error" as const, err: parsed.err };
+    }
+
+    const { result: bundle } = parsed;
+
+    const result = await MigrationsService.create().uploadBundle({ migrationId, bundle });
+
+    if (result.status === "error") {
+      return { name: "error" as const, err: result.err };
+    }
+
+    return { name: "ready" as const, result: result.result };
+  };
+
+  return useUploadBundleAction;
+};
+
 const parseDataset = ({
   formData,
 }: {
@@ -53,5 +81,20 @@ const parseDataset = ({
     type === MigrationDatasetType.BALANCES
       ? { type, file, validOn: formData.get("validOn") }
       : { type, file },
+  );
+};
+
+const parseBundle = ({
+  formData,
+}: {
+  formData: FormData;
+}): Api["MigrationsDatasets"]["Client"]["UploadBundleBody"] => {
+  const types = formData.getAll("types");
+  const file = formData.get("file");
+
+  return ApiSchema.MigrationsDatasets.UploadBundleRequestSchema.parse(
+    types.includes(MigrationDatasetType.BALANCES)
+      ? { types, file, validOn: formData.get("validOn") }
+      : { types, file },
   );
 };
