@@ -1403,7 +1403,8 @@
       "file": "Fichier",
       "created_at": "Lancée",
       "valid_on": "Soldes au",
-      "source": "Source"
+      "source": "Source",
+      "select_source": "Choisir…"
     },
     "status": {
       "draft": "Brouillon",

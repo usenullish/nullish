@@ -1402,8 +1402,9 @@
     "label": {
       "file": "Datei",
       "created_at": "Gestartet",
-      "valid_on": "Saldi per",
-      "source": "Quelle"
+      "valid_on": "Stichtag der Salden",
+      "source": "Quelle",
+      "select_source": "Auswählen…"
     },
     "status": {
       "draft": "Entwurf",

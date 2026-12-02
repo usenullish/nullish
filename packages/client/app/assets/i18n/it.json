@@ -1403,7 +1403,8 @@
       "file": "File",
       "created_at": "Avviata",
       "valid_on": "Saldi al",
-      "source": "Fonte"
+      "source": "Fonte",
+      "select_source": "Seleziona…"
     },
     "status": {
       "draft": "Bozza",
