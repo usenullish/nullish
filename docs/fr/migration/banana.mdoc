@@ -1,0 +1,70 @@
+---
+title: Migrer depuis Banana
+description: Reprends tes comptes, clients et soldes de Banana.
+---
+
+Tu passes de Banana à nullish ? Exporte un seul fichier, ajoute-le à une migration dans nullish, et continue depuis là.
+
+## Ce que tu peux reprendre
+
+| Depuis Banana | Ce que ça reprend                                                                               |
+| ------------- | ----------------------------------------------------------------------------------------------- |
+| Comptes       | Ton plan comptable, y compris les comptes que tu as ajoutés.                                    |
+| Clients       | Les comptes de ton groupe clients, avec leurs adresses.                                         |
+| Soldes        | Ce que chaque compte contient la veille de ton passage, charges et produits de l'année compris. |
+
+{% aside type="caution" %}
+Tes écritures, tes factures et tes décomptes TVA restent dans Banana.
+{% /aside %}
+
+## Quand passer à nullish
+
+Passe le premier jour d'un exercice ou d'une période TVA : par exemple le 1er janvier, le 1er avril, le 1er juillet ou le 1er octobre si tu décomptes chaque trimestre. Tout ce qui précède ce jour est décompté dans Banana, tout ce qui suit dans nullish.
+
+{% aside type="caution" %}
+Décompte ta TVA jusqu'à la veille de ton passage dans Banana. nullish ne connaît pas tes écritures et tes factures d'avant, il ne peut donc pas les décompter.
+{% /aside %}
+
+## Avant de commencer
+
+Dans nullish, vérifie que l'[exercice](/fr/accounting/periods/) dans lequel tu passes est ouvert.
+
+Dans Banana, comptabilise tout jusqu'à la veille de ton passage. Si tu passes le premier jour de ton année, crée d'abord la nouvelle année dans Banana.
+
+## Exporter depuis Banana
+
+1. Ouvre le fichier de ton année en cours.
+2. Va dans **Fichier → Exporter fichier → Exporter en JCSV**.
+3. Sous **Inclure** :
+   - Décoche **Ecritures**.
+   - Coche **Comptes Période**.
+4. Choisis **OK** et enregistre le fichier.
+
+## Lancer une migration
+
+Seuls les admins voient le menu **Migrations**.
+
+{% steps %}
+
+1. Va dans **Migrations**, choisis **Lancer une migration** et prends **Banana** comme source.
+
+2. Choisis **Ajouter un fichier**, prends ton export et décoche ce que tu ne veux pas reprendre.
+
+3. Saisis la date de tes soldes : la veille de ton passage, par ex. le 30 juin. Si tu passes le premier jour de ton année, saisis ce jour-là, par ex. le 1er janvier.
+
+4. Choisis **Lancer la migration**.
+
+{% /steps %}
+
+Une migration, c'est tout ou rien : soit tout passe, soit rien ne passe et nullish te dit pourquoi. Corrige le problème et choisis **Relancer**.
+
+## Après la migration
+
+Quelques cas d'avant ton passage se comptabilisent à la main :
+
+- **Une ancienne facture est payée** : comptabilise le paiement sur le compte du client. Si tu décomptes la TVA à l'encaissement, comptabilise aussi sa TVA à ce moment-là.
+- **Une note de crédit sur une ancienne facture** : comptabilise-la dans le [journal](/fr/accounting/journal/), avec son code TVA.
+- **Une ancienne facture qui ne sera pas payée** : comptabilise la perte dans le journal. nullish ne la compte pas dans ton décompte TVA.
+- **La TVA que tu dois encore** : elle est sur le compte que Banana utilisait pour ça. Comptabilise son paiement dans le journal.
+
+Garde tes fichiers Banana. C'est là que tu retrouves tout ce qui précède ton passage.

@@ -1,0 +1,70 @@
+---
+title: Von Banana migrieren
+description: Bring deine Konten, Kunden und Salden aus Banana mit.
+---
+
+Du wechselst von Banana? Exportiere eine einzige Datei, füge sie in nullish einer Migration hinzu und mach von dort aus weiter.
+
+## Was du mitbringen kannst
+
+| Aus Banana | Was es mitbringt                                                                            |
+| ---------- | ------------------------------------------------------------------------------------------- |
+| Konten     | Deinen Kontenplan, auch die Konten, die du selbst hinzugefügt hast.                         |
+| Kunden     | Die Konten deiner Kundengruppe, mit ihren Adressen.                                         |
+| Salden     | Was jedes Konto am Tag vor deinem Wechsel enthält, Aufwand und Ertrag des Jahres inklusive. |
+
+{% aside type="caution" %}
+Deine Buchungen, deine Rechnungen und deine MWST-Abrechnungen bleiben in Banana.
+{% /aside %}
+
+## Wann du wechselst
+
+Wechsle am ersten Tag einer Geschäfts- oder MWST-Periode: zum Beispiel am 1. Januar, 1. April, 1. Juli oder 1. Oktober, wenn du quartalsweise abrechnest. Alles davor rechnest du in Banana ab, alles danach in nullish.
+
+{% aside type="caution" %}
+Rechne deine MWST bis zum Tag vor deinem Wechsel in Banana ab. nullish kennt deine Buchungen und Rechnungen von vorher nicht und kann sie deshalb nicht abrechnen.
+{% /aside %}
+
+## Bevor du loslegst
+
+Prüfe in nullish, dass die [Periode](/de/accounting/periods/), in der du wechselst, offen ist.
+
+Buche in Banana alles bis zum Tag vor deinem Wechsel. Wechselst du am ersten Tag deines Jahres, erstelle zuerst das neue Jahr in Banana.
+
+## Aus Banana exportieren
+
+1. Öffne die Datei deines laufenden Jahres.
+2. Geh zu **File → Export file → JCSV**.
+3. Unter **Include**:
+   - Entferne das Häkchen bei **Ecritures**.
+   - Setze das Häkchen bei **Comptes Période**.
+4. Wähle **OK** und speichere die Datei.
+
+## Eine Migration ausführen
+
+Das Menü **Migrationen** sehen nur Admins.
+
+{% steps %}
+
+1. Geh zu **Migrationen**, wähle **Migration starten** und wähle **Banana** als Quelle.
+
+2. Wähle **Datei hinzufügen**, nimm deinen Export und entferne die Häkchen bei dem, was du nicht mitbringen willst.
+
+3. Gib den Stichtag deiner Salden ein: den Tag vor deinem Wechsel, z. B. den 30. Juni. Wechselst du am ersten Tag deines Jahres, gib diesen Tag ein, z. B. den 1. Januar.
+
+4. Wähle **Migration ausführen**.
+
+{% /steps %}
+
+Eine Migration gilt ganz oder gar nicht: Entweder wird alles importiert oder nichts, und dann sagt dir nullish, warum. Behebe das Problem und wähle **Nochmals ausführen**.
+
+## Nach der Migration
+
+Ein paar Fälle von vor deinem Wechsel buchst du von Hand:
+
+- **Eine alte Rechnung wird bezahlt**: Buche die Zahlung auf das Konto des Kunden. Rechnest du die MWST nach vereinnahmtem Entgelt ab, buche dann auch ihre MWST.
+- **Eine Gutschrift zu einer alten Rechnung**: Buche sie im [Journal](/de/accounting/journal/), mit ihrem MWST-Code.
+- **Eine alte Rechnung, die nicht bezahlt wird**: Buche den Verlust im Journal. nullish zählt ihn nicht in deiner MWST-Abrechnung.
+- **MWST, die du noch schuldest**: Sie steht auf dem Konto, das Banana dafür verwendet hat. Buche ihre Zahlung im Journal.
+
+Bewahre deine Banana-Dateien auf. Dort findest du alles von vor deinem Wechsel.

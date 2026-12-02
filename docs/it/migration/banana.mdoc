@@ -1,0 +1,70 @@
+---
+title: Migrare da Banana
+description: Porta da Banana conti, clienti e saldi.
+---
+
+Passi da Banana a nullish? Esporta un solo file, aggiungilo a una migrazione in nullish e continua da lì.
+
+## Cosa puoi portare
+
+| Da Banana | Cosa porta                                                                                   |
+| --------- | -------------------------------------------------------------------------------------------- |
+| Conti     | Il tuo piano dei conti, compresi i conti che hai aggiunto tu.                                |
+| Clienti   | I conti del tuo gruppo clienti, con i loro indirizzi.                                        |
+| Saldi     | Quanto contiene ogni conto il giorno prima del passaggio, costi e ricavi dell'anno compresi. |
+
+{% aside type="caution" %}
+Le tue registrazioni, le tue fatture e i tuoi rendiconti IVA restano in Banana.
+{% /aside %}
+
+## Quando passare a nullish
+
+Passa il primo giorno di un esercizio o di un periodo IVA: per esempio il 1° gennaio, il 1° aprile, il 1° luglio o il 1° ottobre se rendiconti ogni trimestre. Tutto ciò che viene prima lo rendiconti in Banana, tutto ciò che viene dopo in nullish.
+
+{% aside type="caution" %}
+Rendiconta l'IVA fino al giorno prima del passaggio in Banana. nullish non conosce le registrazioni e le fatture di prima, quindi non può rendicontarle.
+{% /aside %}
+
+## Prima di iniziare
+
+In nullish, controlla che il [periodo](/it/accounting/periods/) in cui passi sia aperto.
+
+In Banana, registra tutto fino al giorno prima del passaggio. Se passi il primo giorno del tuo anno, crea prima il nuovo anno in Banana.
+
+## Esportare da Banana
+
+1. Apri il file del tuo anno in corso.
+2. Vai su **File → Export file → JCSV**.
+3. Sotto **Include**:
+   - Togli la spunta a **Ecritures**.
+   - Spunta **Comptes Période**.
+4. Scegli **OK** e salva il file.
+
+## Lanciare una migrazione
+
+Il menu **Migrazioni** lo vedono solo gli admin.
+
+{% steps %}
+
+1. Vai su **Migrazioni**, scegli **Avvia una migrazione** e seleziona **Banana** come fonte.
+
+2. Scegli **Aggiungi un file**, prendi la tua esportazione e togli la spunta a ciò che non vuoi portare.
+
+3. Inserisci la data dei saldi: il giorno prima del passaggio, per es. il 30 giugno. Se passi il primo giorno del tuo anno, inserisci quel giorno, per es. il 1° gennaio.
+
+4. Scegli **Esegui la migrazione**.
+
+{% /steps %}
+
+Una migrazione è tutto o niente: o entra tutto, o non entra nulla e nullish ti spiega perché. Sistema il problema e scegli **Riprova**.
+
+## Dopo la migrazione
+
+Alcuni casi di prima del passaggio si registrano a mano:
+
+- **Una vecchia fattura viene pagata**: registra il pagamento sul conto del cliente. Se rendiconti l'IVA secondo le controprestazioni ricevute, registra a quel punto anche la sua IVA.
+- **Una nota di credito su una vecchia fattura**: registrala nel [giornale](/it/accounting/journal/), con il suo codice IVA.
+- **Una vecchia fattura che non verrà pagata**: registra la perdita nel giornale. nullish non la conta nel tuo rendiconto IVA.
+- **IVA che devi ancora**: è sul conto che Banana usava per questo. Registra il suo pagamento nel giornale.
+
+Conserva i tuoi file Banana. È lì che trovi tutto ciò che viene prima del passaggio.
