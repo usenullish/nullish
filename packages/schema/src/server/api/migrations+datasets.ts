@@ -1,6 +1,6 @@
 import * as z from "zod";
 import { PaginationResponseSchema } from "../common/query";
-import { DateStringCodec, isNullish, nonNullish, type Nullable } from "@usenullish/nullish-common";
+import { DateStringCodec, nonNullish } from "@usenullish/nullish-common";
 import { ServicesSchema } from "../../services";
 import { withAuditFieldsCodecs } from "./_audit";
 import { MIGRATION_DATASET_FILE_MAX_SIZE } from "../constants/migration";
@@ -25,31 +25,58 @@ export const UploadDatasetRequestSchema = z.discriminatedUnion("type", [
   UploadFileRequestSchema.extend({ type: z.literal(MigrationDatasetType.INVOICES) }),
 ]);
 
+export const UploadDatasetSchema = z.discriminatedUnion("type", [
+  z.strictObject({
+    type: z.literal(MigrationDatasetType.ACCOUNTS),
+  }),
+  z.strictObject({
+    type: z.literal(MigrationDatasetType.BALANCES),
+    validOn: DateStringCodec,
+  }),
+  z.strictObject({
+    type: z.literal(MigrationDatasetType.JOURNAL),
+  }),
+  z.strictObject({
+    type: z.literal(MigrationDatasetType.CLIENTS),
+  }),
+  z.strictObject({
+    type: z.literal(MigrationDatasetType.INVOICES),
+  }),
+]);
+
 const DatasetTypeSchema = z.enum(MigrationDatasetType);
 
-type UploadDataset = z.output<typeof ServicesSchema.MigrationSchema.UploadDatasetSchema>;
+// A multipart/form can't send a list of objects, so the datasets travel as plain fields: the types, repeated,
+// and one date used by the balances. UploadBundleRequestSchema turns them back into datasets.
+const UploadBundleMultipartFormSchema = UploadFileRequestSchema.extend({
+  types: z.union([DatasetTypeSchema, z.array(DatasetTypeSchema).min(1)]),
+  validOn: z.iso.date().optional(),
+}).refine(
+  ({ types, validOn }) =>
+    ![types].flat().includes(MigrationDatasetType.BALANCES) || nonNullish(validOn),
+  { message: "The balances require a date", path: ["validOn"] },
+);
 
-export const UploadBundleRequestSchema = UploadFileRequestSchema.extend({
-  types: z
-    .union([DatasetTypeSchema, z.array(DatasetTypeSchema)])
-    .transform((types) => (Array.isArray(types) ? types : [types])),
-  validOn: DateStringCodec.optional(),
-}).transform(({ file, types, validOn }, ctx) => {
-  const toDataset = (type: MigrationDatasetType): Nullable<UploadDataset> => {
-    if (type !== MigrationDatasetType.BALANCES) {
-      return { type };
-    }
-
-    if (isNullish(validOn)) {
-      ctx.addIssue({ code: "custom", message: "The balances require a date", path: ["validOn"] });
-      return null;
-    }
-
-    return { type, validOn };
-  };
-
-  return { file, datasets: types.map(toDataset).filter(nonNullish) };
+export const UploadBundleSchema = UploadFileRequestSchema.extend({
+  datasets: z.array(UploadDatasetSchema).min(1),
 });
+
+type UploadDataset = z.input<typeof UploadDatasetSchema>;
+
+export const UploadBundleRequestSchema = UploadBundleMultipartFormSchema.transform(
+  ({ file, types, validOn }) => ({
+    file,
+    datasets: [types]
+      .flat()
+      .flatMap<UploadDataset>((type) =>
+        type !== MigrationDatasetType.BALANCES
+          ? [{ type }]
+          : nonNullish(validOn)
+            ? [{ type, validOn }]
+            : [],
+      ),
+  }),
+).pipe(UploadBundleSchema);
 
 export const GetDatasetsResponseSchema = z.strictObject({
   data: z.array(DatasetSchema),
