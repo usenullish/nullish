@@ -64,7 +64,7 @@ const bundlesRoute = defineActionWithFormDataRequestBodyRoute({
 
 type BundlesRoute = typeof bundlesRoute;
 
-const replaceRoute = defineActionWithFormDataRequestBodyRoute({
+const replaceDatasetsRoute = defineActionWithFormDataRequestBodyRoute({
   path: "/migrations/{parentId}/datasets/{id}/replace",
   spec: { tag: "Migrations" },
   request: {
@@ -81,7 +81,26 @@ const replaceRoute = defineActionWithFormDataRequestBodyRoute({
   },
 });
 
-type ReplaceRoute = typeof replaceRoute;
+type ReplaceDatasetsRoute = typeof replaceDatasetsRoute;
+
+const replaceBundlesRoute = defineActionWithFormDataRequestBodyRoute({
+  path: "/migrations/{parentId}/bundles/replace",
+  spec: { tag: "Migrations" },
+  request: {
+    params: {
+      schema: CommonSchema.Params.RouteParentIdParamsSchema,
+    },
+    body: { schema: ApiSchema.MigrationsDatasets.ReplaceBundleRequestSchema },
+  },
+  response: {
+    body: {
+      schema: ApiSchema.MigrationsDatasets.UploadBundleResponseSchema,
+    },
+    description: "Datasets of the draft migration replaced by the ones read from a single file",
+  },
+});
+
+type ReplaceBundlesRoute = typeof replaceBundlesRoute;
 
 const listRoute = defineListRoute({
   path: "/migrations/{parentId}/datasets",
@@ -115,7 +134,13 @@ type Dataset = Records["Migration"]["Datasets"]["Select"];
 export class MigrationsDatasetsHandlers extends Resource {
   private constructor(args: Omit<ResourceArgs, "paths">) {
     super({
-      paths: [datasetsRoute.path, bundlesRoute.path, replaceRoute.path, deleteRoute.path],
+      paths: [
+        datasetsRoute.path,
+        bundlesRoute.path,
+        replaceDatasetsRoute.path,
+        replaceBundlesRoute.path,
+        deleteRoute.path,
+      ],
       ...args,
     });
   }
@@ -125,7 +150,8 @@ export class MigrationsDatasetsHandlers extends Resource {
   }
 
   override useCustomMiddleware() {
-    [datasetsRoute.path, bundlesRoute.path, replaceRoute.path].forEach((path) => {
+    [datasetsRoute.path, bundlesRoute.path, replaceDatasetsRoute.path, replaceBundlesRoute.path].forEach(
+      (path) => {
       this.app.on(
         "POST",
         this._toHonoPath(path),
@@ -146,13 +172,18 @@ export class MigrationsDatasetsHandlers extends Resource {
             }),
         }),
       );
-    });
+      },
+    );
   }
 
   override register(): void {
     this.registerFormDataRoute({ route: datasetsRoute, handler: this.#defineUploadDatasets });
     this.registerFormDataRoute({ route: bundlesRoute, handler: this.#defineUploadBundles });
-    this.registerFormDataRoute({ route: replaceRoute, handler: this.#defineReplace });
+    this.registerFormDataRoute({ route: replaceDatasetsRoute, handler: this.#defineReplace });
+    this.registerFormDataRoute({
+      route: replaceBundlesRoute,
+      handler: this.#defineReplaceBundles,
+    });
     this.registerRoute({ route: listRoute, handler: this.#list });
     this.registerRoute({ route: deleteRoute, handler: this.#delete });
   }
@@ -213,6 +244,37 @@ export class MigrationsDatasetsHandlers extends Resource {
     ),
   );
 
+  #defineReplaceBundles = withRest<
+    ReplaceBundlesRoute,
+    OpenAPIFormDataHandlerContext<ReplaceBundlesRoute>
+  >(
+    withPermission<ReplaceBundlesRoute, OpenAPIFormDataHandlerContext<ReplaceBundlesRoute>>(
+      async ({ context, caller }) => {
+        return await this.#upload({
+          context,
+          caller,
+          upload: async (service) => {
+            const { file } = context.req.valid("form");
+
+            return await service.replace({
+              source: "bundle",
+              upload: { file: await file.bytes(), name: file.name },
+            });
+          },
+          respond: (datasets) => {
+            const build = (): Response200<ReplaceBundlesRoute> =>
+              encodeWithCodecs({
+                schema: ApiSchema.MigrationsDatasets.UploadBundleResponseSchema,
+                value: { datasets },
+              });
+
+            return context.json(build(), 200);
+          },
+        });
+      },
+    ),
+  );
+
   async #upload<T>({
     context,
     caller,
@@ -257,8 +319,8 @@ export class MigrationsDatasetsHandlers extends Resource {
     return respond(result.result);
   }
 
-  #defineReplace = withRest<ReplaceRoute, OpenAPIFormDataHandlerContext<ReplaceRoute>>(
-    withPermission<ReplaceRoute, OpenAPIFormDataHandlerContext<ReplaceRoute>>(
+  #defineReplace = withRest<ReplaceDatasetsRoute, OpenAPIFormDataHandlerContext<ReplaceDatasetsRoute>>(
+    withPermission<ReplaceDatasetsRoute, OpenAPIFormDataHandlerContext<ReplaceDatasetsRoute>>(
       async ({ context, caller }) => {
         const {
           req,
@@ -295,7 +357,11 @@ export class MigrationsDatasetsHandlers extends Resource {
           db: connection,
           userId: caller.userId,
           migrationId: parentId,
-        }).replace({ ...rest, datasetId: id, file: await file.bytes(), name: file.name });
+        }).replace({
+          source: "dataset",
+          datasetId: id,
+          upload: { ...rest, file: await file.bytes(), name: file.name },
+        });
 
         if (result.status === "error") {
           console.error(result.err);
@@ -308,7 +374,7 @@ export class MigrationsDatasetsHandlers extends Resource {
           });
         }
 
-        const build = (): Response200<ReplaceRoute> =>
+        const build = (): Response200<ReplaceDatasetsRoute> =>
           encodeWithCodecs({
             schema: ApiSchema.MigrationsDatasets.UploadDatasetResponseSchema,
             value: { dataset: result.result },

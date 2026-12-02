@@ -48,4 +48,16 @@ export const UploadArgsSchema = z.discriminatedUnion("source", [
   }),
 ]);
 
+export const ReplaceArgsSchema = z.discriminatedUnion("source", [
+  z.strictObject({
+    source: z.literal("dataset"),
+    datasetId: SelectDatasetsSchema.shape.id,
+    upload: UploadDatasetArgsSchema,
+  }),
+  z.strictObject({
+    source: z.literal("bundle"),
+    upload: UploadFileArgsSchema,
+  }),
+]);
+
 export const UploadDatasetResultSchema = SelectDatasetsSchema.omit({ data: true });

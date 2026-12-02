@@ -1003,6 +1003,7 @@ interface Api {
         typeof ApiSchema.MigrationsDatasets.UploadDatasetResponseSchema
       >;
       UploadBundleBody: z.infer<typeof ApiSchema.MigrationsDatasets.UploadBundleRequestSchema>;
+      ReplaceBundleBody: z.infer<typeof ApiSchema.MigrationsDatasets.ReplaceBundleRequestSchema>;
       UploadBundleResponse: z.infer<typeof ApiSchema.MigrationsDatasets.UploadBundleResponseSchema>;
     };
   };

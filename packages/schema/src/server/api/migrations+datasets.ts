@@ -90,6 +90,8 @@ export const UploadBundleRequestSchema = z.codec(
   },
 );
 
+export const ReplaceBundleRequestSchema = UploadFileRequestSchema;
+
 export const GetDatasetsResponseSchema = z.strictObject({
   data: z.array(DatasetSchema),
   pagination: PaginationResponseSchema.optional(),

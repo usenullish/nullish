@@ -46,6 +46,9 @@ interface Services {
     Upload: {
       Args: z.infer<typeof ServicesSchema.MigrationSchema.UploadArgsSchema>;
     };
+    Replace: {
+      Args: z.infer<typeof ServicesSchema.MigrationSchema.ReplaceArgsSchema>;
+    };
     UploadDataset: {
       Args: z.infer<typeof ServicesSchema.MigrationSchema.UploadDatasetArgsSchema>;
       Result: z.infer<typeof ServicesSchema.MigrationSchema.UploadDatasetResultSchema>;

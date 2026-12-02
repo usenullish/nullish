@@ -350,6 +350,50 @@ describe("UploadDatasetsService", () => {
       expect(result.err).toBeInstanceOf(EngineError);
       expect(await listDatasets()).toHaveLength(0);
     });
+
+    const replaceBundle = () =>
+      UploadDatasetsService.create({ db, userId: TEST_USER_ID, migrationId }).replace({
+        source: "bundle",
+        upload: { file: bananaFile(), name: "banana-2.jcsv" },
+      });
+
+    test("replaces every dataset of the migration with the new file", async () => {
+      const uploaded = await uploadBundle({ file: bananaFile() });
+
+      if (uploaded.status === "error") {
+        expect(true).toBeFalse();
+        return;
+      }
+
+      const result = await replaceBundle();
+
+      if (result.status === "error") {
+        expect(true).toBeFalse();
+        return;
+      }
+
+      expect(result.result.map(({ id }) => id).toSorted()).toEqual(
+        uploaded.result.map(({ id }) => id).toSorted(),
+      );
+      expect(result.result.every(({ version }) => version === 2)).toBeTrue();
+
+      const rows = await listDatasets();
+
+      expect(rows).toHaveLength(3);
+      expect(rows.every(({ name }) => name === "banana-2.jcsv")).toBeTrue();
+    });
+
+    test("returns an EngineError when the migration has no datasets to replace", async () => {
+      const result = await replaceBundle();
+
+      if (result.status === "success") {
+        expect(true).toBeFalse();
+        return;
+      }
+
+      expect(result.err).toBeInstanceOf(EngineError);
+      expect(await listDatasets()).toHaveLength(0);
+    });
   });
 
   describe("replace", () => {
@@ -374,10 +418,13 @@ describe("UploadDatasetsService", () => {
       type: MigrationDatasetType.CLIENTS;
     }) =>
       UploadDatasetsService.create({ db, userId: TEST_USER_ID, migrationId }).replace({
+        source: "dataset",
         datasetId,
-        file: bexioClientsCsv([{ type: "Firma", name: "Beispiel GmbH" }]),
-        type,
-        name: "clients-2.csv",
+        upload: {
+          file: bexioClientsCsv([{ type: "Firma", name: "Beispiel GmbH" }]),
+          type,
+          name: "clients-2.csv",
+        },
       });
 
     test("replaces the name and the data of a dataset of the draft migration", async () => {
@@ -407,10 +454,13 @@ describe("UploadDatasetsService", () => {
         userId: TEST_USER_ID,
         migrationId,
       }).replace({
+        source: "dataset",
         datasetId: dataset.id,
-        file: bexioClientsCsv([{ type: "Firma", name: "Beispiel GmbH" }]),
-        type: MigrationDatasetType.ACCOUNTS,
-        name: "accounts.xlsx",
+        upload: {
+          file: bexioClientsCsv([{ type: "Firma", name: "Beispiel GmbH" }]),
+          type: MigrationDatasetType.ACCOUNTS,
+          name: "accounts.xlsx",
+        },
       });
 
       if (result.status === "success") {
