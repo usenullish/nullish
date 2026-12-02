@@ -2,7 +2,10 @@ import { test } from "@playwright/test";
 import { initTestSuite } from "./_test-suite";
 import { MigrationPage } from "./page-objects/migration.page";
 import { VatPaymentMethod, VatRemunerationMethod } from "../packages/schema/src/db/constants/vat";
-import { MigrationDatasetType } from "../packages/schema/src/db/constants/migrations";
+import {
+  MigrationDatasetType,
+  MigrationProvider,
+} from "../packages/schema/src/db/constants/migrations";
 
 const getMigrationPage = initTestSuite(MigrationPage);
 
@@ -42,7 +45,7 @@ test("creates the net rate tax booked by the journal", async () => {
 test("starts a migration from Bexio", async () => {
   const migrationPage = getMigrationPage();
 
-  await migrationPage.startMigration();
+  await migrationPage.startMigration({ provider: MigrationProvider.BEXIO });
 });
 
 test("uploads the Bexio exports", async () => {
@@ -74,5 +77,5 @@ test("shows the postings of an account in the account ledger", async () => {
 test("exports the migrated data", async () => {
   const migrationPage = getMigrationPage();
 
-  await migrationPage.exportData({ clientName: "Alpenblick Design GmbH" });
+  await migrationPage.exportData({ clientNames: ["Alpenblick Design GmbH"] });
 });

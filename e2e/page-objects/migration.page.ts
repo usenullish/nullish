@@ -4,9 +4,13 @@ import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import { OnboardingPage } from "./onboarding.page";
 import { testIds } from "../../packages/client/app/kit/tests/test-ids.constants";
-import type { MigrationDatasetType } from "../../packages/schema/src/db/constants/migrations";
+import type {
+  MigrationDatasetType,
+  MigrationProvider,
+} from "../../packages/schema/src/db/constants/migrations";
 
 const FIXTURES = join(process.cwd(), "e2e", "fixtures", "bexio");
+const BANANA_FIXTURES = join(process.cwd(), "e2e", "fixtures", "banana");
 
 const TIMEOUT_MIGRATION = { timeout: 60_000 };
 const TIMEOUT_EXPORT = { timeout: 60_000 };
@@ -45,11 +49,11 @@ export class MigrationPage extends OnboardingPage {
     await expect(this.page).toHaveURL(ratesPath);
   }
 
-  async startMigration(): Promise<void> {
+  async startMigration({ provider }: { provider: MigrationProvider }): Promise<void> {
     await this.page.goto(`${this.#organizationPath}/migrations/new`);
 
     await this.click(testIds.migration.source);
-    await this.click(`${testIds.migration.source}-bexio`);
+    await this.click(`${testIds.migration.source}-${provider}`);
 
     await this.click(testIds.migration.next);
 
@@ -84,13 +88,28 @@ export class MigrationPage extends OnboardingPage {
     await expect(this.page.getByTestId(testIds.migration.upload)).toBeHidden();
   }
 
+  async uploadBundle({ file, validOn }: { file: string; validOn: string }): Promise<void> {
+    await this.click(testIds.migration.addFile);
+
+    await this.page
+      .getByTestId(testIds.migration.file)
+      .locator("input[type=file]")
+      .setInputFiles(join(BANANA_FIXTURES, file));
+
+    await this.page.getByTestId(testIds.migration.validOn).fill(validOn);
+
+    await this.click(testIds.migration.upload);
+
+    await expect(this.page.getByTestId(testIds.migration.upload)).toBeHidden();
+  }
+
   async runMigration(): Promise<void> {
     await this.click(testIds.migration.run);
 
     await expect(this.page.getByTestId(testIds.migration.continue)).toBeVisible(TIMEOUT_MIGRATION);
   }
 
-  async exportData({ clientName }: { clientName: string }): Promise<void> {
+  async exportData({ clientNames }: { clientNames: string[] }): Promise<void> {
     await this.page.goto(`${this.#organizationPath}/settings/organization/export`);
 
     await this.click(testIds.organizations.export);
@@ -110,7 +129,7 @@ export class MigrationPage extends OnboardingPage {
 
     expect(archive).toContain("billing/clients.json");
     expect(archive).toContain("ledger/journal_entries.json");
-    expect(archive).toContain(clientName);
+    clientNames.forEach((clientName) => expect(archive).toContain(clientName));
   }
 
   async openAccountLedger(): Promise<void> {
