@@ -128,7 +128,11 @@ const MigrationFiles = ({
       </WriteGuard>
 
       {migration.provider === MigrationProvider.BANANA ? (
-        <BundleTable migration={migration} datasets={datasets} />
+        <BundleTable
+          migration={migration}
+          datasets={datasets}
+          alreadyImportedDatasets={alreadyImportedDatasets}
+        />
       ) : (
         <DatasetsTable
           migration={migration}
