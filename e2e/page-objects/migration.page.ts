@@ -48,6 +48,9 @@ export class MigrationPage extends OnboardingPage {
   async startMigration(): Promise<void> {
     await this.page.goto(`${this.#organizationPath}/migrations/new`);
 
+    await this.click(testIds.migration.source);
+    await this.click(`${testIds.migration.source}-bexio`);
+
     await this.click(testIds.migration.next);
 
     await expect(this.page).toHaveURL(/\/migrations\/[^/]+\/import$/);

@@ -42,6 +42,7 @@ export const testIds = {
     submit: "btn-vat-rate-create",
   },
   migration: {
+    source: "btn-migration-source",
     next: "btn-migration-next",
     addFile: "btn-migration-add-file",
     type: "btn-migration-dataset-type",
