@@ -63,20 +63,32 @@ export const UploadBundleSchema = UploadFileRequestSchema.extend({
 
 type UploadDataset = z.input<typeof UploadDatasetSchema>;
 
-export const UploadBundleRequestSchema = UploadBundleMultipartFormSchema.transform(
-  ({ file, types, validOn }) => ({
-    file,
-    datasets: [types]
-      .flat()
-      .flatMap<UploadDataset>((type) =>
-        type !== MigrationDatasetType.BALANCES
-          ? [{ type }]
-          : nonNullish(validOn)
-            ? [{ type, validOn }]
-            : [],
-      ),
-  }),
-).pipe(UploadBundleSchema);
+export const UploadBundleRequestSchema = z.codec(
+  UploadBundleMultipartFormSchema,
+  UploadBundleSchema,
+  {
+    decode: ({ file, types, validOn }) => ({
+      file,
+      datasets: [types]
+        .flat()
+        .flatMap<UploadDataset>((type) =>
+          type !== MigrationDatasetType.BALANCES
+            ? [{ type }]
+            : nonNullish(validOn)
+              ? [{ type, validOn }]
+              : [],
+        ),
+    }),
+    encode: ({ file, datasets }) => ({
+      file,
+      types: datasets.map(({ type }) => type),
+      validOn: datasets.find(
+        (dataset): dataset is Extract<UploadDataset, { type: MigrationDatasetType.BALANCES }> =>
+          dataset.type === MigrationDatasetType.BALANCES,
+      )?.validOn,
+    }),
+  },
+);
 
 export const GetDatasetsResponseSchema = z.strictObject({
   data: z.array(DatasetSchema),
