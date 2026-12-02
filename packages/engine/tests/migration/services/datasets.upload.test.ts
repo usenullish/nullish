@@ -233,12 +233,11 @@ describe("UploadDatasetsService", () => {
         source: "bundle",
         upload: {
           file,
-          types: [
-            MigrationDatasetType.ACCOUNTS,
-            MigrationDatasetType.CLIENTS,
-            MigrationDatasetType.BALANCES,
+          datasets: [
+            { type: MigrationDatasetType.ACCOUNTS },
+            { type: MigrationDatasetType.CLIENTS },
+            { type: MigrationDatasetType.BALANCES, validOn: VALID_ON },
           ],
-          validOn: VALID_ON,
           name: "banana.jcsv",
         },
       });
@@ -289,7 +288,10 @@ describe("UploadDatasetsService", () => {
         source: "bundle",
         upload: {
           file: bananaFile(),
-          types: [MigrationDatasetType.ACCOUNTS, MigrationDatasetType.CLIENTS],
+          datasets: [
+            { type: MigrationDatasetType.ACCOUNTS },
+            { type: MigrationDatasetType.CLIENTS },
+          ],
           name: "banana.jcsv",
         },
       });
@@ -314,8 +316,10 @@ describe("UploadDatasetsService", () => {
         source: "bundle",
         upload: {
           file: bananaFile(),
-          types: [MigrationDatasetType.ACCOUNTS, MigrationDatasetType.BALANCES],
-          validOn: new Date(Date.UTC(2026, 7, 17)),
+          datasets: [
+            { type: MigrationDatasetType.ACCOUNTS },
+            { type: MigrationDatasetType.BALANCES, validOn: new Date(Date.UTC(2026, 7, 17)) },
+          ],
           name: "banana.jcsv",
         },
       });

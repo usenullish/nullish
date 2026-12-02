@@ -4,7 +4,7 @@ import { createForeignAccountingProvider } from "@usenullish/nullish-migration";
 import { MigrationDatasetType, MigrationStatus } from "@usenullish/nullish-schema/db";
 import { MigrationSchema } from "@usenullish/nullish-schema/migration";
 import type { Records } from "@usenullish/nullish-schema/records";
-import { type Services, ServicesSchema } from "@usenullish/nullish-schema/services";
+import type { Services } from "@usenullish/nullish-schema/services";
 import { EngineError } from "../../errors";
 import { ServiceContext } from "../../_service/service";
 import { getMigration } from "../_helpers/migrations";
@@ -78,7 +78,7 @@ export class UploadDatasetsService extends ServiceContext {
           });
         }
 
-        const datasets = await this.#parseBundle({ migration, upload: args.upload });
+        const datasets = await this.#parseBundle({ migration, args: args.upload });
         return await Promise.all(datasets.map(insert));
       });
     });
@@ -86,14 +86,12 @@ export class UploadDatasetsService extends ServiceContext {
 
   async #parseBundle({
     migration,
-    upload: { file, name, types, validOn },
+    args: { file, name, datasets },
   }: {
     migration: Migration;
-    upload: UploadBundleArgs;
+    args: UploadBundleArgs;
   }): Promise<Pick<InsertDatasets, "type" | "name" | "data">[]> {
-    const bundle = types.map((type) =>
-      ServicesSchema.MigrationSchema.UploadDatasetArgsSchema.parse({ file, name, type, validOn }),
-    );
+    const bundle = datasets.map((dataset) => ({ ...dataset, file, name }));
 
     return await Promise.all(
       bundle.map(async (dataset) => ({

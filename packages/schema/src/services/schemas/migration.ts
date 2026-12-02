@@ -22,28 +22,20 @@ export const UploadDatasetArgsSchema = z.discriminatedUnion("type", [
   UploadFileArgsSchema.extend({ type: z.literal(MigrationDatasetType.INVOICES) }),
 ]);
 
-export const UploadBundleTypesSchema = z
-  .array(z.enum(MigrationDatasetType))
-  .nonempty()
-  .refine((types) => new Set(types).size === types.length, { message: "Duplicate types" });
-
-export const hasUploadBundleDate = ({
-  types,
-  validOn,
-}: {
-  types: MigrationDatasetType[];
-  validOn?: Date;
-}): boolean => !types.includes(MigrationDatasetType.BALANCES) || validOn !== undefined;
-
-export const UPLOAD_BUNDLE_DATE_ERROR = {
-  message: "The balances require a date",
-  path: ["validOn"],
-};
+export const UploadDatasetSchema = z.discriminatedUnion("type", [
+  z.strictObject({ type: z.literal(MigrationDatasetType.ACCOUNTS) }),
+  z.strictObject({
+    type: z.literal(MigrationDatasetType.BALANCES),
+    validOn: ForeignOpeningBalancesSchema.shape.validOn,
+  }),
+  z.strictObject({ type: z.literal(MigrationDatasetType.JOURNAL) }),
+  z.strictObject({ type: z.literal(MigrationDatasetType.CLIENTS) }),
+  z.strictObject({ type: z.literal(MigrationDatasetType.INVOICES) }),
+]);
 
 export const UploadBundleArgsSchema = UploadFileArgsSchema.extend({
-  types: UploadBundleTypesSchema,
-  validOn: ForeignOpeningBalancesSchema.shape.validOn.optional(),
-}).refine(hasUploadBundleDate, UPLOAD_BUNDLE_DATE_ERROR);
+  datasets: z.array(UploadDatasetSchema),
+});
 
 export const UploadArgsSchema = z.discriminatedUnion("source", [
   z.strictObject({

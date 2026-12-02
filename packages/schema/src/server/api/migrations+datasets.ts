@@ -1,6 +1,6 @@
 import * as z from "zod";
 import { PaginationResponseSchema } from "../common/query";
-import { DateStringCodec } from "@usenullish/nullish-common";
+import { DateStringCodec, isNullish, nonNullish, type Nullable } from "@usenullish/nullish-common";
 import { ServicesSchema } from "../../services";
 import { withAuditFieldsCodecs } from "./_audit";
 import { MIGRATION_DATASET_FILE_MAX_SIZE } from "../constants/migration";
@@ -27,16 +27,29 @@ export const UploadDatasetRequestSchema = z.discriminatedUnion("type", [
 
 const DatasetTypeSchema = z.enum(MigrationDatasetType);
 
+type UploadDataset = z.output<typeof ServicesSchema.MigrationSchema.UploadDatasetSchema>;
+
 export const UploadBundleRequestSchema = UploadFileRequestSchema.extend({
   types: z
     .union([DatasetTypeSchema, z.array(DatasetTypeSchema)])
-    .transform((types) => (Array.isArray(types) ? types : [types]))
-    .pipe(ServicesSchema.MigrationSchema.UploadBundleTypesSchema),
+    .transform((types) => (Array.isArray(types) ? types : [types])),
   validOn: DateStringCodec.optional(),
-}).refine(
-  ServicesSchema.MigrationSchema.hasUploadBundleDate,
-  ServicesSchema.MigrationSchema.UPLOAD_BUNDLE_DATE_ERROR,
-);
+}).transform(({ file, types, validOn }, ctx) => {
+  const toDataset = (type: MigrationDatasetType): Nullable<UploadDataset> => {
+    if (type !== MigrationDatasetType.BALANCES) {
+      return { type };
+    }
+
+    if (isNullish(validOn)) {
+      ctx.addIssue({ code: "custom", message: "The balances require a date", path: ["validOn"] });
+      return null;
+    }
+
+    return { type, validOn };
+  };
+
+  return { file, datasets: types.map(toDataset).filter(nonNullish) };
+});
 
 export const GetDatasetsResponseSchema = z.strictObject({
   data: z.array(DatasetSchema),
