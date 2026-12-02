@@ -1,6 +1,5 @@
 import * as z from "zod";
-import { MigrationDatasetType } from "../../db/constants/migrations";
-import {
+import { MigrationDatasetType } from "../../db/constants/migrations";import {
   InsertDatasetsSchema,
   SelectDatasetsSchema,
 } from "../../records/schemas/migration/datasets";
@@ -20,6 +19,28 @@ export const UploadDatasetArgsSchema = z.discriminatedUnion("type", [
   UploadFileArgsSchema.extend({ type: z.literal(MigrationDatasetType.JOURNAL) }),
   UploadFileArgsSchema.extend({ type: z.literal(MigrationDatasetType.CLIENTS) }),
   UploadFileArgsSchema.extend({ type: z.literal(MigrationDatasetType.INVOICES) }),
+]);
+
+export const UploadBundleArgsSchema = UploadFileArgsSchema.extend({
+  types: z
+    .array(z.enum(MigrationDatasetType))
+    .nonempty()
+    .refine((types) => new Set(types).size === types.length, { message: "Duplicate types" }),
+  validOn: ForeignOpeningBalancesSchema.shape.validOn.optional(),
+}).refine(
+  ({ types, validOn }) => !types.includes(MigrationDatasetType.BALANCES) || validOn !== undefined,
+  { message: "The balances require a date", path: ["validOn"] },
+);
+
+export const UploadArgsSchema = z.discriminatedUnion("source", [
+  z.strictObject({
+    source: z.literal("dataset"),
+    upload: UploadDatasetArgsSchema,
+  }),
+  z.strictObject({
+    source: z.literal("bundle"),
+    upload: UploadBundleArgsSchema,
+  }),
 ]);
 
 export const UploadDatasetResultSchema = SelectDatasetsSchema.omit({ data: true });

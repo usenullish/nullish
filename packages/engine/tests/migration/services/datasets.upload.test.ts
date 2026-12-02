@@ -17,8 +17,7 @@ import {
   MigrationDatasetType,
   MigrationProvider,
   MigrationStatus,
-} from "@usenullish/nullish-schema/db";
-import { envDbUrl } from "@usenullish/nullish-env";
+} from "@usenullish/nullish-schema/db";import { envDbUrl } from "@usenullish/nullish-env";
 import { UploadDatasetsService } from "../../../src/migration/services/datasets.upload";
 import { EngineError } from "../../../src/errors";
 import {
@@ -59,18 +58,31 @@ describe("UploadDatasetsService", () => {
     migrationId = await createMigration(db, organizationId, TEST_USER_ID);
   });
 
-  const upload = ({
+  const upload = async ({
     file,
     type,
   }: {
     file: Uint8Array<ArrayBuffer>;
     type: MigrationDatasetType.CLIENTS;
-  }) =>
-    UploadDatasetsService.create({ db, userId: TEST_USER_ID, migrationId }).upload({
-      file,
-      type,
-      name: "contacts.csv",
+  }) => {
+    const result = await UploadDatasetsService.create({
+      db,
+      userId: TEST_USER_ID,
+      migrationId,
+    }).upload({
+      source: "dataset",
+      upload: { file, type, name: "contacts.csv" },
     });
+
+    if (result.status === "error") {
+      return result;
+    }
+
+    const [dataset] = result.result;
+    assertNonNullish(dataset);
+
+    return { ...result, result: dataset };
+  };
 
   test("stores the dataset parsed from the file and returns it without its data", async () => {
     const result = await upload({
@@ -171,10 +183,13 @@ describe("UploadDatasetsService", () => {
         userId: TEST_USER_ID,
         migrationId: row.id,
       }).upload({
-        file: bananaFile(),
-        type: MigrationDatasetType.BALANCES,
-        validOn: VALID_ON,
-        name: "banana.jcsv",
+        source: "dataset",
+        upload: {
+          file: bananaFile(),
+          type: MigrationDatasetType.BALANCES,
+          validOn: VALID_ON,
+          name: "banana.jcsv",
+        },
       });
 
       if (result.status === "error") {
@@ -182,7 +197,10 @@ describe("UploadDatasetsService", () => {
         return;
       }
 
-      const [dataset] = await db.select().from(datasets).where(eq(datasets.id, result.result.id));
+      const [uploaded] = result.result;
+      assertNonNullish(uploaded);
+
+      const [dataset] = await db.select().from(datasets).where(eq(datasets.id, uploaded.id));
 
       expect(dataset?.data).toEqual({
         validOn: { __date__: "2026-01-01" },
@@ -199,6 +217,146 @@ describe("UploadDatasetsService", () => {
           closing: null,
         },
       });
+    });
+  });
+
+  describe("bundle", () => {
+    const VALID_ON = new Date(Date.UTC(2026, 0, 1));
+
+    const bananaFile = (): Uint8Array<ArrayBuffer> =>
+      new TextEncoder().encode(
+        [
+          { table: { name: "FileInfo" } },
+          { columnNames: ["IdXml", "ValueXml"] },
+          ["OpeningDate", "2026-01-01"],
+          ["CustomersGroup", "110"],
+          { table: { name: "Accounts" } },
+          { columnNames: ["Group", "Account", "Description", "BClass", "Gr", "Opening"] },
+          ["", "1020", "Bank", "1", "100", 100],
+          ["", "110001", "Muster AG", "1", "110", 0],
+          ["", "2800", "Capital", "2", "280", -100],
+        ]
+          .map((line) => JSON.stringify(line))
+          .join("\n"),
+      );
+
+    const uploadBundle = ({ file }: { file: Uint8Array<ArrayBuffer> }) =>
+      UploadDatasetsService.create({ db, userId: TEST_USER_ID, migrationId }).upload({
+        source: "bundle",
+        upload: {
+          file,
+          types: [
+            MigrationDatasetType.ACCOUNTS,
+            MigrationDatasetType.CLIENTS,
+            MigrationDatasetType.BALANCES,
+          ],
+          validOn: VALID_ON,
+          name: "banana.jcsv",
+        },
+      });
+
+    const listDatasets = () =>
+      db.select().from(datasets).where(eq(datasets.migrationId, migrationId));
+
+    beforeEach(async () => {
+      const [row] = await db
+        .insert(migrations)
+        .values({ organizationId, userId: TEST_USER_ID, provider: MigrationProvider.BANANA })
+        .returning();
+
+      assertNonNullish(row);
+
+      migrationId = row.id;
+    });
+
+    test("stores the accounts, the clients and the balances of the file", async () => {
+      const result = await uploadBundle({ file: bananaFile() });
+
+      if (result.status === "error") {
+        expect(true).toBeFalse();
+        return;
+      }
+
+      const types = [
+        MigrationDatasetType.ACCOUNTS,
+        MigrationDatasetType.CLIENTS,
+        MigrationDatasetType.BALANCES,
+      ];
+
+      expect(result.result.map(({ type }) => type)).toEqual(types);
+      expect(result.result.every((dataset) => !("data" in dataset))).toBeTrue();
+
+      const rows = await listDatasets();
+
+      expect(rows.map(({ type }) => type).toSorted()).toEqual(types.toSorted());
+      expect(rows.every(({ name }) => name === "banana.jcsv")).toBeTrue();
+    });
+
+    test("stores only the given types", async () => {
+      const result = await UploadDatasetsService.create({
+        db,
+        userId: TEST_USER_ID,
+        migrationId,
+      }).upload({
+        source: "bundle",
+        upload: {
+          file: bananaFile(),
+          types: [MigrationDatasetType.ACCOUNTS, MigrationDatasetType.CLIENTS],
+          name: "banana.jcsv",
+        },
+      });
+
+      expect(result.status).toBe("success");
+
+      const rows = await listDatasets();
+
+      expect(rows.map(({ type }) => type).toSorted()).toEqual(
+        [MigrationDatasetType.ACCOUNTS, MigrationDatasetType.CLIENTS].toSorted(),
+      );
+    });
+
+    test("returns an EngineError and stores nothing when a dataset cannot be read", async () => {
+      const consoleError = spyOn(console, "error").mockImplementation(() => {});
+
+      const result = await UploadDatasetsService.create({
+        db,
+        userId: TEST_USER_ID,
+        migrationId,
+      }).upload({
+        source: "bundle",
+        upload: {
+          file: bananaFile(),
+          types: [MigrationDatasetType.ACCOUNTS, MigrationDatasetType.BALANCES],
+          validOn: new Date(Date.UTC(2026, 7, 17)),
+          name: "banana.jcsv",
+        },
+      });
+
+      if (result.status === "success") {
+        expect(true).toBeFalse();
+        return;
+      }
+
+      expect(result.err).toBeInstanceOf(EngineError);
+      expect(consoleError).toHaveBeenCalled();
+      expect(await listDatasets()).toHaveLength(0);
+    });
+
+    test("returns an EngineError when the migration is no longer a draft", async () => {
+      await db
+        .update(migrations)
+        .set({ status: MigrationStatus.SUCCEEDED })
+        .where(eq(migrations.id, migrationId));
+
+      const result = await uploadBundle({ file: bananaFile() });
+
+      if (result.status === "success") {
+        expect(true).toBeFalse();
+        return;
+      }
+
+      expect(result.err).toBeInstanceOf(EngineError);
+      expect(await listDatasets()).toHaveLength(0);
     });
   });
 
