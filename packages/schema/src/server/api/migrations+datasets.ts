@@ -25,6 +25,19 @@ export const UploadDatasetRequestSchema = z.discriminatedUnion("type", [
   UploadFileRequestSchema.extend({ type: z.literal(MigrationDatasetType.INVOICES) }),
 ]);
 
+const DatasetTypeSchema = z.enum(MigrationDatasetType);
+
+export const UploadBundleRequestSchema = UploadFileRequestSchema.extend({
+  types: z
+    .union([DatasetTypeSchema, z.array(DatasetTypeSchema)])
+    .transform((types) => (Array.isArray(types) ? types : [types]))
+    .pipe(ServicesSchema.MigrationSchema.UploadBundleTypesSchema),
+  validOn: DateStringCodec.optional(),
+}).refine(
+  ServicesSchema.MigrationSchema.hasUploadBundleDate,
+  ServicesSchema.MigrationSchema.UPLOAD_BUNDLE_DATE_ERROR,
+);
+
 export const GetDatasetsResponseSchema = z.strictObject({
   data: z.array(DatasetSchema),
   pagination: PaginationResponseSchema.optional(),
@@ -32,4 +45,8 @@ export const GetDatasetsResponseSchema = z.strictObject({
 
 export const UploadDatasetResponseSchema = z.strictObject({
   dataset: DatasetSchema,
+});
+
+export const UploadBundleResponseSchema = z.strictObject({
+  datasets: z.array(DatasetSchema),
 });
