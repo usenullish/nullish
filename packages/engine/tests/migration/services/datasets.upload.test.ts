@@ -11,7 +11,13 @@ import {
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
-import { DbSchema, MigrationDatasetType, MigrationStatus } from "@usenullish/nullish-schema/db";
+import { assertNonNullish } from "@usenullish/nullish-common";
+import {
+  DbSchema,
+  MigrationDatasetType,
+  MigrationProvider,
+  MigrationStatus,
+} from "@usenullish/nullish-schema/db";
 import { envDbUrl } from "@usenullish/nullish-env";
 import { UploadDatasetsService } from "../../../src/migration/services/datasets.upload";
 import { EngineError } from "../../../src/errors";
@@ -132,6 +138,68 @@ describe("UploadDatasetsService", () => {
     const rows = await db.select().from(datasets).where(eq(datasets.migrationId, migrationId));
 
     expect(rows).toHaveLength(0);
+  });
+
+  describe("balances", () => {
+    const VALID_ON = new Date(Date.UTC(2026, 0, 1));
+
+    const bananaFile = (): Uint8Array<ArrayBuffer> =>
+      new TextEncoder().encode(
+        [
+          { table: { name: "FileInfo" } },
+          { columnNames: ["IdXml", "ValueXml"] },
+          ["OpeningDate", "2026-01-01"],
+          { table: { name: "Accounts" } },
+          { columnNames: ["Account", "BClass", "Opening"] },
+          ["1020", "1", 100],
+          ["2800", "2", -100],
+        ]
+          .map((line) => JSON.stringify(line))
+          .join("\n"),
+      );
+
+    test("stores the account types to book given by the provider", async () => {
+      const [row] = await db
+        .insert(migrations)
+        .values({ organizationId, userId: TEST_USER_ID, provider: MigrationProvider.BANANA })
+        .returning();
+
+      assertNonNullish(row);
+
+      const result = await UploadDatasetsService.create({
+        db,
+        userId: TEST_USER_ID,
+        migrationId: row.id,
+      }).upload({
+        file: bananaFile(),
+        type: MigrationDatasetType.BALANCES,
+        validOn: VALID_ON,
+        name: "banana.jcsv",
+      });
+
+      if (result.status === "error") {
+        expect(true).toBeFalse();
+        return;
+      }
+
+      const [dataset] = await db.select().from(datasets).where(eq(datasets.id, result.result.id));
+
+      expect(dataset?.data).toEqual({
+        validOn: { __date__: "2026-01-01" },
+        balances: [
+          { code: "1020", amount: 100 },
+          { code: "2800", amount: -100 },
+        ],
+        accountTypes: {
+          asset: "debit",
+          liability: "credit",
+          equity: "credit",
+          expense: "debit",
+          income: "credit",
+          closing: null,
+        },
+      });
+    });
   });
 
   describe("replace", () => {
