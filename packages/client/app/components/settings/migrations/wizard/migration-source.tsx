@@ -79,11 +79,7 @@ export const MigrationSource = ({
             onValueChange={(value: Nullable<MigrationProvider>) => setProvider(value)}
             required
           >
-            <SelectTrigger
-              id={providerId}
-              className="w-full"
-              {...testId(testIds.migration.source)}
-            >
+            <SelectTrigger id={providerId} className="w-full" {...testId(testIds.migration.source)}>
               <SelectValue placeholder={i18n.migrations.label.select_source} />
             </SelectTrigger>
             <SelectContent>
