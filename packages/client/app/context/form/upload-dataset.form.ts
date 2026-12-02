@@ -69,6 +69,37 @@ export const buildUseUploadBundleAction = ({
   return useUploadBundleAction;
 };
 
+export const buildUseReplaceBundleAction = ({
+  migrationId,
+}: ApiMigrationsWritableArgs): UseActionStateFn<UploadBundleResponse> => {
+  const useReplaceBundleAction: UseActionStateFn<UploadBundleResponse> = async (
+    _prevState,
+    formData,
+  ) => {
+    const parsed = await tryCatch(async () =>
+      ApiSchema.MigrationsDatasets.ReplaceBundleRequestSchema.parse({
+        file: formData.get("file"),
+      }),
+    );
+
+    if (parsed.status === "error") {
+      return { name: "error" as const, err: parsed.err };
+    }
+
+    const { result: bundle } = parsed;
+
+    const result = await MigrationsService.create().replaceBundle({ migrationId, bundle });
+
+    if (result.status === "error") {
+      return { name: "error" as const, err: result.err };
+    }
+
+    return { name: "ready" as const, result: result.result };
+  };
+
+  return useReplaceBundleAction;
+};
+
 const parseDataset = ({
   formData,
 }: {

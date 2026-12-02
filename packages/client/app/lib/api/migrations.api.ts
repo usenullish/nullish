@@ -12,6 +12,7 @@ import type {
 
 type UploadDatasetBody = Api["MigrationsDatasets"]["Client"]["UploadDatasetBody"];
 type UploadBundleBody = Api["MigrationsDatasets"]["Client"]["UploadBundleBody"];
+type ReplaceBundleBody = Api["MigrationsDatasets"]["Client"]["ReplaceBundleBody"];
 
 export class ApiMigrations extends AppApi {
   static create(): ApiMigrations {
@@ -151,6 +152,32 @@ export class ApiMigrations extends AppApi {
     return ApiSchema.MigrationsDatasets.UploadDatasetResponseSchema.parse(result);
   };
 
+  replaceBundle = async ({
+    migrationId,
+    body,
+  }: {
+    body: ReplaceBundleBody;
+  } & ApiMigrationsWritableArgs): Promise<
+    Api["MigrationsDatasets"]["Client"]["UploadBundleResponse"]
+  > => {
+    const response = await fetch(`${this.apiUrl}/migrations/${migrationId}/bundles/replace`, {
+      method: "POST",
+      credentials: "include",
+      body: this.#replaceBundleFormData({ body }),
+    });
+
+    if (!response.ok) {
+      return await this.throwError({
+        response,
+        message: `Cannot post /migrations/${migrationId}/bundles/replace`,
+      });
+    }
+
+    const result = await response.json();
+
+    return ApiSchema.MigrationsDatasets.UploadBundleResponseSchema.parse(result);
+  };
+
   deleteDataset = async ({ datasetId }: ApiMigrationDatasetsWritableArgs): Promise<void> => {
     const response = await fetch(`${this.apiUrl}/migrations/datasets/${datasetId}`, {
       method: "DELETE",
@@ -227,6 +254,16 @@ export class ApiMigrations extends AppApi {
     Object.entries(z.encode(ApiSchema.MigrationsDatasets.UploadBundleRequestSchema, body))
       .filter(([, value]) => nonNullish(value))
       .forEach(([key, value]) => [value].flat().forEach((item) => formData.append(key, item)));
+
+    return formData;
+  }
+
+  #replaceBundleFormData({ body }: { body: ReplaceBundleBody }): FormData {
+    const formData = new FormData();
+
+    Object.entries(z.encode(ApiSchema.MigrationsDatasets.ReplaceBundleRequestSchema, body))
+      .filter(([, value]) => nonNullish(value))
+      .forEach(([key, value]) => formData.append(key, value));
 
     return formData;
   }

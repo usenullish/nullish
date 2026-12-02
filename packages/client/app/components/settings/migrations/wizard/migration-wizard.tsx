@@ -7,6 +7,7 @@ import { MigrationProvider, MigrationStatus } from "@usenullish/nullish-schema/d
 import { MigrationStep } from "~/components/settings/migrations/wizard/migration-step";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
 import { DatasetsTable } from "~/components/settings/migrations/datasets/datasets-table";
+import { BundleTable } from "~/components/settings/migrations/datasets/bundle-table";
 import { UploadDataset } from "~/components/settings/migrations/datasets/upload-dataset";
 import { UploadBundle } from "~/components/settings/migrations/datasets/upload-bundle";
 import { RunMigration } from "~/components/settings/migrations/run/run-migration";
@@ -126,11 +127,15 @@ const MigrationFiles = ({
         )}
       </WriteGuard>
 
-      <DatasetsTable
-        migration={migration}
-        datasets={datasets}
-        alreadyImportedDatasets={alreadyImportedDatasets}
-      />
+      {migration.provider === MigrationProvider.BANANA ? (
+        <BundleTable migration={migration} datasets={datasets} />
+      ) : (
+        <DatasetsTable
+          migration={migration}
+          datasets={datasets}
+          alreadyImportedDatasets={alreadyImportedDatasets}
+        />
+      )}
 
       <WriteGuard>
         <RunMigration

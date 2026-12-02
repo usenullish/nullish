@@ -116,6 +116,19 @@ export class MigrationsService extends Service {
     });
   };
 
+  replaceBundle = async ({
+    migrationId,
+    bundle: body,
+  }: {
+    bundle: Api["MigrationsDatasets"]["Client"]["ReplaceBundleBody"];
+  } & ApiMigrationsWritableArgs): Promise<
+    Result<Api["MigrationsDatasets"]["Client"]["UploadBundleResponse"]>
+  > => {
+    return await tryCatch(async () => {
+      return await ApiMigrations.create().replaceBundle({ migrationId, body });
+    });
+  };
+
   deleteDataset = async ({
     datasetId,
   }: ApiMigrationDatasetsWritableArgs): Promise<Result<void>> => {
