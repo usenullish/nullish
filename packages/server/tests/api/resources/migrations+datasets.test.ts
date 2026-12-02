@@ -8,7 +8,12 @@ import {
   ErrorCode,
   MIGRATION_DATASET_FILE_MAX_SIZE,
 } from "@usenullish/nullish-schema/server";
-import { MigrationDatasetType, type PostgresDbInstance } from "@usenullish/nullish-schema/db";
+import {
+  DbSchema,
+  MigrationDatasetType,
+  MigrationProvider,
+  type PostgresDbInstance,
+} from "@usenullish/nullish-schema/db";
 import { assertNonNullish, nonNullish } from "@usenullish/nullish-common";
 import type { ApiEnv } from "../../../src/api/types/api";
 import { loadDbMiddleware } from "../../../src/api/middlewares/db";
@@ -320,6 +325,123 @@ describe("migrations datasets upload", () => {
     const response = await remove({ id: dataset.id, cookie });
 
     expect(response.status).toBe(204);
+  });
+
+  describe("bundle", () => {
+    let bundleCookie: string;
+    let bundleMigrationId: string;
+
+    const banana = new Blob([
+      [
+        { table: { name: "FileInfo" } },
+        { columnNames: ["IdXml", "ValueXml"] },
+        ["OpeningDate", "2026-01-01"],
+        ["CustomersGroup", "110"],
+        { table: { name: "Accounts" } },
+        { columnNames: ["Group", "Account", "Description", "BClass", "Gr", "Opening"] },
+        ["", "1020", "Bank", "1", "100", 100],
+        ["", "110001", "Muster AG", "1", "110", 0],
+        ["", "2800", "Capital", "2", "280", -100],
+      ]
+        .map((line) => JSON.stringify(line))
+        .join("\n"),
+    ]);
+
+    const uploadBundle = async ({
+      types,
+      validOn,
+      cookie: sessionCookie,
+    }: {
+      types: string[];
+      validOn?: string;
+      cookie?: string;
+    }): Promise<Response> => {
+      const app = new OpenAPIHono<ApiEnv>();
+
+      app.use("*", loadDbMiddleware({ db: instance }));
+      app.use("*", loadAuthMiddleware({ db: instance, mail: null }));
+      app.use("*", loadCallerMiddleware());
+
+      const resource = MigrationsDatasetsHandlers.create({ app });
+      resource.useCustomMiddleware();
+      resource.register();
+
+      const body = new FormData();
+      body.append("file", banana, "banana.jcsv");
+      types.forEach((type) => body.append("types", type));
+
+      if (nonNullish(validOn)) {
+        body.append("validOn", validOn);
+      }
+
+      return await app.request(`/migrations/${bundleMigrationId}/bundles`, {
+        method: "POST",
+        headers: { ...(nonNullish(sessionCookie) && { Cookie: sessionCookie }) },
+        body,
+      });
+    };
+
+    beforeAll(async () => {
+      const user = await signUp({ email: "migration-bundles@test.local" });
+      bundleCookie = user.cookie;
+
+      const organizationId = await createOrganization(db, user.id);
+
+      const [migration] = await db
+        .insert(DbSchema.Migration.Migrations.MigrationsSchema)
+        .values({ organizationId, userId: user.id, provider: MigrationProvider.BANANA })
+        .returning();
+
+      assertNonNullish(migration);
+
+      bundleMigrationId = migration.id;
+    });
+
+    test("answers 401 without a session", async () => {
+      const response = await uploadBundle({ types: [MigrationDatasetType.ACCOUNTS] });
+
+      expect(response.status).toBe(401);
+    });
+
+    test("stores a dataset for each type read from the file", async () => {
+      const response = await uploadBundle({
+        types: [
+          MigrationDatasetType.ACCOUNTS,
+          MigrationDatasetType.CLIENTS,
+          MigrationDatasetType.BALANCES,
+        ],
+        validOn: "2026-01-01",
+        cookie: bundleCookie,
+      });
+
+      expect(response.status).toBe(200);
+
+      const { datasets } = ApiSchema.MigrationsDatasets.UploadBundleResponseSchema.parse(
+        await response.json(),
+      );
+
+      expect(datasets.map(({ type }) => type)).toEqual([
+        MigrationDatasetType.ACCOUNTS,
+        MigrationDatasetType.CLIENTS,
+        MigrationDatasetType.BALANCES,
+      ]);
+      expect(datasets.every(({ name }) => name === "banana.jcsv")).toBeTrue();
+    });
+
+    test("answers 400 to balances without their date", async () => {
+      const response = await uploadBundle({
+        types: [MigrationDatasetType.BALANCES],
+        cookie: bundleCookie,
+      });
+
+      expect(response.status).toBe(400);
+    });
+
+    test("answers 400 to an unknown type", async () => {
+      const response = await uploadBundle({ types: ["unknown"], cookie: bundleCookie });
+
+      expect(response.status).toBe(400);
+    });
   });
 
   describe("rate limit", () => {

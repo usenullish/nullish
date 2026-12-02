@@ -1,5 +1,8 @@
 import { Resource, type ResourceArgs, ResourceProvider } from "./_factories/resource";
-import { encodeWithCodecs, isInvalidUuid } from "@usenullish/nullish-common";
+import { encodeWithCodecs, isInvalidUuid, type Result } from "@usenullish/nullish-common";
+import type { HonoRequest } from "hono";
+import type { GuardContext } from "../guards/caller";
+import type { ApiCaller } from "../types/api";
 import {
   DbCollectionDatasets,
   DbDatasets,
@@ -23,7 +26,7 @@ import { RATE_LIMITS, userRateLimitMiddleware } from "../middlewares/rate-limit"
 import { withRest } from "../guards/rest";
 import { withPermission } from "../guards/permission";
 
-const actionRoute = defineActionWithFormDataRequestBodyRoute({
+const datasetsRoute = defineActionWithFormDataRequestBodyRoute({
   path: "/migrations/{parentId}/datasets",
   spec: { tag: "Migrations" },
   request: {
@@ -40,7 +43,26 @@ const actionRoute = defineActionWithFormDataRequestBodyRoute({
   },
 });
 
-type ActionRoute = typeof actionRoute;
+type DatasetsRoute = typeof datasetsRoute;
+
+const bundlesRoute = defineActionWithFormDataRequestBodyRoute({
+  path: "/migrations/{parentId}/bundles",
+  spec: { tag: "Migrations" },
+  request: {
+    params: {
+      schema: CommonSchema.Params.RouteParentIdParamsSchema,
+    },
+    body: { schema: ApiSchema.MigrationsDatasets.UploadBundleRequestSchema },
+  },
+  response: {
+    body: {
+      schema: ApiSchema.MigrationsDatasets.UploadBundleResponseSchema,
+    },
+    description: "Datasets read from a single file and added to the draft migration",
+  },
+});
+
+type BundlesRoute = typeof bundlesRoute;
 
 const replaceRoute = defineActionWithFormDataRequestBodyRoute({
   path: "/migrations/{parentId}/datasets/{id}/replace",
@@ -92,7 +114,10 @@ type Dataset = Records["Migration"]["Datasets"]["Select"];
 @ResourceProvider
 export class MigrationsDatasetsHandlers extends Resource {
   private constructor(args: Omit<ResourceArgs, "paths">) {
-    super({ paths: [actionRoute.path, replaceRoute.path, deleteRoute.path], ...args });
+    super({
+      paths: [datasetsRoute.path, bundlesRoute.path, replaceRoute.path, deleteRoute.path],
+      ...args,
+    });
   }
 
   static create(args: Omit<ResourceArgs, "paths">): MigrationsDatasetsHandlers {
@@ -100,7 +125,7 @@ export class MigrationsDatasetsHandlers extends Resource {
   }
 
   override useCustomMiddleware() {
-    [actionRoute.path, replaceRoute.path].forEach((path) => {
+    [datasetsRoute.path, bundlesRoute.path, replaceRoute.path].forEach((path) => {
       this.app.on(
         "POST",
         this._toHonoPath(path),
@@ -125,62 +150,112 @@ export class MigrationsDatasetsHandlers extends Resource {
   }
 
   override register(): void {
-    this.registerFormDataRoute({ route: actionRoute, handler: this.#defineUpload });
+    this.registerFormDataRoute({ route: datasetsRoute, handler: this.#defineUploadDatasets });
+    this.registerFormDataRoute({ route: bundlesRoute, handler: this.#defineUploadBundles });
     this.registerFormDataRoute({ route: replaceRoute, handler: this.#defineReplace });
     this.registerRoute({ route: listRoute, handler: this.#list });
     this.registerRoute({ route: deleteRoute, handler: this.#delete });
   }
 
-  #defineUpload = withRest<ActionRoute, OpenAPIFormDataHandlerContext<ActionRoute>>(
-    withPermission<ActionRoute, OpenAPIFormDataHandlerContext<ActionRoute>>(
+  #defineUploadDatasets = withRest<DatasetsRoute, OpenAPIFormDataHandlerContext<DatasetsRoute>>(
+    withPermission<DatasetsRoute, OpenAPIFormDataHandlerContext<DatasetsRoute>>(
       async ({ context, caller }) => {
-        const {
-          req,
-          var: {
-            db: { connection },
+        return await this.#upload({
+          context,
+          caller,
+          upload: async (service) => {
+            const { file, ...rest } = context.req.valid("form");
+
+            return await service.upload({
+              source: "dataset",
+              upload: { ...rest, file: await file.bytes(), name: file.name },
+            });
           },
-        } = context;
+          respond: (dataset) => {
+            const build = (): Response200<DatasetsRoute> =>
+              encodeWithCodecs({
+                schema: ApiSchema.MigrationsDatasets.UploadDatasetResponseSchema,
+                value: { dataset },
+              });
 
-        const parentId = context.req.param("parentId");
-
-        if (isInvalidUuid(parentId)) {
-          return errorResponse({
-            context,
-            error: "Bad Request",
-            code: ErrorCode.VALIDATION,
-            status: 400,
-          });
-        }
-
-        const { file, ...rest } = req.valid("form");
-
-        const result = await UploadDatasetsService.create({
-          db: connection,
-          userId: caller.userId,
-          migrationId: parentId,
-        }).upload({ ...rest, file: await file.bytes(), name: file.name });
-
-        if (result.status === "error") {
-          console.error(result.err);
-          return errorResponse({
-            context,
-            ...toApiError({
-              err: result.err,
-              fallback: "Failed to upload dataset",
-            }),
-          });
-        }
-
-        const build = (): Response200<ActionRoute> =>
-          encodeWithCodecs({
-            schema: ApiSchema.MigrationsDatasets.UploadDatasetResponseSchema,
-            value: { dataset: result.result },
-          });
-
-        return context.json(build(), 200);
+            return context.json(build(), 200);
+          },
+        });
       },
     ),
   );
+
+  #defineUploadBundles = withRest<BundlesRoute, OpenAPIFormDataHandlerContext<BundlesRoute>>(
+    withPermission<BundlesRoute, OpenAPIFormDataHandlerContext<BundlesRoute>>(
+      async ({ context, caller }) => {
+        return await this.#upload({
+          context,
+          caller,
+          upload: async (service) => {
+            const { file, ...rest } = context.req.valid("form");
+
+            return await service.upload({
+              source: "bundle",
+              upload: { ...rest, file: await file.bytes(), name: file.name },
+            });
+          },
+          respond: (datasets) => {
+            const build = (): Response200<BundlesRoute> =>
+              encodeWithCodecs({
+                schema: ApiSchema.MigrationsDatasets.UploadBundleResponseSchema,
+                value: { datasets },
+              });
+
+            return context.json(build(), 200);
+          },
+        });
+      },
+    ),
+  );
+
+  async #upload<T>({
+    context,
+    caller,
+    upload,
+    respond,
+  }: {
+    context: GuardContext & { req: Pick<HonoRequest, "param"> };
+    caller: ApiCaller;
+    upload: (service: UploadDatasetsService) => Promise<Result<T>>;
+    respond: (uploaded: T) => Response;
+  }): Promise<Response> {
+    const parentId = context.req.param("parentId");
+
+    if (isInvalidUuid(parentId)) {
+      return errorResponse({
+        context,
+        error: "Bad Request",
+        code: ErrorCode.VALIDATION,
+        status: 400,
+      });
+    }
+
+    const result = await upload(
+      UploadDatasetsService.create({
+        db: context.var.db.connection,
+        userId: caller.userId,
+        migrationId: parentId,
+      }),
+    );
+
+    if (result.status === "error") {
+      console.error(result.err);
+      return errorResponse({
+        context,
+        ...toApiError({
+          err: result.err,
+          fallback: "Failed to upload dataset",
+        }),
+      });
+    }
+
+    return respond(result.result);
+  }
 
   #defineReplace = withRest<ReplaceRoute, OpenAPIFormDataHandlerContext<ReplaceRoute>>(
     withPermission<ReplaceRoute, OpenAPIFormDataHandlerContext<ReplaceRoute>>(

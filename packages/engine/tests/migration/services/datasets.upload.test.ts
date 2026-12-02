@@ -17,7 +17,8 @@ import {
   MigrationDatasetType,
   MigrationProvider,
   MigrationStatus,
-} from "@usenullish/nullish-schema/db";import { envDbUrl } from "@usenullish/nullish-env";
+} from "@usenullish/nullish-schema/db";
+import { envDbUrl } from "@usenullish/nullish-env";
 import { UploadDatasetsService } from "../../../src/migration/services/datasets.upload";
 import { EngineError } from "../../../src/errors";
 import {
@@ -64,8 +65,8 @@ describe("UploadDatasetsService", () => {
   }: {
     file: Uint8Array<ArrayBuffer>;
     type: MigrationDatasetType.CLIENTS;
-  }) => {
-    const result = await UploadDatasetsService.create({
+  }) =>
+    await UploadDatasetsService.create({
       db,
       userId: TEST_USER_ID,
       migrationId,
@@ -73,16 +74,6 @@ describe("UploadDatasetsService", () => {
       source: "dataset",
       upload: { file, type, name: "contacts.csv" },
     });
-
-    if (result.status === "error") {
-      return result;
-    }
-
-    const [dataset] = result.result;
-    assertNonNullish(dataset);
-
-    return { ...result, result: dataset };
-  };
 
   test("stores the dataset parsed from the file and returns it without its data", async () => {
     const result = await upload({
@@ -197,10 +188,7 @@ describe("UploadDatasetsService", () => {
         return;
       }
 
-      const [uploaded] = result.result;
-      assertNonNullish(uploaded);
-
-      const [dataset] = await db.select().from(datasets).where(eq(datasets.id, uploaded.id));
+      const [dataset] = await db.select().from(datasets).where(eq(datasets.id, result.result.id));
 
       expect(dataset?.data).toEqual({
         validOn: { __date__: "2026-01-01" },

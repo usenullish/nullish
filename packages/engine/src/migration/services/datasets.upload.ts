@@ -39,54 +39,49 @@ export class UploadDatasetsService extends ServiceContext {
     return new this(args);
   }
 
-  upload(args: UploadArgs): Promise<Result<UploadDatasetResult[]>> {
+  upload(args: Extract<UploadArgs, { source: "dataset" }>): Promise<Result<UploadDatasetResult>>;
+  upload(args: Extract<UploadArgs, { source: "bundle" }>): Promise<Result<UploadDatasetResult[]>>;
+
+  upload(args: UploadArgs): Promise<Result<UploadDatasetResult | UploadDatasetResult[]>> {
     return tryCatch(async () => {
       return await this._withAuth(async (tx) => {
         const migration = await getMigration({ tx, id: this.#migrationId });
 
         this.#assertDraft({ migration });
 
-        const datasets = await this.#parse({ migration, args });
-
         const insert = async ({
           type,
           name,
           data,
-        }: Pick<InsertDatasets, "type" | "name" | "data">) => {
-          return await insertDataset({
+        }: Pick<InsertDatasets, "type" | "name" | "data">): Promise<UploadDatasetResult> => {
+          const { data: _data, ...inserted } = await insertDataset({
             tx,
             migration,
             values: { type, name, data },
           });
+
+          return inserted;
         };
 
-        const uploaded = await Promise.all(datasets.map(insert));
+        if (args.source === "dataset") {
+          const { type, name } = args.upload;
 
-        return uploaded.map(({ data: _data, ...inserted }) => inserted);
+          const dataset = await this.#parseDataset({
+            migration,
+            args: args.upload,
+          });
+
+          return await insert({
+            type,
+            name,
+            data: dataset,
+          });
+        }
+
+        const datasets = await this.#parseBundle({ migration, upload: args.upload });
+        return await Promise.all(datasets.map(insert));
       });
     });
-  }
-
-  async #parse({
-    migration,
-    args,
-  }: {
-    migration: Migration;
-    args: UploadArgs;
-  }): Promise<Pick<InsertDatasets, "type" | "name" | "data">[]> {
-    if (args.source === "dataset") {
-      const { type, name } = args.upload;
-
-      return [
-        {
-          type,
-          name,
-          data: await this.#parseDataset({ migration, args: args.upload }),
-        },
-      ];
-    }
-
-    return await this.#parseBundle({ migration, upload: args.upload });
   }
 
   async #parseBundle({
