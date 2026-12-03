@@ -43,7 +43,7 @@ export const NewInvoiceForm = ({
             <TabsTrigger value={false} className={TAB_CLASS}>
               {i18n.invoices.label.general}
             </TabsTrigger>
-            <TabsTrigger value={true} className={TAB_CLASS}>
+            <TabsTrigger value={true} className={TAB_CLASS} {...testId(testIds.invoices.settings)}>
               {i18n.invoices.label.more_options}
             </TabsTrigger>
           </TabsList>

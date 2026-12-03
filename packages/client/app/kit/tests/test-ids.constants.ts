@@ -85,6 +85,7 @@ export const testIds = {
     issueOn: "input-invoice-issue-on",
     dueOn: "input-invoice-due-on",
     incomeAccount: "input-invoice-income-account",
+    settings: "btn-invoice-settings",
     create: "btn-invoice-create",
     edit: "link-invoice-edit",
     save: "btn-invoice-save",

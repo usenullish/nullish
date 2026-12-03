@@ -156,6 +156,9 @@ export class ClientsPage extends OnboardingStepsPage {
       dueOn.toISOString().slice(0, 10),
       TIMEOUT_AVERAGE,
     );
+
+    await this.page.getByTestId(testIds.invoices.settings).click();
+
     await expect(
       this.page.getByTestId(testIds.invoices.incomeAccount).getByRole("combobox"),
     ).toHaveValue(new RegExp(`^${accountCode} · `), TIMEOUT_AVERAGE);
