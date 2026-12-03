@@ -432,10 +432,16 @@
       "vat": "VAT",
       "total": "Total",
       "paid": "Paid",
-      "remaining": "Remaining"
+      "remaining": "Remaining",
+      "general": "General",
+      "more_options": "Settings"
     },
     "text": {
       "details": "Invoice details",
+      "summary_vat": "Billed in {currency} with {vat}.",
+      "summary_no_vat": "Billed in {currency}.",
+      "summary_account": "Billed in {currency}, booked to {account}.",
+      "summary_vat_account": "Billed in {currency} with {vat}, booked to {account}.",
       "pay_title": "Pay invoice",
       "pdf_generated": "Your PDF is ready",
       "pdf_failed": "PDF generation failed",

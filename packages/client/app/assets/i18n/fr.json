@@ -432,10 +432,16 @@
       "vat": "TVA",
       "total": "Total",
       "paid": "Payé",
-      "remaining": "Montant ouvert"
+      "remaining": "Montant ouvert",
+      "general": "Général",
+      "more_options": "Paramètres"
     },
     "text": {
       "details": "Détails de la facture",
+      "summary_vat": "Facturé en {currency} avec {vat}.",
+      "summary_no_vat": "Facturé en {currency}.",
+      "summary_account": "Facturé en {currency}, comptabilisé sur {account}.",
+      "summary_vat_account": "Facturé en {currency} avec {vat}, comptabilisé sur {account}.",
       "pay_title": "Payer la facture",
       "pdf_generated": "Ton PDF est prêt",
       "pdf_failed": "La génération du PDF a échoué",

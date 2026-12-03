@@ -432,10 +432,16 @@
       "vat": "IVA",
       "total": "Totale",
       "paid": "Pagato",
-      "remaining": "Importo aperto"
+      "remaining": "Importo aperto",
+      "general": "Generale",
+      "more_options": "Impostazioni"
     },
     "text": {
       "details": "Dettagli della fattura",
+      "summary_vat": "Fatturato in {currency} con {vat}.",
+      "summary_no_vat": "Fatturato in {currency}.",
+      "summary_account": "Fatturato in {currency}, registrato su {account}.",
+      "summary_vat_account": "Fatturato in {currency} con {vat}, registrato su {account}.",
       "pay_title": "Paga la fattura",
       "pdf_generated": "Il tuo PDF è pronto",
       "pdf_failed": "Generazione del PDF non riuscita",

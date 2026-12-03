@@ -432,10 +432,16 @@
       "vat": "MWST",
       "total": "Total",
       "paid": "Bezahlt",
-      "remaining": "Offener Betrag"
+      "remaining": "Offener Betrag",
+      "general": "Allgemein",
+      "more_options": "Einstellungen"
     },
     "text": {
       "details": "Rechnungsdetails",
+      "summary_vat": "Abgerechnet in {currency} mit {vat}.",
+      "summary_no_vat": "Abgerechnet in {currency}.",
+      "summary_account": "Abgerechnet in {currency}, gebucht auf {account}.",
+      "summary_vat_account": "Abgerechnet in {currency} mit {vat}, gebucht auf {account}.",
       "pay_title": "Rechnung bezahlen",
       "pdf_generated": "Dein PDF ist bereit",
       "pdf_failed": "PDF-Erstellung fehlgeschlagen",

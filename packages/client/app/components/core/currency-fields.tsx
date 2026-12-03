@@ -13,10 +13,12 @@ export const CurrencyFields = ({
   defaultCurrency,
   defaultExchangeRate,
   onDecimalsChange,
+  onCurrencyChange,
 }: {
   defaultCurrency?: string;
   defaultExchangeRate?: number;
   onDecimalsChange?: (decimals: Option<number>) => void;
+  onCurrencyChange?: (currency: Option<string>) => void;
 }) => {
   const { i18n } = useI18n();
   const decimalsOf = useCurrencyDecimals();
@@ -48,6 +50,7 @@ export const CurrencyFields = ({
             setCurrency(next);
             setExchangeRate("1");
             onDecimalsChange?.(decimalsOf(next));
+            onCurrencyChange?.(next);
           }}
         />
       </Field>
