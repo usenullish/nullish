@@ -54,6 +54,13 @@ export class MailJob extends TriggeredJob<typeof MailJobPayloadSchema, typeof Ma
       throw result.err;
     }
 
+    // When the email has to be postponed, we "reschedule" it by triggering a new job with the same payload and the given delay.
+    // Note: `job.moveToDelayed` would be cleaner, as it keeps and delays the same job, but it would require a broader change
+    // scoped to `_job.triggered`. Until another job needs it, we resolve it that way.
+    if (result.result.type === "postponed") {
+      await this.trigger({ payload, delay: result.result.delay });
+    }
+
     return null;
   }
 }

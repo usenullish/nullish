@@ -1,4 +1,14 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, mock, test } from "bun:test";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  mock,
+  spyOn,
+  test,
+} from "bun:test";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
 import { eq } from "drizzle-orm";
@@ -78,6 +88,62 @@ describe("MailJob", () => {
     });
 
     expect(result).toBeNull();
+  });
+
+  test("reschedules the subscription trial reminder of an extended trial", async () => {
+    const organizationId = await createOrganization({ db, withAddress: false });
+
+    await db
+      .update(subscriptions)
+      .set({
+        status: SubscriptionStatus.TRIALING,
+        periodEnd: new Date(Date.now() + 40 * 24 * 60 * 60 * 1000),
+      })
+      .where(eq(subscriptions.organizationId, organizationId));
+
+    const trigger = spyOn(job, "trigger").mockResolvedValue({ jobId: crypto.randomUUID() });
+
+    const payload: Jobs["Mails"]["Payload"] = {
+      type: MailJobType.SubscriptionTrialReminder,
+      userId: TEST_USER_ID,
+      organizationId,
+      lang: DefaultTemplateLanguage.EN,
+    };
+
+    const result = await job.run({ payload });
+
+    expect(result).toBeNull();
+    expect(trigger).toHaveBeenCalledTimes(1);
+    expect(trigger).toHaveBeenCalledWith({ payload, delay: expect.any(Number) });
+
+    trigger.mockRestore();
+  });
+
+  test("does not reschedule the subscription trial reminder of a trial ending in a few days", async () => {
+    const organizationId = await createOrganization({ db, withAddress: false });
+
+    await db
+      .update(subscriptions)
+      .set({
+        status: SubscriptionStatus.TRIALING,
+        periodEnd: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+      })
+      .where(eq(subscriptions.organizationId, organizationId));
+
+    const trigger = spyOn(job, "trigger");
+
+    await job.run({
+      payload: {
+        type: MailJobType.SubscriptionTrialReminder,
+        userId: TEST_USER_ID,
+        organizationId,
+        lang: DefaultTemplateLanguage.EN,
+      },
+    });
+
+    expect(trigger).not.toHaveBeenCalled();
+
+    trigger.mockRestore();
   });
 
   describe("start", () => {

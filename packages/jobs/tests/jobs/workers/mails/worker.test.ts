@@ -8,6 +8,7 @@ import {
   DbSchema,
   DefaultTemplateLanguage,
   SubscriptionStatus,
+  TRIAL_REMINDER_DAYS,
 } from "@usenullish/nullish-schema/db";
 import { MailJobType } from "@usenullish/nullish-schema/jobs";
 import { MailType, type SendMail } from "@usenullish/nullish-schema/mail";
@@ -20,6 +21,8 @@ const db = drizzle({ client });
 
 const organizations = DbSchema.Core.Organizations.OrganizationsSchema;
 const subscriptions = DbSchema.Subscription.Subscriptions.SubscriptionsSchema;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 describe("MailsWorker", () => {
   const send = mock<SendMail["send"]>(async () => undefined);
@@ -67,7 +70,7 @@ describe("MailsWorker", () => {
 
     const result = await run({ organizationId });
 
-    expect(result.status).toBe("success");
+    expect(result).toEqual({ status: "success", result: { type: "executed" } });
     expect(send).toHaveBeenCalledTimes(1);
     expect(send).toHaveBeenCalledWith({
       type: MailType.SUBSCRIPTION_TRIAL_REMINDER,
@@ -84,7 +87,37 @@ describe("MailsWorker", () => {
 
     const result = await run({ organizationId });
 
-    expect(result.status).toBe("success");
+    expect(result).toEqual({ status: "success", result: { type: "skipped" } });
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  test("postpones the subscription trial reminder until a few days before the end of an extended trial", async () => {
+    const organizationId = await createOrganization({ db, withAddress: false });
+    const periodEnd = new Date(Date.now() + 40 * DAY_MS);
+
+    await db
+      .update(subscriptions)
+      .set({ status: SubscriptionStatus.TRIALING, periodEnd })
+      .where(eq(subscriptions.organizationId, organizationId));
+
+    const reminderAt = periodEnd.getTime() - TRIAL_REMINDER_DAYS * DAY_MS;
+
+    const before = Date.now();
+    const result = await run({ organizationId });
+    const after = Date.now();
+
+    expect(result).toEqual({
+      status: "success",
+      result: { type: "postponed", delay: expect.any(Number) },
+    });
+
+    const delay =
+      result.status === "success" && result.result.type === "postponed"
+        ? result.result.delay
+        : undefined;
+
+    expect(delay).toBeLessThanOrEqual(reminderAt - before);
+    expect(delay).toBeGreaterThanOrEqual(reminderAt - after);
     expect(send).not.toHaveBeenCalled();
   });
 
