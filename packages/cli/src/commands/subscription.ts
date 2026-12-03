@@ -13,6 +13,7 @@ import {
 import { helpSubscriptionPlan, subscriptionPlan } from "./_subscription/plan";
 import { helpSubscriptionSettings, subscriptionSettings } from "./_subscription/settings";
 import { helpSubscriptionTaxRate, subscriptionTaxRate } from "./_subscription/tax-rate";
+import { helpSubscriptionTrial, subscriptionTrial } from "./_subscription/trial";
 
 export const subscription = async (args?: string[]) => {
   const [subCommand] = args ?? [];
@@ -35,6 +36,9 @@ export const subscription = async (args?: string[]) => {
       break;
     case "tax-rate":
       await subscriptionTaxRate(args);
+      break;
+    case "trial":
+      await subscriptionTrial(args);
       break;
 
     default:
@@ -64,6 +68,9 @@ export const helpSubscription = (args?: string[]) => {
       break;
     case "tax-rate":
       helpSubscriptionTaxRate(args);
+      break;
+    case "trial":
+      helpSubscriptionTrial(args);
       break;
 
     default:

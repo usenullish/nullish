@@ -8,6 +8,7 @@ import {
   SUBSCRIPTION_PLAN_DESCRIPTION,
   SUBSCRIPTION_SETTINGS_DESCRIPTION,
   SUBSCRIPTION_TAX_RATE_DESCRIPTION,
+  SUBSCRIPTION_TRIAL_DESCRIPTION,
   TITLE_AND_VERSION,
 } from "../../_constants";
 import { log } from "../../utils/log";
@@ -21,6 +22,7 @@ Commands:
   ${cyan("plan")}                ${SUBSCRIPTION_PLAN_DESCRIPTION}
   ${cyan("settings")}            ${SUBSCRIPTION_SETTINGS_DESCRIPTION}
   ${cyan("tax-rate")}            ${SUBSCRIPTION_TAX_RATE_DESCRIPTION}
+  ${cyan("trial")}               ${SUBSCRIPTION_TRIAL_DESCRIPTION}
 
 Options:
   ${OPTION_HELP}
