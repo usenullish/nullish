@@ -220,6 +220,12 @@ describe("employees", () => {
   });
 
   describe("employees_language", () => {
+    test("accepts an employee without a language", async () => {
+      const [row] = await insertEmployee({ language: null });
+
+      expect(row?.language).toBeNull();
+    });
+
     test("rejects a language other than German, French, Italian or English", async () => {
       expect(causeMessage(await errorOf({ language: "es" }))).toContain("employees_language");
     });
