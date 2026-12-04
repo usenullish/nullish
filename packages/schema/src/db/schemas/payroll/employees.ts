@@ -58,9 +58,7 @@ export const EmployeesSchema = PayrollSchema.table(
       organizationId: table.organizationId,
       tableName: "employees",
     }),
-    pg
-      .uniqueIndex("employees_organization_number_uidx")
-      .on(table.organizationId, table.number),
+    pg.uniqueIndex("employees_organization_number_uidx").on(table.organizationId, table.number),
     pg.check("employees_number_positive", sql`${table.number} > 0`),
     pg
       .uniqueIndex("employees_organization_social_insurance_number_uidx")
@@ -71,18 +69,9 @@ export const EmployeesSchema = PayrollSchema.table(
       "employees_social_insurance_number_format",
       sql`${table.socialInsuranceNumber} ~ '^756\\.\\d{4}\\.\\d{4}\\.\\d{2}$'`,
     ),
-    pg.check(
-      "employees_last_name_not_blank",
-      sql`btrim(${table.lastName}) <> ''`,
-    ),
-    pg.check(
-      "employees_first_name_not_blank",
-      sql`btrim(${table.firstName}) <> ''`,
-    ),
-    pg.check(
-      "employees_nationality_format",
-      sql`${table.nationality} ~ '^([A-Z]{2}|11|22)$'`,
-    ),
+    pg.check("employees_last_name_not_blank", sql`btrim(${table.lastName}) <> ''`),
+    pg.check("employees_first_name_not_blank", sql`btrim(${table.firstName}) <> ''`),
+    pg.check("employees_nationality_format", sql`${table.nationality} ~ '^([A-Z]{2}|11|22)$'`),
     pg.check(
       "employees_residence_category_unless_swiss",
       sql`(${table.nationality} = 'CH') = (${table.residenceCategory} IS NULL)`,
@@ -99,10 +88,7 @@ export const EmployeesSchema = PayrollSchema.table(
       "employees_subdivision_in_switzerland",
       sql`${table.country} <> 'CH' OR ${table.subdivision} IS NOT NULL`,
     ),
-    pg.check(
-      "employees_language",
-      sql`${table.language} IN ('de', 'fr', 'it', 'en')`,
-    ),
+    pg.check("employees_language", sql`${table.language} IN ('de', 'fr', 'it', 'en')`),
   ],
 );
 
