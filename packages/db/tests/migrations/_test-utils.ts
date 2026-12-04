@@ -18,6 +18,9 @@ import {
   VatRemunerationMethod,
   VatType,
   LegalForm,
+  CivilStatus,
+  LegalSex,
+  WorkingTime,
 } from "@usenullish/nullish-schema/db";
 
 type TestDb = ReturnType<typeof drizzle>;
@@ -51,6 +54,8 @@ export const bankMovementJournalEntries =
   DbSchema.Banking.MovementJournal.MovementJournalEntriesSchema;
 export const migrations = DbSchema.Migration.Migrations.MigrationsSchema;
 export const migrationDatasets = DbSchema.Migration.Datasets.DatasetsSchema;
+export const employees = DbSchema.Payroll.Employees.EmployeesSchema;
+export const employments = DbSchema.Payroll.Employments.EmploymentsSchema;
 
 export const TEST_USER_ID = "user-00000000-0000-4000-8000-000000000000";
 export const TEST_OTHER_USER_ID = "user-11111111-1111-4111-8111-111111111111";
@@ -542,6 +547,53 @@ export const createMigration = async (db: TestDb, organizationId: string): Promi
   const [row] = await db
     .insert(migrations)
     .values({ organizationId, userId: TEST_USER_ID, provider: MigrationProvider.BEXIO })
+    .returning();
+  assertNonNullish(row);
+  return row.id;
+};
+
+export const employeeValues = (organizationId: string): typeof employees.$inferInsert => ({
+  organizationId,
+  lastName: "Muster",
+  firstName: "Hans",
+  legalSex: LegalSex.MALE,
+  bornOn: new Date("1990-01-01"),
+  nationality: "CH",
+  civilStatus: CivilStatus.SINGLE,
+  civilStatusOn: new Date("1990-01-01"),
+  postalCode: "3000",
+  city: "Bern",
+  country: "CH",
+  subdivision: "CH-BE",
+  language: "de",
+});
+
+export const createEmployee = async (db: TestDb, organizationId: string): Promise<string> => {
+  const [row] = await db.insert(employees).values(employeeValues(organizationId)).returning();
+  assertNonNullish(row);
+  return row.id;
+};
+
+export const createEmployment = async (
+  db: TestDb,
+  organizationId: string,
+  employeeId: string,
+  {
+    startOn = new Date("2026-01-01"),
+    endOn = null,
+  }: { startOn?: Date; endOn?: Nullable<Date> } = {},
+): Promise<string> => {
+  const [row] = await db
+    .insert(employments)
+    .values({
+      organizationId,
+      employeeId,
+      startOn,
+      endOn,
+      workingTime: WorkingTime.STEADY,
+      weeklyHours: 42,
+      activityRate: 100,
+    })
     .returning();
   assertNonNullish(row);
   return row.id;
