@@ -7,7 +7,6 @@ import { auditFields } from "../_audit";
 import { organizationPolicies } from "../_policies";
 import { addressFields } from "../_address";
 import { contactFields } from "../_communication";
-import { countryCode } from "../_country";
 import { languageCode } from "../_language";
 import { date } from "../_temporal";
 import { CivilStatus, LegalSex, ResidenceCategory } from "../../constants/employees";
