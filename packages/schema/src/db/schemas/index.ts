@@ -31,6 +31,10 @@ export * from "./banking/statements";
 export * from "./banking/movements";
 export * from "./banking/movement-journal";
 
+export * from "./payroll/_schema";
+export * from "./payroll/employees";
+export * from "./payroll/employments";
+
 export * from "./templates/_schema";
 export * from "./templates/ledger-accounts";
 export * from "./templates/vat-rates";
