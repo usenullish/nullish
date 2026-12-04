@@ -1,10 +1,21 @@
 import * as pg from "drizzle-orm/pg-core";
 import { countryCode } from "./_country";
 
-export const addressFields = () => ({
+const commonAddressFields = () => ({
   careOf: pg.text(),
   address: pg.text(),
+});
+
+export const addressFieldsOptional = () => ({
+  ...commonAddressFields(),
   postalCode: pg.text(),
   city: pg.text(),
   country: countryCode(),
+});
+
+export const addressFields = () => ({
+  ...commonAddressFields(),
+  postalCode: pg.text().notNull(),
+  city: pg.text().notNull(),
+  country: countryCode().notNull(),
 });

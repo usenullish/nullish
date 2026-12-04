@@ -7,7 +7,7 @@ import { auditFields } from "../_audit";
 import { organizationPolicies } from "../_policies";
 import { ClientType } from "../../constants/clients";
 import { vatNumber, vatNumberChecks } from "../_vat";
-import { addressFields } from "../_address";
+import { addressFieldsOptional } from "../_address";
 import { communicationFields } from "../_communication";
 
 export const clientType = BillingSchema.enum("client_type", ClientType);
@@ -19,7 +19,7 @@ export const ClientsSchema = BillingSchema.table(
     organizationId: organizationIdReference(),
     type: clientType().notNull().default(ClientType.COMPANY),
     name: pg.text().notNull(),
-    ...addressFields(),
+    ...addressFieldsOptional(),
     ...communicationFields(),
     vatNumber: vatNumber(),
     ...auditFields(),
