@@ -16,6 +16,8 @@ import * as InvoiceJournalSchema from "./schemas/billing/invoice-journal";
 import * as StatementsSchema from "./schemas/banking/statements";
 import * as MovementsSchema from "./schemas/banking/movements";
 import * as MovementJournalSchema from "./schemas/banking/movement-journal";
+import * as EmployeesSchema from "./schemas/payroll/employees";
+import * as EmploymentsSchema from "./schemas/payroll/employments";
 import * as VatSchema from "./schemas/core/vat";
 import * as AccountingSchema from "./schemas/core/accounting";
 import * as BankSchema from "./schemas/core/bank";
@@ -74,6 +76,10 @@ const DbSchema = {
     Statements: StatementsSchema,
     Movements: MovementsSchema,
     MovementJournal: MovementJournalSchema,
+  },
+  Payroll: {
+    Employees: EmployeesSchema,
+    Employments: EmploymentsSchema,
   },
   Metering: {
     LlmUsages: LlmUsagesSchema,
