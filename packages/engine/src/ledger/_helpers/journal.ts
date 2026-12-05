@@ -228,22 +228,10 @@ export const updateJournal = async ({
     return updated;
   };
 
-  const insertPosting = async ({
-    posting,
-    index,
-  }: {
-    posting: NewCompositesJournalPosting;
-    index: number;
-  }) => {
+  const insertPosting = async (posting: NewCompositesJournalPosting) => {
     const results = await tx
       .insert(DbSchema.Ledger.Journal.PostingsSchema)
-      .values({
-        ...posting,
-        organizationId: txEntry.organizationId,
-        journalEntryId: journalId,
-        // After the existing postings, by the update time, and in the order of the form.
-        createdAt: new Date(txEntry.updatedAt.getTime() + index),
-      })
+      .values({ ...posting, organizationId: txEntry.organizationId, journalEntryId: journalId })
       .returning();
 
     assertArrayExactlyOne(results);
@@ -261,9 +249,7 @@ export const updateJournal = async ({
   const insertPostings = async () => {
     const newPostings = postings.flatMap((posting) => ("id" in posting ? [] : [posting]));
 
-    return await Promise.all(
-      newPostings.map((posting, index) => insertPosting({ posting, index })),
-    );
+    return await Promise.all(newPostings.map(insertPosting));
   };
 
   await deletePostings();
