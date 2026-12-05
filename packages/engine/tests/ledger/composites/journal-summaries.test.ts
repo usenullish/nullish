@@ -280,4 +280,100 @@ describe("journal summaries", () => {
       expect(result).toEqual({ status: "success", result: { data: [] } });
     });
   });
+
+  describe("postings order", () => {
+    const posting = ({
+      accountId,
+      description,
+      debit,
+      credit,
+    }: {
+      accountId: string;
+      description: string;
+      debit: bigint;
+      credit: bigint;
+    }) => ({
+      accountId,
+      description,
+      currency: "CHF",
+      exchangeRate: EXCHANGE_RATE_ONE,
+      vatRateId: null,
+      debit,
+      credit,
+    });
+
+    const insertPostings = async ({
+      orgId,
+      postings,
+    }: {
+      orgId: string;
+      postings: ReturnType<typeof posting>[];
+    }): Promise<string> => {
+      const result = await DbCollectionJournal.create({
+        db,
+        userId: TEST_USER_ID,
+        foreignKeyId: orgId,
+      }).insert({
+        values: { entry: { validOn: new Date("2026-06-15"), reference: "ORDER" }, postings },
+      });
+
+      if (result.status === "error") {
+        throw result.err;
+      }
+
+      return result.result.entry.id;
+    };
+
+    test("finds the debit first for an entry of two postings entered credit first", async () => {
+      const { orgId, assetAccountId, incomeAccountId } = await setUpOrg();
+      const journalEntryId = await insertPostings({
+        orgId,
+        postings: [
+          posting({ accountId: incomeAccountId, description: "Credit", debit: 0n, credit: 10000n }),
+          posting({ accountId: assetAccountId, description: "Debit", debit: 10000n, credit: 0n }),
+        ],
+      });
+
+      const result = await DbJournalSummaries.create({ db, userId: TEST_USER_ID }).find({
+        pKey: journalEntryId,
+      });
+
+      if (result.status === "error") {
+        expect(true).toBeFalse();
+        return;
+      }
+
+      expect(result.result?.postings.map(({ description }) => description)).toEqual([
+        "Debit",
+        "Credit",
+      ]);
+    });
+
+    test("lists the debit first for an entry of two postings entered credit first", async () => {
+      const { orgId, assetAccountId, incomeAccountId } = await setUpOrg();
+      await insertPostings({
+        orgId,
+        postings: [
+          posting({ accountId: incomeAccountId, description: "Credit", debit: 0n, credit: 10000n }),
+          posting({ accountId: assetAccountId, description: "Debit", debit: 10000n, credit: 0n }),
+        ],
+      });
+
+      const result = await DbCollectionJournalSummaries.create({
+        db,
+        userId: TEST_USER_ID,
+        foreignKeyId: orgId,
+      }).list(LIST_QUERY);
+
+      if (result.status === "error") {
+        expect(true).toBeFalse();
+        return;
+      }
+
+      expect(result.result.data[0]?.postings.map(({ description }) => description)).toEqual([
+        "Debit",
+        "Credit",
+      ]);
+    });
+  });
 });

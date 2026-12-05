@@ -79,14 +79,24 @@ export const loadJournalSummaries = async ({
     .innerJoin(postingsTable, eq(postingsTable.id, postingManualVatPostingsTable.postingId))
     .where(inArray(postingsTable.journalEntryId, journalEntryIds));
 
-  return journals.map((journal) =>
+  // A simple entry always shows its debit first, then its credit, whatever order they were entered in,
+  // so that lists stay consistent. An entry with more postings shows them in the order they were
+  // created, i.e. as the user entered them.
+  const orderPostings = (postings: Journal["postings"]): Journal["postings"] =>
+    postings.length === 2
+      ? postings.toSorted((a, b) => Number(b.debit > 0n) - Number(a.debit > 0n))
+      : postings;
+
+  return journals.map(({ postings, entry, ...journal }) =>
     CompositesSchema.JournalSummariesSchema.SelectJournalSummariesSchema.parse({
       ...journal,
-      invoiceJournal: invoiceJournalByEntryId.get(journal.entry.id) ?? null,
-      periodJournal: periodJournalByEntryId.get(journal.entry.id) ?? null,
-      movementJournal: movementJournalByEntryId.get(journal.entry.id) ?? null,
+      entry,
+      postings: orderPostings(postings),
+      invoiceJournal: invoiceJournalByEntryId.get(entry.id) ?? null,
+      periodJournal: periodJournalByEntryId.get(entry.id) ?? null,
+      movementJournal: movementJournalByEntryId.get(entry.id) ?? null,
       vatPostings: vatPostings
-        .filter(({ journalEntryId }) => journalEntryId === journal.entry.id)
+        .filter(({ journalEntryId }) => journalEntryId === entry.id)
         .map(({ postingId, vatPostingId }) => ({ postingId, vatPostingId })),
     }),
   );
