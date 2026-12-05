@@ -1,0 +1,131 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
+import { SQL as BunSQL } from "bun";
+import { eq } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/bun-sql";
+import { envDbUrl } from "@usenullish/nullish-env";
+import {
+  LegalForm,
+  SalaryCertificateBox,
+  WageTypeContribution,
+  WageTypeKind,
+  SystemWageTypePurpose,
+} from "@usenullish/nullish-schema/db";
+import {
+  accountByCode,
+  contributionsOf,
+  createOrganization,
+  resetDb,
+  seedUsers,
+  systemWageTypes,
+  wageTypeByCode,
+  wageTypes,
+} from "../_test-utils";
+
+const client = new BunSQL(envDbUrl());
+const db = drizzle({ client });
+
+describe("seed_wage_types_for_organization", () => {
+  let organizationId: string;
+
+  beforeAll(async () => {
+    await resetDb(db);
+    await seedUsers(db);
+  });
+
+  afterAll(async () => {
+    await resetDb(db);
+    await client.close();
+  });
+
+  beforeEach(async () => {
+    organizationId = await createOrganization(db);
+  });
+
+  test("seeds the wage types of the template", async () => {
+    const rows = await db
+      .select({ code: wageTypes.code })
+      .from(wageTypes)
+      .where(eq(wageTypes.organizationId, organizationId));
+
+    expect(rows.map(({ code }) => code).toSorted()).toEqual([
+      "1000",
+      "1005",
+      "1200",
+      "1210",
+      "3000",
+      "5010",
+      "5012",
+      "5020",
+      "5040",
+      "5050",
+      "5060",
+      "6000",
+      "6070",
+    ]);
+  });
+
+  test("books a wage type on the account of the organization with the code of the template", async () => {
+    const wageType = await wageTypeByCode(db, organizationId, "1000");
+    const account = await accountByCode(db, organizationId, "5000");
+
+    expect(wageType.accountId).toBe(account.id);
+  });
+
+  test("copies how the monthly salary counts", async () => {
+    const wageType = await wageTypeByCode(db, organizationId, "1000");
+
+    expect(wageType.kind).toBe(WageTypeKind.EARNING);
+    expect(wageType.inGrossSalary).toBeTrue();
+    expect(await contributionsOf(db, wageType.id)).toEqual([
+      WageTypeContribution.ACCIDENT_INSURANCE,
+      WageTypeContribution.SICKNESS_INSURANCE,
+      WageTypeContribution.SOCIAL_SECURITY,
+    ]);
+    expect(wageType.salaryCertificateBox).toBe(SalaryCertificateBox.BOX_1);
+    expect(wageType.name).toBeNull();
+  });
+
+  test("seeds the child allowance outside of the social security", async () => {
+    const wageType = await wageTypeByCode(db, organizationId, "3000");
+    const account = await accountByCode(db, organizationId, "2271");
+
+    expect(wageType.inGrossSalary).toBeTrue();
+    expect(await contributionsOf(db, wageType.id)).toEqual([]);
+    expect(wageType.accountId).toBe(account.id);
+  });
+
+  test("seeds the contributions the payroll calculates as system wage types", async () => {
+    const rows = await db
+      .select({ purpose: systemWageTypes.purpose, code: wageTypes.code })
+      .from(systemWageTypes)
+      .innerJoin(wageTypes, eq(wageTypes.id, systemWageTypes.wageTypeId))
+      .where(eq(systemWageTypes.organizationId, organizationId));
+
+    expect(rows.toSorted((a, b) => a.code.localeCompare(b.code))).toEqual([
+      { purpose: SystemWageTypePurpose.SOCIAL_SECURITY_CONTRIBUTION, code: "5010" },
+      { purpose: SystemWageTypePurpose.UNEMPLOYMENT_INSURANCE_CONTRIBUTION, code: "5012" },
+      { purpose: SystemWageTypePurpose.ACCIDENT_INSURANCE_CONTRIBUTION, code: "5020" },
+      { purpose: SystemWageTypePurpose.SICKNESS_INSURANCE_CONTRIBUTION, code: "5040" },
+    ]);
+  });
+
+  test("seeds the social security contribution as a deduction in box 9", async () => {
+    const wageType = await wageTypeByCode(db, organizationId, "5010");
+
+    expect(wageType.kind).toBe(WageTypeKind.DEDUCTION);
+    expect(wageType.salaryCertificateBox).toBe(SalaryCertificateBox.BOX_9);
+  });
+
+  test("seeds the wage types of a sole proprietorship", async () => {
+    const soleProprietorshipId = await createOrganization(db, {
+      legalForm: LegalForm.SOLE_PROPRIETORSHIP,
+    });
+
+    const rows = await db
+      .select({ code: wageTypes.code })
+      .from(wageTypes)
+      .where(eq(wageTypes.organizationId, soleProprietorshipId));
+
+    expect(rows).toHaveLength(13);
+  });
+});

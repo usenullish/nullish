@@ -33,6 +33,15 @@ The name of a migration starts with its type:
 | `function`   | A function called directly in SQL                      |
 | `seed`       | Data population                                        |
 
+### Trigger order
+
+Postgres fires the triggers of the same event on a table in the alphabetical order of their names. These triggers depend on another one, so their names must keep this order:
+
+| Event                                | Trigger                                              | Fires after                                     | Because                                                                      |
+| ------------------------------------ | ---------------------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------- |
+| `AFTER INSERT ON core.organizations` | `seed_wage_types_on_organization_created`            | `seed_default_accounts_on_organization_created` | The wage types are booked on the seeded accounts                             |
+| `AFTER INSERT ON core.vat_methods`   | `seed_payment_method_vat_rates_after_methods_change` | `seed_common_vat_rates_after_methods_insert`    | The common rates are seeded first, unless the organization already has rates |
+
 ### List
 
 | Migration                                                                                                                                                                               | Change  | Domain       | Type       | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
