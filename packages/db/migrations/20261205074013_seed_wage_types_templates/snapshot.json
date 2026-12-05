@@ -1,6 +1,6 @@
 {
-  "id": "936f4e13-5742-46b7-a27f-e2a797421063",
-  "prevIds": ["7a52f3b5-5eb3-4225-85ed-399ba05353bf"],
+  "id": "b259c443-59b4-4ff5-87ba-785c1fed44ba",
+  "prevIds": ["37eacccc-e177-4cb5-a98d-c811781d055a"],
   "version": "8",
   "dialect": "postgres",
   "ddl": [
@@ -198,6 +198,31 @@
       "schema": "payroll"
     },
     {
+      "values": [
+        "1",
+        "2.1",
+        "2.2",
+        "2.3",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "9",
+        "10.1",
+        "10.2",
+        "12",
+        "13.1.1",
+        "13.1.2",
+        "13.2.1",
+        "13.2.2",
+        "13.2.3"
+      ],
+      "name": "salary_certificate_box",
+      "entityType": "enums",
+      "schema": "payroll"
+    },
+    {
       "values": ["self", "custom", "stripe"],
       "name": "subscription_provider",
       "entityType": "enums",
@@ -248,6 +273,17 @@
       "schema": "ledger"
     },
     {
+      "values": [
+        "social_security_contribution",
+        "unemployment_insurance_contribution",
+        "accident_insurance_contribution",
+        "sickness_insurance_contribution"
+      ],
+      "name": "system_wage_type_purpose",
+      "entityType": "enums",
+      "schema": "payroll"
+    },
+    {
       "values": ["220", "221", "225", "230", "280"],
       "name": "vat_declaration_box",
       "entityType": "enums",
@@ -287,6 +323,18 @@
       "name": "vat_type",
       "entityType": "enums",
       "schema": "core"
+    },
+    {
+      "values": ["social_security", "accident_insurance", "sickness_insurance"],
+      "name": "wage_type_contribution",
+      "entityType": "enums",
+      "schema": "payroll"
+    },
+    {
+      "values": ["earning", "deduction"],
+      "name": "wage_type_kind",
+      "entityType": "enums",
+      "schema": "payroll"
     },
     {
       "values": ["steady", "unsteady"],
@@ -560,6 +608,12 @@
     },
     {
       "isRlsEnabled": true,
+      "name": "system_wage_types",
+      "entityType": "tables",
+      "schema": "payroll"
+    },
+    {
+      "isRlsEnabled": true,
       "name": "template_contents",
       "entityType": "tables",
       "schema": "core"
@@ -593,6 +647,42 @@
       "name": "vat_settings",
       "entityType": "tables",
       "schema": "core"
+    },
+    {
+      "isRlsEnabled": true,
+      "name": "wage_type_contributions",
+      "entityType": "tables",
+      "schema": "payroll"
+    },
+    {
+      "isRlsEnabled": true,
+      "name": "wage_type_contributions",
+      "entityType": "tables",
+      "schema": "templates"
+    },
+    {
+      "isRlsEnabled": true,
+      "name": "wage_type_ledger_accounts",
+      "entityType": "tables",
+      "schema": "templates"
+    },
+    {
+      "isRlsEnabled": true,
+      "name": "wage_types",
+      "entityType": "tables",
+      "schema": "payroll"
+    },
+    {
+      "isRlsEnabled": true,
+      "name": "wage_types",
+      "entityType": "tables",
+      "schema": "templates"
+    },
+    {
+      "isRlsEnabled": true,
+      "name": "wages",
+      "entityType": "tables",
+      "schema": "payroll"
     },
     {
       "isRlsEnabled": false,
@@ -2284,7 +2374,7 @@
     {
       "type": "varchar(2)",
       "typeSchema": null,
-      "notNull": true,
+      "notNull": false,
       "dimensions": 0,
       "default": null,
       "generated": null,
@@ -5697,6 +5787,97 @@
       "identity": null,
       "name": "id",
       "entityType": "columns",
+      "schema": "payroll",
+      "table": "system_wage_types"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "organization_id",
+      "entityType": "columns",
+      "schema": "payroll",
+      "table": "system_wage_types"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "wage_type_id",
+      "entityType": "columns",
+      "schema": "payroll",
+      "table": "system_wage_types"
+    },
+    {
+      "type": "system_wage_type_purpose",
+      "typeSchema": "payroll",
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "purpose",
+      "entityType": "columns",
+      "schema": "payroll",
+      "table": "system_wage_types"
+    },
+    {
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "name": "created_at",
+      "entityType": "columns",
+      "schema": "payroll",
+      "table": "system_wage_types"
+    },
+    {
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "name": "updated_at",
+      "entityType": "columns",
+      "schema": "payroll",
+      "table": "system_wage_types"
+    },
+    {
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "1",
+      "generated": null,
+      "identity": null,
+      "name": "version",
+      "entityType": "columns",
+      "schema": "payroll",
+      "table": "system_wage_types"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "name": "id",
+      "entityType": "columns",
       "schema": "core",
       "table": "template_contents"
     },
@@ -6375,6 +6556,656 @@
       "entityType": "columns",
       "schema": "core",
       "table": "vat_settings"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "name": "id",
+      "entityType": "columns",
+      "schema": "payroll",
+      "table": "wage_type_contributions"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "organization_id",
+      "entityType": "columns",
+      "schema": "payroll",
+      "table": "wage_type_contributions"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "wage_type_id",
+      "entityType": "columns",
+      "schema": "payroll",
+      "table": "wage_type_contributions"
+    },
+    {
+      "type": "wage_type_contribution",
+      "typeSchema": "payroll",
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "contribution",
+      "entityType": "columns",
+      "schema": "payroll",
+      "table": "wage_type_contributions"
+    },
+    {
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "name": "created_at",
+      "entityType": "columns",
+      "schema": "payroll",
+      "table": "wage_type_contributions"
+    },
+    {
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "name": "updated_at",
+      "entityType": "columns",
+      "schema": "payroll",
+      "table": "wage_type_contributions"
+    },
+    {
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "1",
+      "generated": null,
+      "identity": null,
+      "name": "version",
+      "entityType": "columns",
+      "schema": "payroll",
+      "table": "wage_type_contributions"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "name": "id",
+      "entityType": "columns",
+      "schema": "templates",
+      "table": "wage_type_contributions"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "wage_type_id",
+      "entityType": "columns",
+      "schema": "templates",
+      "table": "wage_type_contributions"
+    },
+    {
+      "type": "wage_type_contribution",
+      "typeSchema": "payroll",
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "contribution",
+      "entityType": "columns",
+      "schema": "templates",
+      "table": "wage_type_contributions"
+    },
+    {
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "name": "created_at",
+      "entityType": "columns",
+      "schema": "templates",
+      "table": "wage_type_contributions"
+    },
+    {
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "name": "updated_at",
+      "entityType": "columns",
+      "schema": "templates",
+      "table": "wage_type_contributions"
+    },
+    {
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "1",
+      "generated": null,
+      "identity": null,
+      "name": "version",
+      "entityType": "columns",
+      "schema": "templates",
+      "table": "wage_type_contributions"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "name": "id",
+      "entityType": "columns",
+      "schema": "templates",
+      "table": "wage_type_ledger_accounts"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "wage_type_id",
+      "entityType": "columns",
+      "schema": "templates",
+      "table": "wage_type_ledger_accounts"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "ledger_account_id",
+      "entityType": "columns",
+      "schema": "templates",
+      "table": "wage_type_ledger_accounts"
+    },
+    {
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "name": "created_at",
+      "entityType": "columns",
+      "schema": "templates",
+      "table": "wage_type_ledger_accounts"
+    },
+    {
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "name": "updated_at",
+      "entityType": "columns",
+      "schema": "templates",
+      "table": "wage_type_ledger_accounts"
+    },
+    {
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "1",
+      "generated": null,
+      "identity": null,
+      "name": "version",
+      "entityType": "columns",
+      "schema": "templates",
+      "table": "wage_type_ledger_accounts"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "name": "id",
+      "entityType": "columns",
+      "schema": "payroll",
+      "table": "wage_types"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "organization_id",
+      "entityType": "columns",
+      "schema": "payroll",
+      "table": "wage_types"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "name",
+      "entityType": "columns",
+      "schema": "payroll",
+      "table": "wage_types"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "code",
+      "entityType": "columns",
+      "schema": "payroll",
+      "table": "wage_types"
+    },
+    {
+      "type": "wage_type_kind",
+      "typeSchema": "payroll",
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "kind",
+      "entityType": "columns",
+      "schema": "payroll",
+      "table": "wage_types"
+    },
+    {
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "name": "in_gross_salary",
+      "entityType": "columns",
+      "schema": "payroll",
+      "table": "wage_types"
+    },
+    {
+      "type": "salary_certificate_box",
+      "typeSchema": "payroll",
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "salary_certificate_box",
+      "entityType": "columns",
+      "schema": "payroll",
+      "table": "wage_types"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "account_id",
+      "entityType": "columns",
+      "schema": "payroll",
+      "table": "wage_types"
+    },
+    {
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "name": "created_at",
+      "entityType": "columns",
+      "schema": "payroll",
+      "table": "wage_types"
+    },
+    {
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "name": "updated_at",
+      "entityType": "columns",
+      "schema": "payroll",
+      "table": "wage_types"
+    },
+    {
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "1",
+      "generated": null,
+      "identity": null,
+      "name": "version",
+      "entityType": "columns",
+      "schema": "payroll",
+      "table": "wage_types"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "name": "id",
+      "entityType": "columns",
+      "schema": "templates",
+      "table": "wage_types"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "code",
+      "entityType": "columns",
+      "schema": "templates",
+      "table": "wage_types"
+    },
+    {
+      "type": "wage_type_kind",
+      "typeSchema": "payroll",
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "kind",
+      "entityType": "columns",
+      "schema": "templates",
+      "table": "wage_types"
+    },
+    {
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "name": "in_gross_salary",
+      "entityType": "columns",
+      "schema": "templates",
+      "table": "wage_types"
+    },
+    {
+      "type": "salary_certificate_box",
+      "typeSchema": "payroll",
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "salary_certificate_box",
+      "entityType": "columns",
+      "schema": "templates",
+      "table": "wage_types"
+    },
+    {
+      "type": "system_wage_type_purpose",
+      "typeSchema": "payroll",
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "purpose",
+      "entityType": "columns",
+      "schema": "templates",
+      "table": "wage_types"
+    },
+    {
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "name": "created_at",
+      "entityType": "columns",
+      "schema": "templates",
+      "table": "wage_types"
+    },
+    {
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "name": "updated_at",
+      "entityType": "columns",
+      "schema": "templates",
+      "table": "wage_types"
+    },
+    {
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "1",
+      "generated": null,
+      "identity": null,
+      "name": "version",
+      "entityType": "columns",
+      "schema": "templates",
+      "table": "wage_types"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "name": "id",
+      "entityType": "columns",
+      "schema": "payroll",
+      "table": "wages"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "organization_id",
+      "entityType": "columns",
+      "schema": "payroll",
+      "table": "wages"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "employment_id",
+      "entityType": "columns",
+      "schema": "payroll",
+      "table": "wages"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "wage_type_id",
+      "entityType": "columns",
+      "schema": "payroll",
+      "table": "wages"
+    },
+    {
+      "type": "date",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "start_on",
+      "entityType": "columns",
+      "schema": "payroll",
+      "table": "wages"
+    },
+    {
+      "type": "date",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "end_on",
+      "entityType": "columns",
+      "schema": "payroll",
+      "table": "wages"
+    },
+    {
+      "type": "numeric(10,3)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "quantity",
+      "entityType": "columns",
+      "schema": "payroll",
+      "table": "wages"
+    },
+    {
+      "type": "numeric(78,0)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "unit_price",
+      "entityType": "columns",
+      "schema": "payroll",
+      "table": "wages"
+    },
+    {
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "name": "created_at",
+      "entityType": "columns",
+      "schema": "payroll",
+      "table": "wages"
+    },
+    {
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "name": "updated_at",
+      "entityType": "columns",
+      "schema": "payroll",
+      "table": "wages"
+    },
+    {
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "1",
+      "generated": null,
+      "identity": null,
+      "name": "version",
+      "entityType": "columns",
+      "schema": "payroll",
+      "table": "wages"
     },
     {
       "type": "text",
@@ -8521,6 +9352,62 @@
       "nameExplicit": true,
       "columns": [
         {
+          "value": "organization_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "purpose",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "name": "system_wage_types_org_purpose_uidx",
+      "entityType": "indexes",
+      "schema": "payroll",
+      "table": "system_wage_types"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "organization_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "wage_type_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "name": "system_wage_types_org_wage_type_uidx",
+      "entityType": "indexes",
+      "schema": "payroll",
+      "table": "system_wage_types"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        {
           "value": "template_id",
           "isExpression": false,
           "asc": true,
@@ -8642,6 +9529,181 @@
       "entityType": "indexes",
       "schema": "core",
       "table": "vat_settings"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "wage_type_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "contribution",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "name": "wage_type_contributions_wage_type_contribution_uidx",
+      "entityType": "indexes",
+      "schema": "payroll",
+      "table": "wage_type_contributions"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "wage_type_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "contribution",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "name": "wage_type_contributions_templates_wage_type_contribution_uidx",
+      "entityType": "indexes",
+      "schema": "templates",
+      "table": "wage_type_contributions"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "wage_type_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "ledger_account_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "name": "wage_type_ledger_accounts_templates_wage_type_ledger_account_uidx",
+      "entityType": "indexes",
+      "schema": "templates",
+      "table": "wage_type_ledger_accounts"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "organization_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "code",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "name": "wage_types_organization_code_uidx",
+      "entityType": "indexes",
+      "schema": "payroll",
+      "table": "wage_types"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "code",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "name": "wage_types_templates_code_uidx",
+      "entityType": "indexes",
+      "schema": "templates",
+      "table": "wage_types"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "purpose",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": "\"purpose\" IS NOT NULL",
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "name": "wage_types_templates_purpose_uidx",
+      "entityType": "indexes",
+      "schema": "templates",
+      "table": "wage_types"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "employment_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "name": "wages_employment_idx",
+      "entityType": "indexes",
+      "schema": "payroll",
+      "table": "wages"
     },
     {
       "nameExplicit": true,
@@ -9898,6 +10960,32 @@
       "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
+      "name": "system_wage_types_organization_id_organizations_id_fkey",
+      "entityType": "fks",
+      "schema": "payroll",
+      "table": "system_wage_types"
+    },
+    {
+      "nameExplicit": false,
+      "columns": ["wage_type_id"],
+      "schemaTo": "payroll",
+      "tableTo": "wage_types",
+      "columnsTo": ["id"],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "name": "system_wage_types_wage_type_id_wage_types_id_fkey",
+      "entityType": "fks",
+      "schema": "payroll",
+      "table": "system_wage_types"
+    },
+    {
+      "nameExplicit": false,
+      "columns": ["organization_id"],
+      "schemaTo": "core",
+      "tableTo": "organizations",
+      "columnsTo": ["id"],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
       "name": "template_contents_organization_id_organizations_id_fkey",
       "entityType": "fks",
       "schema": "core",
@@ -9980,6 +11068,136 @@
       "entityType": "fks",
       "schema": "core",
       "table": "vat_settings"
+    },
+    {
+      "nameExplicit": false,
+      "columns": ["organization_id"],
+      "schemaTo": "core",
+      "tableTo": "organizations",
+      "columnsTo": ["id"],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "name": "wage_type_contributions_organization_id_organizations_id_fkey",
+      "entityType": "fks",
+      "schema": "payroll",
+      "table": "wage_type_contributions"
+    },
+    {
+      "nameExplicit": false,
+      "columns": ["wage_type_id"],
+      "schemaTo": "payroll",
+      "tableTo": "wage_types",
+      "columnsTo": ["id"],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "name": "wage_type_contributions_wage_type_id_wage_types_id_fkey",
+      "entityType": "fks",
+      "schema": "payroll",
+      "table": "wage_type_contributions"
+    },
+    {
+      "nameExplicit": false,
+      "columns": ["wage_type_id"],
+      "schemaTo": "templates",
+      "tableTo": "wage_types",
+      "columnsTo": ["id"],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "name": "wage_type_contributions_wage_type_id_wage_types_id_fkey",
+      "entityType": "fks",
+      "schema": "templates",
+      "table": "wage_type_contributions"
+    },
+    {
+      "nameExplicit": false,
+      "columns": ["wage_type_id"],
+      "schemaTo": "templates",
+      "tableTo": "wage_types",
+      "columnsTo": ["id"],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "name": "wage_type_ledger_accounts_wage_type_id_wage_types_id_fkey",
+      "entityType": "fks",
+      "schema": "templates",
+      "table": "wage_type_ledger_accounts"
+    },
+    {
+      "nameExplicit": false,
+      "columns": ["ledger_account_id"],
+      "schemaTo": "templates",
+      "tableTo": "ledger_accounts",
+      "columnsTo": ["id"],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "name": "wage_type_ledger_accounts_DMreWDWYHBP9_fkey",
+      "entityType": "fks",
+      "schema": "templates",
+      "table": "wage_type_ledger_accounts"
+    },
+    {
+      "nameExplicit": false,
+      "columns": ["organization_id"],
+      "schemaTo": "core",
+      "tableTo": "organizations",
+      "columnsTo": ["id"],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "name": "wage_types_organization_id_organizations_id_fkey",
+      "entityType": "fks",
+      "schema": "payroll",
+      "table": "wage_types"
+    },
+    {
+      "nameExplicit": false,
+      "columns": ["account_id"],
+      "schemaTo": "ledger",
+      "tableTo": "accounts",
+      "columnsTo": ["id"],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "name": "wage_types_account_id_accounts_id_fkey",
+      "entityType": "fks",
+      "schema": "payroll",
+      "table": "wage_types"
+    },
+    {
+      "nameExplicit": false,
+      "columns": ["organization_id"],
+      "schemaTo": "core",
+      "tableTo": "organizations",
+      "columnsTo": ["id"],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "name": "wages_organization_id_organizations_id_fkey",
+      "entityType": "fks",
+      "schema": "payroll",
+      "table": "wages"
+    },
+    {
+      "nameExplicit": false,
+      "columns": ["employment_id"],
+      "schemaTo": "payroll",
+      "tableTo": "employments",
+      "columnsTo": ["id"],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "name": "wages_employment_id_employments_id_fkey",
+      "entityType": "fks",
+      "schema": "payroll",
+      "table": "wages"
+    },
+    {
+      "nameExplicit": false,
+      "columns": ["wage_type_id"],
+      "schemaTo": "payroll",
+      "tableTo": "wage_types",
+      "columnsTo": ["id"],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "name": "wages_wage_type_id_wage_types_id_fkey",
+      "entityType": "fks",
+      "schema": "payroll",
+      "table": "wages"
     },
     {
       "nameExplicit": false,
@@ -10375,6 +11593,14 @@
     {
       "columns": ["id"],
       "nameExplicit": false,
+      "name": "system_wage_types_pkey",
+      "schema": "payroll",
+      "table": "system_wage_types",
+      "entityType": "pks"
+    },
+    {
+      "columns": ["id"],
+      "nameExplicit": false,
       "name": "template_contents_pkey",
       "schema": "core",
       "table": "template_contents",
@@ -10418,6 +11644,54 @@
       "name": "vat_settings_pkey",
       "schema": "core",
       "table": "vat_settings",
+      "entityType": "pks"
+    },
+    {
+      "columns": ["id"],
+      "nameExplicit": false,
+      "name": "wage_type_contributions_pkey",
+      "schema": "payroll",
+      "table": "wage_type_contributions",
+      "entityType": "pks"
+    },
+    {
+      "columns": ["id"],
+      "nameExplicit": false,
+      "name": "wage_type_contributions_pkey",
+      "schema": "templates",
+      "table": "wage_type_contributions",
+      "entityType": "pks"
+    },
+    {
+      "columns": ["id"],
+      "nameExplicit": false,
+      "name": "wage_type_ledger_accounts_pkey",
+      "schema": "templates",
+      "table": "wage_type_ledger_accounts",
+      "entityType": "pks"
+    },
+    {
+      "columns": ["id"],
+      "nameExplicit": false,
+      "name": "wage_types_pkey",
+      "schema": "payroll",
+      "table": "wage_types",
+      "entityType": "pks"
+    },
+    {
+      "columns": ["id"],
+      "nameExplicit": false,
+      "name": "wage_types_pkey",
+      "schema": "templates",
+      "table": "wage_types",
+      "entityType": "pks"
+    },
+    {
+      "columns": ["id"],
+      "nameExplicit": false,
+      "name": "wages_pkey",
+      "schema": "payroll",
+      "table": "wages",
       "entityType": "pks"
     },
     {
@@ -10907,6 +12181,27 @@
       "entityType": "checks",
       "schema": "core",
       "table": "vat_settings"
+    },
+    {
+      "value": "\"end_on\" >= \"start_on\"",
+      "name": "wages_end_after_start",
+      "entityType": "checks",
+      "schema": "payroll",
+      "table": "wages"
+    },
+    {
+      "value": "\"quantity\" >= 0",
+      "name": "wages_quantity_non_negative",
+      "entityType": "checks",
+      "schema": "payroll",
+      "table": "wages"
+    },
+    {
+      "value": "\"unit_price\" >= 0",
+      "name": "wages_unit_price_non_negative",
+      "entityType": "checks",
+      "schema": "payroll",
+      "table": "wages"
     },
     {
       "superuser": false,
@@ -12862,6 +14157,61 @@
       "as": "PERMISSIVE",
       "for": "SELECT",
       "roles": ["authenticated_user"],
+      "using": "\"payroll\".\"system_wage_types\".\"organization_id\" IN (\n  SELECT organization_id FROM core.memberships\n  WHERE user_id = auth.current_user_id()\n)",
+      "withCheck": null,
+      "name": "system_wage_types_select_policy",
+      "entityType": "policies",
+      "schema": "payroll",
+      "table": "system_wage_types"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "UPDATE",
+      "roles": ["authenticated_user"],
+      "using": "\"payroll\".\"system_wage_types\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
+      "withCheck": null,
+      "name": "system_wage_types_update_policy",
+      "entityType": "policies",
+      "schema": "payroll",
+      "table": "system_wage_types"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "DELETE",
+      "roles": ["authenticated_user"],
+      "using": "\"payroll\".\"system_wage_types\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
+      "withCheck": null,
+      "name": "system_wage_types_delete_policy",
+      "entityType": "policies",
+      "schema": "payroll",
+      "table": "system_wage_types"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "INSERT",
+      "roles": ["authenticated_user"],
+      "using": null,
+      "withCheck": "\"payroll\".\"system_wage_types\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
+      "name": "system_wage_types_insert_policy",
+      "entityType": "policies",
+      "schema": "payroll",
+      "table": "system_wage_types"
+    },
+    {
+      "as": "RESTRICTIVE",
+      "for": "ALL",
+      "roles": ["authenticated_user"],
+      "using": "subscription.organization_subscription_is_valid(\"payroll\".\"system_wage_types\".\"organization_id\")",
+      "withCheck": "subscription.organization_subscription_is_valid(\"payroll\".\"system_wage_types\".\"organization_id\")",
+      "name": "system_wage_types_subscription_policy",
+      "entityType": "policies",
+      "schema": "payroll",
+      "table": "system_wage_types"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "SELECT",
+      "roles": ["authenticated_user"],
       "using": "\"core\".\"template_contents\".\"organization_id\" IN (\n  SELECT organization_id FROM core.memberships\n  WHERE user_id = auth.current_user_id()\n)",
       "withCheck": null,
       "name": "template_contents_select_policy",
@@ -13176,6 +14526,303 @@
       "entityType": "policies",
       "schema": "core",
       "table": "vat_settings"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "SELECT",
+      "roles": ["authenticated_user"],
+      "using": "\"payroll\".\"wage_type_contributions\".\"organization_id\" IN (\n  SELECT organization_id FROM core.memberships\n  WHERE user_id = auth.current_user_id()\n)",
+      "withCheck": null,
+      "name": "wage_type_contributions_select_policy",
+      "entityType": "policies",
+      "schema": "payroll",
+      "table": "wage_type_contributions"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "UPDATE",
+      "roles": ["authenticated_user"],
+      "using": "\"payroll\".\"wage_type_contributions\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
+      "withCheck": null,
+      "name": "wage_type_contributions_update_policy",
+      "entityType": "policies",
+      "schema": "payroll",
+      "table": "wage_type_contributions"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "DELETE",
+      "roles": ["authenticated_user"],
+      "using": "\"payroll\".\"wage_type_contributions\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
+      "withCheck": null,
+      "name": "wage_type_contributions_delete_policy",
+      "entityType": "policies",
+      "schema": "payroll",
+      "table": "wage_type_contributions"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "INSERT",
+      "roles": ["authenticated_user"],
+      "using": null,
+      "withCheck": "\"payroll\".\"wage_type_contributions\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
+      "name": "wage_type_contributions_insert_policy",
+      "entityType": "policies",
+      "schema": "payroll",
+      "table": "wage_type_contributions"
+    },
+    {
+      "as": "RESTRICTIVE",
+      "for": "ALL",
+      "roles": ["authenticated_user"],
+      "using": "subscription.organization_subscription_is_valid(\"payroll\".\"wage_type_contributions\".\"organization_id\")",
+      "withCheck": "subscription.organization_subscription_is_valid(\"payroll\".\"wage_type_contributions\".\"organization_id\")",
+      "name": "wage_type_contributions_subscription_policy",
+      "entityType": "policies",
+      "schema": "payroll",
+      "table": "wage_type_contributions"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "SELECT",
+      "roles": ["authenticated_user"],
+      "using": "true",
+      "withCheck": null,
+      "name": "wage_type_contributions_templates_select_policy",
+      "entityType": "policies",
+      "schema": "templates",
+      "table": "wage_type_contributions"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "INSERT",
+      "roles": ["authenticated_user"],
+      "using": null,
+      "withCheck": "false",
+      "name": "wage_type_contributions_templates_insert_policy",
+      "entityType": "policies",
+      "schema": "templates",
+      "table": "wage_type_contributions"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "UPDATE",
+      "roles": ["authenticated_user"],
+      "using": "false",
+      "withCheck": null,
+      "name": "wage_type_contributions_templates_update_policy",
+      "entityType": "policies",
+      "schema": "templates",
+      "table": "wage_type_contributions"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "DELETE",
+      "roles": ["authenticated_user"],
+      "using": "false",
+      "withCheck": null,
+      "name": "wage_type_contributions_templates_delete_policy",
+      "entityType": "policies",
+      "schema": "templates",
+      "table": "wage_type_contributions"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "SELECT",
+      "roles": ["authenticated_user"],
+      "using": "true",
+      "withCheck": null,
+      "name": "wage_type_ledger_accounts_templates_select_policy",
+      "entityType": "policies",
+      "schema": "templates",
+      "table": "wage_type_ledger_accounts"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "INSERT",
+      "roles": ["authenticated_user"],
+      "using": null,
+      "withCheck": "false",
+      "name": "wage_type_ledger_accounts_templates_insert_policy",
+      "entityType": "policies",
+      "schema": "templates",
+      "table": "wage_type_ledger_accounts"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "UPDATE",
+      "roles": ["authenticated_user"],
+      "using": "false",
+      "withCheck": null,
+      "name": "wage_type_ledger_accounts_templates_update_policy",
+      "entityType": "policies",
+      "schema": "templates",
+      "table": "wage_type_ledger_accounts"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "DELETE",
+      "roles": ["authenticated_user"],
+      "using": "false",
+      "withCheck": null,
+      "name": "wage_type_ledger_accounts_templates_delete_policy",
+      "entityType": "policies",
+      "schema": "templates",
+      "table": "wage_type_ledger_accounts"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "SELECT",
+      "roles": ["authenticated_user"],
+      "using": "\"payroll\".\"wage_types\".\"organization_id\" IN (\n  SELECT organization_id FROM core.memberships\n  WHERE user_id = auth.current_user_id()\n)",
+      "withCheck": null,
+      "name": "wage_types_select_policy",
+      "entityType": "policies",
+      "schema": "payroll",
+      "table": "wage_types"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "UPDATE",
+      "roles": ["authenticated_user"],
+      "using": "\"payroll\".\"wage_types\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
+      "withCheck": null,
+      "name": "wage_types_update_policy",
+      "entityType": "policies",
+      "schema": "payroll",
+      "table": "wage_types"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "DELETE",
+      "roles": ["authenticated_user"],
+      "using": "\"payroll\".\"wage_types\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
+      "withCheck": null,
+      "name": "wage_types_delete_policy",
+      "entityType": "policies",
+      "schema": "payroll",
+      "table": "wage_types"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "INSERT",
+      "roles": ["authenticated_user"],
+      "using": null,
+      "withCheck": "\"payroll\".\"wage_types\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
+      "name": "wage_types_insert_policy",
+      "entityType": "policies",
+      "schema": "payroll",
+      "table": "wage_types"
+    },
+    {
+      "as": "RESTRICTIVE",
+      "for": "ALL",
+      "roles": ["authenticated_user"],
+      "using": "subscription.organization_subscription_is_valid(\"payroll\".\"wage_types\".\"organization_id\")",
+      "withCheck": "subscription.organization_subscription_is_valid(\"payroll\".\"wage_types\".\"organization_id\")",
+      "name": "wage_types_subscription_policy",
+      "entityType": "policies",
+      "schema": "payroll",
+      "table": "wage_types"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "SELECT",
+      "roles": ["authenticated_user"],
+      "using": "true",
+      "withCheck": null,
+      "name": "wage_types_templates_select_policy",
+      "entityType": "policies",
+      "schema": "templates",
+      "table": "wage_types"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "INSERT",
+      "roles": ["authenticated_user"],
+      "using": null,
+      "withCheck": "false",
+      "name": "wage_types_templates_insert_policy",
+      "entityType": "policies",
+      "schema": "templates",
+      "table": "wage_types"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "UPDATE",
+      "roles": ["authenticated_user"],
+      "using": "false",
+      "withCheck": null,
+      "name": "wage_types_templates_update_policy",
+      "entityType": "policies",
+      "schema": "templates",
+      "table": "wage_types"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "DELETE",
+      "roles": ["authenticated_user"],
+      "using": "false",
+      "withCheck": null,
+      "name": "wage_types_templates_delete_policy",
+      "entityType": "policies",
+      "schema": "templates",
+      "table": "wage_types"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "SELECT",
+      "roles": ["authenticated_user"],
+      "using": "\"payroll\".\"wages\".\"organization_id\" IN (\n  SELECT organization_id FROM core.memberships\n  WHERE user_id = auth.current_user_id()\n)",
+      "withCheck": null,
+      "name": "wages_select_policy",
+      "entityType": "policies",
+      "schema": "payroll",
+      "table": "wages"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "UPDATE",
+      "roles": ["authenticated_user"],
+      "using": "\"payroll\".\"wages\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
+      "withCheck": null,
+      "name": "wages_update_policy",
+      "entityType": "policies",
+      "schema": "payroll",
+      "table": "wages"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "DELETE",
+      "roles": ["authenticated_user"],
+      "using": "\"payroll\".\"wages\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
+      "withCheck": null,
+      "name": "wages_delete_policy",
+      "entityType": "policies",
+      "schema": "payroll",
+      "table": "wages"
+    },
+    {
+      "as": "PERMISSIVE",
+      "for": "INSERT",
+      "roles": ["authenticated_user"],
+      "using": null,
+      "withCheck": "\"payroll\".\"wages\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
+      "name": "wages_insert_policy",
+      "entityType": "policies",
+      "schema": "payroll",
+      "table": "wages"
+    },
+    {
+      "as": "RESTRICTIVE",
+      "for": "ALL",
+      "roles": ["authenticated_user"],
+      "using": "subscription.organization_subscription_is_valid(\"payroll\".\"wages\".\"organization_id\")",
+      "withCheck": "subscription.organization_subscription_is_valid(\"payroll\".\"wages\".\"organization_id\")",
+      "name": "wages_subscription_policy",
+      "entityType": "policies",
+      "schema": "payroll",
+      "table": "wages"
     },
     {
       "definition": "\n  WITH RECURSIVE \n  account_closure AS (\n    -- Base case: Every account maps to itself\n    SELECT\n      \"ledger\".\"accounts\".\"id\" AS account_id,\n      \"ledger\".\"accounts\".\"id\" AS ancestor_id,\n      \"ledger\".\"accounts\".\"organization_id\" AS organization_id\n    FROM \"ledger\".\"accounts\"\n\n    UNION ALL\n\n  -- Recursive step: Step up the tree using parent_id\n    SELECT\n      child.account_id,\n      curr.\"parent_id\" AS ancestor_id,\n      child.organization_id\n    FROM account_closure child\n    JOIN \"ledger\".\"accounts\" curr ON curr.\"id\" = child.ancestor_id\n    WHERE curr.\"parent_id\" IS NOT NULL\n  )\n, posting_periods AS ((select \"ledger\".\"postings\".\"account_id\", \"ledger\".\"periods\".\"id\" as \"period_id\", \"ledger\".\"postings\".\"debit\", \"ledger\".\"postings\".\"credit\", \"ledger\".\"postings\".\"exchange_rate\", \"base_currencies\".\"decimals\" - \"core\".\"currencies\".\"decimals\" as \"decimals_shift\" from \"ledger\".\"postings\" inner join \"ledger\".\"journal_entries\" on \"ledger\".\"journal_entries\".\"id\" = \"ledger\".\"postings\".\"journal_entry_id\" inner join \"core\".\"currencies\" on \"core\".\"currencies\".\"code\" = \"ledger\".\"postings\".\"currency\" inner join \"core\".\"accounting_settings\" on \"core\".\"accounting_settings\".\"organization_id\" = \"ledger\".\"journal_entries\".\"organization_id\" inner join \"core\".\"currencies\" \"base_currencies\" on \"base_currencies\".\"code\" = \"core\".\"accounting_settings\".\"base_currency\" inner join \"ledger\".\"periods\" on ((\"ledger\".\"periods\".\"organization_id\" = \"ledger\".\"journal_entries\".\"organization_id\") and (\"ledger\".\"journal_entries\".\"valid_on\" between \"ledger\".\"periods\".\"start_on\" and \"ledger\".\"periods\".\"end_on\")))), account_balances_cte AS ((select \"ledger\".\"accounts\".\"organization_id\", \"ledger\".\"periods\".\"id\" as \"period_id\", \"ledger\".\"accounts\".\"id\" as \"account_id\", \"ledger\".\"accounts\".\"parent_id\", \"ledger\".\"accounts\".\"code\", \"ledger\".\"accounts\".\"name\", \"ledger\".\"accounts\".\"type\", (COALESCE(SUM(ROUND(posting_periods.debit * posting_periods.exchange_rate * power(10::numeric, posting_periods.decimals_shift))), 0))::numeric(78, 0) as \"total_debit\", (COALESCE(SUM(ROUND(posting_periods.credit * posting_periods.exchange_rate * power(10::numeric, posting_periods.decimals_shift))), 0))::numeric(78, 0) as \"total_credit\", (\n      CASE\n            WHEN \"ledger\".\"accounts\".\"type\" = 'asset' OR \"ledger\".\"accounts\".\"type\" = 'expense'\n      THEN COALESCE(SUM(ROUND(posting_periods.debit * posting_periods.exchange_rate * power(10::numeric, posting_periods.decimals_shift))), 0) - COALESCE(SUM(ROUND(posting_periods.credit * posting_periods.exchange_rate * power(10::numeric, posting_periods.decimals_shift))), 0)\n      ELSE\n      COALESCE(SUM(ROUND(posting_periods.credit * posting_periods.exchange_rate * power(10::numeric, posting_periods.decimals_shift))), 0) - COALESCE(SUM(ROUND(posting_periods.debit * posting_periods.exchange_rate * power(10::numeric, posting_periods.decimals_shift))), 0)\n      END\n    )::numeric(78, 0) as \"balance\", now() as \"computed_at\" from \"ledger\".\"accounts\" inner join \"ledger\".\"periods\" on \"ledger\".\"periods\".\"organization_id\" = \"ledger\".\"accounts\".\"organization_id\" left join account_closure on ((account_closure.ancestor_id = \"ledger\".\"accounts\".\"id\") and (account_closure.organization_id = \"ledger\".\"accounts\".\"organization_id\")) left join posting_periods on ((posting_periods.account_id = account_closure.account_id) and (posting_periods.period_id = \"ledger\".\"periods\".\"id\")) group by \"ledger\".\"accounts\".\"organization_id\", \"ledger\".\"accounts\".\"id\", \"ledger\".\"accounts\".\"parent_id\", \"ledger\".\"accounts\".\"code\", \"ledger\".\"accounts\".\"name\", \"ledger\".\"accounts\".\"type\", \"ledger\".\"periods\".\"id\" having COALESCE(SUM(ROUND(posting_periods.debit * posting_periods.exchange_rate * power(10::numeric, posting_periods.decimals_shift))), 0) != 0 OR COALESCE(SUM(ROUND(posting_periods.credit * posting_periods.exchange_rate * power(10::numeric, posting_periods.decimals_shift))), 0) != 0))\n  SELECT * FROM account_balances_cte\n",
