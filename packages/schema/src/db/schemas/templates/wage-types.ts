@@ -6,6 +6,7 @@ import { primaryKey } from "../_common";
 import { readonlyPolicies } from "../_policies";
 import { wageTypeContribution, wageTypeFields } from "../payroll/wage-types";
 import { systemWageTypePurpose } from "../payroll/wage-types-system";
+import { LedgerAccountsTemplatesSchema } from "./ledger-accounts";
 
 export const WageTypesTemplatesSchema = TemplatesSchema.table(
   "wage_types",
@@ -13,7 +14,6 @@ export const WageTypesTemplatesSchema = TemplatesSchema.table(
     id: primaryKey(),
     ...wageTypeFields(),
     purpose: systemWageTypePurpose(),
-    accountCode: pg.text().notNull(),
     ...auditFields(),
   },
   (table) => [
@@ -26,18 +26,49 @@ export const WageTypesTemplatesSchema = TemplatesSchema.table(
   ],
 );
 
+const wageTypeTemplateIdReference = () =>
+  pg
+    .uuid()
+    .references(() => WageTypesTemplatesSchema.id)
+    .notNull();
+
+/**
+ * When an organization is created, it gets its accounts from the account templates and its wage
+ * types from the wage type templates. Each wage type needs one of those accounts. Pointing to the
+ * account template, instead of just writing its code, makes sure that account exists: an account
+ * template can't be deleted while a wage type still points to it.
+ */
+export const WageTypeLedgerAccountsTemplatesSchema = TemplatesSchema.table(
+  "wage_type_ledger_accounts",
+  {
+    id: primaryKey(),
+    wageTypeId: wageTypeTemplateIdReference(),
+    ledgerAccountId: pg
+      .uuid()
+      .references(() => LedgerAccountsTemplatesSchema.id)
+      .notNull(),
+    ...auditFields(),
+  },
+  (table) => [
+    pg
+      .uniqueIndex("wage_type_ledger_accounts_templates_wage_type_ledger_account_uidx")
+      .on(table.wageTypeId, table.ledgerAccountId),
+    ...readonlyPolicies({ tableName: "wage_type_ledger_accounts_templates" }),
+  ],
+);
+
 export const WageTypeContributionsTemplatesSchema = TemplatesSchema.table(
   "wage_type_contributions",
   {
     id: primaryKey(),
-    code: pg.text().notNull(),
+    wageTypeId: wageTypeTemplateIdReference(),
     contribution: wageTypeContribution().notNull(),
     ...auditFields(),
   },
   (table) => [
     pg
-      .uniqueIndex("wage_type_contributions_templates_code_contribution_uidx")
-      .on(table.code, table.contribution),
+      .uniqueIndex("wage_type_contributions_templates_wage_type_contribution_uidx")
+      .on(table.wageTypeId, table.contribution),
     ...readonlyPolicies({ tableName: "wage_type_contributions_templates" }),
   ],
 );
