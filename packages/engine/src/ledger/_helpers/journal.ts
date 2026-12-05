@@ -2,6 +2,7 @@ import {
   assertArrayAtLeastOne,
   assertArrayAtMostOne,
   assertArrayExactlyOne,
+  isArrayAtLeastOne,
   isArrayEmpty,
   isNullish,
   nonNullish,
@@ -13,7 +14,7 @@ import type { SelectManyFilterArgs, Tx } from "@usenullish/nullish-db";
 import { DbSchema } from "@usenullish/nullish-schema/db";
 import { selectMany } from "@usenullish/nullish-db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
-import { and, eq, gte, inArray, lte, notInArray, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, lte, notInArray, sql, type SQL } from "drizzle-orm";
 import { EngineError } from "../../errors";
 import { ilikeContains } from "../../_query/helpers";
 
@@ -79,12 +80,7 @@ export const findJournalById = async ({
     return undefined;
   }
 
-  const postings = await selectMany({
-    tx,
-    table: DbSchema.Ledger.Journal.PostingsSchema,
-    schema: RecordsSchema.Ledger.PostingsSchema.SelectPostingsSchema,
-    where: eq(DbSchema.Ledger.Journal.PostingsSchema.journalEntryId, entry.id),
-  });
+  const postings = await listOrderedPostings({ tx, journalIds: [entry.id] });
 
   return CompositesSchema.JournalSchema.SelectJournalSchema.parse({ entry, postings });
 };
@@ -110,18 +106,15 @@ export const listJournals = async ({
     ...queryArgs,
   });
 
-  if (isArrayEmpty(entries)) {
+  const journalIds = entries.map(({ id }) => id);
+
+  if (!isArrayAtLeastOne(journalIds)) {
     return [];
   }
 
-  const postings = await selectMany({
+  const postings = await listOrderedPostings({
     tx,
-    table: DbSchema.Ledger.Journal.PostingsSchema,
-    schema: RecordsSchema.Ledger.PostingsSchema.SelectPostingsSchema,
-    where: inArray(
-      DbSchema.Ledger.Journal.PostingsSchema.journalEntryId,
-      entries.map(({ id }) => id),
-    ),
+    journalIds,
   });
 
   return entries.map((entry) =>
@@ -158,10 +151,12 @@ export const insertJournal = async ({
   const txPostings = await tx
     .insert(DbSchema.Ledger.Journal.PostingsSchema)
     .values(
-      postings.map((posting) => ({
+      postings.map((posting, index) => ({
         ...posting,
         organizationId: txEntry.organizationId,
         journalEntryId: txEntry.id,
+        // The postings are listed by creation date, which would be the same for all those of a transaction.
+        createdAt: new Date(txEntry.createdAt.getTime() + index),
       })),
     )
     .returning();
@@ -233,10 +228,22 @@ export const updateJournal = async ({
     return updated;
   };
 
-  const insertPosting = async (posting: NewCompositesJournalPosting) => {
+  const insertPosting = async ({
+    posting,
+    index,
+  }: {
+    posting: NewCompositesJournalPosting;
+    index: number;
+  }) => {
     const results = await tx
       .insert(DbSchema.Ledger.Journal.PostingsSchema)
-      .values({ ...posting, organizationId: txEntry.organizationId, journalEntryId: journalId })
+      .values({
+        ...posting,
+        organizationId: txEntry.organizationId,
+        journalEntryId: journalId,
+        // After the existing postings, by the update time, and in the order of the form.
+        createdAt: new Date(txEntry.updatedAt.getTime() + index),
+      })
       .returning();
 
     assertArrayExactlyOne(results);
@@ -254,7 +261,9 @@ export const updateJournal = async ({
   const insertPostings = async () => {
     const newPostings = postings.flatMap((posting) => ("id" in posting ? [] : [posting]));
 
-    return await Promise.all(newPostings.map(insertPosting));
+    return await Promise.all(
+      newPostings.map((posting, index) => insertPosting({ posting, index })),
+    );
   };
 
   await deletePostings();
@@ -330,14 +339,36 @@ export const listPostings = async ({
   tx: Tx;
   journalId: SelectRecordPosting["journalEntryId"];
 }): Promise<SelectRecordPostings> => {
+  const postings = await listOrderedPostings({ tx, journalIds: [journalId] });
+
+  assertArrayAtLeastOne(postings);
+
+  return postings;
+};
+
+const listOrderedPostings = async ({
+  tx,
+  journalIds,
+}: {
+  tx: Tx;
+  journalIds: [SelectRecordPosting["journalEntryId"], ...SelectRecordPosting["journalEntryId"][]];
+}) => {
+  const where =
+    journalIds.length > 1
+      ? inArray(DbSchema.Ledger.Journal.PostingsSchema.journalEntryId, journalIds)
+      : eq(DbSchema.Ledger.Journal.PostingsSchema.journalEntryId, journalIds[0]);
+
   const postings = await selectMany({
     tx,
     table: DbSchema.Ledger.Journal.PostingsSchema,
     schema: RecordsSchema.Ledger.PostingsSchema.SelectPostingsSchema,
-    where: eq(DbSchema.Ledger.Journal.PostingsSchema.journalEntryId, journalId),
+    where,
+    orderBy: [
+      asc(DbSchema.Ledger.Journal.PostingsSchema.createdAt),
+      desc(DbSchema.Ledger.Journal.PostingsSchema.debit),
+      desc(DbSchema.Ledger.Journal.PostingsSchema.credit),
+    ],
   });
-
-  assertArrayAtLeastOne(postings);
 
   return postings;
 };

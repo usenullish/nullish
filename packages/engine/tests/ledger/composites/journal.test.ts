@@ -375,6 +375,59 @@ describe("DbJournal", () => {
       expect(result.result.postings[2]?.journalEntryId).toBe(entry.id);
     });
 
+    test("finds the added postings after the existing ones, in the order given", async () => {
+      const {
+        journal: { entry, postings },
+      } = await createCase();
+      const [debit, credit] = postings;
+      assertNonNullish(debit);
+      assertNonNullish(credit);
+
+      const result = await store.update({
+        pKey: entry.id,
+        values: {
+          entry: toEntry(entry),
+          postings: [
+            ...postings.map(toUpdatePosting),
+            {
+              accountId: credit.accountId,
+              description: "Added credit side",
+              currency: "CHF",
+              exchangeRate: EXCHANGE_RATE_ONE,
+              vatRateId: null,
+              debit: 0n,
+              credit: 3000n,
+            },
+            {
+              accountId: debit.accountId,
+              description: "Added debit side",
+              currency: "CHF",
+              exchangeRate: EXCHANGE_RATE_ONE,
+              vatRateId: null,
+              debit: 3000n,
+              credit: 0n,
+            },
+          ],
+        },
+      });
+
+      expect(result.status).toBe("success");
+
+      const found = await store.find({ pKey: entry.id });
+
+      if (found.status === "error") {
+        expect(true).toBeFalse();
+        return;
+      }
+
+      expect(found.result?.postings.map(({ description }) => description)).toEqual([
+        "Debit side",
+        "Credit side",
+        "Added credit side",
+        "Added debit side",
+      ]);
+    });
+
     test("removes the postings left out", async () => {
       const {
         journal: { entry, postings },
@@ -756,6 +809,127 @@ describe("DbJournal", () => {
       }
 
       expect(idsOf(result.result.data)).toEqual([entryIds.payment]);
+    });
+  });
+
+  describe("postings order", () => {
+    let orderStore: DbCollectionJournal;
+    let orderOrgId: string;
+    let orderDebitId: string;
+    let orderCreditId: string;
+
+    const posting = ({
+      accountId,
+      description,
+      debit,
+      credit,
+    }: {
+      accountId: string;
+      description: string;
+      debit: bigint;
+      credit: bigint;
+    }) => ({
+      accountId,
+      description,
+      currency: "CHF",
+      exchangeRate: EXCHANGE_RATE_ONE,
+      vatRateId: null,
+      debit,
+      credit,
+    });
+
+    const insertCreditFirst = async (): Promise<SelectJournal> => {
+      const result = await orderStore.insert({
+        values: {
+          entry: { validOn: new Date("2026-06-15"), reference: "ORDER" },
+          postings: [
+            posting({
+              accountId: orderCreditId,
+              description: "First credit",
+              debit: 0n,
+              credit: 6000n,
+            }),
+            posting({
+              accountId: orderDebitId,
+              description: "Debit",
+              debit: 10000n,
+              credit: 0n,
+            }),
+            posting({
+              accountId: orderCreditId,
+              description: "Second credit",
+              debit: 0n,
+              credit: 4000n,
+            }),
+          ],
+        },
+      });
+
+      if (result.status === "error") {
+        throw result.err;
+      }
+
+      return result.result;
+    };
+
+    const descriptionsOf = (postings: SelectJournal["postings"]) =>
+      postings.map(({ description }) => description);
+
+    beforeAll(async () => {
+      orderOrgId = await createOrganization(db, TEST_USER_ID);
+
+      await db.insert(periods).values({
+        organizationId: orderOrgId,
+        startOn: new Date("2026-01-01"),
+        endOn: new Date("2026-12-31"),
+      });
+
+      [orderDebitId, orderCreditId] = await leafAccountIds(orderOrgId);
+
+      orderStore = DbCollectionJournal.create({
+        db,
+        userId: TEST_USER_ID,
+        foreignKeyId: orderOrgId,
+      });
+    });
+
+    test("finds the postings in the order they were inserted", async () => {
+      const { entry } = await insertCreditFirst();
+
+      const result = await store.find({ pKey: entry.id });
+
+      if (result.status === "error") {
+        expect(true).toBeFalse();
+        return;
+      }
+
+      expect(descriptionsOf(result.result?.postings ?? [])).toEqual([
+        "First credit",
+        "Debit",
+        "Second credit",
+      ]);
+    });
+
+    test("lists the postings in the order they were inserted", async () => {
+      const { entry } = await insertCreditFirst();
+
+      const result = await orderStore.list({
+        pagination: { limit: 100, offset: 0 },
+        sort: { field: "createdAt", direction: "asc" },
+      });
+
+      if (result.status === "error") {
+        expect(true).toBeFalse();
+        return;
+      }
+
+      const journal = result.result.data.find(({ entry: { id } }) => id === entry.id);
+
+      expect(descriptionsOf(journal?.postings ?? [])).toEqual([
+        "First credit",
+        "Debit",
+        "Second credit",
+      ]);
     });
   });
 
