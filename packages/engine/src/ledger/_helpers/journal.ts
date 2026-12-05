@@ -151,12 +151,10 @@ export const insertJournal = async ({
   const txPostings = await tx
     .insert(DbSchema.Ledger.Journal.PostingsSchema)
     .values(
-      postings.map((posting, index) => ({
+      postings.map((posting) => ({
         ...posting,
         organizationId: txEntry.organizationId,
         journalEntryId: txEntry.id,
-        // The postings are listed by creation date, which would be the same for all those of a transaction.
-        createdAt: new Date(txEntry.createdAt.getTime() + index),
       })),
     )
     .returning();
