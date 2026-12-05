@@ -455,6 +455,53 @@ describe("journal VAT postings", () => {
     });
   });
 
+  describe("creation order", () => {
+    test("stamps the VAT postings after the postings of the entry, one millisecond apart", async () => {
+      const accounts = await createCase({ paymentMethod: VatPaymentMethod.EFFECTIVE });
+      const rateId = await vatRateId({ organizationId: accounts.organizationId, code: "VM81" });
+
+      const journal = await insertOrThrow({
+        organizationId: accounts.organizationId,
+        values: purchase({ ...accounts, amount: 10810n, vatRateId: rateId }),
+      });
+
+      const createdAt = journal.entry.createdAt.getTime();
+      const generated = await generatedOf(journal);
+
+      expect(generated.map((posting) => posting.createdAt.getTime())).toEqual([
+        createdAt + 2,
+        createdAt + 3,
+      ]);
+    });
+
+    test("stamps the regenerated VAT postings after the postings of the updated entry", async () => {
+      const accounts = await createCase({ paymentMethod: VatPaymentMethod.EFFECTIVE });
+      const rateId = await vatRateId({ organizationId: accounts.organizationId, code: "VM81" });
+
+      const journal = await insertOrThrow({
+        organizationId: accounts.organizationId,
+        values: purchase({ ...accounts, amount: 10810n, vatRateId: rateId }),
+      });
+
+      const vatPostingIds = await vatPostingIdsOf(journal.entry.id);
+
+      const updated = await updateOrThrow({
+        journal,
+        postings: journal.postings
+          .filter(({ id }) => !vatPostingIds.includes(id))
+          .map(toUpdatePosting),
+      });
+
+      const updatedAt = updated.entry.updatedAt.getTime();
+      const generated = await generatedOf(updated);
+
+      expect(generated.map((posting) => posting.createdAt.getTime())).toEqual([
+        updatedAt + 2,
+        updatedAt + 3,
+      ]);
+    });
+  });
+
   describe("update and delete", () => {
     test("regenerates the VAT postings from the updated amount without duplicating them", async () => {
       const accounts = await createCase({ paymentMethod: VatPaymentMethod.EFFECTIVE });

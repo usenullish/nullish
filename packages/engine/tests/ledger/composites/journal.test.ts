@@ -375,6 +375,60 @@ describe("DbJournal", () => {
       expect(result.result.postings[2]?.journalEntryId).toBe(entry.id);
     });
 
+    test("stamps the added postings after the existing ones, by the update time and in the order given", async () => {
+      const {
+        journal: { entry, postings },
+      } = await createCase();
+      const [debit, credit] = postings;
+      assertNonNullish(debit);
+      assertNonNullish(credit);
+
+      const result = await store.update({
+        pKey: entry.id,
+        values: {
+          entry: toEntry(entry),
+          postings: [
+            ...postings.map(toUpdatePosting),
+            {
+              accountId: credit.accountId,
+              description: "Added credit side",
+              currency: "CHF",
+              exchangeRate: EXCHANGE_RATE_ONE,
+              vatRateId: null,
+              debit: 0n,
+              credit: 3000n,
+            },
+            {
+              accountId: debit.accountId,
+              description: "Added debit side",
+              currency: "CHF",
+              exchangeRate: EXCHANGE_RATE_ONE,
+              vatRateId: null,
+              debit: 3000n,
+              credit: 0n,
+            },
+          ],
+        },
+      });
+
+      if (result.status === "error") {
+        expect(true).toBeFalse();
+        return;
+      }
+
+      const updatedAt = result.result.entry.updatedAt.getTime();
+      const added = result.result.postings.filter(({ id }) => id !== debit.id && id !== credit.id);
+
+      expect(added.map(({ description }) => description)).toEqual([
+        "Added credit side",
+        "Added debit side",
+      ]);
+      expect(added.map(({ createdAt }) => createdAt.getTime())).toEqual([updatedAt, updatedAt + 1]);
+      expect(updatedAt).toBeGreaterThan(
+        Math.max(debit.createdAt.getTime(), credit.createdAt.getTime()),
+      );
+    });
+
     test("removes the postings left out", async () => {
       const {
         journal: { entry, postings },
@@ -569,6 +623,26 @@ describe("DbJournal", () => {
 
       expect(result.result.entry.organizationId).toBe(orgId);
       expect(result.result.postings).toHaveLength(2);
+    });
+
+    test("stamps the postings one millisecond apart from the entry creation, in the order given", async () => {
+      const result = await collectionStore.insert({ values: journalValues({}) });
+
+      if (result.status === "error") {
+        expect(true).toBeFalse();
+        return;
+      }
+
+      const createdAt = result.result.entry.createdAt.getTime();
+
+      expect(result.result.postings.map(({ description }) => description)).toEqual([
+        "Debit side",
+        "Credit side",
+      ]);
+      expect(result.result.postings.map(({ createdAt }) => createdAt.getTime())).toEqual([
+        createdAt,
+        createdAt + 1,
+      ]);
     });
 
     test("returns an error Result when the postings do not balance", async () => {

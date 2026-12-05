@@ -59,15 +59,15 @@ export interface InsertedVatPosting {
 
 export const insertVatPostings = async ({
   tx,
-  entry,
+  journal: { entry, postings },
   preparedVatPostings,
 }: {
   tx: Tx;
-  entry: Journal["entry"];
+  journal: Journal;
   preparedVatPostings: PreparedVatPosting[];
 }): Promise<InsertedVatPosting[]> =>
   await Promise.all(
-    preparedVatPostings.map(async ({ postingId, vatPosting }) => {
+    preparedVatPostings.map(async ({ postingId, vatPosting }, index) => {
       const inserted = await insertMany({
         tx,
         table: DbSchema.Ledger.Journal.PostingsSchema,
@@ -75,6 +75,9 @@ export const insertVatPostings = async ({
           ...vatPosting,
           organizationId: entry.organizationId,
           journalEntryId: entry.id,
+          // After the postings of the user, which are listed by creation date.
+          // Similar approach as for the postings of an inserted journal or invoice lines.
+          createdAt: new Date(entry.updatedAt.getTime() + postings.length + index),
         },
         returningSchema: RecordsSchema.Ledger.PostingsSchema.SelectPostingsSchema,
       });
