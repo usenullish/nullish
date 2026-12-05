@@ -364,7 +364,10 @@ const listOrderedPostings = async ({
     schema: RecordsSchema.Ledger.PostingsSchema.SelectPostingsSchema,
     where,
     orderBy: [
+      // Similarly to invoices with lines, we want to show postings as the user adds them to their journal.
       asc(DbSchema.Ledger.Journal.PostingsSchema.createdAt),
+      // Debit and credit ordering is here as fallback in case some postings have similar created_at date
+      // which can be the case with early alpha version of the application.
       desc(DbSchema.Ledger.Journal.PostingsSchema.debit),
       desc(DbSchema.Ledger.Journal.PostingsSchema.credit),
     ],
