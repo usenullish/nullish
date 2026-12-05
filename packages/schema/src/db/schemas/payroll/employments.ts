@@ -51,3 +51,9 @@ export const EmploymentsSchema = PayrollSchema.table(
     pg.check("employments_activity_rate_positive", sql`${table.activityRate} > 0`),
   ],
 );
+
+export const employmentIdCascadeReference = () =>
+  pg
+    .uuid()
+    .references(() => EmploymentsSchema.id, { onDelete: "cascade" })
+    .notNull();

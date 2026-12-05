@@ -34,10 +34,14 @@ export * from "./banking/movement-journal";
 export * from "./payroll/_schema";
 export * from "./payroll/employees";
 export * from "./payroll/employments";
+export * from "./payroll/wage-types";
+export * from "./payroll/wage-types-system";
+export * from "./payroll/wages";
 
 export * from "./templates/_schema";
 export * from "./templates/ledger-accounts";
 export * from "./templates/vat-rates";
+export * from "./templates/wage-types";
 
 export * from "./auth/auth";
 

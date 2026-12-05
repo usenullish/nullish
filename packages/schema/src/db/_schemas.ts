@@ -18,6 +18,9 @@ import * as MovementsSchema from "./schemas/banking/movements";
 import * as MovementJournalSchema from "./schemas/banking/movement-journal";
 import * as EmployeesSchema from "./schemas/payroll/employees";
 import * as EmploymentsSchema from "./schemas/payroll/employments";
+import * as WageTypesSchema from "./schemas/payroll/wage-types";
+import * as WagesSchema from "./schemas/payroll/wages";
+import * as SystemWageTypesSchema from "./schemas/payroll/wage-types-system";
 import * as VatSchema from "./schemas/core/vat";
 import * as AccountingSchema from "./schemas/core/accounting";
 import * as BankSchema from "./schemas/core/bank";
@@ -80,6 +83,9 @@ const DbSchema = {
   Payroll: {
     Employees: EmployeesSchema,
     Employments: EmploymentsSchema,
+    WageTypes: WageTypesSchema,
+    Wages: WagesSchema,
+    SystemWageTypes: SystemWageTypesSchema,
   },
   Metering: {
     LlmUsages: LlmUsagesSchema,
