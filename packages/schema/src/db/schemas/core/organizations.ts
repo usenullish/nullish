@@ -4,7 +4,7 @@ import { auditFields } from "../_audit";
 import { CoreSchema } from "./_schema";
 import { primaryKey } from "../_common";
 import { legalForm } from "./legal";
-import { addressFields } from "../_address";
+import { addressFieldsOptional } from "../_address";
 import { communicationFields } from "../_communication";
 import { timestamp } from "../_temporal";
 import { coreOrganizationPolicies } from "../_policies";
@@ -15,7 +15,7 @@ export const OrganizationsSchema = CoreSchema.table(
     id: primaryKey(),
     name: pg.text().notNull(),
     legalForm: legalForm().notNull(),
-    ...addressFields(),
+    ...addressFieldsOptional(),
     ...communicationFields(),
     deletedAt: timestamp(),
     ...auditFields(),
