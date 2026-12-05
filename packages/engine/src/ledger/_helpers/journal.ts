@@ -151,10 +151,13 @@ export const insertJournal = async ({
   const txPostings = await tx
     .insert(DbSchema.Ledger.Journal.PostingsSchema)
     .values(
-      postings.map((posting) => ({
+      postings.map((posting, index) => ({
         ...posting,
         organizationId: txEntry.organizationId,
         journalEntryId: txEntry.id,
+        // The postings are listed by creation date, which would be the same for all those of a transaction.
+        // Similar approach as for invoices lines.
+        createdAt: new Date(txEntry.createdAt.getTime() + index),
       })),
     )
     .returning();
@@ -226,10 +229,22 @@ export const updateJournal = async ({
     return updated;
   };
 
-  const insertPosting = async (posting: NewCompositesJournalPosting) => {
+  const insertPosting = async ({
+    posting,
+    index,
+  }: {
+    posting: NewCompositesJournalPosting;
+    index: number;
+  }) => {
     const results = await tx
       .insert(DbSchema.Ledger.Journal.PostingsSchema)
-      .values({ ...posting, organizationId: txEntry.organizationId, journalEntryId: journalId })
+      .values({
+        ...posting,
+        organizationId: txEntry.organizationId,
+        journalEntryId: journalId,
+        // After the existing postings, by the update time, and in the order of the form.
+        createdAt: new Date(txEntry.updatedAt.getTime() + index),
+      })
       .returning();
 
     assertArrayExactlyOne(results);
@@ -247,7 +262,9 @@ export const updateJournal = async ({
   const insertPostings = async () => {
     const newPostings = postings.flatMap((posting) => ("id" in posting ? [] : [posting]));
 
-    return await Promise.all(newPostings.map(insertPosting));
+    return await Promise.all(
+      newPostings.map((posting, index) => insertPosting({ posting, index })),
+    );
   };
 
   await deletePostings();

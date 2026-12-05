@@ -132,7 +132,7 @@ export abstract class JournalOperation {
     // 2. Insert the postings for the journal that are generated
     const insertedVatPostings = await insertVatPostings({
       tx: this._tx,
-      entry: journal.entry,
+      journal,
       preparedVatPostings,
     });
 
