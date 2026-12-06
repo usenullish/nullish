@@ -78,9 +78,9 @@ export const InvoiceTemplateDataSchema = z.strictObject({
         description: SelectLinesSchema.shape.description,
         quantity: z.string().describe("Quantity, formatted in the language of the document"),
         unitPrice: z.string().describe("Unit price, formatted with its currency"),
-        amount: z
+        total: z
           .string()
-          .describe("Amount of the line, negative for a discount, formatted with its currency"),
+          .describe("Total of the line, negative for a discount, formatted with its currency"),
       }),
     ),
     qrBill: z

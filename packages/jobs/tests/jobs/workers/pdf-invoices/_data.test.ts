@@ -174,21 +174,21 @@ describe("buildInvoiceTemplateData", () => {
     expect(vatRate).toBeNull();
   });
 
-  test("formats the quantity, the unit price and the amount of the lines in their order", () => {
+  test("formats the quantity, the unit price and the total of the lines in their order", () => {
     expect(build().nullish.lines).toEqual([
       {
         type: InvoiceLineType.ITEM,
         description: "Consulting",
         quantity: "2.5",
         unitPrice: "$12.50",
-        amount: "$31.25",
+        total: "$31.25",
       },
       {
         type: InvoiceLineType.DISCOUNT,
         description: "Loyalty",
         quantity: "1",
         unitPrice: "$5.00",
-        amount: "-$5.00",
+        total: "-$5.00",
       },
     ]);
   });

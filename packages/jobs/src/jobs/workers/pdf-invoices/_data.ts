@@ -118,6 +118,8 @@ export const buildInvoiceTemplateData = ({
         issueOn: formatDate({ locale, date: invoice.issueOn }),
         dueOn: isNullish(invoice.dueOn) ? null : formatDate({ locale, date: invoice.dueOn }),
         currency: invoice.currency,
+        roundingDifference:
+          totals.roundingDifference === 0n ? null : toAmount(totals.roundingDifference),
         subtotal: toAmount(totals.subtotal),
         vat: isNullish(vatRate) ? null : toAmount(totals.vat),
         vatRate: isNullish(vatRate)
@@ -125,7 +127,7 @@ export const buildInvoiceTemplateData = ({
           : `${toDecimal({ value: `${vatRate.rate}`, maximumFractionDigits: RATE_DECIMALS })} %`,
         total: toAmount(totals.total),
       },
-      lines: lines.map(({ type, description, quantity, unitPrice }) => ({
+      lines: lines.map(({ type, description, quantity, unitPrice, total }) => ({
         type,
         description,
         quantity: toDecimal({
@@ -133,6 +135,7 @@ export const buildInvoiceTemplateData = ({
           maximumFractionDigits: QUANTITY_DECIMALS,
         }),
         unitPrice: toAmount(unitPrice),
+        total: toAmount(total),
       })),
       qrBill,
     },
