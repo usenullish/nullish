@@ -1,7 +1,7 @@
 import { describe, expect, test, beforeEach, beforeAll, afterAll } from "bun:test";
 import * as z from "zod";
 import { SQL as BunSQL } from "bun";
-import { eq, sql } from "drizzle-orm";
+import { asc, eq, sql } from "drizzle-orm";
 import { pgTable, text, uuid, timestamp, integer } from "drizzle-orm/pg-core";
 import { drizzle } from "drizzle-orm/bun-sql";
 import {
@@ -9,11 +9,13 @@ import {
   countMany,
   deleteMany,
   insertMany,
+  selectAll,
   selectMany,
   updateMany,
 } from "../../src/helpers/statements";
 import { envDbUrl } from "@usenullish/nullish-env";
 import { assertNonNullish } from "@usenullish/nullish-common";
+import { QUERY_MAX_PAGINATION } from "@usenullish/nullish-schema/db";
 
 const table = pgTable("test_statements_widgets", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -122,6 +124,49 @@ describe("statements integration tests", () => {
           }),
         ),
       ).rejects.toThrow();
+    });
+  });
+
+  describe("selectAll", () => {
+    test("returns every row in order across pages", async () => {
+      const names = Array.from(
+        { length: QUERY_MAX_PAGINATION + 1 },
+        (_, index) => `widget-${String(index).padStart(4, "0")}`,
+      );
+      await db.insert(table).values(names.map((name) => ({ name })));
+
+      const rows = await db.transaction(async (tx) =>
+        selectAll({ tx, table, schema: RowSchema, orderBy: [asc(table.name)] }),
+      );
+
+      expect(rows.map(({ name }) => name)).toEqual(names.map((name) => name.toUpperCase()));
+    });
+
+    test("threads the where clause into each page", async () => {
+      const [inserted] = await db.insert(table).values({ name: "alpha" }).returning();
+      await db.insert(table).values({ name: "beta" });
+
+      assertNonNullish(inserted);
+
+      const rows = await db.transaction(async (tx) =>
+        selectAll({
+          tx,
+          table,
+          schema: RowSchema,
+          where: eq(table.id, inserted.id),
+          orderBy: [asc(table.name)],
+        }),
+      );
+
+      expect(rows.map(({ name }) => name)).toEqual(["ALPHA"]);
+    });
+
+    test("returns an empty array when there are no rows", async () => {
+      const rows = await db.transaction(async (tx) =>
+        selectAll({ tx, table, schema: RowSchema, orderBy: [asc(table.name)] }),
+      );
+
+      expect(rows).toEqual([]);
     });
   });
 
