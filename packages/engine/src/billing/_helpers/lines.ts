@@ -32,24 +32,6 @@ export const getLines = async ({
   return lines;
 };
 
-const selectLines = async ({
-  tx,
-  invoiceId,
-  where,
-  ...queryArgs
-}: {
-  tx: Tx;
-  invoiceId: Invoice["id"];
-  where?: SQL;
-} & SelectManyFilterArgs): Promise<Lines> =>
-  await selectMany({
-    tx,
-    table: DbSchema.Billing.Invoices.LinesSchema,
-    schema: RecordsSchema.Billing.InvoicesSchema.SelectLinesSchema,
-    where: and(eq(DbSchema.Billing.Invoices.LinesSchema.invoiceId, invoiceId), where),
-    ...queryArgs,
-  });
-
 export const listAllLines = async ({
   tx,
   invoiceId,
@@ -65,20 +47,27 @@ export const listAllLines = async ({
     orderBy: [asc(DbSchema.Billing.Invoices.LinesSchema.createdAt)],
   });
 
-// TODO: rename to listLines
-export const listLinesWithFilters = async ({
+export const listLines = async ({
+  tx,
   filters,
-  ...rest
+  invoiceId,
+  ...queryArgs
 }: {
   tx: Tx;
   invoiceId: Invoice["id"];
   filters: Option<FilterLines>;
 } & Required<SelectManyFilterArgs>): Promise<Lines> =>
-  await selectLines({
-    ...rest,
-    where: isNullish(filters?.type)
-      ? undefined
-      : eq(DbSchema.Billing.Invoices.LinesSchema.type, filters.type),
+  await selectMany({
+    tx,
+    table: DbSchema.Billing.Invoices.LinesSchema,
+    schema: RecordsSchema.Billing.InvoicesSchema.SelectLinesSchema,
+    where: and(
+      eq(DbSchema.Billing.Invoices.LinesSchema.invoiceId, invoiceId),
+      isNullish(filters?.type)
+        ? undefined
+        : eq(DbSchema.Billing.Invoices.LinesSchema.type, filters.type),
+    ),
+    ...queryArgs,
   });
 
 export const insertLines = async ({

@@ -6,7 +6,7 @@ import { type Composites, CompositesSchema } from "@usenullish/nullish-schema/co
 import { getColumns } from "drizzle-orm";
 import type { DbCollectionStoreInitArgs, DbListArgs, DbListResult } from "../../store";
 import { parseQueryArgs } from "../../_query/helpers";
-import { listAllLines, listLinesWithFilters } from "../_helpers/lines";
+import { listAllLines, listLines } from "../_helpers/lines";
 import { computeLineAmount } from "../_helpers/invoice-amounts";
 
 type Line = Records["Billing"]["Lines"]["Select"];
@@ -49,7 +49,7 @@ export class DbCollectionLineSummaries extends DbUserContext {
         : CompositesSchema.LineSummariesSchema.FilterLineSummariesSchema.parse(filters);
 
       return await this._withAuth<DbListResult<LineSummary>>(async (tx) => {
-        const lines = await listLinesWithFilters({
+        const lines = await listLines({
           tx,
           invoiceId: this.#invoiceId,
           filters: parsedFilters,

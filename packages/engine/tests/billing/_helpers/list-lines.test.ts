@@ -5,11 +5,7 @@ import { asc } from "drizzle-orm";
 import { DbSchema, InvoiceLineType } from "@usenullish/nullish-schema/db";
 import type { Records } from "@usenullish/nullish-schema/records";
 import { getInvoice } from "../../../src/billing/_helpers/invoices";
-import {
-  insertLines,
-  listAllLines,
-  listLinesWithFilters,
-} from "../../../src/billing/_helpers/lines";
+import { insertLines, listAllLines, listLines } from "../../../src/billing/_helpers/lines";
 import { envDbUrl } from "@usenullish/nullish-env";
 import {
   createClient,
@@ -106,7 +102,7 @@ describe("listLines", () => {
     );
 
     const lines = await db.transaction((tx) =>
-      listLinesWithFilters({
+      listLines({
         tx,
         invoiceId: invoice.id,
         ...queryArgs,
@@ -127,7 +123,7 @@ describe("listLines", () => {
     );
 
     const lines = await db.transaction((tx) =>
-      listLinesWithFilters({
+      listLines({
         tx,
         invoiceId: invoice.id,
         ...queryArgs,
