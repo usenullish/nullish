@@ -33,6 +33,18 @@ The name of a migration starts with its type:
 | `function`   | A function called directly in SQL                      |
 | `seed`       | Data population                                        |
 
+### Computed columns
+
+Some columns are computed by a trigger from other columns and tables, and always overwritten, whatever the caller sets. They carry no naming marker, only a comment on the column. A generated column cannot read another table, so a trigger computes them instead:
+
+| Column                                   | Computed by                              | From                                                  |
+| ---------------------------------------- | ---------------------------------------- | ----------------------------------------------------- |
+| `payroll.lines.amount`                   | `compute_lines_amount`                   | The quantity × the unit price                         |
+| `payroll.statutory_contributions.amount` | `compute_statutory_contributions_amount` | The base × the rate of `statutory_contribution_rates` |
+| `payroll.contributions.amount`           | `compute_contributions_amount`           | The base × the rate of `contribution_rates`           |
+
+All three are rounded by `payroll.round_payslip_amount`, as `core.payroll_settings` says when the payslip is in the base currency of the organization, to the unit otherwise.
+
 ### Trigger order
 
 Postgres fires the triggers of the same event on a table in the alphabetical order of their names. These triggers depend on another one, so their names must keep this order:

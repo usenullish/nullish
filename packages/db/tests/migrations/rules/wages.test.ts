@@ -34,6 +34,7 @@ describe("wages", () => {
         startOn: new Date("2026-01-01"),
         quantity: 1,
         unitPrice: 700000n,
+        currency: "CHF",
         ...values,
       })
       .returning();
@@ -187,6 +188,27 @@ describe("wages", () => {
         .catch((e: unknown) => e);
 
       expect(causeMessage(error)).toContain("wages_wage_type_id");
+    });
+  });
+
+  describe("check_wages_currency", () => {
+    test("rejects a wage in another currency than an overlapping wage of the employment", async () => {
+      await createWage(db, organizationId, employmentId, monthlySalaryId);
+      const { id: lumpSumExpensesId } = await wageTypeByCode(db, organizationId, "6070");
+
+      expect(
+        causeMessage(await errorOf({ wageTypeId: lumpSumExpensesId, currency: "EUR" })),
+      ).toContain("must be in the currency of the other wages of its employment");
+    });
+
+    test("accepts another currency once the previous wages ended", async () => {
+      await createWage(db, organizationId, employmentId, monthlySalaryId, {
+        endOn: new Date("2026-06-30"),
+      });
+
+      const [row] = await insertWage({ startOn: new Date("2026-07-01"), currency: "EUR" });
+
+      expect(row?.currency).toBe("EUR");
     });
   });
 });

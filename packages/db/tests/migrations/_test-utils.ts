@@ -67,6 +67,11 @@ export const statutoryContributionRates =
 export const contributionRates = DbSchema.Payroll.Contributions.ContributionRatesSchema;
 export const employmentContributions =
   DbSchema.Payroll.EmploymentContributions.EmploymentContributionsSchema;
+export const payslips = DbSchema.Payroll.Payslips.PayslipsSchema;
+export const payslipLines = DbSchema.Payroll.Payslips.PayslipLinesSchema;
+export const payslipStatutoryContributions =
+  DbSchema.Payroll.Payslips.PayslipStatutoryContributionsSchema;
+export const payslipContributions = DbSchema.Payroll.Payslips.PayslipContributionsSchema;
 
 export const TEST_USER_ID = "user-00000000-0000-4000-8000-000000000000";
 export const TEST_OTHER_USER_ID = "user-11111111-1111-4111-8111-111111111111";
@@ -663,7 +668,27 @@ export const createWage = async (
       endOn,
       quantity: 1,
       unitPrice: 700000n,
+      currency: "CHF",
     })
+    .returning();
+  assertNonNullish(row);
+  return row.id;
+};
+
+export const createPayslip = async (
+  db: TestDb,
+  organizationId: string,
+  employmentId: string,
+  {
+    startOn = new Date("2026-01-01"),
+    endOn = new Date("2026-01-31"),
+    currency = "CHF",
+    exchangeRate = 1,
+  }: { startOn?: Date; endOn?: Date; currency?: string; exchangeRate?: number } = {},
+): Promise<string> => {
+  const [row] = await db
+    .insert(payslips)
+    .values({ organizationId, employmentId, startOn, endOn, currency, exchangeRate })
     .returning();
   assertNonNullish(row);
   return row.id;
