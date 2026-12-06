@@ -26,7 +26,13 @@ ADD CONSTRAINT contribution_rates_no_overlap EXCLUDE USING gist (
     COALESCE(code, '')
   WITH
     =,
-    COALESCE(legal_sex::text, '')
+    (
+      CASE legal_sex
+        WHEN 'female' THEN 1
+        WHEN 'male' THEN 2
+        ELSE 0
+      END
+    )
   WITH
     =,
     (
