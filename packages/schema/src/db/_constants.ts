@@ -5,6 +5,7 @@ export * from "./constants/currencies";
 export * from "./constants/invoice-journal";
 export * from "./constants/accounts";
 export * from "./constants/clients";
+export * from "./constants/contributions";
 export * from "./constants/employees";
 export * from "./constants/wage-types";
 export * from "./constants/wage-types-system";

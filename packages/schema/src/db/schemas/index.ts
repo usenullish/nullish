@@ -32,6 +32,9 @@ export * from "./banking/movements";
 export * from "./banking/movement-journal";
 
 export * from "./payroll/_schema";
+export * from "./payroll/contributions";
+export * from "./payroll/employment-contributions";
+export * from "./payroll/statutory-contribution-rates";
 export * from "./payroll/employees";
 export * from "./payroll/employments";
 export * from "./payroll/wage-types";
