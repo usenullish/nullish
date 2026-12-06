@@ -164,7 +164,7 @@ describe("loadInvoiceSummaries", () => {
 
       expect(invoice.id).toBe(invoiceId);
       expect(amounts).toEqual({
-        totals: { subtotal: 1000n, vat: 0n, total: 1000n },
+        totals: { roundingDifference: 0n, subtotal: 1000n, vat: 0n, total: 1000n },
         balance: { paid: 0n, remaining: 1000n },
       });
     });
@@ -180,6 +180,18 @@ describe("loadInvoiceSummaries", () => {
       expect(amounts.totals.vat).toBe(1661n);
       expect(amounts.totals.total).toBe(22161n);
       expect(amounts.balance.remaining).toBe(22161n);
+    });
+
+    test("returns the rounding difference between the lines and the subtotal", async () => {
+      const { orgId, clientId } = await setUpOrg();
+      const invoiceId = await createDraftInvoice(db, { organizationId: orgId, clientId });
+      await createLine(db, invoiceId, "Item", { quantity: 1.5, unitPrice: 1n });
+
+      const { amounts } = await findAmounts(invoiceId);
+
+      expect(amounts.totals.roundingDifference).toBe(1n);
+      expect(amounts.totals.subtotal).toBe(2n);
+      expect(amounts.totals.total).toBe(2n);
     });
 
     test("returns negative amounts when the discounts exceed the items", async () => {

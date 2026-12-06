@@ -643,6 +643,7 @@ describe("mcp", () => {
       expect(structuredContent?.result.invoiceSummary.invoice.id).toBe(invoiceId);
       expect(structuredContent?.result.invoiceSummary.amounts).toEqual({
         totals: {
+          roundingDifference: { __bigint__: "0" },
           subtotal: { __bigint__: "0" },
           vat: { __bigint__: "0" },
           total: { __bigint__: "0" },

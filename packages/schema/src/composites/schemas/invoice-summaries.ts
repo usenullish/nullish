@@ -2,6 +2,7 @@ import * as z from "zod";
 import { RecordsSchema } from "../../records";
 
 export const InvoiceTotalsSchema = z.strictObject({
+  roundingDifference: z.bigint(),
   subtotal: z.bigint(),
   vat: z.bigint(),
   total: z.bigint(),

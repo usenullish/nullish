@@ -36,6 +36,11 @@ describe("organization invoice summaries", () => {
 
     const { invoiceSummary } = schema.parse(await response.json());
 
-    expect(invoiceSummary?.amounts.totals).toEqual({ subtotal: 1000n, vat: 0n, total: 1000n });
+    expect(invoiceSummary?.amounts.totals).toEqual({
+      roundingDifference: 0n,
+      subtotal: 1000n,
+      vat: 0n,
+      total: 1000n,
+    });
   });
 });

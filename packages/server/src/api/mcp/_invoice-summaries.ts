@@ -33,7 +33,7 @@ export class McpToolsInvoiceSummaries extends McpTools {
       title: "list_invoice_summaries",
       annotations: READ_ONLY_TOOL,
       description:
-        "Returns the invoices of an organization with their amounts: the totals billed to the client (subtotal, VAT, total) and the balance (paid, remaining).",
+        "Returns the invoices of an organization with their amounts: the totals billed to the client (rounding difference, subtotal, VAT, total) and the balance (paid, remaining).",
       inputSchema: z.strictObject({
         organizationId: ApiSchema.Organizations.OrganizationSchema.shape.id,
         query: CommonSchema.Query.ListQuerySchema,
@@ -59,7 +59,7 @@ export class McpToolsInvoiceSummaries extends McpTools {
       title: "get_invoice_summary",
       annotations: READ_ONLY_TOOL,
       description:
-        "Returns an invoice by its ID with its amounts: the totals billed to the client (subtotal, VAT, total) and the balance (paid, remaining).",
+        "Returns an invoice by its ID with its amounts: the totals billed to the client (rounding difference, subtotal, VAT, total) and the balance (paid, remaining).",
       inputSchema: z.strictObject({
         id: ApiSchema.Invoices.InvoiceSchema.shape.id,
       }),

@@ -102,7 +102,7 @@ export const loadInvoiceSummaries = async ({
   );
 
   const summarize = (invoice: Invoice): InvoiceAmounts => {
-    const { total: subtotal } = computeLinesTotal({
+    const { total: subtotal, roundingDifference } = computeLinesTotal({
       lines: lines.filter(({ invoiceId }) => invoiceId === invoice.id),
     });
 
@@ -119,7 +119,7 @@ export const loadInvoiceSummaries = async ({
     );
 
     return {
-      totals: { subtotal, vat, total },
+      totals: { roundingDifference, subtotal, vat, total },
       balance: {
         paid,
         remaining: CLOSED_STATUSES.includes(invoice.status) ? 0n : total - paid,

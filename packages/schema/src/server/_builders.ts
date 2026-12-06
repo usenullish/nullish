@@ -176,6 +176,10 @@ export const encodeInvoiceSummaryResponse = ({
     : null,
   amounts: {
     totals: {
+      roundingDifference: encodeWithCodecs({
+        schema: BigIntCodec,
+        value: amounts.totals.roundingDifference,
+      }),
       subtotal: encodeWithCodecs({ schema: BigIntCodec, value: amounts.totals.subtotal }),
       vat: encodeWithCodecs({ schema: BigIntCodec, value: amounts.totals.vat }),
       total: encodeWithCodecs({ schema: BigIntCodec, value: amounts.totals.total }),

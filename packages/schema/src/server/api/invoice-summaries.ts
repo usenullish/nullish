@@ -6,6 +6,7 @@ import { ClientBillingSettingsResponseSchema } from "./clients+billing+settings"
 import { GetInvoicesFiltersQuerySchema, GetInvoicesFiltersSchema, InvoiceSchema } from "./invoices";
 
 const InvoiceTotalsSchema = z.strictObject({
+  roundingDifference: BigIntCodec,
   subtotal: BigIntCodec,
   vat: BigIntCodec,
   total: BigIntCodec,
