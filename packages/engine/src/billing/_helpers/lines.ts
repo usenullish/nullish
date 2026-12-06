@@ -1,8 +1,9 @@
 import type { SelectManyFilterArgs, Tx } from "@usenullish/nullish-db";
+import { isNullish, type Option } from "@usenullish/nullish-common";
 import { insertMany, selectMany } from "@usenullish/nullish-db";
 import { DbSchema } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq, type SQL } from "drizzle-orm";
 import { assertArrayAtLeastOne } from "@usenullish/nullish-common";
 
 type Invoice = Records["Billing"]["Invoices"]["Select"];
@@ -10,6 +11,7 @@ type Invoice = Records["Billing"]["Invoices"]["Select"];
 type Line = Records["Billing"]["Lines"]["Select"];
 type Lines = Line[];
 type InsertLine = Records["Billing"]["Lines"]["Insert"];
+type FilterLines = Records["Billing"]["Lines"]["Filter"];
 
 export const getLines = async ({
   tx,
@@ -30,21 +32,52 @@ export const getLines = async ({
   return lines;
 };
 
-export const listLines = async ({
+const selectLines = async ({
   tx,
   invoiceId,
-  pagination,
+  where,
+  ...queryArgs
 }: {
   tx: Tx;
   invoiceId: Invoice["id"];
-} & Pick<SelectManyFilterArgs, "pagination">): Promise<Lines> =>
+  where?: SQL;
+} & SelectManyFilterArgs): Promise<Lines> =>
   await selectMany({
     tx,
     table: DbSchema.Billing.Invoices.LinesSchema,
     schema: RecordsSchema.Billing.InvoicesSchema.SelectLinesSchema,
-    where: eq(DbSchema.Billing.Invoices.LinesSchema.invoiceId, invoiceId),
+    where: and(eq(DbSchema.Billing.Invoices.LinesSchema.invoiceId, invoiceId), where),
+    ...queryArgs,
+  });
+
+// TODO: delete and replace with a new help that listAll with pagination
+export const listLines = async ({
+  tx,
+  invoiceId,
+}: {
+  tx: Tx;
+  invoiceId: Invoice["id"];
+}): Promise<Lines> =>
+  await selectLines({
+    tx,
+    invoiceId,
     orderBy: [asc(DbSchema.Billing.Invoices.LinesSchema.createdAt)],
-    pagination,
+  });
+
+// TODO: rename to listLines
+export const listLinesWithFilters = async ({
+  filters,
+  ...rest
+}: {
+  tx: Tx;
+  invoiceId: Invoice["id"];
+  filters: Option<FilterLines>;
+} & Required<SelectManyFilterArgs>): Promise<Lines> =>
+  await selectLines({
+    ...rest,
+    where: isNullish(filters?.type)
+      ? undefined
+      : eq(DbSchema.Billing.Invoices.LinesSchema.type, filters.type),
   });
 
 export const insertLines = async ({
