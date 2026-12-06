@@ -428,6 +428,7 @@
       "client": "Cliente",
       "vat_rate": "Aliquota IVA",
       "select_client": "Seleziona un cliente",
+      "rounding_difference": "Differenza di arrotondamento",
       "subtotal": "Subtotale",
       "vat": "IVA",
       "total": "Totale",

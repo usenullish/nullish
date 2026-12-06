@@ -122,6 +122,10 @@ const OrganizationInvoicePage = ({ loaderData }: Route.ComponentProps) => {
 
         <dl className="ml-auto grid grid-cols-[auto_auto] gap-x-4 gap-y-1 text-xs tabular-nums">
           {[
+            {
+              label: i18n.invoices.label.rounding_difference,
+              amount: amounts.totals.roundingDifference,
+            },
             { label: i18n.invoices.label.subtotal, amount: amounts.totals.subtotal },
             { label: i18n.invoices.label.vat, amount: amounts.totals.vat },
             { label: i18n.invoices.label.total, amount: amounts.totals.total },

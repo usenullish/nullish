@@ -428,6 +428,7 @@
       "client": "Client",
       "vat_rate": "VAT rate",
       "select_client": "Select a client",
+      "rounding_difference": "Rounding difference",
       "subtotal": "Subtotal",
       "vat": "VAT",
       "total": "Total",

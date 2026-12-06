@@ -428,6 +428,7 @@
       "client": "Kunde",
       "vat_rate": "MWST-Satz",
       "select_client": "Kunde auswählen",
+      "rounding_difference": "Rundungsdifferenz",
       "subtotal": "Zwischentotal",
       "vat": "MWST",
       "total": "Total",

@@ -428,6 +428,7 @@
       "client": "Client",
       "vat_rate": "Taux TVA",
       "select_client": "Choisir un client",
+      "rounding_difference": "Différence d'arrondi",
       "subtotal": "Sous-total",
       "vat": "TVA",
       "total": "Total",

@@ -394,6 +394,7 @@ const I18nInvoicesSchema = z.strictObject({
     client: z.string(),
     vat_rate: z.string(),
     select_client: z.string(),
+    rounding_difference: z.string(),
     subtotal: z.string(),
     vat: z.string(),
     total: z.string(),
