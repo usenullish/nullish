@@ -8,7 +8,8 @@ BEGIN
     FROM payroll.wages w
     WHERE w.employment_id = NEW.employment_id
       AND w.currency != NEW.currency
-      AND daterange(w.start_on, w.end_on, '[]') && daterange(NEW.start_on, NEW.end_on, '[]')
+      AND w.start_on <= NEW.end_on
+      AND NEW.start_on <= COALESCE(w.end_on, 'infinity')
   ) THEN
     RAISE EXCEPTION 'The payslip % must be in the currency of the wages of its employment over its period', NEW.id
       USING ERRCODE = 'R0001';

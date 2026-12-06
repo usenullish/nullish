@@ -10,7 +10,8 @@ BEGIN
     WHERE w.employment_id = NEW.employment_id
       AND w.id != NEW.id
       AND w.currency != NEW.currency
-      AND daterange(w.start_on, w.end_on, '[]') && daterange(NEW.start_on, NEW.end_on, '[]')
+      AND w.start_on <= COALESCE(NEW.end_on, 'infinity')
+      AND NEW.start_on <= COALESCE(w.end_on, 'infinity')
   ) THEN
     RAISE EXCEPTION 'The wage % must be in the currency of the other wages of its employment over the same dates', NEW.id
       USING ERRCODE = 'R0001';
@@ -21,7 +22,8 @@ BEGIN
     FROM payroll.payslips p
     WHERE p.employment_id = NEW.employment_id
       AND p.currency != NEW.currency
-      AND daterange(p.start_on, p.end_on, '[]') && daterange(NEW.start_on, NEW.end_on, '[]')
+      AND p.start_on <= COALESCE(NEW.end_on, 'infinity')
+      AND NEW.start_on <= p.end_on
   ) THEN
     RAISE EXCEPTION 'The wage % must be in the currency of the payslips of its employment over the same dates', NEW.id
       USING ERRCODE = 'R0001';
