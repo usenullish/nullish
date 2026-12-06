@@ -41,16 +41,30 @@ const USD = { code: "USD", decimals: 2, type: CurrencyType.FIAT };
 
 const lines = [
   {
-    type: InvoiceLineType.ITEM,
-    description: "Consulting",
-    quantity: 2.5,
-    unitPrice: 1250n,
+    line: {
+      id: "11111111-1111-4111-8111-111111111111",
+      type: InvoiceLineType.ITEM,
+      description: "Consulting",
+      quantity: 2.5,
+      unitPrice: 1250n,
+      createdAt: new Date(Date.UTC(2026, 2, 1)),
+      updatedAt: new Date(Date.UTC(2026, 2, 1)),
+      version: 1,
+    },
+    amount: 3125n,
   },
   {
-    type: InvoiceLineType.DISCOUNT,
-    description: "Loyalty",
-    quantity: 1,
-    unitPrice: 500n,
+    line: {
+      id: "22222222-2222-4222-8222-222222222222",
+      type: InvoiceLineType.DISCOUNT,
+      description: "Loyalty",
+      quantity: 1,
+      unitPrice: 500n,
+      createdAt: new Date(Date.UTC(2026, 2, 1)),
+      updatedAt: new Date(Date.UTC(2026, 2, 1)),
+      version: 1,
+    },
+    amount: -500n,
   },
 ];
 
