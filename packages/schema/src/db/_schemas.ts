@@ -28,6 +28,7 @@ import * as VatSchema from "./schemas/core/vat";
 import * as AccountingSchema from "./schemas/core/accounting";
 import * as BankSchema from "./schemas/core/bank";
 import * as BillingSchema from "./schemas/core/billing";
+import * as PayrollSchema from "./schemas/core/payroll";
 import * as DocumentsSchema from "./schemas/core/documents";
 import * as UsersSchema from "./schemas/auth/users";
 import * as LlmUsagesSchema from "./schemas/metering/llm-usages";
@@ -62,6 +63,7 @@ const DbSchema = {
     Accounting: AccountingSchema,
     Bank: BankSchema,
     Billing: BillingSchema,
+    Payroll: PayrollSchema,
     Documents: DocumentsSchema,
   },
   Ledger: {

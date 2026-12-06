@@ -10,6 +10,8 @@ export * from "./core/vat";
 export * from "./core/accounting";
 export * from "./core/bank";
 export * from "./core/billing";
+export * from "./core/rounding";
+export * from "./core/payroll";
 export * from "./core/documents";
 
 export * from "./ledger/_schema";

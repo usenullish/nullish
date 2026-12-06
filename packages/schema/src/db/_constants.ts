@@ -2,6 +2,7 @@ export * from "./constants/accounts-system";
 export * from "./constants/invoices";
 export * from "./constants/vat";
 export * from "./constants/currencies";
+export * from "./constants/rounding";
 export * from "./constants/invoice-journal";
 export * from "./constants/accounts";
 export * from "./constants/clients";
