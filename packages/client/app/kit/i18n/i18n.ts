@@ -455,7 +455,7 @@ const I18nInvoicesSchema = z.strictObject({
 const I18nLinesSchema = z.strictObject({
   action: z.strictObject({ create: z.string() }),
   state: z.strictObject({ creating: z.string() }),
-  label: z.strictObject({ quantity: z.string(), unit_price: z.string(), total: z.string() }),
+  label: z.strictObject({ quantity: z.string(), unit_price: z.string(), amount: z.string() }),
   text: z.strictObject({
     title: z.string(),
     empty: z.string(),

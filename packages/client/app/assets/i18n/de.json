@@ -495,7 +495,7 @@
     "label": {
       "quantity": "Menge",
       "unit_price": "Einzelpreis",
-      "total": "Total"
+      "amount": "Betrag"
     },
     "text": {
       "title": "Positionen",

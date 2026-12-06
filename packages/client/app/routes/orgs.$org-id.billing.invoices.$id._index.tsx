@@ -85,7 +85,7 @@ const OrganizationInvoicePage = ({ loaderData }: Route.ComponentProps) => {
               <TableHead>{i18n.core.label.description}</TableHead>
               <SortableHeader field="quantity" label={i18n.lines.label.quantity} />
               <SortableHeader field="unitPrice" label={i18n.lines.label.unit_price} />
-              <TableHead className="text-right">{i18n.lines.label.total}</TableHead>
+              <TableHead className="text-right">{i18n.lines.label.amount}</TableHead>
               <TableHead className="w-px" />
             </TableRow>
           </TableHeader>
