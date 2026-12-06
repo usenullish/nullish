@@ -127,7 +127,7 @@ export const buildInvoiceTemplateData = ({
           : `${toDecimal({ value: `${vatRate.rate}`, maximumFractionDigits: RATE_DECIMALS })} %`,
         total: toAmount(totals.total),
       },
-      lines: lines.map(({ type, description, quantity, unitPrice, total }) => ({
+      lines: lines.map(({ type, description, quantity, unitPrice, amount }) => ({
         type,
         description,
         quantity: toDecimal({
@@ -135,7 +135,7 @@ export const buildInvoiceTemplateData = ({
           maximumFractionDigits: QUANTITY_DECIMALS,
         }),
         unitPrice: toAmount(unitPrice),
-        total: toAmount(total),
+        amount: toAmount(amount),
       })),
       qrBill,
     },
