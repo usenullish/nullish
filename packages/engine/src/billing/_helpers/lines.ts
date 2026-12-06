@@ -1,6 +1,6 @@
 import type { SelectManyFilterArgs, Tx } from "@usenullish/nullish-db";
 import { isNullish, type Option } from "@usenullish/nullish-common";
-import { insertMany, selectMany } from "@usenullish/nullish-db";
+import { insertMany, selectAll, selectMany } from "@usenullish/nullish-db";
 import { DbSchema } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import { and, asc, eq, type SQL } from "drizzle-orm";
@@ -50,17 +50,18 @@ const selectLines = async ({
     ...queryArgs,
   });
 
-// TODO: delete and replace with a new help that listAll with pagination
-export const listLines = async ({
+export const listAllLines = async ({
   tx,
   invoiceId,
 }: {
   tx: Tx;
   invoiceId: Invoice["id"];
 }): Promise<Lines> =>
-  await selectLines({
+  await selectAll({
     tx,
-    invoiceId,
+    table: DbSchema.Billing.Invoices.LinesSchema,
+    schema: RecordsSchema.Billing.InvoicesSchema.SelectLinesSchema,
+    where: eq(DbSchema.Billing.Invoices.LinesSchema.invoiceId, invoiceId),
     orderBy: [asc(DbSchema.Billing.Invoices.LinesSchema.createdAt)],
   });
 

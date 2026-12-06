@@ -1,12 +1,12 @@
-import { DbUserContext, type Tx } from "@usenullish/nullish-db";
+import { DbUserContext } from "@usenullish/nullish-db";
 import { isNullish, type Result, tryCatch } from "@usenullish/nullish-common";
-import { DbSchema, QUERY_MAX_PAGINATION, queryArgsSchema } from "@usenullish/nullish-schema/db";
+import { DbSchema, queryArgsSchema } from "@usenullish/nullish-schema/db";
 import { type Records } from "@usenullish/nullish-schema/records";
 import { type Composites, CompositesSchema } from "@usenullish/nullish-schema/composites";
-import { asc, getColumns } from "drizzle-orm";
+import { getColumns } from "drizzle-orm";
 import type { DbCollectionStoreInitArgs, DbListArgs, DbListResult } from "../../store";
 import { parseQueryArgs } from "../../_query/helpers";
-import { listLinesWithFilters } from "../_helpers/lines";
+import { listAllLines, listLinesWithFilters } from "../_helpers/lines";
 import { computeLineAmount } from "../_helpers/invoice-amounts";
 
 type Line = Records["Billing"]["Lines"]["Select"];
@@ -64,7 +64,7 @@ export class DbCollectionLineSummaries extends DbUserContext {
   listAll(): Promise<Result<LineSummary[]>> {
     return tryCatch(async () => {
       return await this._withAuth<LineSummary[]>(async (tx) => {
-        const lines = await this.#listAllFrom({ tx });
+        const lines = await listAllLines({ tx, invoiceId: this.#invoiceId });
 
         return lines.map(this.#toLineSummary);
       });
@@ -76,30 +76,4 @@ export class DbCollectionLineSummaries extends DbUserContext {
       ...line,
       amount: computeLineAmount({ line }),
     });
-
-  async #listAllFrom({
-    tx,
-    offset = 0,
-    rows = [],
-  }: {
-    tx: Tx;
-    offset?: number;
-    rows?: Line[];
-  }): Promise<Line[]> {
-    const page = await listLinesWithFilters({
-      tx,
-      invoiceId: this.#invoiceId,
-      filters: undefined,
-      orderBy: [asc(DbSchema.Billing.Invoices.LinesSchema.createdAt)],
-      pagination: { limit: QUERY_MAX_PAGINATION, offset },
-    });
-
-    const all = [...rows, ...page];
-
-    if (page.length < QUERY_MAX_PAGINATION) {
-      return all;
-    }
-
-    return await this.#listAllFrom({ tx, offset: offset + QUERY_MAX_PAGINATION, rows: all });
-  }
 }

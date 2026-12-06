@@ -5,7 +5,11 @@ import { asc } from "drizzle-orm";
 import { DbSchema, InvoiceLineType } from "@usenullish/nullish-schema/db";
 import type { Records } from "@usenullish/nullish-schema/records";
 import { getInvoice } from "../../../src/billing/_helpers/invoices";
-import { insertLines, listLines, listLinesWithFilters } from "../../../src/billing/_helpers/lines";
+import {
+  insertLines,
+  listAllLines,
+  listLinesWithFilters,
+} from "../../../src/billing/_helpers/lines";
 import { envDbUrl } from "@usenullish/nullish-env";
 import {
   createClient,
@@ -88,7 +92,7 @@ describe("listLines", () => {
       insertLines({ tx, invoice, values: [first ?? line("E"), ...others] }),
     );
 
-    const lines = await db.transaction((tx) => listLines({ tx, invoiceId: invoice.id }));
+    const lines = await db.transaction((tx) => listAllLines({ tx, invoiceId: invoice.id }));
 
     expect(lines.map(({ description }) => description)).toEqual(descriptions);
   });
@@ -135,7 +139,7 @@ describe("listLines", () => {
   });
 
   test("lists nothing for an invoice without lines", async () => {
-    const lines = await db.transaction((tx) => listLines({ tx, invoiceId: invoice.id }));
+    const lines = await db.transaction((tx) => listAllLines({ tx, invoiceId: invoice.id }));
 
     expect(lines).toEqual([]);
   });
