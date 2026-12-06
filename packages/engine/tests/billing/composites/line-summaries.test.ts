@@ -55,17 +55,17 @@ describe("DbCollectionLineSummaries", () => {
     foreignKeyId?: string;
   } = {}) => DbCollectionLineSummaries.create({ db, userId, foreignKeyId }).listAll();
 
-  test("lists the lines in their order with their total, negative for a discount", async () => {
+  test("lists the lines in their order with their amount, negative for a discount", async () => {
     const result = await listAll();
 
     if (result.status === "error") {
       throw result.err;
     }
 
-    expect(result.result.map(({ description, total }) => ({ description, total }))).toEqual([
-      { description: "Consulting", total: 3125n },
-      { description: "Loyalty", total: -500n },
-      { description: "Stamp", total: 1n },
+    expect(result.result.map(({ description, amount }) => ({ description, amount }))).toEqual([
+      { description: "Consulting", amount: 3125n },
+      { description: "Loyalty", amount: -500n },
+      { description: "Stamp", amount: 1n },
     ]);
   });
 

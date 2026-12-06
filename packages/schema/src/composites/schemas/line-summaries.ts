@@ -3,5 +3,5 @@ import { RecordsSchema } from "../../records";
 
 export const SelectLineSummariesSchema = z.strictObject({
   ...RecordsSchema.Billing.InvoicesSchema.SelectLinesSchema.shape,
-  total: z.bigint(),
+  amount: z.bigint(),
 });
