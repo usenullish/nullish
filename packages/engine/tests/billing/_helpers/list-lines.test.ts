@@ -1,10 +1,11 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
-import { InvoiceLineType } from "@usenullish/nullish-schema/db";
+import { asc } from "drizzle-orm";
+import { DbSchema, InvoiceLineType } from "@usenullish/nullish-schema/db";
 import type { Records } from "@usenullish/nullish-schema/records";
 import { getInvoice } from "../../../src/billing/_helpers/invoices";
-import { insertLines, listLines } from "../../../src/billing/_helpers/lines";
+import { insertLines, listAllLines, listLines } from "../../../src/billing/_helpers/lines";
 import { envDbUrl } from "@usenullish/nullish-env";
 import {
   createClient,
@@ -20,6 +21,12 @@ const db = drizzle({ client });
 
 describe("listLines", () => {
   let invoice: Records["Billing"]["Invoices"]["Select"];
+
+  const queryArgs = {
+    filters: undefined,
+    orderBy: [asc(DbSchema.Billing.Invoices.LinesSchema.createdAt)],
+    pagination: { limit: 100, offset: 0 },
+  };
 
   const line = (description: string) => ({
     type: InvoiceLineType.ITEM,
@@ -81,7 +88,7 @@ describe("listLines", () => {
       insertLines({ tx, invoice, values: [first ?? line("E"), ...others] }),
     );
 
-    const lines = await db.transaction((tx) => listLines({ tx, invoiceId: invoice.id }));
+    const lines = await db.transaction((tx) => listAllLines({ tx, invoiceId: invoice.id }));
 
     expect(lines.map(({ description }) => description)).toEqual(descriptions);
   });
@@ -95,14 +102,40 @@ describe("listLines", () => {
     );
 
     const lines = await db.transaction((tx) =>
-      listLines({ tx, invoiceId: invoice.id, pagination: { limit: 2, offset: 1 } }),
+      listLines({
+        tx,
+        invoiceId: invoice.id,
+        ...queryArgs,
+        pagination: { limit: 2, offset: 1 },
+      }),
     );
 
     expect(lines.map(({ description }) => description)).toEqual(["B", "D"]);
   });
 
+  test("lists only the lines of the filtered type", async () => {
+    await db.transaction((tx) =>
+      insertLines({
+        tx,
+        invoice,
+        values: [line("Item"), { ...line("Discount"), type: InvoiceLineType.DISCOUNT }],
+      }),
+    );
+
+    const lines = await db.transaction((tx) =>
+      listLines({
+        tx,
+        invoiceId: invoice.id,
+        ...queryArgs,
+        filters: { type: InvoiceLineType.DISCOUNT },
+      }),
+    );
+
+    expect(lines.map(({ description }) => description)).toEqual(["Discount"]);
+  });
+
   test("lists nothing for an invoice without lines", async () => {
-    const lines = await db.transaction((tx) => listLines({ tx, invoiceId: invoice.id }));
+    const lines = await db.transaction((tx) => listAllLines({ tx, invoiceId: invoice.id }));
 
     expect(lines).toEqual([]);
   });

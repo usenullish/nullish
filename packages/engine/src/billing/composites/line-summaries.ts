@@ -1,19 +1,25 @@
-import { DbUserContext, type Tx } from "@usenullish/nullish-db";
-import { type Result, tryCatch } from "@usenullish/nullish-common";
-import { QUERY_MAX_PAGINATION } from "@usenullish/nullish-schema/db";
+import { DbUserContext } from "@usenullish/nullish-db";
+import { isNullish, type Result, tryCatch } from "@usenullish/nullish-common";
+import { DbSchema, queryArgsSchema } from "@usenullish/nullish-schema/db";
 import { type Records } from "@usenullish/nullish-schema/records";
 import { type Composites, CompositesSchema } from "@usenullish/nullish-schema/composites";
-import type { DbCollectionStoreInitArgs } from "../../store";
-import { listLines } from "../_helpers/lines";
+import { getColumns } from "drizzle-orm";
+import type { DbCollectionStoreInitArgs, DbListArgs, DbListResult } from "../../store";
+import { parseQueryArgs } from "../../_query/helpers";
+import { listAllLines, listLines } from "../_helpers/lines";
 import { computeLineAmount } from "../_helpers/invoice-amounts";
 
 type Line = Records["Billing"]["Lines"]["Select"];
 type LineSummary = Composites["LineSummaries"]["Select"];
+type FilterLineSummaries = Composites["LineSummaries"]["Filter"];
 
 type SelectInvoices = Records["Billing"]["Invoices"]["Select"];
 
 export class DbCollectionLineSummaries extends DbUserContext {
   readonly #invoiceId: SelectInvoices["id"];
+  readonly #queryArgsSchema = queryArgsSchema(
+    Object.keys(getColumns(DbSchema.Billing.Invoices.LinesSchema)) as [string, ...string[]],
+  );
 
   private constructor(args: DbCollectionStoreInitArgs<SelectInvoices["id"]>) {
     super(args);
@@ -25,42 +31,49 @@ export class DbCollectionLineSummaries extends DbUserContext {
     return new this(args);
   }
 
-  listAll(): Promise<Result<LineSummary[]>> {
+  list({
+    filters,
+    pagination,
+    sort,
+  }: DbListArgs<string, FilterLineSummaries>): Promise<Result<DbListResult<LineSummary>>> {
     return tryCatch(async () => {
-      return await this._withAuth<LineSummary[]>(async (tx) => {
-        const lines = await this.#listAllFrom({ tx });
+      const queryArgs = parseQueryArgs({
+        args: { pagination, sort },
+        schema: this.#queryArgsSchema,
+        table: DbSchema.Billing.Invoices.LinesSchema,
+        pKey: DbSchema.Billing.Invoices.LinesSchema.id,
+      });
 
-        return lines.map((line) =>
-          CompositesSchema.LineSummariesSchema.SelectLineSummariesSchema.parse({
-            ...line,
-            total: computeLineAmount({ line }),
-          }),
-        );
+      const parsedFilters = isNullish(filters)
+        ? undefined
+        : CompositesSchema.LineSummariesSchema.FilterLineSummariesSchema.parse(filters);
+
+      return await this._withAuth<DbListResult<LineSummary>>(async (tx) => {
+        const lines = await listLines({
+          tx,
+          invoiceId: this.#invoiceId,
+          filters: parsedFilters,
+          ...queryArgs,
+        });
+
+        return { data: lines.map(this.#toLineSummary) };
       });
     });
   }
 
-  async #listAllFrom({
-    tx,
-    offset = 0,
-    rows = [],
-  }: {
-    tx: Tx;
-    offset?: number;
-    rows?: Line[];
-  }): Promise<Line[]> {
-    const page = await listLines({
-      tx,
-      invoiceId: this.#invoiceId,
-      pagination: { limit: QUERY_MAX_PAGINATION, offset },
+  listAll(): Promise<Result<LineSummary[]>> {
+    return tryCatch(async () => {
+      return await this._withAuth<LineSummary[]>(async (tx) => {
+        const lines = await listAllLines({ tx, invoiceId: this.#invoiceId });
+
+        return lines.map(this.#toLineSummary);
+      });
     });
-
-    const all = [...rows, ...page];
-
-    if (page.length < QUERY_MAX_PAGINATION) {
-      return all;
-    }
-
-    return await this.#listAllFrom({ tx, offset: offset + QUERY_MAX_PAGINATION, rows: all });
   }
+
+  #toLineSummary = (line: Line): LineSummary =>
+    CompositesSchema.LineSummariesSchema.SelectLineSummariesSchema.parse({
+      ...line,
+      amount: computeLineAmount({ line }),
+    });
 }

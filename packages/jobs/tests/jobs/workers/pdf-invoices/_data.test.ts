@@ -49,7 +49,7 @@ const lines = [
     createdAt: new Date(Date.UTC(2026, 2, 1)),
     updatedAt: new Date(Date.UTC(2026, 2, 1)),
     version: 1,
-    total: 3125n,
+    amount: 3125n,
   },
   {
     id: "22222222-2222-4222-8222-222222222222",
@@ -60,7 +60,7 @@ const lines = [
     createdAt: new Date(Date.UTC(2026, 2, 1)),
     updatedAt: new Date(Date.UTC(2026, 2, 1)),
     version: 1,
-    total: -500n,
+    amount: -500n,
   },
 ];
 

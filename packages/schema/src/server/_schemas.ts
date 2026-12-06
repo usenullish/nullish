@@ -21,6 +21,7 @@ import * as InvoicesCopySchema from "./api/invoices+copy";
 import * as InvoicesVoidSchema from "./api/invoices+void";
 import * as InvoicesUncollectibleSchema from "./api/invoices+uncollectible";
 import * as LinesSchema from "./api/invoices+lines";
+import * as LineSummariesSchema from "./api/invoices+line-summaries";
 import * as VatSettingsSchema from "./api/vat+settings";
 import * as VatMethodsSchema from "./api/vat+methods";
 import * as VatRatesSchema from "./api/vat+rates";
@@ -93,6 +94,7 @@ const ApiSchema = {
   Invoices: InvoicesSchema,
   InvoiceSummaries: InvoiceSummariesSchema,
   Lines: LinesSchema,
+  LineSummaries: LineSummariesSchema,
   InvoicesOpen: InvoicesOpenSchema,
   InvoicesPay: InvoicesPaySchema,
   InvoicesCopy: InvoicesCopySchema,

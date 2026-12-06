@@ -55,17 +55,17 @@ describe("DbCollectionLineSummaries", () => {
     foreignKeyId?: string;
   } = {}) => DbCollectionLineSummaries.create({ db, userId, foreignKeyId }).listAll();
 
-  test("lists the lines in their order with their total, negative for a discount", async () => {
+  test("lists the lines in their order with their amount, negative for a discount", async () => {
     const result = await listAll();
 
     if (result.status === "error") {
       throw result.err;
     }
 
-    expect(result.result.map(({ description, total }) => ({ description, total }))).toEqual([
-      { description: "Consulting", total: 3125n },
-      { description: "Loyalty", total: -500n },
-      { description: "Stamp", total: 1n },
+    expect(result.result.map(({ description, amount }) => ({ description, amount }))).toEqual([
+      { description: "Consulting", amount: 3125n },
+      { description: "Loyalty", amount: -500n },
+      { description: "Stamp", amount: 1n },
     ]);
   });
 
@@ -106,5 +106,51 @@ describe("DbCollectionLineSummaries", () => {
 
     expect(result.result).toHaveLength(QUERY_MAX_PAGINATION);
     expect(result.result.at(-1)?.description).toBe(`Line ${QUERY_MAX_PAGINATION - 1}`);
+  });
+
+  const list = ({
+    userId = TEST_USER_ID,
+    filters,
+  }: {
+    userId?: string;
+    filters?: { type?: InvoiceLineType };
+  } = {}) =>
+    DbCollectionLineSummaries.create({ db, userId, foreignKeyId: invoiceId }).list({
+      pagination: { limit: 2, offset: 0 },
+      sort: { field: "unitPrice", direction: "asc" },
+      filters,
+    });
+
+  test("lists a sorted page of the lines with their amount", async () => {
+    const result = await list();
+
+    if (result.status === "error") {
+      throw result.err;
+    }
+
+    expect(result.result.data.map(({ description, amount }) => ({ description, amount }))).toEqual([
+      { description: "Stamp", amount: 1n },
+      { description: "Loyalty", amount: -500n },
+    ]);
+  });
+
+  test("lists only the lines of the filtered type", async () => {
+    const result = await list({ filters: { type: InvoiceLineType.DISCOUNT } });
+
+    if (result.status === "error") {
+      throw result.err;
+    }
+
+    expect(result.result.data.map(({ description }) => description)).toEqual(["Loyalty"]);
+  });
+
+  test("lists no page of lines to a user outside the organization", async () => {
+    const result = await list({ userId: TEST_OTHER_USER_ID });
+
+    if (result.status === "error") {
+      throw result.err;
+    }
+
+    expect(result.result.data).toEqual([]);
   });
 });

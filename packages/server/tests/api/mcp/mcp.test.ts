@@ -22,6 +22,7 @@ import {
   createClient,
   createClientBillingSettings,
   createDraftInvoice,
+  createLine,
   createOrganization,
   leafAccountId,
   resetDb,
@@ -149,6 +150,7 @@ const EXPECTED_TOOLS = [
   "get_invoice_line",
   "create_invoice_line",
   "delete_invoice_line",
+  "list_invoice_line_summaries",
   "open_invoice",
   "pay_invoice",
   "void_invoice",
@@ -653,6 +655,27 @@ describe("mcp", () => {
           remaining: { __bigint__: "0" },
         },
       });
+    });
+
+    test("lists the invoice line summaries with their encoded amounts", async () => {
+      const lineClientId = await createClient(db, orgId);
+      const lineInvoiceId = await createDraftInvoice(db, {
+        organizationId: orgId,
+        clientId: lineClientId,
+      });
+      await createLine(db, lineInvoiceId, "Consulting", { quantity: 2.5, unitPrice: 1250n });
+
+      const {
+        result: { isError, structuredContent },
+      } = await callTool<{ data: { description: string; amount: { __bigint__: string } }[] }>({
+        name: "list_invoice_line_summaries",
+        args: { invoiceId: lineInvoiceId, query: LIST_QUERY },
+      });
+
+      expect(isError).toBeFalsy();
+      expect(
+        structuredContent?.result.data.map(({ description, amount }) => ({ description, amount })),
+      ).toEqual([{ description: "Consulting", amount: { __bigint__: "3125" } }]);
     });
 
     test("copies an invoice to a draft from encoded dates", async () => {

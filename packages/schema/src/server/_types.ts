@@ -875,6 +875,22 @@ interface Api {
       CreateLineResponse: z.infer<typeof ApiSchema.Lines.CreateLineResponseSchema>;
     };
   };
+  InvoicesLineSummaries: {
+    Server: {
+      GetLineSummariesResponse: z.input<
+        typeof ApiSchema.LineSummaries.GetLineSummariesResponseSchema
+      >;
+    };
+    Client: {
+      GetLineSummariesFilters: z.infer<
+        typeof ApiSchema.LineSummaries.GetLineSummariesFiltersQuerySchema
+      >;
+      LineSummary: z.infer<typeof ApiSchema.LineSummaries.LineSummarySchema>;
+      GetLineSummariesResponse: z.infer<
+        typeof ApiSchema.LineSummaries.GetLineSummariesResponseSchema
+      >;
+    };
+  };
   LlmUsage: {
     Server: {
       GetLlmUsageResponse: z.input<typeof ApiSchema.LlmUsage.GetLlmUsageResponseSchema>;

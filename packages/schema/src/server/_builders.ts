@@ -191,6 +191,12 @@ export const encodeInvoiceSummaryResponse = ({
   },
 });
 
+export const encodeLineSummaryResponse = (lineSummary: Composites["LineSummaries"]["Select"]) => ({
+  ...encodeAuditFieldsResponse(lineSummary),
+  unitPrice: encodeWithCodecs({ schema: BigIntCodec, value: lineSummary.unitPrice }),
+  amount: encodeWithCodecs({ schema: BigIntCodec, value: lineSummary.amount }),
+});
+
 export const encodeBankMovementSummaryResponse = ({
   movement,
   suggestedInvoice,

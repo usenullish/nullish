@@ -37,6 +37,7 @@ import { McpToolsClientSummaries } from "./_client-summaries";
 import { McpToolsInvoiceSummaries } from "./_invoice-summaries";
 import { McpToolsJournalSummaries } from "./_journal-summaries";
 import { McpToolsInvoicesLines } from "./_invoices-lines";
+import { McpToolsInvoiceLineSummaries } from "./_invoice-line-summaries";
 import { McpToolsInvoicesLifecycle } from "./_invoices-lifecycle";
 import { McpToolsInvoicesPdf } from "./_invoices-pdf";
 import { McpToolsExports } from "./_exports";
@@ -90,6 +91,7 @@ export class McpHandler {
       McpToolsInvoiceSummaries.create({ server, args, readOnly }),
       McpToolsJournalSummaries.create({ server, args, readOnly }),
       McpToolsInvoicesLines.create({ server, args, readOnly }),
+      McpToolsInvoiceLineSummaries.create({ server, args, readOnly }),
       McpToolsInvoicesLifecycle.create({ server, args, readOnly }),
       McpToolsInvoicesPdf.create({ server, args: { ...args, jobs }, readOnly }),
       McpToolsExports.create({ server, args: { ...args, jobs }, readOnly }),

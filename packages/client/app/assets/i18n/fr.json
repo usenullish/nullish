@@ -495,7 +495,7 @@
     "label": {
       "quantity": "Quantité",
       "unit_price": "Prix unitaire",
-      "total": "Total"
+      "amount": "Montant"
     },
     "text": {
       "title": "Lignes",

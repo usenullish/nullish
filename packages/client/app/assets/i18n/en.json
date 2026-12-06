@@ -495,7 +495,7 @@
     "label": {
       "quantity": "Quantity",
       "unit_price": "Unit price",
-      "total": "Total"
+      "amount": "Amount"
     },
     "text": {
       "title": "Lines",

@@ -22,6 +22,7 @@ interface Composites {
   };
   LineSummaries: {
     Select: z.infer<typeof CompositesSchema.LineSummariesSchema.SelectLineSummariesSchema>;
+    Filter: z.infer<typeof CompositesSchema.LineSummariesSchema.FilterLineSummariesSchema>;
   };
   BankRelationSummaries: {
     Select: z.infer<

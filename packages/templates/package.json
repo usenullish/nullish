@@ -7,7 +7,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "generate:schema": "bun run ./scripts/template-schema.ts && bunx oxfmt ./tmp/invoices/schema.json",
+    "generate:schema": "bun run ./scripts/template-schema.ts",
     "test": "bun test",
     "check": "tsc"
   },

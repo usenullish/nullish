@@ -495,7 +495,7 @@
     "label": {
       "quantity": "Quantità",
       "unit_price": "Prezzo unitario",
-      "total": "Totale"
+      "amount": "Importo"
     },
     "text": {
       "title": "Righe",

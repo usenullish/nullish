@@ -5,7 +5,7 @@ import { isArrayAtLeastOne, nonNullish } from "@usenullish/nullish-common";
 import type { PgTable, PgView } from "drizzle-orm/pg-core";
 import type { SelectedFields } from "drizzle-orm/pg-core";
 import type { Tx } from "../types";
-import type { QueryPagination } from "@usenullish/nullish-schema/db";
+import { QUERY_MAX_PAGINATION, type QueryPagination } from "@usenullish/nullish-schema/db";
 
 interface StatementArgs {
   tx: Tx;
@@ -50,6 +50,36 @@ export const selectMany = async <T, Selection extends SelectedFields>({
 
   const rows = await locked;
   return rows.map((row) => schema.parse(row));
+};
+
+type SelectAllArgs<T, Selection extends SelectedFields> = Omit<
+  Parameters<typeof selectMany<T, Selection>>[0],
+  "orderBy" | "pagination"
+> & {
+  orderBy: [SQL, ...SQL[]];
+};
+
+export const selectAll = async <T, Selection extends SelectedFields>(
+  args: SelectAllArgs<T, Selection>,
+): Promise<T[]> => await selectAllFrom({ ...args, offset: 0, rows: [] });
+
+const selectAllFrom = async <T, Selection extends SelectedFields>({
+  offset,
+  rows,
+  ...args
+}: SelectAllArgs<T, Selection> & {
+  offset: number;
+  rows: T[];
+}): Promise<T[]> => {
+  const page = await selectMany({ ...args, pagination: { limit: QUERY_MAX_PAGINATION, offset } });
+
+  const all = [...rows, ...page];
+
+  if (page.length < QUERY_MAX_PAGINATION) {
+    return all;
+  }
+
+  return await selectAllFrom({ ...args, offset: offset + QUERY_MAX_PAGINATION, rows: all });
 };
 
 export const countMany = async ({

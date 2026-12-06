@@ -15,6 +15,7 @@ import { ClientSummariesHandlers } from "./_organizations+client-summaries";
 import { InvoiceSummariesHandlers } from "./_organizations+invoice-summaries";
 import { JournalSummariesHandlers } from "./_organizations+journal-summaries";
 import { LinesHandlers } from "./_invoices+lines";
+import { LineSummariesHandlers } from "./_invoices+line-summaries";
 import { InvoicesOpenHandlers } from "./_invoices+open";
 import { JournalsHandlers } from "./_organizations+journal";
 import { JournalCreateHandlers } from "./_organizations+journal+create";
@@ -126,6 +127,7 @@ const RESOURCES = [
   InvoiceSummariesHandlers,
   JournalSummariesHandlers,
   LinesHandlers,
+  LineSummariesHandlers,
   InvoicesOpenHandlers,
   InvoicesPayHandlers,
   InvoicesCopyHandlers,
