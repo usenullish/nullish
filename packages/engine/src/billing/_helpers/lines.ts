@@ -3,7 +3,7 @@ import { isNullish, type Option } from "@usenullish/nullish-common";
 import { insertMany, selectAll, selectMany } from "@usenullish/nullish-db";
 import { DbSchema } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
-import { and, asc, eq, type SQL } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { assertArrayAtLeastOne } from "@usenullish/nullish-common";
 
 type Invoice = Records["Billing"]["Invoices"]["Select"];
