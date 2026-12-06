@@ -20,6 +20,9 @@ interface Composites {
     Amounts: z.infer<typeof CompositesSchema.InvoiceSummariesSchema.InvoiceAmountsSchema>;
     Filter: z.infer<typeof CompositesSchema.InvoiceSummariesSchema.FilterInvoiceSummariesSchema>;
   };
+  LineSummaries: {
+    Select: z.infer<typeof CompositesSchema.LineSummariesSchema.SelectLineSummariesSchema>;
+  };
   BankRelationSummaries: {
     Select: z.infer<
       typeof CompositesSchema.BankRelationSummariesSchema.SelectBankRelationSummariesSchema

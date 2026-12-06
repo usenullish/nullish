@@ -14,7 +14,7 @@ import { type InvoiceTemplateData, InvoiceTemplateDataSchema } from "@usenullish
 import { computeLineAmount } from "@usenullish/nullish-engine/billing";
 
 type Invoice = Records["Billing"]["Invoices"]["Select"];
-type Line = Records["Billing"]["Lines"]["Select"];
+type LineSummary = Composites["LineSummaries"]["Select"];
 type Organization = Records["Core"]["Organizations"]["Select"];
 type Client = Records["Billing"]["Clients"]["Select"];
 type BankRelation = Records["Core"]["BankRelations"]["Select"];
@@ -44,7 +44,7 @@ export const buildInvoiceTemplateData = ({
   client: Pick<Client, "name" | Address>;
   bankRelation: Option<Pick<BankRelation, "iban">>;
   currency: Pick<Currency, "code" | "decimals" | "type">;
-  lines: Pick<Line, "type" | "description" | "quantity" | "unitPrice">[];
+  lines: LineSummary[];
   vatRate: Option<Pick<VatRate, "rate">>;
   qrBill: Option<string>;
 }): InvoiceTemplateData => {
@@ -128,10 +128,13 @@ export const buildInvoiceTemplateData = ({
           : `${toDecimal({ value: `${vatRate.rate}`, maximumFractionDigits: RATE_DECIMALS })} %`,
         total: toAmount(totals.total),
       },
-      lines: lines.map(({ type, description, quantity, unitPrice }) => ({
+      lines: lines.map(({ line: { type, description, quantity, unitPrice } }) => ({
         type,
         description,
-        quantity: toDecimal({ value: `${quantity}`, maximumFractionDigits: QUANTITY_DECIMALS }),
+        quantity: toDecimal({
+          value: `${quantity}`,
+          maximumFractionDigits: QUANTITY_DECIMALS,
+        }),
         unitPrice: toAmount(unitPrice),
         amount: toAmount(computeLineAmount({ type, quantity, unitPrice })),
       })),

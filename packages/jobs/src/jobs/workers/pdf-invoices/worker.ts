@@ -8,7 +8,7 @@ import { buildInvoiceTemplateData } from "./_data";
 import { PDF_INVOICES_TEMPLATES, type InvoiceTemplateData } from "@usenullish/nullish-templates";
 import {
   DbClients,
-  DbCollectionLines,
+  DbCollectionLineSummaries,
   DbInvoiceSummaries,
 } from "@usenullish/nullish-engine/billing";
 import {
@@ -119,7 +119,7 @@ export class PdfInvoicesWorker {
         return bankRelationResult;
       }
 
-      const linesResult = await DbCollectionLines.create({
+      const linesResult = await DbCollectionLineSummaries.create({
         userId: this.#userId,
         db: dbContext.connection,
         foreignKeyId: invoice.id,
