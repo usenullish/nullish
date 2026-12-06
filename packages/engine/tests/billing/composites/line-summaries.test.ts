@@ -55,19 +55,17 @@ describe("DbCollectionLineSummaries", () => {
     foreignKeyId?: string;
   } = {}) => DbCollectionLineSummaries.create({ db, userId, foreignKeyId }).listAll();
 
-  test("lists the lines in their order with their amount, negative for a discount", async () => {
+  test("lists the lines in their order with their total, negative for a discount", async () => {
     const result = await listAll();
 
     if (result.status === "error") {
       throw result.err;
     }
 
-    expect(
-      result.result.map(({ line: { description }, amount }) => ({ description, amount })),
-    ).toEqual([
-      { description: "Consulting", amount: 3125n },
-      { description: "Loyalty", amount: -500n },
-      { description: "Stamp", amount: 1n },
+    expect(result.result.map(({ description, total }) => ({ description, total }))).toEqual([
+      { description: "Consulting", total: 3125n },
+      { description: "Loyalty", total: -500n },
+      { description: "Stamp", total: 1n },
     ]);
   });
 
@@ -107,6 +105,6 @@ describe("DbCollectionLineSummaries", () => {
     }
 
     expect(result.result).toHaveLength(QUERY_MAX_PAGINATION);
-    expect(result.result.at(-1)?.line.description).toBe(`Line ${QUERY_MAX_PAGINATION - 1}`);
+    expect(result.result.at(-1)?.description).toBe(`Line ${QUERY_MAX_PAGINATION - 1}`);
   });
 });
