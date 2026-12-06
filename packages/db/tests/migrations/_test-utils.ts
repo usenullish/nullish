@@ -60,6 +60,11 @@ export const wageTypes = DbSchema.Payroll.WageTypes.WageTypesSchema;
 export const wages = DbSchema.Payroll.Wages.WagesSchema;
 export const systemWageTypes = DbSchema.Payroll.SystemWageTypes.SystemWageTypesSchema;
 export const wageTypeContributions = DbSchema.Payroll.WageTypes.WageTypeContributionsSchema;
+export const statutoryContributionRates =
+  DbSchema.Payroll.StatutoryContributionRates.StatutoryContributionRatesSchema;
+export const contributionRates = DbSchema.Payroll.Contributions.ContributionRatesSchema;
+export const employmentContributions =
+  DbSchema.Payroll.EmploymentContributions.EmploymentContributionsSchema;
 
 export const TEST_USER_ID = "user-00000000-0000-4000-8000-000000000000";
 export const TEST_OTHER_USER_ID = "user-11111111-1111-4111-8111-111111111111";
