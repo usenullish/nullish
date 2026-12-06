@@ -12,7 +12,8 @@ CREATE OR REPLACE FUNCTION payroll.wages_overlap_draft_payslip (
     FROM payroll.payslips
     WHERE employment_id = wage_employment_id
       AND status = 'draft'
-      AND daterange(start_on, end_on, '[]') && daterange(wage_start_on, wage_end_on, '[]')
+      AND start_on <= COALESCE(wage_end_on, 'infinity')
+      AND wage_start_on <= end_on
   );
 $$ LANGUAGE sql STABLE;
 
