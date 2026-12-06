@@ -1,5 +1,5 @@
 import type { Route } from "./+types/orgs.$org-id.billing.invoices.$id._index";
-import { LinesServer } from "~/context/server/invoice+lines.server";
+import { LineSummariesServer } from "~/context/server/invoice+line-summaries.server";
 import { useInvoice, useInvoiceAmounts } from "~/context/contexts/invoice.context";
 import { Amount } from "~/components/core/amount";
 import { Pagination } from "~/components/core/pagination";
@@ -15,8 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/ui/components/table";
-import { divideAndRoundUp } from "@usenullish/nullish-common";
-import { InvoiceLineType, QUANTITY_DECIMALS } from "@usenullish/nullish-schema/db";
+import { InvoiceLineType } from "@usenullish/nullish-schema/db";
 import type { BreadcrumbHandle } from "~/kit/router/route-handle";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { testId } from "~/kit/tests/test.utils";
@@ -30,26 +29,8 @@ export const handle: BreadcrumbHandle = {
   },
 };
 
-const QUANTITY_SCALE = 10 ** QUANTITY_DECIMALS;
-
-const lineTotal = ({
-  type,
-  quantity,
-  unitPrice,
-}: {
-  type: InvoiceLineType;
-  quantity: number;
-  unitPrice: bigint;
-}): bigint => {
-  const value = BigInt(Math.round(quantity * QUANTITY_SCALE)) * unitPrice;
-
-  return type === InvoiceLineType.DISCOUNT
-    ? -divideAndRoundUp({ value, divisor: BigInt(QUANTITY_SCALE) })
-    : value / BigInt(QUANTITY_SCALE);
-};
-
 export const loader = async (args: Route.LoaderArgs) => {
-  return await LinesServer.create().listLinesByInvoiceId(args);
+  return await LineSummariesServer.create().listLineSummariesByInvoiceId(args);
 };
 
 // /orgs/:org-id/invoices/:id
@@ -107,7 +88,7 @@ const OrganizationInvoicePage = ({ loaderData }: Route.ComponentProps) => {
                     <Amount amount={line.unitPrice} currencyCode={invoice.currency} />
                   </TableCell>
                   <TableCell className="text-right tabular-nums">
-                    <Amount amount={lineTotal(line)} currencyCode={invoice.currency} />
+                    <Amount amount={line.amount} currencyCode={invoice.currency} />
                   </TableCell>
                   <TableCell className="w-px">
                     <LineActions line={line} />
