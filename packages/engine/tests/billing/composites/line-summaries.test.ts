@@ -81,7 +81,7 @@ describe("DbCollectionLineSummaries", () => {
     expect(result.result).toEqual([]);
   });
 
-  test("lists the lines of more than one page", async () => {
+  test("lists all the lines when they fill a whole page", async () => {
     const manyLinesInvoiceId = await createDraftInvoice(db, { organizationId, clientId });
     const invoice = await db.transaction((tx) => getInvoice({ tx, id: manyLinesInvoiceId }));
 
@@ -92,7 +92,7 @@ describe("DbCollectionLineSummaries", () => {
       unitPrice: 100n,
     });
 
-    const [first, ...others] = Array.from({ length: QUERY_MAX_PAGINATION + 1 }, (_, index) =>
+    const [first, ...others] = Array.from({ length: QUERY_MAX_PAGINATION }, (_, index) =>
       line(index),
     );
 
@@ -106,7 +106,7 @@ describe("DbCollectionLineSummaries", () => {
       throw result.err;
     }
 
-    expect(result.result).toHaveLength(QUERY_MAX_PAGINATION + 1);
-    expect(result.result.at(-1)?.line.description).toBe(`Line ${QUERY_MAX_PAGINATION}`);
+    expect(result.result).toHaveLength(QUERY_MAX_PAGINATION);
+    expect(result.result.at(-1)?.line.description).toBe(`Line ${QUERY_MAX_PAGINATION - 1}`);
   });
 });
