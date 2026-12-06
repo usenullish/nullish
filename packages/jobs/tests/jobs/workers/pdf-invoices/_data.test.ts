@@ -33,7 +33,9 @@ const invoice = {
   currency: "USD",
 };
 
-const amounts = { totals: { subtotal: 100000n, vat: 8100n, total: 108100n } };
+const amounts = {
+  totals: { roundingDifference: 0n, subtotal: 100000n, vat: 8100n, total: 108100n },
+};
 
 const USD = { code: "USD", decimals: 2, type: CurrencyType.FIAT };
 
@@ -177,7 +179,9 @@ describe("buildInvoiceTemplateData", () => {
   test("appends the code of a currency that is not ISO 4217", () => {
     const data = build({
       invoice: { ...invoice, currency: "BTC" },
-      amounts: { totals: { subtotal: 150000000n, vat: 0n, total: 150000000n } },
+      amounts: {
+        totals: { roundingDifference: 0n, subtotal: 150000000n, vat: 0n, total: 150000000n },
+      },
       currency: { code: "BTC", decimals: 8, type: CurrencyType.CRYPTO },
       vatRate: undefined,
     });
