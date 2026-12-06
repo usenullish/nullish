@@ -8,6 +8,7 @@ export * from "./constants/accounts";
 export * from "./constants/clients";
 export * from "./constants/contributions";
 export * from "./constants/employees";
+export * from "./constants/payslips";
 export * from "./constants/wage-types";
 export * from "./constants/wage-types-system";
 export * from "./constants/documents";

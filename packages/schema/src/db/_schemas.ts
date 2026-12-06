@@ -24,6 +24,7 @@ import * as SystemWageTypesSchema from "./schemas/payroll/wage-types-system";
 import * as ContributionsSchema from "./schemas/payroll/contributions";
 import * as EmploymentContributionsSchema from "./schemas/payroll/employment-contributions";
 import * as StatutoryContributionRatesSchema from "./schemas/payroll/statutory-contribution-rates";
+import * as PayslipsSchema from "./schemas/payroll/payslips";
 import * as VatSchema from "./schemas/core/vat";
 import * as AccountingSchema from "./schemas/core/accounting";
 import * as BankSchema from "./schemas/core/bank";
@@ -94,6 +95,7 @@ const DbSchema = {
     Contributions: ContributionsSchema,
     EmploymentContributions: EmploymentContributionsSchema,
     StatutoryContributionRates: StatutoryContributionRatesSchema,
+    Payslips: PayslipsSchema,
   },
   Metering: {
     LlmUsages: LlmUsagesSchema,

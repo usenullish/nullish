@@ -7,6 +7,7 @@ import { auditFields } from "../_audit";
 import { organizationPolicies } from "../_policies";
 import { date } from "../_temporal";
 import { currencyValue } from "../_currency";
+import { currencyCodeReference } from "../core/currencies";
 import { wageTypeIdReference } from "./wage-types";
 import { employmentIdCascadeReference } from "./employments";
 import { QUANTITY_DECIMALS } from "../../constants/invoices";
@@ -30,6 +31,10 @@ export const WagesSchema = PayrollSchema.table(
     quantity: numeric({ precision: 10, scale: QUANTITY_DECIMALS }).notNull(),
     // e.g. CHF 3,400 (the monthly salary), CHF 215 (per child) or CHF 35 (the hourly rate)
     unitPrice: currencyValue().notNull(),
+    // The currency of the unit price, e.g. CHF.
+    // Note: No exchange rate: a wage is valid over months, so the
+    // rate is taken by each payslip at its own date
+    currency: currencyCodeReference(),
     ...auditFields(),
   },
   (table) => [

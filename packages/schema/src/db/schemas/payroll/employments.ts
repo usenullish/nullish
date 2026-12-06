@@ -52,6 +52,12 @@ export const EmploymentsSchema = PayrollSchema.table(
   ],
 );
 
+export const employmentIdReference = () =>
+  pg
+    .uuid()
+    .references(() => EmploymentsSchema.id)
+    .notNull();
+
 export const employmentIdCascadeReference = () =>
   pg
     .uuid()

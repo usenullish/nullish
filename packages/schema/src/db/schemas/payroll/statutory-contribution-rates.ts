@@ -42,3 +42,9 @@ export const StatutoryContributionRatesSchema = PayrollSchema.table(
     ),
   ],
 );
+
+export const statutoryContributionRateIdReference = () =>
+  pg
+    .uuid()
+    .references(() => StatutoryContributionRatesSchema.id)
+    .notNull();

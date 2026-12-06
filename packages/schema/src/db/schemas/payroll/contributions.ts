@@ -75,3 +75,9 @@ export const ContributionRatesSchema = PayrollSchema.table(
     ),
   ],
 );
+
+export const contributionRateIdReference = () =>
+  pg
+    .uuid()
+    .references(() => ContributionRatesSchema.id)
+    .notNull();
