@@ -27,6 +27,32 @@ const QUANTITY_SCALE = 10n ** BigInt(QUANTITY_DECIMALS);
 const quantitySchema = createTokenSchema({ decimals: QUANTITY_DECIMALS });
 
 export const computeLinesTotal = ({ lines }: { lines: Lines }): LinesTotal => {
+  const sumLines = (lines: Lines): bigint =>
+    lines.reduce(
+      (sum, line) => sum + quantitySchema.parse(`${line.quantity}`) * line.unitPrice,
+      0n,
+    );
+
+  const items = sumLines(lines.filter(({ type }) => type === InvoiceLineType.ITEM));
+  const discounts = sumLines(lines.filter(({ type }) => type === InvoiceLineType.DISCOUNT));
+
+  const total = divideAndRoundToNearest({
+    value: items - discounts,
+    divisor: QUANTITY_SCALE,
+  });
+
+  const linesSum = lines.reduce((sum, line) => sum + computeLineAmount({ line }), 0n);
+
+  return {
+    total,
+    roundingDifference: total - linesSum,
+    items,
+    discounts,
+    linesSum,
+  };
+};
+
+export const computeLineAmount = ({ line }: { line: Line }): bigint => {
   const computeItemAmount = ({ quantity, unitPrice }: Line): bigint => {
     const parsedQuantity = quantitySchema.parse(`${quantity}`);
 
@@ -44,36 +70,9 @@ export const computeLinesTotal = ({ lines }: { lines: Lines }): LinesTotal => {
     });
   };
 
-  const sumLines = (lines: Lines): bigint =>
-    lines.reduce(
-      (sum, line) => sum + quantitySchema.parse(`${line.quantity}`) * line.unitPrice,
-      0n,
-    );
-
-  const items = sumLines(lines.filter(({ type }) => type === InvoiceLineType.ITEM));
-  const discounts = sumLines(lines.filter(({ type }) => type === InvoiceLineType.DISCOUNT));
-
-  const total = divideAndRoundToNearest({
-    value: items - discounts,
-    divisor: QUANTITY_SCALE,
-  });
-
-  const linesSum = lines.reduce(
-    (sum, line) =>
-      sum +
-      (line.type === InvoiceLineType.ITEM
-        ? computeItemAmount(line)
-        : -1n * computeDiscountAmount(line)),
-    0n,
-  );
-
-  return {
-    total,
-    roundingDifference: total - linesSum,
-    items,
-    discounts,
-    linesSum,
-  };
+  return line.type === InvoiceLineType.ITEM
+    ? computeItemAmount(line)
+    : -1n * computeDiscountAmount(line);
 };
 
 export const computeVat = ({ amount, rate }: { amount: bigint; rate: number }): bigint =>

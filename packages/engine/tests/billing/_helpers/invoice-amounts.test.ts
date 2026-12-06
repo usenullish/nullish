@@ -1,7 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import { InvoiceLineType } from "@usenullish/nullish-schema/db";
 import type { Records } from "@usenullish/nullish-schema/records";
-import { computeLinesTotal, computeVat } from "../../../src/billing/_helpers/invoice-amounts";
+import {
+  computeLineAmount,
+  computeLinesTotal,
+  computeVat,
+} from "../../../src/billing/_helpers/invoice-amounts";
 
 type Line = Records["Billing"]["Lines"]["Select"];
 
@@ -71,6 +75,24 @@ describe("computeLinesTotal", () => {
 
     expect(total).toBe(0n);
     expect(roundingDifference).toBe(0n);
+  });
+});
+
+describe("computeLineAmount", () => {
+  test("multiplies the quantity by the unit price of an item", () => {
+    expect(computeLineAmount({ line: line({ quantity: 2, unitPrice: 250n }) })).toBe(500n);
+  });
+
+  test("truncates the amount of an item", () => {
+    expect(computeLineAmount({ line: line({ quantity: 1.5, unitPrice: 333n }) })).toBe(499n);
+  });
+
+  test("returns a negative amount rounded up for a discount", () => {
+    expect(
+      computeLineAmount({
+        line: line({ type: InvoiceLineType.DISCOUNT, quantity: 1.5, unitPrice: 333n }),
+      }),
+    ).toBe(-500n);
   });
 });
 

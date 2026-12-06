@@ -86,6 +86,21 @@ describe("listLines", () => {
     expect(lines.map(({ description }) => description)).toEqual(descriptions);
   });
 
+  test("lists a page of the lines", async () => {
+    const descriptions = ["E", "B", "D", "A", "C"];
+    const [first, ...others] = descriptions.map(line);
+
+    await db.transaction((tx) =>
+      insertLines({ tx, invoice, values: [first ?? line("E"), ...others] }),
+    );
+
+    const lines = await db.transaction((tx) =>
+      listLines({ tx, invoiceId: invoice.id, pagination: { limit: 2, offset: 1 } }),
+    );
+
+    expect(lines.map(({ description }) => description)).toEqual(["B", "D"]);
+  });
+
   test("lists nothing for an invoice without lines", async () => {
     const lines = await db.transaction((tx) => listLines({ tx, invoiceId: invoice.id }));
 

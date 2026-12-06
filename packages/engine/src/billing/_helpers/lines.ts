@@ -1,4 +1,4 @@
-import type { Tx } from "@usenullish/nullish-db";
+import type { SelectManyFilterArgs, Tx } from "@usenullish/nullish-db";
 import { insertMany, selectMany } from "@usenullish/nullish-db";
 import { DbSchema } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
@@ -33,16 +33,18 @@ export const getLines = async ({
 export const listLines = async ({
   tx,
   invoiceId,
+  pagination,
 }: {
   tx: Tx;
   invoiceId: Invoice["id"];
-}): Promise<Lines> =>
+} & Pick<SelectManyFilterArgs, "pagination">): Promise<Lines> =>
   await selectMany({
     tx,
     table: DbSchema.Billing.Invoices.LinesSchema,
     schema: RecordsSchema.Billing.InvoicesSchema.SelectLinesSchema,
     where: eq(DbSchema.Billing.Invoices.LinesSchema.invoiceId, invoiceId),
     orderBy: [asc(DbSchema.Billing.Invoices.LinesSchema.createdAt)],
+    pagination,
   });
 
 export const insertLines = async ({

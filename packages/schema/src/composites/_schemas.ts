@@ -2,6 +2,7 @@ import * as JournalSchema from "./schemas/journal";
 import * as JournalSummariesSchema from "./schemas/journal-summaries";
 import * as ClientSummariesSchema from "./schemas/client-summaries";
 import * as InvoiceSummariesSchema from "./schemas/invoice-summaries";
+import * as LineSummariesSchema from "./schemas/line-summaries";
 import * as BankRelationSummariesSchema from "./schemas/bank-relation-summaries";
 import * as MovementSummariesSchema from "./schemas/movement-summaries";
 import * as VatMethodSummariesSchema from "./schemas/vat-method-summaries";
@@ -15,6 +16,7 @@ const CompositesSchema = {
   JournalSummariesSchema,
   ClientSummariesSchema,
   InvoiceSummariesSchema,
+  LineSummariesSchema,
   BankRelationSummariesSchema,
   MovementSummariesSchema,
   VatMethodSummariesSchema,
