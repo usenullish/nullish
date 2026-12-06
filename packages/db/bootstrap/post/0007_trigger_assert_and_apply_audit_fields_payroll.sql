@@ -4,7 +4,7 @@ DO $$
 DECLARE
 qualified_table text;
 BEGIN
-  FOREACH qualified_table IN ARRAY ARRAY['payroll.employees', 'payroll.employments', 'payroll.wage_types', 'payroll.wages', 'payroll.system_wage_types', 'payroll.wage_type_contributions', 'payroll.contribution_rates', 'payroll.employment_contributions', 'templates.wage_types', 'templates.wage_type_ledger_accounts', 'templates.wage_type_contributions']
+  FOREACH qualified_table IN ARRAY ARRAY['payroll.employees', 'payroll.employments', 'payroll.wage_types', 'payroll.wages', 'payroll.system_wage_types', 'payroll.wage_type_contributions', 'payroll.contribution_rates', 'payroll.employment_contributions', 'core.payroll_settings', 'templates.wage_types', 'templates.wage_type_ledger_accounts', 'templates.wage_type_contributions']
   LOOP
     EXECUTE format(
       'CREATE TRIGGER assert_and_apply_audit_fields_on_update BEFORE UPDATE ON %s FOR EACH ROW EXECUTE FUNCTION core.assert_and_apply_audit_fields();',

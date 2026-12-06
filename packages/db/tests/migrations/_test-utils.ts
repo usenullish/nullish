@@ -20,6 +20,7 @@ import {
   LegalForm,
   CivilStatus,
   LegalSex,
+  Rounding,
   WorkingTime,
 } from "@usenullish/nullish-schema/db";
 
@@ -32,6 +33,7 @@ export const periods = DbSchema.Ledger.Periods.PeriodsSchema;
 export const memberships = DbSchema.Core.Memberships.MembershipsSchema;
 export const accountingSettings = DbSchema.Core.Accounting.AccountingSettingsSchema;
 export const billingSettings = DbSchema.Core.Billing.BillingSettingsSchema;
+export const payrollSettings = DbSchema.Core.Payroll.PayrollSettingsSchema;
 export const bankRelations = DbSchema.Core.Bank.BankRelationsSchema;
 export const vatSettings = DbSchema.Core.Vat.VatSettingsSchema;
 export const vatMethods = DbSchema.Core.Vat.VatMethodsSchema;
@@ -239,6 +241,18 @@ export const billingSettingsRow = async (
     .select({ id: billingSettings.id, paymentTermDays: billingSettings.paymentTermDays })
     .from(billingSettings)
     .where(eq(billingSettings.organizationId, organizationId));
+  assertNonNullish(row);
+  return row;
+};
+
+export const payrollSettingsRow = async (
+  db: TestDb,
+  organizationId: string,
+): Promise<{ id: string; rounding: Rounding }> => {
+  const [row] = await db
+    .select({ id: payrollSettings.id, rounding: payrollSettings.rounding })
+    .from(payrollSettings)
+    .where(eq(payrollSettings.organizationId, organizationId));
   assertNonNullish(row);
   return row;
 };
