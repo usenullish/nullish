@@ -32,8 +32,8 @@ export class DbCollectionLineSummaries extends DbUserContext {
 
         return lines.map((line) =>
           CompositesSchema.LineSummariesSchema.SelectLineSummariesSchema.parse({
-            line,
-            amount: computeLineAmount({ line }),
+            ...line,
+            total: computeLineAmount({ line }),
           }),
         );
       });
