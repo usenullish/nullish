@@ -33,7 +33,9 @@ const invoice = {
   currency: "USD",
 };
 
-const amounts = { totals: { subtotal: 100000n, vat: 8100n, total: 108100n } };
+const amounts = {
+  totals: { roundingDifference: 0n, subtotal: 100000n, vat: 8100n, total: 108100n },
+};
 
 const USD = { code: "USD", decimals: 2, type: CurrencyType.FIAT };
 
@@ -162,22 +164,43 @@ describe("buildInvoiceTemplateData", () => {
     expect(vatRate).toBeNull();
   });
 
-  test("formats the quantity and the unit price of the lines in their order", () => {
+  test("formats the quantity, the unit price and the amount of the lines in their order", () => {
     expect(build().nullish.lines).toEqual([
       {
         type: InvoiceLineType.ITEM,
         description: "Consulting",
         quantity: "2.5",
         unitPrice: "$12.50",
+        amount: "$31.25",
       },
-      { type: InvoiceLineType.DISCOUNT, description: "Loyalty", quantity: "1", unitPrice: "$5.00" },
+      {
+        type: InvoiceLineType.DISCOUNT,
+        description: "Loyalty",
+        quantity: "1",
+        unitPrice: "$5.00",
+        amount: "-$5.00",
+      },
     ]);
+  });
+
+  test("returns no rounding difference when there is none", () => {
+    expect(build().nullish.invoice.roundingDifference).toBeNull();
+  });
+
+  test("formats the rounding difference with the currency", () => {
+    const data = build({
+      amounts: { totals: { roundingDifference: 1n, subtotal: 2n, vat: 0n, total: 2n } },
+    });
+
+    expect(data.nullish.invoice.roundingDifference).toBe("$0.01");
   });
 
   test("appends the code of a currency that is not ISO 4217", () => {
     const data = build({
       invoice: { ...invoice, currency: "BTC" },
-      amounts: { totals: { subtotal: 150000000n, vat: 0n, total: 150000000n } },
+      amounts: {
+        totals: { roundingDifference: 0n, subtotal: 150000000n, vat: 0n, total: 150000000n },
+      },
       currency: { code: "BTC", decimals: 8, type: CurrencyType.CRYPTO },
       vatRate: undefined,
     });

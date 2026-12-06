@@ -55,6 +55,12 @@ export const InvoiceTemplateDataSchema = z.strictObject({
       issueOn: z.string().describe("Issue date, formatted in the language of the document"),
       dueOn: z.string().nullable().describe("Due date, formatted in the language of the document"),
       currency: SelectInvoicesSchema.shape.currency,
+      roundingDifference: z
+        .string()
+        .nullable()
+        .describe(
+          "Difference between the sum of the line amounts and the subtotal, formatted with its currency, null without difference",
+        ),
       subtotal: z.string().describe("Total of the lines without VAT, formatted with its currency"),
       vat: z
         .string()
@@ -72,6 +78,9 @@ export const InvoiceTemplateDataSchema = z.strictObject({
         description: SelectLinesSchema.shape.description,
         quantity: z.string().describe("Quantity, formatted in the language of the document"),
         unitPrice: z.string().describe("Unit price, formatted with its currency"),
+        amount: z
+          .string()
+          .describe("Amount of the line, negative for a discount, formatted with its currency"),
       }),
     ),
     qrBill: z

@@ -11,6 +11,7 @@ import type { Composites } from "@usenullish/nullish-schema/composites";
 import { CurrencyType, QUANTITY_DECIMALS, RATE_DECIMALS } from "@usenullish/nullish-schema/db";
 import type { Records } from "@usenullish/nullish-schema/records";
 import { type InvoiceTemplateData, InvoiceTemplateDataSchema } from "@usenullish/nullish-templates";
+import { computeLineAmount } from "@usenullish/nullish-engine/billing";
 
 type Invoice = Records["Billing"]["Invoices"]["Select"];
 type Line = Records["Billing"]["Lines"]["Select"];
@@ -118,6 +119,8 @@ export const buildInvoiceTemplateData = ({
         issueOn: formatDate({ locale, date: invoice.issueOn }),
         dueOn: isNullish(invoice.dueOn) ? null : formatDate({ locale, date: invoice.dueOn }),
         currency: invoice.currency,
+        roundingDifference:
+          totals.roundingDifference === 0n ? null : toAmount(totals.roundingDifference),
         subtotal: toAmount(totals.subtotal),
         vat: isNullish(vatRate) ? null : toAmount(totals.vat),
         vatRate: isNullish(vatRate)
@@ -130,6 +133,7 @@ export const buildInvoiceTemplateData = ({
         description,
         quantity: toDecimal({ value: `${quantity}`, maximumFractionDigits: QUANTITY_DECIMALS }),
         unitPrice: toAmount(unitPrice),
+        amount: toAmount(computeLineAmount({ type, quantity, unitPrice })),
       })),
       qrBill,
     },
