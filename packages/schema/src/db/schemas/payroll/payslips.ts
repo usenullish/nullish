@@ -58,7 +58,7 @@ export const PayslipsSchema = PayrollSchema.table(
   ],
 );
 
-const payslipIdCascadeReference = () =>
+export const payslipIdCascadeReference = () =>
   pg
     .uuid()
     .references(() => PayslipsSchema.id, { onDelete: "cascade" })
