@@ -6,7 +6,10 @@ import { envDbUrl } from "@usenullish/nullish-env";
 import { assertNonNullish } from "@usenullish/nullish-common";
 import {
   OrganizationContribution,
+  ContributionAmountMethod,
   ContributionPayer,
+  ContributionPeriodicity,
+  IndividualContribution,
   PayslipStatus,
   Rounding,
   StatutoryContribution,
@@ -22,7 +25,10 @@ import {
   createPayslip,
   createWage,
   employments,
-  payslipContributions,
+  individualContributionAmounts,
+  organizations,
+  payslipIndividualContributions,
+  payslipOrganizationContributions,
   payslipLines,
   payslips,
   payslipStatutoryContributions,
@@ -44,6 +50,7 @@ describe("payslips", () => {
   let monthlySalaryId: string;
   let statutoryRateId: string;
   let organizationContributionRateId: string;
+  let individualContributionAmountId: string;
 
   const setStatus = (payslipId: string, status: PayslipStatus) =>
     db.update(payslips).set({ status }).where(eq(payslips.id, payslipId)).returning();
@@ -82,11 +89,11 @@ describe("payslips", () => {
       })
       .returning();
 
-  const insertContribution = (
-    values: Partial<typeof payslipContributions.$inferInsert> & { payslipId: string },
+  const insertOrganizationContribution = (
+    values: Partial<typeof payslipOrganizationContributions.$inferInsert> & { payslipId: string },
   ) =>
     db
-      .insert(payslipContributions)
+      .insert(payslipOrganizationContributions)
       .values({
         organizationId,
         organizationContributionRateId,
@@ -95,6 +102,50 @@ describe("payslips", () => {
         amount: 0n,
         ...values,
       })
+      .returning();
+
+  const insertIndividualContribution = (
+    values: Partial<typeof payslipIndividualContributions.$inferInsert> & { payslipId: string },
+  ) =>
+    db
+      .insert(payslipIndividualContributions)
+      .values({
+        organizationId,
+        individualContributionAmountId,
+        payer: ContributionPayer.EMPLOYER,
+        amountMethod: ContributionAmountMethod.CALCULATED,
+        amount: 0n,
+        ...values,
+      })
+      .returning();
+
+  const insertIndividualContributionAmount = async (
+    values: Partial<typeof individualContributionAmounts.$inferInsert> & {
+      organizationId: string;
+      employmentId: string;
+    },
+  ): Promise<string> => {
+    const [row] = await db
+      .insert(individualContributionAmounts)
+      .values({
+        contribution: IndividualContribution.OCCUPATIONAL_PENSION,
+        startOn: new Date("2026-01-01"),
+        payer: ContributionPayer.EMPLOYER,
+        amount: 25000n,
+        periodicity: ContributionPeriodicity.MONTHLY,
+        currency: "CHF",
+        ...values,
+      })
+      .returning();
+    assertNonNullish(row);
+    return row.id;
+  };
+
+  const setIndividualContributionAmount = (amount: bigint) =>
+    db
+      .update(individualContributionAmounts)
+      .set({ amount })
+      .where(eq(individualContributionAmounts.id, individualContributionAmountId))
       .returning();
 
   const insertOrganizationContributionRate = async (
@@ -302,7 +353,7 @@ describe("payslips", () => {
       const payslipId = await createPayslip(db, organizationId, employmentId);
       await insertLine({ payslipId });
       await insertStatutoryContribution({ payslipId });
-      await insertContribution({ payslipId });
+      await insertOrganizationContribution({ payslipId });
 
       await db.delete(payslips).where(eq(payslips.id, payslipId));
 
@@ -376,7 +427,7 @@ describe("payslips", () => {
       const payslipId = await issuedPayslip();
       await setStatus(payslipId, PayslipStatus.PAID);
 
-      const error = await insertContribution({ payslipId }).catch((e: unknown) => e);
+      const error = await insertOrganizationContribution({ payslipId }).catch((e: unknown) => e);
 
       expect(causeMessage(error)).toContain("is paid and its rows cannot be modified");
     });
@@ -425,13 +476,13 @@ describe("payslips", () => {
     });
   });
 
-  describe("check_contributions_organization", () => {
+  describe("check_organization_contributions_organization", () => {
     test("rejects a rate of another organization", async () => {
       const payslipId = await createPayslip(db, organizationId, employmentId);
       const otherOrganizationId = await createOrganization(db);
       const otherRateId = await insertOrganizationContributionRate(otherOrganizationId);
 
-      const error = await insertContribution({
+      const error = await insertOrganizationContribution({
         payslipId,
         organizationContributionRateId: otherRateId,
       }).catch((e: unknown) => e);
@@ -454,15 +505,15 @@ describe("payslips", () => {
       expect(causeMessage(error)).toContain("statutory_contributions_payer_single");
     });
 
-    test("rejects a contribution paid by the employee and the employer", async () => {
+    test("rejects an organization contribution paid by the employee and the employer", async () => {
       const payslipId = await createPayslip(db, organizationId, employmentId);
 
-      const error = await insertContribution({
+      const error = await insertOrganizationContribution({
         payslipId,
         payer: ContributionPayer.EMPLOYEE_AND_EMPLOYER,
       }).catch((e: unknown) => e);
 
-      expect(causeMessage(error)).toContain("contributions_payer_single");
+      expect(causeMessage(error)).toContain("organization_contributions_payer_single");
     });
   });
 
@@ -712,11 +763,11 @@ describe("payslips", () => {
     });
   });
 
-  describe("compute_contributions_amount", () => {
+  describe("compute_organization_contributions_amount", () => {
     test("computes the base × the rate of the organization whatever the caller sets", async () => {
       const payslipId = await createPayslip(db, organizationId, employmentId);
 
-      const [row] = await insertContribution({ payslipId, base: 700000n, amount: 1n });
+      const [row] = await insertOrganizationContribution({ payslipId, base: 700000n, amount: 1n });
 
       expect(row?.amount).toBe(7350n);
     });
@@ -724,7 +775,7 @@ describe("payslips", () => {
     test("rounds to five units", async () => {
       const payslipId = await createPayslip(db, organizationId, employmentId);
 
-      const [row] = await insertContribution({ payslipId, base: 123456n });
+      const [row] = await insertOrganizationContribution({ payslipId, base: 123456n });
 
       expect(row?.amount).toBe(1295n);
     });
@@ -851,7 +902,7 @@ describe("payslips", () => {
 
     test("rejects changing a rate used by a draft", async () => {
       const payslipId = await createPayslip(db, organizationId, employmentId);
-      await insertContribution({ payslipId });
+      await insertOrganizationContribution({ payslipId });
 
       const error = await setRate(1.1).catch((e: unknown) => e);
 
@@ -862,6 +913,232 @@ describe("payslips", () => {
       const [row] = await setRate(1.1);
 
       expect(row?.rate).toBe(1.1);
+    });
+  });
+
+  describe("individual contributions", () => {
+    beforeEach(async () => {
+      individualContributionAmountId = await insertIndividualContributionAmount({
+        organizationId,
+        employmentId,
+      });
+    });
+
+    describe("check_individual_contributions_organization", () => {
+      test("rejects an amount of another organization", async () => {
+        const payslipId = await createPayslip(db, organizationId, employmentId);
+        const otherOrganizationId = await createOrganization(db);
+        const otherEmployeeId = await createEmployee(db, otherOrganizationId);
+        const otherEmploymentId = await createEmployment(db, otherOrganizationId, otherEmployeeId);
+        const otherAmountId = await insertIndividualContributionAmount({
+          organizationId: otherOrganizationId,
+          employmentId: otherEmploymentId,
+        });
+
+        const error = await insertIndividualContribution({
+          payslipId,
+          individualContributionAmountId: otherAmountId,
+        }).catch((e: unknown) => e);
+
+        expect(causeMessage(error)).toContain(
+          "organization_id must match the payroll.individual_contribution_amounts",
+        );
+      });
+
+      test("rejects an amount of another employment of the organization", async () => {
+        const payslipId = await createPayslip(db, organizationId, employmentId);
+        const otherEmployeeId = await createEmployee(db, organizationId);
+        const otherEmploymentId = await createEmployment(db, organizationId, otherEmployeeId);
+        const otherAmountId = await insertIndividualContributionAmount({
+          organizationId,
+          employmentId: otherEmploymentId,
+        });
+
+        const error = await insertIndividualContribution({
+          payslipId,
+          individualContributionAmountId: otherAmountId,
+        }).catch((e: unknown) => e);
+
+        expect(causeMessage(error)).toContain("must be one of the employment of its payslip");
+      });
+    });
+
+    describe("individual_contributions_payer_single", () => {
+      test("rejects an individual contribution paid by the employee and the employer", async () => {
+        const payslipId = await createPayslip(db, organizationId, employmentId);
+
+        const error = await insertIndividualContribution({
+          payslipId,
+          payer: ContributionPayer.EMPLOYEE_AND_EMPLOYER,
+        }).catch((e: unknown) => e);
+
+        expect(causeMessage(error)).toContain("individual_contributions_payer_single");
+      });
+    });
+
+    describe("compute_individual_contributions_amount", () => {
+      test("computes the monthly amount whatever the caller sets", async () => {
+        const payslipId = await createPayslip(db, organizationId, employmentId);
+
+        const [row] = await insertIndividualContribution({ payslipId, amount: 1n });
+
+        expect(row?.amount).toBe(25000n);
+      });
+
+      test("divides a yearly amount by 12 and rounds it to five units", async () => {
+        const payslipId = await createPayslip(db, organizationId, employmentId);
+        const yearlyAmountId = await insertIndividualContributionAmount({
+          organizationId,
+          employmentId,
+          code: "BVG2",
+          amount: 300100n,
+          periodicity: ContributionPeriodicity.YEARLY,
+        });
+
+        const [row] = await insertIndividualContribution({
+          payslipId,
+          individualContributionAmountId: yearlyAmountId,
+        });
+
+        expect(row?.amount).toBe(25010n);
+      });
+
+      test("keeps a manual amount as entered", async () => {
+        const payslipId = await createPayslip(db, organizationId, employmentId);
+
+        const [row] = await insertIndividualContribution({
+          payslipId,
+          amountMethod: ContributionAmountMethod.MANUAL,
+          amount: -5000n,
+        });
+
+        expect(row?.amount).toBe(-5000n);
+      });
+    });
+
+    describe("check_payslip_row_editable individual contributions", () => {
+      test("rejects an individual contribution on an issued payslip", async () => {
+        const payslipId = await issuedPayslip();
+
+        const error = await insertIndividualContribution({ payslipId }).catch((e: unknown) => e);
+
+        expect(causeMessage(error)).toContain("is issued and its rows cannot be modified");
+      });
+    });
+
+    describe("check_payslip_currency_no_rows individual contributions", () => {
+      test("rejects changing the currency of a draft that has an individual contribution", async () => {
+        const payslipId = await createPayslip(db, organizationId, employmentId);
+        await insertIndividualContribution({ payslipId });
+
+        const error = await db
+          .update(payslips)
+          .set({ currency: "EUR", exchangeRate: 0.93 })
+          .where(eq(payslips.id, payslipId))
+          .catch((e: unknown) => e);
+
+        expect(causeMessage(error)).toContain(
+          "cannot be changed once it has lines or contributions",
+        );
+      });
+    });
+
+    describe("check_individual_contribution_amounts_no_draft_payslip", () => {
+      test("rejects changing an amount used by a draft", async () => {
+        const payslipId = await createPayslip(db, organizationId, employmentId);
+        await insertIndividualContribution({ payslipId });
+
+        const error = await setIndividualContributionAmount(30000n).catch((e: unknown) => e);
+
+        expect(causeMessage(error)).toContain("cannot be changed while draft payslips use it");
+      });
+
+      test("accepts changing an amount a draft only uses for a manual contribution", async () => {
+        const payslipId = await createPayslip(db, organizationId, employmentId);
+        await insertIndividualContribution({
+          payslipId,
+          amountMethod: ContributionAmountMethod.MANUAL,
+          amount: -5000n,
+        });
+
+        const [row] = await setIndividualContributionAmount(30000n);
+
+        expect(row?.amount).toBe(30000n);
+      });
+
+      test("accepts changing an amount once its payslip is issued", async () => {
+        const payslipId = await createPayslip(db, organizationId, employmentId);
+        await insertIndividualContribution({ payslipId });
+        await setStatus(payslipId, PayslipStatus.ISSUED);
+
+        const [row] = await setIndividualContributionAmount(30000n);
+
+        expect(row?.amount).toBe(30000n);
+      });
+    });
+
+    describe("check_individual_contribution_amounts_currency", () => {
+      test("rejects an amount in another currency than a payslip of its dates", async () => {
+        await createPayslip(db, organizationId, employmentId);
+
+        const error = await insertIndividualContributionAmount({
+          organizationId,
+          employmentId,
+          code: "BVG2",
+          currency: "EUR",
+        }).catch((e: unknown) => e);
+
+        expect(causeMessage(error)).toContain(
+          "must be in the currency of the payslips of its employment over the same dates",
+        );
+      });
+    });
+
+    describe("check_payslips_individual_contribution_amounts_currency", () => {
+      test("rejects a payslip in another currency than the amounts of its period", async () => {
+        const error = await createPayslip(db, organizationId, employmentId, {
+          currency: "EUR",
+          exchangeRate: 0.93,
+        }).catch((e: unknown) => e);
+
+        expect(causeMessage(error)).toContain(
+          "must be in the currency of the individual contribution amounts of its employment over its period",
+        );
+      });
+
+      test("accepts a payslip in any currency when its period has no amounts", async () => {
+        const payslipId = await createPayslip(db, organizationId, employmentId, {
+          startOn: new Date("2025-12-01"),
+          endOn: new Date("2025-12-31"),
+          currency: "EUR",
+          exchangeRate: 0.93,
+        });
+
+        const [row] = await db.select().from(payslips).where(eq(payslips.id, payslipId));
+
+        expect(row?.currency).toBe("EUR");
+      });
+    });
+
+    describe("organization deletion", () => {
+      test("deletes an organization with an issued payslip and its contributions", async () => {
+        const payslipId = await createPayslip(db, organizationId, employmentId);
+        await insertLine({ payslipId });
+        await insertStatutoryContribution({ payslipId });
+        await insertOrganizationContribution({ payslipId });
+        await insertIndividualContribution({ payslipId });
+        await setStatus(payslipId, PayslipStatus.ISSUED);
+        await db
+          .update(organizations)
+          .set({ deletedAt: new Date(Date.now() - 31 * 24 * 60 * 60 * 1000) })
+          .where(eq(organizations.id, organizationId));
+
+        await db.delete(organizations).where(eq(organizations.id, organizationId));
+
+        const rows = await db.select().from(payslips).where(eq(payslips.id, payslipId));
+
+        expect(rows).toEqual([]);
+      });
     });
   });
 });

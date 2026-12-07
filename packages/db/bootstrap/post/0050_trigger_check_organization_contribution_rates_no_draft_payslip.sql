@@ -1,12 +1,12 @@
 -- The rate of an organization cannot change while contributions of draft payslips use it, since
--- their amounts were computed with it (see compute_contributions_amount). The drafts are issued or
--- deleted first.
+-- their amounts were computed with it (see compute_organization_contributions_amount). The drafts
+-- are issued or deleted first.
 CREATE OR REPLACE FUNCTION payroll.check_organization_contribution_rates_no_draft_payslip () RETURNS TRIGGER AS $$
 BEGIN
   IF NEW.rate != OLD.rate
      AND EXISTS (
        SELECT 1
-       FROM payroll.contributions c
+       FROM payroll.organization_contributions c
                 JOIN payroll.payslips p ON p.id = c.payslip_id
        WHERE c.organization_contribution_rate_id = OLD.id
          AND p.status = 'draft'

@@ -74,7 +74,10 @@ export const payslips = DbSchema.Payroll.Payslips.PayslipsSchema;
 export const payslipLines = DbSchema.Payroll.Payslips.PayslipLinesSchema;
 export const payslipStatutoryContributions =
   DbSchema.Payroll.Payslips.PayslipStatutoryContributionsSchema;
-export const payslipContributions = DbSchema.Payroll.Payslips.PayslipContributionsSchema;
+export const payslipOrganizationContributions =
+  DbSchema.Payroll.Payslips.PayslipOrganizationContributionsSchema;
+export const payslipIndividualContributions =
+  DbSchema.Payroll.Payslips.PayslipIndividualContributionsSchema;
 
 export const TEST_USER_ID = "user-00000000-0000-4000-8000-000000000000";
 export const TEST_OTHER_USER_ID = "user-11111111-1111-4111-8111-111111111111";

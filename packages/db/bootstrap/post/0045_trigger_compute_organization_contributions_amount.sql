@@ -1,6 +1,6 @@
 -- The amount of a contribution of a payslip at a rate of the organization is always computed,
 -- whatever the caller sets: the base × the rate (a percentage), rounded with round_payslip_amount.
-CREATE OR REPLACE FUNCTION payroll.compute_contributions_amount () RETURNS TRIGGER AS $$
+CREATE OR REPLACE FUNCTION payroll.compute_organization_contributions_amount () RETURNS TRIGGER AS $$
 DECLARE
 v_rate numeric;
 BEGIN
@@ -18,6 +18,6 @@ END IF;
 END;
 $$ LANGUAGE plpgsql;
 
-CREATE TRIGGER compute_contributions_amount
-BEFORE INSERT OR UPDATE ON payroll.contributions FOR EACH ROW
-EXECUTE FUNCTION payroll.compute_contributions_amount ();
+CREATE TRIGGER compute_organization_contributions_amount
+BEFORE INSERT OR UPDATE ON payroll.organization_contributions FOR EACH ROW
+EXECUTE FUNCTION payroll.compute_organization_contributions_amount ();

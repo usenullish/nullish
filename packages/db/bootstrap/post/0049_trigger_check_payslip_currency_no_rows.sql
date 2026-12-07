@@ -6,7 +6,8 @@ BEGIN
      AND (
        EXISTS (SELECT 1 FROM payroll.lines WHERE payslip_id = OLD.id)
        OR EXISTS (SELECT 1 FROM payroll.statutory_contributions WHERE payslip_id = OLD.id)
-       OR EXISTS (SELECT 1 FROM payroll.contributions WHERE payslip_id = OLD.id)
+       OR EXISTS (SELECT 1 FROM payroll.organization_contributions WHERE payslip_id = OLD.id)
+       OR EXISTS (SELECT 1 FROM payroll.individual_contributions WHERE payslip_id = OLD.id)
      )
   THEN
     RAISE EXCEPTION 'The currency of the payslip % cannot be changed once it has lines or contributions', OLD.id
