@@ -25,6 +25,7 @@ export class AcceptInvitationService extends InvitationService {
       return await this._withAuth(async (tx) => {
         const rows = await tx.execute(
           sql`SELECT id, organization_id AS "organizationId", role FROM core.accept_invitation(${this._token})`,
+          "objects",
         );
 
         assertArrayExactlyOne(rows);

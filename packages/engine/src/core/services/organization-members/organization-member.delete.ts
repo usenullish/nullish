@@ -43,6 +43,7 @@ export class DeleteOrganizationMemberService extends ServiceContext {
       return await this._withAuth(async (tx) => {
         const rows = await tx.execute(
           sql`SELECT id FROM core.delete_organization_member(${this.#membershipId})`,
+          "objects",
         );
 
         assertArrayAtMostOne(rows);
