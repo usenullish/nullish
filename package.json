@@ -54,18 +54,18 @@
     "e2e:report": "playwright show-report",
     "e2e:playwright:install": "playwright install chromium --with-deps"
   },
-  "dependencies": {
-    "drizzle-orm": "^1.0.0-rc.4"
-  },
   "devDependencies": {
     "@playwright/test": "^1.65.0",
     "@types/bun": "^1.4.4",
-    "drizzle-kit": "^1.0.0-rc.4",
+    "drizzle-kit": "^1.0.0-rc.6",
     "knip": "^6.44.1",
     "oxfmt": "^0.76.0",
     "oxlint": "^1.91.0",
     "prettier": "^3.9.10",
     "prettier-plugin-sql": "^0.20.0",
     "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "drizzle-orm": "^1.0.0-rc.6"
   }
 }
