@@ -75,7 +75,7 @@ export class CheckSubscriptionService extends ServiceContext {
   }
 
   async #queryValid({ tx, query }: { tx: Tx; query: ReturnType<typeof sql> }): Promise<boolean> {
-    const rows = await tx.execute(query);
+    const rows = await tx.execute(query, "objects");
 
     assertArrayExactlyOne(rows);
 

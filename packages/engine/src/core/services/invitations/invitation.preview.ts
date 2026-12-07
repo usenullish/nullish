@@ -24,6 +24,7 @@ export class PreviewInvitationService extends InvitationService {
       return await this._withAuth(async (tx) => {
         const rows = await tx.execute(
           sql`SELECT organization_name AS "organizationName" FROM core.get_invitation(${this._token})`,
+          "objects",
         );
 
         assertArrayExactlyOne(rows);

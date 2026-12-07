@@ -1,4 +1,4 @@
-import type { AnyPgColumn, PgView } from "drizzle-orm/pg-core";
+import type { AnyPgColumn, AnyPgView } from "drizzle-orm/pg-core";
 import { and, eq, getColumns } from "drizzle-orm";
 import { castCurrencyValue } from "@usenullish/nullish-schema/db";
 import { type Result } from "@usenullish/nullish-common";
@@ -7,7 +7,7 @@ import { type DbReportArgs, DbReports } from "../../_reports/reports";
 import type { Records } from "@usenullish/nullish-schema/records";
 import type { Reports } from "@usenullish/nullish-schema/reports";
 
-export type LedgerView = PgView<string, boolean, Record<string, AnyPgColumn>> & {
+export type LedgerView = AnyPgView<{ selectedFields: Record<string, AnyPgColumn> }> & {
   organizationId: AnyPgColumn;
   periodId: AnyPgColumn;
   totalDebit: AnyPgColumn;
