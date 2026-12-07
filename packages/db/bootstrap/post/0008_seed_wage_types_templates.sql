@@ -46,7 +46,13 @@ VALUES
     false,
     NULL
   ),
-  ('5050', NULL, 'deduction', false, '10.1'),
+  (
+    '5050',
+    'occupational_pension_contribution',
+    'deduction',
+    false,
+    '10.1'
+  ),
   ('5060', NULL, 'deduction', false, '12');
 
 -- The account of each wage type, in the chart of accounts of every legal form: the deductions and

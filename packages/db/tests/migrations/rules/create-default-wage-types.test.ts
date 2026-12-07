@@ -106,6 +106,7 @@ describe("seed_wage_types_for_organization", () => {
       { purpose: SystemWageTypePurpose.UNEMPLOYMENT_INSURANCE_CONTRIBUTION, code: "5012" },
       { purpose: SystemWageTypePurpose.ACCIDENT_INSURANCE_CONTRIBUTION, code: "5020" },
       { purpose: SystemWageTypePurpose.SICKNESS_INSURANCE_CONTRIBUTION, code: "5040" },
+      { purpose: SystemWageTypePurpose.OCCUPATIONAL_PENSION_CONTRIBUTION, code: "5050" },
     ]);
   });
 

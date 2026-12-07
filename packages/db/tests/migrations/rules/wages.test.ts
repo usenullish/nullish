@@ -138,20 +138,20 @@ describe("wages", () => {
   });
 
   describe("check_wages_wage_type", () => {
-    test("rejects a calculated wage type", async () => {
+    test("rejects a generated wage type", async () => {
       const { id: socialSecurityId } = await wageTypeByCode(db, organizationId, "5010");
 
       expect(causeMessage(await errorOf({ wageTypeId: socialSecurityId }))).toContain(
-        "is calculated and cannot be the wage type of wage",
+        "is generated and cannot be the wage type of wage",
       );
     });
 
     test("accepts a deduction entered by hand", async () => {
-      const { id: pensionId } = await wageTypeByCode(db, organizationId, "5050");
+      const { id: withholdingTaxId } = await wageTypeByCode(db, organizationId, "5060");
 
-      const [row] = await insertWage({ wageTypeId: pensionId });
+      const [row] = await insertWage({ wageTypeId: withholdingTaxId });
 
-      expect(row?.wageTypeId).toBe(pensionId);
+      expect(row?.wageTypeId).toBe(withholdingTaxId);
     });
 
     test("rejects a wage type of another organization", async () => {
