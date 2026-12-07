@@ -3,64 +3,38 @@
   "version": "10",
   "dialect": "postgres",
   "id": "b2214a35-c14a-4c04-968b-2a293591a80c",
-  "prevIds": [
-    "bf61553f-e380-46dd-a8f0-49071ad4d9a6"
-  ],
+  "prevIds": ["bf61553f-e380-46dd-a8f0-49071ad4d9a6"],
   "footprints": [
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "core",
-        "vat_declaration_box"
-      ],
+      "statementTarget": ["enum", "core", "vat_declaration_box"],
       "writes": [
         "s|enum|core.vat_declaration_box",
         "n|enum|core.vat_declaration_box",
         "e|enum|core.vat_declaration_box",
         "n|type|core.vat_declaration_box"
       ],
-      "reads": [
-        "n|sch|core"
-      ]
+      "reads": ["n|sch|core"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "core",
-        "vat_rates",
-        "declaration_box"
-      ],
+      "statementTarget": ["column", "core", "vat_rates", "declaration_box"],
       "writes": [
         "s|col|core.vat_rates.declaration_box",
         "n|col|core.vat_rates.declaration_box",
         "e|col|core.vat_rates.declaration_box"
       ],
-      "reads": [
-        "n|tbl|core.vat_rates",
-        "n|sch|core",
-        "n|enum|core.vat_declaration_box"
-      ]
+      "reads": ["n|tbl|core.vat_rates", "n|sch|core", "n|enum|core.vat_declaration_box"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "templates",
-        "vat_rates",
-        "declaration_box"
-      ],
+      "statementTarget": ["column", "templates", "vat_rates", "declaration_box"],
       "writes": [
         "s|col|templates.vat_rates.declaration_box",
         "n|col|templates.vat_rates.declaration_box",
         "e|col|templates.vat_rates.declaration_box"
       ],
-      "reads": [
-        "n|tbl|templates.vat_rates",
-        "n|sch|templates",
-        "n|enum|core.vat_declaration_box"
-      ]
+      "reads": ["n|tbl|templates.vat_rates", "n|sch|templates", "n|enum|core.vat_declaration_box"]
     }
   ],
   "deltas": [
@@ -69,13 +43,7 @@
       "row": {
         "schema": "core",
         "name": "vat_declaration_box",
-        "values": [
-          "220",
-          "221",
-          "225",
-          "230",
-          "280"
-        ],
+        "values": ["220", "221", "225", "230", "280"],
         "entityType": "enums"
       }
     },

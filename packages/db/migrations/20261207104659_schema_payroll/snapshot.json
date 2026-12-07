@@ -3,301 +3,192 @@
   "version": "10",
   "dialect": "postgres",
   "id": "196c8fe3-5182-41fe-8391-ef5eabde6e0b",
-  "prevIds": [
-    "77f4f08a-028f-4755-8713-bf9616236307"
-  ],
+  "prevIds": ["77f4f08a-028f-4755-8713-bf9616236307"],
   "footprints": [
     {
       "statementType": "create_schema",
-      "statementTarget": [
-        "schema",
-        "payroll"
-      ],
-      "writes": [
-        "s|sch|payroll",
-        "n|sch|payroll",
-        "e|sch|payroll"
-      ]
+      "statementTarget": ["schema", "payroll"],
+      "writes": ["s|sch|payroll", "n|sch|payroll", "e|sch|payroll"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "payroll",
-        "civil_status"
-      ],
+      "statementTarget": ["enum", "payroll", "civil_status"],
       "writes": [
         "s|enum|payroll.civil_status",
         "n|enum|payroll.civil_status",
         "e|enum|payroll.civil_status",
         "n|type|payroll.civil_status"
       ],
-      "reads": [
-        "n|sch|payroll"
-      ]
+      "reads": ["n|sch|payroll"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "payroll",
-        "contribution_amount_method"
-      ],
+      "statementTarget": ["enum", "payroll", "contribution_amount_method"],
       "writes": [
         "s|enum|payroll.contribution_amount_method",
         "n|enum|payroll.contribution_amount_method",
         "e|enum|payroll.contribution_amount_method",
         "n|type|payroll.contribution_amount_method"
       ],
-      "reads": [
-        "n|sch|payroll"
-      ]
+      "reads": ["n|sch|payroll"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "payroll",
-        "contribution_payer"
-      ],
+      "statementTarget": ["enum", "payroll", "contribution_payer"],
       "writes": [
         "s|enum|payroll.contribution_payer",
         "n|enum|payroll.contribution_payer",
         "e|enum|payroll.contribution_payer",
         "n|type|payroll.contribution_payer"
       ],
-      "reads": [
-        "n|sch|payroll"
-      ]
+      "reads": ["n|sch|payroll"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "payroll",
-        "contribution_periodicity"
-      ],
+      "statementTarget": ["enum", "payroll", "contribution_periodicity"],
       "writes": [
         "s|enum|payroll.contribution_periodicity",
         "n|enum|payroll.contribution_periodicity",
         "e|enum|payroll.contribution_periodicity",
         "n|type|payroll.contribution_periodicity"
       ],
-      "reads": [
-        "n|sch|payroll"
-      ]
+      "reads": ["n|sch|payroll"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "payroll",
-        "individual_contribution"
-      ],
+      "statementTarget": ["enum", "payroll", "individual_contribution"],
       "writes": [
         "s|enum|payroll.individual_contribution",
         "n|enum|payroll.individual_contribution",
         "e|enum|payroll.individual_contribution",
         "n|type|payroll.individual_contribution"
       ],
-      "reads": [
-        "n|sch|payroll"
-      ]
+      "reads": ["n|sch|payroll"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "payroll",
-        "legal_sex"
-      ],
+      "statementTarget": ["enum", "payroll", "legal_sex"],
       "writes": [
         "s|enum|payroll.legal_sex",
         "n|enum|payroll.legal_sex",
         "e|enum|payroll.legal_sex",
         "n|type|payroll.legal_sex"
       ],
-      "reads": [
-        "n|sch|payroll"
-      ]
+      "reads": ["n|sch|payroll"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "payroll",
-        "organization_contribution"
-      ],
+      "statementTarget": ["enum", "payroll", "organization_contribution"],
       "writes": [
         "s|enum|payroll.organization_contribution",
         "n|enum|payroll.organization_contribution",
         "e|enum|payroll.organization_contribution",
         "n|type|payroll.organization_contribution"
       ],
-      "reads": [
-        "n|sch|payroll"
-      ]
+      "reads": ["n|sch|payroll"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "payroll",
-        "payslip_status"
-      ],
+      "statementTarget": ["enum", "payroll", "payslip_status"],
       "writes": [
         "s|enum|payroll.payslip_status",
         "n|enum|payroll.payslip_status",
         "e|enum|payroll.payslip_status",
         "n|type|payroll.payslip_status"
       ],
-      "reads": [
-        "n|sch|payroll"
-      ]
+      "reads": ["n|sch|payroll"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "payroll",
-        "residence_category"
-      ],
+      "statementTarget": ["enum", "payroll", "residence_category"],
       "writes": [
         "s|enum|payroll.residence_category",
         "n|enum|payroll.residence_category",
         "e|enum|payroll.residence_category",
         "n|type|payroll.residence_category"
       ],
-      "reads": [
-        "n|sch|payroll"
-      ]
+      "reads": ["n|sch|payroll"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "core",
-        "rounding"
-      ],
+      "statementTarget": ["enum", "core", "rounding"],
       "writes": [
         "s|enum|core.rounding",
         "n|enum|core.rounding",
         "e|enum|core.rounding",
         "n|type|core.rounding"
       ],
-      "reads": [
-        "n|sch|core"
-      ]
+      "reads": ["n|sch|core"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "payroll",
-        "salary_certificate_box"
-      ],
+      "statementTarget": ["enum", "payroll", "salary_certificate_box"],
       "writes": [
         "s|enum|payroll.salary_certificate_box",
         "n|enum|payroll.salary_certificate_box",
         "e|enum|payroll.salary_certificate_box",
         "n|type|payroll.salary_certificate_box"
       ],
-      "reads": [
-        "n|sch|payroll"
-      ]
+      "reads": ["n|sch|payroll"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "payroll",
-        "statutory_contribution"
-      ],
+      "statementTarget": ["enum", "payroll", "statutory_contribution"],
       "writes": [
         "s|enum|payroll.statutory_contribution",
         "n|enum|payroll.statutory_contribution",
         "e|enum|payroll.statutory_contribution",
         "n|type|payroll.statutory_contribution"
       ],
-      "reads": [
-        "n|sch|payroll"
-      ]
+      "reads": ["n|sch|payroll"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "payroll",
-        "system_wage_type_purpose"
-      ],
+      "statementTarget": ["enum", "payroll", "system_wage_type_purpose"],
       "writes": [
         "s|enum|payroll.system_wage_type_purpose",
         "n|enum|payroll.system_wage_type_purpose",
         "e|enum|payroll.system_wage_type_purpose",
         "n|type|payroll.system_wage_type_purpose"
       ],
-      "reads": [
-        "n|sch|payroll"
-      ]
+      "reads": ["n|sch|payroll"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "payroll",
-        "wage_type_contribution"
-      ],
+      "statementTarget": ["enum", "payroll", "wage_type_contribution"],
       "writes": [
         "s|enum|payroll.wage_type_contribution",
         "n|enum|payroll.wage_type_contribution",
         "e|enum|payroll.wage_type_contribution",
         "n|type|payroll.wage_type_contribution"
       ],
-      "reads": [
-        "n|sch|payroll"
-      ]
+      "reads": ["n|sch|payroll"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "payroll",
-        "wage_type_kind"
-      ],
+      "statementTarget": ["enum", "payroll", "wage_type_kind"],
       "writes": [
         "s|enum|payroll.wage_type_kind",
         "n|enum|payroll.wage_type_kind",
         "e|enum|payroll.wage_type_kind",
         "n|type|payroll.wage_type_kind"
       ],
-      "reads": [
-        "n|sch|payroll"
-      ]
+      "reads": ["n|sch|payroll"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "payroll",
-        "working_time"
-      ],
+      "statementTarget": ["enum", "payroll", "working_time"],
       "writes": [
         "s|enum|payroll.working_time",
         "n|enum|payroll.working_time",
         "e|enum|payroll.working_time",
         "n|type|payroll.working_time"
       ],
-      "reads": [
-        "n|sch|payroll"
-      ]
+      "reads": ["n|sch|payroll"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "employees"
-      ],
+      "statementTarget": ["table", "payroll", "employees"],
       "writes": [
         "s|tbl|payroll.employees",
         "n|tbl|payroll.employees",
@@ -315,11 +206,7 @@
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "employment_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "employment_contributions"],
       "writes": [
         "s|tbl|payroll.employment_contributions",
         "n|tbl|payroll.employment_contributions",
@@ -329,18 +216,11 @@
         "n|rel|payroll.employment_contributions_pkey",
         "n|rel|payroll.employment_contributions_unique"
       ],
-      "reads": [
-        "n|sch|payroll",
-        "n|enum|payroll.organization_contribution"
-      ]
+      "reads": ["n|sch|payroll", "n|enum|payroll.organization_contribution"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "employments"
-      ],
+      "statementTarget": ["table", "payroll", "employments"],
       "writes": [
         "s|tbl|payroll.employments",
         "n|tbl|payroll.employments",
@@ -349,18 +229,11 @@
         "n|type|payroll.employments",
         "n|rel|payroll.employments_pkey"
       ],
-      "reads": [
-        "n|sch|payroll",
-        "n|enum|payroll.working_time"
-      ]
+      "reads": ["n|sch|payroll", "n|enum|payroll.working_time"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "individual_contribution_amounts"
-      ],
+      "statementTarget": ["table", "payroll", "individual_contribution_amounts"],
       "writes": [
         "s|tbl|payroll.individual_contribution_amounts",
         "n|tbl|payroll.individual_contribution_amounts",
@@ -378,11 +251,7 @@
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "organization_contribution_rates"
-      ],
+      "statementTarget": ["table", "payroll", "organization_contribution_rates"],
       "writes": [
         "s|tbl|payroll.organization_contribution_rates",
         "n|tbl|payroll.organization_contribution_rates",
@@ -400,11 +269,7 @@
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "core",
-        "payroll_settings"
-      ],
+      "statementTarget": ["table", "core", "payroll_settings"],
       "writes": [
         "s|tbl|core.payroll_settings",
         "n|tbl|core.payroll_settings",
@@ -413,18 +278,11 @@
         "n|type|core.payroll_settings",
         "n|rel|core.payroll_settings_pkey"
       ],
-      "reads": [
-        "n|sch|core",
-        "n|enum|core.rounding"
-      ]
+      "reads": ["n|sch|core", "n|enum|core.rounding"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "individual_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "individual_contributions"],
       "writes": [
         "s|tbl|payroll.individual_contributions",
         "n|tbl|payroll.individual_contributions",
@@ -441,11 +299,7 @@
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "lines"
-      ],
+      "statementTarget": ["table", "payroll", "lines"],
       "writes": [
         "s|tbl|payroll.lines",
         "n|tbl|payroll.lines",
@@ -454,17 +308,11 @@
         "n|type|payroll.lines",
         "n|rel|payroll.lines_pkey"
       ],
-      "reads": [
-        "n|sch|payroll"
-      ]
+      "reads": ["n|sch|payroll"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "organization_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "organization_contributions"],
       "writes": [
         "s|tbl|payroll.organization_contributions",
         "n|tbl|payroll.organization_contributions",
@@ -473,18 +321,11 @@
         "n|type|payroll.organization_contributions",
         "n|rel|payroll.organization_contributions_pkey"
       ],
-      "reads": [
-        "n|sch|payroll",
-        "n|enum|payroll.contribution_payer"
-      ]
+      "reads": ["n|sch|payroll", "n|enum|payroll.contribution_payer"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "statutory_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "statutory_contributions"],
       "writes": [
         "s|tbl|payroll.statutory_contributions",
         "n|tbl|payroll.statutory_contributions",
@@ -493,18 +334,11 @@
         "n|type|payroll.statutory_contributions",
         "n|rel|payroll.statutory_contributions_pkey"
       ],
-      "reads": [
-        "n|sch|payroll",
-        "n|enum|payroll.contribution_payer"
-      ]
+      "reads": ["n|sch|payroll", "n|enum|payroll.contribution_payer"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "payslips"
-      ],
+      "statementTarget": ["table", "payroll", "payslips"],
       "writes": [
         "s|tbl|payroll.payslips",
         "n|tbl|payroll.payslips",
@@ -513,18 +347,11 @@
         "n|type|payroll.payslips",
         "n|rel|payroll.payslips_pkey"
       ],
-      "reads": [
-        "n|sch|payroll",
-        "n|enum|payroll.payslip_status"
-      ]
+      "reads": ["n|sch|payroll", "n|enum|payroll.payslip_status"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "statutory_contribution_rates"
-      ],
+      "statementTarget": ["table", "payroll", "statutory_contribution_rates"],
       "writes": [
         "s|tbl|payroll.statutory_contribution_rates",
         "n|tbl|payroll.statutory_contribution_rates",
@@ -541,11 +368,7 @@
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "system_wage_types"
-      ],
+      "statementTarget": ["table", "payroll", "system_wage_types"],
       "writes": [
         "s|tbl|payroll.system_wage_types",
         "n|tbl|payroll.system_wage_types",
@@ -554,18 +377,11 @@
         "n|type|payroll.system_wage_types",
         "n|rel|payroll.system_wage_types_pkey"
       ],
-      "reads": [
-        "n|sch|payroll",
-        "n|enum|payroll.system_wage_type_purpose"
-      ]
+      "reads": ["n|sch|payroll", "n|enum|payroll.system_wage_type_purpose"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "wage_type_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "wage_type_contributions"],
       "writes": [
         "s|tbl|payroll.wage_type_contributions",
         "n|tbl|payroll.wage_type_contributions",
@@ -574,18 +390,11 @@
         "n|type|payroll.wage_type_contributions",
         "n|rel|payroll.wage_type_contributions_pkey"
       ],
-      "reads": [
-        "n|sch|payroll",
-        "n|enum|payroll.wage_type_contribution"
-      ]
+      "reads": ["n|sch|payroll", "n|enum|payroll.wage_type_contribution"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "templates",
-        "wage_type_contributions"
-      ],
+      "statementTarget": ["table", "templates", "wage_type_contributions"],
       "writes": [
         "s|tbl|templates.wage_type_contributions",
         "n|tbl|templates.wage_type_contributions",
@@ -594,18 +403,11 @@
         "n|type|templates.wage_type_contributions",
         "n|rel|templates.wage_type_contributions_pkey"
       ],
-      "reads": [
-        "n|sch|templates",
-        "n|enum|payroll.wage_type_contribution"
-      ]
+      "reads": ["n|sch|templates", "n|enum|payroll.wage_type_contribution"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "templates",
-        "wage_type_ledger_accounts"
-      ],
+      "statementTarget": ["table", "templates", "wage_type_ledger_accounts"],
       "writes": [
         "s|tbl|templates.wage_type_ledger_accounts",
         "n|tbl|templates.wage_type_ledger_accounts",
@@ -614,17 +416,11 @@
         "n|type|templates.wage_type_ledger_accounts",
         "n|rel|templates.wage_type_ledger_accounts_pkey"
       ],
-      "reads": [
-        "n|sch|templates"
-      ]
+      "reads": ["n|sch|templates"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "wage_types"
-      ],
+      "statementTarget": ["table", "payroll", "wage_types"],
       "writes": [
         "s|tbl|payroll.wage_types",
         "n|tbl|payroll.wage_types",
@@ -641,11 +437,7 @@
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "templates",
-        "wage_types"
-      ],
+      "statementTarget": ["table", "templates", "wage_types"],
       "writes": [
         "s|tbl|templates.wage_types",
         "n|tbl|templates.wage_types",
@@ -663,11 +455,7 @@
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "wages"
-      ],
+      "statementTarget": ["table", "payroll", "wages"],
       "writes": [
         "s|tbl|payroll.wages",
         "n|tbl|payroll.wages",
@@ -676,18 +464,11 @@
         "n|type|payroll.wages",
         "n|rel|payroll.wages_pkey"
       ],
-      "reads": [
-        "n|sch|payroll"
-      ]
+      "reads": ["n|sch|payroll"]
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "payroll",
-        "employees",
-        "employees_organization_number_uidx"
-      ],
+      "statementTarget": ["index", "payroll", "employees", "employees_organization_number_uidx"],
       "writes": [
         "s|idx|payroll.employees_organization_number_uidx",
         "n|idx|payroll.employees_organization_number_uidx",
@@ -724,12 +505,7 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "payroll",
-        "employments",
-        "employments_employee_idx"
-      ],
+      "statementTarget": ["index", "payroll", "employments", "employments_employee_idx"],
       "writes": [
         "s|idx|payroll.employments_employee_idx",
         "n|idx|payroll.employments_employee_idx",
@@ -764,12 +540,7 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "core",
-        "payroll_settings",
-        "payroll_settings_org_uidx"
-      ],
+      "statementTarget": ["index", "core", "payroll_settings", "payroll_settings_org_uidx"],
       "writes": [
         "s|idx|core.payroll_settings_org_uidx",
         "n|idx|core.payroll_settings_org_uidx",
@@ -804,23 +575,14 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "payroll",
-        "lines",
-        "lines_payslip_idx"
-      ],
+      "statementTarget": ["index", "payroll", "lines", "lines_payslip_idx"],
       "writes": [
         "s|idx|payroll.lines_payslip_idx",
         "n|idx|payroll.lines_payslip_idx",
         "e|idx|payroll.lines_payslip_idx",
         "n|rel|payroll.lines_payslip_idx"
       ],
-      "reads": [
-        "n|tbl|payroll.lines",
-        "n|sch|payroll",
-        "n|col|payroll.lines.payslip_id"
-      ]
+      "reads": ["n|tbl|payroll.lines", "n|sch|payroll", "n|col|payroll.lines.payslip_id"]
     },
     {
       "statementType": "create_index",
@@ -864,23 +626,14 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "payroll",
-        "payslips",
-        "payslips_employment_idx"
-      ],
+      "statementTarget": ["index", "payroll", "payslips", "payslips_employment_idx"],
       "writes": [
         "s|idx|payroll.payslips_employment_idx",
         "n|idx|payroll.payslips_employment_idx",
         "e|idx|payroll.payslips_employment_idx",
         "n|rel|payroll.payslips_employment_idx"
       ],
-      "reads": [
-        "n|tbl|payroll.payslips",
-        "n|sch|payroll",
-        "n|col|payroll.payslips.employment_id"
-      ]
+      "reads": ["n|tbl|payroll.payslips", "n|sch|payroll", "n|col|payroll.payslips.employment_id"]
     },
     {
       "statementType": "create_index",
@@ -989,12 +742,7 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "payroll",
-        "wage_types",
-        "wage_types_organization_code_uidx"
-      ],
+      "statementTarget": ["index", "payroll", "wage_types", "wage_types_organization_code_uidx"],
       "writes": [
         "s|idx|payroll.wage_types_organization_code_uidx",
         "n|idx|payroll.wage_types_organization_code_uidx",
@@ -1010,32 +758,18 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "templates",
-        "wage_types",
-        "wage_types_templates_code_uidx"
-      ],
+      "statementTarget": ["index", "templates", "wage_types", "wage_types_templates_code_uidx"],
       "writes": [
         "s|idx|templates.wage_types_templates_code_uidx",
         "n|idx|templates.wage_types_templates_code_uidx",
         "e|idx|templates.wage_types_templates_code_uidx",
         "n|rel|templates.wage_types_templates_code_uidx"
       ],
-      "reads": [
-        "n|tbl|templates.wage_types",
-        "n|sch|templates",
-        "n|col|templates.wage_types.code"
-      ]
+      "reads": ["n|tbl|templates.wage_types", "n|sch|templates", "n|col|templates.wage_types.code"]
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "templates",
-        "wage_types",
-        "wage_types_templates_purpose_uidx"
-      ],
+      "statementTarget": ["index", "templates", "wage_types", "wage_types_templates_purpose_uidx"],
       "writes": [
         "s|idx|templates.wage_types_templates_purpose_uidx",
         "n|idx|templates.wage_types_templates_purpose_uidx",
@@ -1050,31 +784,18 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "payroll",
-        "wages",
-        "wages_employment_idx"
-      ],
+      "statementTarget": ["index", "payroll", "wages", "wages_employment_idx"],
       "writes": [
         "s|idx|payroll.wages_employment_idx",
         "n|idx|payroll.wages_employment_idx",
         "e|idx|payroll.wages_employment_idx",
         "n|rel|payroll.wages_employment_idx"
       ],
-      "reads": [
-        "n|tbl|payroll.wages",
-        "n|sch|payroll",
-        "n|col|payroll.wages.employment_id"
-      ]
+      "reads": ["n|tbl|payroll.wages", "n|sch|payroll", "n|col|payroll.wages.employment_id"]
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "employees"
-      ],
+      "statementTarget": ["table", "payroll", "employees"],
       "writes": [
         "s|fk|payroll.employees.employees_organization_id_organizations_id_fkey",
         "n|fk|payroll.employees.employees_organization_id_organizations_id_fkey",
@@ -1093,11 +814,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "employment_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "employment_contributions"],
       "writes": [
         "s|fk|payroll.employment_contributions.employment_contributions_organization_id_organizations_id_fkey",
         "n|fk|payroll.employment_contributions.employment_contributions_organization_id_organizations_id_fkey",
@@ -1116,11 +833,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "employment_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "employment_contributions"],
       "writes": [
         "s|fk|payroll.employment_contributions.employment_contributions_employment_id_employments_id_fkey",
         "n|fk|payroll.employment_contributions.employment_contributions_employment_id_employments_id_fkey",
@@ -1139,11 +852,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "employments"
-      ],
+      "statementTarget": ["table", "payroll", "employments"],
       "writes": [
         "s|fk|payroll.employments.employments_organization_id_organizations_id_fkey",
         "n|fk|payroll.employments.employments_organization_id_organizations_id_fkey",
@@ -1162,11 +871,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "employments"
-      ],
+      "statementTarget": ["table", "payroll", "employments"],
       "writes": [
         "s|fk|payroll.employments.employments_employee_id_employees_id_fkey",
         "n|fk|payroll.employments.employments_employee_id_employees_id_fkey",
@@ -1185,11 +890,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "individual_contribution_amounts"
-      ],
+      "statementTarget": ["table", "payroll", "individual_contribution_amounts"],
       "writes": [
         "s|fk|payroll.individual_contribution_amounts.individual_contribution_amounts_TvmFMYNYXVzB_fkey",
         "n|fk|payroll.individual_contribution_amounts.individual_contribution_amounts_TvmFMYNYXVzB_fkey",
@@ -1208,11 +909,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "individual_contribution_amounts"
-      ],
+      "statementTarget": ["table", "payroll", "individual_contribution_amounts"],
       "writes": [
         "s|fk|payroll.individual_contribution_amounts.individual_contribution_amounts_ar8byUMw7VYh_fkey",
         "n|fk|payroll.individual_contribution_amounts.individual_contribution_amounts_ar8byUMw7VYh_fkey",
@@ -1231,11 +928,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "individual_contribution_amounts"
-      ],
+      "statementTarget": ["table", "payroll", "individual_contribution_amounts"],
       "writes": [
         "s|fk|payroll.individual_contribution_amounts.individual_contribution_amounts_currency_currencies_code_fkey",
         "n|fk|payroll.individual_contribution_amounts.individual_contribution_amounts_currency_currencies_code_fkey",
@@ -1254,11 +947,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "organization_contribution_rates"
-      ],
+      "statementTarget": ["table", "payroll", "organization_contribution_rates"],
       "writes": [
         "s|fk|payroll.organization_contribution_rates.organization_contribution_rates_GDLhZDgilB8D_fkey",
         "n|fk|payroll.organization_contribution_rates.organization_contribution_rates_GDLhZDgilB8D_fkey",
@@ -1277,11 +966,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "core",
-        "payroll_settings"
-      ],
+      "statementTarget": ["table", "core", "payroll_settings"],
       "writes": [
         "s|fk|core.payroll_settings.payroll_settings_organization_id_organizations_id_fkey",
         "n|fk|core.payroll_settings.payroll_settings_organization_id_organizations_id_fkey",
@@ -1300,11 +985,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "individual_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "individual_contributions"],
       "writes": [
         "s|fk|payroll.individual_contributions.individual_contributions_organization_id_organizations_id_fkey",
         "n|fk|payroll.individual_contributions.individual_contributions_organization_id_organizations_id_fkey",
@@ -1323,11 +1004,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "individual_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "individual_contributions"],
       "writes": [
         "s|fk|payroll.individual_contributions.individual_contributions_payslip_id_payslips_id_fkey",
         "n|fk|payroll.individual_contributions.individual_contributions_payslip_id_payslips_id_fkey",
@@ -1346,11 +1023,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "individual_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "individual_contributions"],
       "writes": [
         "s|fk|payroll.individual_contributions.individual_contributions_pR2dskM3DQdW_fkey",
         "n|fk|payroll.individual_contributions.individual_contributions_pR2dskM3DQdW_fkey",
@@ -1369,11 +1042,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "lines"
-      ],
+      "statementTarget": ["table", "payroll", "lines"],
       "writes": [
         "s|fk|payroll.lines.lines_organization_id_organizations_id_fkey",
         "n|fk|payroll.lines.lines_organization_id_organizations_id_fkey",
@@ -1392,11 +1061,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "lines"
-      ],
+      "statementTarget": ["table", "payroll", "lines"],
       "writes": [
         "s|fk|payroll.lines.lines_payslip_id_payslips_id_fkey",
         "n|fk|payroll.lines.lines_payslip_id_payslips_id_fkey",
@@ -1415,11 +1080,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "lines"
-      ],
+      "statementTarget": ["table", "payroll", "lines"],
       "writes": [
         "s|fk|payroll.lines.lines_wage_type_id_wage_types_id_fkey",
         "n|fk|payroll.lines.lines_wage_type_id_wage_types_id_fkey",
@@ -1438,11 +1099,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "organization_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "organization_contributions"],
       "writes": [
         "s|fk|payroll.organization_contributions.organization_contributions_6QjWQBgH3EXq_fkey",
         "n|fk|payroll.organization_contributions.organization_contributions_6QjWQBgH3EXq_fkey",
@@ -1461,11 +1118,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "organization_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "organization_contributions"],
       "writes": [
         "s|fk|payroll.organization_contributions.organization_contributions_payslip_id_payslips_id_fkey",
         "n|fk|payroll.organization_contributions.organization_contributions_payslip_id_payslips_id_fkey",
@@ -1484,11 +1137,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "organization_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "organization_contributions"],
       "writes": [
         "s|fk|payroll.organization_contributions.organization_contributions_mSJ8457je07C_fkey",
         "n|fk|payroll.organization_contributions.organization_contributions_mSJ8457je07C_fkey",
@@ -1507,11 +1156,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "statutory_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "statutory_contributions"],
       "writes": [
         "s|fk|payroll.statutory_contributions.statutory_contributions_organization_id_organizations_id_fkey",
         "n|fk|payroll.statutory_contributions.statutory_contributions_organization_id_organizations_id_fkey",
@@ -1530,11 +1175,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "statutory_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "statutory_contributions"],
       "writes": [
         "s|fk|payroll.statutory_contributions.statutory_contributions_payslip_id_payslips_id_fkey",
         "n|fk|payroll.statutory_contributions.statutory_contributions_payslip_id_payslips_id_fkey",
@@ -1553,11 +1194,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "statutory_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "statutory_contributions"],
       "writes": [
         "s|fk|payroll.statutory_contributions.statutory_contributions_4nPoOk94iSuS_fkey",
         "n|fk|payroll.statutory_contributions.statutory_contributions_4nPoOk94iSuS_fkey",
@@ -1576,11 +1213,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "payslips"
-      ],
+      "statementTarget": ["table", "payroll", "payslips"],
       "writes": [
         "s|fk|payroll.payslips.payslips_organization_id_organizations_id_fkey",
         "n|fk|payroll.payslips.payslips_organization_id_organizations_id_fkey",
@@ -1599,11 +1232,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "payslips"
-      ],
+      "statementTarget": ["table", "payroll", "payslips"],
       "writes": [
         "s|fk|payroll.payslips.payslips_employment_id_employments_id_fkey",
         "n|fk|payroll.payslips.payslips_employment_id_employments_id_fkey",
@@ -1622,11 +1251,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "payslips"
-      ],
+      "statementTarget": ["table", "payroll", "payslips"],
       "writes": [
         "s|fk|payroll.payslips.payslips_currency_currencies_code_fkey",
         "n|fk|payroll.payslips.payslips_currency_currencies_code_fkey",
@@ -1645,11 +1270,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "system_wage_types"
-      ],
+      "statementTarget": ["table", "payroll", "system_wage_types"],
       "writes": [
         "s|fk|payroll.system_wage_types.system_wage_types_organization_id_organizations_id_fkey",
         "n|fk|payroll.system_wage_types.system_wage_types_organization_id_organizations_id_fkey",
@@ -1668,11 +1289,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "system_wage_types"
-      ],
+      "statementTarget": ["table", "payroll", "system_wage_types"],
       "writes": [
         "s|fk|payroll.system_wage_types.system_wage_types_wage_type_id_wage_types_id_fkey",
         "n|fk|payroll.system_wage_types.system_wage_types_wage_type_id_wage_types_id_fkey",
@@ -1691,11 +1308,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "wage_type_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "wage_type_contributions"],
       "writes": [
         "s|fk|payroll.wage_type_contributions.wage_type_contributions_organization_id_organizations_id_fkey",
         "n|fk|payroll.wage_type_contributions.wage_type_contributions_organization_id_organizations_id_fkey",
@@ -1714,11 +1327,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "wage_type_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "wage_type_contributions"],
       "writes": [
         "s|fk|payroll.wage_type_contributions.wage_type_contributions_wage_type_id_wage_types_id_fkey",
         "n|fk|payroll.wage_type_contributions.wage_type_contributions_wage_type_id_wage_types_id_fkey",
@@ -1737,11 +1346,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "templates",
-        "wage_type_contributions"
-      ],
+      "statementTarget": ["table", "templates", "wage_type_contributions"],
       "writes": [
         "s|fk|templates.wage_type_contributions.wage_type_contributions_wage_type_id_wage_types_id_fkey",
         "n|fk|templates.wage_type_contributions.wage_type_contributions_wage_type_id_wage_types_id_fkey",
@@ -1760,11 +1365,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "templates",
-        "wage_type_ledger_accounts"
-      ],
+      "statementTarget": ["table", "templates", "wage_type_ledger_accounts"],
       "writes": [
         "s|fk|templates.wage_type_ledger_accounts.wage_type_ledger_accounts_wage_type_id_wage_types_id_fkey",
         "n|fk|templates.wage_type_ledger_accounts.wage_type_ledger_accounts_wage_type_id_wage_types_id_fkey",
@@ -1783,11 +1384,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "templates",
-        "wage_type_ledger_accounts"
-      ],
+      "statementTarget": ["table", "templates", "wage_type_ledger_accounts"],
       "writes": [
         "s|fk|templates.wage_type_ledger_accounts.wage_type_ledger_accounts_DMreWDWYHBP9_fkey",
         "n|fk|templates.wage_type_ledger_accounts.wage_type_ledger_accounts_DMreWDWYHBP9_fkey",
@@ -1806,11 +1403,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "wage_types"
-      ],
+      "statementTarget": ["table", "payroll", "wage_types"],
       "writes": [
         "s|fk|payroll.wage_types.wage_types_organization_id_organizations_id_fkey",
         "n|fk|payroll.wage_types.wage_types_organization_id_organizations_id_fkey",
@@ -1829,11 +1422,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "wage_types"
-      ],
+      "statementTarget": ["table", "payroll", "wage_types"],
       "writes": [
         "s|fk|payroll.wage_types.wage_types_account_id_accounts_id_fkey",
         "n|fk|payroll.wage_types.wage_types_account_id_accounts_id_fkey",
@@ -1852,11 +1441,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "wages"
-      ],
+      "statementTarget": ["table", "payroll", "wages"],
       "writes": [
         "s|fk|payroll.wages.wages_organization_id_organizations_id_fkey",
         "n|fk|payroll.wages.wages_organization_id_organizations_id_fkey",
@@ -1875,11 +1460,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "wages"
-      ],
+      "statementTarget": ["table", "payroll", "wages"],
       "writes": [
         "s|fk|payroll.wages.wages_employment_id_employments_id_fkey",
         "n|fk|payroll.wages.wages_employment_id_employments_id_fkey",
@@ -1898,11 +1479,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "wages"
-      ],
+      "statementTarget": ["table", "payroll", "wages"],
       "writes": [
         "s|fk|payroll.wages.wages_wage_type_id_wage_types_id_fkey",
         "n|fk|payroll.wages.wages_wage_type_id_wage_types_id_fkey",
@@ -1921,11 +1498,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "wages"
-      ],
+      "statementTarget": ["table", "payroll", "wages"],
       "writes": [
         "s|fk|payroll.wages.wages_currency_currencies_code_fkey",
         "n|fk|payroll.wages.wages_currency_currencies_code_fkey",
@@ -1944,11 +1517,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "employees"
-      ],
+      "statementTarget": ["table", "payroll", "employees"],
       "writes": [
         "s|pol|payroll.employees.employees_select_policy",
         "n|pol|payroll.employees.employees_select_policy",
@@ -1963,11 +1532,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "employees"
-      ],
+      "statementTarget": ["table", "payroll", "employees"],
       "writes": [
         "s|pol|payroll.employees.employees_update_policy",
         "n|pol|payroll.employees.employees_update_policy",
@@ -1982,11 +1547,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "employees"
-      ],
+      "statementTarget": ["table", "payroll", "employees"],
       "writes": [
         "s|pol|payroll.employees.employees_delete_policy",
         "n|pol|payroll.employees.employees_delete_policy",
@@ -2001,11 +1562,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "employees"
-      ],
+      "statementTarget": ["table", "payroll", "employees"],
       "writes": [
         "s|pol|payroll.employees.employees_insert_policy",
         "n|pol|payroll.employees.employees_insert_policy",
@@ -2020,11 +1577,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "employees"
-      ],
+      "statementTarget": ["table", "payroll", "employees"],
       "writes": [
         "s|pol|payroll.employees.employees_subscription_policy",
         "n|pol|payroll.employees.employees_subscription_policy",
@@ -2039,11 +1592,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "employment_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "employment_contributions"],
       "writes": [
         "s|pol|payroll.employment_contributions.employment_contributions_select_policy",
         "n|pol|payroll.employment_contributions.employment_contributions_select_policy",
@@ -2058,11 +1607,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "employment_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "employment_contributions"],
       "writes": [
         "s|pol|payroll.employment_contributions.employment_contributions_update_policy",
         "n|pol|payroll.employment_contributions.employment_contributions_update_policy",
@@ -2077,11 +1622,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "employment_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "employment_contributions"],
       "writes": [
         "s|pol|payroll.employment_contributions.employment_contributions_delete_policy",
         "n|pol|payroll.employment_contributions.employment_contributions_delete_policy",
@@ -2096,11 +1637,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "employment_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "employment_contributions"],
       "writes": [
         "s|pol|payroll.employment_contributions.employment_contributions_insert_policy",
         "n|pol|payroll.employment_contributions.employment_contributions_insert_policy",
@@ -2115,11 +1652,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "employment_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "employment_contributions"],
       "writes": [
         "s|pol|payroll.employment_contributions.employment_contributions_subscription_policy",
         "n|pol|payroll.employment_contributions.employment_contributions_subscription_policy",
@@ -2134,11 +1667,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "employments"
-      ],
+      "statementTarget": ["table", "payroll", "employments"],
       "writes": [
         "s|pol|payroll.employments.employments_select_policy",
         "n|pol|payroll.employments.employments_select_policy",
@@ -2153,11 +1682,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "employments"
-      ],
+      "statementTarget": ["table", "payroll", "employments"],
       "writes": [
         "s|pol|payroll.employments.employments_update_policy",
         "n|pol|payroll.employments.employments_update_policy",
@@ -2172,11 +1697,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "employments"
-      ],
+      "statementTarget": ["table", "payroll", "employments"],
       "writes": [
         "s|pol|payroll.employments.employments_delete_policy",
         "n|pol|payroll.employments.employments_delete_policy",
@@ -2191,11 +1712,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "employments"
-      ],
+      "statementTarget": ["table", "payroll", "employments"],
       "writes": [
         "s|pol|payroll.employments.employments_insert_policy",
         "n|pol|payroll.employments.employments_insert_policy",
@@ -2210,11 +1727,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "employments"
-      ],
+      "statementTarget": ["table", "payroll", "employments"],
       "writes": [
         "s|pol|payroll.employments.employments_subscription_policy",
         "n|pol|payroll.employments.employments_subscription_policy",
@@ -2229,11 +1742,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "individual_contribution_amounts"
-      ],
+      "statementTarget": ["table", "payroll", "individual_contribution_amounts"],
       "writes": [
         "s|pol|payroll.individual_contribution_amounts.individual_contribution_amounts_select_policy",
         "n|pol|payroll.individual_contribution_amounts.individual_contribution_amounts_select_policy",
@@ -2248,11 +1757,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "individual_contribution_amounts"
-      ],
+      "statementTarget": ["table", "payroll", "individual_contribution_amounts"],
       "writes": [
         "s|pol|payroll.individual_contribution_amounts.individual_contribution_amounts_update_policy",
         "n|pol|payroll.individual_contribution_amounts.individual_contribution_amounts_update_policy",
@@ -2267,11 +1772,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "individual_contribution_amounts"
-      ],
+      "statementTarget": ["table", "payroll", "individual_contribution_amounts"],
       "writes": [
         "s|pol|payroll.individual_contribution_amounts.individual_contribution_amounts_delete_policy",
         "n|pol|payroll.individual_contribution_amounts.individual_contribution_amounts_delete_policy",
@@ -2286,11 +1787,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "individual_contribution_amounts"
-      ],
+      "statementTarget": ["table", "payroll", "individual_contribution_amounts"],
       "writes": [
         "s|pol|payroll.individual_contribution_amounts.individual_contribution_amounts_insert_policy",
         "n|pol|payroll.individual_contribution_amounts.individual_contribution_amounts_insert_policy",
@@ -2305,11 +1802,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "individual_contribution_amounts"
-      ],
+      "statementTarget": ["table", "payroll", "individual_contribution_amounts"],
       "writes": [
         "s|pol|payroll.individual_contribution_amounts.individual_contribution_amounts_subscription_policy",
         "n|pol|payroll.individual_contribution_amounts.individual_contribution_amounts_subscription_policy",
@@ -2324,11 +1817,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "organization_contribution_rates"
-      ],
+      "statementTarget": ["table", "payroll", "organization_contribution_rates"],
       "writes": [
         "s|pol|payroll.organization_contribution_rates.organization_contribution_rates_select_policy",
         "n|pol|payroll.organization_contribution_rates.organization_contribution_rates_select_policy",
@@ -2343,11 +1832,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "organization_contribution_rates"
-      ],
+      "statementTarget": ["table", "payroll", "organization_contribution_rates"],
       "writes": [
         "s|pol|payroll.organization_contribution_rates.organization_contribution_rates_update_policy",
         "n|pol|payroll.organization_contribution_rates.organization_contribution_rates_update_policy",
@@ -2362,11 +1847,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "organization_contribution_rates"
-      ],
+      "statementTarget": ["table", "payroll", "organization_contribution_rates"],
       "writes": [
         "s|pol|payroll.organization_contribution_rates.organization_contribution_rates_delete_policy",
         "n|pol|payroll.organization_contribution_rates.organization_contribution_rates_delete_policy",
@@ -2381,11 +1862,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "organization_contribution_rates"
-      ],
+      "statementTarget": ["table", "payroll", "organization_contribution_rates"],
       "writes": [
         "s|pol|payroll.organization_contribution_rates.organization_contribution_rates_insert_policy",
         "n|pol|payroll.organization_contribution_rates.organization_contribution_rates_insert_policy",
@@ -2400,11 +1877,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "organization_contribution_rates"
-      ],
+      "statementTarget": ["table", "payroll", "organization_contribution_rates"],
       "writes": [
         "s|pol|payroll.organization_contribution_rates.organization_contribution_rates_subscription_policy",
         "n|pol|payroll.organization_contribution_rates.organization_contribution_rates_subscription_policy",
@@ -2419,11 +1892,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "payroll_settings"
-      ],
+      "statementTarget": ["table", "core", "payroll_settings"],
       "writes": [
         "s|pol|core.payroll_settings.payroll_settings_select_policy",
         "n|pol|core.payroll_settings.payroll_settings_select_policy",
@@ -2438,11 +1907,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "payroll_settings"
-      ],
+      "statementTarget": ["table", "core", "payroll_settings"],
       "writes": [
         "s|pol|core.payroll_settings.payroll_settings_update_policy",
         "n|pol|core.payroll_settings.payroll_settings_update_policy",
@@ -2457,11 +1922,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "payroll_settings"
-      ],
+      "statementTarget": ["table", "core", "payroll_settings"],
       "writes": [
         "s|pol|core.payroll_settings.payroll_settings_delete_policy",
         "n|pol|core.payroll_settings.payroll_settings_delete_policy",
@@ -2476,11 +1937,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "payroll_settings"
-      ],
+      "statementTarget": ["table", "core", "payroll_settings"],
       "writes": [
         "s|pol|core.payroll_settings.payroll_settings_insert_policy",
         "n|pol|core.payroll_settings.payroll_settings_insert_policy",
@@ -2495,11 +1952,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "payroll_settings"
-      ],
+      "statementTarget": ["table", "core", "payroll_settings"],
       "writes": [
         "s|pol|core.payroll_settings.payroll_settings_subscription_policy",
         "n|pol|core.payroll_settings.payroll_settings_subscription_policy",
@@ -2514,11 +1967,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "individual_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "individual_contributions"],
       "writes": [
         "s|pol|payroll.individual_contributions.individual_contributions_select_policy",
         "n|pol|payroll.individual_contributions.individual_contributions_select_policy",
@@ -2533,11 +1982,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "individual_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "individual_contributions"],
       "writes": [
         "s|pol|payroll.individual_contributions.individual_contributions_update_policy",
         "n|pol|payroll.individual_contributions.individual_contributions_update_policy",
@@ -2552,11 +1997,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "individual_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "individual_contributions"],
       "writes": [
         "s|pol|payroll.individual_contributions.individual_contributions_delete_policy",
         "n|pol|payroll.individual_contributions.individual_contributions_delete_policy",
@@ -2571,11 +2012,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "individual_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "individual_contributions"],
       "writes": [
         "s|pol|payroll.individual_contributions.individual_contributions_insert_policy",
         "n|pol|payroll.individual_contributions.individual_contributions_insert_policy",
@@ -2590,11 +2027,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "individual_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "individual_contributions"],
       "writes": [
         "s|pol|payroll.individual_contributions.individual_contributions_subscription_policy",
         "n|pol|payroll.individual_contributions.individual_contributions_subscription_policy",
@@ -2609,11 +2042,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "lines"
-      ],
+      "statementTarget": ["table", "payroll", "lines"],
       "writes": [
         "s|pol|payroll.lines.lines_select_policy",
         "n|pol|payroll.lines.lines_select_policy",
@@ -2628,11 +2057,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "lines"
-      ],
+      "statementTarget": ["table", "payroll", "lines"],
       "writes": [
         "s|pol|payroll.lines.lines_update_policy",
         "n|pol|payroll.lines.lines_update_policy",
@@ -2647,11 +2072,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "lines"
-      ],
+      "statementTarget": ["table", "payroll", "lines"],
       "writes": [
         "s|pol|payroll.lines.lines_delete_policy",
         "n|pol|payroll.lines.lines_delete_policy",
@@ -2666,11 +2087,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "lines"
-      ],
+      "statementTarget": ["table", "payroll", "lines"],
       "writes": [
         "s|pol|payroll.lines.lines_insert_policy",
         "n|pol|payroll.lines.lines_insert_policy",
@@ -2685,11 +2102,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "lines"
-      ],
+      "statementTarget": ["table", "payroll", "lines"],
       "writes": [
         "s|pol|payroll.lines.lines_subscription_policy",
         "n|pol|payroll.lines.lines_subscription_policy",
@@ -2704,11 +2117,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "organization_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "organization_contributions"],
       "writes": [
         "s|pol|payroll.organization_contributions.organization_contributions_select_policy",
         "n|pol|payroll.organization_contributions.organization_contributions_select_policy",
@@ -2723,11 +2132,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "organization_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "organization_contributions"],
       "writes": [
         "s|pol|payroll.organization_contributions.organization_contributions_update_policy",
         "n|pol|payroll.organization_contributions.organization_contributions_update_policy",
@@ -2742,11 +2147,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "organization_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "organization_contributions"],
       "writes": [
         "s|pol|payroll.organization_contributions.organization_contributions_delete_policy",
         "n|pol|payroll.organization_contributions.organization_contributions_delete_policy",
@@ -2761,11 +2162,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "organization_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "organization_contributions"],
       "writes": [
         "s|pol|payroll.organization_contributions.organization_contributions_insert_policy",
         "n|pol|payroll.organization_contributions.organization_contributions_insert_policy",
@@ -2780,11 +2177,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "organization_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "organization_contributions"],
       "writes": [
         "s|pol|payroll.organization_contributions.organization_contributions_subscription_policy",
         "n|pol|payroll.organization_contributions.organization_contributions_subscription_policy",
@@ -2799,11 +2192,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "statutory_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "statutory_contributions"],
       "writes": [
         "s|pol|payroll.statutory_contributions.statutory_contributions_select_policy",
         "n|pol|payroll.statutory_contributions.statutory_contributions_select_policy",
@@ -2818,11 +2207,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "statutory_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "statutory_contributions"],
       "writes": [
         "s|pol|payroll.statutory_contributions.statutory_contributions_update_policy",
         "n|pol|payroll.statutory_contributions.statutory_contributions_update_policy",
@@ -2837,11 +2222,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "statutory_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "statutory_contributions"],
       "writes": [
         "s|pol|payroll.statutory_contributions.statutory_contributions_delete_policy",
         "n|pol|payroll.statutory_contributions.statutory_contributions_delete_policy",
@@ -2856,11 +2237,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "statutory_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "statutory_contributions"],
       "writes": [
         "s|pol|payroll.statutory_contributions.statutory_contributions_insert_policy",
         "n|pol|payroll.statutory_contributions.statutory_contributions_insert_policy",
@@ -2875,11 +2252,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "statutory_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "statutory_contributions"],
       "writes": [
         "s|pol|payroll.statutory_contributions.statutory_contributions_subscription_policy",
         "n|pol|payroll.statutory_contributions.statutory_contributions_subscription_policy",
@@ -2894,11 +2267,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "payslips"
-      ],
+      "statementTarget": ["table", "payroll", "payslips"],
       "writes": [
         "s|pol|payroll.payslips.payslips_select_policy",
         "n|pol|payroll.payslips.payslips_select_policy",
@@ -2913,11 +2282,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "payslips"
-      ],
+      "statementTarget": ["table", "payroll", "payslips"],
       "writes": [
         "s|pol|payroll.payslips.payslips_update_policy",
         "n|pol|payroll.payslips.payslips_update_policy",
@@ -2932,11 +2297,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "payslips"
-      ],
+      "statementTarget": ["table", "payroll", "payslips"],
       "writes": [
         "s|pol|payroll.payslips.payslips_delete_policy",
         "n|pol|payroll.payslips.payslips_delete_policy",
@@ -2951,11 +2312,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "payslips"
-      ],
+      "statementTarget": ["table", "payroll", "payslips"],
       "writes": [
         "s|pol|payroll.payslips.payslips_insert_policy",
         "n|pol|payroll.payslips.payslips_insert_policy",
@@ -2970,11 +2327,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "payslips"
-      ],
+      "statementTarget": ["table", "payroll", "payslips"],
       "writes": [
         "s|pol|payroll.payslips.payslips_subscription_policy",
         "n|pol|payroll.payslips.payslips_subscription_policy",
@@ -2989,11 +2342,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "statutory_contribution_rates"
-      ],
+      "statementTarget": ["table", "payroll", "statutory_contribution_rates"],
       "writes": [
         "s|pol|payroll.statutory_contribution_rates.statutory_contribution_rates_select_policy",
         "n|pol|payroll.statutory_contribution_rates.statutory_contribution_rates_select_policy",
@@ -3008,11 +2357,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "statutory_contribution_rates"
-      ],
+      "statementTarget": ["table", "payroll", "statutory_contribution_rates"],
       "writes": [
         "s|pol|payroll.statutory_contribution_rates.statutory_contribution_rates_insert_policy",
         "n|pol|payroll.statutory_contribution_rates.statutory_contribution_rates_insert_policy",
@@ -3027,11 +2372,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "statutory_contribution_rates"
-      ],
+      "statementTarget": ["table", "payroll", "statutory_contribution_rates"],
       "writes": [
         "s|pol|payroll.statutory_contribution_rates.statutory_contribution_rates_update_policy",
         "n|pol|payroll.statutory_contribution_rates.statutory_contribution_rates_update_policy",
@@ -3046,11 +2387,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "statutory_contribution_rates"
-      ],
+      "statementTarget": ["table", "payroll", "statutory_contribution_rates"],
       "writes": [
         "s|pol|payroll.statutory_contribution_rates.statutory_contribution_rates_delete_policy",
         "n|pol|payroll.statutory_contribution_rates.statutory_contribution_rates_delete_policy",
@@ -3065,11 +2402,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "system_wage_types"
-      ],
+      "statementTarget": ["table", "payroll", "system_wage_types"],
       "writes": [
         "s|pol|payroll.system_wage_types.system_wage_types_select_policy",
         "n|pol|payroll.system_wage_types.system_wage_types_select_policy",
@@ -3084,11 +2417,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "system_wage_types"
-      ],
+      "statementTarget": ["table", "payroll", "system_wage_types"],
       "writes": [
         "s|pol|payroll.system_wage_types.system_wage_types_update_policy",
         "n|pol|payroll.system_wage_types.system_wage_types_update_policy",
@@ -3103,11 +2432,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "system_wage_types"
-      ],
+      "statementTarget": ["table", "payroll", "system_wage_types"],
       "writes": [
         "s|pol|payroll.system_wage_types.system_wage_types_delete_policy",
         "n|pol|payroll.system_wage_types.system_wage_types_delete_policy",
@@ -3122,11 +2447,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "system_wage_types"
-      ],
+      "statementTarget": ["table", "payroll", "system_wage_types"],
       "writes": [
         "s|pol|payroll.system_wage_types.system_wage_types_insert_policy",
         "n|pol|payroll.system_wage_types.system_wage_types_insert_policy",
@@ -3141,11 +2462,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "system_wage_types"
-      ],
+      "statementTarget": ["table", "payroll", "system_wage_types"],
       "writes": [
         "s|pol|payroll.system_wage_types.system_wage_types_subscription_policy",
         "n|pol|payroll.system_wage_types.system_wage_types_subscription_policy",
@@ -3160,11 +2477,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "wage_type_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "wage_type_contributions"],
       "writes": [
         "s|pol|payroll.wage_type_contributions.wage_type_contributions_select_policy",
         "n|pol|payroll.wage_type_contributions.wage_type_contributions_select_policy",
@@ -3179,11 +2492,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "wage_type_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "wage_type_contributions"],
       "writes": [
         "s|pol|payroll.wage_type_contributions.wage_type_contributions_update_policy",
         "n|pol|payroll.wage_type_contributions.wage_type_contributions_update_policy",
@@ -3198,11 +2507,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "wage_type_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "wage_type_contributions"],
       "writes": [
         "s|pol|payroll.wage_type_contributions.wage_type_contributions_delete_policy",
         "n|pol|payroll.wage_type_contributions.wage_type_contributions_delete_policy",
@@ -3217,11 +2522,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "wage_type_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "wage_type_contributions"],
       "writes": [
         "s|pol|payroll.wage_type_contributions.wage_type_contributions_insert_policy",
         "n|pol|payroll.wage_type_contributions.wage_type_contributions_insert_policy",
@@ -3236,11 +2537,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "wage_type_contributions"
-      ],
+      "statementTarget": ["table", "payroll", "wage_type_contributions"],
       "writes": [
         "s|pol|payroll.wage_type_contributions.wage_type_contributions_subscription_policy",
         "n|pol|payroll.wage_type_contributions.wage_type_contributions_subscription_policy",
@@ -3255,11 +2552,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "templates",
-        "wage_type_contributions"
-      ],
+      "statementTarget": ["table", "templates", "wage_type_contributions"],
       "writes": [
         "s|pol|templates.wage_type_contributions.wage_type_contributions_templates_select_policy",
         "n|pol|templates.wage_type_contributions.wage_type_contributions_templates_select_policy",
@@ -3274,11 +2567,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "templates",
-        "wage_type_contributions"
-      ],
+      "statementTarget": ["table", "templates", "wage_type_contributions"],
       "writes": [
         "s|pol|templates.wage_type_contributions.wage_type_contributions_templates_insert_policy",
         "n|pol|templates.wage_type_contributions.wage_type_contributions_templates_insert_policy",
@@ -3293,11 +2582,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "templates",
-        "wage_type_contributions"
-      ],
+      "statementTarget": ["table", "templates", "wage_type_contributions"],
       "writes": [
         "s|pol|templates.wage_type_contributions.wage_type_contributions_templates_update_policy",
         "n|pol|templates.wage_type_contributions.wage_type_contributions_templates_update_policy",
@@ -3312,11 +2597,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "templates",
-        "wage_type_contributions"
-      ],
+      "statementTarget": ["table", "templates", "wage_type_contributions"],
       "writes": [
         "s|pol|templates.wage_type_contributions.wage_type_contributions_templates_delete_policy",
         "n|pol|templates.wage_type_contributions.wage_type_contributions_templates_delete_policy",
@@ -3331,11 +2612,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "templates",
-        "wage_type_ledger_accounts"
-      ],
+      "statementTarget": ["table", "templates", "wage_type_ledger_accounts"],
       "writes": [
         "s|pol|templates.wage_type_ledger_accounts.wage_type_ledger_accounts_templates_select_policy",
         "n|pol|templates.wage_type_ledger_accounts.wage_type_ledger_accounts_templates_select_policy",
@@ -3350,11 +2627,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "templates",
-        "wage_type_ledger_accounts"
-      ],
+      "statementTarget": ["table", "templates", "wage_type_ledger_accounts"],
       "writes": [
         "s|pol|templates.wage_type_ledger_accounts.wage_type_ledger_accounts_templates_insert_policy",
         "n|pol|templates.wage_type_ledger_accounts.wage_type_ledger_accounts_templates_insert_policy",
@@ -3369,11 +2642,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "templates",
-        "wage_type_ledger_accounts"
-      ],
+      "statementTarget": ["table", "templates", "wage_type_ledger_accounts"],
       "writes": [
         "s|pol|templates.wage_type_ledger_accounts.wage_type_ledger_accounts_templates_update_policy",
         "n|pol|templates.wage_type_ledger_accounts.wage_type_ledger_accounts_templates_update_policy",
@@ -3388,11 +2657,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "templates",
-        "wage_type_ledger_accounts"
-      ],
+      "statementTarget": ["table", "templates", "wage_type_ledger_accounts"],
       "writes": [
         "s|pol|templates.wage_type_ledger_accounts.wage_type_ledger_accounts_templates_delete_policy",
         "n|pol|templates.wage_type_ledger_accounts.wage_type_ledger_accounts_templates_delete_policy",
@@ -3407,11 +2672,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "wage_types"
-      ],
+      "statementTarget": ["table", "payroll", "wage_types"],
       "writes": [
         "s|pol|payroll.wage_types.wage_types_select_policy",
         "n|pol|payroll.wage_types.wage_types_select_policy",
@@ -3426,11 +2687,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "wage_types"
-      ],
+      "statementTarget": ["table", "payroll", "wage_types"],
       "writes": [
         "s|pol|payroll.wage_types.wage_types_update_policy",
         "n|pol|payroll.wage_types.wage_types_update_policy",
@@ -3445,11 +2702,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "wage_types"
-      ],
+      "statementTarget": ["table", "payroll", "wage_types"],
       "writes": [
         "s|pol|payroll.wage_types.wage_types_delete_policy",
         "n|pol|payroll.wage_types.wage_types_delete_policy",
@@ -3464,11 +2717,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "wage_types"
-      ],
+      "statementTarget": ["table", "payroll", "wage_types"],
       "writes": [
         "s|pol|payroll.wage_types.wage_types_insert_policy",
         "n|pol|payroll.wage_types.wage_types_insert_policy",
@@ -3483,11 +2732,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "wage_types"
-      ],
+      "statementTarget": ["table", "payroll", "wage_types"],
       "writes": [
         "s|pol|payroll.wage_types.wage_types_subscription_policy",
         "n|pol|payroll.wage_types.wage_types_subscription_policy",
@@ -3502,11 +2747,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "templates",
-        "wage_types"
-      ],
+      "statementTarget": ["table", "templates", "wage_types"],
       "writes": [
         "s|pol|templates.wage_types.wage_types_templates_select_policy",
         "n|pol|templates.wage_types.wage_types_templates_select_policy",
@@ -3521,11 +2762,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "templates",
-        "wage_types"
-      ],
+      "statementTarget": ["table", "templates", "wage_types"],
       "writes": [
         "s|pol|templates.wage_types.wage_types_templates_insert_policy",
         "n|pol|templates.wage_types.wage_types_templates_insert_policy",
@@ -3540,11 +2777,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "templates",
-        "wage_types"
-      ],
+      "statementTarget": ["table", "templates", "wage_types"],
       "writes": [
         "s|pol|templates.wage_types.wage_types_templates_update_policy",
         "n|pol|templates.wage_types.wage_types_templates_update_policy",
@@ -3559,11 +2792,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "templates",
-        "wage_types"
-      ],
+      "statementTarget": ["table", "templates", "wage_types"],
       "writes": [
         "s|pol|templates.wage_types.wage_types_templates_delete_policy",
         "n|pol|templates.wage_types.wage_types_templates_delete_policy",
@@ -3578,11 +2807,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "wages"
-      ],
+      "statementTarget": ["table", "payroll", "wages"],
       "writes": [
         "s|pol|payroll.wages.wages_select_policy",
         "n|pol|payroll.wages.wages_select_policy",
@@ -3597,11 +2822,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "wages"
-      ],
+      "statementTarget": ["table", "payroll", "wages"],
       "writes": [
         "s|pol|payroll.wages.wages_update_policy",
         "n|pol|payroll.wages.wages_update_policy",
@@ -3616,11 +2837,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "wages"
-      ],
+      "statementTarget": ["table", "payroll", "wages"],
       "writes": [
         "s|pol|payroll.wages.wages_delete_policy",
         "n|pol|payroll.wages.wages_delete_policy",
@@ -3635,11 +2852,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "wages"
-      ],
+      "statementTarget": ["table", "payroll", "wages"],
       "writes": [
         "s|pol|payroll.wages.wages_insert_policy",
         "n|pol|payroll.wages.wages_insert_policy",
@@ -3654,11 +2867,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "payroll",
-        "wages"
-      ],
+      "statementTarget": ["table", "payroll", "wages"],
       "writes": [
         "s|pol|payroll.wages.wages_subscription_policy",
         "n|pol|payroll.wages.wages_subscription_policy",
@@ -3876,10 +3085,7 @@
       "row": {
         "schema": "payroll",
         "name": "contribution_amount_method",
-        "values": [
-          "calculated",
-          "manual"
-        ],
+        "values": ["calculated", "manual"],
         "entityType": "enums"
       }
     },
@@ -3888,11 +3094,7 @@
       "row": {
         "schema": "payroll",
         "name": "contribution_payer",
-        "values": [
-          "employee",
-          "employer",
-          "employee_and_employer"
-        ],
+        "values": ["employee", "employer", "employee_and_employer"],
         "entityType": "enums"
       }
     },
@@ -3901,10 +3103,7 @@
       "row": {
         "schema": "payroll",
         "name": "contribution_periodicity",
-        "values": [
-          "monthly",
-          "yearly"
-        ],
+        "values": ["monthly", "yearly"],
         "entityType": "enums"
       }
     },
@@ -3913,9 +3112,7 @@
       "row": {
         "schema": "payroll",
         "name": "individual_contribution",
-        "values": [
-          "occupational_pension"
-        ],
+        "values": ["occupational_pension"],
         "entityType": "enums"
       }
     },
@@ -3924,10 +3121,7 @@
       "row": {
         "schema": "payroll",
         "name": "legal_sex",
-        "values": [
-          "female",
-          "male"
-        ],
+        "values": ["female", "male"],
         "entityType": "enums"
       }
     },
@@ -3951,11 +3145,7 @@
       "row": {
         "schema": "payroll",
         "name": "payslip_status",
-        "values": [
-          "draft",
-          "issued",
-          "paid"
-        ],
+        "values": ["draft", "issued", "paid"],
         "entityType": "enums"
       }
     },
@@ -3985,10 +3175,7 @@
       "row": {
         "schema": "core",
         "name": "rounding",
-        "values": [
-          "unit",
-          "five_units"
-        ],
+        "values": ["unit", "five_units"],
         "entityType": "enums"
       }
     },
@@ -4025,10 +3212,7 @@
       "row": {
         "schema": "payroll",
         "name": "statutory_contribution",
-        "values": [
-          "social_security",
-          "unemployment_insurance"
-        ],
+        "values": ["social_security", "unemployment_insurance"],
         "entityType": "enums"
       }
     },
@@ -4052,11 +3236,7 @@
       "row": {
         "schema": "payroll",
         "name": "wage_type_contribution",
-        "values": [
-          "social_security",
-          "accident_insurance",
-          "sickness_insurance"
-        ],
+        "values": ["social_security", "accident_insurance", "sickness_insurance"],
         "entityType": "enums"
       }
     },
@@ -4065,10 +3245,7 @@
       "row": {
         "schema": "payroll",
         "name": "wage_type_kind",
-        "values": [
-          "earning",
-          "deduction"
-        ],
+        "values": ["earning", "deduction"],
         "entityType": "enums"
       }
     },
@@ -4077,10 +3254,7 @@
       "row": {
         "schema": "payroll",
         "name": "working_time",
-        "values": [
-          "steady",
-          "unsteady"
-        ],
+        "values": ["steady", "unsteady"],
         "entityType": "enums"
       }
     },
@@ -7672,14 +6846,10 @@
         "table": "employees",
         "name": "employees_organization_id_organizations_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "organization_id"
-        ],
+        "columns": ["organization_id"],
         "schemaTo": "core",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -7692,14 +6862,10 @@
         "table": "employment_contributions",
         "name": "employment_contributions_organization_id_organizations_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "organization_id"
-        ],
+        "columns": ["organization_id"],
         "schemaTo": "core",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -7712,14 +6878,10 @@
         "table": "employment_contributions",
         "name": "employment_contributions_employment_id_employments_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "employment_id"
-        ],
+        "columns": ["employment_id"],
         "schemaTo": "payroll",
         "tableTo": "employments",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -7732,14 +6894,10 @@
         "table": "employments",
         "name": "employments_organization_id_organizations_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "organization_id"
-        ],
+        "columns": ["organization_id"],
         "schemaTo": "core",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -7752,14 +6910,10 @@
         "table": "employments",
         "name": "employments_employee_id_employees_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "employee_id"
-        ],
+        "columns": ["employee_id"],
         "schemaTo": "payroll",
         "tableTo": "employees",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -7772,14 +6926,10 @@
         "table": "individual_contribution_amounts",
         "name": "individual_contribution_amounts_TvmFMYNYXVzB_fkey",
         "nameExplicit": false,
-        "columns": [
-          "organization_id"
-        ],
+        "columns": ["organization_id"],
         "schemaTo": "core",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -7792,14 +6942,10 @@
         "table": "individual_contribution_amounts",
         "name": "individual_contribution_amounts_ar8byUMw7VYh_fkey",
         "nameExplicit": false,
-        "columns": [
-          "employment_id"
-        ],
+        "columns": ["employment_id"],
         "schemaTo": "payroll",
         "tableTo": "employments",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -7812,14 +6958,10 @@
         "table": "individual_contribution_amounts",
         "name": "individual_contribution_amounts_currency_currencies_code_fkey",
         "nameExplicit": false,
-        "columns": [
-          "currency"
-        ],
+        "columns": ["currency"],
         "schemaTo": "core",
         "tableTo": "currencies",
-        "columnsTo": [
-          "code"
-        ],
+        "columnsTo": ["code"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -7832,14 +6974,10 @@
         "table": "organization_contribution_rates",
         "name": "organization_contribution_rates_GDLhZDgilB8D_fkey",
         "nameExplicit": false,
-        "columns": [
-          "organization_id"
-        ],
+        "columns": ["organization_id"],
         "schemaTo": "core",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -7852,14 +6990,10 @@
         "table": "payroll_settings",
         "name": "payroll_settings_organization_id_organizations_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "organization_id"
-        ],
+        "columns": ["organization_id"],
         "schemaTo": "core",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -7872,14 +7006,10 @@
         "table": "individual_contributions",
         "name": "individual_contributions_organization_id_organizations_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "organization_id"
-        ],
+        "columns": ["organization_id"],
         "schemaTo": "core",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -7892,14 +7022,10 @@
         "table": "individual_contributions",
         "name": "individual_contributions_payslip_id_payslips_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "payslip_id"
-        ],
+        "columns": ["payslip_id"],
         "schemaTo": "payroll",
         "tableTo": "payslips",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -7912,14 +7038,10 @@
         "table": "individual_contributions",
         "name": "individual_contributions_pR2dskM3DQdW_fkey",
         "nameExplicit": false,
-        "columns": [
-          "individual_contribution_amount_id"
-        ],
+        "columns": ["individual_contribution_amount_id"],
         "schemaTo": "payroll",
         "tableTo": "individual_contribution_amounts",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -7932,14 +7054,10 @@
         "table": "lines",
         "name": "lines_organization_id_organizations_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "organization_id"
-        ],
+        "columns": ["organization_id"],
         "schemaTo": "core",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -7952,14 +7070,10 @@
         "table": "lines",
         "name": "lines_payslip_id_payslips_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "payslip_id"
-        ],
+        "columns": ["payslip_id"],
         "schemaTo": "payroll",
         "tableTo": "payslips",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -7972,14 +7086,10 @@
         "table": "lines",
         "name": "lines_wage_type_id_wage_types_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "wage_type_id"
-        ],
+        "columns": ["wage_type_id"],
         "schemaTo": "payroll",
         "tableTo": "wage_types",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -7992,14 +7102,10 @@
         "table": "organization_contributions",
         "name": "organization_contributions_6QjWQBgH3EXq_fkey",
         "nameExplicit": false,
-        "columns": [
-          "organization_id"
-        ],
+        "columns": ["organization_id"],
         "schemaTo": "core",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -8012,14 +7118,10 @@
         "table": "organization_contributions",
         "name": "organization_contributions_payslip_id_payslips_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "payslip_id"
-        ],
+        "columns": ["payslip_id"],
         "schemaTo": "payroll",
         "tableTo": "payslips",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -8032,14 +7134,10 @@
         "table": "organization_contributions",
         "name": "organization_contributions_mSJ8457je07C_fkey",
         "nameExplicit": false,
-        "columns": [
-          "organization_contribution_rate_id"
-        ],
+        "columns": ["organization_contribution_rate_id"],
         "schemaTo": "payroll",
         "tableTo": "organization_contribution_rates",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -8052,14 +7150,10 @@
         "table": "statutory_contributions",
         "name": "statutory_contributions_organization_id_organizations_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "organization_id"
-        ],
+        "columns": ["organization_id"],
         "schemaTo": "core",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -8072,14 +7166,10 @@
         "table": "statutory_contributions",
         "name": "statutory_contributions_payslip_id_payslips_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "payslip_id"
-        ],
+        "columns": ["payslip_id"],
         "schemaTo": "payroll",
         "tableTo": "payslips",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -8092,14 +7182,10 @@
         "table": "statutory_contributions",
         "name": "statutory_contributions_4nPoOk94iSuS_fkey",
         "nameExplicit": false,
-        "columns": [
-          "statutory_contribution_rate_id"
-        ],
+        "columns": ["statutory_contribution_rate_id"],
         "schemaTo": "payroll",
         "tableTo": "statutory_contribution_rates",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -8112,14 +7198,10 @@
         "table": "payslips",
         "name": "payslips_organization_id_organizations_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "organization_id"
-        ],
+        "columns": ["organization_id"],
         "schemaTo": "core",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -8132,14 +7214,10 @@
         "table": "payslips",
         "name": "payslips_employment_id_employments_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "employment_id"
-        ],
+        "columns": ["employment_id"],
         "schemaTo": "payroll",
         "tableTo": "employments",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -8152,14 +7230,10 @@
         "table": "payslips",
         "name": "payslips_currency_currencies_code_fkey",
         "nameExplicit": false,
-        "columns": [
-          "currency"
-        ],
+        "columns": ["currency"],
         "schemaTo": "core",
         "tableTo": "currencies",
-        "columnsTo": [
-          "code"
-        ],
+        "columnsTo": ["code"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -8172,14 +7246,10 @@
         "table": "system_wage_types",
         "name": "system_wage_types_organization_id_organizations_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "organization_id"
-        ],
+        "columns": ["organization_id"],
         "schemaTo": "core",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -8192,14 +7262,10 @@
         "table": "system_wage_types",
         "name": "system_wage_types_wage_type_id_wage_types_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "wage_type_id"
-        ],
+        "columns": ["wage_type_id"],
         "schemaTo": "payroll",
         "tableTo": "wage_types",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -8212,14 +7278,10 @@
         "table": "wage_type_contributions",
         "name": "wage_type_contributions_organization_id_organizations_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "organization_id"
-        ],
+        "columns": ["organization_id"],
         "schemaTo": "core",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -8232,14 +7294,10 @@
         "table": "wage_type_contributions",
         "name": "wage_type_contributions_wage_type_id_wage_types_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "wage_type_id"
-        ],
+        "columns": ["wage_type_id"],
         "schemaTo": "payroll",
         "tableTo": "wage_types",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -8252,14 +7310,10 @@
         "table": "wage_type_contributions",
         "name": "wage_type_contributions_wage_type_id_wage_types_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "wage_type_id"
-        ],
+        "columns": ["wage_type_id"],
         "schemaTo": "templates",
         "tableTo": "wage_types",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -8272,14 +7326,10 @@
         "table": "wage_type_ledger_accounts",
         "name": "wage_type_ledger_accounts_wage_type_id_wage_types_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "wage_type_id"
-        ],
+        "columns": ["wage_type_id"],
         "schemaTo": "templates",
         "tableTo": "wage_types",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -8292,14 +7342,10 @@
         "table": "wage_type_ledger_accounts",
         "name": "wage_type_ledger_accounts_DMreWDWYHBP9_fkey",
         "nameExplicit": false,
-        "columns": [
-          "ledger_account_id"
-        ],
+        "columns": ["ledger_account_id"],
         "schemaTo": "templates",
         "tableTo": "ledger_accounts",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -8312,14 +7358,10 @@
         "table": "wage_types",
         "name": "wage_types_organization_id_organizations_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "organization_id"
-        ],
+        "columns": ["organization_id"],
         "schemaTo": "core",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -8332,14 +7374,10 @@
         "table": "wage_types",
         "name": "wage_types_account_id_accounts_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "account_id"
-        ],
+        "columns": ["account_id"],
         "schemaTo": "ledger",
         "tableTo": "accounts",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -8352,14 +7390,10 @@
         "table": "wages",
         "name": "wages_organization_id_organizations_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "organization_id"
-        ],
+        "columns": ["organization_id"],
         "schemaTo": "core",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -8372,14 +7406,10 @@
         "table": "wages",
         "name": "wages_employment_id_employments_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "employment_id"
-        ],
+        "columns": ["employment_id"],
         "schemaTo": "payroll",
         "tableTo": "employments",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -8392,14 +7422,10 @@
         "table": "wages",
         "name": "wages_wage_type_id_wage_types_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "wage_type_id"
-        ],
+        "columns": ["wage_type_id"],
         "schemaTo": "payroll",
         "tableTo": "wage_types",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -8412,14 +7438,10 @@
         "table": "wages",
         "name": "wages_currency_currencies_code_fkey",
         "nameExplicit": false,
-        "columns": [
-          "currency"
-        ],
+        "columns": ["currency"],
         "schemaTo": "core",
         "tableTo": "currencies",
-        "columnsTo": [
-          "code"
-        ],
+        "columnsTo": ["code"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -8431,9 +7453,7 @@
         "schema": "payroll",
         "table": "employees",
         "name": "employees_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -8444,9 +7464,7 @@
         "schema": "payroll",
         "table": "employment_contributions",
         "name": "employment_contributions_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -8457,9 +7475,7 @@
         "schema": "payroll",
         "table": "employments",
         "name": "employments_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -8470,9 +7486,7 @@
         "schema": "payroll",
         "table": "individual_contribution_amounts",
         "name": "individual_contribution_amounts_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -8483,9 +7497,7 @@
         "schema": "payroll",
         "table": "organization_contribution_rates",
         "name": "organization_contribution_rates_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -8496,9 +7508,7 @@
         "schema": "core",
         "table": "payroll_settings",
         "name": "payroll_settings_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -8509,9 +7519,7 @@
         "schema": "payroll",
         "table": "individual_contributions",
         "name": "individual_contributions_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -8522,9 +7530,7 @@
         "schema": "payroll",
         "table": "lines",
         "name": "lines_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -8535,9 +7541,7 @@
         "schema": "payroll",
         "table": "organization_contributions",
         "name": "organization_contributions_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -8548,9 +7552,7 @@
         "schema": "payroll",
         "table": "statutory_contributions",
         "name": "statutory_contributions_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -8561,9 +7563,7 @@
         "schema": "payroll",
         "table": "payslips",
         "name": "payslips_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -8574,9 +7574,7 @@
         "schema": "payroll",
         "table": "statutory_contribution_rates",
         "name": "statutory_contribution_rates_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -8587,9 +7585,7 @@
         "schema": "payroll",
         "table": "system_wage_types",
         "name": "system_wage_types_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -8600,9 +7596,7 @@
         "schema": "payroll",
         "table": "wage_type_contributions",
         "name": "wage_type_contributions_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -8613,9 +7607,7 @@
         "schema": "templates",
         "table": "wage_type_contributions",
         "name": "wage_type_contributions_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -8626,9 +7618,7 @@
         "schema": "templates",
         "table": "wage_type_ledger_accounts",
         "name": "wage_type_ledger_accounts_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -8639,9 +7629,7 @@
         "schema": "payroll",
         "table": "wage_types",
         "name": "wage_types_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -8652,9 +7640,7 @@
         "schema": "templates",
         "table": "wage_types",
         "name": "wage_types_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -8665,9 +7651,7 @@
         "schema": "payroll",
         "table": "wages",
         "name": "wages_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -8679,11 +7663,7 @@
         "table": "employment_contributions",
         "name": "employment_contributions_unique",
         "nameExplicit": true,
-        "columns": [
-          "employment_id",
-          "contribution",
-          "code"
-        ],
+        "columns": ["employment_id", "contribution", "code"],
         "nullsNotDistinct": true,
         "entityType": "uniques"
       }
@@ -9016,9 +7996,7 @@
         "name": "employees_select_policy",
         "as": "PERMISSIVE",
         "for": "SELECT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"employees\".\"organization_id\" IN (\n  SELECT organization_id FROM core.memberships\n  WHERE user_id = auth.current_user_id()\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -9032,9 +8010,7 @@
         "name": "employees_update_policy",
         "as": "PERMISSIVE",
         "for": "UPDATE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"employees\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -9048,9 +8024,7 @@
         "name": "employees_delete_policy",
         "as": "PERMISSIVE",
         "for": "DELETE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"employees\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -9064,9 +8038,7 @@
         "name": "employees_insert_policy",
         "as": "PERMISSIVE",
         "for": "INSERT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": null,
         "withCheck": "\"payroll\".\"employees\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "entityType": "policies"
@@ -9080,9 +8052,7 @@
         "name": "employees_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"payroll\".\"employees\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"payroll\".\"employees\".\"organization_id\")",
         "entityType": "policies"
@@ -9096,9 +8066,7 @@
         "name": "employment_contributions_select_policy",
         "as": "PERMISSIVE",
         "for": "SELECT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"employment_contributions\".\"organization_id\" IN (\n  SELECT organization_id FROM core.memberships\n  WHERE user_id = auth.current_user_id()\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -9112,9 +8080,7 @@
         "name": "employment_contributions_update_policy",
         "as": "PERMISSIVE",
         "for": "UPDATE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"employment_contributions\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -9128,9 +8094,7 @@
         "name": "employment_contributions_delete_policy",
         "as": "PERMISSIVE",
         "for": "DELETE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"employment_contributions\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -9144,9 +8108,7 @@
         "name": "employment_contributions_insert_policy",
         "as": "PERMISSIVE",
         "for": "INSERT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": null,
         "withCheck": "\"payroll\".\"employment_contributions\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "entityType": "policies"
@@ -9160,9 +8122,7 @@
         "name": "employment_contributions_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"payroll\".\"employment_contributions\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"payroll\".\"employment_contributions\".\"organization_id\")",
         "entityType": "policies"
@@ -9176,9 +8136,7 @@
         "name": "employments_select_policy",
         "as": "PERMISSIVE",
         "for": "SELECT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"employments\".\"organization_id\" IN (\n  SELECT organization_id FROM core.memberships\n  WHERE user_id = auth.current_user_id()\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -9192,9 +8150,7 @@
         "name": "employments_update_policy",
         "as": "PERMISSIVE",
         "for": "UPDATE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"employments\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -9208,9 +8164,7 @@
         "name": "employments_delete_policy",
         "as": "PERMISSIVE",
         "for": "DELETE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"employments\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -9224,9 +8178,7 @@
         "name": "employments_insert_policy",
         "as": "PERMISSIVE",
         "for": "INSERT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": null,
         "withCheck": "\"payroll\".\"employments\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "entityType": "policies"
@@ -9240,9 +8192,7 @@
         "name": "employments_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"payroll\".\"employments\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"payroll\".\"employments\".\"organization_id\")",
         "entityType": "policies"
@@ -9256,9 +8206,7 @@
         "name": "individual_contribution_amounts_select_policy",
         "as": "PERMISSIVE",
         "for": "SELECT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"individual_contribution_amounts\".\"organization_id\" IN (\n  SELECT organization_id FROM core.memberships\n  WHERE user_id = auth.current_user_id()\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -9272,9 +8220,7 @@
         "name": "individual_contribution_amounts_update_policy",
         "as": "PERMISSIVE",
         "for": "UPDATE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"individual_contribution_amounts\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -9288,9 +8234,7 @@
         "name": "individual_contribution_amounts_delete_policy",
         "as": "PERMISSIVE",
         "for": "DELETE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"individual_contribution_amounts\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -9304,9 +8248,7 @@
         "name": "individual_contribution_amounts_insert_policy",
         "as": "PERMISSIVE",
         "for": "INSERT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": null,
         "withCheck": "\"payroll\".\"individual_contribution_amounts\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "entityType": "policies"
@@ -9320,9 +8262,7 @@
         "name": "individual_contribution_amounts_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"payroll\".\"individual_contribution_amounts\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"payroll\".\"individual_contribution_amounts\".\"organization_id\")",
         "entityType": "policies"
@@ -9336,9 +8276,7 @@
         "name": "organization_contribution_rates_select_policy",
         "as": "PERMISSIVE",
         "for": "SELECT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"organization_contribution_rates\".\"organization_id\" IN (\n  SELECT organization_id FROM core.memberships\n  WHERE user_id = auth.current_user_id()\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -9352,9 +8290,7 @@
         "name": "organization_contribution_rates_update_policy",
         "as": "PERMISSIVE",
         "for": "UPDATE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"organization_contribution_rates\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -9368,9 +8304,7 @@
         "name": "organization_contribution_rates_delete_policy",
         "as": "PERMISSIVE",
         "for": "DELETE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"organization_contribution_rates\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -9384,9 +8318,7 @@
         "name": "organization_contribution_rates_insert_policy",
         "as": "PERMISSIVE",
         "for": "INSERT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": null,
         "withCheck": "\"payroll\".\"organization_contribution_rates\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "entityType": "policies"
@@ -9400,9 +8332,7 @@
         "name": "organization_contribution_rates_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"payroll\".\"organization_contribution_rates\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"payroll\".\"organization_contribution_rates\".\"organization_id\")",
         "entityType": "policies"
@@ -9416,9 +8346,7 @@
         "name": "payroll_settings_select_policy",
         "as": "PERMISSIVE",
         "for": "SELECT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"core\".\"payroll_settings\".\"organization_id\" IN (\n  SELECT organization_id FROM core.memberships\n  WHERE user_id = auth.current_user_id()\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -9432,9 +8360,7 @@
         "name": "payroll_settings_update_policy",
         "as": "PERMISSIVE",
         "for": "UPDATE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"core\".\"payroll_settings\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -9448,9 +8374,7 @@
         "name": "payroll_settings_delete_policy",
         "as": "PERMISSIVE",
         "for": "DELETE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"core\".\"payroll_settings\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -9464,9 +8388,7 @@
         "name": "payroll_settings_insert_policy",
         "as": "PERMISSIVE",
         "for": "INSERT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": null,
         "withCheck": "\"core\".\"payroll_settings\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "entityType": "policies"
@@ -9480,9 +8402,7 @@
         "name": "payroll_settings_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"core\".\"payroll_settings\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"core\".\"payroll_settings\".\"organization_id\")",
         "entityType": "policies"
@@ -9496,9 +8416,7 @@
         "name": "individual_contributions_select_policy",
         "as": "PERMISSIVE",
         "for": "SELECT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"individual_contributions\".\"organization_id\" IN (\n  SELECT organization_id FROM core.memberships\n  WHERE user_id = auth.current_user_id()\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -9512,9 +8430,7 @@
         "name": "individual_contributions_update_policy",
         "as": "PERMISSIVE",
         "for": "UPDATE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"individual_contributions\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -9528,9 +8444,7 @@
         "name": "individual_contributions_delete_policy",
         "as": "PERMISSIVE",
         "for": "DELETE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"individual_contributions\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -9544,9 +8458,7 @@
         "name": "individual_contributions_insert_policy",
         "as": "PERMISSIVE",
         "for": "INSERT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": null,
         "withCheck": "\"payroll\".\"individual_contributions\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "entityType": "policies"
@@ -9560,9 +8472,7 @@
         "name": "individual_contributions_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"payroll\".\"individual_contributions\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"payroll\".\"individual_contributions\".\"organization_id\")",
         "entityType": "policies"
@@ -9576,9 +8486,7 @@
         "name": "lines_select_policy",
         "as": "PERMISSIVE",
         "for": "SELECT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"lines\".\"organization_id\" IN (\n  SELECT organization_id FROM core.memberships\n  WHERE user_id = auth.current_user_id()\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -9592,9 +8500,7 @@
         "name": "lines_update_policy",
         "as": "PERMISSIVE",
         "for": "UPDATE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"lines\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -9608,9 +8514,7 @@
         "name": "lines_delete_policy",
         "as": "PERMISSIVE",
         "for": "DELETE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"lines\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -9624,9 +8528,7 @@
         "name": "lines_insert_policy",
         "as": "PERMISSIVE",
         "for": "INSERT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": null,
         "withCheck": "\"payroll\".\"lines\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "entityType": "policies"
@@ -9640,9 +8542,7 @@
         "name": "lines_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"payroll\".\"lines\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"payroll\".\"lines\".\"organization_id\")",
         "entityType": "policies"
@@ -9656,9 +8556,7 @@
         "name": "organization_contributions_select_policy",
         "as": "PERMISSIVE",
         "for": "SELECT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"organization_contributions\".\"organization_id\" IN (\n  SELECT organization_id FROM core.memberships\n  WHERE user_id = auth.current_user_id()\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -9672,9 +8570,7 @@
         "name": "organization_contributions_update_policy",
         "as": "PERMISSIVE",
         "for": "UPDATE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"organization_contributions\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -9688,9 +8584,7 @@
         "name": "organization_contributions_delete_policy",
         "as": "PERMISSIVE",
         "for": "DELETE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"organization_contributions\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -9704,9 +8598,7 @@
         "name": "organization_contributions_insert_policy",
         "as": "PERMISSIVE",
         "for": "INSERT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": null,
         "withCheck": "\"payroll\".\"organization_contributions\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "entityType": "policies"
@@ -9720,9 +8612,7 @@
         "name": "organization_contributions_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"payroll\".\"organization_contributions\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"payroll\".\"organization_contributions\".\"organization_id\")",
         "entityType": "policies"
@@ -9736,9 +8626,7 @@
         "name": "statutory_contributions_select_policy",
         "as": "PERMISSIVE",
         "for": "SELECT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"statutory_contributions\".\"organization_id\" IN (\n  SELECT organization_id FROM core.memberships\n  WHERE user_id = auth.current_user_id()\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -9752,9 +8640,7 @@
         "name": "statutory_contributions_update_policy",
         "as": "PERMISSIVE",
         "for": "UPDATE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"statutory_contributions\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -9768,9 +8654,7 @@
         "name": "statutory_contributions_delete_policy",
         "as": "PERMISSIVE",
         "for": "DELETE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"statutory_contributions\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -9784,9 +8668,7 @@
         "name": "statutory_contributions_insert_policy",
         "as": "PERMISSIVE",
         "for": "INSERT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": null,
         "withCheck": "\"payroll\".\"statutory_contributions\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "entityType": "policies"
@@ -9800,9 +8682,7 @@
         "name": "statutory_contributions_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"payroll\".\"statutory_contributions\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"payroll\".\"statutory_contributions\".\"organization_id\")",
         "entityType": "policies"
@@ -9816,9 +8696,7 @@
         "name": "payslips_select_policy",
         "as": "PERMISSIVE",
         "for": "SELECT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"payslips\".\"organization_id\" IN (\n  SELECT organization_id FROM core.memberships\n  WHERE user_id = auth.current_user_id()\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -9832,9 +8710,7 @@
         "name": "payslips_update_policy",
         "as": "PERMISSIVE",
         "for": "UPDATE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"payslips\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -9848,9 +8724,7 @@
         "name": "payslips_delete_policy",
         "as": "PERMISSIVE",
         "for": "DELETE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"payslips\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -9864,9 +8738,7 @@
         "name": "payslips_insert_policy",
         "as": "PERMISSIVE",
         "for": "INSERT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": null,
         "withCheck": "\"payroll\".\"payslips\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "entityType": "policies"
@@ -9880,9 +8752,7 @@
         "name": "payslips_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"payroll\".\"payslips\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"payroll\".\"payslips\".\"organization_id\")",
         "entityType": "policies"
@@ -9896,9 +8766,7 @@
         "name": "statutory_contribution_rates_select_policy",
         "as": "PERMISSIVE",
         "for": "SELECT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "true",
         "withCheck": null,
         "entityType": "policies"
@@ -9912,9 +8780,7 @@
         "name": "statutory_contribution_rates_insert_policy",
         "as": "PERMISSIVE",
         "for": "INSERT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": null,
         "withCheck": "false",
         "entityType": "policies"
@@ -9928,9 +8794,7 @@
         "name": "statutory_contribution_rates_update_policy",
         "as": "PERMISSIVE",
         "for": "UPDATE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "false",
         "withCheck": null,
         "entityType": "policies"
@@ -9944,9 +8808,7 @@
         "name": "statutory_contribution_rates_delete_policy",
         "as": "PERMISSIVE",
         "for": "DELETE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "false",
         "withCheck": null,
         "entityType": "policies"
@@ -9960,9 +8822,7 @@
         "name": "system_wage_types_select_policy",
         "as": "PERMISSIVE",
         "for": "SELECT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"system_wage_types\".\"organization_id\" IN (\n  SELECT organization_id FROM core.memberships\n  WHERE user_id = auth.current_user_id()\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -9976,9 +8836,7 @@
         "name": "system_wage_types_update_policy",
         "as": "PERMISSIVE",
         "for": "UPDATE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"system_wage_types\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -9992,9 +8850,7 @@
         "name": "system_wage_types_delete_policy",
         "as": "PERMISSIVE",
         "for": "DELETE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"system_wage_types\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -10008,9 +8864,7 @@
         "name": "system_wage_types_insert_policy",
         "as": "PERMISSIVE",
         "for": "INSERT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": null,
         "withCheck": "\"payroll\".\"system_wage_types\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "entityType": "policies"
@@ -10024,9 +8878,7 @@
         "name": "system_wage_types_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"payroll\".\"system_wage_types\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"payroll\".\"system_wage_types\".\"organization_id\")",
         "entityType": "policies"
@@ -10040,9 +8892,7 @@
         "name": "wage_type_contributions_select_policy",
         "as": "PERMISSIVE",
         "for": "SELECT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"wage_type_contributions\".\"organization_id\" IN (\n  SELECT organization_id FROM core.memberships\n  WHERE user_id = auth.current_user_id()\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -10056,9 +8906,7 @@
         "name": "wage_type_contributions_update_policy",
         "as": "PERMISSIVE",
         "for": "UPDATE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"wage_type_contributions\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -10072,9 +8920,7 @@
         "name": "wage_type_contributions_delete_policy",
         "as": "PERMISSIVE",
         "for": "DELETE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"wage_type_contributions\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -10088,9 +8934,7 @@
         "name": "wage_type_contributions_insert_policy",
         "as": "PERMISSIVE",
         "for": "INSERT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": null,
         "withCheck": "\"payroll\".\"wage_type_contributions\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "entityType": "policies"
@@ -10104,9 +8948,7 @@
         "name": "wage_type_contributions_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"payroll\".\"wage_type_contributions\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"payroll\".\"wage_type_contributions\".\"organization_id\")",
         "entityType": "policies"
@@ -10120,9 +8962,7 @@
         "name": "wage_type_contributions_templates_select_policy",
         "as": "PERMISSIVE",
         "for": "SELECT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "true",
         "withCheck": null,
         "entityType": "policies"
@@ -10136,9 +8976,7 @@
         "name": "wage_type_contributions_templates_insert_policy",
         "as": "PERMISSIVE",
         "for": "INSERT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": null,
         "withCheck": "false",
         "entityType": "policies"
@@ -10152,9 +8990,7 @@
         "name": "wage_type_contributions_templates_update_policy",
         "as": "PERMISSIVE",
         "for": "UPDATE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "false",
         "withCheck": null,
         "entityType": "policies"
@@ -10168,9 +9004,7 @@
         "name": "wage_type_contributions_templates_delete_policy",
         "as": "PERMISSIVE",
         "for": "DELETE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "false",
         "withCheck": null,
         "entityType": "policies"
@@ -10184,9 +9018,7 @@
         "name": "wage_type_ledger_accounts_templates_select_policy",
         "as": "PERMISSIVE",
         "for": "SELECT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "true",
         "withCheck": null,
         "entityType": "policies"
@@ -10200,9 +9032,7 @@
         "name": "wage_type_ledger_accounts_templates_insert_policy",
         "as": "PERMISSIVE",
         "for": "INSERT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": null,
         "withCheck": "false",
         "entityType": "policies"
@@ -10216,9 +9046,7 @@
         "name": "wage_type_ledger_accounts_templates_update_policy",
         "as": "PERMISSIVE",
         "for": "UPDATE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "false",
         "withCheck": null,
         "entityType": "policies"
@@ -10232,9 +9060,7 @@
         "name": "wage_type_ledger_accounts_templates_delete_policy",
         "as": "PERMISSIVE",
         "for": "DELETE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "false",
         "withCheck": null,
         "entityType": "policies"
@@ -10248,9 +9074,7 @@
         "name": "wage_types_select_policy",
         "as": "PERMISSIVE",
         "for": "SELECT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"wage_types\".\"organization_id\" IN (\n  SELECT organization_id FROM core.memberships\n  WHERE user_id = auth.current_user_id()\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -10264,9 +9088,7 @@
         "name": "wage_types_update_policy",
         "as": "PERMISSIVE",
         "for": "UPDATE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"wage_types\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -10280,9 +9102,7 @@
         "name": "wage_types_delete_policy",
         "as": "PERMISSIVE",
         "for": "DELETE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"wage_types\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -10296,9 +9116,7 @@
         "name": "wage_types_insert_policy",
         "as": "PERMISSIVE",
         "for": "INSERT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": null,
         "withCheck": "\"payroll\".\"wage_types\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "entityType": "policies"
@@ -10312,9 +9130,7 @@
         "name": "wage_types_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"payroll\".\"wage_types\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"payroll\".\"wage_types\".\"organization_id\")",
         "entityType": "policies"
@@ -10328,9 +9144,7 @@
         "name": "wage_types_templates_select_policy",
         "as": "PERMISSIVE",
         "for": "SELECT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "true",
         "withCheck": null,
         "entityType": "policies"
@@ -10344,9 +9158,7 @@
         "name": "wage_types_templates_insert_policy",
         "as": "PERMISSIVE",
         "for": "INSERT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": null,
         "withCheck": "false",
         "entityType": "policies"
@@ -10360,9 +9172,7 @@
         "name": "wage_types_templates_update_policy",
         "as": "PERMISSIVE",
         "for": "UPDATE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "false",
         "withCheck": null,
         "entityType": "policies"
@@ -10376,9 +9186,7 @@
         "name": "wage_types_templates_delete_policy",
         "as": "PERMISSIVE",
         "for": "DELETE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "false",
         "withCheck": null,
         "entityType": "policies"
@@ -10392,9 +9200,7 @@
         "name": "wages_select_policy",
         "as": "PERMISSIVE",
         "for": "SELECT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"wages\".\"organization_id\" IN (\n  SELECT organization_id FROM core.memberships\n  WHERE user_id = auth.current_user_id()\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -10408,9 +9214,7 @@
         "name": "wages_update_policy",
         "as": "PERMISSIVE",
         "for": "UPDATE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"wages\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -10424,9 +9228,7 @@
         "name": "wages_delete_policy",
         "as": "PERMISSIVE",
         "for": "DELETE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"payroll\".\"wages\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -10440,9 +9242,7 @@
         "name": "wages_insert_policy",
         "as": "PERMISSIVE",
         "for": "INSERT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": null,
         "withCheck": "\"payroll\".\"wages\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "entityType": "policies"
@@ -10456,9 +9256,7 @@
         "name": "wages_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"payroll\".\"wages\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"payroll\".\"wages\".\"organization_id\")",
         "entityType": "policies"
