@@ -12,12 +12,19 @@ import { wageTypeIdReference } from "./wage-types";
 import { contributionPayer } from "./contributions";
 import { organizationContributionRateIdReference } from "./organization-contribution-rates";
 import { statutoryContributionRateIdReference } from "./statutory-contribution-rates";
+import { individualContributionAmountIdReference } from "./individual-contribution-amounts";
+import { ContributionAmountMethod } from "../../constants/contributions";
 import { PayslipStatus } from "../../constants/payslips";
 import { QUANTITY_DECIMALS } from "../../constants/invoices";
 import { currencyCodeReference } from "../core/currencies";
 import { EXCHANGE_RATE_DECIMALS, EXCHANGE_RATE_PRECISION } from "../../constants/currencies";
 
 export const payslipStatus = PayrollSchema.enum("payslip_status", PayslipStatus);
+
+export const contributionAmountMethod = PayrollSchema.enum(
+  "contribution_amount_method",
+  ContributionAmountMethod,
+);
 
 /**
  * Lohnabrechnung: the salary of an employment for a pay period, e.g. a month. It can come after the
@@ -130,8 +137,8 @@ export const PayslipStatutoryContributionsSchema = PayrollSchema.table(
  * @see Swissdec ELM 6.0.1, Richtlinien für Lohndatenverarbeitung, Kap. 8.7.3.3 Berechnung der
  * Versicherungsbeiträge
  */
-export const PayslipContributionsSchema = PayrollSchema.table(
-  "contributions",
+export const PayslipOrganizationContributionsSchema = PayrollSchema.table(
+  "organization_contributions",
   {
     id: primaryKey(),
     organizationId: organizationIdReference(),
@@ -143,9 +150,46 @@ export const PayslipContributionsSchema = PayrollSchema.table(
   (table) => [
     ...organizationPolicies({
       organizationId: table.organizationId,
-      tableName: "contributions",
+      tableName: "organization_contributions",
     }),
-    pg.index("contributions_payslip_idx").on(table.payslipId),
-    pg.check("contributions_payer_single", sql`${table.payer} <> 'employee_and_employer'`),
+    pg.index("organization_contributions_payslip_idx").on(table.payslipId),
+    pg.check(
+      "organization_contributions_payer_single",
+      sql`${table.payer} <> 'employee_and_employer'`,
+    ),
+  ],
+);
+
+/**
+ * The contributions of a payslip at the amounts set per person, one per amount and payer, e.g. the
+ * BVG deducted from the salary and the BVG paid by the employer. A correction of a previous month
+ * is entered by hand, e.g. a negative amount (BVG-Korrektur).
+ * @see Swissdec ELM 6.0.1, Richtlinien für Lohndatenverarbeitung, Kap. 8.6.6.4 BVG-Beitrag
+ */
+export const PayslipIndividualContributionsSchema = PayrollSchema.table(
+  "individual_contributions",
+  {
+    id: primaryKey(),
+    organizationId: organizationIdReference(),
+    payslipId: payslipIdCascadeReference(),
+    individualContributionAmountId: individualContributionAmountIdReference(),
+    payer: contributionPayer().notNull(),
+    amountMethod: contributionAmountMethod().notNull(),
+    // Computed by a trigger when calculated, whatever the caller sets: the monthly amount, or the
+    // yearly amount divided by 12, rounded as the payroll settings say when the payslip is in the base
+    // currency of the organization. Kept as entered when manual.
+    amount: currencyValue().notNull(),
+    ...auditFields(),
+  },
+  (table) => [
+    ...organizationPolicies({
+      organizationId: table.organizationId,
+      tableName: "individual_contributions",
+    }),
+    pg.index("individual_contributions_payslip_idx").on(table.payslipId),
+    pg.check(
+      "individual_contributions_payer_single",
+      sql`${table.payer} <> 'employee_and_employer'`,
+    ),
   ],
 );

@@ -51,6 +51,17 @@ export enum ContributionPeriodicity {
 }
 
 /**
+ * How the amount of an individual contribution of a payslip is obtained: calculated from the
+ * individual contribution amount of the employment, or entered by hand, e.g. a correction of a
+ * previous month (BVG-Korrektur).
+ * @see Swissdec ELM 6.0.1, Richtlinien für Lohndatenverarbeitung, Kap. 8.6.6.4 BVG-Beitrag
+ */
+export enum ContributionAmountMethod {
+  CALCULATED = "calculated",
+  MANUAL = "manual",
+}
+
+/**
  * Who pays a contribution rate. With employee and employer, each of them pays the rate, e.g.
  * AHV/IV/EO 5.3 % deducted from the salary and 5.3 % paid by the employer.
  */

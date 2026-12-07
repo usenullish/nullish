@@ -67,3 +67,9 @@ export const IndividualContributionAmountsSchema = PayrollSchema.table(
     pg.check("individual_contribution_amounts_amount_non_negative", sql`${table.amount} >= 0`),
   ],
 );
+
+export const individualContributionAmountIdReference = () =>
+  pg
+    .uuid()
+    .references(() => IndividualContributionAmountsSchema.id)
+    .notNull();
