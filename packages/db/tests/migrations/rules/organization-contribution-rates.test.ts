@@ -3,10 +3,14 @@ import { SQL as BunSQL } from "bun";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { envDbUrl } from "@usenullish/nullish-env";
-import { Contribution, ContributionPayer, LegalSex } from "@usenullish/nullish-schema/db";
+import {
+  OrganizationContribution,
+  ContributionPayer,
+  LegalSex,
+} from "@usenullish/nullish-schema/db";
 import {
   causeMessage,
-  contributionRates,
+  organizationContributionRates,
   createOrganization,
   resetDb,
   seedUsers,
@@ -15,15 +19,15 @@ import {
 const client = new BunSQL(envDbUrl());
 const db = drizzle({ client });
 
-describe("contribution rates", () => {
+describe("organization contribution rates", () => {
   let organizationId: string;
 
-  const insertRate = (values: Partial<typeof contributionRates.$inferInsert>) =>
+  const insertRate = (values: Partial<typeof organizationContributionRates.$inferInsert>) =>
     db
-      .insert(contributionRates)
+      .insert(organizationContributionRates)
       .values({
         organizationId,
-        contribution: Contribution.SICKNESS_INSURANCE,
+        contribution: OrganizationContribution.SICKNESS_INSURANCE,
         code: "A1",
         legalSex: LegalSex.MALE,
         startOn: new Date("2026-01-01"),
@@ -34,7 +38,7 @@ describe("contribution rates", () => {
       })
       .returning();
 
-  const errorOf = (values: Partial<typeof contributionRates.$inferInsert>) =>
+  const errorOf = (values: Partial<typeof organizationContributionRates.$inferInsert>) =>
     insertRate(values).catch((e: unknown) => e);
 
   beforeAll(async () => {
@@ -57,18 +61,18 @@ describe("contribution rates", () => {
     expect(row?.rate).toBe(0.966);
   });
 
-  describe("contribution_rates_no_overlap", () => {
+  describe("organization_contribution_rates_no_overlap", () => {
     test("rejects the same rate twice at the same time", async () => {
       await insertRate({});
 
       expect(causeMessage(await errorOf({ startOn: new Date("2026-07-01") }))).toContain(
-        "contribution_rates_no_overlap",
+        "organization_contribution_rates_no_overlap",
       );
     });
 
     test("rejects the same rate for everyone twice at the same time", async () => {
       await insertRate({
-        contribution: Contribution.FAMILY_ALLOWANCE,
+        contribution: OrganizationContribution.FAMILY_ALLOWANCE,
         code: null,
         legalSex: null,
       });
@@ -76,12 +80,12 @@ describe("contribution rates", () => {
       expect(
         causeMessage(
           await errorOf({
-            contribution: Contribution.FAMILY_ALLOWANCE,
+            contribution: OrganizationContribution.FAMILY_ALLOWANCE,
             code: null,
             legalSex: null,
           }),
         ),
-      ).toContain("contribution_rates_no_overlap");
+      ).toContain("organization_contribution_rates_no_overlap");
     });
 
     test("accepts a rate for men and one for women", async () => {
@@ -105,7 +109,7 @@ describe("contribution rates", () => {
 
       expect(
         causeMessage(await errorOf({ payer: ContributionPayer.EMPLOYEE_AND_EMPLOYER })),
-      ).toContain("contribution_rates_no_overlap");
+      ).toContain("organization_contribution_rates_no_overlap");
     });
 
     test("accepts a new rate starting the day after the previous one ends", async () => {
@@ -120,20 +124,20 @@ describe("contribution rates", () => {
   describe("checks", () => {
     test("rejects a rate ending before it starts", async () => {
       expect(causeMessage(await errorOf({ endOn: new Date("2025-12-31") }))).toContain(
-        "contribution_rates_end_after_start",
+        "organization_contribution_rates_end_after_start",
       );
     });
 
     test("rejects a negative rate", async () => {
       expect(causeMessage(await errorOf({ rate: -1 }))).toContain(
-        "contribution_rates_rate_non_negative",
+        "organization_contribution_rates_rate_non_negative",
       );
     });
 
     test("rejects a maximum salary below the minimum", async () => {
       expect(
         causeMessage(await errorOf({ annualMinSalary: 9900000n, annualMaxSalary: 9000000n })),
-      ).toContain("contribution_rates_annual_max_salary_above_min");
+      ).toContain("organization_contribution_rates_annual_max_salary_above_min");
     });
   });
 
@@ -143,9 +147,9 @@ describe("contribution rates", () => {
       const otherOrganizationId = await createOrganization(db);
 
       const error = await db
-        .update(contributionRates)
+        .update(organizationContributionRates)
         .set({ organizationId: otherOrganizationId })
-        .where(eq(contributionRates.id, rate?.id ?? ""))
+        .where(eq(organizationContributionRates.id, rate?.id ?? ""))
         .catch((e: unknown) => e);
 
       expect(causeMessage(error)).toContain("organization_id cannot be changed once set");

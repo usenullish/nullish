@@ -15,8 +15,8 @@
 --
 -- The second row is refused: from July 2026, the employee's share of KTG A1 for men would have two rates, 1.05 and 1.10.
 --
-ALTER TABLE payroll.contribution_rates
-ADD CONSTRAINT contribution_rates_no_overlap EXCLUDE USING gist (
+ALTER TABLE payroll.organization_contribution_rates
+ADD CONSTRAINT organization_contribution_rates_no_overlap EXCLUDE USING gist (
   organization_id
   WITH
     =,

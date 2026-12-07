@@ -5,7 +5,7 @@ import { drizzle } from "drizzle-orm/bun-sql";
 import { envDbUrl } from "@usenullish/nullish-env";
 import { assertNonNullish } from "@usenullish/nullish-common";
 import {
-  Contribution,
+  OrganizationContribution,
   ContributionPayer,
   PayslipStatus,
   Rounding,
@@ -15,7 +15,7 @@ import {
   accountingSettings,
   accountingSettingsRow,
   causeMessage,
-  contributionRates,
+  organizationContributionRates,
   createEmployee,
   createEmployment,
   createOrganization,
@@ -43,7 +43,7 @@ describe("payslips", () => {
   let employmentId: string;
   let monthlySalaryId: string;
   let statutoryRateId: string;
-  let contributionRateId: string;
+  let organizationContributionRateId: string;
 
   const setStatus = (payslipId: string, status: PayslipStatus) =>
     db.update(payslips).set({ status }).where(eq(payslips.id, payslipId)).returning();
@@ -89,7 +89,7 @@ describe("payslips", () => {
       .insert(payslipContributions)
       .values({
         organizationId,
-        contributionRateId,
+        organizationContributionRateId,
         payer: ContributionPayer.EMPLOYEE,
         base: 700000n,
         amount: 0n,
@@ -97,12 +97,14 @@ describe("payslips", () => {
       })
       .returning();
 
-  const insertContributionRate = async (rateOrganizationId: string): Promise<string> => {
+  const insertOrganizationContributionRate = async (
+    rateOrganizationId: string,
+  ): Promise<string> => {
     const [row] = await db
-      .insert(contributionRates)
+      .insert(organizationContributionRates)
       .values({
         organizationId: rateOrganizationId,
-        contribution: Contribution.SICKNESS_INSURANCE,
+        contribution: OrganizationContribution.SICKNESS_INSURANCE,
         startOn: new Date("2026-01-01"),
         payer: ContributionPayer.EMPLOYEE,
         rate: 1.05,
@@ -134,7 +136,7 @@ describe("payslips", () => {
     const employeeId = await createEmployee(db, organizationId);
     employmentId = await createEmployment(db, organizationId, employeeId);
     ({ id: monthlySalaryId } = await wageTypeByCode(db, organizationId, "1000"));
-    contributionRateId = await insertContributionRate(organizationId);
+    organizationContributionRateId = await insertOrganizationContributionRate(organizationId);
   });
 
   describe("payslips_end_after_start", () => {
@@ -427,15 +429,15 @@ describe("payslips", () => {
     test("rejects a rate of another organization", async () => {
       const payslipId = await createPayslip(db, organizationId, employmentId);
       const otherOrganizationId = await createOrganization(db);
-      const otherRateId = await insertContributionRate(otherOrganizationId);
+      const otherRateId = await insertOrganizationContributionRate(otherOrganizationId);
 
       const error = await insertContribution({
         payslipId,
-        contributionRateId: otherRateId,
+        organizationContributionRateId: otherRateId,
       }).catch((e: unknown) => e);
 
       expect(causeMessage(error)).toContain(
-        "organization_id must match the payroll.contribution_rates",
+        "organization_id must match the payroll.organization_contribution_rates",
       );
     });
   });
@@ -839,12 +841,12 @@ describe("payslips", () => {
     });
   });
 
-  describe("check_contribution_rates_no_draft_payslip", () => {
+  describe("check_organization_contribution_rates_no_draft_payslip", () => {
     const setRate = (rate: number) =>
       db
-        .update(contributionRates)
+        .update(organizationContributionRates)
         .set({ rate })
-        .where(eq(contributionRates.id, contributionRateId))
+        .where(eq(organizationContributionRates.id, organizationContributionRateId))
         .returning();
 
     test("rejects changing a rate used by a draft", async () => {

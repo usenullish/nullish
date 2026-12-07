@@ -5,11 +5,11 @@ DECLARE
 v_rate numeric;
 BEGIN
 SELECT r.rate INTO v_rate
-FROM payroll.contribution_rates r
-WHERE r.id = NEW.contribution_rate_id;
+FROM payroll.organization_contribution_rates r
+WHERE r.id = NEW.organization_contribution_rate_id;
 
 IF v_rate IS NULL THEN
-    RAISE EXCEPTION 'Contribution rate % not found', NEW.contribution_rate_id;
+    RAISE EXCEPTION 'Contribution rate % not found', NEW.organization_contribution_rate_id;
 END IF;
 
   NEW.amount := payroll.round_payslip_amount(NEW.payslip_id, NEW.base * v_rate / 100);

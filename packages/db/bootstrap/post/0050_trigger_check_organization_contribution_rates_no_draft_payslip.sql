@@ -1,14 +1,14 @@
 -- The rate of an organization cannot change while contributions of draft payslips use it, since
 -- their amounts were computed with it (see compute_contributions_amount). The drafts are issued or
 -- deleted first.
-CREATE OR REPLACE FUNCTION payroll.check_contribution_rates_no_draft_payslip () RETURNS TRIGGER AS $$
+CREATE OR REPLACE FUNCTION payroll.check_organization_contribution_rates_no_draft_payslip () RETURNS TRIGGER AS $$
 BEGIN
   IF NEW.rate != OLD.rate
      AND EXISTS (
        SELECT 1
        FROM payroll.contributions c
                 JOIN payroll.payslips p ON p.id = c.payslip_id
-       WHERE c.contribution_rate_id = OLD.id
+       WHERE c.organization_contribution_rate_id = OLD.id
          AND p.status = 'draft'
      )
   THEN
@@ -20,6 +20,6 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
-CREATE TRIGGER enforce_contribution_rates_no_draft_payslip
-BEFORE UPDATE ON payroll.contribution_rates FOR EACH ROW
-EXECUTE FUNCTION payroll.check_contribution_rates_no_draft_payslip ();
+CREATE TRIGGER enforce_organization_contribution_rates_no_draft_payslip
+BEFORE UPDATE ON payroll.organization_contribution_rates FOR EACH ROW
+EXECUTE FUNCTION payroll.check_organization_contribution_rates_no_draft_payslip ();

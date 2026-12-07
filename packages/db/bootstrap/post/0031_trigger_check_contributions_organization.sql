@@ -5,8 +5,8 @@ BEGIN
     RAISE EXCEPTION 'organization_id must match the parent payroll.payslips (row %)', NEW.id;
   END IF;
 
-  IF NEW.organization_id IS DISTINCT FROM (SELECT organization_id FROM payroll.contribution_rates WHERE id = NEW.contribution_rate_id) THEN
-    RAISE EXCEPTION 'organization_id must match the payroll.contribution_rates (row %)', NEW.id;
+  IF NEW.organization_id IS DISTINCT FROM (SELECT organization_id FROM payroll.organization_contribution_rates WHERE id = NEW.organization_contribution_rate_id) THEN
+    RAISE EXCEPTION 'organization_id must match the payroll.organization_contribution_rates (row %)', NEW.id;
   END IF;
 
   RETURN NEW;

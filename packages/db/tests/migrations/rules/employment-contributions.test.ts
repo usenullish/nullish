@@ -3,7 +3,7 @@ import { SQL as BunSQL } from "bun";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { envDbUrl } from "@usenullish/nullish-env";
-import { Contribution } from "@usenullish/nullish-schema/db";
+import { OrganizationContribution } from "@usenullish/nullish-schema/db";
 import {
   causeMessage,
   createEmployee,
@@ -28,7 +28,7 @@ describe("employment contributions", () => {
       .values({
         organizationId,
         employmentId,
-        contribution: Contribution.SICKNESS_INSURANCE,
+        contribution: OrganizationContribution.SICKNESS_INSURANCE,
         code: "A1",
         ...values,
       })
@@ -61,16 +61,21 @@ describe("employment contributions", () => {
     });
 
     test("rejects the same contribution without code twice", async () => {
-      await insertContribution({ contribution: Contribution.FAMILY_ALLOWANCE, code: null });
+      await insertContribution({
+        contribution: OrganizationContribution.FAMILY_ALLOWANCE,
+        code: null,
+      });
 
       expect(
-        causeMessage(await errorOf({ contribution: Contribution.FAMILY_ALLOWANCE, code: null })),
+        causeMessage(
+          await errorOf({ contribution: OrganizationContribution.FAMILY_ALLOWANCE, code: null }),
+        ),
       ).toContain("employment_contributions_unique");
     });
 
     test("accepts a contribution without code", async () => {
       const [row] = await insertContribution({
-        contribution: Contribution.FAMILY_ALLOWANCE,
+        contribution: OrganizationContribution.FAMILY_ALLOWANCE,
         code: null,
       });
 
