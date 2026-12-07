@@ -1,8 +1,11 @@
 {
-  "id": "3b5a01a8-3f65-408e-abbc-0b7a86d812bd",
-  "prevIds": ["00000000-0000-0000-0000-000000000000"],
-  "version": "8",
+  "type": "base",
+  "version": "10",
   "dialect": "postgres",
-  "ddl": [],
-  "renames": []
+  "id": "3b5a01a8-3f65-408e-abbc-0b7a86d812bd",
+  "prevIds": [
+    "00000000-0000-0000-0000-000000000000"
+  ],
+  "footprints": [],
+  "ddl": []
 }
