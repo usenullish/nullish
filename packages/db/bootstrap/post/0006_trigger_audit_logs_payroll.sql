@@ -5,7 +5,7 @@ DO $$
 DECLARE
 qualified_table text;
 BEGIN
-  FOREACH qualified_table IN ARRAY ARRAY['payroll.employees', 'payroll.employments', 'payroll.wage_types', 'payroll.wages', 'payroll.system_wage_types', 'payroll.wage_type_contributions', 'payroll.organization_contribution_rates', 'payroll.employment_contributions', 'payroll.individual_contribution_amounts', 'core.payroll_settings', 'payroll.payslips', 'payroll.lines', 'payroll.statutory_contributions', 'payroll.organization_contributions', 'payroll.individual_contributions']
+  FOREACH qualified_table IN ARRAY ARRAY['payroll.employees', 'payroll.employments', 'payroll.wage_types', 'payroll.wages', 'payroll.system_wage_types', 'payroll.wage_type_contributions', 'payroll.organization_contribution_rates', 'payroll.employment_contributions', 'payroll.individual_contribution_amounts', 'core.payroll_settings', 'payroll.payslips', 'payroll.lines', 'payroll.statutory_contributions', 'payroll.organization_contributions', 'payroll.individual_contributions', 'payroll.payslip_journal_entries']
   LOOP
     EXECUTE format(
       'CREATE TRIGGER audit_log_trigger AFTER INSERT OR UPDATE OR DELETE ON %s FOR EACH ROW EXECUTE FUNCTION audit.log_changes();',

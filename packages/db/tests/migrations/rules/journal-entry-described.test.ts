@@ -8,6 +8,7 @@ import {
   BankMovementStatus,
   EXCHANGE_RATE_ONE,
   InvoiceJournalEntryType,
+  PayslipJournalEntryType,
   PeriodJournalEntryType,
 } from "@usenullish/nullish-schema/db";
 import { envDbUrl } from "@usenullish/nullish-env";
@@ -20,11 +21,15 @@ import {
   createBankStatement,
   createClient,
   createDraftInvoice,
+  createEmployee,
+  createEmployment,
   createOrganization,
+  createPayslip,
   createPeriod,
   invoiceJournalEntries,
   journalEntries,
   leafAccountId,
+  payslipJournalEntries,
   periodJournalEntries,
   postings,
   resetDb,
@@ -65,12 +70,14 @@ describe("check_journal_entry_described", () => {
     invoiceId,
     linkedPeriodId,
     movementId,
+    payslipId,
   }: {
     reference?: string | null;
     descriptions?: [string | null, string | null];
     invoiceId?: string;
     linkedPeriodId?: string;
     movementId?: string;
+    payslipId?: string;
   }): Promise<string> =>
     db.transaction(async (tx) => {
       const [entry] = await tx
@@ -130,6 +137,15 @@ describe("check_journal_entry_described", () => {
           .where(eq(bankMovements.id, movementId));
       }
 
+      if (payslipId !== undefined) {
+        await tx.insert(payslipJournalEntries).values({
+          organizationId,
+          payslipId,
+          journalEntryId: entry.id,
+          type: PayslipJournalEntryType.ISSUE,
+        });
+      }
+
       return entry.id;
     });
 
@@ -137,6 +153,13 @@ describe("check_journal_entry_described", () => {
     const clientId = await createClient(db, organizationId);
     return await createDraftInvoice(db, organizationId, clientId);
   };
+
+  const createEmployeePayslip = async (): Promise<string> =>
+    await createPayslip(
+      db,
+      organizationId,
+      await createEmployment(db, organizationId, await createEmployee(db, organizationId)),
+    );
 
   const createMovement = async (): Promise<string> => {
     const bankRelationId = await createBankRelation(db, organizationId, {
@@ -247,6 +270,31 @@ describe("check_journal_entry_described", () => {
     const error = await db
       .delete(invoiceJournalEntries)
       .where(eq(invoiceJournalEntries.journalEntryId, journalEntryId))
+      .catch((e: unknown) => e);
+
+    expect(causeMessage(error)).toContain(REJECTION);
+  });
+
+  test("accepts an entry without a reference nor a description when it is linked to a payslip", async () => {
+    const payslipId = await createEmployeePayslip();
+
+    const journalEntryId = await createJournal({ payslipId });
+
+    const [link] = await db
+      .select()
+      .from(payslipJournalEntries)
+      .where(eq(payslipJournalEntries.journalEntryId, journalEntryId));
+
+    expect(link?.payslipId).toBe(payslipId);
+  });
+
+  test("rejects removing the payslip link of an entry without a reference nor a description", async () => {
+    const payslipId = await createEmployeePayslip();
+    const journalEntryId = await createJournal({ payslipId });
+
+    const error = await db
+      .delete(payslipJournalEntries)
+      .where(eq(payslipJournalEntries.journalEntryId, journalEntryId))
       .catch((e: unknown) => e);
 
     expect(causeMessage(error)).toContain(REJECTION);

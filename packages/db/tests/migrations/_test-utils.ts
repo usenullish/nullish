@@ -10,6 +10,7 @@ import {
   MigrationDatasetType,
   MigrationProvider,
   PeriodJournalEntryType,
+  PayslipJournalEntryType,
   PeriodStatus,
   SystemAccountPurpose,
   VatDeclarationBox,
@@ -71,6 +72,7 @@ export const employmentContributions =
 export const individualContributionAmounts =
   DbSchema.Payroll.IndividualContributionAmounts.IndividualContributionAmountsSchema;
 export const payslips = DbSchema.Payroll.Payslips.PayslipsSchema;
+export const payslipJournalEntries = DbSchema.Payroll.PayslipJournal.PayslipJournalEntriesSchema;
 export const payslipLines = DbSchema.Payroll.Payslips.PayslipLinesSchema;
 export const payslipStatutoryContributions =
   DbSchema.Payroll.Payslips.PayslipStatutoryContributionsSchema;
@@ -695,6 +697,25 @@ export const createPayslip = async (
   const [row] = await db
     .insert(payslips)
     .values({ organizationId, employmentId, startOn, endOn, currency, exchangeRate })
+    .returning();
+  assertNonNullish(row);
+  return row.id;
+};
+
+export const createPayslipJournalEntry = async (
+  db: TestDb,
+  payslipId: string,
+  journalEntryId: string,
+  type: PayslipJournalEntryType = PayslipJournalEntryType.ISSUE,
+): Promise<string> => {
+  const [row] = await db
+    .insert(payslipJournalEntries)
+    .values({
+      organizationId: sql`(SELECT organization_id FROM payroll.payslips WHERE id = ${payslipId})`,
+      payslipId,
+      journalEntryId,
+      type,
+    })
     .returning();
   assertNonNullish(row);
   return row.id;
