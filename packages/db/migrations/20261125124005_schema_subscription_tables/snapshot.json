@@ -3,80 +3,49 @@
   "version": "10",
   "dialect": "postgres",
   "id": "eb2bf043-77f0-456f-b9c1-da910e44052d",
-  "prevIds": [
-    "0e4c65d7-18be-4a64-a0f2-d10246336a7f"
-  ],
+  "prevIds": ["0e4c65d7-18be-4a64-a0f2-d10246336a7f"],
   "footprints": [
     {
       "statementType": "create_schema",
-      "statementTarget": [
-        "schema",
-        "instance"
-      ],
-      "writes": [
-        "s|sch|instance",
-        "n|sch|instance",
-        "e|sch|instance"
-      ]
+      "statementTarget": ["schema", "instance"],
+      "writes": ["s|sch|instance", "n|sch|instance", "e|sch|instance"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "subscription",
-        "billing_period"
-      ],
+      "statementTarget": ["enum", "subscription", "billing_period"],
       "writes": [
         "s|enum|subscription.billing_period",
         "n|enum|subscription.billing_period",
         "e|enum|subscription.billing_period",
         "n|type|subscription.billing_period"
       ],
-      "reads": [
-        "n|sch|subscription"
-      ]
+      "reads": ["n|sch|subscription"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "subscription",
-        "subscription_provider"
-      ],
+      "statementTarget": ["enum", "subscription", "subscription_provider"],
       "writes": [
         "s|enum|subscription.subscription_provider",
         "n|enum|subscription.subscription_provider",
         "e|enum|subscription.subscription_provider",
         "n|type|subscription.subscription_provider"
       ],
-      "reads": [
-        "n|sch|subscription"
-      ]
+      "reads": ["n|sch|subscription"]
     },
     {
       "statementType": "create_enum",
-      "statementTarget": [
-        "enum",
-        "subscription",
-        "subscription_status"
-      ],
+      "statementTarget": ["enum", "subscription", "subscription_status"],
       "writes": [
         "s|enum|subscription.subscription_status",
         "n|enum|subscription.subscription_status",
         "e|enum|subscription.subscription_status",
         "n|type|subscription.subscription_status"
       ],
-      "reads": [
-        "n|sch|subscription"
-      ]
+      "reads": ["n|sch|subscription"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "custom_prices"
-      ],
+      "statementTarget": ["table", "subscription", "custom_prices"],
       "writes": [
         "s|tbl|subscription.custom_prices",
         "n|tbl|subscription.custom_prices",
@@ -85,18 +54,11 @@
         "n|type|subscription.custom_prices",
         "n|rel|subscription.custom_prices_pkey"
       ],
-      "reads": [
-        "n|sch|subscription",
-        "n|enum|subscription.billing_period"
-      ]
+      "reads": ["n|sch|subscription", "n|enum|subscription.billing_period"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "custom_products"
-      ],
+      "statementTarget": ["table", "subscription", "custom_products"],
       "writes": [
         "s|tbl|subscription.custom_products",
         "n|tbl|subscription.custom_products",
@@ -105,18 +67,11 @@
         "n|type|subscription.custom_products",
         "n|rel|subscription.custom_products_pkey"
       ],
-      "reads": [
-        "n|sch|subscription",
-        "n|enum|subscription.subscription_provider"
-      ]
+      "reads": ["n|sch|subscription", "n|enum|subscription.subscription_provider"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "external_products"
-      ],
+      "statementTarget": ["table", "subscription", "external_products"],
       "writes": [
         "s|tbl|subscription.external_products",
         "n|tbl|subscription.external_products",
@@ -125,18 +80,11 @@
         "n|type|subscription.external_products",
         "n|rel|subscription.external_products_pkey"
       ],
-      "reads": [
-        "n|sch|subscription",
-        "n|enum|subscription.subscription_provider"
-      ]
+      "reads": ["n|sch|subscription", "n|enum|subscription.subscription_provider"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "instance",
-        "instance_rules"
-      ],
+      "statementTarget": ["table", "instance", "instance_rules"],
       "writes": [
         "s|tbl|instance.instance_rules",
         "n|tbl|instance.instance_rules",
@@ -145,17 +93,11 @@
         "n|type|instance.instance_rules",
         "n|rel|instance.instance_rules_pkey"
       ],
-      "reads": [
-        "n|sch|instance"
-      ]
+      "reads": ["n|sch|instance"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "plan_rules"
-      ],
+      "statementTarget": ["table", "subscription", "plan_rules"],
       "writes": [
         "s|tbl|subscription.plan_rules",
         "n|tbl|subscription.plan_rules",
@@ -164,17 +106,11 @@
         "n|type|subscription.plan_rules",
         "n|rel|subscription.plan_rules_pkey"
       ],
-      "reads": [
-        "n|sch|subscription"
-      ]
+      "reads": ["n|sch|subscription"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "plans"
-      ],
+      "statementTarget": ["table", "subscription", "plans"],
       "writes": [
         "s|tbl|subscription.plans",
         "n|tbl|subscription.plans",
@@ -184,18 +120,11 @@
         "n|rel|subscription.plans_pkey",
         "n|rel|subscription.plans_id_provider_unique"
       ],
-      "reads": [
-        "n|sch|subscription",
-        "n|enum|subscription.subscription_provider"
-      ]
+      "reads": ["n|sch|subscription", "n|enum|subscription.subscription_provider"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "subscription_references"
-      ],
+      "statementTarget": ["table", "subscription", "subscription_references"],
       "writes": [
         "s|tbl|subscription.subscription_references",
         "n|tbl|subscription.subscription_references",
@@ -204,18 +133,11 @@
         "n|type|subscription.subscription_references",
         "n|rel|subscription.subscription_references_pkey"
       ],
-      "reads": [
-        "n|sch|subscription",
-        "n|enum|subscription.subscription_provider"
-      ]
+      "reads": ["n|sch|subscription", "n|enum|subscription.subscription_provider"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "subscription_settings"
-      ],
+      "statementTarget": ["table", "subscription", "subscription_settings"],
       "writes": [
         "s|tbl|subscription.subscription_settings",
         "n|tbl|subscription.subscription_settings",
@@ -224,17 +146,11 @@
         "n|type|subscription.subscription_settings",
         "n|rel|subscription.subscription_settings_pkey"
       ],
-      "reads": [
-        "n|sch|subscription"
-      ]
+      "reads": ["n|sch|subscription"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "subscription_tax_rates"
-      ],
+      "statementTarget": ["table", "subscription", "subscription_tax_rates"],
       "writes": [
         "s|tbl|subscription.subscription_tax_rates",
         "n|tbl|subscription.subscription_tax_rates",
@@ -243,18 +159,11 @@
         "n|type|subscription.subscription_tax_rates",
         "n|rel|subscription.subscription_tax_rates_pkey"
       ],
-      "reads": [
-        "n|sch|subscription",
-        "n|enum|subscription.subscription_provider"
-      ]
+      "reads": ["n|sch|subscription", "n|enum|subscription.subscription_provider"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "subscriptions"
-      ],
+      "statementTarget": ["table", "subscription", "subscriptions"],
       "writes": [
         "s|tbl|subscription.subscriptions",
         "n|tbl|subscription.subscriptions",
@@ -263,18 +172,11 @@
         "n|type|subscription.subscriptions",
         "n|rel|subscription.subscriptions_pkey"
       ],
-      "reads": [
-        "n|sch|subscription",
-        "n|enum|subscription.subscription_status"
-      ]
+      "reads": ["n|sch|subscription", "n|enum|subscription.subscription_status"]
     },
     {
       "statementType": "drop_view",
-      "statementTarget": [
-        "view",
-        "core",
-        "organization_members"
-      ],
+      "statementTarget": ["view", "core", "organization_members"],
       "writes": [
         "s|view|core.organization_members",
         "n|view|core.organization_members",
@@ -282,9 +184,7 @@
         "n|rel|core.organization_members",
         "n|type|core.organization_members"
       ],
-      "reads": [
-        "n|sch|core"
-      ]
+      "reads": ["n|sch|core"]
     },
     {
       "statementType": "create_index",
@@ -310,12 +210,7 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "subscription",
-        "custom_products",
-        "custom_products_plan_uidx"
-      ],
+      "statementTarget": ["index", "subscription", "custom_products", "custom_products_plan_uidx"],
       "writes": [
         "s|idx|subscription.custom_products_plan_uidx",
         "n|idx|subscription.custom_products_plan_uidx",
@@ -433,12 +328,7 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "subscription",
-        "subscriptions",
-        "subscriptions_org_uidx"
-      ],
+      "statementTarget": ["index", "subscription", "subscriptions", "subscriptions_org_uidx"],
       "writes": [
         "s|idx|subscription.subscriptions_org_uidx",
         "n|idx|subscription.subscriptions_org_uidx",
@@ -453,11 +343,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "custom_prices"
-      ],
+      "statementTarget": ["table", "subscription", "custom_prices"],
       "writes": [
         "s|fk|subscription.custom_prices.custom_prices_product_id_custom_products_id_fkey",
         "n|fk|subscription.custom_prices.custom_prices_product_id_custom_products_id_fkey",
@@ -476,11 +362,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "custom_prices"
-      ],
+      "statementTarget": ["table", "subscription", "custom_prices"],
       "writes": [
         "s|fk|subscription.custom_prices.custom_prices_currency_currencies_code_fkey",
         "n|fk|subscription.custom_prices.custom_prices_currency_currencies_code_fkey",
@@ -499,11 +381,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "custom_products"
-      ],
+      "statementTarget": ["table", "subscription", "custom_products"],
       "writes": [
         "s|fk|subscription.custom_products.custom_products_plan_provider_fkey",
         "n|fk|subscription.custom_products.custom_products_plan_provider_fkey",
@@ -524,11 +402,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "external_products"
-      ],
+      "statementTarget": ["table", "subscription", "external_products"],
       "writes": [
         "s|fk|subscription.external_products.external_products_plan_provider_fkey",
         "n|fk|subscription.external_products.external_products_plan_provider_fkey",
@@ -549,11 +423,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "plans"
-      ],
+      "statementTarget": ["table", "subscription", "plans"],
       "writes": [
         "s|fk|subscription.plans.plans_plan_rules_id_plan_rules_id_fkey",
         "n|fk|subscription.plans.plans_plan_rules_id_plan_rules_id_fkey",
@@ -572,11 +442,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "subscription_references"
-      ],
+      "statementTarget": ["table", "subscription", "subscription_references"],
       "writes": [
         "s|fk|subscription.subscription_references.subscription_references_subscription_id_subscriptions_id_fkey",
         "n|fk|subscription.subscription_references.subscription_references_subscription_id_subscriptions_id_fkey",
@@ -595,11 +461,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "subscription_settings"
-      ],
+      "statementTarget": ["table", "subscription", "subscription_settings"],
       "writes": [
         "s|fk|subscription.subscription_settings.subscription_settings_initial_plan_id_plans_id_fkey",
         "n|fk|subscription.subscription_settings.subscription_settings_initial_plan_id_plans_id_fkey",
@@ -618,11 +480,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "subscriptions"
-      ],
+      "statementTarget": ["table", "subscription", "subscriptions"],
       "writes": [
         "s|fk|subscription.subscriptions.subscriptions_organization_id_organizations_id_fkey",
         "n|fk|subscription.subscriptions.subscriptions_organization_id_organizations_id_fkey",
@@ -641,11 +499,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "subscriptions"
-      ],
+      "statementTarget": ["table", "subscription", "subscriptions"],
       "writes": [
         "s|fk|subscription.subscriptions.subscriptions_plan_id_plans_id_fkey",
         "n|fk|subscription.subscriptions.subscriptions_plan_id_plans_id_fkey",
@@ -664,11 +518,7 @@
     },
     {
       "statementType": "create_view",
-      "statementTarget": [
-        "view",
-        "core",
-        "organization_members"
-      ],
+      "statementTarget": ["view", "core", "organization_members"],
       "writes": [
         "s|view|core.organization_members",
         "n|view|core.organization_members",
@@ -676,17 +526,11 @@
         "n|rel|core.organization_members",
         "n|type|core.organization_members"
       ],
-      "reads": [
-        "n|sch|core"
-      ]
+      "reads": ["n|sch|core"]
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "accounting_settings"
-      ],
+      "statementTarget": ["table", "core", "accounting_settings"],
       "writes": [
         "s|pol|core.accounting_settings.accounting_settings_subscription_policy",
         "n|pol|core.accounting_settings.accounting_settings_subscription_policy",
@@ -701,11 +545,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "ledger",
-        "accounts"
-      ],
+      "statementTarget": ["table", "ledger", "accounts"],
       "writes": [
         "s|pol|ledger.accounts.accounts_subscription_policy",
         "n|pol|ledger.accounts.accounts_subscription_policy",
@@ -720,11 +560,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "bank_relations"
-      ],
+      "statementTarget": ["table", "core", "bank_relations"],
       "writes": [
         "s|pol|core.bank_relations.bank_relations_subscription_policy",
         "n|pol|core.bank_relations.bank_relations_subscription_policy",
@@ -739,11 +575,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "billing_settings"
-      ],
+      "statementTarget": ["table", "core", "billing_settings"],
       "writes": [
         "s|pol|core.billing_settings.billing_settings_subscription_policy",
         "n|pol|core.billing_settings.billing_settings_subscription_policy",
@@ -758,11 +590,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "billing",
-        "clients"
-      ],
+      "statementTarget": ["table", "billing", "clients"],
       "writes": [
         "s|pol|billing.clients.clients_subscription_policy",
         "n|pol|billing.clients.clients_subscription_policy",
@@ -777,11 +605,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "billing",
-        "contacts"
-      ],
+      "statementTarget": ["table", "billing", "contacts"],
       "writes": [
         "s|pol|billing.contacts.contacts_subscription_policy",
         "n|pol|billing.contacts.contacts_subscription_policy",
@@ -796,11 +620,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "custom_prices"
-      ],
+      "statementTarget": ["table", "subscription", "custom_prices"],
       "writes": [
         "s|pol|subscription.custom_prices.custom_prices_select_policy",
         "n|pol|subscription.custom_prices.custom_prices_select_policy",
@@ -815,11 +635,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "custom_prices"
-      ],
+      "statementTarget": ["table", "subscription", "custom_prices"],
       "writes": [
         "s|pol|subscription.custom_prices.custom_prices_insert_policy",
         "n|pol|subscription.custom_prices.custom_prices_insert_policy",
@@ -834,11 +650,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "custom_prices"
-      ],
+      "statementTarget": ["table", "subscription", "custom_prices"],
       "writes": [
         "s|pol|subscription.custom_prices.custom_prices_update_policy",
         "n|pol|subscription.custom_prices.custom_prices_update_policy",
@@ -853,11 +665,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "custom_prices"
-      ],
+      "statementTarget": ["table", "subscription", "custom_prices"],
       "writes": [
         "s|pol|subscription.custom_prices.custom_prices_delete_policy",
         "n|pol|subscription.custom_prices.custom_prices_delete_policy",
@@ -872,11 +680,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "custom_products"
-      ],
+      "statementTarget": ["table", "subscription", "custom_products"],
       "writes": [
         "s|pol|subscription.custom_products.custom_products_select_policy",
         "n|pol|subscription.custom_products.custom_products_select_policy",
@@ -891,11 +695,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "custom_products"
-      ],
+      "statementTarget": ["table", "subscription", "custom_products"],
       "writes": [
         "s|pol|subscription.custom_products.custom_products_insert_policy",
         "n|pol|subscription.custom_products.custom_products_insert_policy",
@@ -910,11 +710,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "custom_products"
-      ],
+      "statementTarget": ["table", "subscription", "custom_products"],
       "writes": [
         "s|pol|subscription.custom_products.custom_products_update_policy",
         "n|pol|subscription.custom_products.custom_products_update_policy",
@@ -929,11 +725,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "custom_products"
-      ],
+      "statementTarget": ["table", "subscription", "custom_products"],
       "writes": [
         "s|pol|subscription.custom_products.custom_products_delete_policy",
         "n|pol|subscription.custom_products.custom_products_delete_policy",
@@ -948,11 +740,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "migration",
-        "datasets"
-      ],
+      "statementTarget": ["table", "migration", "datasets"],
       "writes": [
         "s|pol|migration.datasets.datasets_subscription_policy",
         "n|pol|migration.datasets.datasets_subscription_policy",
@@ -967,11 +755,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "document_templates"
-      ],
+      "statementTarget": ["table", "core", "document_templates"],
       "writes": [
         "s|pol|core.document_templates.document_templates_subscription_policy",
         "n|pol|core.document_templates.document_templates_subscription_policy",
@@ -986,11 +770,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "external_products"
-      ],
+      "statementTarget": ["table", "subscription", "external_products"],
       "writes": [
         "s|pol|subscription.external_products.external_products_select_policy",
         "n|pol|subscription.external_products.external_products_select_policy",
@@ -1005,11 +785,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "external_products"
-      ],
+      "statementTarget": ["table", "subscription", "external_products"],
       "writes": [
         "s|pol|subscription.external_products.external_products_insert_policy",
         "n|pol|subscription.external_products.external_products_insert_policy",
@@ -1024,11 +800,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "external_products"
-      ],
+      "statementTarget": ["table", "subscription", "external_products"],
       "writes": [
         "s|pol|subscription.external_products.external_products_update_policy",
         "n|pol|subscription.external_products.external_products_update_policy",
@@ -1043,11 +815,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "external_products"
-      ],
+      "statementTarget": ["table", "subscription", "external_products"],
       "writes": [
         "s|pol|subscription.external_products.external_products_delete_policy",
         "n|pol|subscription.external_products.external_products_delete_policy",
@@ -1062,11 +830,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "instance",
-        "instance_rules"
-      ],
+      "statementTarget": ["table", "instance", "instance_rules"],
       "writes": [
         "s|pol|instance.instance_rules.instance_rules_select_policy",
         "n|pol|instance.instance_rules.instance_rules_select_policy",
@@ -1081,11 +845,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "instance",
-        "instance_rules"
-      ],
+      "statementTarget": ["table", "instance", "instance_rules"],
       "writes": [
         "s|pol|instance.instance_rules.instance_rules_insert_policy",
         "n|pol|instance.instance_rules.instance_rules_insert_policy",
@@ -1100,11 +860,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "instance",
-        "instance_rules"
-      ],
+      "statementTarget": ["table", "instance", "instance_rules"],
       "writes": [
         "s|pol|instance.instance_rules.instance_rules_update_policy",
         "n|pol|instance.instance_rules.instance_rules_update_policy",
@@ -1119,11 +875,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "instance",
-        "instance_rules"
-      ],
+      "statementTarget": ["table", "instance", "instance_rules"],
       "writes": [
         "s|pol|instance.instance_rules.instance_rules_delete_policy",
         "n|pol|instance.instance_rules.instance_rules_delete_policy",
@@ -1138,11 +890,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "invitations"
-      ],
+      "statementTarget": ["table", "core", "invitations"],
       "writes": [
         "s|pol|core.invitations.invitations_subscription_policy",
         "n|pol|core.invitations.invitations_subscription_policy",
@@ -1157,11 +905,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "billing",
-        "invoice_journal_entries"
-      ],
+      "statementTarget": ["table", "billing", "invoice_journal_entries"],
       "writes": [
         "s|pol|billing.invoice_journal_entries.invoice_journal_entries_subscription_policy",
         "n|pol|billing.invoice_journal_entries.invoice_journal_entries_subscription_policy",
@@ -1176,11 +920,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "billing",
-        "invoices"
-      ],
+      "statementTarget": ["table", "billing", "invoices"],
       "writes": [
         "s|pol|billing.invoices.invoices_subscription_policy",
         "n|pol|billing.invoices.invoices_subscription_policy",
@@ -1195,11 +935,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "ledger",
-        "journal_entries"
-      ],
+      "statementTarget": ["table", "ledger", "journal_entries"],
       "writes": [
         "s|pol|ledger.journal_entries.journal_entries_subscription_policy",
         "n|pol|ledger.journal_entries.journal_entries_subscription_policy",
@@ -1214,11 +950,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "billing",
-        "lines"
-      ],
+      "statementTarget": ["table", "billing", "lines"],
       "writes": [
         "s|pol|billing.lines.lines_subscription_policy",
         "n|pol|billing.lines.lines_subscription_policy",
@@ -1233,11 +965,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "memberships"
-      ],
+      "statementTarget": ["table", "core", "memberships"],
       "writes": [
         "s|pol|core.memberships.memberships_subscription_insert_policy",
         "n|pol|core.memberships.memberships_subscription_insert_policy",
@@ -1252,11 +980,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "memberships"
-      ],
+      "statementTarget": ["table", "core", "memberships"],
       "writes": [
         "s|pol|core.memberships.memberships_subscription_update_policy",
         "n|pol|core.memberships.memberships_subscription_update_policy",
@@ -1271,11 +995,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "memberships"
-      ],
+      "statementTarget": ["table", "core", "memberships"],
       "writes": [
         "s|pol|core.memberships.memberships_subscription_delete_policy",
         "n|pol|core.memberships.memberships_subscription_delete_policy",
@@ -1290,11 +1010,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "migration",
-        "migrations"
-      ],
+      "statementTarget": ["table", "migration", "migrations"],
       "writes": [
         "s|pol|migration.migrations.migrations_subscription_policy",
         "n|pol|migration.migrations.migrations_subscription_policy",
@@ -1309,11 +1025,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "banking",
-        "movement_journal_entries"
-      ],
+      "statementTarget": ["table", "banking", "movement_journal_entries"],
       "writes": [
         "s|pol|banking.movement_journal_entries.movement_journal_entries_subscription_policy",
         "n|pol|banking.movement_journal_entries.movement_journal_entries_subscription_policy",
@@ -1328,11 +1040,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "banking",
-        "movements"
-      ],
+      "statementTarget": ["table", "banking", "movements"],
       "writes": [
         "s|pol|banking.movements.movements_subscription_policy",
         "n|pol|banking.movements.movements_subscription_policy",
@@ -1347,11 +1055,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "ledger",
-        "period_journal_entries"
-      ],
+      "statementTarget": ["table", "ledger", "period_journal_entries"],
       "writes": [
         "s|pol|ledger.period_journal_entries.period_journal_entries_subscription_policy",
         "n|pol|ledger.period_journal_entries.period_journal_entries_subscription_policy",
@@ -1366,11 +1070,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "ledger",
-        "periods"
-      ],
+      "statementTarget": ["table", "ledger", "periods"],
       "writes": [
         "s|pol|ledger.periods.periods_subscription_policy",
         "n|pol|ledger.periods.periods_subscription_policy",
@@ -1385,11 +1085,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "plan_rules"
-      ],
+      "statementTarget": ["table", "subscription", "plan_rules"],
       "writes": [
         "s|pol|subscription.plan_rules.plan_rules_select_policy",
         "n|pol|subscription.plan_rules.plan_rules_select_policy",
@@ -1404,11 +1100,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "plan_rules"
-      ],
+      "statementTarget": ["table", "subscription", "plan_rules"],
       "writes": [
         "s|pol|subscription.plan_rules.plan_rules_insert_policy",
         "n|pol|subscription.plan_rules.plan_rules_insert_policy",
@@ -1423,11 +1115,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "plan_rules"
-      ],
+      "statementTarget": ["table", "subscription", "plan_rules"],
       "writes": [
         "s|pol|subscription.plan_rules.plan_rules_update_policy",
         "n|pol|subscription.plan_rules.plan_rules_update_policy",
@@ -1442,11 +1130,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "plan_rules"
-      ],
+      "statementTarget": ["table", "subscription", "plan_rules"],
       "writes": [
         "s|pol|subscription.plan_rules.plan_rules_delete_policy",
         "n|pol|subscription.plan_rules.plan_rules_delete_policy",
@@ -1461,11 +1145,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "plans"
-      ],
+      "statementTarget": ["table", "subscription", "plans"],
       "writes": [
         "s|pol|subscription.plans.plans_select_policy",
         "n|pol|subscription.plans.plans_select_policy",
@@ -1480,11 +1160,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "plans"
-      ],
+      "statementTarget": ["table", "subscription", "plans"],
       "writes": [
         "s|pol|subscription.plans.plans_insert_policy",
         "n|pol|subscription.plans.plans_insert_policy",
@@ -1499,11 +1175,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "plans"
-      ],
+      "statementTarget": ["table", "subscription", "plans"],
       "writes": [
         "s|pol|subscription.plans.plans_update_policy",
         "n|pol|subscription.plans.plans_update_policy",
@@ -1518,11 +1190,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "plans"
-      ],
+      "statementTarget": ["table", "subscription", "plans"],
       "writes": [
         "s|pol|subscription.plans.plans_delete_policy",
         "n|pol|subscription.plans.plans_delete_policy",
@@ -1537,11 +1205,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "ledger",
-        "posting_manual_vat_postings"
-      ],
+      "statementTarget": ["table", "ledger", "posting_manual_vat_postings"],
       "writes": [
         "s|pol|ledger.posting_manual_vat_postings.posting_manual_vat_postings_subscription_policy",
         "n|pol|ledger.posting_manual_vat_postings.posting_manual_vat_postings_subscription_policy",
@@ -1556,11 +1220,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "ledger",
-        "postings"
-      ],
+      "statementTarget": ["table", "ledger", "postings"],
       "writes": [
         "s|pol|ledger.postings.postings_subscription_policy",
         "n|pol|ledger.postings.postings_subscription_policy",
@@ -1575,11 +1235,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "banking",
-        "statements"
-      ],
+      "statementTarget": ["table", "banking", "statements"],
       "writes": [
         "s|pol|banking.statements.statements_subscription_policy",
         "n|pol|banking.statements.statements_subscription_policy",
@@ -1594,11 +1250,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "subscription_settings"
-      ],
+      "statementTarget": ["table", "subscription", "subscription_settings"],
       "writes": [
         "s|pol|subscription.subscription_settings.subscription_settings_select_policy",
         "n|pol|subscription.subscription_settings.subscription_settings_select_policy",
@@ -1613,11 +1265,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "subscription_settings"
-      ],
+      "statementTarget": ["table", "subscription", "subscription_settings"],
       "writes": [
         "s|pol|subscription.subscription_settings.subscription_settings_insert_policy",
         "n|pol|subscription.subscription_settings.subscription_settings_insert_policy",
@@ -1632,11 +1280,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "subscription_settings"
-      ],
+      "statementTarget": ["table", "subscription", "subscription_settings"],
       "writes": [
         "s|pol|subscription.subscription_settings.subscription_settings_update_policy",
         "n|pol|subscription.subscription_settings.subscription_settings_update_policy",
@@ -1651,11 +1295,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "subscription_settings"
-      ],
+      "statementTarget": ["table", "subscription", "subscription_settings"],
       "writes": [
         "s|pol|subscription.subscription_settings.subscription_settings_delete_policy",
         "n|pol|subscription.subscription_settings.subscription_settings_delete_policy",
@@ -1670,11 +1310,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "subscription",
-        "subscriptions"
-      ],
+      "statementTarget": ["table", "subscription", "subscriptions"],
       "writes": [
         "s|pol|subscription.subscriptions.subscriptions_select_policy",
         "n|pol|subscription.subscriptions.subscriptions_select_policy",
@@ -1689,11 +1325,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "ledger",
-        "system_accounts"
-      ],
+      "statementTarget": ["table", "ledger", "system_accounts"],
       "writes": [
         "s|pol|ledger.system_accounts.system_accounts_subscription_policy",
         "n|pol|ledger.system_accounts.system_accounts_subscription_policy",
@@ -1708,11 +1340,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "template_contents"
-      ],
+      "statementTarget": ["table", "core", "template_contents"],
       "writes": [
         "s|pol|core.template_contents.template_contents_subscription_policy",
         "n|pol|core.template_contents.template_contents_subscription_policy",
@@ -1727,11 +1355,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "vat_methods"
-      ],
+      "statementTarget": ["table", "core", "vat_methods"],
       "writes": [
         "s|pol|core.vat_methods.vat_methods_subscription_policy",
         "n|pol|core.vat_methods.vat_methods_subscription_policy",
@@ -1746,11 +1370,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "vat_periods"
-      ],
+      "statementTarget": ["table", "core", "vat_periods"],
       "writes": [
         "s|pol|core.vat_periods.vat_periods_subscription_policy",
         "n|pol|core.vat_periods.vat_periods_subscription_policy",
@@ -1765,11 +1385,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "vat_rates"
-      ],
+      "statementTarget": ["table", "core", "vat_rates"],
       "writes": [
         "s|pol|core.vat_rates.vat_rates_subscription_policy",
         "n|pol|core.vat_rates.vat_rates_subscription_policy",
@@ -1784,11 +1400,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "vat_settings"
-      ],
+      "statementTarget": ["table", "core", "vat_settings"],
       "writes": [
         "s|pol|core.vat_settings.vat_settings_subscription_policy",
         "n|pol|core.vat_settings.vat_settings_subscription_policy",
@@ -1803,473 +1415,197 @@
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "accounting_settings"
-      ],
-      "writes": [
-        "s|pol|core.accounting_settings.accounting_settings_update_policy"
-      ],
-      "reads": [
-        "n|tbl|core.accounting_settings",
-        "n|sch|core",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "core", "accounting_settings"],
+      "writes": ["s|pol|core.accounting_settings.accounting_settings_update_policy"],
+      "reads": ["n|tbl|core.accounting_settings", "n|sch|core", "n|role|authenticated_user"],
       "sqlHash": "17f6b19019c62f21"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "accounting_settings"
-      ],
-      "writes": [
-        "s|pol|core.accounting_settings.accounting_settings_delete_policy"
-      ],
-      "reads": [
-        "n|tbl|core.accounting_settings",
-        "n|sch|core",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "core", "accounting_settings"],
+      "writes": ["s|pol|core.accounting_settings.accounting_settings_delete_policy"],
+      "reads": ["n|tbl|core.accounting_settings", "n|sch|core", "n|role|authenticated_user"],
       "sqlHash": "c8ebdcd7765d81a5"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "accounting_settings"
-      ],
-      "writes": [
-        "s|pol|core.accounting_settings.accounting_settings_insert_policy"
-      ],
-      "reads": [
-        "n|tbl|core.accounting_settings",
-        "n|sch|core",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "core", "accounting_settings"],
+      "writes": ["s|pol|core.accounting_settings.accounting_settings_insert_policy"],
+      "reads": ["n|tbl|core.accounting_settings", "n|sch|core", "n|role|authenticated_user"],
       "sqlHash": "69c357422346b2dd"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "ledger",
-        "accounts"
-      ],
-      "writes": [
-        "s|pol|ledger.accounts.accounts_update_policy"
-      ],
-      "reads": [
-        "n|tbl|ledger.accounts",
-        "n|sch|ledger",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "ledger", "accounts"],
+      "writes": ["s|pol|ledger.accounts.accounts_update_policy"],
+      "reads": ["n|tbl|ledger.accounts", "n|sch|ledger", "n|role|authenticated_user"],
       "sqlHash": "91ee9d851330d616"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "ledger",
-        "accounts"
-      ],
-      "writes": [
-        "s|pol|ledger.accounts.accounts_delete_policy"
-      ],
-      "reads": [
-        "n|tbl|ledger.accounts",
-        "n|sch|ledger",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "ledger", "accounts"],
+      "writes": ["s|pol|ledger.accounts.accounts_delete_policy"],
+      "reads": ["n|tbl|ledger.accounts", "n|sch|ledger", "n|role|authenticated_user"],
       "sqlHash": "3653f8e794ec17cf"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "ledger",
-        "accounts"
-      ],
-      "writes": [
-        "s|pol|ledger.accounts.accounts_insert_policy"
-      ],
-      "reads": [
-        "n|tbl|ledger.accounts",
-        "n|sch|ledger",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "ledger", "accounts"],
+      "writes": ["s|pol|ledger.accounts.accounts_insert_policy"],
+      "reads": ["n|tbl|ledger.accounts", "n|sch|ledger", "n|role|authenticated_user"],
       "sqlHash": "494d22183e37888b"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "bank_relations"
-      ],
-      "writes": [
-        "s|pol|core.bank_relations.bank_relations_update_policy"
-      ],
-      "reads": [
-        "n|tbl|core.bank_relations",
-        "n|sch|core",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "core", "bank_relations"],
+      "writes": ["s|pol|core.bank_relations.bank_relations_update_policy"],
+      "reads": ["n|tbl|core.bank_relations", "n|sch|core", "n|role|authenticated_user"],
       "sqlHash": "0e379baaae7b3859"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "bank_relations"
-      ],
-      "writes": [
-        "s|pol|core.bank_relations.bank_relations_delete_policy"
-      ],
-      "reads": [
-        "n|tbl|core.bank_relations",
-        "n|sch|core",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "core", "bank_relations"],
+      "writes": ["s|pol|core.bank_relations.bank_relations_delete_policy"],
+      "reads": ["n|tbl|core.bank_relations", "n|sch|core", "n|role|authenticated_user"],
       "sqlHash": "0fd4b81ec157d37e"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "bank_relations"
-      ],
-      "writes": [
-        "s|pol|core.bank_relations.bank_relations_insert_policy"
-      ],
-      "reads": [
-        "n|tbl|core.bank_relations",
-        "n|sch|core",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "core", "bank_relations"],
+      "writes": ["s|pol|core.bank_relations.bank_relations_insert_policy"],
+      "reads": ["n|tbl|core.bank_relations", "n|sch|core", "n|role|authenticated_user"],
       "sqlHash": "44d856061c10d98f"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "billing_settings"
-      ],
-      "writes": [
-        "s|pol|core.billing_settings.billing_settings_update_policy"
-      ],
-      "reads": [
-        "n|tbl|core.billing_settings",
-        "n|sch|core",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "core", "billing_settings"],
+      "writes": ["s|pol|core.billing_settings.billing_settings_update_policy"],
+      "reads": ["n|tbl|core.billing_settings", "n|sch|core", "n|role|authenticated_user"],
       "sqlHash": "7b8d79c2c2461f79"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "billing_settings"
-      ],
-      "writes": [
-        "s|pol|core.billing_settings.billing_settings_delete_policy"
-      ],
-      "reads": [
-        "n|tbl|core.billing_settings",
-        "n|sch|core",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "core", "billing_settings"],
+      "writes": ["s|pol|core.billing_settings.billing_settings_delete_policy"],
+      "reads": ["n|tbl|core.billing_settings", "n|sch|core", "n|role|authenticated_user"],
       "sqlHash": "67241ef1f9ef8f15"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "billing_settings"
-      ],
-      "writes": [
-        "s|pol|core.billing_settings.billing_settings_insert_policy"
-      ],
-      "reads": [
-        "n|tbl|core.billing_settings",
-        "n|sch|core",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "core", "billing_settings"],
+      "writes": ["s|pol|core.billing_settings.billing_settings_insert_policy"],
+      "reads": ["n|tbl|core.billing_settings", "n|sch|core", "n|role|authenticated_user"],
       "sqlHash": "e0f412f34626bcbc"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "billing",
-        "clients"
-      ],
-      "writes": [
-        "s|pol|billing.clients.clients_update_policy"
-      ],
-      "reads": [
-        "n|tbl|billing.clients",
-        "n|sch|billing",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "billing", "clients"],
+      "writes": ["s|pol|billing.clients.clients_update_policy"],
+      "reads": ["n|tbl|billing.clients", "n|sch|billing", "n|role|authenticated_user"],
       "sqlHash": "14d5615a971961d5"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "billing",
-        "clients"
-      ],
-      "writes": [
-        "s|pol|billing.clients.clients_delete_policy"
-      ],
-      "reads": [
-        "n|tbl|billing.clients",
-        "n|sch|billing",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "billing", "clients"],
+      "writes": ["s|pol|billing.clients.clients_delete_policy"],
+      "reads": ["n|tbl|billing.clients", "n|sch|billing", "n|role|authenticated_user"],
       "sqlHash": "dca75242cd9cf154"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "billing",
-        "clients"
-      ],
-      "writes": [
-        "s|pol|billing.clients.clients_insert_policy"
-      ],
-      "reads": [
-        "n|tbl|billing.clients",
-        "n|sch|billing",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "billing", "clients"],
+      "writes": ["s|pol|billing.clients.clients_insert_policy"],
+      "reads": ["n|tbl|billing.clients", "n|sch|billing", "n|role|authenticated_user"],
       "sqlHash": "2dda54175ccef252"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "billing",
-        "contacts"
-      ],
-      "writes": [
-        "s|pol|billing.contacts.contacts_update_policy"
-      ],
-      "reads": [
-        "n|tbl|billing.contacts",
-        "n|sch|billing",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "billing", "contacts"],
+      "writes": ["s|pol|billing.contacts.contacts_update_policy"],
+      "reads": ["n|tbl|billing.contacts", "n|sch|billing", "n|role|authenticated_user"],
       "sqlHash": "1eb8c4214805d4dc"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "billing",
-        "contacts"
-      ],
-      "writes": [
-        "s|pol|billing.contacts.contacts_delete_policy"
-      ],
-      "reads": [
-        "n|tbl|billing.contacts",
-        "n|sch|billing",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "billing", "contacts"],
+      "writes": ["s|pol|billing.contacts.contacts_delete_policy"],
+      "reads": ["n|tbl|billing.contacts", "n|sch|billing", "n|role|authenticated_user"],
       "sqlHash": "4c2cb3e53f2cf9db"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "billing",
-        "contacts"
-      ],
-      "writes": [
-        "s|pol|billing.contacts.contacts_insert_policy"
-      ],
-      "reads": [
-        "n|tbl|billing.contacts",
-        "n|sch|billing",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "billing", "contacts"],
+      "writes": ["s|pol|billing.contacts.contacts_insert_policy"],
+      "reads": ["n|tbl|billing.contacts", "n|sch|billing", "n|role|authenticated_user"],
       "sqlHash": "bc769fd96d02c96f"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "migration",
-        "datasets"
-      ],
-      "writes": [
-        "s|pol|migration.datasets.datasets_update_policy"
-      ],
-      "reads": [
-        "n|tbl|migration.datasets",
-        "n|sch|migration",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "migration", "datasets"],
+      "writes": ["s|pol|migration.datasets.datasets_update_policy"],
+      "reads": ["n|tbl|migration.datasets", "n|sch|migration", "n|role|authenticated_user"],
       "sqlHash": "29bc87ff6830525f"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "migration",
-        "datasets"
-      ],
-      "writes": [
-        "s|pol|migration.datasets.datasets_delete_policy"
-      ],
-      "reads": [
-        "n|tbl|migration.datasets",
-        "n|sch|migration",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "migration", "datasets"],
+      "writes": ["s|pol|migration.datasets.datasets_delete_policy"],
+      "reads": ["n|tbl|migration.datasets", "n|sch|migration", "n|role|authenticated_user"],
       "sqlHash": "69ae31326bfe4882"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "migration",
-        "datasets"
-      ],
-      "writes": [
-        "s|pol|migration.datasets.datasets_insert_policy"
-      ],
-      "reads": [
-        "n|tbl|migration.datasets",
-        "n|sch|migration",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "migration", "datasets"],
+      "writes": ["s|pol|migration.datasets.datasets_insert_policy"],
+      "reads": ["n|tbl|migration.datasets", "n|sch|migration", "n|role|authenticated_user"],
       "sqlHash": "221427e1dfaf2935"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "document_templates"
-      ],
-      "writes": [
-        "s|pol|core.document_templates.document_templates_update_policy"
-      ],
-      "reads": [
-        "n|tbl|core.document_templates",
-        "n|sch|core",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "core", "document_templates"],
+      "writes": ["s|pol|core.document_templates.document_templates_update_policy"],
+      "reads": ["n|tbl|core.document_templates", "n|sch|core", "n|role|authenticated_user"],
       "sqlHash": "8525e16b5ae3c081"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "document_templates"
-      ],
-      "writes": [
-        "s|pol|core.document_templates.document_templates_delete_policy"
-      ],
-      "reads": [
-        "n|tbl|core.document_templates",
-        "n|sch|core",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "core", "document_templates"],
+      "writes": ["s|pol|core.document_templates.document_templates_delete_policy"],
+      "reads": ["n|tbl|core.document_templates", "n|sch|core", "n|role|authenticated_user"],
       "sqlHash": "ee25d4fdb7dc4ebf"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "document_templates"
-      ],
-      "writes": [
-        "s|pol|core.document_templates.document_templates_insert_policy"
-      ],
-      "reads": [
-        "n|tbl|core.document_templates",
-        "n|sch|core",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "core", "document_templates"],
+      "writes": ["s|pol|core.document_templates.document_templates_insert_policy"],
+      "reads": ["n|tbl|core.document_templates", "n|sch|core", "n|role|authenticated_user"],
       "sqlHash": "3670e24b0048c2f0"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "invitations"
-      ],
-      "writes": [
-        "s|pol|core.invitations.invitations_select_policy"
-      ],
-      "reads": [
-        "n|tbl|core.invitations",
-        "n|sch|core",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "core", "invitations"],
+      "writes": ["s|pol|core.invitations.invitations_select_policy"],
+      "reads": ["n|tbl|core.invitations", "n|sch|core", "n|role|authenticated_user"],
       "sqlHash": "d6af66b14f398e1f"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "invitations"
-      ],
-      "writes": [
-        "s|pol|core.invitations.invitations_insert_policy"
-      ],
-      "reads": [
-        "n|tbl|core.invitations",
-        "n|sch|core",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "core", "invitations"],
+      "writes": ["s|pol|core.invitations.invitations_insert_policy"],
+      "reads": ["n|tbl|core.invitations", "n|sch|core", "n|role|authenticated_user"],
       "sqlHash": "970c26ee9dc8f519"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "invitations"
-      ],
-      "writes": [
-        "s|pol|core.invitations.invitations_delete_policy"
-      ],
-      "reads": [
-        "n|tbl|core.invitations",
-        "n|sch|core",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "core", "invitations"],
+      "writes": ["s|pol|core.invitations.invitations_delete_policy"],
+      "reads": ["n|tbl|core.invitations", "n|sch|core", "n|role|authenticated_user"],
       "sqlHash": "f0ff4da108730e27"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "billing",
-        "invoice_journal_entries"
-      ],
-      "writes": [
-        "s|pol|billing.invoice_journal_entries.invoice_journal_entries_update_policy"
-      ],
+      "statementTarget": ["table", "billing", "invoice_journal_entries"],
+      "writes": ["s|pol|billing.invoice_journal_entries.invoice_journal_entries_update_policy"],
       "reads": [
         "n|tbl|billing.invoice_journal_entries",
         "n|sch|billing",
@@ -2279,14 +1615,8 @@
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "billing",
-        "invoice_journal_entries"
-      ],
-      "writes": [
-        "s|pol|billing.invoice_journal_entries.invoice_journal_entries_delete_policy"
-      ],
+      "statementTarget": ["table", "billing", "invoice_journal_entries"],
+      "writes": ["s|pol|billing.invoice_journal_entries.invoice_journal_entries_delete_policy"],
       "reads": [
         "n|tbl|billing.invoice_journal_entries",
         "n|sch|billing",
@@ -2296,14 +1626,8 @@
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "billing",
-        "invoice_journal_entries"
-      ],
-      "writes": [
-        "s|pol|billing.invoice_journal_entries.invoice_journal_entries_insert_policy"
-      ],
+      "statementTarget": ["table", "billing", "invoice_journal_entries"],
+      "writes": ["s|pol|billing.invoice_journal_entries.invoice_journal_entries_insert_policy"],
       "reads": [
         "n|tbl|billing.invoice_journal_entries",
         "n|sch|billing",
@@ -2313,269 +1637,113 @@
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "billing",
-        "invoices"
-      ],
-      "writes": [
-        "s|pol|billing.invoices.invoices_update_policy"
-      ],
-      "reads": [
-        "n|tbl|billing.invoices",
-        "n|sch|billing",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "billing", "invoices"],
+      "writes": ["s|pol|billing.invoices.invoices_update_policy"],
+      "reads": ["n|tbl|billing.invoices", "n|sch|billing", "n|role|authenticated_user"],
       "sqlHash": "bcc60b66e079043c"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "billing",
-        "invoices"
-      ],
-      "writes": [
-        "s|pol|billing.invoices.invoices_delete_policy"
-      ],
-      "reads": [
-        "n|tbl|billing.invoices",
-        "n|sch|billing",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "billing", "invoices"],
+      "writes": ["s|pol|billing.invoices.invoices_delete_policy"],
+      "reads": ["n|tbl|billing.invoices", "n|sch|billing", "n|role|authenticated_user"],
       "sqlHash": "236926ffe076b5fa"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "billing",
-        "invoices"
-      ],
-      "writes": [
-        "s|pol|billing.invoices.invoices_insert_policy"
-      ],
-      "reads": [
-        "n|tbl|billing.invoices",
-        "n|sch|billing",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "billing", "invoices"],
+      "writes": ["s|pol|billing.invoices.invoices_insert_policy"],
+      "reads": ["n|tbl|billing.invoices", "n|sch|billing", "n|role|authenticated_user"],
       "sqlHash": "9618912a8fccfcff"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "ledger",
-        "journal_entries"
-      ],
-      "writes": [
-        "s|pol|ledger.journal_entries.journal_entries_update_policy"
-      ],
-      "reads": [
-        "n|tbl|ledger.journal_entries",
-        "n|sch|ledger",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "ledger", "journal_entries"],
+      "writes": ["s|pol|ledger.journal_entries.journal_entries_update_policy"],
+      "reads": ["n|tbl|ledger.journal_entries", "n|sch|ledger", "n|role|authenticated_user"],
       "sqlHash": "8963bce4acffadc3"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "ledger",
-        "journal_entries"
-      ],
-      "writes": [
-        "s|pol|ledger.journal_entries.journal_entries_delete_policy"
-      ],
-      "reads": [
-        "n|tbl|ledger.journal_entries",
-        "n|sch|ledger",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "ledger", "journal_entries"],
+      "writes": ["s|pol|ledger.journal_entries.journal_entries_delete_policy"],
+      "reads": ["n|tbl|ledger.journal_entries", "n|sch|ledger", "n|role|authenticated_user"],
       "sqlHash": "5756fa89ec93b0c4"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "ledger",
-        "journal_entries"
-      ],
-      "writes": [
-        "s|pol|ledger.journal_entries.journal_entries_insert_policy"
-      ],
-      "reads": [
-        "n|tbl|ledger.journal_entries",
-        "n|sch|ledger",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "ledger", "journal_entries"],
+      "writes": ["s|pol|ledger.journal_entries.journal_entries_insert_policy"],
+      "reads": ["n|tbl|ledger.journal_entries", "n|sch|ledger", "n|role|authenticated_user"],
       "sqlHash": "16aff93e2ae86513"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "billing",
-        "lines"
-      ],
-      "writes": [
-        "s|pol|billing.lines.lines_update_policy"
-      ],
-      "reads": [
-        "n|tbl|billing.lines",
-        "n|sch|billing",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "billing", "lines"],
+      "writes": ["s|pol|billing.lines.lines_update_policy"],
+      "reads": ["n|tbl|billing.lines", "n|sch|billing", "n|role|authenticated_user"],
       "sqlHash": "4e0c0faff65d3376"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "billing",
-        "lines"
-      ],
-      "writes": [
-        "s|pol|billing.lines.lines_delete_policy"
-      ],
-      "reads": [
-        "n|tbl|billing.lines",
-        "n|sch|billing",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "billing", "lines"],
+      "writes": ["s|pol|billing.lines.lines_delete_policy"],
+      "reads": ["n|tbl|billing.lines", "n|sch|billing", "n|role|authenticated_user"],
       "sqlHash": "8e32d96123557d81"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "billing",
-        "lines"
-      ],
-      "writes": [
-        "s|pol|billing.lines.lines_insert_policy"
-      ],
-      "reads": [
-        "n|tbl|billing.lines",
-        "n|sch|billing",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "billing", "lines"],
+      "writes": ["s|pol|billing.lines.lines_insert_policy"],
+      "reads": ["n|tbl|billing.lines", "n|sch|billing", "n|role|authenticated_user"],
       "sqlHash": "4d087f0b1c0b6ee9"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "memberships"
-      ],
-      "writes": [
-        "s|pol|core.memberships.memberships_insert_policy"
-      ],
-      "reads": [
-        "n|tbl|core.memberships",
-        "n|sch|core",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "core", "memberships"],
+      "writes": ["s|pol|core.memberships.memberships_insert_policy"],
+      "reads": ["n|tbl|core.memberships", "n|sch|core", "n|role|authenticated_user"],
       "sqlHash": "b3c3d2493b362250"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "memberships"
-      ],
-      "writes": [
-        "s|pol|core.memberships.memberships_update_policy"
-      ],
-      "reads": [
-        "n|tbl|core.memberships",
-        "n|sch|core",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "core", "memberships"],
+      "writes": ["s|pol|core.memberships.memberships_update_policy"],
+      "reads": ["n|tbl|core.memberships", "n|sch|core", "n|role|authenticated_user"],
       "sqlHash": "8cd86c790b88ba90"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "memberships"
-      ],
-      "writes": [
-        "s|pol|core.memberships.memberships_delete_policy"
-      ],
-      "reads": [
-        "n|tbl|core.memberships",
-        "n|sch|core",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "core", "memberships"],
+      "writes": ["s|pol|core.memberships.memberships_delete_policy"],
+      "reads": ["n|tbl|core.memberships", "n|sch|core", "n|role|authenticated_user"],
       "sqlHash": "d713b2bda290b9c9"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "migration",
-        "migrations"
-      ],
-      "writes": [
-        "s|pol|migration.migrations.migrations_update_policy"
-      ],
-      "reads": [
-        "n|tbl|migration.migrations",
-        "n|sch|migration",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "migration", "migrations"],
+      "writes": ["s|pol|migration.migrations.migrations_update_policy"],
+      "reads": ["n|tbl|migration.migrations", "n|sch|migration", "n|role|authenticated_user"],
       "sqlHash": "507f0696832e494c"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "migration",
-        "migrations"
-      ],
-      "writes": [
-        "s|pol|migration.migrations.migrations_delete_policy"
-      ],
-      "reads": [
-        "n|tbl|migration.migrations",
-        "n|sch|migration",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "migration", "migrations"],
+      "writes": ["s|pol|migration.migrations.migrations_delete_policy"],
+      "reads": ["n|tbl|migration.migrations", "n|sch|migration", "n|role|authenticated_user"],
       "sqlHash": "acfdeb5d92e48f7c"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "migration",
-        "migrations"
-      ],
-      "writes": [
-        "s|pol|migration.migrations.migrations_insert_policy"
-      ],
-      "reads": [
-        "n|tbl|migration.migrations",
-        "n|sch|migration",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "migration", "migrations"],
+      "writes": ["s|pol|migration.migrations.migrations_insert_policy"],
+      "reads": ["n|tbl|migration.migrations", "n|sch|migration", "n|role|authenticated_user"],
       "sqlHash": "4afd017ad40e6b2d"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "banking",
-        "movement_journal_entries"
-      ],
-      "writes": [
-        "s|pol|banking.movement_journal_entries.movement_journal_entries_update_policy"
-      ],
+      "statementTarget": ["table", "banking", "movement_journal_entries"],
+      "writes": ["s|pol|banking.movement_journal_entries.movement_journal_entries_update_policy"],
       "reads": [
         "n|tbl|banking.movement_journal_entries",
         "n|sch|banking",
@@ -2585,14 +1753,8 @@
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "banking",
-        "movement_journal_entries"
-      ],
-      "writes": [
-        "s|pol|banking.movement_journal_entries.movement_journal_entries_delete_policy"
-      ],
+      "statementTarget": ["table", "banking", "movement_journal_entries"],
+      "writes": ["s|pol|banking.movement_journal_entries.movement_journal_entries_delete_policy"],
       "reads": [
         "n|tbl|banking.movement_journal_entries",
         "n|sch|banking",
@@ -2602,14 +1764,8 @@
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "banking",
-        "movement_journal_entries"
-      ],
-      "writes": [
-        "s|pol|banking.movement_journal_entries.movement_journal_entries_insert_policy"
-      ],
+      "statementTarget": ["table", "banking", "movement_journal_entries"],
+      "writes": ["s|pol|banking.movement_journal_entries.movement_journal_entries_insert_policy"],
       "reads": [
         "n|tbl|banking.movement_journal_entries",
         "n|sch|banking",
@@ -2619,181 +1775,77 @@
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "banking",
-        "movements"
-      ],
-      "writes": [
-        "s|pol|banking.movements.movements_update_policy"
-      ],
-      "reads": [
-        "n|tbl|banking.movements",
-        "n|sch|banking",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "banking", "movements"],
+      "writes": ["s|pol|banking.movements.movements_update_policy"],
+      "reads": ["n|tbl|banking.movements", "n|sch|banking", "n|role|authenticated_user"],
       "sqlHash": "d0ed2a6a90a93a5f"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "banking",
-        "movements"
-      ],
-      "writes": [
-        "s|pol|banking.movements.movements_delete_policy"
-      ],
-      "reads": [
-        "n|tbl|banking.movements",
-        "n|sch|banking",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "banking", "movements"],
+      "writes": ["s|pol|banking.movements.movements_delete_policy"],
+      "reads": ["n|tbl|banking.movements", "n|sch|banking", "n|role|authenticated_user"],
       "sqlHash": "ff24bb1df75300ec"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "banking",
-        "movements"
-      ],
-      "writes": [
-        "s|pol|banking.movements.movements_insert_policy"
-      ],
-      "reads": [
-        "n|tbl|banking.movements",
-        "n|sch|banking",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "banking", "movements"],
+      "writes": ["s|pol|banking.movements.movements_insert_policy"],
+      "reads": ["n|tbl|banking.movements", "n|sch|banking", "n|role|authenticated_user"],
       "sqlHash": "b3098bb3cb98ae8b"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "organizations"
-      ],
-      "writes": [
-        "s|pol|core.organizations.organizations_update_policy"
-      ],
-      "reads": [
-        "n|tbl|core.organizations",
-        "n|sch|core",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "core", "organizations"],
+      "writes": ["s|pol|core.organizations.organizations_update_policy"],
+      "reads": ["n|tbl|core.organizations", "n|sch|core", "n|role|authenticated_user"],
       "sqlHash": "f6cdc95693044aba"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "ledger",
-        "period_journal_entries"
-      ],
-      "writes": [
-        "s|pol|ledger.period_journal_entries.period_journal_entries_update_policy"
-      ],
-      "reads": [
-        "n|tbl|ledger.period_journal_entries",
-        "n|sch|ledger",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "ledger", "period_journal_entries"],
+      "writes": ["s|pol|ledger.period_journal_entries.period_journal_entries_update_policy"],
+      "reads": ["n|tbl|ledger.period_journal_entries", "n|sch|ledger", "n|role|authenticated_user"],
       "sqlHash": "ebbf5711322a238f"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "ledger",
-        "period_journal_entries"
-      ],
-      "writes": [
-        "s|pol|ledger.period_journal_entries.period_journal_entries_delete_policy"
-      ],
-      "reads": [
-        "n|tbl|ledger.period_journal_entries",
-        "n|sch|ledger",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "ledger", "period_journal_entries"],
+      "writes": ["s|pol|ledger.period_journal_entries.period_journal_entries_delete_policy"],
+      "reads": ["n|tbl|ledger.period_journal_entries", "n|sch|ledger", "n|role|authenticated_user"],
       "sqlHash": "c0f5954f281f043e"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "ledger",
-        "period_journal_entries"
-      ],
-      "writes": [
-        "s|pol|ledger.period_journal_entries.period_journal_entries_insert_policy"
-      ],
-      "reads": [
-        "n|tbl|ledger.period_journal_entries",
-        "n|sch|ledger",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "ledger", "period_journal_entries"],
+      "writes": ["s|pol|ledger.period_journal_entries.period_journal_entries_insert_policy"],
+      "reads": ["n|tbl|ledger.period_journal_entries", "n|sch|ledger", "n|role|authenticated_user"],
       "sqlHash": "6d90178d1d413639"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "ledger",
-        "periods"
-      ],
-      "writes": [
-        "s|pol|ledger.periods.periods_update_policy"
-      ],
-      "reads": [
-        "n|tbl|ledger.periods",
-        "n|sch|ledger",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "ledger", "periods"],
+      "writes": ["s|pol|ledger.periods.periods_update_policy"],
+      "reads": ["n|tbl|ledger.periods", "n|sch|ledger", "n|role|authenticated_user"],
       "sqlHash": "78702c0084db868e"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "ledger",
-        "periods"
-      ],
-      "writes": [
-        "s|pol|ledger.periods.periods_delete_policy"
-      ],
-      "reads": [
-        "n|tbl|ledger.periods",
-        "n|sch|ledger",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "ledger", "periods"],
+      "writes": ["s|pol|ledger.periods.periods_delete_policy"],
+      "reads": ["n|tbl|ledger.periods", "n|sch|ledger", "n|role|authenticated_user"],
       "sqlHash": "3c4d81d3b1d37c05"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "ledger",
-        "periods"
-      ],
-      "writes": [
-        "s|pol|ledger.periods.periods_insert_policy"
-      ],
-      "reads": [
-        "n|tbl|ledger.periods",
-        "n|sch|ledger",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "ledger", "periods"],
+      "writes": ["s|pol|ledger.periods.periods_insert_policy"],
+      "reads": ["n|tbl|ledger.periods", "n|sch|ledger", "n|role|authenticated_user"],
       "sqlHash": "2f242dd88656105d"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "ledger",
-        "posting_manual_vat_postings"
-      ],
+      "statementTarget": ["table", "ledger", "posting_manual_vat_postings"],
       "writes": [
         "s|pol|ledger.posting_manual_vat_postings.posting_manual_vat_postings_update_policy"
       ],
@@ -2806,11 +1858,7 @@
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "ledger",
-        "posting_manual_vat_postings"
-      ],
+      "statementTarget": ["table", "ledger", "posting_manual_vat_postings"],
       "writes": [
         "s|pol|ledger.posting_manual_vat_postings.posting_manual_vat_postings_delete_policy"
       ],
@@ -2823,11 +1871,7 @@
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "ledger",
-        "posting_manual_vat_postings"
-      ],
+      "statementTarget": ["table", "ledger", "posting_manual_vat_postings"],
       "writes": [
         "s|pol|ledger.posting_manual_vat_postings.posting_manual_vat_postings_insert_policy"
       ],
@@ -2840,410 +1884,170 @@
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "ledger",
-        "postings"
-      ],
-      "writes": [
-        "s|pol|ledger.postings.postings_update_policy"
-      ],
-      "reads": [
-        "n|tbl|ledger.postings",
-        "n|sch|ledger",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "ledger", "postings"],
+      "writes": ["s|pol|ledger.postings.postings_update_policy"],
+      "reads": ["n|tbl|ledger.postings", "n|sch|ledger", "n|role|authenticated_user"],
       "sqlHash": "c1ec75d17d7a1c34"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "ledger",
-        "postings"
-      ],
-      "writes": [
-        "s|pol|ledger.postings.postings_delete_policy"
-      ],
-      "reads": [
-        "n|tbl|ledger.postings",
-        "n|sch|ledger",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "ledger", "postings"],
+      "writes": ["s|pol|ledger.postings.postings_delete_policy"],
+      "reads": ["n|tbl|ledger.postings", "n|sch|ledger", "n|role|authenticated_user"],
       "sqlHash": "2b4510faac1d1a5e"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "ledger",
-        "postings"
-      ],
-      "writes": [
-        "s|pol|ledger.postings.postings_insert_policy"
-      ],
-      "reads": [
-        "n|tbl|ledger.postings",
-        "n|sch|ledger",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "ledger", "postings"],
+      "writes": ["s|pol|ledger.postings.postings_insert_policy"],
+      "reads": ["n|tbl|ledger.postings", "n|sch|ledger", "n|role|authenticated_user"],
       "sqlHash": "bbd78b7a95629827"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "banking",
-        "statements"
-      ],
-      "writes": [
-        "s|pol|banking.statements.statements_update_policy"
-      ],
-      "reads": [
-        "n|tbl|banking.statements",
-        "n|sch|banking",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "banking", "statements"],
+      "writes": ["s|pol|banking.statements.statements_update_policy"],
+      "reads": ["n|tbl|banking.statements", "n|sch|banking", "n|role|authenticated_user"],
       "sqlHash": "aa610e76cc44eb69"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "banking",
-        "statements"
-      ],
-      "writes": [
-        "s|pol|banking.statements.statements_delete_policy"
-      ],
-      "reads": [
-        "n|tbl|banking.statements",
-        "n|sch|banking",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "banking", "statements"],
+      "writes": ["s|pol|banking.statements.statements_delete_policy"],
+      "reads": ["n|tbl|banking.statements", "n|sch|banking", "n|role|authenticated_user"],
       "sqlHash": "9f4a208d72c4751f"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "banking",
-        "statements"
-      ],
-      "writes": [
-        "s|pol|banking.statements.statements_insert_policy"
-      ],
-      "reads": [
-        "n|tbl|banking.statements",
-        "n|sch|banking",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "banking", "statements"],
+      "writes": ["s|pol|banking.statements.statements_insert_policy"],
+      "reads": ["n|tbl|banking.statements", "n|sch|banking", "n|role|authenticated_user"],
       "sqlHash": "0f80d575087c8f05"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "ledger",
-        "system_accounts"
-      ],
-      "writes": [
-        "s|pol|ledger.system_accounts.system_accounts_update_policy"
-      ],
-      "reads": [
-        "n|tbl|ledger.system_accounts",
-        "n|sch|ledger",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "ledger", "system_accounts"],
+      "writes": ["s|pol|ledger.system_accounts.system_accounts_update_policy"],
+      "reads": ["n|tbl|ledger.system_accounts", "n|sch|ledger", "n|role|authenticated_user"],
       "sqlHash": "4cfc890ba02c5d0f"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "ledger",
-        "system_accounts"
-      ],
-      "writes": [
-        "s|pol|ledger.system_accounts.system_accounts_delete_policy"
-      ],
-      "reads": [
-        "n|tbl|ledger.system_accounts",
-        "n|sch|ledger",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "ledger", "system_accounts"],
+      "writes": ["s|pol|ledger.system_accounts.system_accounts_delete_policy"],
+      "reads": ["n|tbl|ledger.system_accounts", "n|sch|ledger", "n|role|authenticated_user"],
       "sqlHash": "29eacc3b63cfc60a"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "ledger",
-        "system_accounts"
-      ],
-      "writes": [
-        "s|pol|ledger.system_accounts.system_accounts_insert_policy"
-      ],
-      "reads": [
-        "n|tbl|ledger.system_accounts",
-        "n|sch|ledger",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "ledger", "system_accounts"],
+      "writes": ["s|pol|ledger.system_accounts.system_accounts_insert_policy"],
+      "reads": ["n|tbl|ledger.system_accounts", "n|sch|ledger", "n|role|authenticated_user"],
       "sqlHash": "bc8ef324c2d50991"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "template_contents"
-      ],
-      "writes": [
-        "s|pol|core.template_contents.template_contents_update_policy"
-      ],
-      "reads": [
-        "n|tbl|core.template_contents",
-        "n|sch|core",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "core", "template_contents"],
+      "writes": ["s|pol|core.template_contents.template_contents_update_policy"],
+      "reads": ["n|tbl|core.template_contents", "n|sch|core", "n|role|authenticated_user"],
       "sqlHash": "0c35b915a572f897"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "template_contents"
-      ],
-      "writes": [
-        "s|pol|core.template_contents.template_contents_delete_policy"
-      ],
-      "reads": [
-        "n|tbl|core.template_contents",
-        "n|sch|core",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "core", "template_contents"],
+      "writes": ["s|pol|core.template_contents.template_contents_delete_policy"],
+      "reads": ["n|tbl|core.template_contents", "n|sch|core", "n|role|authenticated_user"],
       "sqlHash": "b25072f30adfbe0a"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "template_contents"
-      ],
-      "writes": [
-        "s|pol|core.template_contents.template_contents_insert_policy"
-      ],
-      "reads": [
-        "n|tbl|core.template_contents",
-        "n|sch|core",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "core", "template_contents"],
+      "writes": ["s|pol|core.template_contents.template_contents_insert_policy"],
+      "reads": ["n|tbl|core.template_contents", "n|sch|core", "n|role|authenticated_user"],
       "sqlHash": "cf68bb672981eda6"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "vat_methods"
-      ],
-      "writes": [
-        "s|pol|core.vat_methods.vat_methods_update_policy"
-      ],
-      "reads": [
-        "n|tbl|core.vat_methods",
-        "n|sch|core",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "core", "vat_methods"],
+      "writes": ["s|pol|core.vat_methods.vat_methods_update_policy"],
+      "reads": ["n|tbl|core.vat_methods", "n|sch|core", "n|role|authenticated_user"],
       "sqlHash": "7fb5325896202c78"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "vat_methods"
-      ],
-      "writes": [
-        "s|pol|core.vat_methods.vat_methods_delete_policy"
-      ],
-      "reads": [
-        "n|tbl|core.vat_methods",
-        "n|sch|core",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "core", "vat_methods"],
+      "writes": ["s|pol|core.vat_methods.vat_methods_delete_policy"],
+      "reads": ["n|tbl|core.vat_methods", "n|sch|core", "n|role|authenticated_user"],
       "sqlHash": "9a8849f35536e6a5"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "vat_methods"
-      ],
-      "writes": [
-        "s|pol|core.vat_methods.vat_methods_insert_policy"
-      ],
-      "reads": [
-        "n|tbl|core.vat_methods",
-        "n|sch|core",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "core", "vat_methods"],
+      "writes": ["s|pol|core.vat_methods.vat_methods_insert_policy"],
+      "reads": ["n|tbl|core.vat_methods", "n|sch|core", "n|role|authenticated_user"],
       "sqlHash": "3aa5893330b4abf6"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "vat_periods"
-      ],
-      "writes": [
-        "s|pol|core.vat_periods.vat_periods_update_policy"
-      ],
-      "reads": [
-        "n|tbl|core.vat_periods",
-        "n|sch|core",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "core", "vat_periods"],
+      "writes": ["s|pol|core.vat_periods.vat_periods_update_policy"],
+      "reads": ["n|tbl|core.vat_periods", "n|sch|core", "n|role|authenticated_user"],
       "sqlHash": "2a872c46f8f42330"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "vat_periods"
-      ],
-      "writes": [
-        "s|pol|core.vat_periods.vat_periods_delete_policy"
-      ],
-      "reads": [
-        "n|tbl|core.vat_periods",
-        "n|sch|core",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "core", "vat_periods"],
+      "writes": ["s|pol|core.vat_periods.vat_periods_delete_policy"],
+      "reads": ["n|tbl|core.vat_periods", "n|sch|core", "n|role|authenticated_user"],
       "sqlHash": "2e27fc8a401ae9b5"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "vat_periods"
-      ],
-      "writes": [
-        "s|pol|core.vat_periods.vat_periods_insert_policy"
-      ],
-      "reads": [
-        "n|tbl|core.vat_periods",
-        "n|sch|core",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "core", "vat_periods"],
+      "writes": ["s|pol|core.vat_periods.vat_periods_insert_policy"],
+      "reads": ["n|tbl|core.vat_periods", "n|sch|core", "n|role|authenticated_user"],
       "sqlHash": "52d5b1e913b8265e"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "vat_rates"
-      ],
-      "writes": [
-        "s|pol|core.vat_rates.vat_rates_update_policy"
-      ],
-      "reads": [
-        "n|tbl|core.vat_rates",
-        "n|sch|core",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "core", "vat_rates"],
+      "writes": ["s|pol|core.vat_rates.vat_rates_update_policy"],
+      "reads": ["n|tbl|core.vat_rates", "n|sch|core", "n|role|authenticated_user"],
       "sqlHash": "19696b9cd3fa1887"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "vat_rates"
-      ],
-      "writes": [
-        "s|pol|core.vat_rates.vat_rates_delete_policy"
-      ],
-      "reads": [
-        "n|tbl|core.vat_rates",
-        "n|sch|core",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "core", "vat_rates"],
+      "writes": ["s|pol|core.vat_rates.vat_rates_delete_policy"],
+      "reads": ["n|tbl|core.vat_rates", "n|sch|core", "n|role|authenticated_user"],
       "sqlHash": "0a0a15282fd1e12d"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "vat_rates"
-      ],
-      "writes": [
-        "s|pol|core.vat_rates.vat_rates_insert_policy"
-      ],
-      "reads": [
-        "n|tbl|core.vat_rates",
-        "n|sch|core",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "core", "vat_rates"],
+      "writes": ["s|pol|core.vat_rates.vat_rates_insert_policy"],
+      "reads": ["n|tbl|core.vat_rates", "n|sch|core", "n|role|authenticated_user"],
       "sqlHash": "544a0db59d475bc5"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "vat_settings"
-      ],
-      "writes": [
-        "s|pol|core.vat_settings.vat_settings_update_policy"
-      ],
-      "reads": [
-        "n|tbl|core.vat_settings",
-        "n|sch|core",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "core", "vat_settings"],
+      "writes": ["s|pol|core.vat_settings.vat_settings_update_policy"],
+      "reads": ["n|tbl|core.vat_settings", "n|sch|core", "n|role|authenticated_user"],
       "sqlHash": "37688138af2f7d83"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "vat_settings"
-      ],
-      "writes": [
-        "s|pol|core.vat_settings.vat_settings_delete_policy"
-      ],
-      "reads": [
-        "n|tbl|core.vat_settings",
-        "n|sch|core",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "core", "vat_settings"],
+      "writes": ["s|pol|core.vat_settings.vat_settings_delete_policy"],
+      "reads": ["n|tbl|core.vat_settings", "n|sch|core", "n|role|authenticated_user"],
       "sqlHash": "b0c072dd218b94c8"
     },
     {
       "statementType": "alter_policy",
-      "statementTarget": [
-        "table",
-        "core",
-        "vat_settings"
-      ],
-      "writes": [
-        "s|pol|core.vat_settings.vat_settings_insert_policy"
-      ],
-      "reads": [
-        "n|tbl|core.vat_settings",
-        "n|sch|core",
-        "n|role|authenticated_user"
-      ],
+      "statementTarget": ["table", "core", "vat_settings"],
+      "writes": ["s|pol|core.vat_settings.vat_settings_insert_policy"],
+      "reads": ["n|tbl|core.vat_settings", "n|sch|core", "n|role|authenticated_user"],
       "sqlHash": "cac1a883392f471e"
     }
   ],
@@ -3350,12 +2154,7 @@
       "row": {
         "schema": "subscription",
         "name": "billing_period",
-        "values": [
-          "day",
-          "week",
-          "month",
-          "year"
-        ],
+        "values": ["day", "week", "month", "year"],
         "entityType": "enums"
       }
     },
@@ -3364,11 +2163,7 @@
       "row": {
         "schema": "subscription",
         "name": "subscription_provider",
-        "values": [
-          "self",
-          "custom",
-          "stripe"
-        ],
+        "values": ["self", "custom", "stripe"],
         "entityType": "enums"
       }
     },
@@ -3377,12 +2172,7 @@
       "row": {
         "schema": "subscription",
         "name": "subscription_status",
-        "values": [
-          "trialing",
-          "active",
-          "past_due",
-          "inactive"
-        ],
+        "values": ["trialing", "active", "past_due", "inactive"],
         "entityType": "enums"
       }
     },
@@ -4364,14 +3154,10 @@
         "table": "custom_prices",
         "name": "custom_prices_product_id_custom_products_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "product_id"
-        ],
+        "columns": ["product_id"],
         "schemaTo": "subscription",
         "tableTo": "custom_products",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -4384,14 +3170,10 @@
         "table": "custom_prices",
         "name": "custom_prices_currency_currencies_code_fkey",
         "nameExplicit": false,
-        "columns": [
-          "currency"
-        ],
+        "columns": ["currency"],
         "schemaTo": "core",
         "tableTo": "currencies",
-        "columnsTo": [
-          "code"
-        ],
+        "columnsTo": ["code"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -4404,16 +3186,10 @@
         "table": "custom_products",
         "name": "custom_products_plan_provider_fkey",
         "nameExplicit": true,
-        "columns": [
-          "plan_id",
-          "provider"
-        ],
+        "columns": ["plan_id", "provider"],
         "schemaTo": "subscription",
         "tableTo": "plans",
-        "columnsTo": [
-          "id",
-          "provider"
-        ],
+        "columnsTo": ["id", "provider"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -4426,16 +3202,10 @@
         "table": "external_products",
         "name": "external_products_plan_provider_fkey",
         "nameExplicit": true,
-        "columns": [
-          "plan_id",
-          "provider"
-        ],
+        "columns": ["plan_id", "provider"],
         "schemaTo": "subscription",
         "tableTo": "plans",
-        "columnsTo": [
-          "id",
-          "provider"
-        ],
+        "columnsTo": ["id", "provider"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -4448,14 +3218,10 @@
         "table": "plans",
         "name": "plans_plan_rules_id_plan_rules_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "plan_rules_id"
-        ],
+        "columns": ["plan_rules_id"],
         "schemaTo": "subscription",
         "tableTo": "plan_rules",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -4468,14 +3234,10 @@
         "table": "subscription_references",
         "name": "subscription_references_subscription_id_subscriptions_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "subscription_id"
-        ],
+        "columns": ["subscription_id"],
         "schemaTo": "subscription",
         "tableTo": "subscriptions",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -4488,14 +3250,10 @@
         "table": "subscription_settings",
         "name": "subscription_settings_initial_plan_id_plans_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "initial_plan_id"
-        ],
+        "columns": ["initial_plan_id"],
         "schemaTo": "subscription",
         "tableTo": "plans",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -4508,14 +3266,10 @@
         "table": "subscriptions",
         "name": "subscriptions_organization_id_organizations_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "organization_id"
-        ],
+        "columns": ["organization_id"],
         "schemaTo": "core",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -4528,14 +3282,10 @@
         "table": "subscriptions",
         "name": "subscriptions_plan_id_plans_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "plan_id"
-        ],
+        "columns": ["plan_id"],
         "schemaTo": "subscription",
         "tableTo": "plans",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -4547,9 +3297,7 @@
         "schema": "subscription",
         "table": "custom_prices",
         "name": "custom_prices_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -4560,9 +3308,7 @@
         "schema": "subscription",
         "table": "custom_products",
         "name": "custom_products_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -4573,9 +3319,7 @@
         "schema": "subscription",
         "table": "external_products",
         "name": "external_products_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -4586,9 +3330,7 @@
         "schema": "instance",
         "table": "instance_rules",
         "name": "instance_rules_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -4599,9 +3341,7 @@
         "schema": "subscription",
         "table": "plan_rules",
         "name": "plan_rules_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -4612,9 +3352,7 @@
         "schema": "subscription",
         "table": "plans",
         "name": "plans_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -4625,9 +3363,7 @@
         "schema": "subscription",
         "table": "subscription_references",
         "name": "subscription_references_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -4638,9 +3374,7 @@
         "schema": "subscription",
         "table": "subscription_settings",
         "name": "subscription_settings_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -4651,9 +3385,7 @@
         "schema": "subscription",
         "table": "subscription_tax_rates",
         "name": "subscription_tax_rates_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -4664,9 +3396,7 @@
         "schema": "subscription",
         "table": "subscriptions",
         "name": "subscriptions_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -4678,10 +3408,7 @@
         "table": "plans",
         "name": "plans_id_provider_unique",
         "nameExplicit": true,
-        "columns": [
-          "id",
-          "provider"
-        ],
+        "columns": ["id", "provider"],
         "nullsNotDistinct": false,
         "entityType": "uniques"
       }
@@ -4874,9 +3601,7 @@
         "name": "accounting_settings_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"core\".\"accounting_settings\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"core\".\"accounting_settings\".\"organization_id\")",
         "entityType": "policies"
@@ -4890,9 +3615,7 @@
         "name": "accounts_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"ledger\".\"accounts\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"ledger\".\"accounts\".\"organization_id\")",
         "entityType": "policies"
@@ -4906,9 +3629,7 @@
         "name": "bank_relations_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"core\".\"bank_relations\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"core\".\"bank_relations\".\"organization_id\")",
         "entityType": "policies"
@@ -4922,9 +3643,7 @@
         "name": "billing_settings_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"core\".\"billing_settings\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"core\".\"billing_settings\".\"organization_id\")",
         "entityType": "policies"
@@ -4938,9 +3657,7 @@
         "name": "clients_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"billing\".\"clients\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"billing\".\"clients\".\"organization_id\")",
         "entityType": "policies"
@@ -4954,9 +3671,7 @@
         "name": "contacts_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"billing\".\"contacts\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"billing\".\"contacts\".\"organization_id\")",
         "entityType": "policies"
@@ -4970,9 +3685,7 @@
         "name": "custom_prices_select_policy",
         "as": "PERMISSIVE",
         "for": "SELECT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "true",
         "withCheck": null,
         "entityType": "policies"
@@ -4986,9 +3699,7 @@
         "name": "custom_prices_insert_policy",
         "as": "PERMISSIVE",
         "for": "INSERT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": null,
         "withCheck": "false",
         "entityType": "policies"
@@ -5002,9 +3713,7 @@
         "name": "custom_prices_update_policy",
         "as": "PERMISSIVE",
         "for": "UPDATE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "false",
         "withCheck": null,
         "entityType": "policies"
@@ -5018,9 +3727,7 @@
         "name": "custom_prices_delete_policy",
         "as": "PERMISSIVE",
         "for": "DELETE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "false",
         "withCheck": null,
         "entityType": "policies"
@@ -5034,9 +3741,7 @@
         "name": "custom_products_select_policy",
         "as": "PERMISSIVE",
         "for": "SELECT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "true",
         "withCheck": null,
         "entityType": "policies"
@@ -5050,9 +3755,7 @@
         "name": "custom_products_insert_policy",
         "as": "PERMISSIVE",
         "for": "INSERT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": null,
         "withCheck": "false",
         "entityType": "policies"
@@ -5066,9 +3769,7 @@
         "name": "custom_products_update_policy",
         "as": "PERMISSIVE",
         "for": "UPDATE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "false",
         "withCheck": null,
         "entityType": "policies"
@@ -5082,9 +3783,7 @@
         "name": "custom_products_delete_policy",
         "as": "PERMISSIVE",
         "for": "DELETE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "false",
         "withCheck": null,
         "entityType": "policies"
@@ -5098,9 +3797,7 @@
         "name": "datasets_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"migration\".\"datasets\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"migration\".\"datasets\".\"organization_id\")",
         "entityType": "policies"
@@ -5114,9 +3811,7 @@
         "name": "document_templates_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"core\".\"document_templates\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"core\".\"document_templates\".\"organization_id\")",
         "entityType": "policies"
@@ -5130,9 +3825,7 @@
         "name": "external_products_select_policy",
         "as": "PERMISSIVE",
         "for": "SELECT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "true",
         "withCheck": null,
         "entityType": "policies"
@@ -5146,9 +3839,7 @@
         "name": "external_products_insert_policy",
         "as": "PERMISSIVE",
         "for": "INSERT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": null,
         "withCheck": "false",
         "entityType": "policies"
@@ -5162,9 +3853,7 @@
         "name": "external_products_update_policy",
         "as": "PERMISSIVE",
         "for": "UPDATE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "false",
         "withCheck": null,
         "entityType": "policies"
@@ -5178,9 +3867,7 @@
         "name": "external_products_delete_policy",
         "as": "PERMISSIVE",
         "for": "DELETE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "false",
         "withCheck": null,
         "entityType": "policies"
@@ -5194,9 +3881,7 @@
         "name": "instance_rules_select_policy",
         "as": "PERMISSIVE",
         "for": "SELECT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "true",
         "withCheck": null,
         "entityType": "policies"
@@ -5210,9 +3895,7 @@
         "name": "instance_rules_insert_policy",
         "as": "PERMISSIVE",
         "for": "INSERT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": null,
         "withCheck": "false",
         "entityType": "policies"
@@ -5226,9 +3909,7 @@
         "name": "instance_rules_update_policy",
         "as": "PERMISSIVE",
         "for": "UPDATE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "false",
         "withCheck": null,
         "entityType": "policies"
@@ -5242,9 +3923,7 @@
         "name": "instance_rules_delete_policy",
         "as": "PERMISSIVE",
         "for": "DELETE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "false",
         "withCheck": null,
         "entityType": "policies"
@@ -5258,9 +3937,7 @@
         "name": "invitations_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"core\".\"invitations\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"core\".\"invitations\".\"organization_id\")",
         "entityType": "policies"
@@ -5274,9 +3951,7 @@
         "name": "invoice_journal_entries_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"billing\".\"invoice_journal_entries\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"billing\".\"invoice_journal_entries\".\"organization_id\")",
         "entityType": "policies"
@@ -5290,9 +3965,7 @@
         "name": "invoices_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"billing\".\"invoices\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"billing\".\"invoices\".\"organization_id\")",
         "entityType": "policies"
@@ -5306,9 +3979,7 @@
         "name": "journal_entries_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"ledger\".\"journal_entries\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"ledger\".\"journal_entries\".\"organization_id\")",
         "entityType": "policies"
@@ -5322,9 +3993,7 @@
         "name": "lines_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"billing\".\"lines\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"billing\".\"lines\".\"organization_id\")",
         "entityType": "policies"
@@ -5338,9 +4007,7 @@
         "name": "memberships_subscription_insert_policy",
         "as": "RESTRICTIVE",
         "for": "INSERT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": null,
         "withCheck": "subscription.organization_subscription_is_valid(\"core\".\"memberships\".\"organization_id\")",
         "entityType": "policies"
@@ -5354,9 +4021,7 @@
         "name": "memberships_subscription_update_policy",
         "as": "RESTRICTIVE",
         "for": "UPDATE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"core\".\"memberships\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"core\".\"memberships\".\"organization_id\")",
         "entityType": "policies"
@@ -5370,9 +4035,7 @@
         "name": "memberships_subscription_delete_policy",
         "as": "RESTRICTIVE",
         "for": "DELETE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"core\".\"memberships\".\"organization_id\")",
         "withCheck": null,
         "entityType": "policies"
@@ -5386,9 +4049,7 @@
         "name": "migrations_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"migration\".\"migrations\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"migration\".\"migrations\".\"organization_id\")",
         "entityType": "policies"
@@ -5402,9 +4063,7 @@
         "name": "movement_journal_entries_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"banking\".\"movement_journal_entries\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"banking\".\"movement_journal_entries\".\"organization_id\")",
         "entityType": "policies"
@@ -5418,9 +4077,7 @@
         "name": "movements_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"banking\".\"movements\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"banking\".\"movements\".\"organization_id\")",
         "entityType": "policies"
@@ -5434,9 +4091,7 @@
         "name": "period_journal_entries_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"ledger\".\"period_journal_entries\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"ledger\".\"period_journal_entries\".\"organization_id\")",
         "entityType": "policies"
@@ -5450,9 +4105,7 @@
         "name": "periods_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"ledger\".\"periods\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"ledger\".\"periods\".\"organization_id\")",
         "entityType": "policies"
@@ -5466,9 +4119,7 @@
         "name": "plan_rules_select_policy",
         "as": "PERMISSIVE",
         "for": "SELECT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "true",
         "withCheck": null,
         "entityType": "policies"
@@ -5482,9 +4133,7 @@
         "name": "plan_rules_insert_policy",
         "as": "PERMISSIVE",
         "for": "INSERT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": null,
         "withCheck": "false",
         "entityType": "policies"
@@ -5498,9 +4147,7 @@
         "name": "plan_rules_update_policy",
         "as": "PERMISSIVE",
         "for": "UPDATE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "false",
         "withCheck": null,
         "entityType": "policies"
@@ -5514,9 +4161,7 @@
         "name": "plan_rules_delete_policy",
         "as": "PERMISSIVE",
         "for": "DELETE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "false",
         "withCheck": null,
         "entityType": "policies"
@@ -5530,9 +4175,7 @@
         "name": "plans_select_policy",
         "as": "PERMISSIVE",
         "for": "SELECT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "true",
         "withCheck": null,
         "entityType": "policies"
@@ -5546,9 +4189,7 @@
         "name": "plans_insert_policy",
         "as": "PERMISSIVE",
         "for": "INSERT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": null,
         "withCheck": "false",
         "entityType": "policies"
@@ -5562,9 +4203,7 @@
         "name": "plans_update_policy",
         "as": "PERMISSIVE",
         "for": "UPDATE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "false",
         "withCheck": null,
         "entityType": "policies"
@@ -5578,9 +4217,7 @@
         "name": "plans_delete_policy",
         "as": "PERMISSIVE",
         "for": "DELETE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "false",
         "withCheck": null,
         "entityType": "policies"
@@ -5594,9 +4231,7 @@
         "name": "posting_manual_vat_postings_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"ledger\".\"posting_manual_vat_postings\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"ledger\".\"posting_manual_vat_postings\".\"organization_id\")",
         "entityType": "policies"
@@ -5610,9 +4245,7 @@
         "name": "postings_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"ledger\".\"postings\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"ledger\".\"postings\".\"organization_id\")",
         "entityType": "policies"
@@ -5626,9 +4259,7 @@
         "name": "statements_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"banking\".\"statements\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"banking\".\"statements\".\"organization_id\")",
         "entityType": "policies"
@@ -5642,9 +4273,7 @@
         "name": "subscription_settings_select_policy",
         "as": "PERMISSIVE",
         "for": "SELECT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "true",
         "withCheck": null,
         "entityType": "policies"
@@ -5658,9 +4287,7 @@
         "name": "subscription_settings_insert_policy",
         "as": "PERMISSIVE",
         "for": "INSERT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": null,
         "withCheck": "false",
         "entityType": "policies"
@@ -5674,9 +4301,7 @@
         "name": "subscription_settings_update_policy",
         "as": "PERMISSIVE",
         "for": "UPDATE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "false",
         "withCheck": null,
         "entityType": "policies"
@@ -5690,9 +4315,7 @@
         "name": "subscription_settings_delete_policy",
         "as": "PERMISSIVE",
         "for": "DELETE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "false",
         "withCheck": null,
         "entityType": "policies"
@@ -5706,9 +4329,7 @@
         "name": "subscriptions_select_policy",
         "as": "PERMISSIVE",
         "for": "SELECT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"subscription\".\"subscriptions\".\"organization_id\" IN (\n  SELECT organization_id FROM core.memberships\n  WHERE user_id = auth.current_user_id()\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -5722,9 +4343,7 @@
         "name": "system_accounts_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"ledger\".\"system_accounts\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"ledger\".\"system_accounts\".\"organization_id\")",
         "entityType": "policies"
@@ -5738,9 +4357,7 @@
         "name": "template_contents_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"core\".\"template_contents\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"core\".\"template_contents\".\"organization_id\")",
         "entityType": "policies"
@@ -5754,9 +4371,7 @@
         "name": "vat_methods_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"core\".\"vat_methods\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"core\".\"vat_methods\".\"organization_id\")",
         "entityType": "policies"
@@ -5770,9 +4385,7 @@
         "name": "vat_periods_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"core\".\"vat_periods\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"core\".\"vat_periods\".\"organization_id\")",
         "entityType": "policies"
@@ -5786,9 +4399,7 @@
         "name": "vat_rates_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"core\".\"vat_rates\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"core\".\"vat_rates\".\"organization_id\")",
         "entityType": "policies"
@@ -5802,9 +4413,7 @@
         "name": "vat_settings_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"core\".\"vat_settings\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"core\".\"vat_settings\".\"organization_id\")",
         "entityType": "policies"

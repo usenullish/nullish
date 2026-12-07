@@ -3,17 +3,11 @@
   "version": "10",
   "dialect": "postgres",
   "id": "13fe01e0-067d-4058-8100-ccbe5bca307f",
-  "prevIds": [
-    "f21cdd9d-de9a-45de-9aef-e2d851050008"
-  ],
+  "prevIds": ["f21cdd9d-de9a-45de-9aef-e2d851050008"],
   "footprints": [
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "billing",
-        "client_billing_settings"
-      ],
+      "statementTarget": ["table", "billing", "client_billing_settings"],
       "writes": [
         "s|tbl|billing.client_billing_settings",
         "n|tbl|billing.client_billing_settings",
@@ -22,27 +16,17 @@
         "n|type|billing.client_billing_settings",
         "n|rel|billing.client_billing_settings_pkey"
       ],
-      "reads": [
-        "n|sch|billing"
-      ]
+      "reads": ["n|sch|billing"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "billing",
-        "invoices",
-        "income_account_id"
-      ],
+      "statementTarget": ["column", "billing", "invoices", "income_account_id"],
       "writes": [
         "s|col|billing.invoices.income_account_id",
         "n|col|billing.invoices.income_account_id",
         "e|col|billing.invoices.income_account_id"
       ],
-      "reads": [
-        "n|tbl|billing.invoices",
-        "n|sch|billing"
-      ]
+      "reads": ["n|tbl|billing.invoices", "n|sch|billing"]
     },
     {
       "statementType": "create_index",
@@ -66,11 +50,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "billing",
-        "client_billing_settings"
-      ],
+      "statementTarget": ["table", "billing", "client_billing_settings"],
       "writes": [
         "s|fk|billing.client_billing_settings.client_billing_settings_organization_id_organizations_id_fkey",
         "n|fk|billing.client_billing_settings.client_billing_settings_organization_id_organizations_id_fkey",
@@ -89,11 +69,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "billing",
-        "client_billing_settings"
-      ],
+      "statementTarget": ["table", "billing", "client_billing_settings"],
       "writes": [
         "s|fk|billing.client_billing_settings.client_billing_settings_client_id_clients_id_fkey",
         "n|fk|billing.client_billing_settings.client_billing_settings_client_id_clients_id_fkey",
@@ -112,11 +88,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "billing",
-        "client_billing_settings"
-      ],
+      "statementTarget": ["table", "billing", "client_billing_settings"],
       "writes": [
         "s|fk|billing.client_billing_settings.client_billing_settings_vat_rate_id_vat_rates_id_fkey",
         "n|fk|billing.client_billing_settings.client_billing_settings_vat_rate_id_vat_rates_id_fkey",
@@ -135,11 +107,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "billing",
-        "client_billing_settings"
-      ],
+      "statementTarget": ["table", "billing", "client_billing_settings"],
       "writes": [
         "s|fk|billing.client_billing_settings.client_billing_settings_bank_relation_id_bank_relations_id_fkey",
         "n|fk|billing.client_billing_settings.client_billing_settings_bank_relation_id_bank_relations_id_fkey",
@@ -158,11 +126,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "billing",
-        "client_billing_settings"
-      ],
+      "statementTarget": ["table", "billing", "client_billing_settings"],
       "writes": [
         "s|fk|billing.client_billing_settings.client_billing_settings_income_account_id_accounts_id_fkey",
         "n|fk|billing.client_billing_settings.client_billing_settings_income_account_id_accounts_id_fkey",
@@ -181,11 +145,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "billing",
-        "invoices"
-      ],
+      "statementTarget": ["table", "billing", "invoices"],
       "writes": [
         "s|fk|billing.invoices.invoices_income_account_id_accounts_id_fkey",
         "n|fk|billing.invoices.invoices_income_account_id_accounts_id_fkey",
@@ -204,11 +164,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "billing",
-        "client_billing_settings"
-      ],
+      "statementTarget": ["table", "billing", "client_billing_settings"],
       "writes": [
         "s|pol|billing.client_billing_settings.client_billing_settings_select_policy",
         "n|pol|billing.client_billing_settings.client_billing_settings_select_policy",
@@ -223,11 +179,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "billing",
-        "client_billing_settings"
-      ],
+      "statementTarget": ["table", "billing", "client_billing_settings"],
       "writes": [
         "s|pol|billing.client_billing_settings.client_billing_settings_update_policy",
         "n|pol|billing.client_billing_settings.client_billing_settings_update_policy",
@@ -242,11 +194,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "billing",
-        "client_billing_settings"
-      ],
+      "statementTarget": ["table", "billing", "client_billing_settings"],
       "writes": [
         "s|pol|billing.client_billing_settings.client_billing_settings_delete_policy",
         "n|pol|billing.client_billing_settings.client_billing_settings_delete_policy",
@@ -261,11 +209,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "billing",
-        "client_billing_settings"
-      ],
+      "statementTarget": ["table", "billing", "client_billing_settings"],
       "writes": [
         "s|pol|billing.client_billing_settings.client_billing_settings_insert_policy",
         "n|pol|billing.client_billing_settings.client_billing_settings_insert_policy",
@@ -280,11 +224,7 @@
     },
     {
       "statementType": "create_policy",
-      "statementTarget": [
-        "table",
-        "billing",
-        "client_billing_settings"
-      ],
+      "statementTarget": ["table", "billing", "client_billing_settings"],
       "writes": [
         "s|pol|billing.client_billing_settings.client_billing_settings_subscription_policy",
         "n|pol|billing.client_billing_settings.client_billing_settings_subscription_policy",
@@ -514,14 +454,10 @@
         "table": "client_billing_settings",
         "name": "client_billing_settings_organization_id_organizations_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "organization_id"
-        ],
+        "columns": ["organization_id"],
         "schemaTo": "core",
         "tableTo": "organizations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -534,14 +470,10 @@
         "table": "client_billing_settings",
         "name": "client_billing_settings_client_id_clients_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "client_id"
-        ],
+        "columns": ["client_id"],
         "schemaTo": "billing",
         "tableTo": "clients",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -554,14 +486,10 @@
         "table": "client_billing_settings",
         "name": "client_billing_settings_vat_rate_id_vat_rates_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "vat_rate_id"
-        ],
+        "columns": ["vat_rate_id"],
         "schemaTo": "core",
         "tableTo": "vat_rates",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -574,14 +502,10 @@
         "table": "client_billing_settings",
         "name": "client_billing_settings_bank_relation_id_bank_relations_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "bank_relation_id"
-        ],
+        "columns": ["bank_relation_id"],
         "schemaTo": "core",
         "tableTo": "bank_relations",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -594,14 +518,10 @@
         "table": "client_billing_settings",
         "name": "client_billing_settings_income_account_id_accounts_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "income_account_id"
-        ],
+        "columns": ["income_account_id"],
         "schemaTo": "ledger",
         "tableTo": "accounts",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -614,14 +534,10 @@
         "table": "invoices",
         "name": "invoices_income_account_id_accounts_id_fkey",
         "nameExplicit": false,
-        "columns": [
-          "income_account_id"
-        ],
+        "columns": ["income_account_id"],
         "schemaTo": "ledger",
         "tableTo": "accounts",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "NO ACTION",
         "onDelete": "NO ACTION",
         "entityType": "fks"
@@ -633,9 +549,7 @@
         "schema": "billing",
         "table": "client_billing_settings",
         "name": "client_billing_settings_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -658,9 +572,7 @@
         "name": "client_billing_settings_select_policy",
         "as": "PERMISSIVE",
         "for": "SELECT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"billing\".\"client_billing_settings\".\"organization_id\" IN (\n  SELECT organization_id FROM core.memberships\n  WHERE user_id = auth.current_user_id()\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -674,9 +586,7 @@
         "name": "client_billing_settings_update_policy",
         "as": "PERMISSIVE",
         "for": "UPDATE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"billing\".\"client_billing_settings\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -690,9 +600,7 @@
         "name": "client_billing_settings_delete_policy",
         "as": "PERMISSIVE",
         "for": "DELETE",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "\"billing\".\"client_billing_settings\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "withCheck": null,
         "entityType": "policies"
@@ -706,9 +614,7 @@
         "name": "client_billing_settings_insert_policy",
         "as": "PERMISSIVE",
         "for": "INSERT",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": null,
         "withCheck": "\"billing\".\"client_billing_settings\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
         "entityType": "policies"
@@ -722,9 +628,7 @@
         "name": "client_billing_settings_subscription_policy",
         "as": "RESTRICTIVE",
         "for": "ALL",
-        "roles": [
-          "authenticated_user"
-        ],
+        "roles": ["authenticated_user"],
         "using": "subscription.organization_subscription_is_valid(\"billing\".\"client_billing_settings\".\"organization_id\")",
         "withCheck": "subscription.organization_subscription_is_valid(\"billing\".\"client_billing_settings\".\"organization_id\")",
         "entityType": "policies"
