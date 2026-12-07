@@ -116,7 +116,7 @@ describe("check_posting_immutable_if_payslip_linked", () => {
       .where(eq(postings.id, debitPostingId))
       .catch((e: unknown) => e);
 
-    expect(causeMessage(error)).toContain("belongs to an payslip-linked journal entry");
+    expect(causeMessage(error)).toContain("belongs to a payslip-linked journal entry");
   });
 
   test("rejects deleting a posting whose journal entry is linked to a payslip", async () => {
@@ -127,7 +127,7 @@ describe("check_posting_immutable_if_payslip_linked", () => {
       .where(eq(postings.id, debitPostingId))
       .catch((e: unknown) => e);
 
-    expect(causeMessage(error)).toContain("belongs to an payslip-linked journal entry");
+    expect(causeMessage(error)).toContain("belongs to a payslip-linked journal entry");
   });
 
   test("allows inserting postings into a journal entry that is not linked to a payslip", async () => {
@@ -190,6 +190,6 @@ describe("check_posting_immutable_if_payslip_linked", () => {
       )
       .catch((e: unknown) => e);
 
-    expect(causeMessage(error)).toContain("belongs to an payslip-linked journal entry");
+    expect(causeMessage(error)).toContain("belongs to a payslip-linked journal entry");
   });
 });
