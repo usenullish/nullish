@@ -8,7 +8,7 @@ import { organizationPolicies } from "../_policies";
 import { SystemAccountPurpose } from "../../constants/accounts-system";
 
 export const systemAccountPurpose = LedgerSchema.enum(
-  "system_account_purpose",
+  "system_account_purpose_v2",
   SystemAccountPurpose,
 );
 

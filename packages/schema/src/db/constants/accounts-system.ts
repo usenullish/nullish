@@ -26,6 +26,19 @@ export enum SystemAccountPurpose {
   TAX_PRE_TAX_CUTS = "tax_pre_tax_cuts", // 1173 (TAX_PRE_TAX_CUTS)
   TAX_PRE_TAX_CORRECTION = "tax_pre_tax_correction", // 1174 (TAX_PRE_TAX_CORRECTION)
 
+  // --- Payroll ---
+  PAYROLL_CLEARING = "payroll_clearing", // 1091
+  SOCIAL_SECURITY_DUE = "social_security_due", // 2271 (AHV, IV, EO, ALV)
+  SOCIAL_SECURITY_EXPENSE = "social_security_expense", // 5700
+  FAMILY_ALLOWANCE_DUE = "family_allowance_due", // 2272 (FAK)
+  FAMILY_ALLOWANCE_EXPENSE = "family_allowance_expense", // 5710
+  ACCIDENT_INSURANCE_DUE = "accident_insurance_due", // 2273 (UVG)
+  ACCIDENT_INSURANCE_EXPENSE = "accident_insurance_expense", // 5730
+  SICKNESS_INSURANCE_DUE = "sickness_insurance_due", // 2274 (KTG)
+  SICKNESS_INSURANCE_EXPENSE = "sickness_insurance_expense", // 5740
+  OCCUPATIONAL_PENSION_DUE = "occupational_pension_due", // 2270 (BVG)
+  OCCUPATIONAL_PENSION_EXPENSE = "occupational_pension_expense", // 5720
+
   // --- Financial, Rounding & Exchange Rates ---
   ROUNDING_DIFFERENCES = "rounding_differences", // 6945 (TAX_ROUNDING_DIFFS)
   EXCHANGE_RATE_LOSSES = "exchange_rate_losses", // 6949 (CURRENCY_EXPENSE)
