@@ -21,6 +21,7 @@ import {
   type QueryPagination,
 } from "@usenullish/nullish-schema/db";
 import { parseCount, parseQueryArgs, parseFilters } from "../_query/helpers";
+import { DbReadonlyRecords } from "./readonly-records";
 
 export type DbRecordsSortField<TTable extends AnyPgTable> = Extract<
   keyof TTable["_"]["columns"],
@@ -36,37 +37,14 @@ export interface DbRecordsFilters<TFilters> {
 export abstract class DbRecords<
   TPrimaryKey extends string,
   TTable extends AnyPgTable & Record<TPrimaryKey | "createdAt" | "updatedAt", AnyPgColumn>,
-> extends DbUserContext {
-  readonly #table: TTable;
-  readonly #pKey: TPrimaryKey;
-
-  readonly #queryArgsSchema: ReturnType<
-    typeof queryArgsSchema<[DbRecordsSortField<TTable>, ...DbRecordsSortField<TTable>[]]>
-  >;
-
-  protected constructor({
-    table,
-    pKey,
-    ...rest
-  }: DbStoreInitArgs & {
-    table: TTable;
-    pKey: TPrimaryKey;
-  }) {
-    super(rest);
-
-    this.#table = table;
-    this.#pKey = pKey;
-
-    // Cast string[] to [string, ...string[]]
-    const fields = Object.keys(getColumns(table)) as [
-      DbRecordsSortField<TTable>,
-      ...DbRecordsSortField<TTable>[],
-    ];
-    this.#queryArgsSchema = queryArgsSchema(fields);
-  }
-
-  protected get _table(): TTable {
-    return this.#table;
+> extends DbReadonlyRecords<TPrimaryKey, TTable> {
+  protected constructor(
+    args: DbStoreInitArgs & {
+      table: TTable;
+      pKey: TPrimaryKey;
+    },
+  ) {
+    super(args);
   }
 
   protected async _queryOneByPKey<PKey, T>({
@@ -76,7 +54,7 @@ export abstract class DbRecords<
     pKey: PKey;
     schema: z.ZodType<T>;
   }): Promise<Result<Option<T>>> {
-    return this._queryOne({ schema, where: eq(this.#table[this.#pKey], pKey) });
+    return this._queryOne({ schema, where: eq(this._table[this._pKey], pKey) });
   }
 
   protected async _queryOne<T>({
@@ -92,7 +70,10 @@ export abstract class DbRecords<
       // assertArrayAtMostOne exists specifically to catch a data-integrity bug
       // and limit: 1 would silently truncate to the first row and hide it
       pagination: { limit: 2, offset: 0 },
-      sort: { field: this.#pKey as unknown as DbRecordsSortField<TTable>, direction: "asc" },
+      sort: {
+        field: this._pKey as unknown as DbRecordsSortField<TTable>,
+        direction: "asc",
+      },
     });
 
     if (result.status === "error") {
@@ -106,51 +87,6 @@ export abstract class DbRecords<
     return await safeExec(async (): Promise<Result<Option<T>>> => {
       assertArrayAtMostOne(data);
       return { status: "success", result: data[0] };
-    });
-  }
-
-  protected async _query<T, TFilters = never>({
-    pagination,
-    sort,
-    count,
-    where,
-    filters,
-    ...rest
-  }: {
-    schema: z.ZodType<T>;
-    where?: SQL;
-    filters?: DbRecordsFilters<TFilters>;
-    count?: QueryCount;
-  } & QueryArgs<DbRecordsSortField<TTable>>): Promise<Result<DbListResult<T>>> {
-    return tryCatch(async () => {
-      const queryArgs = parseQueryArgs({
-        args: { pagination, sort },
-        schema: this.#queryArgsSchema,
-        table: this.#table,
-        pKey: this.#table[this.#pKey],
-      });
-
-      const { where: filtersWhere } = parseFilters(filters);
-
-      const { mode: countMode } = parseCount(count);
-
-      return await this._withAuth(async (tx) => {
-        const data = await selectMany({
-          tx,
-          table: this.#table,
-          ...queryArgs,
-          ...rest,
-          where: and(where, filtersWhere),
-        });
-
-        if (countMode !== "exact") {
-          return { data };
-        }
-
-        const total = await countMany({ tx, table: this.#table, where: and(where, filtersWhere) });
-
-        return { data, pagination: { total } };
-      });
     });
   }
 
@@ -192,7 +128,11 @@ export abstract class DbRecords<
       return { status: "success", result: all };
     }
 
-    return this.#queryAllFrom({ ...rest, offset: offset + QUERY_MAX_PAGINATION, rows: all });
+    return this.#queryAllFrom({
+      ...rest,
+      offset: offset + QUERY_MAX_PAGINATION,
+      rows: all,
+    });
   }
 
   #insert<T>(args: {
@@ -204,7 +144,7 @@ export abstract class DbRecords<
         return insertMany({
           ...args,
           tx,
-          table: this.#table,
+          table: this._table,
         });
       });
     });
@@ -234,17 +174,17 @@ export abstract class DbRecords<
     return tryCatch(async () => {
       return await this._withAuth(async (tx) => {
         const { values, returningSchema } = args;
-        const pKey = args[this.#pKey];
+        const pKey = args[this._pKey];
 
-        await tx.insert(this.#table as AnyPgTable).values({
+        await tx.insert(this._table as AnyPgTable).values({
           ...values,
-          [this.#pKey]: pKey,
+          [this._pKey]: pKey,
         });
 
         const rows = await tx
           .select()
-          .from(this.#table as AnyPgTable)
-          .where(eq(this.#table[this.#pKey], pKey));
+          .from(this._table as AnyPgTable)
+          .where(eq(this._table[this._pKey], pKey));
 
         return rows.map((row) => returningSchema.parse(row));
       });
@@ -277,7 +217,7 @@ export abstract class DbRecords<
   }): Promise<Result<T[]>> {
     return this.#updateBy({
       ...rest,
-      where: eq(this.#table[this.#pKey], pKey),
+      where: eq(this._table[this._pKey], pKey),
     });
   }
 
@@ -293,7 +233,7 @@ export abstract class DbRecords<
         return updateMany({
           ...args,
           tx,
-          table: this.#table,
+          table: this._table,
         });
       });
     });
@@ -348,9 +288,9 @@ export abstract class DbRecords<
       return await this._withAuth(async (tx) => {
         return await deleteMany({
           tx,
-          table: this.#table,
+          table: this._table,
           returningSchema,
-          where: eq(this.#table[this.#pKey], pKey),
+          where: eq(this._table[this._pKey], pKey),
         });
       });
     });
