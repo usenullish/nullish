@@ -1,5 +1,9 @@
 /**
  * The contributions whose rates are set by law, the same for every organization and employee.
+ *
+ * In other words, the rates of these contributions are the same for every organization and are
+ * provided by nullish (through an SQL seed).
+ *
  * @see Swissdec ELM 6.0.1, Richtlinien für Lohndatenverarbeitung, Kap. 8.1 AHV/ALV
  */
 export enum StatutoryContribution {
@@ -10,9 +14,12 @@ export enum StatutoryContribution {
 /**
  * The contributions whose rates are set by the contracts of the organization with its fund and
  * insurers.
+ *
+ * In other words, these rates are specific to each organization.
+ *
  * @see Swissdec ELM 6.0.1, Richtlinien für Lohndatenverarbeitung, Kap. 8 Versicherungen
  */
-export enum Contribution {
+export enum OrganizationContribution {
   // AHV-Verwaltungskosten: charged by the compensation fund at its own rate, calculated on the
   // AHV/IV/EO contributions rather than on the salary
   SOCIAL_SECURITY_ADMIN_COSTS = "social_security_admin_costs",
@@ -20,6 +27,27 @@ export enum Contribution {
   OCCUPATIONAL_ACCIDENT_INSURANCE = "occupational_accident_insurance", // BUV
   NON_OCCUPATIONAL_ACCIDENT_INSURANCE = "non_occupational_accident_insurance", // NBUV
   SICKNESS_INSURANCE = "sickness_insurance", // KTG
+}
+
+/**
+ * The contributions whose amounts are set per person, e.g. the BVG contributions the pension fund
+ * calculates for each insured person.
+ *
+ * In other words, these amounts are specific to each employee.
+ *
+ * @see Swissdec ELM 6.0.1, Richtlinien für Lohndatenverarbeitung, Kap. 8.6.6.4 BVG-Beitrag
+ */
+export enum IndividualContribution {
+  OCCUPATIONAL_PENSION = "occupational_pension", // BVG
+}
+
+/**
+ * The period an individual contribution amount covers, e.g. the monthly amount entered by hand or
+ * the yearly amount the pension fund sends (BVG-Jahresbeitrag).
+ */
+export enum ContributionPeriodicity {
+  MONTHLY = "monthly",
+  YEARLY = "yearly",
 }
 
 /**

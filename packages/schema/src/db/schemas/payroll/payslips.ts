@@ -9,7 +9,8 @@ import { date } from "../_temporal";
 import { currencyValue } from "../_currency";
 import { employmentIdReference } from "./employments";
 import { wageTypeIdReference } from "./wage-types";
-import { contributionPayer, contributionRateIdReference } from "./contributions";
+import { contributionPayer } from "./contributions";
+import { organizationContributionRateIdReference } from "./organization-contribution-rates";
 import { statutoryContributionRateIdReference } from "./statutory-contribution-rates";
 import { PayslipStatus } from "../../constants/payslips";
 import { QUANTITY_DECIMALS } from "../../constants/invoices";
@@ -135,7 +136,7 @@ export const PayslipContributionsSchema = PayrollSchema.table(
     id: primaryKey(),
     organizationId: organizationIdReference(),
     payslipId: payslipIdCascadeReference(),
-    contributionRateId: contributionRateIdReference(),
+    organizationContributionRateId: organizationContributionRateIdReference(),
     ...contributionFields(),
     ...auditFields(),
   },

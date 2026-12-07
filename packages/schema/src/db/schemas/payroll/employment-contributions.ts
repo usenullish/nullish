@@ -5,7 +5,7 @@ import * as pg from "drizzle-orm/pg-core";
 import { auditFields } from "../_audit";
 import { organizationPolicies } from "../_policies";
 import { employmentIdCascadeReference } from "./employments";
-import { contribution } from "./contributions";
+import { organizationContribution } from "./organization-contribution-rates";
 
 /**
  * The contributions an employment is subject to, each with the code of its contract if it has one,
@@ -21,9 +21,9 @@ export const EmploymentContributionsSchema = PayrollSchema.table(
     id: primaryKey(),
     organizationId: organizationIdReference(),
     employmentId: employmentIdCascadeReference(),
-    contribution: contribution().notNull(),
+    contribution: organizationContribution().notNull(),
     // The code of the contract the employment is insured in, matching the code of its rates
-    // (see contribution_rates.code)
+    // (see organization_contribution_rates.code)
     code: pg.text(),
     ...auditFields(),
   },
