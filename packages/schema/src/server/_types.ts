@@ -220,6 +220,50 @@ interface Api {
       >;
     };
   };
+  OrganizationContributionRates: {
+    Server: {
+      GetOrganizationContributionRatesRequest: z.input<
+        typeof ApiSchema.OrganizationContributionRates.GetOrganizationContributionRatesRequestSchema
+      >;
+      GetOrganizationContributionRatesResponse: z.input<
+        typeof ApiSchema.OrganizationContributionRates.GetOrganizationContributionRatesResponseSchema
+      >;
+      GetOrganizationContributionRateResponse: z.input<
+        typeof ApiSchema.OrganizationContributionRates.GetOrganizationContributionRateResponseSchema
+      >;
+      CreateOrganizationContributionRateRequest: typeof ApiSchema.OrganizationContributionRates.CreateOrganizationContributionRateRequestSchema;
+      CreateOrganizationContributionRateResponse: z.input<
+        typeof ApiSchema.OrganizationContributionRates.CreateOrganizationContributionRateResponseSchema
+      >;
+      UpdateOrganizationContributionRateRequest: typeof ApiSchema.OrganizationContributionRates.UpdateOrganizationContributionRateRequestSchema;
+      UpdateOrganizationContributionRateResponse: z.input<
+        typeof ApiSchema.OrganizationContributionRates.UpdateOrganizationContributionRateResponseSchema
+      >;
+    };
+    Client: {
+      OrganizationContributionRate: z.infer<
+        typeof ApiSchema.OrganizationContributionRates.OrganizationContributionRatesResponseSchema
+      >;
+      GetOrganizationContributionRatesResponse: z.infer<
+        typeof ApiSchema.OrganizationContributionRates.GetOrganizationContributionRatesResponseSchema
+      >;
+      GetOrganizationContributionRateResponse: z.infer<
+        typeof ApiSchema.OrganizationContributionRates.GetOrganizationContributionRateResponseSchema
+      >;
+      CreateOrganizationContributionRateBody: z.infer<
+        typeof ApiSchema.OrganizationContributionRates.CreateOrganizationContributionRateRequestSchema
+      >;
+      CreateOrganizationContributionRateResponse: z.infer<
+        typeof ApiSchema.OrganizationContributionRates.CreateOrganizationContributionRateResponseSchema
+      >;
+      UpdateOrganizationContributionRateBody: z.infer<
+        typeof ApiSchema.OrganizationContributionRates.UpdateOrganizationContributionRateRequestSchema
+      >;
+      UpdateOrganizationContributionRateResponse: z.infer<
+        typeof ApiSchema.OrganizationContributionRates.UpdateOrganizationContributionRateResponseSchema
+      >;
+    };
+  };
   VatPeriods: {
     Server: {
       GetVatPeriodsRequest: z.input<typeof ApiSchema.VatPeriods.GetVatPeriodsRequestSchema>;

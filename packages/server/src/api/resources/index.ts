@@ -4,6 +4,7 @@ import { VatSettingsHandlers } from "./_organizations+vat+settings";
 import { VatMethodsHandlers } from "./_organizations+vat+methods";
 import { VatRatesHandlers } from "./_organizations+vat+rates";
 import { ContributionRateSummariesHandlers } from "./_organizations+payroll+contribution-rate-summaries";
+import { OrganizationContributionRatesHandlers } from "./_organizations+payroll+contribution-rates";
 import { VatPeriodsHandlers } from "./_organizations+vat+periods";
 import { AccountsHandlers } from "./_organizations+accounts";
 import { PeriodsHandlers } from "./_organizations+periods";
@@ -101,6 +102,7 @@ const RESOURCES = [
   VatPeriodsHandlers,
   VatMethodSummariesHandlers,
   ContributionRateSummariesHandlers,
+  OrganizationContributionRatesHandlers,
   AccountingSettingsHandlers,
   BillingSettingsHandlers,
   SubscriptionSummariesHandlers,
