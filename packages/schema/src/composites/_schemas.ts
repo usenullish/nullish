@@ -12,6 +12,7 @@ import * as SubscriptionSummariesSchema from "./schemas/subscription-summaries";
 import * as CustomPlansSchema from "./schemas/custom-plans";
 import * as ContributionRateSummariesSchema from "./schemas/contribution-rate-summaries";
 import * as WageTypeSummariesSchema from "./schemas/wage-type-summaries";
+import * as WageTypesSchema from "./schemas/wage-types";
 
 const CompositesSchema = {
   JournalSchema,
@@ -28,6 +29,7 @@ const CompositesSchema = {
   CustomPlansSchema,
   ContributionRateSummariesSchema,
   WageTypeSummariesSchema,
+  WageTypesSchema,
 };
 
 export { CompositesSchema };

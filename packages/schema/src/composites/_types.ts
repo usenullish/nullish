@@ -58,6 +58,11 @@ interface Composites {
     Select: z.infer<typeof CompositesSchema.WageTypeSummariesSchema.SelectWageTypeSummariesSchema>;
     Filter: z.infer<typeof CompositesSchema.WageTypeSummariesSchema.FilterWageTypeSummariesSchema>;
   };
+  WageTypes: {
+    Select: z.infer<typeof CompositesSchema.WageTypesSchema.SelectWageTypesSchema>;
+    Insert: z.infer<typeof CompositesSchema.WageTypesSchema.InsertWageTypesSchema>;
+    Update: z.infer<typeof CompositesSchema.WageTypesSchema.UpdateWageTypesSchema>;
+  };
   DatasetSummaries: {
     Select: z.infer<typeof CompositesSchema.DatasetSummariesSchema.SelectDatasetSummariesSchema>;
     Filter: z.infer<typeof CompositesSchema.DatasetSummariesSchema.FilterDatasetSummariesSchema>;
