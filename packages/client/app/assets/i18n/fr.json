@@ -1768,7 +1768,68 @@
   },
   "employees": {
     "text": {
-      "empty": "Aucun collaborateur pour le moment."
+      "empty": "Aucun collaborateur pour le moment.",
+      "details": "Collaborateur",
+      "edit_title": "Modifier le collaborateur",
+      "delete_title": "Supprimer {name} ?",
+      "delete_description": "Le collaborateur, ses emplois et ses comptes bancaires sont supprimés. Un collaborateur avec des fiches de salaire ne peut pas être supprimé. Cette action est irréversible."
+    },
+    "action": {
+      "create": "Ajouter un collaborateur"
+    },
+    "state": {
+      "creating": "Ajout…"
+    },
+    "toast": {
+      "create_error": "Le collaborateur n'a pas pu être ajouté.",
+      "update_error": "Le collaborateur n'a pas pu être enregistré.",
+      "delete_success": "Le collaborateur est supprimé.",
+      "delete_error": "Le collaborateur n'a pas pu être supprimé."
+    },
+    "label": {
+      "legal_sex": "Sexe légal",
+      "select_legal_sex": "Choisir un sexe",
+      "born_on": "Date de naissance",
+      "nationality": "Nationalité",
+      "residence_category": "Permis de séjour",
+      "select_residence_category": "Choisir un permis",
+      "civil_status": "État civil",
+      "civil_status_on": "Depuis le",
+      "social_insurance_number": "Numéro AVS",
+      "withholding_tax_code": "Barème",
+      "withholding_tax_code_placeholder": "p. ex. A0N",
+      "person": "Personne",
+      "nationality_and_civil_status": "Nationalité et état civil",
+      "withholding_tax": "Impôt à la source"
+    },
+    "legal_sex": {
+      "female": "Féminin",
+      "male": "Masculin"
+    },
+    "civil_status": {
+      "unknown": "Inconnu",
+      "single": "Célibataire",
+      "married": "Marié",
+      "widowed": "Veuf",
+      "divorced": "Divorcé",
+      "separated": "Séparé",
+      "registered_partnership": "Partenariat enregistré",
+      "partnership_dissolved_by_law": "Partenariat dissous judiciairement",
+      "partnership_dissolved_by_death": "Partenariat dissous par décès",
+      "partnership_dissolved_by_declaration_of_lost": "Partenariat dissous ensuite de déclaration d'absence"
+    },
+    "residence_category": {
+      "short_term": "Autorisation de courte durée (L)",
+      "annual": "Autorisation de séjour (B)",
+      "settled": "Autorisation d'établissement (C)",
+      "resident_with_gainful_employment": "Autorisation de séjour avec activité lucrative (Ci)",
+      "cross_border": "Autorisation frontalière (G)",
+      "asylum_seeker": "Requérant d'asile (N)",
+      "need_for_protection": "Personne à protéger (S)",
+      "provisionally_admitted": "Admission provisoire (F)",
+      "notification_procedure_90_days": "Procédure d'annonce, activité de courte durée (90 jours)",
+      "notification_procedure_120_days": "Procédure d'annonce, activité de courte durée (120 jours)",
+      "others_not_swiss": "Autre (non suisse)"
     }
   }
 }

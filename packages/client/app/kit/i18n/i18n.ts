@@ -1606,7 +1606,65 @@ const I18nWage_typesSchema = z.strictObject({
   }),
 });
 
-const I18nEmployeesSchema = z.strictObject({ text: z.strictObject({ empty: z.string() }) });
+const I18nEmployeesSchema = z.strictObject({
+  text: z.strictObject({
+    empty: z.string(),
+    details: z.string(),
+    edit_title: z.string(),
+    delete_title: z.string(),
+    delete_description: z.string(),
+  }),
+  action: z.strictObject({ create: z.string() }),
+  state: z.strictObject({ creating: z.string() }),
+  toast: z.strictObject({
+    create_error: z.string(),
+    update_error: z.string(),
+    delete_success: z.string(),
+    delete_error: z.string(),
+  }),
+  label: z.strictObject({
+    legal_sex: z.string(),
+    select_legal_sex: z.string(),
+    born_on: z.string(),
+    nationality: z.string(),
+    residence_category: z.string(),
+    select_residence_category: z.string(),
+    civil_status: z.string(),
+    civil_status_on: z.string(),
+    social_insurance_number: z.string(),
+    withholding_tax_code: z.string(),
+    withholding_tax_code_placeholder: z.string(),
+    person: z.string(),
+    nationality_and_civil_status: z.string(),
+    withholding_tax: z.string(),
+  }),
+  legal_sex: z.strictObject({ female: z.string(), male: z.string() }),
+  civil_status: z.strictObject({
+    unknown: z.string(),
+    single: z.string(),
+    married: z.string(),
+    widowed: z.string(),
+    divorced: z.string(),
+    separated: z.string(),
+    registered_partnership: z.string(),
+    partnership_dissolved_by_law: z.string(),
+    partnership_dissolved_by_death: z.string(),
+    partnership_dissolved_by_declaration_of_lost: z.string(),
+  }),
+  residence_category: z.strictObject({
+    short_term: z.string(),
+    annual: z.string(),
+    settled: z.string(),
+    resident_with_gainful_employment: z.string(),
+    cross_border: z.string(),
+    asylum_seeker: z.string(),
+    need_for_protection: z.string(),
+    provisionally_admitted: z.string(),
+    notification_procedure_90_days: z.string(),
+    notification_procedure_120_days: z.string(),
+    others_not_swiss: z.string(),
+  }),
+});
 
 export const I18nSchema = z.strictObject({
   core: I18nCoreSchema,

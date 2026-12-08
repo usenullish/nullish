@@ -9,6 +9,9 @@ import {
 } from "~/ui/components/table";
 import { SortableHeader } from "~/components/core/sortable-header";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { useOrganization } from "~/context/contexts/organization.context";
+import { EmployeeActions } from "~/components/payroll/employees/list/employee-actions";
+import { PayrollPath } from "~/navigation";
 
 export const EmployeesTable = ({
   employees,
@@ -16,6 +19,10 @@ export const EmployeesTable = ({
   employees: Api["Employees"]["Client"]["GetEmployeesResponse"]["data"];
 }) => {
   const { i18n } = useI18n();
+  const organization = useOrganization();
+
+  const employeePath = (id: string) =>
+    PayrollPath.create({ organizationId: organization.id }).to({ path: `/employees/${id}` });
 
   return (
     <Table>
@@ -25,13 +32,14 @@ export const EmployeesTable = ({
           <SortableHeader field="firstName" label={i18n.contacts.label.first_name} />
           <SortableHeader field="email" label={i18n.core.label.email} />
           <TableHead>{i18n.core.label.phone}</TableHead>
+          <TableHead className="w-px" />
         </TableRow>
       </TableHeader>
 
       <TableBody>
         {employees.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={4} className="text-muted-foreground">
+            <TableCell colSpan={5} className="text-muted-foreground">
               {i18n.employees.text.empty}
             </TableCell>
           </TableRow>
@@ -42,6 +50,9 @@ export const EmployeesTable = ({
               <TableCell className="whitespace-normal">{employee.firstName}</TableCell>
               <TableCell>{employee.email}</TableCell>
               <TableCell>{employee.phone}</TableCell>
+              <TableCell className="w-px">
+                <EmployeeActions employee={employee} employeePath={employeePath(employee.id)} />
+              </TableCell>
             </TableRow>
           ))
         )}

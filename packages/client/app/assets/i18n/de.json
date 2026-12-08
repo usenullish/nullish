@@ -1768,7 +1768,68 @@
   },
   "employees": {
     "text": {
-      "empty": "Noch keine Mitarbeitenden."
+      "empty": "Noch keine Mitarbeitenden.",
+      "details": "Mitarbeitende",
+      "edit_title": "Mitarbeitende bearbeiten",
+      "delete_title": "{name} löschen?",
+      "delete_description": "Die Person, ihre Anstellungen und Bankverbindungen werden gelöscht. Eine Person mit Lohnabrechnungen kann nicht gelöscht werden. Diese Aktion kann nicht rückgängig gemacht werden."
+    },
+    "action": {
+      "create": "Mitarbeitende hinzufügen"
+    },
+    "state": {
+      "creating": "Wird hinzugefügt…"
+    },
+    "toast": {
+      "create_error": "Die Person konnte nicht hinzugefügt werden.",
+      "update_error": "Die Person konnte nicht gespeichert werden.",
+      "delete_success": "Die Person wurde gelöscht.",
+      "delete_error": "Die Person konnte nicht gelöscht werden."
+    },
+    "label": {
+      "legal_sex": "Rechtliches Geschlecht",
+      "select_legal_sex": "Geschlecht auswählen",
+      "born_on": "Geburtsdatum",
+      "nationality": "Nationalität",
+      "residence_category": "Aufenthaltsbewilligung",
+      "select_residence_category": "Bewilligung auswählen",
+      "civil_status": "Zivilstand",
+      "civil_status_on": "Seit",
+      "social_insurance_number": "AHV-Nummer",
+      "withholding_tax_code": "Tarif",
+      "withholding_tax_code_placeholder": "z. B. A0N",
+      "person": "Person",
+      "nationality_and_civil_status": "Nationalität und Zivilstand",
+      "withholding_tax": "Quellensteuer"
+    },
+    "legal_sex": {
+      "female": "Weiblich",
+      "male": "Männlich"
+    },
+    "civil_status": {
+      "unknown": "Unbekannt",
+      "single": "Ledig",
+      "married": "Verheiratet",
+      "widowed": "Verwitwet",
+      "divorced": "Geschieden",
+      "separated": "Getrennt",
+      "registered_partnership": "Eingetragene Partnerschaft",
+      "partnership_dissolved_by_law": "Gerichtlich aufgelöste Partnerschaft",
+      "partnership_dissolved_by_death": "Durch Tod aufgelöste Partnerschaft",
+      "partnership_dissolved_by_declaration_of_lost": "Durch Verschollenerklärung aufgelöste Partnerschaft"
+    },
+    "residence_category": {
+      "short_term": "Kurzaufenthalter (L)",
+      "annual": "Jahresaufenthalter (B)",
+      "settled": "Niedergelassene (C)",
+      "resident_with_gainful_employment": "Aufenthaltsbewilligung mit Erwerbstätigkeit (Ci)",
+      "cross_border": "Grenzgänger (G)",
+      "asylum_seeker": "Asylsuchende (N)",
+      "need_for_protection": "Schutzbedürftige (S)",
+      "provisionally_admitted": "Vorläufig Aufgenommene (F)",
+      "notification_procedure_90_days": "Meldeverfahren, kurzfristige Erwerbstätigkeit (90 Tage)",
+      "notification_procedure_120_days": "Meldeverfahren, kurzfristige Erwerbstätigkeit (120 Tage)",
+      "others_not_swiss": "Andere (nicht Schweizer)"
     }
   }
 }

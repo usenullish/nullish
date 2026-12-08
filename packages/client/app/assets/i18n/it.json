@@ -1768,7 +1768,68 @@
   },
   "employees": {
     "text": {
-      "empty": "Nessun collaboratore per ora."
+      "empty": "Nessun collaboratore per ora.",
+      "details": "Collaboratore",
+      "edit_title": "Modifica collaboratore",
+      "delete_title": "Eliminare {name}?",
+      "delete_description": "Il collaboratore, i suoi impieghi e i suoi conti bancari vengono eliminati. Un collaboratore con conteggi salariali non può essere eliminato. Questa azione è irreversibile."
+    },
+    "action": {
+      "create": "Aggiungi un collaboratore"
+    },
+    "state": {
+      "creating": "Aggiunta…"
+    },
+    "toast": {
+      "create_error": "Non è stato possibile aggiungere il collaboratore.",
+      "update_error": "Impossibile salvare il collaboratore.",
+      "delete_success": "Il collaboratore è stato eliminato.",
+      "delete_error": "Non è stato possibile eliminare il collaboratore."
+    },
+    "label": {
+      "legal_sex": "Sesso legale",
+      "select_legal_sex": "Seleziona un sesso",
+      "born_on": "Data di nascita",
+      "nationality": "Nazionalità",
+      "residence_category": "Permesso di soggiorno",
+      "select_residence_category": "Seleziona un permesso",
+      "civil_status": "Stato civile",
+      "civil_status_on": "Dal",
+      "social_insurance_number": "Numero AVS",
+      "withholding_tax_code": "Tariffa",
+      "withholding_tax_code_placeholder": "ad es. A0N",
+      "person": "Persona",
+      "nationality_and_civil_status": "Nazionalità e stato civile",
+      "withholding_tax": "Imposta alla fonte"
+    },
+    "legal_sex": {
+      "female": "Femminile",
+      "male": "Maschile"
+    },
+    "civil_status": {
+      "unknown": "Sconosciuto",
+      "single": "Celibe/nubile",
+      "married": "Coniugato",
+      "widowed": "Vedovo",
+      "divorced": "Divorziato",
+      "separated": "Separato",
+      "registered_partnership": "Unione domestica registrata",
+      "partnership_dissolved_by_law": "Unione domestica sciolta giudizialmente",
+      "partnership_dissolved_by_death": "Unione domestica sciolta per decesso",
+      "partnership_dissolved_by_declaration_of_lost": "Unione domestica sciolta per dichiarazione di scomparsa"
+    },
+    "residence_category": {
+      "short_term": "Permesso di breve durata (L)",
+      "annual": "Permesso di dimora (B)",
+      "settled": "Permesso di domicilio (C)",
+      "resident_with_gainful_employment": "Permesso di dimora con attività lucrativa (Ci)",
+      "cross_border": "Permesso per frontalieri (G)",
+      "asylum_seeker": "Richiedente l'asilo (N)",
+      "need_for_protection": "Persona bisognosa di protezione (S)",
+      "provisionally_admitted": "Ammissione provvisoria (F)",
+      "notification_procedure_90_days": "Procedura di notifica, attività di breve durata (90 giorni)",
+      "notification_procedure_120_days": "Procedura di notifica, attività di breve durata (120 giorni)",
+      "others_not_swiss": "Altro (non svizzero)"
     }
   }
 }

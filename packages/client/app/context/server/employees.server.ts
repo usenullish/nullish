@@ -15,6 +15,19 @@ export class EmployeesServer extends ServerLoader {
     return new EmployeesServer({ context: "employees" });
   }
 
+  async getEmployee(
+    args: LoaderFunctionArgs,
+  ): Promise<Option<Api["Employees"]["Client"]["GetEmployeeResponse"]>> {
+    return await this._loadNestedWithId({
+      args,
+      errorFallbackMsgs: {
+        load: "Unexpected error while loading the employee",
+        missingId: "Missing employee ID",
+      },
+      loaderWithIdsFn: this.#service.getById,
+    });
+  }
+
   async listEmployees(
     args: LoaderFunctionArgs,
   ): Promise<Option<Api["Employees"]["Client"]["GetEmployeesResponse"]>> {

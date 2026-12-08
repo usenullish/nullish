@@ -21,10 +21,12 @@ export const CountryCombobox = ({
   id,
   name,
   defaultValue,
+  onValueChange,
 }: {
   id: string;
   name: string;
   defaultValue: Nullable<string>;
+  onValueChange?: (code: Nullable<string>) => void;
 }) => {
   const { i18n } = useI18n();
   const formatCountry = useFormatCountry();
@@ -51,7 +53,10 @@ export const CountryCombobox = ({
       items={countries}
       name={name}
       value={selected}
-      onValueChange={(country: Nullable<Country>) => setCode(country?.code ?? null)}
+      onValueChange={(country: Nullable<Country>) => {
+        setCode(country?.code ?? null);
+        onValueChange?.(country?.code ?? null);
+      }}
       itemToStringLabel={({ name }: Country) => name}
       itemToStringValue={({ code }: Country) => code}
       isItemEqualToValue={(item: Country, value: Country) => item.code === value.code}

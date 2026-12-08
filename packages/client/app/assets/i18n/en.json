@@ -1768,7 +1768,68 @@
   },
   "employees": {
     "text": {
-      "empty": "No employees yet."
+      "empty": "No employees yet.",
+      "details": "Employee",
+      "edit_title": "Edit employee",
+      "delete_title": "Delete {name}?",
+      "delete_description": "The employee, their employments and bank accounts are deleted. An employee with payslips cannot be deleted. This action is irreversible."
+    },
+    "action": {
+      "create": "Add an employee"
+    },
+    "state": {
+      "creating": "Adding…"
+    },
+    "toast": {
+      "create_error": "The employee could not be added.",
+      "update_error": "The employee could not be saved.",
+      "delete_success": "The employee is deleted.",
+      "delete_error": "The employee could not be deleted."
+    },
+    "label": {
+      "legal_sex": "Legal sex",
+      "select_legal_sex": "Select a legal sex",
+      "born_on": "Date of birth",
+      "nationality": "Nationality",
+      "residence_category": "Residence permit",
+      "select_residence_category": "Select a permit",
+      "civil_status": "Civil status",
+      "civil_status_on": "Since",
+      "social_insurance_number": "AHV number",
+      "withholding_tax_code": "Tariff",
+      "withholding_tax_code_placeholder": "e.g. A0N",
+      "person": "Person",
+      "nationality_and_civil_status": "Nationality and civil status",
+      "withholding_tax": "Withholding tax"
+    },
+    "legal_sex": {
+      "female": "Female",
+      "male": "Male"
+    },
+    "civil_status": {
+      "unknown": "Unknown",
+      "single": "Single",
+      "married": "Married",
+      "widowed": "Widowed",
+      "divorced": "Divorced",
+      "separated": "Separated",
+      "registered_partnership": "Registered partnership",
+      "partnership_dissolved_by_law": "Partnership dissolved by court",
+      "partnership_dissolved_by_death": "Partnership dissolved by death",
+      "partnership_dissolved_by_declaration_of_lost": "Partnership dissolved by declaration of disappearance"
+    },
+    "residence_category": {
+      "short_term": "Short-term permit (L)",
+      "annual": "Residence permit (B)",
+      "settled": "Settlement permit (C)",
+      "resident_with_gainful_employment": "Residence permit with gainful employment (Ci)",
+      "cross_border": "Cross-border commuter permit (G)",
+      "asylum_seeker": "Asylum seeker (N)",
+      "need_for_protection": "Person in need of protection (S)",
+      "provisionally_admitted": "Provisionally admitted (F)",
+      "notification_procedure_90_days": "Notification procedure, short-term work (90 days)",
+      "notification_procedure_120_days": "Notification procedure, short-term work (120 days)",
+      "others_not_swiss": "Other (not Swiss)"
     }
   }
 }
