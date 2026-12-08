@@ -4,11 +4,11 @@ import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
 import {
   ContributionPayer,
-  ContributionRateType,
   DbSchema,
   OrganizationContribution,
   StatutoryContribution,
 } from "@usenullish/nullish-schema/db";
+import { ContributionRateType } from "@usenullish/nullish-schema/composites";
 import { DbCollectionContributionRateSummaries } from "../../../src/payroll/composites/contribution-rate-summaries";
 import { envDbUrl } from "@usenullish/nullish-env";
 import {

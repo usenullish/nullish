@@ -40,6 +40,7 @@ import * as SubscriptionReferencesSchema from "./schemas/subscription/subscripti
 import * as SubscriptionTaxRatesSchema from "./schemas/subscription/subscription-tax-rates";
 import * as DatasetsSchema from "./schemas/migration/datasets";
 import * as InstanceRulesSchema from "./schemas/instance/instance-rules";
+import * as ContributionRatesSchema from "./schemas/payroll/contribution-rates";
 
 const RecordsSchema = {
   Auth: {
@@ -103,6 +104,9 @@ const RecordsSchema = {
   },
   Instance: {
     InstanceRulesSchema,
+  },
+  Payroll: {
+    ContributionRatesSchema,
   },
 };
 
