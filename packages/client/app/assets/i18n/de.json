@@ -1634,10 +1634,16 @@
       "account": "Konto",
       "gross_salary": "Bruttolohn",
       "certificate_box": "Lohnausweis",
-      "contributions": "Pflichtig für"
+      "contributions": "Pflichtig für",
+      "select_kind": "Art auswählen",
+      "in_gross_salary": "Zählt zum Bruttolohn",
+      "no_certificate_box": "Keine"
     },
     "text": {
-      "system": "Lohnbuchhaltung"
+      "system": "Lohnbuchhaltung",
+      "edit": "Lohnart bearbeiten",
+      "delete_title": "{name} löschen?",
+      "delete_description": "Die Lohnart wird gelöscht. Diese Aktion kann nicht rückgängig gemacht werden."
     },
     "kind": {
       "earning": "Zulage",
@@ -1667,6 +1673,38 @@
       "social_security": "Sozialversicherungen (AHV/IV/EO/ALV)",
       "accident_insurance": "Unfallversicherung (UVG)",
       "sickness_insurance": "Krankentaggeld (KTG)"
+    },
+    "action": {
+      "create": "Lohnart hinzufügen"
+    },
+    "state": {
+      "creating": "Wird hinzugefügt…"
+    },
+    "toast": {
+      "create_error": "Die Lohnart konnte nicht hinzugefügt werden.",
+      "update_error": "Die Lohnart konnte nicht gespeichert werden.",
+      "delete_success": "Die Lohnart wurde gelöscht.",
+      "delete_error": "Die Lohnart konnte nicht gelöscht werden."
+    },
+    "certificate_boxes": {
+      "box_1": "Lohn",
+      "box_2_1": "Verpflegung und Unterkunft",
+      "box_2_2": "Privatanteil Geschäftsfahrzeug",
+      "box_2_3": "Andere Gehaltsnebenleistungen",
+      "box_3": "Unregelmässige Leistungen",
+      "box_4": "Kapitalleistungen",
+      "box_5": "Beteiligungsrechte",
+      "box_6": "Verwaltungsratsentschädigungen",
+      "box_7": "Andere Leistungen",
+      "box_9": "Beiträge AHV/IV/EO/ALV/NBUV",
+      "box_10_1": "Ordentliche Beiträge für die berufliche Vorsorge",
+      "box_10_2": "Beiträge für den Einkauf in die berufliche Vorsorge",
+      "box_12": "Quellensteuerabzug",
+      "box_13_1_1": "Effektive Reise-, Verpflegungs- und Übernachtungsspesen",
+      "box_13_1_2": "Übrige effektive Spesen",
+      "box_13_2_1": "Pauschale Repräsentationsspesen",
+      "box_13_2_2": "Pauschale Autospesen",
+      "box_13_2_3": "Übrige Pauschalspesen"
     }
   }
 }

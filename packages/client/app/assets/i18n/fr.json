@@ -1634,10 +1634,16 @@
       "account": "Compte",
       "gross_salary": "Salaire brut",
       "certificate_box": "Certificat de salaire",
-      "contributions": "Soumis à"
+      "contributions": "Soumis à",
+      "select_kind": "Choisir un type",
+      "in_gross_salary": "Inclus dans le salaire brut",
+      "no_certificate_box": "Aucune"
     },
     "text": {
-      "system": "Salaires"
+      "system": "Salaires",
+      "edit": "Modifier le genre de salaire",
+      "delete_title": "Supprimer {name} ?",
+      "delete_description": "Le genre de salaire est supprimé. Cette action est irréversible."
     },
     "kind": {
       "earning": "Gain",
@@ -1667,6 +1673,38 @@
       "social_security": "Assurances sociales (AVS/AI/APG/AC)",
       "accident_insurance": "Assurance-accidents (LAA)",
       "sickness_insurance": "Indemnités journalières maladie (IJM)"
+    },
+    "action": {
+      "create": "Ajouter un genre de salaire"
+    },
+    "state": {
+      "creating": "Ajout…"
+    },
+    "toast": {
+      "create_error": "Le genre de salaire n'a pas pu être ajouté.",
+      "update_error": "Le genre de salaire n'a pas pu être enregistré.",
+      "delete_success": "Le genre de salaire est supprimé.",
+      "delete_error": "Le genre de salaire n'a pas pu être supprimé."
+    },
+    "certificate_boxes": {
+      "box_1": "Salaire",
+      "box_2_1": "Pension et logement",
+      "box_2_2": "Part privée pour le véhicule de service",
+      "box_2_3": "Autres prestations salariales accessoires",
+      "box_3": "Prestations non périodiques",
+      "box_4": "Prestations en capital",
+      "box_5": "Droits de participation",
+      "box_6": "Indemnités des membres de conseils d'administration",
+      "box_7": "Autres prestations",
+      "box_9": "Cotisations AVS/AI/APG/AC/AANP",
+      "box_10_1": "Cotisations ordinaires à la prévoyance professionnelle",
+      "box_10_2": "Cotisations pour le rachat dans la prévoyance professionnelle",
+      "box_12": "Retenue de l'impôt à la source",
+      "box_13_1_1": "Frais effectifs de voyage, de repas et de nuitée",
+      "box_13_1_2": "Autres frais effectifs",
+      "box_13_2_1": "Frais forfaitaires de représentation",
+      "box_13_2_2": "Frais forfaitaires de voiture",
+      "box_13_2_3": "Autres frais forfaitaires"
     }
   }
 }

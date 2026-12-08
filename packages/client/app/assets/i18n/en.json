@@ -1634,10 +1634,16 @@
       "account": "Account",
       "gross_salary": "Gross salary",
       "certificate_box": "Salary certificate",
-      "contributions": "Subject to"
+      "contributions": "Subject to",
+      "select_kind": "Select a type",
+      "in_gross_salary": "Counts in the gross salary",
+      "no_certificate_box": "None"
     },
     "text": {
-      "system": "Payroll"
+      "system": "Payroll",
+      "edit": "Edit wage type",
+      "delete_title": "Delete {name}?",
+      "delete_description": "The wage type is deleted. This action is irreversible."
     },
     "kind": {
       "earning": "Earning",
@@ -1667,6 +1673,38 @@
       "social_security": "Social security (AHV/IV/EO/ALV)",
       "accident_insurance": "Accident insurance (UVG)",
       "sickness_insurance": "Sickness daily allowance (KTG)"
+    },
+    "action": {
+      "create": "Add a wage type"
+    },
+    "state": {
+      "creating": "Adding…"
+    },
+    "toast": {
+      "create_error": "The wage type could not be added.",
+      "update_error": "The wage type could not be saved.",
+      "delete_success": "The wage type is deleted.",
+      "delete_error": "The wage type could not be deleted."
+    },
+    "certificate_boxes": {
+      "box_1": "Salary",
+      "box_2_1": "Meals and lodging",
+      "box_2_2": "Private use of a company car",
+      "box_2_3": "Other fringe benefits",
+      "box_3": "Irregular payments",
+      "box_4": "Capital payments",
+      "box_5": "Equity rights",
+      "box_6": "Board of directors' fees",
+      "box_7": "Other payments",
+      "box_9": "AHV/IV/EO/ALV/NBUV contributions",
+      "box_10_1": "Pension fund, regular contributions",
+      "box_10_2": "Pension fund, buy-in contributions",
+      "box_12": "Withholding tax",
+      "box_13_1_1": "Actual expenses: travel, meals, lodging",
+      "box_13_1_2": "Actual expenses: other",
+      "box_13_2_1": "Lump-sum expenses: entertainment",
+      "box_13_2_2": "Lump-sum expenses: car",
+      "box_13_2_3": "Lump-sum expenses: other"
     }
   }
 }

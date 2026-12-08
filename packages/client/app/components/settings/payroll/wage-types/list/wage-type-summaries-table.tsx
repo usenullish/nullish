@@ -11,17 +11,21 @@ import {
 import { Badge } from "~/ui/components/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/ui/components/tooltip";
 import { SortableHeader } from "~/components/core/sortable-header";
-import { RecordActions } from "~/components/core/record-actions";
+import { WageTypeActions } from "~/components/settings/payroll/wage-types/list/wage-type-actions";
 import { useAccounts } from "~/context/contexts/accounts.context";
 import { useAccountName } from "~/kit/data/accounts.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { useCertificateBoxLabel } from "~/kit/data/wage-types.hooks";
 
 type WageTypeSummary = Api["WageTypeSummaries"]["Client"]["WageTypeSummary"];
 
 export const WageTypeSummariesTable = ({ summaries }: { summaries: WageTypeSummary[] }) => {
   const { i18n } = useI18n();
+
   const accounts = useAccounts();
   const accountName = useAccountName();
+
+  const certificateBoxLabel = useCertificateBoxLabel();
 
   const names = new Map(Object.entries(i18n.wage_types.names));
 
@@ -74,7 +78,11 @@ export const WageTypeSummariesTable = ({ summaries }: { summaries: WageTypeSumma
                   <Check className="size-4" aria-label={i18n.wage_types.label.gross_salary} />
                 )}
               </TableCell>
-              <TableCell className="tabular-nums">{wageType.salaryCertificateBox ?? ""}</TableCell>
+              <TableCell className="whitespace-normal">
+                {wageType.salaryCertificateBox === null
+                  ? ""
+                  : certificateBoxLabel(wageType.salaryCertificateBox)}
+              </TableCell>
               <TableCell className="whitespace-normal">
                 <span className="flex flex-wrap items-center gap-2">
                   {contributions.map((contribution) => (
@@ -90,7 +98,7 @@ export const WageTypeSummariesTable = ({ summaries }: { summaries: WageTypeSumma
                 </span>
               </TableCell>
               <TableCell className="w-px">
-                <RecordActions record={wageType} />
+                <WageTypeActions summary={summary} name={nameOf(summary) || wageType.code} />
               </TableCell>
             </TableRow>
           );

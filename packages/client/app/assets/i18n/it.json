@@ -1634,10 +1634,16 @@
       "account": "Conto",
       "gross_salary": "Salario lordo",
       "certificate_box": "Certificato di salario",
-      "contributions": "Soggetto a"
+      "contributions": "Soggetto a",
+      "select_kind": "Seleziona un tipo",
+      "in_gross_salary": "Rientra nel salario lordo",
+      "no_certificate_box": "Nessuna"
     },
     "text": {
-      "system": "Salari"
+      "system": "Salari",
+      "edit": "Modifica il genere di salario",
+      "delete_title": "Eliminare {name}?",
+      "delete_description": "Il genere di salario viene eliminato. Questa azione è irreversibile."
     },
     "kind": {
       "earning": "Guadagno",
@@ -1667,6 +1673,38 @@
       "social_security": "Assicurazioni sociali (AVS/AI/IPG/AD)",
       "accident_insurance": "Assicurazione contro gli infortuni (LAINF)",
       "sickness_insurance": "Indennità giornaliera di malattia (IGM)"
+    },
+    "action": {
+      "create": "Aggiungi un genere di salario"
+    },
+    "state": {
+      "creating": "Aggiunta…"
+    },
+    "toast": {
+      "create_error": "Impossibile aggiungere il genere di salario.",
+      "update_error": "Impossibile salvare il genere di salario.",
+      "delete_success": "Il genere di salario è stato eliminato.",
+      "delete_error": "Impossibile eliminare il genere di salario."
+    },
+    "certificate_boxes": {
+      "box_1": "Salario",
+      "box_2_1": "Vitto e alloggio",
+      "box_2_2": "Quota privata automobile di servizio",
+      "box_2_3": "Altre prestazioni accessorie al salario",
+      "box_3": "Prestazioni aperiodiche",
+      "box_4": "Prestazioni in capitale",
+      "box_5": "Diritti di partecipazione",
+      "box_6": "Indennità dei membri di consigli d'amministrazione",
+      "box_7": "Altre prestazioni",
+      "box_9": "Contributi AVS/AI/IPG/AD/AINP",
+      "box_10_1": "Contributi ordinari per la previdenza professionale",
+      "box_10_2": "Contributi per il riscatto della previdenza professionale",
+      "box_12": "Ritenuta d'imposta alla fonte",
+      "box_13_1_1": "Spese effettive di viaggio, vitto e alloggio",
+      "box_13_1_2": "Altre spese effettive",
+      "box_13_2_1": "Spese di rappresentanza forfettarie",
+      "box_13_2_2": "Spese forfettarie per l'automobile",
+      "box_13_2_3": "Altre spese forfettarie"
     }
   }
 }
