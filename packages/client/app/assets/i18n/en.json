@@ -57,6 +57,7 @@
       "from": "From",
       "to": "To",
       "valid_on": "Valid on",
+      "valid_from": "Valid from",
       "reference": "Reference",
       "all": "All",
       "step": "Step {current} of {total}",
@@ -195,7 +196,9 @@
     "migrations": "Migrations",
     "subscription": "Subscription",
     "plans": "Plans",
-    "export": "Export"
+    "export": "Export",
+    "payroll": "Payroll",
+    "contributions": "Contributions"
   },
   "greeting": {
     "morning": "Good morning, {name}",
@@ -1033,6 +1036,37 @@
       "sales_tax_due": "Sales tax",
       "input_tax_materials": "Input tax (materials)",
       "input_tax_investments": "Input tax (investments)"
+    }
+  },
+  "contributions": {
+    "label": {
+      "contribution": "Contribution",
+      "payer": "Paid by",
+      "min_salary": "Min. annual salary",
+      "max_salary": "Max. annual salary"
+    },
+    "text": {
+      "statutory": "Set by law"
+    },
+    "statutory_contribution": {
+      "social_security": "Social security (AHV/IV/EO)",
+      "unemployment_insurance": "Unemployment insurance (ALV)"
+    },
+    "organization_contribution": {
+      "social_security_admin_costs": "AHV admin costs",
+      "family_allowance": "Family allowances (FAK)",
+      "occupational_accident_insurance": "Occupational accidents (BU)",
+      "non_occupational_accident_insurance": "Non-occupational accidents (NBU)",
+      "sickness_insurance": "Sickness daily allowance (KTG)"
+    },
+    "payer": {
+      "employee": "Employee",
+      "employer": "Employer",
+      "employee_and_employer": "Employee and employer"
+    },
+    "legal_sex": {
+      "female": "Women",
+      "male": "Men"
     }
   },
   "document_templates": {

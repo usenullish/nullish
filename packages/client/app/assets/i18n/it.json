@@ -57,6 +57,7 @@
       "from": "Dal",
       "to": "Al",
       "valid_on": "Valido il",
+      "valid_from": "Valido dal",
       "reference": "Riferimento",
       "all": "Tutti",
       "step": "Passo {current} di {total}",
@@ -195,7 +196,9 @@
     "migrations": "Migrazioni",
     "subscription": "Abbonamento",
     "plans": "Piani",
-    "export": "Esportazione"
+    "export": "Esportazione",
+    "payroll": "Stipendi",
+    "contributions": "Contributi"
   },
   "greeting": {
     "morning": "Buongiorno, {name}",
@@ -1033,6 +1036,37 @@
       "sales_tax_due": "IVA dovuta",
       "input_tax_materials": "Imposta precedente (materiale)",
       "input_tax_investments": "Imposta precedente (investimenti)"
+    }
+  },
+  "contributions": {
+    "label": {
+      "contribution": "Contributo",
+      "payer": "Pagato da",
+      "min_salary": "Salario annuo min.",
+      "max_salary": "Salario annuo max."
+    },
+    "text": {
+      "statutory": "Fissati per legge"
+    },
+    "statutory_contribution": {
+      "social_security": "Assicurazioni sociali (AVS/AI/IPG)",
+      "unemployment_insurance": "Assicurazione contro la disoccupazione (AD)"
+    },
+    "organization_contribution": {
+      "social_security_admin_costs": "Spese amministrative AVS",
+      "family_allowance": "Assegni familiari (CAF)",
+      "occupational_accident_insurance": "Infortuni professionali (IP)",
+      "non_occupational_accident_insurance": "Infortuni non professionali (INP)",
+      "sickness_insurance": "Indennità giornaliera di malattia (IGM)"
+    },
+    "payer": {
+      "employee": "Dipendente",
+      "employer": "Datore di lavoro",
+      "employee_and_employer": "Dipendente e datore di lavoro"
+    },
+    "legal_sex": {
+      "female": "Donne",
+      "male": "Uomini"
     }
   },
   "document_templates": {

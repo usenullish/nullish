@@ -148,6 +148,11 @@ export const NAVIGATION: NavigationGroup[] = [
         match: "/accounting/settings",
       },
       { title: "vat", path: "/accounting/vat/settings", match: "/accounting/vat" },
+      {
+        title: "payroll",
+        path: "/payroll/settings/contributions",
+        match: "/payroll/settings",
+      },
     ],
   },
   SUBSCRIPTION_NAVIGATION_GROUP,
@@ -179,6 +184,10 @@ export const VAT_TABS: NavigationItem[] = [
   { title: "methods", path: "/accounting/vat/methods" },
   { title: "periods", path: "/accounting/vat/periods" },
   { title: "rates", path: "/accounting/vat/rates" },
+];
+
+export const PAYROLL_TABS: NavigationItem[] = [
+  { title: "contributions", path: "/payroll/settings/contributions" },
 ];
 
 export class OrganizationPath {

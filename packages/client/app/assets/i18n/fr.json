@@ -57,6 +57,7 @@
       "from": "Du",
       "to": "Au",
       "valid_on": "Valable le",
+      "valid_from": "Valable dès",
       "reference": "Référence",
       "all": "Tous",
       "step": "Étape {current} sur {total}",
@@ -195,7 +196,9 @@
     "migrations": "Migrations",
     "subscription": "Abonnement",
     "plans": "Forfaits",
-    "export": "Export"
+    "export": "Export",
+    "payroll": "Salaires",
+    "contributions": "Cotisations"
   },
   "greeting": {
     "morning": "Bonjour, {name}",
@@ -1033,6 +1036,37 @@
       "sales_tax_due": "TVA due",
       "input_tax_materials": "Impôt préalable (matériel)",
       "input_tax_investments": "Impôt préalable (investissements)"
+    }
+  },
+  "contributions": {
+    "label": {
+      "contribution": "Cotisation",
+      "payer": "Payé par",
+      "min_salary": "Salaire annuel min.",
+      "max_salary": "Salaire annuel max."
+    },
+    "text": {
+      "statutory": "Fixé par la loi"
+    },
+    "statutory_contribution": {
+      "social_security": "Assurances sociales (AVS/AI/APG)",
+      "unemployment_insurance": "Assurance chômage (AC)"
+    },
+    "organization_contribution": {
+      "social_security_admin_costs": "Frais d'administration AVS",
+      "family_allowance": "Allocations familiales (CAF)",
+      "occupational_accident_insurance": "Accidents professionnels (AP)",
+      "non_occupational_accident_insurance": "Accidents non professionnels (ANP)",
+      "sickness_insurance": "Indemnités journalières maladie (IJM)"
+    },
+    "payer": {
+      "employee": "Employé",
+      "employer": "Employeur",
+      "employee_and_employer": "Employé et employeur"
+    },
+    "legal_sex": {
+      "female": "Femmes",
+      "male": "Hommes"
     }
   },
   "document_templates": {

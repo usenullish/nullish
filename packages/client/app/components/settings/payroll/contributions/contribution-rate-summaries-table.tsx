@@ -1,0 +1,112 @@
+import { ContributionRateType } from "@usenullish/nullish-schema/composites";
+import type { Api } from "@usenullish/nullish-schema/server";
+
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "~/ui/components/table";
+import { Badge } from "~/ui/components/badge";
+import { SortableHeader } from "~/components/core/sortable-header";
+import { Amount } from "~/components/core/amount";
+import { RecordActions } from "~/components/core/record-actions";
+import { useAccountingSettings } from "~/context/contexts/accounting-settings.context";
+import { useFormatDate } from "~/kit/format/date.hooks";
+import { useFormatNumber } from "~/kit/format/number.hooks";
+import { useI18n } from "~/kit/i18n/i18n.context";
+
+type ContributionRateSummary =
+  Api["ContributionRateSummaries"]["Client"]["ContributionRateSummary"];
+
+export const ContributionRateSummariesTable = ({
+  summaries,
+}: {
+  summaries: ContributionRateSummary[];
+}) => {
+  const { i18n } = useI18n();
+  const accountingSettings = useAccountingSettings();
+  const formatDate = useFormatDate();
+  const formatNumber = useFormatNumber();
+
+  const currencyCode = accountingSettings?.baseCurrency;
+
+  const contributionOf = (summary: ContributionRateSummary): string =>
+    summary.type === ContributionRateType.STATUTORY
+      ? i18n.contributions.statutory_contribution[summary.rate.contribution]
+      : i18n.contributions.organization_contribution[summary.rate.contribution];
+
+  const legalSexOf = (summary: ContributionRateSummary) =>
+    summary.type === ContributionRateType.ORGANIZATION ? summary.rate.legalSex : null;
+
+  const minSalaryOf = (summary: ContributionRateSummary) =>
+    summary.type === ContributionRateType.ORGANIZATION ? summary.rate.annualMinSalary : null;
+
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <SortableHeader field="contribution" label={i18n.contributions.label.contribution} />
+          <SortableHeader field="payer" label={i18n.contributions.label.payer} />
+          <SortableHeader field="rate" label={i18n.core.label.rate} />
+          <SortableHeader field="annualMinSalary" label={i18n.contributions.label.min_salary} />
+          <SortableHeader field="annualMaxSalary" label={i18n.contributions.label.max_salary} />
+          <SortableHeader field="startOn" label={i18n.core.label.from} />
+          <SortableHeader field="endOn" label={i18n.core.label.to} />
+          <TableHead className="w-px" />
+        </TableRow>
+      </TableHeader>
+
+      <TableBody>
+        {summaries.map((summary) => {
+          const { rate } = summary;
+          const minSalary = minSalaryOf(summary);
+          const legalSex = legalSexOf(summary);
+
+          return (
+            <TableRow key={rate.id}>
+              <TableCell className="whitespace-normal">
+                <span className="flex flex-wrap items-center gap-2">
+                  {contributionOf(summary)}
+                  {summary.type === ContributionRateType.STATUTORY && (
+                    <Badge variant="outline">{i18n.contributions.text.statutory}</Badge>
+                  )}
+                  {legalSex !== null && (
+                    <Badge variant="outline">{i18n.contributions.legal_sex[legalSex]}</Badge>
+                  )}
+                </span>
+              </TableCell>
+              <TableCell>{i18n.contributions.payer[rate.payer]}</TableCell>
+              <TableCell className="tabular-nums">
+                {formatNumber({ value: rate.rate, maximumFractionDigits: 4 })} %
+              </TableCell>
+              <TableCell className="tabular-nums">
+                {minSalary === null ? (
+                  ""
+                ) : (
+                  <Amount amount={minSalary} currencyCode={currencyCode} />
+                )}
+              </TableCell>
+              <TableCell className="tabular-nums">
+                {rate.annualMaxSalary === null ? (
+                  ""
+                ) : (
+                  <Amount amount={rate.annualMaxSalary} currencyCode={currencyCode} />
+                )}
+              </TableCell>
+              <TableCell>{formatDate(rate.startOn)}</TableCell>
+              <TableCell>{rate.endOn === null ? "" : formatDate(rate.endOn)}</TableCell>
+              <TableCell className="w-px">
+                {summary.type === ContributionRateType.ORGANIZATION && (
+                  <RecordActions record={summary.rate} />
+                )}
+              </TableCell>
+            </TableRow>
+          );
+        })}
+      </TableBody>
+    </Table>
+  );
+};

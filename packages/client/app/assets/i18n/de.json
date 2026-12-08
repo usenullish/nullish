@@ -57,6 +57,7 @@
       "from": "Von",
       "to": "Bis",
       "valid_on": "Gültig am",
+      "valid_from": "Gültig ab",
       "reference": "Referenz",
       "all": "Alle",
       "step": "Schritt {current} von {total}",
@@ -195,7 +196,9 @@
     "migrations": "Migrationen",
     "subscription": "Abo",
     "plans": "Pläne",
-    "export": "Export"
+    "export": "Export",
+    "payroll": "Löhne",
+    "contributions": "Beiträge"
   },
   "greeting": {
     "morning": "Guten Morgen, {name}",
@@ -1033,6 +1036,37 @@
       "sales_tax_due": "Umsatzsteuer",
       "input_tax_materials": "Vorsteuer (Material)",
       "input_tax_investments": "Vorsteuer (Investitionen)"
+    }
+  },
+  "contributions": {
+    "label": {
+      "contribution": "Beitrag",
+      "payer": "Bezahlt von",
+      "min_salary": "Min. Jahreslohn",
+      "max_salary": "Max. Jahreslohn"
+    },
+    "text": {
+      "statutory": "Gesetzlich festgelegt"
+    },
+    "statutory_contribution": {
+      "social_security": "Sozialversicherungen (AHV/IV/EO)",
+      "unemployment_insurance": "Arbeitslosenversicherung (ALV)"
+    },
+    "organization_contribution": {
+      "social_security_admin_costs": "AHV-Verwaltungskosten",
+      "family_allowance": "Familienzulagen (FAK)",
+      "occupational_accident_insurance": "Berufsunfall (BU)",
+      "non_occupational_accident_insurance": "Nichtberufsunfall (NBU)",
+      "sickness_insurance": "Krankentaggeld (KTG)"
+    },
+    "payer": {
+      "employee": "Arbeitnehmer",
+      "employer": "Arbeitgeber",
+      "employee_and_employer": "Arbeitnehmer und Arbeitgeber"
+    },
+    "legal_sex": {
+      "female": "Frauen",
+      "male": "Männer"
     }
   },
   "document_templates": {
