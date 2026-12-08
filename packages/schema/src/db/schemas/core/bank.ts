@@ -5,11 +5,8 @@ import { currencyCodeReference } from "./currencies";
 import { accountIdReference } from "../ledger/accounts";
 import * as pg from "drizzle-orm/pg-core";
 import { auditFields } from "../_audit";
-import { sql } from "drizzle-orm";
 import { organizationPolicies } from "../_policies";
-
-const ibanFormatCheck = (column: pg.AnyPgColumn) =>
-  sql`${column} ~ '^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$'`;
+import { ibanFormatCheck } from "../_bank";
 
 export const BankRelationsSchema = CoreSchema.table(
   "bank_relations",

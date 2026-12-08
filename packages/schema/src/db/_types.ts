@@ -45,6 +45,7 @@ interface Db {
     MovementJournal: typeof DbSchema.Banking.MovementJournal.MovementJournalEntriesSchema;
   };
   Payroll: {
+    Employees: typeof DbSchema.Payroll.Employees.EmployeesSchema;
     OrganizationContributionRates: typeof DbSchema.Payroll.OrganizationContributionRates.OrganizationContributionRatesSchema;
   };
   Metering: {

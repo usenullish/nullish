@@ -111,6 +111,7 @@ const EXPECTED_TOOLS = [
   "create_wage_type",
   "update_wage_type",
   "delete_wage_type",
+  "list_employees",
   "list_document_templates",
   "get_document_template",
   "create_document_template",

@@ -264,6 +264,16 @@ interface Api {
       >;
     };
   };
+  Employees: {
+    Server: {
+      GetEmployeesResponse: z.input<typeof ApiSchema.Employees.GetEmployeesResponseSchema>;
+    };
+    Client: {
+      GetEmployeesFilters: z.infer<typeof ApiSchema.Employees.GetEmployeesFiltersQuerySchema>;
+      Employee: z.infer<typeof ApiSchema.Employees.EmployeeResponseSchema>;
+      GetEmployeesResponse: z.infer<typeof ApiSchema.Employees.GetEmployeesResponseSchema>;
+    };
+  };
   WageTypeSummaries: {
     Server: {
       GetWageTypeSummariesResponse: z.input<
