@@ -304,6 +304,8 @@ interface Records {
   Payroll: {
     Employees: {
       Select: z.infer<typeof RecordsSchema.Payroll.EmployeesSchema.SelectEmployeesSchema>;
+      Insert: z.infer<typeof RecordsSchema.Payroll.EmployeesSchema.InsertEmployeesSchema>;
+      Update: z.infer<typeof RecordsSchema.Payroll.EmployeesSchema.UpdateEmployeesSchema>;
       Filter: z.infer<typeof RecordsSchema.Payroll.EmployeesSchema.FilterEmployeesSchema>;
     };
     WageTypes: {
