@@ -8,6 +8,7 @@ import {
   createEmployee,
   createEmployment,
   createOrganization,
+  employeeBankRelations,
   employees,
   employments,
   resetDb,
@@ -67,6 +68,22 @@ describe("audit.logs of payroll", () => {
 
       expect(logs.at(-1)?.operation).toBe("update");
       expect(logs.at(-1)?.old_data?.civil_status).toBe(CivilStatus.SINGLE);
+    });
+  });
+
+  describe("payroll.bank_relations", () => {
+    test("records the creation of a bank relation", async () => {
+      const [row] = await db
+        .insert(employeeBankRelations)
+        .values({ organizationId, employeeId, name: "UBS", iban: "CH9300762011623852957" })
+        .returning();
+
+      const [log] = await logsOf(row?.id ?? "");
+
+      expect(log?.table_schema).toBe("payroll");
+      expect(log?.table_name).toBe("bank_relations");
+      expect(log?.organization_id).toBe(organizationId);
+      expect(log?.operation).toBe("insert");
     });
   });
 

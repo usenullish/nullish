@@ -59,6 +59,7 @@ export const migrations = DbSchema.Migration.Migrations.MigrationsSchema;
 export const migrationDatasets = DbSchema.Migration.Datasets.DatasetsSchema;
 export const employees = DbSchema.Payroll.Employees.EmployeesSchema;
 export const employments = DbSchema.Payroll.Employments.EmploymentsSchema;
+export const employeeBankRelations = DbSchema.Payroll.BankRelations.EmployeeBankRelationsSchema;
 export const wageTypes = DbSchema.Payroll.WageTypes.WageTypesSchema;
 export const wages = DbSchema.Payroll.Wages.WagesSchema;
 export const systemWageTypes = DbSchema.Payroll.SystemWageTypes.SystemWageTypesSchema;
