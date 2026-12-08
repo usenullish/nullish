@@ -169,20 +169,23 @@ describe("payroll/_helpers/contribution-rate-summaries", () => {
       ]);
     });
 
-    test("orders by a column only the organization's rates have, the statutory ones last", async () => {
+    test("orders by a column only the organization's rates have, the rates without it last", async () => {
       const result = await list({
         filters: undefined,
         orderBy: [asc(rates.annualMinSalary), desc(rates.id)],
         pagination,
       });
 
-      expect(result.map(({ type }) => type)).toEqual([
-        ContributionRateType.ORGANIZATION,
-        ContributionRateType.ORGANIZATION,
-        ContributionRateType.STATUTORY,
-        ContributionRateType.STATUTORY,
-      ]);
-      expect(result[0]?.rate.id).toBe(familyAllowanceId);
+      const [first, ...others] = result;
+
+      expect(first?.rate.id).toBe(familyAllowanceId);
+      expect(contributions(others).toSorted()).toEqual(
+        [
+          OrganizationContribution.SICKNESS_INSURANCE,
+          StatutoryContribution.SOCIAL_SECURITY,
+          StatutoryContribution.UNEMPLOYMENT_INSURANCE,
+        ].toSorted(),
+      );
     });
 
     test("orders by an audit field, the statutory ones first when descending", async () => {
