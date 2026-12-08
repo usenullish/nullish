@@ -3,12 +3,16 @@ import { SQL as BunSQL } from "bun";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { envDbUrl } from "@usenullish/nullish-env";
+import { PayslipStatus } from "@usenullish/nullish-schema/db";
 import {
   causeMessage,
   createEmployee,
+  createEmployment,
   createOrganization,
+  createPayslip,
   employeeBankRelations,
   employees,
+  payslips,
   resetDb,
   seedUsers,
 } from "../_test-utils";
@@ -25,7 +29,13 @@ describe("payroll.bank_relations", () => {
   const insertBankRelation = (values: Partial<typeof employeeBankRelations.$inferInsert> = {}) =>
     db
       .insert(employeeBankRelations)
-      .values({ organizationId, employeeId, name: "UBS", iban: IBAN, ...values })
+      .values({
+        organizationId,
+        employeeId,
+        name: "UBS",
+        iban: IBAN,
+        ...values,
+      })
       .returning();
 
   const errorOf = (values: Partial<typeof employeeBankRelations.$inferInsert> = {}) =>
@@ -79,12 +89,22 @@ describe("payroll.bank_relations", () => {
     );
   });
 
-  test("rejects a second bank relation for the same employee", async () => {
-    await insertBankRelation();
+  describe("bank_relations_employee_active_uidx", () => {
+    test("rejects a second active account for the same employee", async () => {
+      await insertBankRelation();
 
-    expect(causeMessage(await errorOf({ iban: "CH5604835012345678009" }))).toContain(
-      "bank_relations_employee_uidx",
-    );
+      expect(causeMessage(await errorOf({ iban: "CH5604835012345678009" }))).toContain(
+        "bank_relations_employee_active_uidx",
+      );
+    });
+
+    test("accepts a new account once the previous one is disabled", async () => {
+      await insertBankRelation({ disabledAt: new Date() });
+
+      const [row] = await insertBankRelation({ iban: "CH5604835012345678009" });
+
+      expect(row?.iban).toBe("CH5604835012345678009");
+    });
   });
 
   test("deletes the bank relation with its employee", async () => {
@@ -123,6 +143,95 @@ describe("payroll.bank_relations", () => {
       expect(causeMessage(error)).toContain(
         "organization_id must match the parent payroll.employees",
       );
+    });
+  });
+
+  describe("used by a payslip", () => {
+    let employmentId: string;
+    let payslipId: string;
+    let bankRelationId: string;
+
+    beforeEach(async () => {
+      employmentId = await createEmployment(db, organizationId, employeeId);
+      const [row] = await insertBankRelation();
+      bankRelationId = row?.id ?? "";
+      payslipId = await createPayslip(db, organizationId, employmentId);
+
+      await db.update(payslips).set({ bankRelationId }).where(eq(payslips.id, payslipId));
+    });
+
+    const issue = () =>
+      db.update(payslips).set({ status: PayslipStatus.ISSUED }).where(eq(payslips.id, payslipId));
+
+    const updateBankRelation = (values: Partial<typeof employeeBankRelations.$inferInsert>) =>
+      db
+        .update(employeeBankRelations)
+        .set(values)
+        .where(eq(employeeBankRelations.id, bankRelationId))
+        .catch((e: unknown) => e);
+
+    test("rejects an account of another employee", async () => {
+      const otherEmployeeId = await createEmployee(db, organizationId);
+      const [other] = await db
+        .insert(employeeBankRelations)
+        .values({
+          organizationId,
+          employeeId: otherEmployeeId,
+          name: "PostFinance",
+          iban: "CH5604835012345678009",
+        })
+        .returning();
+
+      const error = await db
+        .update(payslips)
+        .set({ bankRelationId: other?.id })
+        .where(eq(payslips.id, payslipId))
+        .catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("bank_relation_id must be an account of the employee");
+    });
+
+    test("rejects deleting the account", async () => {
+      const error = await db
+        .delete(employeeBankRelations)
+        .where(eq(employeeBankRelations.id, bankRelationId))
+        .catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("foreign key");
+    });
+
+    test("accepts changing the IBAN while the payslip is a draft", async () => {
+      expect(await updateBankRelation({ iban: "CH5604835012345678009" })).not.toBeInstanceOf(Error);
+    });
+
+    test.each([
+      { iban: "CH5604835012345678009" },
+      { name: "PostFinance" },
+      { accountHolder: "Anne and Hans Muster" },
+    ])("rejects changing %p once the payslip is issued", async (values) => {
+      await issue();
+
+      expect(causeMessage(await updateBankRelation(values))).toContain(
+        "is used by an issued payslip and cannot be modified",
+      );
+    });
+
+    test("accepts disabling the account once the payslip is issued", async () => {
+      await issue();
+
+      expect(await updateBankRelation({ disabledAt: new Date() })).not.toBeInstanceOf(Error);
+    });
+
+    test("rejects changing the account of an issued payslip", async () => {
+      await issue();
+
+      const error = await db
+        .update(payslips)
+        .set({ bankRelationId: null })
+        .where(eq(payslips.id, payslipId))
+        .catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("cannot be modified");
     });
   });
 });

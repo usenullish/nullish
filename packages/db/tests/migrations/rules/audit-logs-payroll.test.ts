@@ -75,7 +75,12 @@ describe("audit.logs of payroll", () => {
     test("records the creation of a bank relation", async () => {
       const [row] = await db
         .insert(employeeBankRelations)
-        .values({ organizationId, employeeId, name: "UBS", iban: "CH9300762011623852957" })
+        .values({
+          organizationId,
+          employeeId,
+          name: "UBS",
+          iban: "CH9300762011623852957",
+        })
         .returning();
 
       const [log] = await logsOf(row?.id ?? "");
