@@ -26,3 +26,4 @@ export * from "./schemas/token";
 export * from "./schemas/codecs";
 export * from "./sql";
 export * from "./schemas/vat";
+export * from "./schemas/social-insurance-number";
