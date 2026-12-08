@@ -40,6 +40,7 @@ export * from "./payroll/employment-contributions";
 export * from "./payroll/individual-contribution-amounts";
 export * from "./payroll/statutory-contribution-rates";
 export * from "./payroll/employees";
+export * from "./payroll/bank";
 export * from "./payroll/employments";
 export * from "./payroll/payslips";
 export * from "./payroll/payslip-journal";
