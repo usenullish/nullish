@@ -199,7 +199,8 @@
     "export": "Esportazione",
     "payroll": "Stipendi",
     "contributions": "Contributi",
-    "wage_types": "Generi di salario"
+    "wage_types": "Generi di salario",
+    "employees": "Collaboratori"
   },
   "greeting": {
     "morning": "Buongiorno, {name}",
@@ -1705,6 +1706,11 @@
       "box_13_2_1": "Spese di rappresentanza forfettarie",
       "box_13_2_2": "Spese forfettarie per l'automobile",
       "box_13_2_3": "Altre spese forfettarie"
+    }
+  },
+  "employees": {
+    "text": {
+      "empty": "Nessun collaboratore per ora."
     }
   }
 }

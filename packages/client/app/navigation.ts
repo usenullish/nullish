@@ -4,6 +4,7 @@ import {
   CreditCard,
   DatabaseArrowUp,
   FileText,
+  IdCard,
   Landmark,
   type LucideIcon,
   Receipt,
@@ -107,6 +108,10 @@ export const NAVIGATION: NavigationGroup[] = [
   {
     label: "banking",
     items: [{ title: "bank_relations", path: "/banking", icon: Landmark }],
+  },
+  {
+    label: "payroll",
+    items: [{ title: "employees", path: "/payroll/employees", icon: IdCard }],
   },
   {
     label: "accounting",

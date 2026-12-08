@@ -199,7 +199,8 @@
     "export": "Export",
     "payroll": "Payroll",
     "contributions": "Contributions",
-    "wage_types": "Wage types"
+    "wage_types": "Wage types",
+    "employees": "Employees"
   },
   "greeting": {
     "morning": "Good morning, {name}",
@@ -1705,6 +1706,11 @@
       "box_13_2_1": "Lump-sum expenses: entertainment",
       "box_13_2_2": "Lump-sum expenses: car",
       "box_13_2_3": "Lump-sum expenses: other"
+    }
+  },
+  "employees": {
+    "text": {
+      "empty": "No employees yet."
     }
   }
 }

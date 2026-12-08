@@ -199,7 +199,8 @@
     "export": "Export",
     "payroll": "Löhne",
     "contributions": "Beiträge",
-    "wage_types": "Lohnarten"
+    "wage_types": "Lohnarten",
+    "employees": "Mitarbeitende"
   },
   "greeting": {
     "morning": "Guten Morgen, {name}",
@@ -1705,6 +1706,11 @@
       "box_13_2_1": "Pauschale Repräsentationsspesen",
       "box_13_2_2": "Pauschale Autospesen",
       "box_13_2_3": "Übrige Pauschalspesen"
+    }
+  },
+  "employees": {
+    "text": {
+      "empty": "Noch keine Mitarbeitenden."
     }
   }
 }

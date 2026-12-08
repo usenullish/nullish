@@ -199,7 +199,8 @@
     "export": "Export",
     "payroll": "Salaires",
     "contributions": "Cotisations",
-    "wage_types": "Genres de salaire"
+    "wage_types": "Genres de salaire",
+    "employees": "Collaborateurs"
   },
   "greeting": {
     "morning": "Bonjour, {name}",
@@ -1705,6 +1706,11 @@
       "box_13_2_1": "Frais forfaitaires de représentation",
       "box_13_2_2": "Frais forfaitaires de voiture",
       "box_13_2_3": "Autres frais forfaitaires"
+    }
+  },
+  "employees": {
+    "text": {
+      "empty": "Aucun collaborateur pour le moment."
     }
   }
 }
