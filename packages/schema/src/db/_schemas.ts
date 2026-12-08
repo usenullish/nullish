@@ -17,6 +17,7 @@ import * as StatementsSchema from "./schemas/banking/statements";
 import * as MovementsSchema from "./schemas/banking/movements";
 import * as MovementJournalSchema from "./schemas/banking/movement-journal";
 import * as EmployeesSchema from "./schemas/payroll/employees";
+import * as EmployeeBankRelationsSchema from "./schemas/payroll/bank";
 import * as EmploymentsSchema from "./schemas/payroll/employments";
 import * as WageTypesSchema from "./schemas/payroll/wage-types";
 import * as WagesSchema from "./schemas/payroll/wages";
@@ -90,6 +91,7 @@ const DbSchema = {
   },
   Payroll: {
     Employees: EmployeesSchema,
+    BankRelations: EmployeeBankRelationsSchema,
     Employments: EmploymentsSchema,
     WageTypes: WageTypesSchema,
     Wages: WagesSchema,

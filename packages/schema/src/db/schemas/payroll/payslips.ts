@@ -8,6 +8,7 @@ import { organizationPolicies } from "../_policies";
 import { date } from "../_temporal";
 import { currencyValue } from "../_currency";
 import { employmentIdReference } from "./employments";
+import { employeeBankRelationIdReferenceOptional } from "./bank";
 import { wageTypeIdReference } from "./wage-types";
 import { contributionPayer } from "./contributions";
 import { organizationContributionRateIdReference } from "./organization-contribution-rates";
@@ -37,6 +38,7 @@ export const PayslipsSchema = PayrollSchema.table(
     id: primaryKey(),
     organizationId: organizationIdReference(),
     employmentId: employmentIdReference(),
+    bankRelationId: employeeBankRelationIdReferenceOptional(),
     startOn: date().notNull(),
     endOn: date().notNull(),
     status: payslipStatus().notNull().default(PayslipStatus.DRAFT),
