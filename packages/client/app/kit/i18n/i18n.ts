@@ -964,8 +964,19 @@ const I18nContributionsSchema = z.strictObject({
     payer: z.string(),
     min_salary: z.string(),
     max_salary: z.string(),
+    rate_percent: z.string(),
+    legal_sex: z.string(),
+    everyone: z.string(),
+    general: z.string(),
+    more_options: z.string(),
+    select_contribution: z.string(),
   }),
-  text: z.strictObject({ statutory: z.string() }),
+  text: z.strictObject({
+    statutory: z.string(),
+    edit: z.string(),
+    delete_title: z.string(),
+    delete_description: z.string(),
+  }),
   statutory_contribution: z.strictObject({
     social_security: z.string(),
     unemployment_insurance: z.string(),
@@ -983,6 +994,14 @@ const I18nContributionsSchema = z.strictObject({
     employee_and_employer: z.string(),
   }),
   legal_sex: z.strictObject({ female: z.string(), male: z.string() }),
+  action: z.strictObject({ create: z.string() }),
+  state: z.strictObject({ creating: z.string() }),
+  toast: z.strictObject({
+    create_error: z.string(),
+    update_error: z.string(),
+    delete_success: z.string(),
+    delete_error: z.string(),
+  }),
 });
 
 const I18nDocument_templatesSchema = z.strictObject({

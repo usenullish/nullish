@@ -1043,10 +1043,19 @@
       "contribution": "Cotisation",
       "payer": "Payé par",
       "min_salary": "Salaire annuel min.",
-      "max_salary": "Salaire annuel max."
+      "max_salary": "Salaire annuel max.",
+      "rate_percent": "Taux (%)",
+      "legal_sex": "S'applique à",
+      "everyone": "Tout le monde",
+      "general": "Général",
+      "more_options": "Paramètres",
+      "select_contribution": "Choisir une cotisation"
     },
     "text": {
-      "statutory": "Fixé par la loi"
+      "statutory": "Fixé par la loi",
+      "edit": "Modifier le taux de cotisation",
+      "delete_title": "Supprimer {name} ?",
+      "delete_description": "Le taux de cotisation est supprimé. Cette action est irréversible."
     },
     "statutory_contribution": {
       "social_security": "Assurances sociales (AVS/AI/APG)",
@@ -1067,6 +1076,18 @@
     "legal_sex": {
       "female": "Femmes",
       "male": "Hommes"
+    },
+    "action": {
+      "create": "Ajouter un taux de cotisation"
+    },
+    "state": {
+      "creating": "Ajout…"
+    },
+    "toast": {
+      "create_error": "Le taux de cotisation n'a pas pu être ajouté.",
+      "update_error": "Le taux de cotisation n'a pas pu être enregistré.",
+      "delete_success": "Le taux de cotisation est supprimé.",
+      "delete_error": "Le taux de cotisation n'a pas pu être supprimé."
     }
   },
   "document_templates": {

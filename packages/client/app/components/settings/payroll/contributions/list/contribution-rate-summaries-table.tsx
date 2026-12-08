@@ -12,7 +12,7 @@ import {
 import { Badge } from "~/ui/components/badge";
 import { SortableHeader } from "~/components/core/sortable-header";
 import { Amount } from "~/components/core/amount";
-import { RecordActions } from "~/components/core/record-actions";
+import { ContributionRateActions } from "~/components/settings/payroll/contributions/list/contribution-rate-actions";
 import { useAccountingSettings } from "~/context/contexts/accounting-settings.context";
 import { useFormatDate } from "~/kit/format/date.hooks";
 import { useFormatNumber } from "~/kit/format/number.hooks";
@@ -100,7 +100,7 @@ export const ContributionRateSummariesTable = ({
               <TableCell>{rate.endOn === null ? "" : formatDate(rate.endOn)}</TableCell>
               <TableCell className="w-px">
                 {summary.type === ContributionRateType.ORGANIZATION && (
-                  <RecordActions record={summary.rate} />
+                  <ContributionRateActions rate={summary.rate} />
                 )}
               </TableCell>
             </TableRow>

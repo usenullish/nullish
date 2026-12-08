@@ -1043,10 +1043,19 @@
       "contribution": "Contributo",
       "payer": "Pagato da",
       "min_salary": "Salario annuo min.",
-      "max_salary": "Salario annuo max."
+      "max_salary": "Salario annuo max.",
+      "rate_percent": "Aliquota (%)",
+      "legal_sex": "Si applica a",
+      "everyone": "Tutti",
+      "general": "Generale",
+      "more_options": "Impostazioni",
+      "select_contribution": "Seleziona un contributo"
     },
     "text": {
-      "statutory": "Fissati per legge"
+      "statutory": "Fissati per legge",
+      "edit": "Modifica l'aliquota di contributo",
+      "delete_title": "Eliminare {name}?",
+      "delete_description": "L'aliquota di contributo viene eliminata. Questa azione è irreversibile."
     },
     "statutory_contribution": {
       "social_security": "Assicurazioni sociali (AVS/AI/IPG)",
@@ -1067,6 +1076,18 @@
     "legal_sex": {
       "female": "Donne",
       "male": "Uomini"
+    },
+    "action": {
+      "create": "Aggiungi un'aliquota di contributo"
+    },
+    "state": {
+      "creating": "Aggiunta…"
+    },
+    "toast": {
+      "create_error": "Impossibile aggiungere l'aliquota di contributo.",
+      "update_error": "Impossibile salvare l'aliquota di contributo.",
+      "delete_success": "L'aliquota di contributo è stata eliminata.",
+      "delete_error": "Impossibile eliminare l'aliquota di contributo."
     }
   },
   "document_templates": {

@@ -234,6 +234,12 @@ export class AccountingPath extends OrganizationPath {
   }
 }
 
+export class PayrollPath extends OrganizationPath {
+  protected constructor({ organizationId }: { organizationId: OrganizationId }) {
+    super({ organizationId, subPath: "/payroll" });
+  }
+}
+
 export class OrganizationRootPath extends OrganizationPath {
   static override create(args: { organizationId: OrganizationId }): OrganizationRootPath {
     return new this(args);

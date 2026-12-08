@@ -1043,10 +1043,19 @@
       "contribution": "Beitrag",
       "payer": "Bezahlt von",
       "min_salary": "Min. Jahreslohn",
-      "max_salary": "Max. Jahreslohn"
+      "max_salary": "Max. Jahreslohn",
+      "rate_percent": "Satz (%)",
+      "legal_sex": "Gilt für",
+      "everyone": "Alle",
+      "general": "Allgemein",
+      "more_options": "Einstellungen",
+      "select_contribution": "Beitrag auswählen"
     },
     "text": {
-      "statutory": "Gesetzlich festgelegt"
+      "statutory": "Gesetzlich festgelegt",
+      "edit": "Beitragssatz bearbeiten",
+      "delete_title": "{name} löschen?",
+      "delete_description": "Der Beitragssatz wird gelöscht. Diese Aktion kann nicht rückgängig gemacht werden."
     },
     "statutory_contribution": {
       "social_security": "Sozialversicherungen (AHV/IV/EO)",
@@ -1067,6 +1076,18 @@
     "legal_sex": {
       "female": "Frauen",
       "male": "Männer"
+    },
+    "action": {
+      "create": "Beitragssatz hinzufügen"
+    },
+    "state": {
+      "creating": "Wird hinzugefügt…"
+    },
+    "toast": {
+      "create_error": "Der Beitragssatz konnte nicht hinzugefügt werden.",
+      "update_error": "Der Beitragssatz konnte nicht gespeichert werden.",
+      "delete_success": "Der Beitragssatz wurde gelöscht.",
+      "delete_error": "Der Beitragssatz konnte nicht gelöscht werden."
     }
   },
   "document_templates": {

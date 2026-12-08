@@ -1,0 +1,55 @@
+import { useState } from "react";
+import type { Api } from "@usenullish/nullish-schema/server";
+import { Button } from "~/ui/components/button";
+import { Field, FieldGroup } from "~/ui/components/field";
+import { Tabs, TabsList, TabsTrigger } from "~/ui/components/tabs";
+import { ContributionRateFields } from "~/components/settings/payroll/contributions/form/contribution-rate-fields";
+import { useI18n } from "~/kit/i18n/i18n.context";
+import { buildFormSubmit } from "~/kit/utils/form.utils";
+
+const TAB_CLASS = "h-full flex-none group-data-horizontal/tabs:after:-bottom-px";
+
+export const ContributionRateForm = ({
+  onAction,
+  pending,
+  rate,
+  texts: { title, submit, submitting },
+}: {
+  onAction: (payload: FormData) => void;
+  pending: boolean;
+  rate?: Api["OrganizationContributionRates"]["Client"]["OrganizationContributionRate"];
+  texts: { title: string; submit: string; submitting: string };
+}) => {
+  const { i18n } = useI18n();
+
+  const [moreOptions, setMoreOptions] = useState(false);
+
+  return (
+    <form onSubmit={buildFormSubmit({ onAction })} className="mx-auto w-full max-w-2xl py-10">
+      {rate !== undefined && <input type="hidden" name="version" value={rate.version} />}
+
+      <FieldGroup>
+        <h1 className="text-xs font-medium">{title}</h1>
+
+        <Tabs value={moreOptions} onValueChange={(value) => setMoreOptions(value === true)}>
+          <TabsList variant="line" className="-ml-1.5 w-full justify-start gap-2 p-0">
+            <TabsTrigger value={false} className={TAB_CLASS}>
+              {i18n.contributions.label.general}
+            </TabsTrigger>
+            <TabsTrigger value={true} className={TAB_CLASS}>
+              {i18n.contributions.label.more_options}
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+
+        <ContributionRateFields rate={rate} showMain={!moreOptions} showMore={moreOptions} />
+
+        <Field>
+          <Button type="submit" disabled={pending}>
+            {pending ? submitting : submit}
+          </Button>
+        </Field>
+      </FieldGroup>
+    </form>
+  );
+};

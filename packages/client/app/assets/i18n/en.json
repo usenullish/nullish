@@ -1043,10 +1043,19 @@
       "contribution": "Contribution",
       "payer": "Paid by",
       "min_salary": "Min. annual salary",
-      "max_salary": "Max. annual salary"
+      "max_salary": "Max. annual salary",
+      "rate_percent": "Rate (%)",
+      "legal_sex": "Applies to",
+      "everyone": "Everyone",
+      "general": "General",
+      "more_options": "Settings",
+      "select_contribution": "Select a contribution"
     },
     "text": {
-      "statutory": "Set by law"
+      "statutory": "Set by law",
+      "edit": "Edit contribution rate",
+      "delete_title": "Delete {name}?",
+      "delete_description": "The contribution rate is deleted. This action is irreversible."
     },
     "statutory_contribution": {
       "social_security": "Social security (AHV/IV/EO)",
@@ -1067,6 +1076,18 @@
     "legal_sex": {
       "female": "Women",
       "male": "Men"
+    },
+    "action": {
+      "create": "Add a contribution rate"
+    },
+    "state": {
+      "creating": "Adding…"
+    },
+    "toast": {
+      "create_error": "The contribution rate could not be added.",
+      "update_error": "The contribution rate could not be saved.",
+      "delete_success": "The contribution rate is deleted.",
+      "delete_error": "The contribution rate could not be deleted."
     }
   },
   "document_templates": {
