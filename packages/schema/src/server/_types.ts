@@ -267,11 +267,22 @@ interface Api {
   Employees: {
     Server: {
       GetEmployeesResponse: z.input<typeof ApiSchema.Employees.GetEmployeesResponseSchema>;
+      GetEmployeesRequest: z.input<typeof ApiSchema.Employees.GetEmployeesRequestSchema>;
+      GetEmployeeResponse: z.input<typeof ApiSchema.Employees.GetEmployeeResponseSchema>;
+      CreateEmployeeRequest: typeof ApiSchema.Employees.CreateEmployeeRequestSchema;
+      CreateEmployeeResponse: z.input<typeof ApiSchema.Employees.CreateEmployeeResponseSchema>;
+      UpdateEmployeeRequest: typeof ApiSchema.Employees.UpdateEmployeeRequestSchema;
+      UpdateEmployeeResponse: z.input<typeof ApiSchema.Employees.UpdateEmployeeResponseSchema>;
     };
     Client: {
       GetEmployeesFilters: z.infer<typeof ApiSchema.Employees.GetEmployeesFiltersQuerySchema>;
       Employee: z.infer<typeof ApiSchema.Employees.EmployeeResponseSchema>;
       GetEmployeesResponse: z.infer<typeof ApiSchema.Employees.GetEmployeesResponseSchema>;
+      GetEmployeeResponse: z.infer<typeof ApiSchema.Employees.GetEmployeeResponseSchema>;
+      CreateEmployeeBody: z.infer<typeof ApiSchema.Employees.CreateEmployeeRequestSchema>;
+      CreateEmployeeResponse: z.infer<typeof ApiSchema.Employees.CreateEmployeeResponseSchema>;
+      UpdateEmployeeBody: z.infer<typeof ApiSchema.Employees.UpdateEmployeeRequestSchema>;
+      UpdateEmployeeResponse: z.infer<typeof ApiSchema.Employees.UpdateEmployeeResponseSchema>;
     };
   };
   WageTypeSummaries: {
