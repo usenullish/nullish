@@ -7,6 +7,7 @@ import * as pg from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { auditFields } from "../_audit";
 import { organizationPolicies } from "../_policies";
+import { timestamp } from "../_temporal";
 
 export const EmployeeBankRelationsSchema = PayrollSchema.table(
   "bank_relations",
@@ -20,6 +21,7 @@ export const EmployeeBankRelationsSchema = PayrollSchema.table(
     iban: pg.text().notNull(),
     // The name on the account when it is not the employee's own, e.g. a joint account
     accountHolder: pg.text(),
+    disabledAt: timestamp(),
     ...auditFields(),
   },
   (table) => [
@@ -27,11 +29,15 @@ export const EmployeeBankRelationsSchema = PayrollSchema.table(
       organizationId: table.organizationId,
       tableName: "bank_relations",
     }),
-    pg.uniqueIndex("bank_relations_employee_uidx").on(table.employeeId),
+    pg.index("bank_relations_employee_idx").on(table.employeeId),
+    pg
+      .uniqueIndex("bank_relations_employee_active_uidx")
+      .on(table.employeeId)
+      .where(sql`${table.disabledAt} IS NULL`),
     pg.check("bank_relations_iban_format", ibanFormatCheck(table.iban)),
-    pg.check(
-      "bank_relations_account_holder_not_blank",
-      sql`btrim(${table.accountHolder}) <> ''`,
-    ),
+    pg.check("bank_relations_account_holder_not_blank", sql`btrim(${table.accountHolder}) <> ''`),
   ],
 );
+
+export const employeeBankRelationIdReferenceOptional = () =>
+  pg.uuid().references(() => EmployeeBankRelationsSchema.id);
