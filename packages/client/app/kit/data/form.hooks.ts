@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { tryCatch } from "@usenullish/nullish-common";
 import { useNotify } from "~/kit/notifications/notify.hook";
 import type { FormState, UseActionStateFn } from "~/context/form/form";
@@ -25,4 +26,13 @@ export const useActionWithNotifyError = <T = undefined>({
 
     return state;
   };
+};
+
+export const useCreateMore = () => {
+  const [createMore, setCreateMore] = useState(false);
+  const [series, setSeries] = useState(0);
+
+  const onCreated = () => setSeries((current) => current + 1);
+
+  return { createMore, setCreateMore, formKey: series, onCreated };
 };

@@ -4,7 +4,7 @@
 import * as z from "zod";
 
 const I18nCoreSchema = z.strictObject({
-  text: z.strictObject({ no_currency: z.string(), no_language: z.string() }),
+  text: z.strictObject({ no_currency: z.string(), no_language: z.string(), created: z.string() }),
   action: z.strictObject({
     skip: z.string(),
     close: z.string(),
@@ -65,6 +65,7 @@ const I18nCoreSchema = z.strictObject({
     created_at: z.string(),
     updated_at: z.string(),
     version: z.string(),
+    create_more: z.string(),
   }),
   status: z.strictObject({ open: z.string(), closed: z.string() }),
   state: z.strictObject({

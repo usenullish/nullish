@@ -2,7 +2,8 @@
   "core": {
     "text": {
       "no_currency": "Aucune devise trouvée.",
-      "no_language": "Aucune langue trouvée."
+      "no_language": "Aucune langue trouvée.",
+      "created": "Ajouté : {name}"
     },
     "action": {
       "skip": "Passer",
@@ -63,7 +64,8 @@
       "step": "Étape {current} sur {total}",
       "created_at": "Créé le",
       "updated_at": "Modifié le",
-      "version": "Version"
+      "version": "Version",
+      "create_more": "En créer d'autres"
     },
     "status": {
       "open": "Ouverte",

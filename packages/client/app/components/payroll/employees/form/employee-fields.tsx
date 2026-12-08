@@ -78,6 +78,7 @@ export const EmployeeFields = ({
             <Input
               id={fieldId("firstName")}
               name="firstName"
+              autoFocus
               defaultValue={employee?.firstName}
               autoComplete="off"
               required

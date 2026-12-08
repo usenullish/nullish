@@ -1,12 +1,14 @@
 import { useActionState } from "react";
 import type { Api } from "@usenullish/nullish-schema/server";
-import { Navigate } from "react-router";
+import { Navigate, useRevalidator } from "react-router";
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { NewEmployeeForm } from "~/components/payroll/employees/new/new-employee-form";
 import { buildUseNewEmployeeAction } from "~/context/form/new-employee.form";
 import { useI18n } from "~/kit/i18n/i18n.context";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useActionWithNotifyError, useCreateMore } from "~/kit/data/form.hooks";
 import { PayrollPath } from "~/navigation";
+import { useNotify } from "~/kit/notifications/notify.hook";
+import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 
 type CreatedEmployee = Api["Employees"]["Client"]["CreateEmployeeResponse"];
 
@@ -16,14 +18,40 @@ export const NewEmployee = ({
   organizationId: Api["Organizations"]["Client"]["Organization"]["id"];
 }) => {
   const { i18n } = useI18n();
+  const { revalidate } = useRevalidator();
+  const { notifySuccess } = useNotify();
 
-  const createAction = useActionWithNotifyError<CreatedEmployee>({
-    action: buildUseNewEmployeeAction({ organizationId }),
+  const { createMore, setCreateMore, formKey, onCreated } = useCreateMore();
+
+  const createAction = buildUseNewEmployeeAction({ organizationId });
+
+  const createOrMoreAction = useActionWithNotifyError<CreatedEmployee>({
+    action: async (prevState, formData) => {
+      const state = await createAction(prevState, formData);
+
+      if (state.name !== "ready" || !createMore) {
+        return state;
+      }
+
+      const {
+        result: {
+          employee: { firstName, lastName },
+        },
+      } = state;
+
+      await revalidate();
+      notifySuccess({
+        msg: replacePlaceholders(i18n.core.text.created, { "{name}": `${firstName} ${lastName}` }),
+      });
+      onCreated();
+
+      return INIT_FORM_STATE;
+    },
     errorMsg: i18n.employees.toast.create_error,
   });
 
   const [state, onAction, pending] = useActionState<FormState<CreatedEmployee>, FormData>(
-    createAction,
+    createOrMoreAction,
     INIT_FORM_STATE,
   );
 
@@ -41,5 +69,13 @@ export const NewEmployee = ({
     );
   }
 
-  return <NewEmployeeForm onAction={onAction} pending={pending} />;
+  return (
+    <NewEmployeeForm
+      key={formKey}
+      onAction={onAction}
+      pending={pending}
+      createMore={createMore}
+      onCreateMoreChange={setCreateMore}
+    />
+  );
 };
