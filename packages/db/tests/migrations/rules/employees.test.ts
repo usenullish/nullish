@@ -2,7 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:tes
 import { SQL as BunSQL } from "bun";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { envDbUrl } from "@usenullish/nullish-env";
-import { ResidenceCategory } from "@usenullish/nullish-schema/db";
+import { CivilStatus, ResidenceCategory } from "@usenullish/nullish-schema/db";
 import {
   causeMessage,
   createOrganization,
@@ -179,11 +179,51 @@ describe("employees", () => {
     });
   });
 
+  describe("employees_civil_status_on_unless_single_or_unknown", () => {
+    test("accepts a single employee without a date", async () => {
+      const [row] = await insertEmployee({ civilStatus: CivilStatus.SINGLE });
+
+      expect(row?.civilStatusOn).toBeNull();
+    });
+
+    test("accepts an unknown civil status without a date", async () => {
+      const [row] = await insertEmployee({ civilStatus: CivilStatus.UNKNOWN });
+
+      expect(row?.civilStatusOn).toBeNull();
+    });
+
+    test("accepts a married employee with a date", async () => {
+      const [row] = await insertEmployee({
+        civilStatus: CivilStatus.MARRIED,
+        civilStatusOn: new Date("2015-06-20"),
+      });
+
+      expect(row?.civilStatusOn).toEqual(new Date("2015-06-20"));
+    });
+
+    test("rejects a married employee without a date", async () => {
+      expect(causeMessage(await errorOf({ civilStatus: CivilStatus.MARRIED }))).toContain(
+        "employees_civil_status_on_unless_single_or_unknown",
+      );
+    });
+
+    test("rejects a single employee with a date", async () => {
+      expect(causeMessage(await errorOf({ civilStatusOn: new Date("1990-01-01") }))).toContain(
+        "employees_civil_status_on_unless_single_or_unknown",
+      );
+    });
+  });
+
   describe("employees_civil_status_on_after_born_on", () => {
     test("rejects a civil status that applies before the birth", async () => {
-      expect(causeMessage(await errorOf({ civilStatusOn: new Date("1989-12-31") }))).toContain(
-        "employees_civil_status_on_after_born_on",
-      );
+      expect(
+        causeMessage(
+          await errorOf({
+            civilStatus: CivilStatus.MARRIED,
+            civilStatusOn: new Date("1989-12-31"),
+          }),
+        ),
+      ).toContain("employees_civil_status_on_after_born_on");
     });
   });
 

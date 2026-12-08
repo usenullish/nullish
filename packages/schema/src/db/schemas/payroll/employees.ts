@@ -36,7 +36,7 @@ export const EmployeesSchema = PayrollSchema.table(
     // at the top
     nationality: pg.varchar({ length: 2 }).notNull(),
     civilStatus: civilStatus().notNull(),
-    civilStatusOn: date().notNull(),
+    civilStatusOn: date(),
     residenceCategory: residenceCategory(),
     ...addressFields(),
     // ISO 3166-2 codes for identifying the principal subdivisions of a country
@@ -67,6 +67,10 @@ export const EmployeesSchema = PayrollSchema.table(
     pg.check(
       "employees_residence_category_unless_swiss",
       sql`(${table.nationality} = 'CH') = (${table.residenceCategory} IS NULL)`,
+    ),
+    pg.check(
+      "employees_civil_status_on_unless_single_or_unknown",
+      sql`(${table.civilStatus} IN ('single', 'unknown')) = (${table.civilStatusOn} IS NULL)`,
     ),
     pg.check(
       "employees_civil_status_on_after_born_on",

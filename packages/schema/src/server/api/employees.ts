@@ -8,7 +8,7 @@ export const EmployeeResponseSchema = withAuditFieldsCodecs(
   RecordsSchema.Payroll.EmployeesSchema.SelectEmployeesSchema,
 ).extend({
   bornOn: DateCodec,
-  civilStatusOn: DateCodec,
+  civilStatusOn: DateCodec.nullable(),
 });
 
 export const GetEmployeesResponseSchema = z.strictObject({

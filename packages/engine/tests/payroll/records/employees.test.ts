@@ -40,7 +40,6 @@ const createEmployee = async ({
       bornOn: new Date("1990-01-01"),
       nationality: "CH",
       civilStatus: CivilStatus.SINGLE,
-      civilStatusOn: new Date("1990-01-01"),
       postalCode: "3000",
       city: "Bern",
       country: "CH",
