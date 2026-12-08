@@ -3,7 +3,7 @@
     "text": {
       "no_currency": "No currency found.",
       "no_language": "No language found.",
-      "created": "Added: {name}"
+      "created": "{name} added"
     },
     "action": {
       "skip": "Skip",

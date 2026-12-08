@@ -21,7 +21,7 @@ export const NewEmployee = ({
   const { revalidate } = useRevalidator();
   const { notifySuccess } = useNotify();
 
-  const { createMore, setCreateMore, formKey, onCreated } = useCreateMore();
+  const { createMore, setCreateMore, formKey, created, onCreated } = useCreateMore();
 
   const createAction = buildUseNewEmployeeAction({ organizationId });
 
@@ -29,7 +29,7 @@ export const NewEmployee = ({
     action: async (prevState, formData) => {
       const state = await createAction(prevState, formData);
 
-      if (state.name !== "ready" || !createMore) {
+      if (state.name !== "ready") {
         return state;
       }
 
@@ -39,11 +39,16 @@ export const NewEmployee = ({
         },
       } = state;
 
+      const label = `${firstName} ${lastName}`;
+
+      notifySuccess({ msg: replacePlaceholders(i18n.core.text.created, { "{name}": label }) });
+
+      if (!createMore) {
+        return state;
+      }
+
       await revalidate();
-      notifySuccess({
-        msg: replacePlaceholders(i18n.core.text.created, { "{name}": `${firstName} ${lastName}` }),
-      });
-      onCreated();
+      onCreated({ label });
 
       return INIT_FORM_STATE;
     },
@@ -76,6 +81,7 @@ export const NewEmployee = ({
       pending={pending}
       createMore={createMore}
       onCreateMoreChange={setCreateMore}
+      created={created}
     />
   );
 };

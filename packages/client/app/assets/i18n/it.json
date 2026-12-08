@@ -3,7 +3,7 @@
     "text": {
       "no_currency": "Nessuna valuta trovata.",
       "no_language": "Nessuna lingua trovata.",
-      "created": "Aggiunto: {name}"
+      "created": "{name} aggiunto"
     },
     "action": {
       "skip": "Salta",
