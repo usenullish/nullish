@@ -301,6 +301,18 @@ interface Records {
       Insert: z.infer<typeof RecordsSchema.Instance.InstanceRulesSchema.InsertInstanceRulesSchema>;
     };
   };
+  Payroll: {
+    StatutoryContributionRates: {
+      Select: z.infer<
+        typeof RecordsSchema.Payroll.ContributionRatesSchema.SelectStatutoryContributionRatesSchema
+      >;
+    };
+    OrganizationContributionRates: {
+      Select: z.infer<
+        typeof RecordsSchema.Payroll.ContributionRatesSchema.SelectOrganizationContributionRatesSchema
+      >;
+    };
+  };
 }
 
 export type { Records };
