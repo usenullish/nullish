@@ -227,34 +227,22 @@ describe("employees", () => {
     });
   });
 
-  describe("subdivision", () => {
-    test("rejects an employee living in Switzerland without a canton", async () => {
-      expect(causeMessage(await errorOf({ subdivision: null }))).toContain(
-        "employees_subdivision_in_switzerland",
-      );
+  describe("employees_withholding_tax_code_not_blank", () => {
+    test("accepts an employee without a withholding tax code", async () => {
+      const [row] = await insertEmployee({});
+
+      expect(row?.withholdingTaxCode).toBeNull();
     });
 
-    test("accepts an employee living abroad without a subdivision", async () => {
-      const [row] = await insertEmployee({ country: "FR", subdivision: null });
+    test("accepts a withholding tax code", async () => {
+      const [row] = await insertEmployee({ withholdingTaxCode: "A0N" });
 
-      expect(row?.subdivision).toBeNull();
+      expect(row?.withholdingTaxCode).toBe("A0N");
     });
 
-    test("accepts a subdivision abroad", async () => {
-      const [row] = await insertEmployee({ country: "DE", subdivision: "DE-BW" });
-
-      expect(row?.subdivision).toBe("DE-BW");
-    });
-
-    test("rejects a subdivision of another country", async () => {
-      expect(causeMessage(await errorOf({ subdivision: "DE-BW" }))).toContain(
-        "employees_subdivision_format",
-      );
-    });
-
-    test("rejects a subdivision without its country", async () => {
-      expect(causeMessage(await errorOf({ subdivision: "BE" }))).toContain(
-        "employees_subdivision_format",
+    test("rejects a blank withholding tax code", async () => {
+      expect(causeMessage(await errorOf({ withholdingTaxCode: " " }))).toContain(
+        "employees_withholding_tax_code_not_blank",
       );
     });
   });

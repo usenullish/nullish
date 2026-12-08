@@ -43,7 +43,6 @@ const createEmployee = async ({
       postalCode: "3000",
       city: "Bern",
       country: "CH",
-      subdivision: "CH-BE",
       language: "de",
     })
     .returning();

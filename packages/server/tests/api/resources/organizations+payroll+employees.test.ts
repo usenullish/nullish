@@ -29,7 +29,6 @@ describe("organization payroll employees", () => {
         postalCode: "3000",
         city: "Bern",
         country: "CH",
-        subdivision: "CH-BE",
         language: "de",
       })
       .returning();

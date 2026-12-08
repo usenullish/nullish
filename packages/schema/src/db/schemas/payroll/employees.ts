@@ -38,10 +38,8 @@ export const EmployeesSchema = PayrollSchema.table(
     civilStatus: civilStatus().notNull(),
     civilStatusOn: date(),
     residenceCategory: residenceCategory(),
+    withholdingTaxCode: pg.text(),
     ...addressFields(),
-    // ISO 3166-2 codes for identifying the principal subdivisions of a country
-    // aka canton in Switzerland
-    subdivision: pg.varchar({ length: 6 }),
     ...contactFields(),
     ...auditFields(),
   },
@@ -65,6 +63,10 @@ export const EmployeesSchema = PayrollSchema.table(
     pg.check("employees_first_name_not_blank", sql`btrim(${table.firstName}) <> ''`),
     pg.check("employees_nationality_format", sql`${table.nationality} ~ '^([A-Z]{2}|11|22)$'`),
     pg.check(
+      "employees_withholding_tax_code_not_blank",
+      sql`btrim(${table.withholdingTaxCode}) <> ''`,
+    ),
+    pg.check(
       "employees_residence_category_unless_swiss",
       sql`(${table.nationality} = 'CH') = (${table.residenceCategory} IS NULL)`,
     ),
@@ -75,14 +77,6 @@ export const EmployeesSchema = PayrollSchema.table(
     pg.check(
       "employees_civil_status_on_after_born_on",
       sql`${table.civilStatusOn} >= ${table.bornOn}`,
-    ),
-    pg.check(
-      "employees_subdivision_format",
-      sql`${table.subdivision} ~ '^[A-Z]{2}-[A-Z0-9]{1,3}$' AND left(${table.subdivision}, 2) = ${table.country}`,
-    ),
-    pg.check(
-      "employees_subdivision_in_switzerland",
-      sql`${table.country} <> 'CH' OR ${table.subdivision} IS NOT NULL`,
     ),
     pg.check("employees_language", sql`${table.language} IN ('de', 'fr', 'it', 'en')`),
   ],

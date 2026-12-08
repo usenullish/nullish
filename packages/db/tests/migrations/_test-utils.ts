@@ -600,7 +600,6 @@ export const employeeValues = (organizationId: string): typeof employees.$inferI
   postalCode: "3000",
   city: "Bern",
   country: "CH",
-  subdivision: "CH-BE",
   language: "de",
 });
 
