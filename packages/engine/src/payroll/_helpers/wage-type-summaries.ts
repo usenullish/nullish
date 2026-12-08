@@ -1,0 +1,75 @@
+import { selectMany, type SelectManyFilterArgs, type Tx } from "@usenullish/nullish-db";
+import { DbSchema } from "@usenullish/nullish-schema/db";
+import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
+import { type Composites, CompositesSchema } from "@usenullish/nullish-schema/composites";
+import {
+  isArrayAtLeastOne,
+  isNullish,
+  notEmptyString,
+  type Option,
+} from "@usenullish/nullish-common";
+import { and, asc, eq, inArray, or } from "drizzle-orm";
+import { ilikeContains } from "../../_query/helpers";
+
+type WageTypeSummary = Composites["WageTypeSummaries"]["Select"];
+type FilterWageTypeSummaries = Composites["WageTypeSummaries"]["Filter"];
+
+export const listWageTypeSummaries = async ({
+  tx,
+  organizationId,
+  filters,
+  orderBy,
+  pagination: { limit, offset },
+}: {
+  tx: Tx;
+  organizationId: Records["Payroll"]["WageTypes"]["Select"]["organizationId"];
+  filters: Option<FilterWageTypeSummaries>;
+} & Required<SelectManyFilterArgs>): Promise<WageTypeSummary[]> => {
+  const wageTypes = DbSchema.Payroll.WageTypes.WageTypesSchema;
+  const wageTypeContributions = DbSchema.Payroll.WageTypes.WageTypeContributionsSchema;
+  const systemWageTypes = DbSchema.Payroll.SystemWageTypes.SystemWageTypesSchema;
+
+  const rows = await tx
+    .select({
+      wageType: wageTypes,
+      systemPurpose: systemWageTypes.purpose,
+    })
+    .from(wageTypes)
+    .leftJoin(systemWageTypes, eq(systemWageTypes.wageTypeId, wageTypes.id))
+    .where(
+      and(
+        eq(wageTypes.organizationId, organizationId),
+        isNullish(filters?.kind) ? undefined : eq(wageTypes.kind, filters.kind),
+        notEmptyString(filters?.search)
+          ? or(
+              ilikeContains({ column: wageTypes.code, value: filters.search }),
+              ilikeContains({ column: wageTypes.name, value: filters.search }),
+            )
+          : undefined,
+      ),
+    )
+    .orderBy(...orderBy)
+    .limit(limit)
+    .offset(offset);
+
+  const wageTypeIds = rows.map(({ wageType: { id } }) => id);
+
+  const contributions = isArrayAtLeastOne(wageTypeIds)
+    ? await selectMany({
+        tx,
+        table: wageTypeContributions,
+        schema: RecordsSchema.Payroll.WageTypesSchema.SelectWageTypeContributionsSchema,
+        where: inArray(wageTypeContributions.wageTypeId, wageTypeIds),
+        orderBy: [asc(wageTypeContributions.contribution)],
+      })
+    : [];
+
+  return rows.map((row) =>
+    CompositesSchema.WageTypeSummariesSchema.SelectWageTypeSummariesSchema.parse({
+      ...row,
+      contributions: contributions
+        .filter(({ wageTypeId }) => wageTypeId === row.wageType.id)
+        .map(({ contribution }) => contribution),
+    }),
+  );
+};

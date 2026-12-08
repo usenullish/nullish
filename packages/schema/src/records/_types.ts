@@ -302,6 +302,19 @@ interface Records {
     };
   };
   Payroll: {
+    WageTypes: {
+      Select: z.infer<typeof RecordsSchema.Payroll.WageTypesSchema.SelectWageTypesSchema>;
+      Insert: z.infer<typeof RecordsSchema.Payroll.WageTypesSchema.InsertWageTypesSchema>;
+      Update: z.infer<typeof RecordsSchema.Payroll.WageTypesSchema.UpdateWageTypesSchema>;
+    };
+    WageTypeContributions: {
+      Select: z.infer<
+        typeof RecordsSchema.Payroll.WageTypesSchema.SelectWageTypeContributionsSchema
+      >;
+    };
+    SystemWageTypes: {
+      Select: z.infer<typeof RecordsSchema.Payroll.WageTypesSchema.SelectSystemWageTypesSchema>;
+    };
     StatutoryContributionRates: {
       Select: z.infer<
         typeof RecordsSchema.Payroll.ContributionRatesSchema.SelectStatutoryContributionRatesSchema
