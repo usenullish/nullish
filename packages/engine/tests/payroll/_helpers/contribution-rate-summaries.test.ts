@@ -1,0 +1,319 @@
+import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test";
+import { drizzle } from "drizzle-orm/bun-sql";
+import { SQL as BunSQL } from "bun";
+import { asc, desc, sql } from "drizzle-orm";
+import {
+  ContributionPayer,
+  ContributionRateType,
+  DbSchema,
+  LegalSex,
+  OrganizationContribution,
+  StatutoryContribution,
+} from "@usenullish/nullish-schema/db";
+import { assertNonNullish } from "@usenullish/nullish-common";
+import { listContributionRateSummaries } from "../../../src/payroll/_helpers/contribution-rate-summaries";
+import { envDbUrl } from "@usenullish/nullish-env";
+import { createOrganization, resetDb, seedUsers, TEST_USER_ID } from "../../_test-utils";
+
+const client = new BunSQL(envDbUrl());
+const db = drizzle({ client });
+
+describe("payroll/_helpers/contribution-rate-summaries", () => {
+  const rates = DbSchema.Payroll.OrganizationContributionRates.OrganizationContributionRatesSchema;
+  const statutoryRates =
+    DbSchema.Payroll.StatutoryContributionRates.StatutoryContributionRatesSchema;
+
+  const pagination = { limit: 100, offset: 0 };
+  const byContribution = [asc(rates.contribution), desc(rates.id)];
+
+  const list = (
+    args: Omit<Parameters<typeof listContributionRateSummaries>[0], "tx" | "organizationId">,
+  ) => db.transaction((tx) => listContributionRateSummaries({ tx, organizationId, ...args }));
+
+  const contributions = (
+    summaries: Awaited<ReturnType<typeof listContributionRateSummaries>>,
+  ): string[] => summaries.map(({ rate }) => rate.contribution);
+
+  let organizationId: string;
+  let familyAllowanceId: string;
+
+  beforeAll(async () => {
+    await resetDb(db);
+    await seedUsers(db);
+
+    organizationId = await createOrganization(db, TEST_USER_ID);
+
+    const [familyAllowance] = await db
+      .insert(rates)
+      .values({
+        organizationId,
+        contribution: OrganizationContribution.FAMILY_ALLOWANCE,
+        code: "A1",
+        legalSex: LegalSex.FEMALE,
+        startOn: new Date("2025-01-01"),
+        endOn: new Date("2025-12-31"),
+        payer: ContributionPayer.EMPLOYER,
+        rate: 1.6,
+        annualMinSalary: 100000n,
+        annualMaxSalary: 14820000n,
+      })
+      .returning();
+    assertNonNullish(familyAllowance);
+    familyAllowanceId = familyAllowance.id;
+
+    await db.insert(rates).values({
+      organizationId,
+      contribution: OrganizationContribution.SICKNESS_INSURANCE,
+      startOn: new Date("2027-01-01"),
+      payer: ContributionPayer.EMPLOYEE_AND_EMPLOYER,
+      rate: 2.1,
+    });
+
+    const otherOrganizationId = await createOrganization(db, TEST_USER_ID);
+
+    await db.insert(rates).values({
+      organizationId: otherOrganizationId,
+      contribution: OrganizationContribution.OCCUPATIONAL_ACCIDENT_INSURANCE,
+      startOn: new Date("2026-01-01"),
+      payer: ContributionPayer.EMPLOYER,
+      rate: 0.5,
+    });
+  });
+
+  afterEach(async () => {
+    await db.execute(
+      sql`DELETE FROM payroll.statutory_contribution_rates WHERE end_on IS NOT NULL;`,
+    );
+  });
+
+  afterAll(async () => {
+    await resetDb(db);
+    await client.close();
+  });
+
+  describe("listContributionRateSummaries", () => {
+    test("returns the statutory rates and the rates of the organization only", async () => {
+      const result = await list({ filters: undefined, orderBy: byContribution, pagination });
+
+      expect(contributions(result)).toEqual([
+        OrganizationContribution.FAMILY_ALLOWANCE,
+        OrganizationContribution.SICKNESS_INSURANCE,
+        StatutoryContribution.SOCIAL_SECURITY,
+        StatutoryContribution.UNEMPLOYMENT_INSURANCE,
+      ]);
+    });
+
+    test("returns a rate of the organization with all its fields", async () => {
+      const result = await list({ filters: undefined, orderBy: byContribution, pagination });
+
+      const summary = result.find(({ rate }) => rate.id === familyAllowanceId);
+
+      if (summary?.type !== ContributionRateType.ORGANIZATION) {
+        expect(true).toBeFalse();
+        return;
+      }
+
+      expect(summary.rate).toEqual({
+        id: familyAllowanceId,
+        organizationId,
+        contribution: OrganizationContribution.FAMILY_ALLOWANCE,
+        code: "A1",
+        legalSex: LegalSex.FEMALE,
+        startOn: new Date("2025-01-01"),
+        endOn: new Date("2025-12-31"),
+        payer: ContributionPayer.EMPLOYER,
+        rate: 1.6,
+        annualMinSalary: 100000n,
+        annualMaxSalary: 14820000n,
+        createdAt: expect.any(Date),
+        updatedAt: expect.any(Date),
+        version: 1,
+      });
+    });
+
+    test("returns a statutory rate without the fields of the organization", async () => {
+      const result = await list({ filters: undefined, orderBy: byContribution, pagination });
+
+      const summary = result.find(
+        ({ rate }) => rate.contribution === StatutoryContribution.SOCIAL_SECURITY,
+      );
+
+      if (summary?.type !== ContributionRateType.STATUTORY) {
+        expect(true).toBeFalse();
+        return;
+      }
+
+      expect(summary.rate).toEqual({
+        id: expect.any(String),
+        contribution: StatutoryContribution.SOCIAL_SECURITY,
+        startOn: new Date("2021-01-01"),
+        endOn: null,
+        payer: ContributionPayer.EMPLOYEE_AND_EMPLOYER,
+        rate: 5.3,
+        annualMaxSalary: null,
+      });
+    });
+
+    test("orders both kinds of rates together by the given column", async () => {
+      const result = await list({
+        filters: undefined,
+        orderBy: [asc(rates.startOn), desc(rates.id)],
+        pagination,
+      });
+
+      expect(contributions(result)).toEqual([
+        StatutoryContribution.UNEMPLOYMENT_INSURANCE,
+        StatutoryContribution.SOCIAL_SECURITY,
+        OrganizationContribution.FAMILY_ALLOWANCE,
+        OrganizationContribution.SICKNESS_INSURANCE,
+      ]);
+    });
+
+    test("orders by a column only the organization's rates have, the statutory ones last", async () => {
+      const result = await list({
+        filters: undefined,
+        orderBy: [asc(rates.annualMinSalary), desc(rates.id)],
+        pagination,
+      });
+
+      expect(result.map(({ type }) => type)).toEqual([
+        ContributionRateType.ORGANIZATION,
+        ContributionRateType.ORGANIZATION,
+        ContributionRateType.STATUTORY,
+        ContributionRateType.STATUTORY,
+      ]);
+      expect(result[0]?.rate.id).toBe(familyAllowanceId);
+    });
+
+    test("orders by an audit field, the statutory ones first when descending", async () => {
+      const result = await list({
+        filters: undefined,
+        orderBy: [desc(rates.createdAt), desc(rates.id)],
+        pagination,
+      });
+
+      expect(result.map(({ type }) => type)).toEqual([
+        ContributionRateType.STATUTORY,
+        ContributionRateType.STATUTORY,
+        ContributionRateType.ORGANIZATION,
+        ContributionRateType.ORGANIZATION,
+      ]);
+    });
+
+    test("applies the limit and the offset across both kinds of rates", async () => {
+      const result = await list({
+        filters: undefined,
+        orderBy: byContribution,
+        pagination: { limit: 2, offset: 1 },
+      });
+
+      expect(contributions(result)).toEqual([
+        OrganizationContribution.SICKNESS_INSURANCE,
+        StatutoryContribution.SOCIAL_SECURITY,
+      ]);
+    });
+
+    test("filters by a statutory contribution", async () => {
+      const result = await list({
+        filters: { contribution: StatutoryContribution.UNEMPLOYMENT_INSURANCE },
+        orderBy: byContribution,
+        pagination,
+      });
+
+      expect(contributions(result)).toEqual([StatutoryContribution.UNEMPLOYMENT_INSURANCE]);
+    });
+
+    test("filters by a contribution of the organization", async () => {
+      const result = await list({
+        filters: { contribution: OrganizationContribution.SICKNESS_INSURANCE },
+        orderBy: byContribution,
+        pagination,
+      });
+
+      expect(contributions(result)).toEqual([OrganizationContribution.SICKNESS_INSURANCE]);
+    });
+
+    test("keeps the rates ending on validFrom, the ongoing and the future ones", async () => {
+      const result = await list({
+        filters: { validFrom: new Date("2025-12-31") },
+        orderBy: byContribution,
+        pagination,
+      });
+
+      expect(contributions(result)).toEqual([
+        OrganizationContribution.FAMILY_ALLOWANCE,
+        OrganizationContribution.SICKNESS_INSURANCE,
+        StatutoryContribution.SOCIAL_SECURITY,
+        StatutoryContribution.UNEMPLOYMENT_INSURANCE,
+      ]);
+    });
+
+    test("leaves out the rates ended before validFrom", async () => {
+      const result = await list({
+        filters: { validFrom: new Date("2026-01-01") },
+        orderBy: byContribution,
+        pagination,
+      });
+
+      expect(contributions(result)).toEqual([
+        OrganizationContribution.SICKNESS_INSURANCE,
+        StatutoryContribution.SOCIAL_SECURITY,
+        StatutoryContribution.UNEMPLOYMENT_INSURANCE,
+      ]);
+    });
+
+    test("leaves out the statutory rates ended before validFrom", async () => {
+      await db.insert(statutoryRates).values({
+        contribution: StatutoryContribution.SOCIAL_SECURITY,
+        startOn: new Date("2016-01-01"),
+        endOn: new Date("2020-12-31"),
+        payer: ContributionPayer.EMPLOYEE_AND_EMPLOYER,
+        rate: 5.125,
+      });
+
+      const all = await list({ filters: undefined, orderBy: byContribution, pagination });
+      const valid = await list({
+        filters: { validFrom: new Date("2021-01-01") },
+        orderBy: byContribution,
+        pagination,
+      });
+
+      expect(
+        all.filter(({ rate }) => rate.contribution === StatutoryContribution.SOCIAL_SECURITY),
+      ).toHaveLength(2);
+      expect(
+        valid.filter(({ rate }) => rate.contribution === StatutoryContribution.SOCIAL_SECURITY),
+      ).toHaveLength(1);
+    });
+
+    test("combines the contribution and validFrom filters", async () => {
+      const result = await list({
+        filters: {
+          contribution: OrganizationContribution.FAMILY_ALLOWANCE,
+          validFrom: new Date("2026-01-01"),
+        },
+        orderBy: byContribution,
+        pagination,
+      });
+
+      expect(result).toEqual([]);
+    });
+
+    test("returns only the statutory rates for an organization without rates", async () => {
+      const emptyOrganizationId = await createOrganization(db, TEST_USER_ID);
+
+      const result = await db.transaction((tx) =>
+        listContributionRateSummaries({
+          tx,
+          organizationId: emptyOrganizationId,
+          filters: undefined,
+          orderBy: byContribution,
+          pagination,
+        }),
+      );
+
+      expect(result.every(({ type }) => type === ContributionRateType.STATUTORY)).toBeTrue();
+      expect(result).toHaveLength(2);
+    });
+  });
+});
