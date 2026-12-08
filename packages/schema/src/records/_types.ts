@@ -311,6 +311,12 @@ interface Records {
       Select: z.infer<
         typeof RecordsSchema.Payroll.ContributionRatesSchema.SelectOrganizationContributionRatesSchema
       >;
+      Insert: z.infer<
+        typeof RecordsSchema.Payroll.ContributionRatesSchema.InsertOrganizationContributionRatesSchema
+      >;
+      Update: z.infer<
+        typeof RecordsSchema.Payroll.ContributionRatesSchema.UpdateOrganizationContributionRatesSchema
+      >;
     };
   };
 }
