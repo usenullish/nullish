@@ -264,6 +264,22 @@ interface Api {
       >;
     };
   };
+  WageTypeSummaries: {
+    Server: {
+      GetWageTypeSummariesResponse: z.input<
+        typeof ApiSchema.WageTypeSummaries.GetWageTypeSummariesResponseSchema
+      >;
+    };
+    Client: {
+      GetWageTypeSummariesFilters: z.infer<
+        typeof ApiSchema.WageTypeSummaries.GetWageTypeSummariesFiltersQuerySchema
+      >;
+      WageTypeSummary: z.infer<typeof ApiSchema.WageTypeSummaries.WageTypeSummarySchema>;
+      GetWageTypeSummariesResponse: z.infer<
+        typeof ApiSchema.WageTypeSummaries.GetWageTypeSummariesResponseSchema
+      >;
+    };
+  };
   VatPeriods: {
     Server: {
       GetVatPeriodsRequest: z.input<typeof ApiSchema.VatPeriods.GetVatPeriodsRequestSchema>;

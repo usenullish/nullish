@@ -106,6 +106,7 @@ const EXPECTED_TOOLS = [
   "create_organization_contribution_rate",
   "update_organization_contribution_rate",
   "delete_organization_contribution_rate",
+  "list_wage_type_summaries",
   "list_document_templates",
   "get_document_template",
   "create_document_template",
