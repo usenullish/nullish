@@ -280,6 +280,24 @@ interface Api {
       >;
     };
   };
+  WageTypes: {
+    Server: {
+      GetWageTypesRequest: z.input<typeof ApiSchema.WageTypes.GetWageTypesRequestSchema>;
+      GetWageTypeResponse: z.input<typeof ApiSchema.WageTypes.GetWageTypeResponseSchema>;
+      CreateWageTypeRequest: typeof ApiSchema.WageTypes.CreateWageTypeRequestSchema;
+      CreateWageTypeResponse: z.input<typeof ApiSchema.WageTypes.CreateWageTypeResponseSchema>;
+      UpdateWageTypeRequest: typeof ApiSchema.WageTypes.UpdateWageTypeRequestSchema;
+      UpdateWageTypeResponse: z.input<typeof ApiSchema.WageTypes.UpdateWageTypeResponseSchema>;
+    };
+    Client: {
+      WageType: z.infer<typeof ApiSchema.WageTypes.WageTypeResponseSchema>;
+      GetWageTypeResponse: z.infer<typeof ApiSchema.WageTypes.GetWageTypeResponseSchema>;
+      CreateWageTypeBody: z.infer<typeof ApiSchema.WageTypes.CreateWageTypeRequestSchema>;
+      CreateWageTypeResponse: z.infer<typeof ApiSchema.WageTypes.CreateWageTypeResponseSchema>;
+      UpdateWageTypeBody: z.infer<typeof ApiSchema.WageTypes.UpdateWageTypeRequestSchema>;
+      UpdateWageTypeResponse: z.infer<typeof ApiSchema.WageTypes.UpdateWageTypeResponseSchema>;
+    };
+  };
   VatPeriods: {
     Server: {
       GetVatPeriodsRequest: z.input<typeof ApiSchema.VatPeriods.GetVatPeriodsRequestSchema>;
