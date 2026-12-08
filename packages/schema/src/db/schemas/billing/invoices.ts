@@ -50,7 +50,7 @@ export const InvoicesSchema = BillingSchema.table(
   ],
 );
 
-export const invoiceIdReference = () => pg.uuid().references(() => InvoicesSchema.id);
+export const invoiceIdReferenceOptional = () => pg.uuid().references(() => InvoicesSchema.id);
 
 export const invoiceIdCascadeReference = () =>
   pg

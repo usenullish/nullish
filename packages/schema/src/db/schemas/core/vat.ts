@@ -98,7 +98,7 @@ export const VatRatesSchema = CoreSchema.table(
   ],
 );
 
-export const vatRateIdReference = () => pg.uuid().references(() => VatRatesSchema.id);
+export const vatRateIdReferenceOptional = () => pg.uuid().references(() => VatRatesSchema.id);
 
 export const vatPeriodStatus = CoreSchema.enum("vat_period_status", VatPeriodStatus);
 

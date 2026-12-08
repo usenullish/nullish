@@ -1,12 +1,12 @@
 import * as pg from "drizzle-orm/pg-core";
 import { type ColumnType, sql } from "drizzle-orm";
 import { ExtraConfigColumn, type PgColumnBaseConfig } from "drizzle-orm/pg-core";
-import { vatRateIdReference } from "./core/vat";
-import { bankRelationIdReference } from "./core/bank";
+import { vatRateIdReferenceOptional } from "./core/vat";
+import { bankRelationIdReferenceOptional } from "./core/bank";
 
 export const billingFields = () => ({
-  vatRateId: vatRateIdReference(),
-  bankRelationId: bankRelationIdReference(),
+  vatRateId: vatRateIdReferenceOptional(),
+  bankRelationId: bankRelationIdReferenceOptional(),
 });
 
 export const billingChecks = ({

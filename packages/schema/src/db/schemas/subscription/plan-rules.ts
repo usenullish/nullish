@@ -16,4 +16,4 @@ export const PlanRulesSchema = SubscriptionSchema.table(
   ],
 );
 
-export const planRulesIdReference = () => pg.uuid().references(() => PlanRulesSchema.id);
+export const planRulesIdReferenceOptional = () => pg.uuid().references(() => PlanRulesSchema.id);

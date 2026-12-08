@@ -36,4 +36,7 @@ export const BankRelationsSchema = CoreSchema.table(
   ],
 );
 
-export const bankRelationIdReference = () => pg.uuid().references(() => BankRelationsSchema.id);
+export const bankRelationIdReferenceOptional = () =>
+  pg.uuid().references(() => BankRelationsSchema.id);
+
+export const bankRelationIdReference = () => bankRelationIdReferenceOptional().notNull();

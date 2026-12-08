@@ -16,7 +16,7 @@ export const StatementsSchema = BankingSchema.table(
     id: primaryKey(),
     organizationId: organizationIdReference(),
     // The bank relation whose IBAN is BkToCstmrStmt/Stmt/Acct/Id/IBAN.
-    bankRelationId: bankRelationIdReference().notNull(),
+    bankRelationId: bankRelationIdReference(),
     // BkToCstmrStmt/GrpHdr/MsgId
     bankMessageId: pg.text().notNull(),
     // BkToCstmrStmt/Stmt/Id

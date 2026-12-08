@@ -20,7 +20,7 @@ export const MovementsSchema = BankingSchema.table(
   {
     id: primaryKey(),
     organizationId: organizationIdReference(),
-    bankRelationId: bankRelationIdReference().notNull(),
+    bankRelationId: bankRelationIdReference(),
     statementId: statementIdReference(),
     // The bank's own reference ("Account servicer") for the movement, when the bank gives one:
     // Stmt/Ntry/NtryDtls/TxDtls/Refs/AcctSvcrRef, else Stmt/Ntry/AcctSvcrRef.
