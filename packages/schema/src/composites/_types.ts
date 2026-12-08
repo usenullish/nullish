@@ -46,6 +46,14 @@ interface Composites {
   CustomPlans: {
     Select: z.infer<typeof CompositesSchema.CustomPlansSchema.SelectCustomPlansSchema>;
   };
+  ContributionRateSummaries: {
+    Select: z.infer<
+      typeof CompositesSchema.ContributionRateSummariesSchema.SelectContributionRateSummariesSchema
+    >;
+    Filter: z.infer<
+      typeof CompositesSchema.ContributionRateSummariesSchema.FilterContributionRateSummariesSchema
+    >;
+  };
   DatasetSummaries: {
     Select: z.infer<typeof CompositesSchema.DatasetSummariesSchema.SelectDatasetSummariesSchema>;
     Filter: z.infer<typeof CompositesSchema.DatasetSummariesSchema.FilterDatasetSummariesSchema>;
