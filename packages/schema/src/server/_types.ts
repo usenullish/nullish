@@ -202,6 +202,24 @@ interface Api {
       UpdateVatRateResponse: z.infer<typeof ApiSchema.VatRates.UpdateVatRateResponseSchema>;
     };
   };
+  ContributionRateSummaries: {
+    Server: {
+      GetContributionRateSummariesResponse: z.input<
+        typeof ApiSchema.ContributionRateSummaries.GetContributionRateSummariesResponseSchema
+      >;
+    };
+    Client: {
+      GetContributionRateSummariesFilters: z.infer<
+        typeof ApiSchema.ContributionRateSummaries.GetContributionRateSummariesFiltersQuerySchema
+      >;
+      ContributionRateSummary: z.infer<
+        typeof ApiSchema.ContributionRateSummaries.ContributionRateSummarySchema
+      >;
+      GetContributionRateSummariesResponse: z.infer<
+        typeof ApiSchema.ContributionRateSummaries.GetContributionRateSummariesResponseSchema
+      >;
+    };
+  };
   VatPeriods: {
     Server: {
       GetVatPeriodsRequest: z.input<typeof ApiSchema.VatPeriods.GetVatPeriodsRequestSchema>;
