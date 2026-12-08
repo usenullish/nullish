@@ -64,11 +64,41 @@ VALUES
   ('3010', NULL, 'earning', true, '1'),
   ('3034', NULL, 'earning', true, '3'),
   ('3035', NULL, 'earning', true, '3'),
-  ('5010', 'social_security_contribution', 'deduction', false, '9'),
-  ('5012', 'unemployment_insurance_contribution', 'deduction', false, '9'),
-  ('5020', 'accident_insurance_contribution', 'deduction', false, '9'),
-  ('5040', 'sickness_insurance_contribution', 'deduction', false, NULL),
-  ('5050', 'occupational_pension_contribution', 'deduction', false, '10.1'),
+  (
+    '5010',
+    'social_security_contribution',
+    'deduction',
+    false,
+    '9'
+  ),
+  (
+    '5012',
+    'unemployment_insurance_contribution',
+    'deduction',
+    false,
+    '9'
+  ),
+  (
+    '5020',
+    'accident_insurance_contribution',
+    'deduction',
+    false,
+    '9'
+  ),
+  (
+    '5040',
+    'sickness_insurance_contribution',
+    'deduction',
+    false,
+    NULL
+  ),
+  (
+    '5050',
+    'occupational_pension_contribution',
+    'deduction',
+    false,
+    '10.1'
+  ),
   ('5052', NULL, 'deduction', false, '10.2'),
   ('5060', NULL, 'deduction', false, '12'),
   ('5150', NULL, 'deduction', false, NULL),
