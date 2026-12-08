@@ -187,6 +187,7 @@ const I18nNavigationSchema = z.strictObject({
   export: z.string(),
   payroll: z.string(),
   contributions: z.string(),
+  wage_types: z.string(),
 });
 
 const I18nGreetingSchema = z.strictObject({
@@ -1473,6 +1474,43 @@ const I18nSubscriptionSchema = z.strictObject({
   }),
 });
 
+const I18nWage_typesSchema = z.strictObject({
+  label: z.strictObject({
+    kind: z.string(),
+    account: z.string(),
+    gross_salary: z.string(),
+    certificate_box: z.string(),
+    contributions: z.string(),
+  }),
+  text: z.strictObject({ system: z.string() }),
+  kind: z.strictObject({ earning: z.string(), deduction: z.string() }),
+  contribution: z.strictObject({
+    social_security: z.string(),
+    accident_insurance: z.string(),
+    sickness_insurance: z.string(),
+  }),
+  names: z.strictObject({
+    1000: z.string(),
+    1005: z.string(),
+    1200: z.string(),
+    1210: z.string(),
+    3000: z.string(),
+    5010: z.string(),
+    5012: z.string(),
+    5020: z.string(),
+    5040: z.string(),
+    5050: z.string(),
+    5060: z.string(),
+    6000: z.string(),
+    6070: z.string(),
+  }),
+  contribution_name: z.strictObject({
+    social_security: z.string(),
+    accident_insurance: z.string(),
+    sickness_insurance: z.string(),
+  }),
+});
+
 export const I18nSchema = z.strictObject({
   core: I18nCoreSchema,
   auth: I18nAuthSchema,
@@ -1508,6 +1546,7 @@ export const I18nSchema = z.strictObject({
   notifications: I18nNotificationsSchema,
   environment: I18nEnvironmentSchema,
   subscription: I18nSubscriptionSchema,
+  wage_types: I18nWage_typesSchema,
 });
 
 export type I18n = z.infer<typeof I18nSchema>;

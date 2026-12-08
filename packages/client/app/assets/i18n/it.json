@@ -198,7 +198,8 @@
     "plans": "Piani",
     "export": "Esportazione",
     "payroll": "Stipendi",
-    "contributions": "Contributi"
+    "contributions": "Contributi",
+    "wage_types": "Generi di salario"
   },
   "greeting": {
     "morning": "Buongiorno, {name}",
@@ -1625,6 +1626,47 @@
       "manage_error": "Non è stato possibile aprire la pagina dell'abbonamento.",
       "success_ready": "Tutto pronto, grazie!",
       "success_timeout": "Ci vuole più del solito. Il tuo abbonamento sarà attivato non appena il pagamento sarà confermato."
+    }
+  },
+  "wage_types": {
+    "label": {
+      "kind": "Tipo",
+      "account": "Conto",
+      "gross_salary": "Salario lordo",
+      "certificate_box": "Certificato di salario",
+      "contributions": "Soggetto a"
+    },
+    "text": {
+      "system": "Salari"
+    },
+    "kind": {
+      "earning": "Guadagno",
+      "deduction": "Deduzione"
+    },
+    "contribution": {
+      "social_security": "AVS/AD",
+      "accident_insurance": "LAINF",
+      "sickness_insurance": "IGM"
+    },
+    "names": {
+      "1000": "Salario mensile",
+      "1005": "Salario orario",
+      "1200": "13a mensilità",
+      "1210": "Gratifica",
+      "3000": "Assegni per i figli",
+      "5010": "Contributo AVS",
+      "5012": "Contributo AD",
+      "5020": "Contributo AINP",
+      "5040": "Contributo IGM",
+      "5050": "Contributo LPP",
+      "5060": "Imposta alla fonte",
+      "6000": "Spese effettive",
+      "6070": "Spese forfettarie"
+    },
+    "contribution_name": {
+      "social_security": "Assicurazioni sociali (AVS/AI/IPG/AD)",
+      "accident_insurance": "Assicurazione contro gli infortuni (LAINF)",
+      "sickness_insurance": "Indennità giornaliera di malattia (IGM)"
     }
   }
 }

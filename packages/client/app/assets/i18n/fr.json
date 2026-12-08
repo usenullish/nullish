@@ -198,7 +198,8 @@
     "plans": "Forfaits",
     "export": "Export",
     "payroll": "Salaires",
-    "contributions": "Cotisations"
+    "contributions": "Cotisations",
+    "wage_types": "Genres de salaire"
   },
   "greeting": {
     "morning": "Bonjour, {name}",
@@ -1625,6 +1626,47 @@
       "manage_error": "La page de l'abonnement n'a pas pu s'ouvrir.",
       "success_ready": "Tout est prêt, merci !",
       "success_timeout": "Ça prend plus de temps que d'habitude. Ton abonnement sera activé dès que le paiement sera confirmé."
+    }
+  },
+  "wage_types": {
+    "label": {
+      "kind": "Type",
+      "account": "Compte",
+      "gross_salary": "Salaire brut",
+      "certificate_box": "Certificat de salaire",
+      "contributions": "Soumis à"
+    },
+    "text": {
+      "system": "Salaires"
+    },
+    "kind": {
+      "earning": "Gain",
+      "deduction": "Déduction"
+    },
+    "contribution": {
+      "social_security": "AVS/AC",
+      "accident_insurance": "LAA",
+      "sickness_insurance": "IJM"
+    },
+    "names": {
+      "1000": "Salaire mensuel",
+      "1005": "Salaire horaire",
+      "1200": "13e salaire",
+      "1210": "Gratification",
+      "3000": "Allocations pour enfants",
+      "5010": "Cotisation AVS",
+      "5012": "Cotisation AC",
+      "5020": "Cotisation AANP",
+      "5040": "Cotisation IJM",
+      "5050": "Cotisation LPP",
+      "5060": "Impôt à la source",
+      "6000": "Frais effectifs",
+      "6070": "Frais forfaitaires"
+    },
+    "contribution_name": {
+      "social_security": "Assurances sociales (AVS/AI/APG/AC)",
+      "accident_insurance": "Assurance-accidents (LAA)",
+      "sickness_insurance": "Indemnités journalières maladie (IJM)"
     }
   }
 }

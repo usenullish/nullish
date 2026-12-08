@@ -198,7 +198,8 @@
     "plans": "Plans",
     "export": "Export",
     "payroll": "Payroll",
-    "contributions": "Contributions"
+    "contributions": "Contributions",
+    "wage_types": "Wage types"
   },
   "greeting": {
     "morning": "Good morning, {name}",
@@ -1625,6 +1626,47 @@
       "manage_error": "The subscription page could not be opened.",
       "success_ready": "All set, thanks!",
       "success_timeout": "This takes longer than usual. Your subscription will be activated as soon as the payment is confirmed."
+    }
+  },
+  "wage_types": {
+    "label": {
+      "kind": "Type",
+      "account": "Account",
+      "gross_salary": "Gross salary",
+      "certificate_box": "Salary certificate",
+      "contributions": "Subject to"
+    },
+    "text": {
+      "system": "Payroll"
+    },
+    "kind": {
+      "earning": "Earning",
+      "deduction": "Deduction"
+    },
+    "contribution": {
+      "social_security": "AHV/ALV",
+      "accident_insurance": "UVG",
+      "sickness_insurance": "KTG"
+    },
+    "names": {
+      "1000": "Monthly salary",
+      "1005": "Hourly wage",
+      "1200": "13th month salary",
+      "1210": "Bonus",
+      "3000": "Child allowances",
+      "5010": "AHV contribution",
+      "5012": "ALV contribution",
+      "5020": "NBU contribution",
+      "5040": "KTG contribution",
+      "5050": "BVG contribution",
+      "5060": "Withholding tax",
+      "6000": "Actual expenses",
+      "6070": "Lump-sum expenses"
+    },
+    "contribution_name": {
+      "social_security": "Social security (AHV/IV/EO/ALV)",
+      "accident_insurance": "Accident insurance (UVG)",
+      "sickness_insurance": "Sickness daily allowance (KTG)"
     }
   }
 }

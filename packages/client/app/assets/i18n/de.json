@@ -198,7 +198,8 @@
     "plans": "Pläne",
     "export": "Export",
     "payroll": "Löhne",
-    "contributions": "Beiträge"
+    "contributions": "Beiträge",
+    "wage_types": "Lohnarten"
   },
   "greeting": {
     "morning": "Guten Morgen, {name}",
@@ -1625,6 +1626,47 @@
       "manage_error": "Die Abo-Seite konnte nicht geöffnet werden.",
       "success_ready": "Alles bereit, danke!",
       "success_timeout": "Das dauert länger als üblich. Dein Abo wird aktiviert, sobald die Zahlung bestätigt ist."
+    }
+  },
+  "wage_types": {
+    "label": {
+      "kind": "Art",
+      "account": "Konto",
+      "gross_salary": "Bruttolohn",
+      "certificate_box": "Lohnausweis",
+      "contributions": "Pflichtig für"
+    },
+    "text": {
+      "system": "Lohnbuchhaltung"
+    },
+    "kind": {
+      "earning": "Zulage",
+      "deduction": "Abzug"
+    },
+    "contribution": {
+      "social_security": "AHV/ALV",
+      "accident_insurance": "UVG",
+      "sickness_insurance": "KTG"
+    },
+    "names": {
+      "1000": "Monatslohn",
+      "1005": "Stundenlohn",
+      "1200": "13. Monatslohn",
+      "1210": "Gratifikation",
+      "3000": "Kinderzulagen",
+      "5010": "AHV-Beitrag",
+      "5012": "ALV-Beitrag",
+      "5020": "NBU-Beitrag",
+      "5040": "KTG-Beitrag",
+      "5050": "BVG-Beitrag",
+      "5060": "Quellensteuer",
+      "6000": "Effektive Spesen",
+      "6070": "Pauschalspesen"
+    },
+    "contribution_name": {
+      "social_security": "Sozialversicherungen (AHV/IV/EO/ALV)",
+      "accident_insurance": "Unfallversicherung (UVG)",
+      "sickness_insurance": "Krankentaggeld (KTG)"
     }
   }
 }
