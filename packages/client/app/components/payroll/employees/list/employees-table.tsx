@@ -12,6 +12,7 @@ import { useI18n } from "~/kit/i18n/i18n.context";
 import { useOrganization } from "~/context/contexts/organization.context";
 import { EmployeeActions } from "~/components/payroll/employees/list/employee-actions";
 import { PayrollPath } from "~/navigation";
+import { EmployeeAvatar } from "~/components/payroll/employees/employee-avatar";
 
 export const EmployeesTable = ({
   employees,
@@ -28,6 +29,7 @@ export const EmployeesTable = ({
     <Table>
       <TableHeader>
         <TableRow>
+          <TableHead className="w-px" />
           <SortableHeader field="lastName" label={i18n.contacts.label.last_name} />
           <SortableHeader field="firstName" label={i18n.contacts.label.first_name} />
           <SortableHeader field="email" label={i18n.core.label.email} />
@@ -39,13 +41,16 @@ export const EmployeesTable = ({
       <TableBody>
         {employees.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={5} className="text-muted-foreground">
+            <TableCell colSpan={6} className="text-muted-foreground">
               {i18n.employees.text.empty}
             </TableCell>
           </TableRow>
         ) : (
           employees.map((employee) => (
             <TableRow key={employee.id}>
+              <TableCell className="w-px">
+                <EmployeeAvatar employee={employee} />
+              </TableCell>
               <TableCell className="whitespace-normal">{employee.lastName}</TableCell>
               <TableCell className="whitespace-normal">{employee.firstName}</TableCell>
               <TableCell>{employee.email}</TableCell>

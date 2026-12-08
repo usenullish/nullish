@@ -11,6 +11,7 @@ import { useOrganization } from "~/context/contexts/organization.context";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
 import { DeleteEmployee } from "~/components/payroll/employees/delete/delete-employee";
 import { PayrollPath } from "~/navigation";
+import { EmployeeAvatar } from "~/components/payroll/employees/employee-avatar";
 
 export const EmployeeDetails = ({
   employee,
@@ -73,9 +74,12 @@ export const EmployeeDetails = ({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-xs font-medium">
-          {employee.firstName} {employee.lastName}
-        </h1>
+        <div className="flex items-center gap-3">
+          <EmployeeAvatar employee={employee} className="size-10" />
+          <h1 className="text-xs font-medium">
+            {employee.firstName} {employee.lastName}
+          </h1>
+        </div>
 
         <WriteGuard>
           <div className="flex flex-wrap gap-2">
