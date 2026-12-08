@@ -49,17 +49,75 @@ describe("seed_wage_types_for_organization", () => {
 
     expect(rows.map(({ code }) => code).toSorted()).toEqual([
       "1000",
+      "1001",
       "1005",
+      "1010",
+      "1015",
+      "1018",
+      "1020",
+      "1030",
+      "1031",
+      "1033",
+      "1050",
+      "1055",
+      "1060",
+      "1061",
+      "1065",
+      "1070",
+      "1071",
+      "1073",
+      "1075",
+      "1076",
+      "1160",
+      "1161",
+      "1166",
       "1200",
+      "1201",
+      "1203",
+      "1204",
+      "1205",
       "1210",
+      "1211",
+      "1218",
+      "1230",
+      "1231",
+      "1300",
+      "1301",
+      "1302",
+      "1400",
+      "1401",
+      "1900",
+      "1901",
+      "1902",
+      "1910",
+      "1955",
+      "2000",
+      "2001",
+      "2002",
+      "2030",
+      "2035",
+      "2050",
       "3000",
+      "3010",
+      "3034",
+      "3035",
       "5010",
       "5012",
       "5020",
       "5040",
       "5050",
+      "5052",
       "5060",
+      "5150",
+      "5200",
+      "5210",
       "6000",
+      "6001",
+      "6002",
+      "6010",
+      "6030",
+      "6040",
+      "6050",
       "6070",
     ]);
   });
@@ -87,7 +145,7 @@ describe("seed_wage_types_for_organization", () => {
 
   test("seeds the child allowance outside of the social security", async () => {
     const wageType = await wageTypeByCode(db, organizationId, "3000");
-    const account = await accountByCode(db, organizationId, "2271");
+    const account = await accountByCode(db, organizationId, "5700");
 
     expect(wageType.inGrossSalary).toBeTrue();
     expect(await contributionsOf(db, wageType.id)).toEqual([]);
@@ -127,6 +185,6 @@ describe("seed_wage_types_for_organization", () => {
       .from(wageTypes)
       .where(eq(wageTypes.organizationId, soleProprietorshipId));
 
-    expect(rows).toHaveLength(13);
+    expect(rows).toHaveLength(71);
   });
 });
