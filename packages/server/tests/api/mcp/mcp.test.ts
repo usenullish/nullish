@@ -100,6 +100,7 @@ const EXPECTED_TOOLS = [
   "get_vat_period",
   "create_vat_period",
   "update_vat_period",
+  "list_contribution_rate_summaries",
   "list_document_templates",
   "get_document_template",
   "create_document_template",
