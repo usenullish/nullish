@@ -144,8 +144,8 @@ describe("payroll/composites/wage-types", () => {
       expect(result.result?.id).toBe(wageTypeId);
       expect(result.result?.code).toBe("9101");
       expect(result.result?.contributions).toEqual([
-        WageTypeContribution.SICKNESS_INSURANCE,
         WageTypeContribution.SOCIAL_SECURITY,
+        WageTypeContribution.SICKNESS_INSURANCE,
       ]);
     });
 
@@ -189,8 +189,8 @@ describe("payroll/composites/wage-types", () => {
       expect(result.result.inGrossSalary).toBeTrue();
       expect(result.result.version).toBe(1);
       expect(result.result.contributions).toEqual([
-        WageTypeContribution.ACCIDENT_INSURANCE,
         WageTypeContribution.SOCIAL_SECURITY,
+        WageTypeContribution.ACCIDENT_INSURANCE,
       ]);
 
       const found = await store.find({ pKey: result.result.id });
@@ -332,8 +332,8 @@ describe("payroll/composites/wage-types", () => {
       }
 
       expect(result.result.contributions).toEqual([
-        WageTypeContribution.ACCIDENT_INSURANCE,
         WageTypeContribution.SOCIAL_SECURITY,
+        WageTypeContribution.ACCIDENT_INSURANCE,
       ]);
     });
 
@@ -355,8 +355,8 @@ describe("payroll/composites/wage-types", () => {
       }
 
       expect(result.result.contributions).toEqual([
-        WageTypeContribution.SICKNESS_INSURANCE,
         WageTypeContribution.SOCIAL_SECURITY,
+        WageTypeContribution.SICKNESS_INSURANCE,
       ]);
 
       const rows = await db
@@ -425,8 +425,8 @@ describe("payroll/composites/wage-types", () => {
         }
 
         expect(found.result?.contributions).toEqual([
-          WageTypeContribution.ACCIDENT_INSURANCE,
           WageTypeContribution.SOCIAL_SECURITY,
+          WageTypeContribution.ACCIDENT_INSURANCE,
         ]);
       });
 
