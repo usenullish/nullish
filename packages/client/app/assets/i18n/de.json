@@ -364,7 +364,6 @@
       "delete_description": "Der Kunde und seine Kontakte werden gelöscht. Ein Kunde mit Rechnungen kann nicht gelöscht werden. Diese Aktion kann nicht rückgängig gemacht werden."
     },
     "toast": {
-      "create_success": "Der Kunde ist erstellt.",
       "create_error": "Der Kunde konnte nicht erstellt werden.",
       "update_success": "Der Kunde ist gespeichert.",
       "update_error": "Der Kunde konnte nicht gespeichert werden.",
@@ -482,7 +481,8 @@
       "delete_success": "Die Rechnung wurde gelöscht.",
       "delete_error": "Die Rechnung konnte nicht gelöscht werden.",
       "update_success": "Die Rechnung ist gespeichert.",
-      "update_error": "Die Rechnung konnte nicht gespeichert werden."
+      "update_error": "Die Rechnung konnte nicht gespeichert werden.",
+      "created": "Rechnung für {client} hinzugefügt"
     },
     "status": {
       "draft": "Entwurf",

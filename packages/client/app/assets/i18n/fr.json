@@ -364,7 +364,6 @@
       "delete_description": "Le client et ses contacts sont supprimés. Un client avec des factures ne peut pas être supprimé. Cette action est irréversible."
     },
     "toast": {
-      "create_success": "Le client est créé.",
       "create_error": "Le client n'a pas pu être créé.",
       "update_success": "Le client est enregistré.",
       "update_error": "Le client n'a pas pu être enregistré.",
@@ -482,7 +481,8 @@
       "delete_success": "La facture est supprimée.",
       "delete_error": "La facture n'a pas pu être supprimée.",
       "update_success": "La facture est enregistrée.",
-      "update_error": "La facture n'a pas pu être enregistrée."
+      "update_error": "La facture n'a pas pu être enregistrée.",
+      "created": "Facture pour {client} ajoutée"
     },
     "status": {
       "draft": "Brouillon",

@@ -63,6 +63,7 @@ export const ClientFields = ({
           id={nameId}
           name="name"
           defaultValue={client?.name}
+          autoFocus
           required
           {...testId(testIds.clients.name)}
         />

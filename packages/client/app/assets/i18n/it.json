@@ -364,7 +364,6 @@
       "delete_description": "Il cliente e i suoi contatti vengono eliminati. Un cliente con fatture non può essere eliminato. Questa azione è irreversibile."
     },
     "toast": {
-      "create_success": "Il cliente è stato creato.",
       "create_error": "Impossibile creare il cliente.",
       "update_success": "Il cliente è stato salvato.",
       "update_error": "Impossibile salvare il cliente.",
@@ -482,7 +481,8 @@
       "delete_success": "La fattura è stata eliminata.",
       "delete_error": "Non è stato possibile eliminare la fattura.",
       "update_success": "La fattura è stata salvata.",
-      "update_error": "Impossibile salvare la fattura."
+      "update_error": "Impossibile salvare la fattura.",
+      "created": "Fattura per {client} aggiunta"
     },
     "status": {
       "draft": "Bozza",

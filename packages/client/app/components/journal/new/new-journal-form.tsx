@@ -2,7 +2,9 @@ import { ViewTransition } from "react";
 import { cn } from "cn";
 import { nonNullish } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
+import type { Option } from "@usenullish/nullish-common";
 import { Button } from "~/ui/components/button";
+import { CreateMore, CreateMoreTitle } from "~/components/core/create-more";
 import { Field, FieldError, FieldGroup } from "~/ui/components/field";
 import { JournalFields } from "~/components/journal/form/journal-fields";
 import { useJournalDescribed } from "~/components/journal/form/_journal-described.hooks";
@@ -17,9 +19,15 @@ export const NewJournalForm = ({
   vatRates,
   vatMethods,
   periods,
+  createMore,
+  onCreateMoreChange,
+  created,
 }: {
   onAction: (payload: FormData) => void;
   pending: boolean;
+  createMore: boolean;
+  onCreateMoreChange: (checked: boolean) => void;
+  created: Option<string>;
   template?: Api["JournalSummaries"]["Client"]["JournalSummary"];
   vatRates: Api["VatRates"]["Client"]["VatRate"][];
   vatMethods: Api["VatMethods"]["Client"]["VatMethod"][];
@@ -40,7 +48,7 @@ export const NewJournalForm = ({
       <NetRateTaxMissing vatRates={vatRates} vatMethods={vatMethods} />
 
       <FieldGroup>
-        <h1 className="text-xs font-medium">{i18n.journal.text.new}</h1>
+        <CreateMoreTitle title={i18n.journal.text.new} created={created} />
 
         <JournalFields
           template={template}
@@ -55,7 +63,9 @@ export const NewJournalForm = ({
           </ViewTransition>
         )}
 
-        <Field>
+        <Field className="flex-col-reverse">
+          <CreateMore checked={createMore} onCheckedChange={onCreateMoreChange} />
+
           <Button type="submit" disabled={pending}>
             {pending ? i18n.journal.state.creating : i18n.journal.action.create}
           </Button>

@@ -1,6 +1,8 @@
 import { useState } from "react";
 import type { Api } from "@usenullish/nullish-schema/server";
+import type { Option } from "@usenullish/nullish-common";
 import { Button } from "~/ui/components/button";
+import { CreateMore, CreateMoreTitle } from "~/components/core/create-more";
 import { Field, FieldGroup } from "~/ui/components/field";
 import { Tabs, TabsList, TabsTrigger } from "~/ui/components/tabs";
 import { InvoiceFields } from "~/components/billing/invoices/form/invoice-fields";
@@ -19,9 +21,15 @@ export const NewInvoiceForm = ({
   vatMethods,
   periods,
   clientSummaries,
+  createMore,
+  onCreateMoreChange,
+  created,
 }: {
   onAction: (payload: FormData) => void;
   pending: boolean;
+  createMore: boolean;
+  onCreateMoreChange: (checked: boolean) => void;
+  created: Option<string>;
   vatRates: Api["VatRates"]["Client"]["VatRate"][];
   vatMethods: Api["VatMethods"]["Client"]["VatMethod"][];
   periods: Api["Periods"]["Client"]["Period"][];
@@ -36,7 +44,7 @@ export const NewInvoiceForm = ({
       <NetRateTaxMissing vatRates={vatRates} vatMethods={vatMethods} />
 
       <FieldGroup>
-        <h1 className="text-xs font-medium">{i18n.invoices.action.create}</h1>
+        <CreateMoreTitle title={i18n.invoices.action.create} created={created} />
 
         <Tabs value={moreOptions} onValueChange={(value) => setMoreOptions(value === true)}>
           <TabsList variant="line" className="-ml-1.5 w-full justify-start gap-2 p-0">
@@ -58,7 +66,9 @@ export const NewInvoiceForm = ({
           showMore={moreOptions}
         />
 
-        <Field>
+        <Field className="flex-col-reverse">
+          <CreateMore checked={createMore} onCheckedChange={onCreateMoreChange} />
+
           <Button type="submit" disabled={pending} {...testId(testIds.invoices.create)}>
             {pending ? i18n.invoices.state.creating : i18n.invoices.action.create}
           </Button>

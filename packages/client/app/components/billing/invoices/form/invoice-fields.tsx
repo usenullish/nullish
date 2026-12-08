@@ -162,6 +162,7 @@ export const InvoiceFields = ({
           <ClientCombobox
             id={clientId}
             name="clientId"
+            autoFocus
             defaultClientId={invoice?.clientId}
             onClientChange={isNullish(invoice) ? applyClientSettings : undefined}
           />

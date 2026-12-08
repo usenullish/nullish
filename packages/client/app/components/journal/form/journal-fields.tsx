@@ -314,6 +314,7 @@ export const JournalFields = ({
                 }
                 required={isNullish(line.creditAccountId)}
                 postableOnly
+                autoFocus={i === 0}
               />
 
               <AccountCombobox

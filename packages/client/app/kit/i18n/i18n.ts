@@ -338,7 +338,6 @@ const I18nClientsSchema = z.strictObject({
     delete_description: z.string(),
   }),
   toast: z.strictObject({
-    create_success: z.string(),
     create_error: z.string(),
     update_success: z.string(),
     update_error: z.string(),
@@ -448,6 +447,7 @@ const I18nInvoicesSchema = z.strictObject({
     delete_error: z.string(),
     update_success: z.string(),
     update_error: z.string(),
+    created: z.string(),
   }),
   status: z.strictObject({
     draft: z.string(),

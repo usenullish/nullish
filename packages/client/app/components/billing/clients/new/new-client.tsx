@@ -6,8 +6,9 @@ import { NewClientForm } from "~/components/billing/clients/new/new-client-form"
 import { buildUseNewClientAction } from "~/context/form/new-client.form";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useActionWithNotifyError, useCreateMore } from "~/kit/data/form.hooks";
 import { BillingPath } from "~/navigation";
+import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 
 type CreatedClient = Api["Clients"]["Client"]["CreateClientResponse"];
 
@@ -20,18 +21,33 @@ export const NewClient = ({
   const { notifySuccess } = useNotify();
   const { revalidate } = useRevalidator();
 
+  const { createMore, setCreateMore, formKey, created, onCreated } = useCreateMore();
+
   const createAction = buildUseNewClientAction({ organizationId });
 
   const createWithToastAction = useActionWithNotifyError<CreatedClient>({
     action: async (prevState, formData) => {
       const state = await createAction(prevState, formData);
 
-      if (state.name === "ready") {
-        await revalidate();
-        notifySuccess({ msg: i18n.clients.toast.create_success });
+      if (state.name !== "ready") {
+        return state;
       }
 
-      return state;
+      await revalidate();
+
+      const msg = replacePlaceholders(i18n.core.text.created, {
+        "{name}": state.result.client.name,
+      });
+
+      notifySuccess({ msg });
+
+      if (!createMore) {
+        return state;
+      }
+
+      onCreated({ msg });
+
+      return INIT_FORM_STATE;
     },
     errorMsg: i18n.clients.toast.create_error,
   });
@@ -52,5 +68,14 @@ export const NewClient = ({
     );
   }
 
-  return <NewClientForm onAction={onAction} pending={pending} />;
+  return (
+    <NewClientForm
+      key={formKey}
+      createMore={createMore}
+      onCreateMoreChange={setCreateMore}
+      created={created}
+      onAction={onAction}
+      pending={pending}
+    />
+  );
 };

@@ -364,7 +364,6 @@
       "delete_description": "The client and its contacts are deleted. A client with invoices cannot be deleted. This action is irreversible."
     },
     "toast": {
-      "create_success": "The client is created.",
       "create_error": "The client could not be created.",
       "update_success": "The client is saved.",
       "update_error": "The client could not be saved.",
@@ -482,7 +481,8 @@
       "delete_success": "The invoice is deleted.",
       "delete_error": "The invoice could not be deleted.",
       "update_success": "The invoice is saved.",
-      "update_error": "The invoice could not be saved."
+      "update_error": "The invoice could not be saved.",
+      "created": "Invoice for {client} added"
     },
     "status": {
       "draft": "Draft",

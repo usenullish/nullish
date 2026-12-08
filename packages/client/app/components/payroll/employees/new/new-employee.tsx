@@ -39,16 +39,18 @@ export const NewEmployee = ({
         },
       } = state;
 
-      const label = `${firstName} ${lastName}`;
+      const msg = replacePlaceholders(i18n.core.text.created, {
+        "{name}": `${firstName} ${lastName}`,
+      });
 
-      notifySuccess({ msg: replacePlaceholders(i18n.core.text.created, { "{name}": label }) });
+      notifySuccess({ msg });
 
       if (!createMore) {
         return state;
       }
 
       await revalidate();
-      onCreated({ label });
+      onCreated({ msg });
 
       return INIT_FORM_STATE;
     },

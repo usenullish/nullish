@@ -33,8 +33,8 @@ export const useCreateMore = () => {
   const [series, setSeries] = useState(0);
   const [created, setCreated] = useState<Option<string>>(undefined);
 
-  const onCreated = ({ label }: { label: string }) => {
-    setCreated(label);
+  const onCreated = ({ msg }: { msg: string }) => {
+    setCreated(msg);
     setSeries((current) => current + 1);
   };
 

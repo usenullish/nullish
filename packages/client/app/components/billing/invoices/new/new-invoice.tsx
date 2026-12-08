@@ -1,13 +1,15 @@
 import { useActionState } from "react";
 import type { Api } from "@usenullish/nullish-schema/server";
-import { Navigate } from "react-router";
+import { Navigate, useRevalidator } from "react-router";
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { NewInvoiceForm } from "~/components/billing/invoices/new/new-invoice-form";
 import { buildUseNewInvoiceAction } from "~/context/form/new-invoice.form";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useActionWithNotifyError, useCreateMore } from "~/kit/data/form.hooks";
 import { BillingPath } from "~/navigation";
+import { nonNullish } from "@usenullish/nullish-common";
+import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 
 type CreatedInvoice = Api["Invoices"]["Client"]["CreateInvoiceResponse"];
 
@@ -26,6 +28,9 @@ export const NewInvoice = ({
 }) => {
   const { i18n } = useI18n();
   const { notifySuccess } = useNotify();
+  const { revalidate } = useRevalidator();
+
+  const { createMore, setCreateMore, formKey, created, onCreated } = useCreateMore();
 
   const createAction = buildUseNewInvoiceAction({ organizationId });
 
@@ -33,11 +38,28 @@ export const NewInvoice = ({
     action: async (prevState, formData) => {
       const state = await createAction(prevState, formData);
 
-      if (state.name === "ready") {
-        notifySuccess({ msg: i18n.invoices.toast.create_success });
+      if (state.name !== "ready") {
+        return state;
       }
 
-      return state;
+      const client = clientSummaries.find(
+        ({ client: { id } }) => id === state.result.invoice.clientId,
+      )?.client;
+
+      const msg = nonNullish(client)
+        ? replacePlaceholders(i18n.invoices.toast.created, { "{client}": client.name })
+        : i18n.invoices.toast.create_success;
+
+      notifySuccess({ msg });
+
+      if (!createMore) {
+        return state;
+      }
+
+      await revalidate();
+      onCreated({ msg });
+
+      return INIT_FORM_STATE;
     },
     errorMsg: i18n.invoices.toast.create_error,
   });
@@ -62,6 +84,10 @@ export const NewInvoice = ({
 
   return (
     <NewInvoiceForm
+      key={formKey}
+      createMore={createMore}
+      onCreateMoreChange={setCreateMore}
+      created={created}
       onAction={onAction}
       pending={pending}
       vatRates={vatRates}

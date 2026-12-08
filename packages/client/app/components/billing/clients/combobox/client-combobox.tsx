@@ -18,11 +18,13 @@ export const ClientCombobox = ({
   name,
   defaultClientId,
   onClientChange,
+  autoFocus,
 }: {
   id: string;
   name: string;
   defaultClientId?: Client["id"];
   onClientChange?: (clientId: Option<Client["id"]>) => void;
+  autoFocus?: boolean;
 }) => {
   const { i18n } = useI18n();
   const clients = useClients();
@@ -40,7 +42,12 @@ export const ClientCombobox = ({
       isItemEqualToValue={(item: Client, value: Client) => item.id === value.id}
       locale={i18n.lang}
     >
-      <ComboboxInput id={id} placeholder={i18n.invoices.label.select_client} required />
+      <ComboboxInput
+        id={id}
+        placeholder={i18n.invoices.label.select_client}
+        autoFocus={autoFocus}
+        required
+      />
 
       <ComboboxContent>
         <ComboboxEmpty>{i18n.clients.text.no_results}</ComboboxEmpty>

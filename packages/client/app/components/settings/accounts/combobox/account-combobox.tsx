@@ -21,6 +21,7 @@ export const AccountCombobox = ({
   filter = () => true,
   placeholder,
   onAccountChange,
+  autoFocus,
 }: {
   id: string;
   name: string;
@@ -31,6 +32,7 @@ export const AccountCombobox = ({
   filter?: (accountUi: AccountUi) => boolean;
   placeholder?: string;
   onAccountChange?: (accountId: Option<AccountUi["account"]["id"]>) => void;
+  autoFocus?: boolean;
 }) => {
   const { i18n } = useI18n();
   const { accounts, matches } = useAccountsUi();
@@ -68,6 +70,7 @@ export const AccountCombobox = ({
         id={id}
         placeholder={placeholder ?? i18n.system_accounts.label.search_account}
         required={required}
+        autoFocus={autoFocus}
       />
 
       <ComboboxContent>

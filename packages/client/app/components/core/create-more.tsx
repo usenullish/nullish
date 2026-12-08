@@ -1,7 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import { nonNullish, type Option } from "@usenullish/nullish-common";
 import { DrawnCheck } from "~/components/notifications/drawn-check";
-import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import { Switch } from "~/ui/components/switch";
 import { FieldLabel } from "~/ui/components/field";
 import { useI18n } from "~/kit/i18n/i18n.context";
@@ -30,8 +29,6 @@ const CREATED_DURATION_MS = 4000;
 const FADE_DURATION_MS = 300;
 
 export const CreateMoreTitle = ({ title, created }: { title: string; created: Option<string> }) => {
-  const { i18n } = useI18n();
-
   const [showCreated, setShowCreated] = useState(nonNullish(created));
   const [leaving, setLeaving] = useState(false);
 
@@ -57,7 +54,7 @@ export const CreateMoreTitle = ({ title, created }: { title: string; created: Op
         <span className="size-3.5">
           <DrawnCheck />
         </span>
-        {replacePlaceholders(i18n.core.text.created, { "{name}": created })}
+        {created}
       </h1>
     );
   }
