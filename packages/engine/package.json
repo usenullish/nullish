@@ -12,7 +12,8 @@
     "./chat": "./src/chat/index.ts",
     "./banking": "./src/banking/index.ts",
     "./migration": "./src/migration/index.ts",
-    "./subscription": "./src/subscription/index.ts"
+    "./subscription": "./src/subscription/index.ts",
+    "./payroll": "./src/payroll/index.ts"
   },
   "scripts": {
     "check": "tsc"
