@@ -54,7 +54,7 @@ describe("organization payroll wage types", () => {
     kind: WageTypeKind.EARNING,
     inGrossSalary: true,
     accountId: await leafAccountId(context.db, context.organizationId, AccountType.EXPENSE),
-    contributions: [WageTypeContribution.ACCIDENT_INSURANCE, WageTypeContribution.SOCIAL_SECURITY],
+    contributions: [WageTypeContribution.SOCIAL_SECURITY, WageTypeContribution.ACCIDENT_INSURANCE],
   });
 
   const create = async ({
