@@ -177,9 +177,9 @@ describe("payroll/_helpers/wage-type-summaries", () => {
     });
 
     test("searches the code", async () => {
-      const result = await list({ filters: { search: "900" } });
+      const result = await list({ filters: { search: "002" } });
 
-      expect(codes(result)).toEqual(["9001", "9002"]);
+      expect(codes(result)).toEqual(["9002"]);
     });
 
     test("searches the name, case insensitive", async () => {
