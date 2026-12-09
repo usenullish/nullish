@@ -38,6 +38,7 @@ const vatSettings = DbSchema.Core.Vat.VatSettingsSchema;
 const vatMethods = DbSchema.Core.Vat.VatMethodsSchema;
 const vatRates = DbSchema.Core.Vat.VatRatesSchema;
 const systemAccounts = DbSchema.Ledger.SystemAccounts.SystemAccountsSchema;
+const workingSchedules = DbSchema.Payroll.WorkingSchedules.WorkingSchedulesSchema;
 
 export const TEST_USER_ID =
   "user-00000000-0000-4000-8000-000000000000" as DbStoreInitArgs["userId"];
@@ -253,6 +254,15 @@ export const vatRateIdByCode = async (
     .select()
     .from(vatRates)
     .where(and(eq(vatRates.organizationId, args.organizationId), eq(vatRates.code, args.code)));
+  assertNonNullish(row);
+  return row.id;
+};
+
+export const workingScheduleIdOf = async (db: TestDb, organizationId: string): Promise<string> => {
+  const [row] = await db
+    .select()
+    .from(workingSchedules)
+    .where(eq(workingSchedules.organizationId, organizationId));
   assertNonNullish(row);
   return row.id;
 };
