@@ -37,6 +37,7 @@ import { DocumentTemplatesHandlers } from "./_organizations+document-templates";
 import { TemplateContentsHandlers } from "./_document-templates+contents";
 import { BankRelationsHandlers } from "./_organizations+bank-relations";
 import { BankRelationsStatementsImportHandlers } from "./_bank-relations+statements+import";
+import { BankRelationsStatementsPreviewHandlers } from "./_bank-relations+statements+preview";
 import { BankRelationSummariesHandlers } from "./_organizations+bank-relation-summaries";
 import { VatMethodSummariesHandlers } from "./_organizations+vat+method-summaries";
 import { OrganizationMembersHandlers } from "./_organizations+members";
@@ -120,6 +121,7 @@ const RESOURCES = [
   TemplateContentsHandlers,
   BankRelationsHandlers,
   BankRelationsStatementsImportHandlers,
+  BankRelationsStatementsPreviewHandlers,
   BankRelationSummariesHandlers,
   BankMovementsHandlers,
   BankMovementSummariesHandlers,

@@ -37,6 +37,7 @@ import * as DocumentTemplatesSchema from "./api/document-templates";
 import * as TemplateContentsSchema from "./api/document-templates+contents";
 import * as BankRelationsSchema from "./api/bank-relations";
 import * as BankRelationsStatementsImportSchema from "./api/bank-relations+statements+import";
+import * as BankRelationsStatementsPreviewSchema from "./api/bank-relations+statements+preview";
 import * as BankRelationSummariesSchema from "./api/bank-relation-summaries";
 import * as VatMethodSummariesSchema from "./api/vat-method-summaries";
 import * as MigrationDatasetSummariesSchema from "./api/migration-dataset-summaries";
@@ -118,6 +119,7 @@ const ApiSchema = {
   TemplateContents: TemplateContentsSchema,
   BankRelations: BankRelationsSchema,
   BankRelationsStatementsImport: BankRelationsStatementsImportSchema,
+  BankRelationsStatementsPreview: BankRelationsStatementsPreviewSchema,
   BankRelationSummaries: BankRelationSummariesSchema,
   VatMethodSummaries: VatMethodSummariesSchema,
   MigrationDatasetSummaries: MigrationDatasetSummariesSchema,

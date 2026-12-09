@@ -9,6 +9,7 @@ export const RATE_LIMITS = {
   api: 300,
   pdfGenerate: 10,
   statementsImport: 5,
+  statementsPreview: 10,
   datasetsUpload: 10,
   migrationsRun: 5,
   exportsGenerate: 1,
