@@ -1683,6 +1683,25 @@ const I18nEmployeesSchema = z.strictObject({
   employment: z.strictObject({ since: z.string(), from: z.string(), left: z.string() }),
 });
 
+const I18nEmployee_bank_relationsSchema = z.strictObject({
+  text: z.strictObject({
+    disabled_on: z.string(),
+    delete_description: z.string(),
+    disable_title: z.string(),
+    disable_description: z.string(),
+    empty_active: z.string(),
+  }),
+  action: z.strictObject({ add: z.string(), disable: z.string() }),
+  state: z.strictObject({ adding: z.string(), disabling: z.string() }),
+  label: z.strictObject({
+    account_holder: z.string(),
+    status: z.string(),
+    account_holder_placeholder: z.string(),
+    active: z.string(),
+  }),
+  toast: z.strictObject({ disable_success: z.string(), disable_error: z.string() }),
+});
+
 export const I18nSchema = z.strictObject({
   core: I18nCoreSchema,
   auth: I18nAuthSchema,
@@ -1720,6 +1739,7 @@ export const I18nSchema = z.strictObject({
   subscription: I18nSubscriptionSchema,
   wage_types: I18nWage_typesSchema,
   employees: I18nEmployeesSchema,
+  employee_bank_relations: I18nEmployee_bank_relationsSchema,
 });
 
 export type I18n = z.infer<typeof I18nSchema>;
