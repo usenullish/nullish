@@ -15,8 +15,11 @@ import { ServiceContext } from "../../_service/service";
 import { getBankRelation } from "../../core/_helpers/bank-relations";
 import { getCurrency, listCurrencies } from "../../core/_helpers/currencies";
 import { parseCamt053 } from "../_helpers/camt";
-import { insertNotConflictingNewMovements } from "../_helpers/movements";
-import { insertNotConflictingNewStatement } from "../_helpers/statements";
+import { insertNotConflictingNewMovements, listImportedDedupeHashes } from "../_helpers/movements";
+import {
+  insertNotConflictingNewStatement,
+  listImportedBankStatementIds,
+} from "../_helpers/statements";
 
 type BankRelation = Records["Core"]["BankRelations"]["Select"];
 type Currency = Records["Core"]["Currencies"]["Select"];
@@ -36,6 +39,10 @@ type StatementToImport = Omit<CamtStatement, "openingBalance" | "closingBalance"
 type Currencies = ReadonlyMap<Currency["code"], Currency>;
 type ImportStatementsArgs = Services["Banking"]["ImportStatements"]["Args"];
 type ImportStatementsResult = Services["Banking"]["ImportStatements"]["Result"];
+type PreviewStatementsArgs = Services["Banking"]["PreviewStatements"]["Args"];
+type PreviewStatementsResult = Services["Banking"]["PreviewStatements"]["Result"];
+type PreviewStatement = PreviewStatementsResult["statements"][number];
+type DedupeHash = CamtMovement["dedupeHash"];
 
 type ProcessedStatement = {
   status: "processed";
@@ -68,32 +75,13 @@ export class ImportStatementsService extends ServiceContext {
 
   import({ file }: ImportStatementsArgs): Promise<Result<ImportStatementsResult>> {
     return tryCatch(async () => {
-      const parsed = parseCamt053({ file });
-
-      if (parsed.status === "error") {
-        throw parsed.err;
-      }
-
-      const { result: statementsToImport } = parsed;
+      const statementsToImport = this.#parse({ file });
 
       return await this._withAuth(async (tx) => {
-        const bankRelation = await getBankRelation({ tx, id: this.#bankRelationId });
-
-        for (const statement of statementsToImport) {
-          this.#assertStatementOfBankRelation({ statement, bankRelation });
-        }
-
-        const currency = await getCurrency({ tx, code: bankRelation.currency });
-
-        const otherCurrencies = await this.#loadOtherCurrencies({ tx, statementsToImport });
-
-        const preparedStatements = statementsToImport.map((statement) =>
-          this.#prepareStatements({ statement, currency, otherCurrencies }),
-        );
-
-        for (const statement of preparedStatements) {
-          this.#assertStatementBalanced({ statement });
-        }
+        const { bankRelation, preparedStatements } = await this.#prepare({
+          tx,
+          statementsToImport,
+        });
 
         const statements: ImportedStatement[] = [];
 
@@ -124,6 +112,181 @@ export class ImportStatementsService extends ServiceContext {
         };
       });
     });
+  }
+
+  preview({ file }: PreviewStatementsArgs): Promise<Result<PreviewStatementsResult>> {
+    return tryCatch(async () => {
+      const statementsToImport = this.#parse({ file });
+
+      return await this._withAuth(async (tx) => {
+        const { bankRelation, preparedStatements } = await this.#prepare({
+          tx,
+          statementsToImport,
+        });
+
+        // The ids of the file's statements already imported for the selected bank
+        const importedStatementIds = await this.#listAlreadyImportedStatementIds({
+          tx,
+          bankRelation,
+          preparedStatements,
+        });
+
+        // The hashes of the file's movements already imported for the selected bank
+        const importedHashes = await this.#listAlreadyImportedHashes({
+          tx,
+          bankRelation,
+          preparedStatements,
+        });
+
+        return {
+          statements: preparedStatements.map((statement) =>
+            this.#previewStatement({
+              statement,
+              importedStatementIds,
+              importedHashes,
+            }),
+          ),
+        };
+      });
+    });
+  }
+
+  #parse({ file }: ImportStatementsArgs): CamtStatement[] {
+    const parsed = parseCamt053({ file });
+
+    if (parsed.status === "error") {
+      throw parsed.err;
+    }
+
+    return parsed.result;
+  }
+
+  async #prepare({
+    tx,
+    statementsToImport,
+  }: {
+    tx: Tx;
+    statementsToImport: CamtStatement[];
+  }): Promise<{ bankRelation: BankRelation; preparedStatements: StatementToImport[] }> {
+    const bankRelation = await getBankRelation({ tx, id: this.#bankRelationId });
+
+    for (const statement of statementsToImport) {
+      this.#assertStatementOfBankRelation({ statement, bankRelation });
+    }
+
+    const currency = await getCurrency({ tx, code: bankRelation.currency });
+
+    const otherCurrencies = await this.#loadOtherCurrencies({ tx, statementsToImport });
+
+    const preparedStatements = statementsToImport.map((statement) =>
+      this.#prepareStatements({ statement, currency, otherCurrencies }),
+    );
+
+    for (const statement of preparedStatements) {
+      this.#assertStatementBalanced({ statement });
+    }
+
+    return { bankRelation, preparedStatements };
+  }
+
+  async #listAlreadyImportedStatementIds({
+    tx,
+    bankRelation,
+    preparedStatements,
+  }: {
+    tx: Tx;
+    bankRelation: BankRelation;
+    preparedStatements: StatementToImport[];
+  }): Promise<Set<StatementToImport["bankStatementId"]>> {
+    const bankStatementIds = preparedStatements.map(({ bankStatementId }) => bankStatementId);
+
+    if (!isArrayAtLeastOne(bankStatementIds)) {
+      return new Set();
+    }
+
+    return await listImportedBankStatementIds({
+      tx,
+      bankRelationId: bankRelation.id,
+      bankStatementIds,
+    });
+  }
+
+  async #listAlreadyImportedHashes({
+    tx,
+    bankRelation,
+    preparedStatements,
+  }: {
+    tx: Tx;
+    bankRelation: BankRelation;
+    preparedStatements: StatementToImport[];
+  }): Promise<Set<DedupeHash>> {
+    const dedupeHashes = preparedStatements
+      .flatMap(({ movements }) => movements)
+      .map(({ dedupeHash }) => dedupeHash);
+
+    if (!isArrayAtLeastOne(dedupeHashes)) {
+      return new Set();
+    }
+
+    return await listImportedDedupeHashes({
+      tx,
+      bankRelationId: bankRelation.id,
+      dedupeHashes,
+    });
+  }
+
+  #previewStatement({
+    statement: {
+      bankStatementId,
+      startOn,
+      endOn,
+      openingBalance,
+      closingBalance,
+      currency,
+      movements,
+    },
+    importedStatementIds,
+    importedHashes,
+  }: {
+    statement: StatementToImport;
+    importedStatementIds: Set<StatementToImport["bankStatementId"]>;
+    importedHashes: Set<DedupeHash>;
+  }): PreviewStatement {
+    const statement = { bankStatementId, startOn, endOn, openingBalance, closingBalance, currency };
+
+    if (importedStatementIds.has(bankStatementId)) {
+      return { ...statement, type: "already_imported" };
+    }
+
+    const newMovements = movements.filter(({ dedupeHash }) => !importedHashes.has(dedupeHash));
+
+    for (const { dedupeHash } of newMovements) {
+      importedHashes.add(dedupeHash);
+    }
+
+    const [firstBookedOn = null] = newMovements
+      .map(({ bookedOn }) => bookedOn)
+      .toSorted((a, b) => a.getTime() - b.getTime());
+
+    return {
+      ...statement,
+      type: "new",
+      movements: {
+        counts: {
+          new: newMovements.length,
+          existing: movements.length - newMovements.length,
+        },
+        amounts: {
+          received: newMovements
+            .filter(({ amount }) => amount > 0n)
+            .reduce((sum, { amount }) => sum + amount, 0n),
+          paid: newMovements
+            .filter(({ amount }) => amount < 0n)
+            .reduce((sum, { amount }) => sum - amount, 0n),
+        },
+        firstBookedOn,
+      },
+    };
   }
 
   async #importStatement({

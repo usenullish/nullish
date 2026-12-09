@@ -8,7 +8,7 @@ import {
   spyOn,
   test,
 } from "bun:test";
-import { and, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
 import { join } from "node:path";
@@ -233,5 +233,95 @@ describe("ImportStatementsService", () => {
       .from(movements)
       .where(eq(movements.bankRelationId, bankRelationId));
     expect(rows).toHaveLength(0);
+  });
+
+  describe("preview", () => {
+    const previewFile = ({ xml }: { xml: string }) =>
+      ImportStatementsService.create({ db, userId: TEST_USER_ID, bankRelationId }).preview({
+        file: encode(xml),
+      });
+
+    test("previews the statement and its new movements", async () => {
+      const result = await previewFile({ xml: sample });
+
+      expect(result.status).toBe("success");
+      if (result.status !== "success") return;
+
+      const [statement] = result.result.statements;
+      expect(result.result.statements).toHaveLength(1);
+      expect(statement).toMatchObject({
+        bankStatementId: "A59CD36X62RSZ66A",
+        currency: "CHF",
+        openingBalance: -13199522360n,
+        closingBalance: -13199522227n,
+        type: "new",
+        movements: { counts: { new: 15, existing: 0 } },
+      });
+      if (statement?.type !== "new") return;
+      expect(
+        (statement?.movements.amounts.received ?? 0n) - (statement?.movements.amounts.paid ?? 0n),
+      ).toBe(133n);
+
+      await importFile({ xml: sample });
+
+      const [first] = await db
+        .select({ bookedOn: movements.bookedOn })
+        .from(movements)
+        .where(eq(movements.bankRelationId, bankRelationId))
+        .orderBy(asc(movements.bookedOn))
+        .limit(1);
+      expect(statement?.movements.firstBookedOn).toEqual(first?.bookedOn ?? null);
+    });
+
+    test("imports nothing", async () => {
+      await previewFile({ xml: sample });
+
+      const rows = await db
+        .select()
+        .from(statements)
+        .where(eq(statements.bankRelationId, bankRelationId));
+      expect(rows).toHaveLength(0);
+    });
+
+    test("marks the statement already imported", async () => {
+      await importFile({ xml: sample });
+
+      const result = await previewFile({ xml: sample });
+
+      expect(result.status).toBe("success");
+      if (result.status !== "success") return;
+      expect(result.result.statements[0]).toMatchObject({ type: "already_imported" });
+      expect(result.result.statements[0]).not.toHaveProperty("movements");
+    });
+
+    test("counts the movements already imported through another statement as existing", async () => {
+      await importFile({ xml: sample });
+
+      const result = await previewFile({
+        xml: sample.replace("<Id>A59CD36X62RSZ66A</Id>", "<Id>A59CD36X62RSZ66B</Id>"),
+      });
+
+      expect(result.status).toBe("success");
+      if (result.status !== "success") return;
+      expect(result.result.statements[0]).toMatchObject({
+        type: "new",
+        movements: {
+          counts: { new: 0, existing: 15 },
+          amounts: { received: 0n, paid: 0n },
+          firstBookedOn: null,
+        },
+      });
+    });
+
+    test("rejects a statement whose movements do not reach the closing balance", async () => {
+      const result = await previewFile({
+        xml: sample.replace(">131995222.27<", ">131995222.28<"),
+      });
+
+      expect(result.status).toBe("error");
+      if (result.status !== "error") return;
+      expect(result.err).toBeInstanceOf(EngineError);
+      expect(result.err).toHaveProperty("message", expect.stringContaining("does not add up"));
+    });
   });
 });
