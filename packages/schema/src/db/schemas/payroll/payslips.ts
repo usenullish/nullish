@@ -67,8 +67,8 @@ export const payslipIdCascadeReference = () =>
     .notNull();
 
 /**
- * The wages of a payslip, copied from the wages of the employment when it is calculated. A
- * correction of a previous month is a line with a negative amount.
+ * The lines of a payslip: a wage type, a quantity and a unit price. A correction of a previous month
+ * is a line with a negative amount.
  * @see Swissdec ELM 6.0.1, Richtlinien für Lohndatenverarbeitung, Kap. 5.1.1 Rundung
  */
 export const PayslipLinesSchema = PayrollSchema.table(
