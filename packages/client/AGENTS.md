@@ -39,6 +39,10 @@ Services and API wrappers declare their methods as arrow properties (`list = asy
 - The page URL is the state of a list: `SortableHeader`, `Pagination` and `ListFilters` all read and write the search params. Filtering and sorting drop the `offset` so that the result restarts from the first page.
 - Filter controls: `ListFilters` with `FilterSelect` (options from the schema enums), `FilterDate` and `FilterText` (`components/core/list-filters.tsx`).
 
+## Forms
+
+- Number inputs (`type="number"`) never show the up and down arrows: add `className={NO_SPIN_BUTTON_CLASS}` (`kit/utils/input.utils.ts`).
+
 ## i18n
 
 - Every text shown to users comes from the dictionaries in `app/kit/i18n`: `en.json`, `fr.json`, `de.json` and `it.json`. A new or changed text is always added in the four languages, never in English only.
