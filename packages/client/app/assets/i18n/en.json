@@ -1817,7 +1817,8 @@
       "withholding_tax_code_placeholder": "e.g. A0N",
       "person": "Person",
       "nationality_and_civil_status": "Nationality and civil status",
-      "withholding_tax": "Withholding tax"
+      "withholding_tax": "Withholding tax",
+      "employment": "Employment"
     },
     "legal_sex": {
       "female": "Female",
@@ -1847,6 +1848,42 @@
       "notification_procedure_90_days": "Notification procedure, short-term work (90 days)",
       "notification_procedure_120_days": "Notification procedure, short-term work (120 days)",
       "others_not_swiss": "Other (not Swiss)"
+    },
+    "working_time": {
+      "steady": "{rate}%",
+      "unsteady": "Irregular"
+    },
+    "employment": {
+      "since": "{workload} since {date}",
+      "from": "{workload} from {date}",
+      "left": "Left on {date}"
+    }
+  },
+  "employee_bank_relations": {
+    "text": {
+      "disabled_on": "Disabled on {date}",
+      "delete_description": "The bank account is deleted. An account a payslip was paid to cannot be deleted, disable it instead. This action is irreversible.",
+      "disable_title": "Disable {name}?",
+      "disable_description": "The salary is no longer paid to this account. The payslips already paid to it keep showing it, and a new account can then be added.",
+      "empty_active": "No active bank account."
+    },
+    "action": {
+      "add": "Add a bank account",
+      "disable": "Disable"
+    },
+    "state": {
+      "adding": "Adding…",
+      "disabling": "Disabling…"
+    },
+    "label": {
+      "account_holder": "Account holder",
+      "status": "Status",
+      "account_holder_placeholder": "If different",
+      "active": "Active"
+    },
+    "toast": {
+      "disable_success": "The bank account is disabled.",
+      "disable_error": "The bank account could not be disabled."
     }
   }
 }

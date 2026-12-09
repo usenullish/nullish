@@ -54,6 +54,10 @@ interface Composites {
       typeof CompositesSchema.ContributionRateSummariesSchema.FilterContributionRateSummariesSchema
     >;
   };
+  EmployeeSummaries: {
+    Select: z.infer<typeof CompositesSchema.EmployeeSummariesSchema.SelectEmployeeSummariesSchema>;
+    Filter: z.infer<typeof CompositesSchema.EmployeeSummariesSchema.FilterEmployeeSummariesSchema>;
+  };
   WageTypeSummaries: {
     Select: z.infer<typeof CompositesSchema.WageTypeSummariesSchema.SelectWageTypeSummariesSchema>;
     Filter: z.infer<typeof CompositesSchema.WageTypeSummariesSchema.FilterWageTypeSummariesSchema>;

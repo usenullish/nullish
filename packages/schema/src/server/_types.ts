@@ -264,6 +264,70 @@ interface Api {
       >;
     };
   };
+  EmployeeBankRelations: {
+    Server: {
+      GetEmployeeBankRelationsRequest: z.input<
+        typeof ApiSchema.EmployeeBankRelations.GetEmployeeBankRelationsRequestSchema
+      >;
+      GetEmployeeBankRelationsResponse: z.input<
+        typeof ApiSchema.EmployeeBankRelations.GetEmployeeBankRelationsResponseSchema
+      >;
+      GetEmployeeBankRelationResponse: z.input<
+        typeof ApiSchema.EmployeeBankRelations.GetEmployeeBankRelationResponseSchema
+      >;
+      CreateEmployeeBankRelationRequest: typeof ApiSchema.EmployeeBankRelations.CreateEmployeeBankRelationRequestSchema;
+      CreateEmployeeBankRelationResponse: z.input<
+        typeof ApiSchema.EmployeeBankRelations.CreateEmployeeBankRelationResponseSchema
+      >;
+      UpdateEmployeeBankRelationRequest: typeof ApiSchema.EmployeeBankRelations.UpdateEmployeeBankRelationRequestSchema;
+      UpdateEmployeeBankRelationResponse: z.input<
+        typeof ApiSchema.EmployeeBankRelations.UpdateEmployeeBankRelationResponseSchema
+      >;
+    };
+    Client: {
+      GetEmployeeBankRelationsFilters: z.infer<
+        typeof ApiSchema.EmployeeBankRelations.GetEmployeeBankRelationsFiltersSchema
+      >;
+      EmployeeBankRelation: z.infer<
+        typeof ApiSchema.EmployeeBankRelations.EmployeeBankRelationResponseSchema
+      >;
+      GetEmployeeBankRelationsResponse: z.infer<
+        typeof ApiSchema.EmployeeBankRelations.GetEmployeeBankRelationsResponseSchema
+      >;
+      GetEmployeeBankRelationResponse: z.infer<
+        typeof ApiSchema.EmployeeBankRelations.GetEmployeeBankRelationResponseSchema
+      >;
+      CreateEmployeeBankRelationBody: z.infer<
+        typeof ApiSchema.EmployeeBankRelations.CreateEmployeeBankRelationRequestSchema
+      >;
+      CreateEmployeeBankRelationResponse: z.infer<
+        typeof ApiSchema.EmployeeBankRelations.CreateEmployeeBankRelationResponseSchema
+      >;
+      UpdateEmployeeBankRelationBody: z.infer<
+        typeof ApiSchema.EmployeeBankRelations.UpdateEmployeeBankRelationRequestSchema
+      >;
+      UpdateEmployeeBankRelationResponse: z.infer<
+        typeof ApiSchema.EmployeeBankRelations.UpdateEmployeeBankRelationResponseSchema
+      >;
+    };
+  };
+  EmployeeSummaries: {
+    Server: {
+      GetEmployeeSummariesResponse: z.input<
+        typeof ApiSchema.EmployeeSummaries.GetEmployeeSummariesResponseSchema
+      >;
+    };
+    Client: {
+      GetEmployeeSummariesFilters: z.infer<
+        typeof ApiSchema.EmployeeSummaries.GetEmployeeSummariesFiltersQuerySchema
+      >;
+      EmployeeSummary: z.infer<typeof ApiSchema.EmployeeSummaries.EmployeeSummarySchema>;
+      Employment: z.infer<typeof ApiSchema.EmployeeSummaries.EmploymentResponseSchema>;
+      GetEmployeeSummariesResponse: z.infer<
+        typeof ApiSchema.EmployeeSummaries.GetEmployeeSummariesResponseSchema
+      >;
+    };
+  };
   Employees: {
     Server: {
       GetEmployeesResponse: z.input<typeof ApiSchema.Employees.GetEmployeesResponseSchema>;

@@ -1817,7 +1817,8 @@
       "withholding_tax_code_placeholder": "z. B. A0N",
       "person": "Person",
       "nationality_and_civil_status": "Nationalität und Zivilstand",
-      "withholding_tax": "Quellensteuer"
+      "withholding_tax": "Quellensteuer",
+      "employment": "Anstellung"
     },
     "legal_sex": {
       "female": "Weiblich",
@@ -1847,6 +1848,42 @@
       "notification_procedure_90_days": "Meldeverfahren, kurzfristige Erwerbstätigkeit (90 Tage)",
       "notification_procedure_120_days": "Meldeverfahren, kurzfristige Erwerbstätigkeit (120 Tage)",
       "others_not_swiss": "Andere (nicht Schweizer)"
+    },
+    "working_time": {
+      "steady": "{rate} %",
+      "unsteady": "Unregelmässig"
+    },
+    "employment": {
+      "since": "{workload} seit {date}",
+      "from": "{workload} ab {date}",
+      "left": "Ausgetreten am {date}"
+    }
+  },
+  "employee_bank_relations": {
+    "text": {
+      "disabled_on": "Deaktiviert am {date}",
+      "delete_description": "Das Bankkonto wird gelöscht. Ein Konto, auf das ein Lohn ausbezahlt wurde, kann nicht gelöscht werden, deaktiviere es stattdessen. Diese Aktion kann nicht rückgängig gemacht werden.",
+      "disable_title": "{name} deaktivieren?",
+      "disable_description": "Der Lohn wird nicht mehr auf dieses Konto ausbezahlt. Die bereits darauf ausbezahlten Lohnabrechnungen zeigen es weiterhin, und danach kann ein neues Konto hinzugefügt werden.",
+      "empty_active": "Kein aktives Bankkonto."
+    },
+    "action": {
+      "add": "Bankkonto hinzufügen",
+      "disable": "Deaktivieren"
+    },
+    "state": {
+      "adding": "Wird hinzugefügt…",
+      "disabling": "Wird deaktiviert…"
+    },
+    "label": {
+      "account_holder": "Kontoinhaber",
+      "status": "Status",
+      "account_holder_placeholder": "Falls abweichend",
+      "active": "Aktiv"
+    },
+    "toast": {
+      "disable_success": "Das Bankkonto wurde deaktiviert.",
+      "disable_error": "Das Bankkonto konnte nicht deaktiviert werden."
     }
   }
 }

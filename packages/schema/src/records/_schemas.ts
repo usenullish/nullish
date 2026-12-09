@@ -42,6 +42,8 @@ import * as DatasetsSchema from "./schemas/migration/datasets";
 import * as InstanceRulesSchema from "./schemas/instance/instance-rules";
 import * as ContributionRatesSchema from "./schemas/payroll/contribution-rates";
 import * as EmployeesSchema from "./schemas/payroll/employees";
+import * as EmploymentsSchema from "./schemas/payroll/employments";
+import * as EmployeeBankRelationsSchema from "./schemas/payroll/bank-relations";
 import * as WageTypesSchema from "./schemas/payroll/wage-types";
 
 const RecordsSchema = {
@@ -110,6 +112,8 @@ const RecordsSchema = {
   Payroll: {
     ContributionRatesSchema,
     EmployeesSchema,
+    EmploymentsSchema,
+    EmployeeBankRelationsSchema,
     WageTypesSchema,
   },
 };

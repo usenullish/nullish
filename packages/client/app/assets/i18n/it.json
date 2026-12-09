@@ -1817,7 +1817,8 @@
       "withholding_tax_code_placeholder": "ad es. A0N",
       "person": "Persona",
       "nationality_and_civil_status": "Nazionalità e stato civile",
-      "withholding_tax": "Imposta alla fonte"
+      "withholding_tax": "Imposta alla fonte",
+      "employment": "Impiego"
     },
     "legal_sex": {
       "female": "Femminile",
@@ -1847,6 +1848,42 @@
       "notification_procedure_90_days": "Procedura di notifica, attività di breve durata (90 giorni)",
       "notification_procedure_120_days": "Procedura di notifica, attività di breve durata (120 giorni)",
       "others_not_swiss": "Altro (non svizzero)"
+    },
+    "working_time": {
+      "steady": "{rate}%",
+      "unsteady": "Irregolare"
+    },
+    "employment": {
+      "since": "{workload} dal {date}",
+      "from": "{workload} dal {date}",
+      "left": "Uscito il {date}"
+    }
+  },
+  "employee_bank_relations": {
+    "text": {
+      "disabled_on": "Disattivato il {date}",
+      "delete_description": "Il conto bancario viene eliminato. Un conto su cui è stato versato un salario non può essere eliminato, disattivalo invece. Questa azione è irreversibile.",
+      "disable_title": "Disattivare {name}?",
+      "disable_description": "Il salario non viene più versato su questo conto. I conteggi di salario già versati continuano a mostrarlo, e poi si può aggiungere un nuovo conto.",
+      "empty_active": "Nessun conto bancario attivo."
+    },
+    "action": {
+      "add": "Aggiungi un conto bancario",
+      "disable": "Disattiva"
+    },
+    "state": {
+      "adding": "Aggiunta…",
+      "disabling": "Disattivazione…"
+    },
+    "label": {
+      "account_holder": "Titolare del conto",
+      "status": "Stato",
+      "account_holder_placeholder": "Se diverso",
+      "active": "Attivo"
+    },
+    "toast": {
+      "disable_success": "Il conto bancario è stato disattivato.",
+      "disable_error": "Impossibile disattivare il conto bancario."
     }
   }
 }
