@@ -1916,7 +1916,6 @@
       "edit_title": "Anstellung bearbeiten",
       "delete_title": "Diese Anstellung löschen?",
       "delete_description": "Die Anstellung wird gelöscht. Eine Anstellung mit Lohnabrechnungen kann nicht gelöscht werden. Diese Aktion kann nicht rückgängig gemacht werden.",
-      "empty_active": "Keine aktive Anstellung.",
       "weekly_hours": "Das sind {hours} pro Woche"
     },
     "action": {
@@ -1931,9 +1930,7 @@
       "working_time": "Arbeitszeit",
       "working_schedule": "Arbeitszeitmodell",
       "activity_rate": "Beschäftigungsgrad (%)",
-      "weekly_hours": "Wochenstunden",
-      "status": "Status",
-      "active": "Aktiv"
+      "weekly_hours": "Wochenstunden"
     },
     "working_time": {
       "steady": "Regelmässig",

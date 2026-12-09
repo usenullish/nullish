@@ -1916,7 +1916,6 @@
       "edit_title": "Modifica impiego",
       "delete_title": "Eliminare questo impiego?",
       "delete_description": "L'impiego viene eliminato. Un impiego con conteggi di salario non può essere eliminato. Questa azione è irreversibile.",
-      "empty_active": "Nessun impiego attivo.",
       "weekly_hours": "Pari a {hours} a settimana"
     },
     "action": {
@@ -1931,9 +1930,7 @@
       "working_time": "Orario di lavoro",
       "working_schedule": "Modello di orario",
       "activity_rate": "Grado di occupazione (%)",
-      "weekly_hours": "Ore settimanali",
-      "status": "Stato",
-      "active": "Attivo"
+      "weekly_hours": "Ore settimanali"
     },
     "working_time": {
       "steady": "Regolare",

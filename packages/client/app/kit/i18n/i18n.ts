@@ -1727,7 +1727,6 @@ const I18nEmploymentsSchema = z.strictObject({
     edit_title: z.string(),
     delete_title: z.string(),
     delete_description: z.string(),
-    empty_active: z.string(),
     weekly_hours: z.string(),
   }),
   action: z.strictObject({ add: z.string() }),
@@ -1739,8 +1738,6 @@ const I18nEmploymentsSchema = z.strictObject({
     working_schedule: z.string(),
     activity_rate: z.string(),
     weekly_hours: z.string(),
-    status: z.string(),
-    active: z.string(),
   }),
   working_time: z.strictObject({ steady: z.string(), unsteady: z.string() }),
   toast: z.strictObject({
