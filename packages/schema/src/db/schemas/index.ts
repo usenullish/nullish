@@ -42,6 +42,7 @@ export * from "./payroll/statutory-contribution-rates";
 export * from "./payroll/employees";
 export * from "./payroll/bank";
 export * from "./payroll/employments";
+export * from "./payroll/working-schedules";
 export * from "./payroll/payslips";
 export * from "./payroll/payslip-journal";
 export * from "./payroll/wage-types";

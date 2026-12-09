@@ -8,6 +8,7 @@ import { organizationPolicies } from "../_policies";
 import { date } from "../_temporal";
 import { WorkingTime } from "../../constants/employees";
 import { employeeIdCascadeReference } from "./employees";
+import { workingScheduleIdReference } from "./working-schedules";
 
 export const workingTime = PayrollSchema.enum("working_time", WorkingTime);
 
@@ -25,7 +26,7 @@ export const EmploymentsSchema = PayrollSchema.table(
     startOn: date().notNull(),
     endOn: date(),
     workingTime: workingTime().notNull(),
-    weeklyHours: numeric({ precision: 5, scale: 2 }),
+    workingScheduleId: workingScheduleIdReference(),
     // There is no upper bound specified in Swissdec ELM, therefore no check on max 100.00%
     activityRate: numeric({ precision: 5, scale: 2 }),
     ...auditFields(),
@@ -36,18 +37,12 @@ export const EmploymentsSchema = PayrollSchema.table(
       tableName: "employments",
     }),
     pg.index("employments_employee_idx").on(table.employeeId),
+    pg.index("employments_working_schedule_idx").on(table.workingScheduleId),
     pg.check("employments_end_after_start", sql`${table.endOn} >= ${table.startOn}`),
-    pg.check(
-      "employments_weekly_hours_if_steady",
-      sql`(${table.workingTime} = 'steady') = (${table.weeklyHours} IS NOT NULL)`,
-    ),
     pg.check(
       "employments_activity_rate_if_steady",
       sql`(${table.workingTime} = 'steady') = (${table.activityRate} IS NOT NULL)`,
     ),
-    pg.check("employments_weekly_hours_positive", sql`${table.weeklyHours} > 0`),
-    // 168 hours in a week
-    pg.check("employments_weekly_hours_max", sql`${table.weeklyHours} <= 168`),
     pg.check("employments_activity_rate_positive", sql`${table.activityRate} > 0`),
   ],
 );
