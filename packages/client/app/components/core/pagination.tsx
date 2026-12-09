@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { isNullish, type Option } from "@usenullish/nullish-common";
 import { QUERY_DEFAULT_PAGINATION } from "@usenullish/nullish-schema/db";
+import type { Common } from "@usenullish/nullish-schema/server";
 import { Button } from "~/ui/components/button";
 import { useListQueryParams } from "~/context/hooks/list-query.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
@@ -32,10 +33,16 @@ const PageButton = ({
     </Button>
   );
 
-export const Pagination = ({ count }: { count: number }) => {
+export const Pagination = ({
+  count,
+  defaultLimit = QUERY_DEFAULT_PAGINATION,
+}: {
+  count: number;
+  defaultLimit?: Common["ListQuery"]["pagination"]["limit"];
+}) => {
   const { i18n } = useI18n();
   const [searchParams] = useSearchParams();
-  const { limit = QUERY_DEFAULT_PAGINATION, offset = 0 } = useListQueryParams();
+  const { limit = defaultLimit, offset = 0 } = useListQueryParams();
 
   const toOffset = (target: number): string => {
     const params = new URLSearchParams(searchParams);
