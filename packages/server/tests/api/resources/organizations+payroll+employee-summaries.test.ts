@@ -3,7 +3,7 @@ import { assertNonNullish } from "@usenullish/nullish-common";
 import { ApiSchema } from "@usenullish/nullish-schema/server";
 import { CivilStatus, DbSchema, LegalSex, WorkingTime } from "@usenullish/nullish-schema/db";
 import { EmployeeSummariesHandlers } from "../../../src/api/resources/_organizations+payroll+employee-summaries";
-import { ResourceTest, testList } from "./_test-utils";
+import { ResourceTest, testList, workingScheduleIdOf } from "./_test-utils";
 
 const employees = DbSchema.Payroll.Employees.EmployeesSchema;
 const employments = DbSchema.Payroll.Employments.EmploymentsSchema;
@@ -49,6 +49,10 @@ describe("organization payroll employee summaries", () => {
       employeeId,
       startOn: new Date("2026-03-01"),
       workingTime: WorkingTime.UNSTEADY,
+      workingScheduleId: await workingScheduleIdOf({
+        db: context.db,
+        organizationId: context.organizationId,
+      }),
     });
 
     const response = await context.request({

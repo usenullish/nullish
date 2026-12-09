@@ -3,7 +3,15 @@ import { assertNonNullish } from "@usenullish/nullish-common";
 import { ApiSchema } from "@usenullish/nullish-schema/server";
 import { CivilStatus, DbSchema, LegalSex, WorkingTime } from "@usenullish/nullish-schema/db";
 import { EmploymentsHandlers } from "../../../src/api/resources/_employees+employments";
-import { ResourceTest, testCreate, testDelete, testGet, testList, testUpdate } from "./_test-utils";
+import {
+  ResourceTest,
+  testCreate,
+  testDelete,
+  testGet,
+  testList,
+  testUpdate,
+  workingScheduleIdOf,
+} from "./_test-utils";
 
 const employees = DbSchema.Payroll.Employees.EmployeesSchema;
 const employments = DbSchema.Payroll.Employments.EmploymentsSchema;
@@ -42,6 +50,10 @@ describe("employments", () => {
         employeeId,
         startOn: new Date("2025-01-01"),
         workingTime: WorkingTime.UNSTEADY,
+        workingScheduleId: await workingScheduleIdOf({
+          db: context.db,
+          organizationId: context.organizationId,
+        }),
       })
       .returning();
     assertNonNullish(row);
@@ -73,7 +85,10 @@ describe("employments", () => {
     values: async () => ({
       startOn: { __date__: "2026-01-01" },
       workingTime: WorkingTime.STEADY,
-      weeklyHours: 42,
+      workingScheduleId: await workingScheduleIdOf({
+        db: context.db,
+        organizationId: context.organizationId,
+      }),
       activityRate: 80,
     }),
     invalid: { workingTime: "sometimes" },
@@ -128,6 +143,10 @@ describe("employments", () => {
           startOn: new Date("2020-01-01"),
           endOn: new Date("2020-12-31"),
           workingTime: WorkingTime.UNSTEADY,
+          workingScheduleId: await workingScheduleIdOf({
+            db: context.db,
+            organizationId: context.organizationId,
+          }),
         })
         .returning();
       assertNonNullish(row);
