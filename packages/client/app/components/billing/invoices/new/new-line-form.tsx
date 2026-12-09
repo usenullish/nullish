@@ -15,6 +15,7 @@ import {
 import { useCurrencyDecimals } from "~/kit/data/currencies.hooks";
 import { amountStep } from "~/kit/utils/amount.utils";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { NO_SPIN_BUTTON_CLASS } from "~/kit/utils/input.utils";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 import { testId } from "~/kit/tests/test.utils";
 import { testIds } from "~/kit/tests/test-ids.constants";
@@ -82,6 +83,7 @@ export const NewLineForm = ({
               id={quantityId}
               name="quantity"
               type="number"
+              className={NO_SPIN_BUTTON_CLASS}
               step="0.001"
               min="0"
               required
@@ -97,6 +99,7 @@ export const NewLineForm = ({
               id={unitPriceId}
               name="unitPrice"
               type="number"
+              className={NO_SPIN_BUTTON_CLASS}
               step={amountStep(decimals)}
               min="0"
               required
