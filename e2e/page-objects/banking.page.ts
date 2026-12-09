@@ -34,7 +34,7 @@ export class BankingPage extends OnboardingPage {
     await expect(this.page).toHaveURL(/\/banking\/[0-9a-f-]{36}$/);
   }
 
-  async importStatement({ file }: { file: string }): Promise<void> {
+  async uploadStatement({ file }: { file: string }): Promise<void> {
     await this.click(testIds.bankRelations.upload);
 
     await this.page
@@ -43,6 +43,34 @@ export class BankingPage extends OnboardingPage {
       .setInputFiles(join(FIXTURES, file));
 
     await this.click(testIds.bankRelations.uploadFile);
+  }
+
+  async assertStatementPreview({
+    movements,
+    received,
+    paid,
+    balance,
+  }: {
+    movements: string;
+    received: string;
+    paid: string;
+    balance: string;
+  }): Promise<void> {
+    await expect(this.page.getByTestId(testIds.bankRelations.previewMovements)).toContainText(
+      movements,
+      TIMEOUT_AVERAGE,
+    );
+    await expect(this.page.getByTestId(testIds.bankRelations.previewReceived)).toContainText(
+      received,
+    );
+    await expect(this.page.getByTestId(testIds.bankRelations.previewPaid)).toContainText(paid);
+    await expect(this.page.getByTestId(testIds.bankRelations.previewBalance)).toContainText(
+      balance,
+    );
+  }
+
+  async importStatement(): Promise<void> {
+    await this.click(testIds.bankRelations.importFile);
 
     await expect(this.page).toHaveURL(/\/banking\/[^/]+\/reconcile$/);
   }

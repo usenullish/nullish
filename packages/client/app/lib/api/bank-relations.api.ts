@@ -111,6 +111,38 @@ export class ApiBankRelations extends AppApi {
     return ApiSchema.BankRelationsStatementsImport.ImportStatementsResponseSchema.parse(result);
   };
 
+  previewStatements = async ({
+    bankRelationId,
+    body: { file },
+  }: {
+    body: Api["BankRelations"]["Client"]["PreviewStatementsBody"];
+  } & ApiBankRelationsWritableArgs): Promise<
+    Api["BankRelations"]["Client"]["PreviewStatementsResponse"]
+  > => {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const response = await fetch(
+      `${this.apiUrl}/banking/relations/${bankRelationId}/statements/preview`,
+      {
+        method: "POST",
+        credentials: "include",
+        body: formData,
+      },
+    );
+
+    if (!response.ok) {
+      return await this.throwError({
+        response,
+        message: `Cannot post /banking/relations/${bankRelationId}/statements/preview`,
+      });
+    }
+
+    const result = await response.json();
+
+    return ApiSchema.BankRelationsStatementsPreview.PreviewStatementsResponseSchema.parse(result);
+  };
+
   delete = async ({ bankRelationId }: ApiBankRelationsWritableArgs): Promise<void> => {
     const response = await fetch(`${this.apiUrl}/banking/relations/${bankRelationId}`, {
       method: "DELETE",

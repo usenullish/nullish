@@ -26,7 +26,9 @@
       "copy": "Copy",
       "open": "Open",
       "delete": "Delete",
-      "choose_file": "Choose a file"
+      "choose_file": "Choose a file",
+      "continue": "Continue",
+      "back": "Back"
     },
     "label": {
       "number": "Number",
@@ -1151,11 +1153,13 @@
   "bank_relations": {
     "action": {
       "create": "Create bank account",
-      "upload_file": "Upload bank file"
+      "upload_file": "Upload bank file",
+      "import": "Import"
     },
     "state": {
       "creating": "Creating…",
-      "uploading": "Uploading…"
+      "uploading": "Uploading…",
+      "importing": "Importing…"
     },
     "label": {
       "iban": "IBAN",
@@ -1163,7 +1167,10 @@
       "account": "Ledger account",
       "file": "File",
       "balance": "Balance",
-      "reconciliation": "Reconciliation"
+      "reconciliation": "Reconciliation",
+      "movements": "Movements",
+      "received": "Money in",
+      "paid": "Money out"
     },
     "text": {
       "details": "Account details",
@@ -1176,7 +1183,14 @@
       "upload_description": "Download it from your e-banking as \"camt.053\" and select it here. Up to {size} MB.",
       "to_reconcile": "{count} to reconcile",
       "balance_on": "on {date}",
-      "up_to_date": "Up to date"
+      "up_to_date": "Up to date",
+      "preview_title": "Bank file preview",
+      "preview_description": "Here's what this file adds to {name} once you import it.",
+      "preview_nothing_new": "Nothing new in this file, it is all imported already.",
+      "preview_new": "{new} new",
+      "preview_new_since": "{new} new since {date}",
+      "preview_existing": "{existing} already imported",
+      "preview_already_imported": "Already imported"
     },
     "toast": {
       "create_success": "The bank account is created.",
@@ -1187,7 +1201,8 @@
       "delete_error": "The bank account could not be deleted.",
       "import_success": "{inserted} movements imported, {existing} already imported.",
       "import_already": "These statements were already imported.",
-      "import_error": "The statements could not be imported."
+      "import_error": "The statements could not be imported.",
+      "preview_error": "The file could not be read."
     }
   },
   "bank_movements": {

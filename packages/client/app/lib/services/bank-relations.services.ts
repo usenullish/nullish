@@ -118,6 +118,19 @@ export class BankRelationsService extends Service {
     });
   };
 
+  previewStatements = async ({
+    bankRelationId,
+    file,
+  }: {
+    file: Api["BankRelations"]["Client"]["PreviewStatementsBody"]["file"];
+  } & ApiBankRelationsWritableArgs): Promise<
+    Result<Api["BankRelations"]["Client"]["PreviewStatementsResponse"]>
+  > => {
+    return await tryCatch(async () => {
+      return await ApiBankRelations.create().previewStatements({ bankRelationId, body: { file } });
+    });
+  };
+
   delete = async ({ bankRelationId }: ApiBankRelationsWritableArgs): Promise<Result<void>> => {
     return await tryCatch(async () => {
       await ApiBankRelations.create().delete({ bankRelationId });

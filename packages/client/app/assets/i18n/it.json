@@ -26,7 +26,9 @@
       "copy": "Copia",
       "open": "Apri",
       "delete": "Elimina",
-      "choose_file": "Scegli un file"
+      "choose_file": "Scegli un file",
+      "continue": "Continua",
+      "back": "Indietro"
     },
     "label": {
       "number": "Numero",
@@ -1151,11 +1153,13 @@
   "bank_relations": {
     "action": {
       "create": "Crea conto bancario",
-      "upload_file": "Carica un file bancario"
+      "upload_file": "Carica un file bancario",
+      "import": "Importa"
     },
     "state": {
       "creating": "Creazione…",
-      "uploading": "Caricamento…"
+      "uploading": "Caricamento…",
+      "importing": "Importazione…"
     },
     "label": {
       "iban": "IBAN",
@@ -1163,7 +1167,10 @@
       "account": "Conto contabile",
       "file": "File",
       "balance": "Saldo",
-      "reconciliation": "Riconciliazione"
+      "reconciliation": "Riconciliazione",
+      "movements": "Movimenti",
+      "received": "Entrate",
+      "paid": "Uscite"
     },
     "text": {
       "details": "Dettagli del conto",
@@ -1176,7 +1183,14 @@
       "upload_description": "Scaricalo dal tuo e-banking in formato «camt.053» e selezionalo qui. Fino a {size} MB.",
       "to_reconcile": "{count} da riconciliare",
       "balance_on": "al {date}",
-      "up_to_date": "Aggiornato"
+      "up_to_date": "Aggiornato",
+      "preview_title": "Anteprima del file bancario",
+      "preview_description": "Ecco cosa aggiunge questo file a {name} una volta importato.",
+      "preview_nothing_new": "Niente di nuovo in questo file, è già tutto importato.",
+      "preview_new": "{new} nuovi",
+      "preview_new_since": "{new} nuovi dal {date}",
+      "preview_existing": "{existing} già importati",
+      "preview_already_imported": "Già importato"
     },
     "toast": {
       "create_success": "Il conto bancario è stato creato.",
@@ -1187,7 +1201,8 @@
       "delete_error": "Impossibile eliminare il conto bancario.",
       "import_success": "{inserted} movimenti importati, {existing} già importati.",
       "import_already": "Questi estratti conto sono già stati importati.",
-      "import_error": "Impossibile importare gli estratti conto."
+      "import_error": "Impossibile importare gli estratti conto.",
+      "preview_error": "Non è stato possibile leggere il file."
     }
   },
   "bank_movements": {
