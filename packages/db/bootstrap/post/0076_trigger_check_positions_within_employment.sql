@@ -17,5 +17,7 @@ END;
 $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER enforce_position_within_employment
-BEFORE INSERT OR UPDATE OF start_on, end_on, employment_id ON payroll.positions FOR EACH ROW
+BEFORE INSERT OR UPDATE OF start_on,
+end_on,
+employment_id ON payroll.positions FOR EACH ROW
 EXECUTE FUNCTION payroll.check_positions_within_employment ();
