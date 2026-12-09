@@ -24,6 +24,7 @@ import { McpToolsContributionRateSummaries } from "./_contribution-rate-summarie
 import { McpToolsOrganizationContributionRates } from "./_organization-contribution-rates";
 import { McpToolsWageTypeSummaries } from "./_wage-type-summaries";
 import { McpToolsEmployees } from "./_employees";
+import { McpToolsEmployeeSummaries } from "./_employee-summaries";
 import { McpToolsWageTypes } from "./_wage-types";
 import { McpToolsVatPeriods } from "./_vat-periods";
 import { McpToolsDocumentTemplates } from "./_document-templates";
@@ -87,6 +88,7 @@ export class McpHandler {
       McpToolsWageTypeSummaries.create({ server, args, readOnly }),
       McpToolsWageTypes.create({ server, args, readOnly }),
       McpToolsEmployees.create({ server, args, readOnly }),
+      McpToolsEmployeeSummaries.create({ server, args, readOnly }),
       McpToolsDocumentTemplates.create({ server, args, readOnly }),
       McpToolsTemplateContents.create({ server, args, readOnly }),
       McpToolsBankRelations.create({ server, args, readOnly }),

@@ -264,6 +264,23 @@ interface Api {
       >;
     };
   };
+  EmployeeSummaries: {
+    Server: {
+      GetEmployeeSummariesResponse: z.input<
+        typeof ApiSchema.EmployeeSummaries.GetEmployeeSummariesResponseSchema
+      >;
+    };
+    Client: {
+      GetEmployeeSummariesFilters: z.infer<
+        typeof ApiSchema.EmployeeSummaries.GetEmployeeSummariesFiltersQuerySchema
+      >;
+      EmployeeSummary: z.infer<typeof ApiSchema.EmployeeSummaries.EmployeeSummarySchema>;
+      Employment: z.infer<typeof ApiSchema.EmployeeSummaries.EmploymentResponseSchema>;
+      GetEmployeeSummariesResponse: z.infer<
+        typeof ApiSchema.EmployeeSummaries.GetEmployeeSummariesResponseSchema
+      >;
+    };
+  };
   Employees: {
     Server: {
       GetEmployeesResponse: z.input<typeof ApiSchema.Employees.GetEmployeesResponseSchema>;
