@@ -153,22 +153,22 @@ describe("employee bank accounts", () => {
       return row.id;
     };
 
-    test("lists only the active account by default", async () => {
+    test("lists only the account in use by default", async () => {
       const employeeId = await parent();
       await seedDisabled(employeeId);
-      const activeId = await seed(employeeId);
+      const inUseId = await seed(employeeId);
 
-      expect(await listIds({ employeeId })).toEqual([activeId]);
+      expect(await listIds({ employeeId })).toEqual([inUseId]);
     });
 
     test("lists all the accounts when disabled are included", async () => {
       const employeeId = await parent();
       const disabledId = await seedDisabled(employeeId);
-      const activeId = await seed(employeeId);
+      const inUseId = await seed(employeeId);
 
       expect(await listIds({ employeeId, filters: "&includeDisabled=true" })).toEqual([
         disabledId,
-        activeId,
+        inUseId,
       ]);
     });
   });

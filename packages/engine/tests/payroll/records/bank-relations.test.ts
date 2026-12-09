@@ -122,7 +122,7 @@ describe("payroll/records/bank-relations", () => {
         consoleErrorSpy.mockRestore();
       });
 
-      test("returns an error for a second active account", async () => {
+      test("returns an error for a second account in use", async () => {
         const employeeId = await createEmployee(orgId);
         await insert({ employeeId });
 
@@ -171,7 +171,7 @@ describe("payroll/records/bank-relations", () => {
     describe("disabled accounts", () => {
       let employeeId: string;
       let disabledId: string;
-      let activeId: string;
+      let inUseId: string;
 
       beforeAll(async () => {
         employeeId = await createEmployee(orgId);
@@ -184,7 +184,7 @@ describe("payroll/records/bank-relations", () => {
           values: { version: disabled.version, disabledAt: new Date() },
         });
 
-        activeId = (await insert({ employeeId, iban: OTHER_IBAN })).id;
+        inUseId = (await insert({ employeeId, iban: OTHER_IBAN })).id;
       });
 
       const list = async (filters?: { includeDisabled: boolean }) => {
@@ -201,16 +201,16 @@ describe("payroll/records/bank-relations", () => {
         return result.result.data.map(({ id }) => id);
       };
 
-      test("returns only the active account by default", async () => {
-        expect(await list()).toEqual([activeId]);
+      test("returns only the account in use by default", async () => {
+        expect(await list()).toEqual([inUseId]);
       });
 
-      test("returns only the active account when disabled are not included", async () => {
-        expect(await list({ includeDisabled: false })).toEqual([activeId]);
+      test("returns only the account in use when disabled are not included", async () => {
+        expect(await list({ includeDisabled: false })).toEqual([inUseId]);
       });
 
       test("returns all the accounts when disabled are included", async () => {
-        expect(await list({ includeDisabled: true })).toEqual([disabledId, activeId]);
+        expect(await list({ includeDisabled: true })).toEqual([disabledId, inUseId]);
       });
     });
   });
