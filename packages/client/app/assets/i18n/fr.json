@@ -1885,5 +1885,41 @@
       "disable_success": "Le compte bancaire est désactivé.",
       "disable_error": "Le compte bancaire n'a pas pu être désactivé."
     }
+  },
+  "employments": {
+    "text": {
+      "empty": "Aucun emploi pour le moment.",
+      "edit_title": "Modifier l'emploi",
+      "delete_title": "Supprimer cet emploi ?",
+      "delete_description": "L'emploi est supprimé. Un emploi avec des fiches de salaire ne peut pas être supprimé. Cette action est irréversible.",
+      "empty_active": "Aucun emploi actif."
+    },
+    "action": {
+      "add": "Ajouter un emploi"
+    },
+    "state": {
+      "adding": "Ajout…"
+    },
+    "label": {
+      "start_on": "Entrée",
+      "end_on": "Sortie",
+      "working_time": "Temps de travail",
+      "activity_rate": "Taux d'activité (%)",
+      "weekly_hours": "Heures par semaine",
+      "status": "Statut",
+      "active": "Actif"
+    },
+    "working_time": {
+      "steady": "Régulier",
+      "unsteady": "Irrégulier"
+    },
+    "toast": {
+      "create_success": "L'emploi est ajouté.",
+      "create_error": "L'emploi n'a pas pu être ajouté.",
+      "update_success": "L'emploi est enregistré.",
+      "update_error": "L'emploi n'a pas pu être enregistré.",
+      "delete_success": "L'emploi est supprimé.",
+      "delete_error": "L'emploi n'a pas pu être supprimé."
+    }
   }
 }

@@ -1885,5 +1885,41 @@
       "disable_success": "Il conto bancario è stato disattivato.",
       "disable_error": "Impossibile disattivare il conto bancario."
     }
+  },
+  "employments": {
+    "text": {
+      "empty": "Nessun impiego per ora.",
+      "edit_title": "Modifica impiego",
+      "delete_title": "Eliminare questo impiego?",
+      "delete_description": "L'impiego viene eliminato. Un impiego con conteggi di salario non può essere eliminato. Questa azione è irreversibile.",
+      "empty_active": "Nessun impiego attivo."
+    },
+    "action": {
+      "add": "Aggiungi un impiego"
+    },
+    "state": {
+      "adding": "Aggiunta…"
+    },
+    "label": {
+      "start_on": "Entrata",
+      "end_on": "Uscita",
+      "working_time": "Orario di lavoro",
+      "activity_rate": "Grado di occupazione (%)",
+      "weekly_hours": "Ore settimanali",
+      "status": "Stato",
+      "active": "Attivo"
+    },
+    "working_time": {
+      "steady": "Regolare",
+      "unsteady": "Irregolare"
+    },
+    "toast": {
+      "create_success": "L'impiego è stato aggiunto.",
+      "create_error": "Impossibile aggiungere l'impiego.",
+      "update_success": "L'impiego è stato salvato.",
+      "update_error": "Impossibile salvare l'impiego.",
+      "delete_success": "L'impiego è stato eliminato.",
+      "delete_error": "Impossibile eliminare l'impiego."
+    }
   }
 }

@@ -1,0 +1,70 @@
+import { useActionState } from "react";
+import { Navigate } from "react-router";
+import type { Api } from "@usenullish/nullish-schema/server";
+import { Button } from "~/ui/components/button";
+import { Field, FieldGroup } from "~/ui/components/field";
+import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
+import { buildUseNewEmploymentAction } from "~/context/form/new-employment.form";
+import { EmploymentFields } from "~/components/payroll/employees/employments/employment-fields";
+import type { ApiWithEmployeeIdArgs } from "~/lib/api/_employees";
+import { useI18n } from "~/kit/i18n/i18n.context";
+import { useNotify } from "~/kit/notifications/notify.hook";
+import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { buildFormSubmit } from "~/kit/utils/form.utils";
+import { PayrollPath } from "~/navigation";
+
+export const NewEmployment = ({
+  employeeId,
+  organizationId,
+}: ApiWithEmployeeIdArgs & {
+  organizationId: Api["Organizations"]["Client"]["Organization"]["id"];
+}) => {
+  const { i18n } = useI18n();
+  const { notifySuccess } = useNotify();
+
+  const createAction = buildUseNewEmploymentAction({ employeeId });
+
+  const createWithToastAction = useActionWithNotifyError({
+    action: async (prevState, formData) => {
+      const state = await createAction(prevState, formData);
+
+      if (state.name === "ready") {
+        notifySuccess({ msg: i18n.employments.toast.create_success });
+      }
+
+      return state;
+    },
+    errorMsg: i18n.employments.toast.create_error,
+  });
+
+  const [state, onAction, pending] = useActionState<FormState, FormData>(
+    createWithToastAction,
+    INIT_FORM_STATE,
+  );
+
+  if (state.name === "ready") {
+    return (
+      <Navigate
+        to={PayrollPath.create({ organizationId }).to({
+          path: `/employees/${employeeId}/employments`,
+        })}
+      />
+    );
+  }
+
+  return (
+    <form onSubmit={buildFormSubmit({ onAction })} className="mx-auto w-full max-w-2xl py-10">
+      <FieldGroup>
+        <h1 className="text-xs font-medium">{i18n.employments.action.add}</h1>
+
+        <EmploymentFields />
+
+        <Field>
+          <Button type="submit" disabled={pending}>
+            {pending ? i18n.employments.state.adding : i18n.employments.action.add}
+          </Button>
+        </Field>
+      </FieldGroup>
+    </form>
+  );
+};
