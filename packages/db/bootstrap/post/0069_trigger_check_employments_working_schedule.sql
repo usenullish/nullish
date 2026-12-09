@@ -12,6 +12,5 @@ END;
 $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER enforce_employment_working_schedule
-BEFORE INSERT OR UPDATE OF working_schedule_id,
-organization_id ON payroll.employments FOR EACH ROW
+BEFORE INSERT OR UPDATE OF working_schedule_id ON payroll.employments FOR EACH ROW
 EXECUTE FUNCTION payroll.check_employments_working_schedule ();
