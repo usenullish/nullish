@@ -12,6 +12,7 @@ import {
 import type { PostgresDbInstance } from "@usenullish/nullish-schema/db";
 import { assertNonNullish, nonNullish } from "@usenullish/nullish-common";
 import type { ApiEnv } from "../../../src/api/types/api";
+import { RATE_LIMITS } from "../../../src/api/middlewares/rate-limit";
 import { loadDbMiddleware } from "../../../src/api/middlewares/db";
 import { loadAuthMiddleware } from "../../../src/api/middlewares/auth";
 import { loadCallerMiddleware } from "../../../src/api/middlewares/caller";
@@ -46,15 +47,7 @@ describe("bank-relations statements import", () => {
     return { id: response.user.id, cookie: sessionCookie };
   };
 
-  const upload = async ({
-    file,
-    accountId = bankRelationId,
-    cookie: sessionCookie,
-  }: {
-    file: Blob;
-    accountId?: string;
-    cookie?: string;
-  }): Promise<Response> => {
+  const createApp = (): OpenAPIHono<ApiEnv> => {
     const app = new OpenAPIHono<ApiEnv>();
 
     app.use("*", loadDbMiddleware({ db: instance }));
@@ -65,6 +58,20 @@ describe("bank-relations statements import", () => {
     resource.useCustomMiddleware();
     resource.register();
 
+    return app;
+  };
+
+  const upload = async ({
+    file,
+    accountId = bankRelationId,
+    cookie: sessionCookie,
+    app = createApp(),
+  }: {
+    file: Blob;
+    accountId?: string;
+    cookie?: string;
+    app?: OpenAPIHono<ApiEnv>;
+  }): Promise<Response> => {
     const body = new FormData();
     body.append("file", file, "statement.xml");
 
@@ -156,5 +163,19 @@ describe("bank-relations statements import", () => {
     } finally {
       consoleError.mockRestore();
     }
+  });
+
+  test("limits the requests", async () => {
+    const app = createApp();
+    const statuses: number[] = [];
+
+    for (const _ of Array.from({ length: RATE_LIMITS.statementsImport + 1 })) {
+      statuses.push((await upload({ file: sample, cookie, app })).status);
+    }
+
+    expect(
+      statuses.slice(0, RATE_LIMITS.statementsImport).every((status) => status === 200),
+    ).toBeTrue();
+    expect(statuses.at(-1)).toBe(429);
   });
 });
