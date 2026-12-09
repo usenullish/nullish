@@ -1728,6 +1728,7 @@ const I18nEmploymentsSchema = z.strictObject({
     delete_title: z.string(),
     delete_description: z.string(),
     empty_active: z.string(),
+    weekly_hours: z.string(),
   }),
   action: z.strictObject({ add: z.string() }),
   state: z.strictObject({ adding: z.string() }),

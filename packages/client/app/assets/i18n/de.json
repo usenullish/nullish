@@ -1916,7 +1916,8 @@
       "edit_title": "Anstellung bearbeiten",
       "delete_title": "Diese Anstellung löschen?",
       "delete_description": "Die Anstellung wird gelöscht. Eine Anstellung mit Lohnabrechnungen kann nicht gelöscht werden. Diese Aktion kann nicht rückgängig gemacht werden.",
-      "empty_active": "Keine aktive Anstellung."
+      "empty_active": "Keine aktive Anstellung.",
+      "weekly_hours": "Das sind {hours} pro Woche"
     },
     "action": {
       "add": "Anstellung hinzufügen"

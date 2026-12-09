@@ -1916,7 +1916,8 @@
       "edit_title": "Modifica impiego",
       "delete_title": "Eliminare questo impiego?",
       "delete_description": "L'impiego viene eliminato. Un impiego con conteggi di salario non può essere eliminato. Questa azione è irreversibile.",
-      "empty_active": "Nessun impiego attivo."
+      "empty_active": "Nessun impiego attivo.",
+      "weekly_hours": "Pari a {hours} a settimana"
     },
     "action": {
       "add": "Aggiungi un impiego"

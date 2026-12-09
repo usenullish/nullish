@@ -2,7 +2,7 @@ import { useId, useState } from "react";
 import { isNullish, nonNullish, toLocalDateString } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { WorkingTime } from "@usenullish/nullish-schema/db";
-import { Field, FieldLabel } from "~/ui/components/field";
+import { Field, FieldDescription, FieldLabel } from "~/ui/components/field";
 import { Input } from "~/ui/components/input";
 import {
   Select,
@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from "~/ui/components/select";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import { NO_SPIN_BUTTON_CLASS } from "~/kit/utils/input.utils";
 import { useFormatWeeklyHours, useWorkingScheduleLabel } from "~/kit/data/working-schedules.hooks";
 
@@ -111,31 +112,37 @@ export const EmploymentFields = ({
         </Select>
       </Field>
 
-      {workingTime === WorkingTime.STEADY ? (
+      {(workingTime !== WorkingTime.STEADY || workingSchedules.length < 2) && (
+        <input type="hidden" name="workingScheduleId" value={workingScheduleId ?? ""} />
+      )}
+
+      {workingTime === WorkingTime.STEADY && (
         <>
-          <Field>
-            <FieldLabel htmlFor={fieldId("workingScheduleId")}>
-              {i18n.employments.label.working_schedule} <span aria-hidden="true">*</span>
-            </FieldLabel>
-            <Select
-              items={workingScheduleItems}
-              name="workingScheduleId"
-              value={workingScheduleId}
-              onValueChange={(value) => setWorkingScheduleId(value ?? undefined)}
-              required
-            >
-              <SelectTrigger id={fieldId("workingScheduleId")} className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {workingScheduleItems.map(({ value, label }) => (
-                  <SelectItem key={value} value={value}>
-                    {label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
+          {workingSchedules.length > 1 && (
+            <Field>
+              <FieldLabel htmlFor={fieldId("workingScheduleId")}>
+                {i18n.employments.label.working_schedule} <span aria-hidden="true">*</span>
+              </FieldLabel>
+              <Select
+                items={workingScheduleItems}
+                name="workingScheduleId"
+                value={workingScheduleId}
+                onValueChange={(value) => setWorkingScheduleId(value ?? undefined)}
+                required
+              >
+                <SelectTrigger id={fieldId("workingScheduleId")} className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {workingScheduleItems.map(({ value, label }) => (
+                    <SelectItem key={value} value={value}>
+                      {label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
+          )}
 
           <div className="grid grid-cols-2 gap-4">
             <Field>
@@ -153,20 +160,18 @@ export const EmploymentFields = ({
                 onChange={({ target: { value } }) => setActivityRate(value)}
                 required
               />
-            </Field>
-
-            <Field>
-              <FieldLabel>{i18n.employments.label.weekly_hours}</FieldLabel>
-              <p className="py-1.5 text-sm tabular-nums">
-                {nonNullish(scheduleWeeklyHours) && activityRate !== ""
-                  ? formatWeeklyHours((scheduleWeeklyHours * Number(activityRate)) / 100)
-                  : ""}
-              </p>
+              {nonNullish(scheduleWeeklyHours) && activityRate !== "" && (
+                <FieldDescription className="tabular-nums">
+                  {replacePlaceholders(i18n.employments.text.weekly_hours, {
+                    "{hours}": formatWeeklyHours(
+                      (scheduleWeeklyHours * Number(activityRate)) / 100,
+                    ),
+                  })}
+                </FieldDescription>
+              )}
             </Field>
           </div>
         </>
-      ) : (
-        <input type="hidden" name="workingScheduleId" value={workingScheduleId ?? ""} />
       )}
     </>
   );
