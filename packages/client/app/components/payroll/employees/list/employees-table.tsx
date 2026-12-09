@@ -13,11 +13,12 @@ import { useOrganization } from "~/context/contexts/organization.context";
 import { EmployeeActions } from "~/components/payroll/employees/list/employee-actions";
 import { PayrollPath } from "~/navigation";
 import { EmployeeAvatar } from "~/components/payroll/employees/employee-avatar";
+import { EmploymentStatus } from "~/components/payroll/employees/list/employment-status";
 
 export const EmployeesTable = ({
-  employees,
+  employeeSummaries,
 }: {
-  employees: Api["Employees"]["Client"]["GetEmployeesResponse"]["data"];
+  employeeSummaries: Api["EmployeeSummaries"]["Client"]["EmployeeSummary"][];
 }) => {
   const { i18n } = useI18n();
   const organization = useOrganization();
@@ -32,6 +33,7 @@ export const EmployeesTable = ({
           <TableHead className="w-px" />
           <SortableHeader field="lastName" label={i18n.contacts.label.last_name} />
           <SortableHeader field="firstName" label={i18n.contacts.label.first_name} />
+          <TableHead>{i18n.employees.label.employment}</TableHead>
           <SortableHeader field="email" label={i18n.core.label.email} />
           <TableHead>{i18n.core.label.phone}</TableHead>
           <TableHead className="w-px" />
@@ -39,20 +41,23 @@ export const EmployeesTable = ({
       </TableHeader>
 
       <TableBody>
-        {employees.length === 0 ? (
+        {employeeSummaries.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={6} className="text-muted-foreground">
+            <TableCell colSpan={7} className="text-muted-foreground">
               {i18n.employees.text.empty}
             </TableCell>
           </TableRow>
         ) : (
-          employees.map((employee) => (
+          employeeSummaries.map(({ employee, employments }) => (
             <TableRow key={employee.id}>
               <TableCell className="w-px">
                 <EmployeeAvatar employee={employee} />
               </TableCell>
               <TableCell className="whitespace-normal">{employee.lastName}</TableCell>
               <TableCell className="whitespace-normal">{employee.firstName}</TableCell>
+              <TableCell>
+                <EmploymentStatus employments={employments} />
+              </TableCell>
               <TableCell>{employee.email}</TableCell>
               <TableCell>{employee.phone}</TableCell>
               <TableCell className="w-px">

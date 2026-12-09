@@ -1817,7 +1817,8 @@
       "withholding_tax_code_placeholder": "ad es. A0N",
       "person": "Persona",
       "nationality_and_civil_status": "Nazionalità e stato civile",
-      "withholding_tax": "Imposta alla fonte"
+      "withholding_tax": "Imposta alla fonte",
+      "employment": "Impiego"
     },
     "legal_sex": {
       "female": "Femminile",
@@ -1847,6 +1848,15 @@
       "notification_procedure_90_days": "Procedura di notifica, attività di breve durata (90 giorni)",
       "notification_procedure_120_days": "Procedura di notifica, attività di breve durata (120 giorni)",
       "others_not_swiss": "Altro (non svizzero)"
+    },
+    "working_time": {
+      "steady": "{rate}%",
+      "unsteady": "Irregolare"
+    },
+    "employment": {
+      "since": "{workload} dal {date}",
+      "from": "{workload} dal {date}",
+      "left": "Uscito il {date}"
     }
   }
 }
