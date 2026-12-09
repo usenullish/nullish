@@ -1885,5 +1885,41 @@
       "disable_success": "The bank account is disabled.",
       "disable_error": "The bank account could not be disabled."
     }
+  },
+  "employments": {
+    "text": {
+      "empty": "No employment yet.",
+      "edit_title": "Edit employment",
+      "delete_title": "Delete this employment?",
+      "delete_description": "The employment is deleted. An employment with payslips cannot be deleted. This action is irreversible.",
+      "empty_active": "No active employment."
+    },
+    "action": {
+      "add": "Add an employment"
+    },
+    "state": {
+      "adding": "Adding…"
+    },
+    "label": {
+      "start_on": "Entry",
+      "end_on": "Exit",
+      "working_time": "Working time",
+      "activity_rate": "Activity rate (%)",
+      "weekly_hours": "Weekly hours",
+      "status": "Status",
+      "active": "Active"
+    },
+    "working_time": {
+      "steady": "Regular",
+      "unsteady": "Irregular"
+    },
+    "toast": {
+      "create_success": "The employment is added.",
+      "create_error": "The employment could not be added.",
+      "update_success": "The employment is saved.",
+      "update_error": "The employment could not be saved.",
+      "delete_success": "The employment is deleted.",
+      "delete_error": "The employment could not be deleted."
+    }
   }
 }

@@ -13,3 +13,7 @@ export interface ApiEmployeeBankRelationsGetByIdArgs {
     Api["EmployeeBankRelations"]["Client"]["GetEmployeeBankRelationResponse"]["bankRelation"]
   >["id"];
 }
+
+export interface ApiEmploymentsGetByIdArgs {
+  id: NonNullable<Api["Employments"]["Client"]["GetEmploymentResponse"]["employment"]>["id"];
+}
