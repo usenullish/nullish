@@ -1,5 +1,5 @@
 import type { Route } from "./+types/orgs.$org-id.payroll.employees._index";
-import { EmployeesServer } from "~/context/server/employees.server";
+import { EmployeeSummariesServer } from "~/context/server/employee-summaries.server";
 import { Pagination } from "~/components/core/pagination";
 import { FilterText, ListFilters } from "~/components/core/list-filters";
 import { EmployeesTable } from "~/components/payroll/employees/list/employees-table";
@@ -12,14 +12,14 @@ import { PayrollPath } from "~/navigation";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
 
 export const loader = async (args: Route.LoaderArgs) => {
-  return await EmployeesServer.create().listEmployees(args);
+  return await EmployeeSummariesServer.create().listEmployeeSummaries(args);
 };
 
 const PayrollEmployeesPage = ({ loaderData }: Route.ComponentProps) => {
   const { i18n } = useI18n();
   const organization = useOrganization();
 
-  const employees = loaderData?.data ?? [];
+  const employeeSummaries = loaderData?.data ?? [];
 
   return (
     <div className="flex flex-col gap-4">
@@ -45,9 +45,9 @@ const PayrollEmployeesPage = ({ loaderData }: Route.ComponentProps) => {
         </WriteGuard>
       </div>
 
-      <EmployeesTable employees={employees} />
+      <EmployeesTable employeeSummaries={employeeSummaries} />
 
-      <Pagination count={employees.length} />
+      <Pagination count={employeeSummaries.length} />
     </div>
   );
 };

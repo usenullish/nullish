@@ -1817,7 +1817,8 @@
       "withholding_tax_code_placeholder": "e.g. A0N",
       "person": "Person",
       "nationality_and_civil_status": "Nationality and civil status",
-      "withholding_tax": "Withholding tax"
+      "withholding_tax": "Withholding tax",
+      "employment": "Employment"
     },
     "legal_sex": {
       "female": "Female",
@@ -1847,6 +1848,15 @@
       "notification_procedure_90_days": "Notification procedure, short-term work (90 days)",
       "notification_procedure_120_days": "Notification procedure, short-term work (120 days)",
       "others_not_swiss": "Other (not Swiss)"
+    },
+    "working_time": {
+      "steady": "{rate}%",
+      "unsteady": "Irregular"
+    },
+    "employment": {
+      "since": "{workload} since {date}",
+      "from": "{workload} from {date}",
+      "left": "Left on {date}"
     }
   }
 }
