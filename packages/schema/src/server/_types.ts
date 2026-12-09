@@ -264,6 +264,48 @@ interface Api {
       >;
     };
   };
+  WorkingSchedules: {
+    Server: {
+      GetWorkingSchedulesRequest: z.input<
+        typeof ApiSchema.WorkingSchedules.GetWorkingSchedulesRequestSchema
+      >;
+      GetWorkingSchedulesResponse: z.input<
+        typeof ApiSchema.WorkingSchedules.GetWorkingSchedulesResponseSchema
+      >;
+      GetWorkingScheduleResponse: z.input<
+        typeof ApiSchema.WorkingSchedules.GetWorkingScheduleResponseSchema
+      >;
+      CreateWorkingScheduleRequest: typeof ApiSchema.WorkingSchedules.CreateWorkingScheduleRequestSchema;
+      CreateWorkingScheduleResponse: z.input<
+        typeof ApiSchema.WorkingSchedules.CreateWorkingScheduleResponseSchema
+      >;
+      UpdateWorkingScheduleRequest: typeof ApiSchema.WorkingSchedules.UpdateWorkingScheduleRequestSchema;
+      UpdateWorkingScheduleResponse: z.input<
+        typeof ApiSchema.WorkingSchedules.UpdateWorkingScheduleResponseSchema
+      >;
+    };
+    Client: {
+      WorkingSchedule: z.infer<typeof ApiSchema.WorkingSchedules.WorkingSchedulesResponseSchema>;
+      GetWorkingSchedulesResponse: z.infer<
+        typeof ApiSchema.WorkingSchedules.GetWorkingSchedulesResponseSchema
+      >;
+      GetWorkingScheduleResponse: z.infer<
+        typeof ApiSchema.WorkingSchedules.GetWorkingScheduleResponseSchema
+      >;
+      CreateWorkingScheduleBody: z.infer<
+        typeof ApiSchema.WorkingSchedules.CreateWorkingScheduleRequestSchema
+      >;
+      CreateWorkingScheduleResponse: z.infer<
+        typeof ApiSchema.WorkingSchedules.CreateWorkingScheduleResponseSchema
+      >;
+      UpdateWorkingScheduleBody: z.infer<
+        typeof ApiSchema.WorkingSchedules.UpdateWorkingScheduleRequestSchema
+      >;
+      UpdateWorkingScheduleResponse: z.infer<
+        typeof ApiSchema.WorkingSchedules.UpdateWorkingScheduleResponseSchema
+      >;
+    };
+  };
   Employments: {
     Server: {
       GetEmploymentsRequest: z.input<typeof ApiSchema.Employments.GetEmploymentsRequestSchema>;
