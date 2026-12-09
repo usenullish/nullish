@@ -9,6 +9,7 @@ import { DbSchema, MigrationStatus, type PostgresDbInstance } from "@usenullish/
 import { assertNonNullish, nonNullish } from "@usenullish/nullish-common";
 import { eq } from "drizzle-orm";
 import type { ApiEnv } from "../../../src/api/types/api";
+import { RATE_LIMITS } from "../../../src/api/middlewares/rate-limit";
 import { loadDbMiddleware } from "../../../src/api/middlewares/db";
 import { loadAuthMiddleware } from "../../../src/api/middlewares/auth";
 import { loadCallerMiddleware } from "../../../src/api/middlewares/caller";
@@ -48,15 +49,7 @@ describe("migrations run", () => {
     return { id: response.user.id, cookie: sessionCookie };
   };
 
-  const request = async ({
-    path,
-    method,
-    cookie,
-  }: {
-    path: string;
-    method: "GET" | "POST";
-    cookie?: string;
-  }): Promise<Response> => {
+  const createApp = (): OpenAPIHono<ApiEnv> => {
     const app = new OpenAPIHono<ApiEnv>();
 
     app.use("*", loadDbMiddleware({ db: instance }));
@@ -72,17 +65,41 @@ describe("migrations run", () => {
       }),
     );
 
-    MigrationsRunHandlers.create({ app }).register();
+    const runResource = MigrationsRunHandlers.create({ app });
+    runResource.useCustomMiddleware();
+    runResource.register();
+
     MigrationsRunJobsHandlers.create({ app }).register();
 
+    return app;
+  };
+
+  const request = async ({
+    path,
+    method,
+    cookie,
+    app = createApp(),
+  }: {
+    path: string;
+    method: "GET" | "POST";
+    cookie?: string;
+    app?: OpenAPIHono<ApiEnv>;
+  }): Promise<Response> => {
     return await app.request(path, {
       method,
       headers: { ...(nonNullish(cookie) && { Cookie: cookie }) },
     });
   };
 
-  const run = ({ migrationId, cookie }: { migrationId: string; cookie?: string }) =>
-    request({ path: `/migrations/${migrationId}/run`, method: "POST", cookie });
+  const run = ({
+    migrationId,
+    cookie,
+    app,
+  }: {
+    migrationId: string;
+    cookie?: string;
+    app?: OpenAPIHono<ApiEnv>;
+  }) => request({ path: `/migrations/${migrationId}/run`, method: "POST", cookie, app });
 
   const jobState = ({
     migrationId,
@@ -201,6 +218,31 @@ describe("migrations run", () => {
 
     expect(response.status).toBe(500);
     expect(await statusOf(migrationId)).toBe(MigrationStatus.DRAFT);
+
+    consoleError.mockRestore();
+  });
+
+  test("limits the runs", async () => {
+    const consoleError = spyOn(console, "error").mockImplementation(() => {});
+
+    const migrationId = await createMigration(db, organizationId, owner.id);
+
+    await db
+      .update(migrations)
+      .set({ status: MigrationStatus.SUCCEEDED })
+      .where(eq(migrations.id, migrationId));
+
+    const app = createApp();
+    const statuses: number[] = [];
+
+    for (const _ of Array.from({ length: RATE_LIMITS.migrationsRun + 1 })) {
+      statuses.push((await run({ migrationId, cookie: owner.cookie, app })).status);
+    }
+
+    expect(
+      statuses.slice(0, RATE_LIMITS.migrationsRun).every((status) => status === 422),
+    ).toBeTrue();
+    expect(statuses.at(-1)).toBe(429);
 
     consoleError.mockRestore();
   });
