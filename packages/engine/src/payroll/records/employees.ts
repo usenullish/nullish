@@ -1,4 +1,4 @@
-import { notEmptyString, type Option, type Result } from "@usenullish/nullish-common";
+import { type Option, type Result } from "@usenullish/nullish-common";
 import { type Db, DbSchema } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import type {
@@ -13,8 +13,7 @@ import type {
 import { DbRecordsById } from "../../_records/records-by-id";
 import { DbCollectionRecordsById } from "../../_records/collection-records-by-id";
 import type { DbRecordsSortField } from "../../_records/records";
-import { or } from "drizzle-orm";
-import { ilikeContains } from "../../_query/helpers";
+import { buildEmployeesWhere } from "../_helpers/employees";
 
 type SelectEmployees = Records["Payroll"]["Employees"]["Select"];
 type InsertEmployees = Records["Payroll"]["Employees"]["Insert"];
@@ -100,14 +99,7 @@ export class DbCollectionEmployees
       filters: {
         values: filters,
         schema: RecordsSchema.Payroll.EmployeesSchema.FilterEmployeesSchema,
-        where: ({ search }) =>
-          notEmptyString(search)
-            ? or(
-                ilikeContains({ column: this._table.lastName, value: search }),
-                ilikeContains({ column: this._table.firstName, value: search }),
-                ilikeContains({ column: this._table.socialInsuranceNumber, value: search }),
-              )
-            : undefined,
+        where: buildEmployeesWhere,
       },
     });
   }
