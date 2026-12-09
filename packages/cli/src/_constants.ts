@@ -9,6 +9,7 @@ export const USER_DESCRIPTION = "Manage users";
 export const USER_LIST_DESCRIPTION = "List the users";
 
 export const ORGANIZATION_DESCRIPTION = "Manage organizations";
+export const ORGANIZATION_LIST_DESCRIPTION = "List the organizations";
 export const ORGANIZATION_DELETE_DESCRIPTION =
   "Delete an organization, their records and audit logs";
 
