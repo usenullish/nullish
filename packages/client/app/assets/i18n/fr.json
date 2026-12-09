@@ -204,6 +204,7 @@
     "payroll": "Salaires",
     "contributions": "Cotisations",
     "wage_types": "Genres de salaire",
+    "working_schedules": "Horaires de travail",
     "employees": "Collaborateurs"
   },
   "greeting": {
@@ -1781,6 +1782,29 @@
       "box_13_2_1": "Frais forfaitaires de représentation",
       "box_13_2_2": "Frais forfaitaires de voiture",
       "box_13_2_3": "Autres frais forfaitaires"
+    }
+  },
+  "working_schedules": {
+    "label": {
+      "weekly_hours": "Heures par semaine"
+    },
+    "text": {
+      "weekly_hours": "{hours} h",
+      "edit": "Modifier l'horaire de travail",
+      "delete_title": "Supprimer {name} ?",
+      "delete_description": "L'horaire de travail est supprimé. Cette action est irréversible."
+    },
+    "action": {
+      "create": "Ajouter un horaire de travail"
+    },
+    "state": {
+      "creating": "Ajout…"
+    },
+    "toast": {
+      "create_error": "L'horaire de travail n'a pas pu être ajouté.",
+      "update_error": "L'horaire de travail n'a pas pu être enregistré.",
+      "delete_success": "L'horaire de travail est supprimé.",
+      "delete_error": "L'horaire de travail n'a pas pu être supprimé."
     }
   },
   "employees": {

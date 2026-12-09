@@ -194,6 +194,7 @@ export const VAT_TABS: NavigationItem[] = [
 export const PAYROLL_TABS: NavigationItem[] = [
   { title: "contributions", path: "/payroll/settings/contributions" },
   { title: "wage_types", path: "/payroll/settings/wage-types" },
+  { title: "working_schedules", path: "/payroll/settings/working-schedules" },
 ];
 
 export class OrganizationPath {
