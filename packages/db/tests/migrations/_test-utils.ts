@@ -59,6 +59,7 @@ export const migrations = DbSchema.Migration.Migrations.MigrationsSchema;
 export const migrationDatasets = DbSchema.Migration.Datasets.DatasetsSchema;
 export const employees = DbSchema.Payroll.Employees.EmployeesSchema;
 export const employments = DbSchema.Payroll.Employments.EmploymentsSchema;
+export const workingSchedules = DbSchema.Payroll.WorkingSchedules.WorkingSchedulesSchema;
 export const employeeBankRelations = DbSchema.Payroll.BankRelations.EmployeeBankRelationsSchema;
 export const wageTypes = DbSchema.Payroll.WageTypes.WageTypesSchema;
 export const wages = DbSchema.Payroll.Wages.WagesSchema;
@@ -609,6 +610,18 @@ export const createEmployee = async (db: TestDb, organizationId: string): Promis
   return row.id;
 };
 
+export const createWorkingSchedule = async (
+  db: TestDb,
+  organizationId: string,
+): Promise<string> => {
+  const [row] = await db
+    .insert(workingSchedules)
+    .values({ organizationId, weeklyHours: 42 })
+    .returning();
+  assertNonNullish(row);
+  return row.id;
+};
+
 export const createEmployment = async (
   db: TestDb,
   organizationId: string,
@@ -626,7 +639,7 @@ export const createEmployment = async (
       startOn,
       endOn,
       workingTime: WorkingTime.STEADY,
-      weeklyHours: 42,
+      workingScheduleId: await createWorkingSchedule(db, organizationId),
       activityRate: 100,
     })
     .returning();
