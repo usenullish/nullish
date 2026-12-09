@@ -113,6 +113,7 @@ const EXPECTED_TOOLS = [
   "delete_wage_type",
   "list_employees",
   "get_employee",
+  "list_employee_summaries",
   "create_employee",
   "update_employee",
   "delete_employee",

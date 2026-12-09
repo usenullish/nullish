@@ -1817,7 +1817,8 @@
       "withholding_tax_code_placeholder": "z. B. A0N",
       "person": "Person",
       "nationality_and_civil_status": "Nationalität und Zivilstand",
-      "withholding_tax": "Quellensteuer"
+      "withholding_tax": "Quellensteuer",
+      "employment": "Anstellung"
     },
     "legal_sex": {
       "female": "Weiblich",
@@ -1847,6 +1848,15 @@
       "notification_procedure_90_days": "Meldeverfahren, kurzfristige Erwerbstätigkeit (90 Tage)",
       "notification_procedure_120_days": "Meldeverfahren, kurzfristige Erwerbstätigkeit (120 Tage)",
       "others_not_swiss": "Andere (nicht Schweizer)"
+    },
+    "working_time": {
+      "steady": "{rate} %",
+      "unsteady": "Unregelmässig"
+    },
+    "employment": {
+      "since": "{workload} seit {date}",
+      "from": "{workload} ab {date}",
+      "left": "Ausgetreten am {date}"
     }
   }
 }

@@ -1,0 +1,10 @@
+import * as z from "zod";
+import { RecordsSchema } from "../../records";
+
+export const SelectEmployeeSummariesSchema = z.strictObject({
+  employee: RecordsSchema.Payroll.EmployeesSchema.SelectEmployeesSchema,
+  employments: z.array(RecordsSchema.Payroll.EmploymentsSchema.SelectEmploymentsSchema),
+});
+
+export const FilterEmployeeSummariesSchema =
+  RecordsSchema.Payroll.EmployeesSchema.FilterEmployeesSchema;

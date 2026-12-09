@@ -30,6 +30,7 @@ import * as ContributionRateSummariesSchema from "./api/contribution-rate-summar
 import * as OrganizationContributionRatesSchema from "./api/organization-contribution-rates";
 import * as WageTypeSummariesSchema from "./api/wage-type-summaries";
 import * as EmployeesSchema from "./api/employees";
+import * as EmployeeSummariesSchema from "./api/employee-summaries";
 import * as WageTypesSchema from "./api/wage-types";
 import * as AccountingSettingsSchema from "./api/accounting+settings";
 import * as BillingSettingsSchema from "./api/billing+settings";
@@ -92,6 +93,7 @@ const ApiSchema = {
   OrganizationContributionRates: OrganizationContributionRatesSchema,
   WageTypeSummaries: WageTypeSummariesSchema,
   Employees: EmployeesSchema,
+  EmployeeSummaries: EmployeeSummariesSchema,
   WageTypes: WageTypesSchema,
   Accounts: AccountsSchema,
   SystemAccounts: SystemAccountsSchema,
