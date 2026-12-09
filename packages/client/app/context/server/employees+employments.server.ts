@@ -1,6 +1,6 @@
 import type { LoaderFunctionArgs } from "react-router";
 import { ServerLoader } from "~/context/server/_server";
-import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
+import type { Api } from "@usenullish/nullish-schema/server";
 import { isEmptyString, type Option } from "@usenullish/nullish-common";
 import { EmploymentsService } from "~/lib/services/employees+employments.services";
 
@@ -27,8 +27,8 @@ export class EmploymentsServer extends ServerLoader {
         missingId: "Missing employee ID",
       },
       defaultSort: { field: "startOn", direction: "desc" },
-      filtersSchema: ApiSchema.Employments.GetEmploymentsFiltersQuerySchema,
-      loaderWithIdFn: this.#service.list,
+      loaderWithIdFn: (params) =>
+        this.#service.list({ ...params, filters: { includeEnded: true } }),
     });
   }
 
