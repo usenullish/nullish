@@ -11,6 +11,7 @@ import {
   seedUsers,
   TEST_OTHER_USER_ID,
   TEST_USER_ID,
+  workingScheduleIdOf,
 } from "../../_test-utils";
 
 const client = new BunSQL(envDbUrl());
@@ -67,6 +68,7 @@ describe("payroll/composites/employee-summaries", () => {
       employeeId: anneId,
       startOn: new Date("2026-03-01"),
       workingTime: WorkingTime.UNSTEADY,
+      workingScheduleId: await workingScheduleIdOf(db, orgId),
     });
   });
 

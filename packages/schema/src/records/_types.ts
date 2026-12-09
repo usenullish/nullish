@@ -308,6 +308,17 @@ interface Records {
       Update: z.infer<typeof RecordsSchema.Payroll.EmployeesSchema.UpdateEmployeesSchema>;
       Filter: z.infer<typeof RecordsSchema.Payroll.EmployeesSchema.FilterEmployeesSchema>;
     };
+    WorkingSchedules: {
+      Select: z.infer<
+        typeof RecordsSchema.Payroll.WorkingSchedulesSchema.SelectWorkingSchedulesSchema
+      >;
+      Insert: z.infer<
+        typeof RecordsSchema.Payroll.WorkingSchedulesSchema.InsertWorkingSchedulesSchema
+      >;
+      Update: z.infer<
+        typeof RecordsSchema.Payroll.WorkingSchedulesSchema.UpdateWorkingSchedulesSchema
+      >;
+    };
     Employments: {
       Select: z.infer<typeof RecordsSchema.Payroll.EmploymentsSchema.SelectEmploymentsSchema>;
       Insert: z.infer<typeof RecordsSchema.Payroll.EmploymentsSchema.InsertEmploymentsSchema>;
