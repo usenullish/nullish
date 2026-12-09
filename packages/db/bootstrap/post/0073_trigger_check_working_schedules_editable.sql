@@ -1,14 +1,14 @@
--- The weekly hours of a working schedule cannot change once an employment referencing it has an
--- issued payslip, since the weekly hours of the employment are computed from them and the payslip
--- would report other hours than the ones it was issued with. A change of the hours of the
+-- The weekly hours of a working schedule cannot change once a position referencing it has an issued
+-- payslip, since the weekly hours of the position are computed from them and the payslip would
+-- report other hours than the ones it was issued with. A change of the hours of the
 -- organization is a new working schedule. The description can still change.
 CREATE OR REPLACE FUNCTION payroll.check_working_schedules_editable () RETURNS TRIGGER AS $$
 BEGIN
   IF NEW.weekly_hours IS DISTINCT FROM OLD.weekly_hours AND EXISTS (
     SELECT 1
     FROM payroll.payslips p
-    JOIN payroll.employments e ON e.id = p.employment_id
-    WHERE e.working_schedule_id = OLD.id AND p.status != 'draft'
+    JOIN payroll.positions po ON po.id = p.position_id
+    WHERE po.working_schedule_id = OLD.id AND p.status != 'draft'
   ) THEN
     RAISE EXCEPTION 'Working schedule % is used by an issued payslip and its weekly hours cannot be modified', OLD.id
       USING ERRCODE = 'R0001';

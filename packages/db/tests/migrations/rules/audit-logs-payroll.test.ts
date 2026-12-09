@@ -11,6 +11,8 @@ import {
   employeeBankRelations,
   employees,
   employments,
+  positionOf,
+  positions,
   resetDb,
   seedUsers,
 } from "../_test-utils";
@@ -92,6 +94,18 @@ describe("audit.logs of payroll", () => {
     });
   });
 
+  describe("payroll.positions", () => {
+    test("records the creation of a position", async () => {
+      const { id } = await positionOf(db, employmentId);
+
+      const [log] = await logsOf(id);
+
+      expect(log?.table_name).toBe("positions");
+      expect(log?.organization_id).toBe(organizationId);
+      expect(log?.operation).toBe("insert");
+    });
+  });
+
   describe("payroll.employments", () => {
     test("records the creation of an employment", async () => {
       const [log] = await logsOf(employmentId);
@@ -102,6 +116,10 @@ describe("audit.logs of payroll", () => {
     });
 
     test("records the end of an employment", async () => {
+      await db
+        .update(positions)
+        .set({ endOn: new Date("2026-12-31") })
+        .where(eq(positions.employmentId, employmentId));
       await db
         .update(employments)
         .set({ endOn: new Date("2026-12-31") })

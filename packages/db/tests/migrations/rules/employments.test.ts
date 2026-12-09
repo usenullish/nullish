@@ -1,14 +1,19 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
 import { SQL as BunSQL } from "bun";
+import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { envDbUrl } from "@usenullish/nullish-env";
 import { WorkingTime } from "@usenullish/nullish-schema/db";
 import {
   causeMessage,
   createEmployee,
+  createEmployment,
   createOrganization,
   createWorkingSchedule,
+  employees,
   employments,
+  positionOf,
+  positions,
   resetDb,
   seedUsers,
 } from "../_test-utils";
@@ -19,24 +24,6 @@ const db = drizzle({ client });
 describe("employments", () => {
   let organizationId: string;
   let employeeId: string;
-  let workingScheduleId: string;
-
-  const insertEmployment = (values: Partial<typeof employments.$inferInsert>) =>
-    db
-      .insert(employments)
-      .values({
-        organizationId,
-        employeeId,
-        startOn: new Date("2026-01-01"),
-        workingTime: WorkingTime.STEADY,
-        workingScheduleId,
-        activityRate: 100,
-        ...values,
-      })
-      .returning();
-
-  const errorOf = (values: Partial<typeof employments.$inferInsert>) =>
-    insertEmployment(values).catch((e: unknown) => e);
 
   beforeAll(async () => {
     await resetDb(db);
@@ -51,49 +38,132 @@ describe("employments", () => {
   beforeEach(async () => {
     organizationId = await createOrganization(db);
     employeeId = await createEmployee(db, organizationId);
-    workingScheduleId = await createWorkingSchedule(db, organizationId);
   });
 
   describe("employments_end_after_start", () => {
     test("accepts an employment ending on the day it starts", async () => {
-      const [row] = await insertEmployment({ endOn: new Date("2026-01-01") });
+      const employmentId = await createEmployment(db, organizationId, employeeId, {
+        startOn: new Date("2026-01-01"),
+        endOn: new Date("2026-01-01"),
+      });
+
+      const [row] = await db.select().from(employments).where(eq(employments.id, employmentId));
 
       expect(row?.endOn).toEqual(new Date("2026-01-01"));
     });
 
     test("rejects an employment ending before it starts", async () => {
-      expect(causeMessage(await errorOf({ endOn: new Date("2025-12-31") }))).toContain(
-        "employments_end_after_start",
-      );
+      const error = await db
+        .insert(employments)
+        .values({
+          organizationId,
+          employeeId,
+          startOn: new Date("2026-01-01"),
+          endOn: new Date("2025-12-31"),
+        })
+        .catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("employments_end_after_start");
     });
   });
 
-  describe("working time", () => {
-    test("accepts an unsteady employment without rate", async () => {
-      const [row] = await insertEmployment({
-        workingTime: WorkingTime.UNSTEADY,
-        activityRate: null,
+  describe("check_employments_have_position", () => {
+    test("rejects an employment without position", async () => {
+      const error = await db
+        .insert(employments)
+        .values({ organizationId, employeeId, startOn: new Date("2026-01-01") })
+        .catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("needs at least one position");
+    });
+
+    test("accepts an employment inserted with its position", async () => {
+      const workingScheduleId = await createWorkingSchedule(db, organizationId);
+
+      const employmentId = await db.transaction(async (tx) => {
+        const [row] = await tx
+          .insert(employments)
+          .values({ organizationId, employeeId, startOn: new Date("2026-01-01") })
+          .returning();
+
+        await tx.insert(positions).values({
+          organizationId,
+          employmentId: row?.id ?? "",
+          startOn: new Date("2026-01-01"),
+          workingTime: WorkingTime.STEADY,
+          workingScheduleId,
+          activityRate: 100,
+        });
+
+        return row?.id;
       });
 
-      expect(row?.workingTime).toBe(WorkingTime.UNSTEADY);
+      expect(employmentId).toBeDefined();
     });
 
-    test("rejects a steady employment without activity rate", async () => {
-      expect(causeMessage(await errorOf({ activityRate: null }))).toContain(
-        "employments_activity_rate_if_steady",
-      );
+    test("rejects deleting the only position of an employment", async () => {
+      const employmentId = await createEmployment(db, organizationId, employeeId);
+      const { id } = await positionOf(db, employmentId);
+
+      const error = await db
+        .delete(positions)
+        .where(eq(positions.id, id))
+        .catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("needs at least one position");
     });
 
-    test("rejects an unsteady employment with an activity rate", async () => {
-      expect(causeMessage(await errorOf({ workingTime: WorkingTime.UNSTEADY }))).toContain(
-        "employments_activity_rate_if_steady",
-      );
+    test("accepts deleting an employment with its positions", async () => {
+      const employmentId = await createEmployment(db, organizationId, employeeId);
+
+      await db.delete(employees).where(eq(employees.id, employeeId));
+
+      expect(
+        await db.select().from(positions).where(eq(positions.employmentId, employmentId)),
+      ).toEqual([]);
+    });
+  });
+
+  describe("check_positions_within_employment", () => {
+    test("rejects an exit before the end of a position", async () => {
+      const employmentId = await createEmployment(db, organizationId, employeeId);
+
+      const error = await db
+        .update(employments)
+        .set({ endOn: new Date("2026-12-31") })
+        .where(eq(employments.id, employmentId))
+        .catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("must contain the dates of its positions");
     });
 
-    test("rejects a zero activity rate", async () => {
-      expect(causeMessage(await errorOf({ activityRate: 0 }))).toContain(
-        "employments_activity_rate_positive",
-      );
+    test("accepts an exit once its positions ended", async () => {
+      const employmentId = await createEmployment(db, organizationId, employeeId);
+
+      await db
+        .update(positions)
+        .set({ endOn: new Date("2026-12-31") })
+        .where(eq(positions.employmentId, employmentId));
+
+      const [row] = await db
+        .update(employments)
+        .set({ endOn: new Date("2026-12-31") })
+        .where(eq(employments.id, employmentId))
+        .returning();
+
+      expect(row?.endOn).toEqual(new Date("2026-12-31"));
+    });
+
+    test("rejects an entry after the start of a position", async () => {
+      const employmentId = await createEmployment(db, organizationId, employeeId);
+
+      const error = await db
+        .update(employments)
+        .set({ startOn: new Date("2026-02-01") })
+        .where(eq(employments.id, employmentId))
+        .catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("must contain the dates of its positions");
     });
   });
 });

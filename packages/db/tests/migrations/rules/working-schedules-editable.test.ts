@@ -10,7 +10,7 @@ import {
   createEmployment,
   createOrganization,
   createPayslip,
-  employments,
+  positionOf,
   payslips,
   resetDb,
   seedUsers,
@@ -39,11 +39,7 @@ describe("check_working_schedules_editable", () => {
     const employeeId = await createEmployee(db, organizationId);
     const employmentId = await createEmployment(db, organizationId, employeeId);
 
-    const [employment] = await db
-      .select()
-      .from(employments)
-      .where(eq(employments.id, employmentId));
-    workingScheduleId = employment?.workingScheduleId ?? "";
+    ({ workingScheduleId } = await positionOf(db, employmentId));
 
     payslipId = await createPayslip(db, organizationId, employmentId);
   });
