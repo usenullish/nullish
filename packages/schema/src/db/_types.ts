@@ -46,6 +46,7 @@ interface Db {
   };
   Payroll: {
     Employees: typeof DbSchema.Payroll.Employees.EmployeesSchema;
+    BankRelations: typeof DbSchema.Payroll.BankRelations.EmployeeBankRelationsSchema;
     OrganizationContributionRates: typeof DbSchema.Payroll.OrganizationContributionRates.OrganizationContributionRatesSchema;
   };
   Metering: {
