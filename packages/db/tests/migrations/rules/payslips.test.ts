@@ -39,6 +39,7 @@ import {
   statutoryContributionRates,
   wageTypeByCode,
   wages,
+  positionOf,
 } from "../_test-utils";
 
 const client = new BunSQL(envDbUrl());
@@ -260,6 +261,7 @@ describe("payslips", () => {
         .values({
           organizationId,
           employmentId,
+          positionId: (await positionOf(db, employmentId)).id,
           startOn: new Date("2026-01-01"),
           endOn: new Date("2026-01-31"),
           currency: "CHF",

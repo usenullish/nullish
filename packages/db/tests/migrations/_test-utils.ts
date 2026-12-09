@@ -60,6 +60,7 @@ export const migrationDatasets = DbSchema.Migration.Datasets.DatasetsSchema;
 export const employees = DbSchema.Payroll.Employees.EmployeesSchema;
 export const employments = DbSchema.Payroll.Employments.EmploymentsSchema;
 export const workingSchedules = DbSchema.Payroll.WorkingSchedules.WorkingSchedulesSchema;
+export const positions = DbSchema.Payroll.Employments.PositionsSchema;
 export const employeeBankRelations = DbSchema.Payroll.BankRelations.EmployeeBankRelationsSchema;
 export const wageTypes = DbSchema.Payroll.WageTypes.WageTypesSchema;
 export const wages = DbSchema.Payroll.Wages.WagesSchema;
@@ -631,20 +632,36 @@ export const createEmployment = async (
     endOn = null,
   }: { startOn?: Date; endOn?: Nullable<Date> } = {},
 ): Promise<string> => {
-  const [row] = await db
-    .insert(employments)
-    .values({
+  const workingScheduleId = await createWorkingSchedule(db, organizationId);
+
+  return await db.transaction(async (tx) => {
+    const [row] = await tx
+      .insert(employments)
+      .values({ organizationId, employeeId, startOn, endOn })
+      .returning();
+    assertNonNullish(row);
+
+    await tx.insert(positions).values({
       organizationId,
-      employeeId,
+      employmentId: row.id,
       startOn,
       endOn,
       workingTime: WorkingTime.STEADY,
-      workingScheduleId: await createWorkingSchedule(db, organizationId),
+      workingScheduleId,
       activityRate: 100,
-    })
-    .returning();
+    });
+
+    return row.id;
+  });
+};
+
+export const positionOf = async (
+  db: TestDb,
+  employmentId: string,
+): Promise<typeof positions.$inferSelect> => {
+  const [row] = await db.select().from(positions).where(eq(positions.employmentId, employmentId));
   assertNonNullish(row);
-  return row.id;
+  return row;
 };
 
 export const wageTypeByCode = async (
@@ -706,9 +723,11 @@ export const createPayslip = async (
     exchangeRate = 1,
   }: { startOn?: Date; endOn?: Date; currency?: string; exchangeRate?: number } = {},
 ): Promise<string> => {
+  const { id: positionId } = await positionOf(db, employmentId);
+
   const [row] = await db
     .insert(payslips)
-    .values({ organizationId, employmentId, startOn, endOn, currency, exchangeRate })
+    .values({ organizationId, employmentId, positionId, startOn, endOn, currency, exchangeRate })
     .returning();
   assertNonNullish(row);
   return row.id;

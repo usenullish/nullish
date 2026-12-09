@@ -75,7 +75,7 @@ describe("core.assert_and_apply_audit_fields on payroll", () => {
   test("increments version on an update of an employment", async () => {
     const [updated] = await db
       .update(employments)
-      .set({ activityRate: 80 })
+      .set({ endOn: null })
       .where(eq(employments.id, employment.id))
       .returning();
 
@@ -83,11 +83,11 @@ describe("core.assert_and_apply_audit_fields on payroll", () => {
   });
 
   test("rejects an update of an employment that sends back a stale version", async () => {
-    await db.update(employments).set({ activityRate: 80 }).where(eq(employments.id, employment.id));
+    await db.update(employments).set({ endOn: null }).where(eq(employments.id, employment.id));
 
     const error = await db
       .update(employments)
-      .set({ activityRate: 60, version: employment.version })
+      .set({ endOn: null, version: employment.version })
       .where(eq(employments.id, employment.id))
       .catch((e: unknown) => e);
 
