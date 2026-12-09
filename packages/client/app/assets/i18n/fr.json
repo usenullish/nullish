@@ -26,7 +26,9 @@
       "copy": "Copier",
       "open": "Ouvrir",
       "delete": "Supprimer",
-      "choose_file": "Choisir un fichier"
+      "choose_file": "Choisir un fichier",
+      "continue": "Continuer",
+      "back": "Retour"
     },
     "label": {
       "number": "Numéro",
@@ -1151,11 +1153,13 @@
   "bank_relations": {
     "action": {
       "create": "Créer un compte bancaire",
-      "upload_file": "Uploader un fichier bancaire"
+      "upload_file": "Uploader un fichier bancaire",
+      "import": "Importer"
     },
     "state": {
       "creating": "Création…",
-      "uploading": "Upload…"
+      "uploading": "Upload…",
+      "importing": "Importation…"
     },
     "label": {
       "iban": "IBAN",
@@ -1163,7 +1167,10 @@
       "account": "Compte comptable",
       "file": "Fichier",
       "balance": "Solde",
-      "reconciliation": "Rapprochement"
+      "reconciliation": "Rapprochement",
+      "movements": "Mouvements",
+      "received": "Entrées",
+      "paid": "Sorties"
     },
     "text": {
       "details": "Détails du compte",
@@ -1176,7 +1183,14 @@
       "upload_description": "Télécharge-le depuis ton e-banking au format « camt.053 » et sélectionne-le ici. Jusqu'à {size} Mo.",
       "to_reconcile": "{count} à rapprocher",
       "balance_on": "au {date}",
-      "up_to_date": "À jour"
+      "up_to_date": "À jour",
+      "preview_title": "Aperçu du fichier bancaire",
+      "preview_description": "Voici ce que ce fichier ajoute à {name} une fois importé.",
+      "preview_nothing_new": "Rien de nouveau dans ce fichier, tout est déjà importé.",
+      "preview_new": "{new} nouveaux",
+      "preview_new_since": "{new} nouveaux depuis le {date}",
+      "preview_existing": "{existing} déjà importés",
+      "preview_already_imported": "Déjà importé"
     },
     "toast": {
       "create_success": "Le compte bancaire est créé.",
@@ -1187,7 +1201,8 @@
       "delete_error": "Le compte bancaire n'a pas pu être supprimé.",
       "import_success": "{inserted} mouvements importés, {existing} déjà importés.",
       "import_already": "Ces relevés ont déjà été importés.",
-      "import_error": "Les relevés n'ont pas pu être importés."
+      "import_error": "Les relevés n'ont pas pu être importés.",
+      "preview_error": "Le fichier n'a pas pu être lu."
     }
   },
   "bank_movements": {

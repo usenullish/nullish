@@ -26,7 +26,9 @@
       "copy": "Kopieren",
       "open": "Öffnen",
       "delete": "Löschen",
-      "choose_file": "Datei auswählen"
+      "choose_file": "Datei auswählen",
+      "continue": "Weiter",
+      "back": "Zurück"
     },
     "label": {
       "number": "Nummer",
@@ -1151,11 +1153,13 @@
   "bank_relations": {
     "action": {
       "create": "Bankkonto erstellen",
-      "upload_file": "Bankdatei hochladen"
+      "upload_file": "Bankdatei hochladen",
+      "import": "Importieren"
     },
     "state": {
       "creating": "Wird erstellt…",
-      "uploading": "Wird hochgeladen…"
+      "uploading": "Wird hochgeladen…",
+      "importing": "Wird importiert…"
     },
     "label": {
       "iban": "IBAN",
@@ -1163,7 +1167,10 @@
       "account": "Buchhaltungskonto",
       "file": "Datei",
       "balance": "Saldo",
-      "reconciliation": "Abgleich"
+      "reconciliation": "Abgleich",
+      "movements": "Bewegungen",
+      "received": "Eingänge",
+      "paid": "Ausgänge"
     },
     "text": {
       "details": "Kontodetails",
@@ -1176,7 +1183,14 @@
       "upload_description": "Lade sie in deinem E-Banking als «camt.053» herunter und wähle sie hier aus. Bis {size} MB.",
       "to_reconcile": "{count} abzugleichen",
       "balance_on": "am {date}",
-      "up_to_date": "Aktuell"
+      "up_to_date": "Aktuell",
+      "preview_title": "Vorschau der Bankdatei",
+      "preview_description": "Das fügt diese Datei zu {name} hinzu, sobald du sie importierst.",
+      "preview_nothing_new": "Nichts Neues in dieser Datei, alles ist schon importiert.",
+      "preview_new": "{new} neu",
+      "preview_new_since": "{new} neu seit {date}",
+      "preview_existing": "{existing} bereits importiert",
+      "preview_already_imported": "Bereits importiert"
     },
     "toast": {
       "create_success": "Das Bankkonto wurde erstellt.",
@@ -1187,7 +1201,8 @@
       "delete_error": "Das Bankkonto konnte nicht gelöscht werden.",
       "import_success": "{inserted} Bewegungen importiert, {existing} bereits importiert.",
       "import_already": "Diese Kontoauszüge wurden bereits importiert.",
-      "import_error": "Die Kontoauszüge konnten nicht importiert werden."
+      "import_error": "Die Kontoauszüge konnten nicht importiert werden.",
+      "preview_error": "Die Datei konnte nicht gelesen werden."
     }
   },
   "bank_movements": {

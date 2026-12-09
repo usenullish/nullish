@@ -110,6 +110,11 @@ export const testIds = {
     upload: "btn-bank-relation-upload",
     file: "input-bank-relation-file",
     uploadFile: "btn-bank-relation-upload-file",
+    importFile: "btn-bank-relation-import-file",
+    previewMovements: "text-bank-relation-preview-movements",
+    previewReceived: "text-bank-relation-preview-received",
+    previewPaid: "text-bank-relation-preview-paid",
+    previewBalance: "text-bank-relation-preview-balance",
   },
   bankMovements: {
     details: "card-bank-movement-details",

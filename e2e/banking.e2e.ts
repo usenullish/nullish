@@ -32,10 +32,27 @@ test("adds a bank account", async () => {
   });
 });
 
-test("imports a camt.053 statement", async () => {
+test("uploads a camt.053 statement", async () => {
   const bankingPage = getBankingPage();
 
-  await bankingPage.importStatement({ file: "statement.camt053.xml" });
+  await bankingPage.uploadStatement({ file: "statement.camt053.xml" });
+});
+
+test("previews the statement", async () => {
+  const bankingPage = getBankingPage();
+
+  await bankingPage.assertStatementPreview({
+    movements: "1 new since",
+    received: "0.00",
+    paid: "15.00",
+    balance: "985.00",
+  });
+});
+
+test("imports the statement", async () => {
+  const bankingPage = getBankingPage();
+
+  await bankingPage.importStatement();
 });
 
 test("shows the imported movement to reconcile", async () => {
