@@ -359,6 +359,9 @@ interface Api {
       UpdateBankRelationResponse: z.input<
         typeof ApiSchema.BankRelations.UpdateBankRelationResponseSchema
       >;
+      PreviewStatementsResponse: z.input<
+        typeof ApiSchema.BankRelationsStatementsPreview.PreviewStatementsResponseSchema
+      >;
     };
     Client: {
       BankRelation: z.infer<typeof ApiSchema.BankRelations.BankRelationsResponseSchema>;
@@ -385,6 +388,15 @@ interface Api {
       >;
       ImportStatementsResponse: z.infer<
         typeof ApiSchema.BankRelationsStatementsImport.ImportStatementsResponseSchema
+      >;
+      PreviewStatementsBody: z.infer<
+        typeof ApiSchema.BankRelationsStatementsPreview.PreviewStatementsRequestSchema
+      >;
+      PreviewStatement: z.infer<
+        typeof ApiSchema.BankRelationsStatementsPreview.PreviewStatementSchema
+      >;
+      PreviewStatementsResponse: z.infer<
+        typeof ApiSchema.BankRelationsStatementsPreview.PreviewStatementsResponseSchema
       >;
     };
   };

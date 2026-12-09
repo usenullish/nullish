@@ -9,6 +9,7 @@ import { OrganizationSubscriptionStatus } from "../db/constants/subscriptions";
 import type { Records } from "../records";
 import type { Composites } from "../composites";
 import type { Reports } from "../reports";
+import type { Services } from "../services";
 
 export const encodeAuditFieldsResponse = <T extends { updatedAt: Date; createdAt: Date }>(
   value: T,
@@ -254,4 +255,40 @@ export const encodeAccountLedgerResponse = ({
       ? encodeWithCodecs({ schema: BigIntCodec, value: totals.balance })
       : null,
   },
+});
+
+export const encodePreviewStatementsResponse = ({
+  statements,
+}: Services["Banking"]["PreviewStatements"]["Result"]) => ({
+  statements: statements.map((statement) => {
+    const encoded = {
+      bankStatementId: statement.bankStatementId,
+      currency: statement.currency,
+      startOn: encodeWithCodecs({ schema: DateCodec, value: statement.startOn }),
+      endOn: encodeWithCodecs({ schema: DateCodec, value: statement.endOn }),
+      openingBalance: encodeWithCodecs({ schema: BigIntCodec, value: statement.openingBalance }),
+      closingBalance: encodeWithCodecs({ schema: BigIntCodec, value: statement.closingBalance }),
+    };
+
+    if (statement.type === "already_imported") {
+      return { ...encoded, type: statement.type };
+    }
+
+    const { movements } = statement;
+
+    return {
+      ...encoded,
+      type: statement.type,
+      movements: {
+        ...movements,
+        amounts: {
+          received: encodeWithCodecs({ schema: BigIntCodec, value: movements.amounts.received }),
+          paid: encodeWithCodecs({ schema: BigIntCodec, value: movements.amounts.paid }),
+        },
+        firstBookedOn: nonNullish(movements.firstBookedOn)
+          ? encodeWithCodecs({ schema: DateCodec, value: movements.firstBookedOn })
+          : null,
+      },
+    };
+  }),
 });
