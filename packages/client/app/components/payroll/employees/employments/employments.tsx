@@ -1,6 +1,6 @@
 import { Link, useSearchParams } from "react-router";
 import { Plus } from "lucide-react";
-import { nonNullish } from "@usenullish/nullish-common";
+import { isNullish, nonNullish } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { useOrganization } from "~/context/contexts/organization.context";
 import { useEmployee } from "~/context/contexts/employee.context";
@@ -20,16 +20,32 @@ import {
 import { PayrollPath } from "~/navigation";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useFormatDate } from "~/kit/format/date.hooks";
+import { useFormatWeeklyHours } from "~/kit/data/working-schedules.hooks";
+
+type Employment = Api["Employments"]["Client"]["GetEmploymentsResponse"]["data"][number];
 
 export const Employments = ({
   employments,
+  workingSchedules,
 }: {
-  employments: Api["Employments"]["Client"]["GetEmploymentsResponse"]["data"];
+  employments: Employment[];
+  workingSchedules: Api["WorkingSchedules"]["Client"]["WorkingSchedule"][];
 }) => {
   const { i18n } = useI18n();
   const organization = useOrganization();
   const employee = useEmployee();
   const formatDate = useFormatDate();
+  const formatWeeklyHours = useFormatWeeklyHours();
+
+  const weeklyHoursOf = ({ workingScheduleId, activityRate }: Employment): string => {
+    const scheduleWeeklyHours = workingSchedules.find(
+      ({ id }) => id === workingScheduleId,
+    )?.weeklyHours;
+
+    return isNullish(scheduleWeeklyHours) || isNullish(activityRate)
+      ? ""
+      : formatWeeklyHours((scheduleWeeklyHours * activityRate) / 100);
+  };
 
   const [searchParams] = useSearchParams();
   const includeEnded = searchParams.get("includeEnded") === "true";
@@ -82,7 +98,7 @@ export const Employments = ({
               <TableRow key={employment.id}>
                 <TableCell>{i18n.employments.working_time[employment.workingTime]}</TableCell>
                 <TableCell>{employment.activityRate}</TableCell>
-                <TableCell>{employment.weeklyHours}</TableCell>
+                <TableCell className="tabular-nums">{weeklyHoursOf(employment)}</TableCell>
                 <TableCell>{formatDate(employment.startOn)}</TableCell>
                 {includeEnded && (
                   <TableCell>

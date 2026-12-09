@@ -3,6 +3,7 @@ import { isNullish } from "@usenullish/nullish-common";
 import { Navigate } from "react-router";
 import { EmploymentEdit } from "~/components/payroll/employees/employments/employment-edit";
 import { EmploymentsServer } from "~/context/server/employees+employments.server";
+import { WorkingSchedulesServer } from "~/context/server/working-schedules.server";
 import { useEmployee } from "~/context/contexts/employee.context";
 import { useOrganization } from "~/context/contexts/organization.context";
 import type { RouteHandle } from "~/kit/router/route-handle";
@@ -20,7 +21,12 @@ export const handle: RouteHandle = {
 };
 
 export const loader = async (args: Route.LoaderArgs) => {
-  return await EmploymentsServer.create().getEmployment(args);
+  const [employment, workingSchedules] = await Promise.all([
+    EmploymentsServer.create().getEmployment(args),
+    WorkingSchedulesServer.create().listAll(args),
+  ]);
+
+  return { employment, workingSchedules };
 };
 
 // /orgs/:orgId/payroll/employees/:id/employments/:employmentId/edit
@@ -32,13 +38,19 @@ const EmploymentEditPage = ({ loaderData }: Route.ComponentProps) => {
     path: `/employees/${employee.id}/employments`,
   });
 
-  const employment = loaderData?.employment;
+  const employment = loaderData.employment?.employment;
 
   if (isNullish(employment)) {
     return <Navigate to={employmentsPath} replace />;
   }
 
-  return <EmploymentEdit employment={employment} employmentsPath={employmentsPath} />;
+  return (
+    <EmploymentEdit
+      employment={employment}
+      employmentsPath={employmentsPath}
+      workingSchedules={loaderData.workingSchedules?.data ?? []}
+    />
+  );
 };
 
 export default EmploymentEditPage;

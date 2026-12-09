@@ -1928,6 +1928,7 @@
       "start_on": "Entrée",
       "end_on": "Sortie",
       "working_time": "Temps de travail",
+      "working_schedule": "Horaire de travail",
       "activity_rate": "Taux d'activité (%)",
       "weekly_hours": "Heures par semaine",
       "status": "Statut",

@@ -1928,6 +1928,7 @@
       "start_on": "Eintritt",
       "end_on": "Austritt",
       "working_time": "Arbeitszeit",
+      "working_schedule": "Arbeitszeitmodell",
       "activity_rate": "Beschäftigungsgrad (%)",
       "weekly_hours": "Wochenstunden",
       "status": "Status",

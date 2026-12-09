@@ -34,6 +34,28 @@ export class WorkingSchedulesService extends Service {
     });
   };
 
+  listAll = async ({
+    cookie,
+    orgId,
+  }: {
+    cookie: Cookie;
+  } & ApiOrganizationsGetByIdArgs): Promise<
+    Result<Api["WorkingSchedules"]["Client"]["GetWorkingSchedulesResponse"]>
+  > => {
+    return await tryCatch(async () => {
+      const api = ApiWorkingSchedulesSsr.create({ cookie });
+
+      const workingSchedules = await this._listAll({
+        listFn: async (query) => {
+          const { data: workingSchedules } = await api.list({ orgId, query });
+          return workingSchedules;
+        },
+      });
+
+      return { data: workingSchedules };
+    });
+  };
+
   getById = async ({
     cookie,
     id,

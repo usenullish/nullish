@@ -26,6 +26,16 @@ export class WorkingSchedulesServer extends ServerLoader {
     });
   }
 
+  async listAll(
+    args: LoaderFunctionArgs,
+  ): Promise<Option<Api["WorkingSchedules"]["Client"]["GetWorkingSchedulesResponse"]>> {
+    return await this._loadNested({
+      args,
+      errorFallbackMsg: "Unexpected error while loading the working schedules",
+      loaderWithOrgIdFn: this.#service.listAll,
+    });
+  }
+
   async getWorkingSchedule(
     args: LoaderFunctionArgs,
   ): Promise<Option<Api["WorkingSchedules"]["Client"]["GetWorkingScheduleResponse"]>> {

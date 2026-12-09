@@ -1,4 +1,6 @@
+import type { Route } from "./+types/orgs.$org-id.payroll.employees.$id.employments.new";
 import { NewEmployment } from "~/components/payroll/employees/employments/new-employment";
+import { WorkingSchedulesServer } from "~/context/server/working-schedules.server";
 import { useEmployee } from "~/context/contexts/employee.context";
 import { useOrganization } from "~/context/contexts/organization.context";
 import type { RouteHandle } from "~/kit/router/route-handle";
@@ -15,12 +17,22 @@ export const handle: RouteHandle = {
   },
 };
 
+export const loader = async (args: Route.LoaderArgs) => {
+  return await WorkingSchedulesServer.create().listAll(args);
+};
+
 // /orgs/:orgId/payroll/employees/:id/employments/new
-const NewEmploymentPage = () => {
+const NewEmploymentPage = ({ loaderData }: Route.ComponentProps) => {
   const { id: organizationId } = useOrganization();
   const { id: employeeId } = useEmployee();
 
-  return <NewEmployment organizationId={organizationId} employeeId={employeeId} />;
+  return (
+    <NewEmployment
+      organizationId={organizationId}
+      employeeId={employeeId}
+      workingSchedules={loaderData?.data ?? []}
+    />
+  );
 };
 
 export default NewEmploymentPage;

@@ -1928,6 +1928,7 @@
       "start_on": "Entry",
       "end_on": "Exit",
       "working_time": "Working time",
+      "working_schedule": "Working schedule",
       "activity_rate": "Activity rate (%)",
       "weekly_hours": "Weekly hours",
       "status": "Status",

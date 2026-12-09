@@ -16,8 +16,10 @@ import { PayrollPath } from "~/navigation";
 export const NewEmployment = ({
   employeeId,
   organizationId,
+  workingSchedules,
 }: ApiWithEmployeeIdArgs & {
   organizationId: Api["Organizations"]["Client"]["Organization"]["id"];
+  workingSchedules: Api["WorkingSchedules"]["Client"]["WorkingSchedule"][];
 }) => {
   const { i18n } = useI18n();
   const { notifySuccess } = useNotify();
@@ -57,7 +59,7 @@ export const NewEmployment = ({
       <FieldGroup>
         <h1 className="text-xs font-medium">{i18n.employments.action.add}</h1>
 
-        <EmploymentFields />
+        <EmploymentFields workingSchedules={workingSchedules} />
 
         <Field>
           <Button type="submit" disabled={pending}>

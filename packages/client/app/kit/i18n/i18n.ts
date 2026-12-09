@@ -1735,6 +1735,7 @@ const I18nEmploymentsSchema = z.strictObject({
     start_on: z.string(),
     end_on: z.string(),
     working_time: z.string(),
+    working_schedule: z.string(),
     activity_rate: z.string(),
     weekly_hours: z.string(),
     status: z.string(),

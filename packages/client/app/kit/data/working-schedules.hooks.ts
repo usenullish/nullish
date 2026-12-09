@@ -25,7 +25,10 @@ export const useWorkingScheduleLabel = (): ((workingSchedule: WorkingSchedule) =
   const formatWeeklyHours = useFormatWeeklyHours();
 
   return useCallback(
-    ({ description, weeklyHours }) => description ?? formatWeeklyHours(weeklyHours),
+    ({ description, weeklyHours }) =>
+      description === null
+        ? formatWeeklyHours(weeklyHours)
+        : `${description} (${formatWeeklyHours(weeklyHours)})`,
     [formatWeeklyHours],
   );
 };
