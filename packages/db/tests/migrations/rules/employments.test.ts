@@ -124,7 +124,7 @@ describe("employments", () => {
     });
   });
 
-  describe("check_positions_within_employment", () => {
+  describe("check_employment_dates", () => {
     test("rejects an exit before the end of a position", async () => {
       const employmentId = await createEmployment(db, organizationId, employeeId);
 
