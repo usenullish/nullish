@@ -19,8 +19,8 @@ export const WorkingSchedulesSchema = PayrollSchema.table(
   {
     id: primaryKey(),
     organizationId: organizationIdReference(),
-    name: pg.text().notNull(),
     weeklyHours: numeric({ precision: 5, scale: 2 }).notNull(),
+    description: pg.text(),
     ...auditFields(),
   },
   (table) => [
