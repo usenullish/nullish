@@ -7,7 +7,7 @@ import { auditFields } from "../_audit";
 import { organizationPolicies } from "../_policies";
 import { date } from "../_temporal";
 import { currencyValue } from "../_currency";
-import { employmentIdReference } from "./employments";
+import { employmentIdReference, positionIdReference } from "./employments";
 import { employeeBankRelationIdReferenceOptional } from "./bank";
 import { wageTypeIdReference } from "./wage-types";
 import { contributionPayer } from "./contributions";
@@ -38,6 +38,7 @@ export const PayslipsSchema = PayrollSchema.table(
     id: primaryKey(),
     organizationId: organizationIdReference(),
     employmentId: employmentIdReference(),
+    positionId: positionIdReference(),
     bankRelationId: employeeBankRelationIdReferenceOptional(),
     startOn: date().notNull(),
     endOn: date().notNull(),
@@ -56,6 +57,7 @@ export const PayslipsSchema = PayrollSchema.table(
       tableName: "payslips",
     }),
     pg.index("payslips_employment_idx").on(table.employmentId),
+    pg.index("payslips_position_idx").on(table.positionId),
     pg.check("payslips_end_after_start", sql`${table.endOn} >= ${table.startOn}`),
   ],
 );
