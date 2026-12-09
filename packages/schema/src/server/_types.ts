@@ -264,6 +264,34 @@ interface Api {
       >;
     };
   };
+  Employments: {
+    Server: {
+      GetEmploymentsRequest: z.input<typeof ApiSchema.Employments.GetEmploymentsRequestSchema>;
+      GetEmploymentsResponse: z.input<typeof ApiSchema.Employments.GetEmploymentsResponseSchema>;
+      GetEmploymentResponse: z.input<typeof ApiSchema.Employments.GetEmploymentResponseSchema>;
+      CreateEmploymentRequest: typeof ApiSchema.Employments.CreateEmploymentRequestSchema;
+      CreateEmploymentResponse: z.input<
+        typeof ApiSchema.Employments.CreateEmploymentResponseSchema
+      >;
+      UpdateEmploymentRequest: typeof ApiSchema.Employments.UpdateEmploymentRequestSchema;
+      UpdateEmploymentResponse: z.input<
+        typeof ApiSchema.Employments.UpdateEmploymentResponseSchema
+      >;
+    };
+    Client: {
+      GetEmploymentsFilters: z.infer<typeof ApiSchema.Employments.GetEmploymentsFiltersSchema>;
+      GetEmploymentsResponse: z.infer<typeof ApiSchema.Employments.GetEmploymentsResponseSchema>;
+      GetEmploymentResponse: z.infer<typeof ApiSchema.Employments.GetEmploymentResponseSchema>;
+      CreateEmploymentBody: z.infer<typeof ApiSchema.Employments.CreateEmploymentRequestSchema>;
+      CreateEmploymentResponse: z.infer<
+        typeof ApiSchema.Employments.CreateEmploymentResponseSchema
+      >;
+      UpdateEmploymentBody: z.infer<typeof ApiSchema.Employments.UpdateEmploymentRequestSchema>;
+      UpdateEmploymentResponse: z.infer<
+        typeof ApiSchema.Employments.UpdateEmploymentResponseSchema
+      >;
+    };
+  };
   EmployeeBankRelations: {
     Server: {
       GetEmployeeBankRelationsRequest: z.input<
