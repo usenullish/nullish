@@ -26,6 +26,7 @@ import { useAccountingSettings } from "~/context/contexts/accounting-settings.co
 import { useCurrencyDecimals } from "~/kit/data/currencies.hooks";
 import { amountStep } from "~/kit/utils/amount.utils";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { NO_SPIN_BUTTON_CLASS } from "~/kit/utils/input.utils";
 
 type ContributionRate =
   Api["OrganizationContributionRates"]["Client"]["OrganizationContributionRate"];
@@ -144,6 +145,7 @@ export const ContributionRateFields = ({
               id={rateId}
               name="rate"
               type="number"
+              className={NO_SPIN_BUTTON_CLASS}
               step="0.0001"
               min="0"
               defaultValue={rate?.rate}
@@ -213,6 +215,7 @@ export const ContributionRateFields = ({
               id={annualMinSalaryId}
               name="annualMinSalary"
               type="number"
+              className={NO_SPIN_BUTTON_CLASS}
               step={amountStep(decimals)}
               min="0"
               defaultValue={toAmountInput({ amount: rate?.annualMinSalary, decimals })}
@@ -227,6 +230,7 @@ export const ContributionRateFields = ({
               id={annualMaxSalaryId}
               name="annualMaxSalary"
               type="number"
+              className={NO_SPIN_BUTTON_CLASS}
               step={amountStep(decimals)}
               min="0"
               defaultValue={toAmountInput({ amount: rate?.annualMaxSalary, decimals })}
