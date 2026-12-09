@@ -1,5 +1,6 @@
 import type { Route } from "./+types/orgs.$org-id.payroll.employees.$id.employments._index";
 import { EmploymentsServer } from "~/context/server/employees+employments.server";
+import { WorkingSchedulesServer } from "~/context/server/working-schedules.server";
 import { EmployeeTabs } from "~/components/payroll/employees/tabs/employee-tabs";
 import { Employments } from "~/components/payroll/employees/employments/employments";
 import type { BreadcrumbHandle } from "~/kit/router/route-handle";
@@ -13,7 +14,12 @@ export const handle: BreadcrumbHandle = {
 };
 
 export const loader = async (args: Route.LoaderArgs) => {
-  return await EmploymentsServer.create().listEmploymentsByEmployeeId(args);
+  const [employments, workingSchedules] = await Promise.all([
+    EmploymentsServer.create().listEmploymentsByEmployeeId(args),
+    WorkingSchedulesServer.create().listAll(args),
+  ]);
+
+  return { employments, workingSchedules };
 };
 
 // /orgs/:orgId/payroll/employees/:id/employments
@@ -22,7 +28,10 @@ const EmploymentsPage = ({ loaderData }: Route.ComponentProps) => {
     <>
       <EmployeeTabs />
 
-      <Employments employments={loaderData?.data ?? []} />
+      <Employments
+        employments={loaderData.employments?.data ?? []}
+        workingSchedules={loaderData.workingSchedules?.data ?? []}
+      />
     </>
   );
 };

@@ -14,9 +14,11 @@ import { buildFormSubmit } from "~/kit/utils/form.utils";
 export const EmploymentEdit = ({
   employment,
   employmentsPath,
+  workingSchedules,
 }: {
   employment: NonNullable<Api["Employments"]["Client"]["GetEmploymentResponse"]["employment"]>;
   employmentsPath: string;
+  workingSchedules: Api["WorkingSchedules"]["Client"]["WorkingSchedule"][];
 }) => {
   const { i18n } = useI18n();
   const { notifySuccess } = useNotify();
@@ -52,7 +54,7 @@ export const EmploymentEdit = ({
       <FieldGroup>
         <h1 className="text-xs font-medium">{i18n.employments.text.edit_title}</h1>
 
-        <EmploymentFields employment={employment} />
+        <EmploymentFields employment={employment} workingSchedules={workingSchedules} />
 
         <Field>
           <Button type="submit" disabled={pending}>
