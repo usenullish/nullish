@@ -5,6 +5,7 @@ import { log } from "../../utils/log";
 const usage = `Usage: ${lime("nullish")} ${cyan("user")} ${magenta("list")} ${yellow("[options]")}
 
 Options:
+  ${yellow("--organizations")}     List the organizations and role of each user.
   ${OPTION_HELP}
 `;
 
