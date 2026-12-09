@@ -2,7 +2,7 @@ import type { Tx } from "@usenullish/nullish-db";
 import { DbSchema } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import { assertArrayAtMostOne, isNullish, type Option } from "@usenullish/nullish-common";
-import { desc, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 
 type SelectStatements = Records["Banking"]["Statements"]["Select"];
 type InsertStatements = Records["Banking"]["Statements"]["Insert"];
@@ -68,4 +68,28 @@ export const listLatestClosingBalances = async ({
       { amount: closingBalance, on: endOn },
     ]),
   );
+};
+
+export const listImportedBankStatementIds = async ({
+  tx,
+  bankRelationId,
+  bankStatementIds,
+}: {
+  tx: Tx;
+  bankRelationId: SelectStatements["bankRelationId"];
+  bankStatementIds: [SelectStatements["bankStatementId"], ...SelectStatements["bankStatementId"][]];
+}): Promise<Set<SelectStatements["bankStatementId"]>> => {
+  const statements = DbSchema.Banking.Statements.StatementsSchema;
+
+  const rows = await tx
+    .select({ bankStatementId: statements.bankStatementId })
+    .from(statements)
+    .where(
+      and(
+        eq(statements.bankRelationId, bankRelationId),
+        inArray(statements.bankStatementId, bankStatementIds),
+      ),
+    );
+
+  return new Set(rows.map(({ bankStatementId }) => bankStatementId));
 };

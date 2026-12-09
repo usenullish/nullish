@@ -38,6 +38,10 @@ interface Services {
       Args: z.infer<typeof ServicesSchema.BankingSchema.ImportStatementsArgsSchema>;
       Result: z.infer<typeof ServicesSchema.BankingSchema.ImportStatementsResultSchema>;
     };
+    PreviewStatements: {
+      Args: z.infer<typeof ServicesSchema.BankingSchema.PreviewStatementsArgsSchema>;
+      Result: z.infer<typeof ServicesSchema.BankingSchema.PreviewStatementsResultSchema>;
+    };
     ReconcileMovement: {
       Args: z.infer<typeof ServicesSchema.BankingSchema.ReconcileMovementArgsSchema>;
     };

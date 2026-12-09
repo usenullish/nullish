@@ -69,6 +69,30 @@ export const insertNotConflictingNewMovements = async ({
   return rows.map((row) => RecordsSchema.Banking.MovementsSchema.SelectMovementsSchema.parse(row));
 };
 
+export const listImportedDedupeHashes = async ({
+  tx,
+  bankRelationId,
+  dedupeHashes,
+}: {
+  tx: Tx;
+  bankRelationId: SelectMovements["bankRelationId"];
+  dedupeHashes: [SelectMovements["dedupeHash"], ...SelectMovements["dedupeHash"][]];
+}): Promise<Set<SelectMovements["dedupeHash"]>> => {
+  const movements = DbSchema.Banking.Movements.MovementsSchema;
+
+  const rows = await tx
+    .select({ dedupeHash: movements.dedupeHash })
+    .from(movements)
+    .where(
+      and(
+        eq(movements.bankRelationId, bankRelationId),
+        inArray(movements.dedupeHash, dedupeHashes),
+      ),
+    );
+
+  return new Set(rows.map(({ dedupeHash }) => dedupeHash));
+};
+
 export const countUnreconciledMovements = async ({
   tx,
   bankRelationIds,
