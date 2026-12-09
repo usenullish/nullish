@@ -4,6 +4,7 @@ import { BankMovementSummariesService } from "~/lib/services/bank-movement-summa
 import type { Api } from "@usenullish/nullish-schema/server";
 import { BankMovementStatus } from "@usenullish/nullish-schema/db";
 import type { Option } from "@usenullish/nullish-common";
+import { RECONCILE_PAGINATION } from "~/context/constants/bank-movements.constants";
 
 export class BankMovementSummariesServer extends ServerLoader {
   #service = BankMovementSummariesService.create();
@@ -26,6 +27,7 @@ export class BankMovementSummariesServer extends ServerLoader {
         missingId: "Missing bank account ID",
       },
       defaultSort: { field: "bookedOn", direction: "asc" },
+      defaultLimit: RECONCILE_PAGINATION,
       loaderWithIdFn: async (params) =>
         await this.#service.list({
           ...params,

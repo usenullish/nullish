@@ -99,12 +99,14 @@ export abstract class ServerLoader extends Loader {
     args: { request, ...rest },
     errorFallbackMsgs,
     defaultSort,
+    defaultLimit,
     filtersSchema,
     loaderWithIdFn,
   }: {
     args: LoaderFunctionArgs;
     errorFallbackMsgs: { load: string; missingId: string };
     defaultSort: Common["ListQuery"]["sort"];
+    defaultLimit?: Common["ListQuery"]["pagination"]["limit"];
     filtersSchema?: z.ZodType<TFilters>;
     loaderWithIdFn: (params: {
       cookie: Cookie;
@@ -125,7 +127,7 @@ export abstract class ServerLoader extends Loader {
 
         return await loaderWithIdFn({
           ...params,
-          query: this.#parseQuery({ request, defaultSort }),
+          query: this.#parseQuery({ request, defaultSort, defaultLimit }),
           filters: filters.result,
         });
       },
@@ -229,16 +231,18 @@ export abstract class ServerLoader extends Loader {
   #parseQuery({
     request,
     defaultSort,
+    defaultLimit = QUERY_DEFAULT_PAGINATION,
   }: {
     request: Request;
     defaultSort: Common["ListQuery"]["sort"];
+    defaultLimit?: Common["ListQuery"]["pagination"]["limit"];
   }): Common["ListQuery"] {
     const { searchParams } = URL.parse(request.url) ?? {
       searchParams: undefined,
     };
 
     return CommonSchema.Query.ListQuerySchema.parse({
-      limit: searchParams?.get("limit") ?? QUERY_DEFAULT_PAGINATION,
+      limit: searchParams?.get("limit") ?? defaultLimit,
       offset: searchParams?.get("offset") ?? 0,
       sort: searchParams?.get("sort") ?? defaultSort.field,
       direction: searchParams?.get("direction") ?? defaultSort.direction,

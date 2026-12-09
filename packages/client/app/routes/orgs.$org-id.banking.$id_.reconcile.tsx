@@ -9,6 +9,7 @@ import { BankingPath } from "~/navigation";
 import type { RouteHandle } from "~/kit/router/route-handle";
 import { useOrganization } from "~/context/contexts/organization.context";
 import { loadVatAndPeriod } from "~/context/loaders/vat-period.loader.server";
+import { RECONCILE_PAGINATION } from "~/context/constants/bank-movements.constants";
 
 export const handle: RouteHandle = {
   permission: { write: true },
@@ -51,7 +52,7 @@ const ReconcileMovementsPage = ({ loaderData }: Route.ComponentProps) => {
         periods={loaderData.periods?.data ?? []}
       />
 
-      <Pagination count={bankMovementSummaries.length} />
+      <Pagination count={bankMovementSummaries.length} defaultLimit={RECONCILE_PAGINATION} />
     </div>
   );
 };
