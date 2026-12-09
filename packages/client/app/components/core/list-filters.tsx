@@ -175,15 +175,17 @@ export const FilterSelect = ({
   name,
   label,
   options,
+  emptyLabel,
 }: {
   name: string;
   label: string;
   options: readonly FilterOption[];
+  emptyLabel?: string;
 }) => {
   const { i18n } = useI18n();
   const [param, setParam] = useFilterParam({ name });
 
-  const items = [{ value: null, label: i18n.core.label.all }, ...options];
+  const items = [{ value: null, label: emptyLabel ?? i18n.core.label.all }, ...options];
 
   return (
     <Select

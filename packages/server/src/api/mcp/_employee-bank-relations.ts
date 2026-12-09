@@ -51,7 +51,7 @@ export class McpToolsEmployeeBankRelations extends McpTools {
       title: "list_employee_bank_relations",
       annotations: READ_ONLY_TOOL,
       description:
-        "Returns the bank account of an employee the salary is paid to. Include the disabled ones, kept for the payslips that were paid to them, with includeDisabled.",
+        "Returns the active bank account of an employee, the one the salary is paid to. Include the disabled ones, kept for the payslips that were paid to them, with includeDisabled.",
       inputSchema: z.strictObject({
         employeeId: ApiSchema.Employees.GetEmployeesRequestSchema.shape.id,
         query: CommonSchema.Query.ListQuerySchema,
@@ -109,7 +109,7 @@ export class McpToolsEmployeeBankRelations extends McpTools {
       title: "create_employee_bank_relation",
       annotations: WRITE_TOOL,
       description:
-        "Adds a bank account to an employee, the one their salary is paid to. An employee has at most one account in use: disable the current one first. The account holder is set only when it is not the employee, e.g. a joint account.",
+        "Adds a bank account to an employee, the one their salary is paid to. An employee has at most one active account: disable it first. The account holder is set only when it is not the employee, e.g. a joint account.",
       inputSchema: z.strictObject({
         employeeId: ApiSchema.Employees.GetEmployeesRequestSchema.shape.id,
         values: ApiSchema.EmployeeBankRelations.CreateEmployeeBankRelationRequestSchema,

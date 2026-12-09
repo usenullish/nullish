@@ -1,7 +1,5 @@
 import { readTextFormField } from "~/context/form/_contact-details.form";
-
-const normalizeIban = (iban: FormDataEntryValue | null) =>
-  typeof iban === "string" ? iban.replace(/\s/g, "").toUpperCase() : iban;
+import { normalizeIban } from "~/context/form/_iban.form";
 
 export const readBankRelationFormFields = ({ formData }: { formData: FormData }) => ({
   name: formData.get("name"),

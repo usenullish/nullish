@@ -1858,5 +1858,32 @@
       "from": "{workload} dès le {date}",
       "left": "Parti le {date}"
     }
+  },
+  "employee_bank_relations": {
+    "text": {
+      "disabled_on": "Désactivé le {date}",
+      "delete_description": "Le compte bancaire est supprimé. Un compte sur lequel un salaire a été versé ne peut pas être supprimé, désactive-le plutôt. Cette action est irréversible.",
+      "disable_title": "Désactiver {name} ?",
+      "disable_description": "Le salaire n'est plus versé sur ce compte. Les fiches de salaire déjà versées dessus continuent de l'afficher, et un nouveau compte peut ensuite être ajouté.",
+      "empty_active": "Aucun compte bancaire actif."
+    },
+    "action": {
+      "add": "Ajouter un compte bancaire",
+      "disable": "Désactiver"
+    },
+    "state": {
+      "adding": "Ajout…",
+      "disabling": "Désactivation…"
+    },
+    "label": {
+      "account_holder": "Titulaire du compte",
+      "status": "Statut",
+      "account_holder_placeholder": "Si différent",
+      "active": "Actif"
+    },
+    "toast": {
+      "disable_success": "Le compte bancaire est désactivé.",
+      "disable_error": "Le compte bancaire n'a pas pu être désactivé."
+    }
   }
 }

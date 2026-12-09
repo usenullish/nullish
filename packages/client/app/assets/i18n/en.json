@@ -1858,5 +1858,32 @@
       "from": "{workload} from {date}",
       "left": "Left on {date}"
     }
+  },
+  "employee_bank_relations": {
+    "text": {
+      "disabled_on": "Disabled on {date}",
+      "delete_description": "The bank account is deleted. An account a payslip was paid to cannot be deleted, disable it instead. This action is irreversible.",
+      "disable_title": "Disable {name}?",
+      "disable_description": "The salary is no longer paid to this account. The payslips already paid to it keep showing it, and a new account can then be added.",
+      "empty_active": "No active bank account."
+    },
+    "action": {
+      "add": "Add a bank account",
+      "disable": "Disable"
+    },
+    "state": {
+      "adding": "Adding…",
+      "disabling": "Disabling…"
+    },
+    "label": {
+      "account_holder": "Account holder",
+      "status": "Status",
+      "account_holder_placeholder": "If different",
+      "active": "Active"
+    },
+    "toast": {
+      "disable_success": "The bank account is disabled.",
+      "disable_error": "The bank account could not be disabled."
+    }
   }
 }

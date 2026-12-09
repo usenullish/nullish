@@ -3,3 +3,13 @@ import type { Api } from "@usenullish/nullish-schema/server";
 export interface ApiEmployeesGetByIdArgs {
   id: NonNullable<Api["Employees"]["Client"]["GetEmployeeResponse"]["employee"]>["id"];
 }
+
+export interface ApiWithEmployeeIdArgs {
+  employeeId: NonNullable<Api["Employees"]["Client"]["GetEmployeeResponse"]["employee"]>["id"];
+}
+
+export interface ApiEmployeeBankRelationsGetByIdArgs {
+  id: NonNullable<
+    Api["EmployeeBankRelations"]["Client"]["GetEmployeeBankRelationResponse"]["bankRelation"]
+  >["id"];
+}
