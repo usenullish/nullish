@@ -1,4 +1,4 @@
-import { toLocalDateString } from "@usenullish/nullish-common";
+import { convertUlpsToString, isNullish, toLocalDateString } from "@usenullish/nullish-common";
 import { useId, useState } from "react";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { Button } from "~/ui/components/button";
@@ -13,7 +13,10 @@ import {
 } from "~/ui/components/select";
 import { CurrencyFields } from "~/components/core/currency-fields";
 import { useBillingSettings } from "~/context/contexts/billing-settings.context";
-import { useInvoiceClientBillingSettings } from "~/context/contexts/invoice.context";
+import {
+  useInvoiceAmounts,
+  useInvoiceClientBillingSettings,
+} from "~/context/contexts/invoice.context";
 import { useCurrencyDecimals } from "~/kit/data/currencies.hooks";
 import { amountStep } from "~/kit/utils/amount.utils";
 import { NO_SPIN_BUTTON_CLASS } from "~/kit/utils/input.utils";
@@ -39,6 +42,7 @@ export const PayInvoiceForm = ({
   const [today] = useState(() => toLocalDateString(new Date()));
   const billingSettings = useBillingSettings();
   const clientBillingSettings = useInvoiceClientBillingSettings();
+  const { balance } = useInvoiceAmounts();
 
   const bankRelationItems = [
     { value: null, label: i18n.billing.label.no_bank_relation },
@@ -46,6 +50,10 @@ export const PayInvoiceForm = ({
   ];
 
   const [decimals, setDecimals] = useState(() => decimalsOf(currency));
+
+  const [defaultAmount] = useState(() =>
+    isNullish(decimals) ? undefined : convertUlpsToString({ ulps: balance.remaining, decimals }),
+  );
 
   return (
     <form onSubmit={buildFormSubmit({ onAction })} className="mx-auto w-full max-w-2xl py-10">
@@ -90,6 +98,7 @@ export const PayInvoiceForm = ({
               type="number"
               step={amountStep(decimals)}
               min="0"
+              defaultValue={defaultAmount}
               className={NO_SPIN_BUTTON_CLASS}
               required
             />
