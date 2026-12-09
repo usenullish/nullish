@@ -23,6 +23,7 @@ import {
   TEST_MISSING_ID,
   TEST_OTHER_USER_ID,
   TEST_USER_ID,
+  workingScheduleIdOf,
 } from "../../_test-utils";
 
 const client = new BunSQL(envDbUrl());
@@ -32,14 +33,6 @@ const employees = DbSchema.Payroll.Employees.EmployeesSchema;
 const employments = DbSchema.Payroll.Employments.EmploymentsSchema;
 
 type InsertEmployments = Records["Payroll"]["Employments"]["Insert"];
-
-const STEADY: InsertEmployments = {
-  startOn: new Date("2026-01-01"),
-  endOn: null,
-  workingTime: WorkingTime.STEADY,
-  weeklyHours: 42,
-  activityRate: 100,
-};
 
 const createEmployee = async (organizationId: string): Promise<string> => {
   const [row] = await db
@@ -65,6 +58,7 @@ const createEmployee = async (organizationId: string): Promise<string> => {
 describe("payroll/records/employments", () => {
   let orgId: string;
   let otherOrgId: string;
+  let steady: InsertEmployments;
 
   beforeAll(async () => {
     await resetDb(db);
@@ -72,6 +66,14 @@ describe("payroll/records/employments", () => {
 
     orgId = await createOrganization(db, TEST_USER_ID);
     otherOrgId = await createOrganization(db, TEST_OTHER_USER_ID);
+
+    steady = {
+      startOn: new Date("2026-01-01"),
+      endOn: null,
+      workingTime: WorkingTime.STEADY,
+      workingScheduleId: await workingScheduleIdOf(db, orgId),
+      activityRate: 100,
+    };
   });
 
   afterAll(async () => {
@@ -91,7 +93,7 @@ describe("payroll/records/employments", () => {
 
   const insert = async ({
     employeeId,
-    values = STEADY,
+    values = steady,
   }: {
     employeeId: string;
     values?: InsertEmployments;
@@ -117,17 +119,12 @@ describe("payroll/records/employments", () => {
       expect(employment.activityRate).toBe(100);
     });
 
-    test("adds an irregular employment without hours nor rate", async () => {
+    test("adds an irregular employment without rate", async () => {
       const employeeId = await createEmployee(orgId);
 
       const employment = await insert({
         employeeId,
-        values: {
-          startOn: new Date("2026-01-01"),
-          workingTime: WorkingTime.UNSTEADY,
-          weeklyHours: null,
-          activityRate: null,
-        },
+        values: { ...steady, workingTime: WorkingTime.UNSTEADY, activityRate: null },
       });
 
       expect(employment.workingTime).toBe(WorkingTime.UNSTEADY);
@@ -135,11 +132,11 @@ describe("payroll/records/employments", () => {
 
     test("adds a re-entry after the previous employment ended", async () => {
       const employeeId = await createEmployee(orgId);
-      await insert({ employeeId, values: { ...STEADY, endOn: new Date("2026-03-31") } });
+      await insert({ employeeId, values: { ...steady, endOn: new Date("2026-03-31") } });
 
       const reentry = await insert({
         employeeId,
-        values: { ...STEADY, startOn: new Date("2026-06-01") },
+        values: { ...steady, startOn: new Date("2026-06-01") },
       });
 
       expect(reentry.startOn).toEqual(new Date("2026-06-01"));
@@ -161,7 +158,7 @@ describe("payroll/records/employments", () => {
         await insert({ employeeId });
 
         const result = await collection({ employeeId }).insert({
-          values: { ...STEADY, startOn: new Date("2026-06-01") },
+          values: { ...steady, startOn: new Date("2026-06-01") },
         });
 
         expect(result.status).toBe("error");
@@ -171,7 +168,7 @@ describe("payroll/records/employments", () => {
         const employeeId = await createEmployee(orgId);
 
         const result = await collection({ employeeId }).insert({
-          values: { ...STEADY, activityRate: null },
+          values: { ...steady, activityRate: null },
         });
 
         expect(result.status).toBe("error");
@@ -181,7 +178,7 @@ describe("payroll/records/employments", () => {
         const employeeId = await createEmployee(orgId);
 
         const result = await collection({ employeeId }).insert({
-          values: { ...STEADY, endOn: new Date("2025-12-31") },
+          values: { ...steady, endOn: new Date("2025-12-31") },
         });
 
         expect(result.status).toBe("error");
@@ -190,7 +187,7 @@ describe("payroll/records/employments", () => {
       test("returns an error for an employee of another organization", async () => {
         const employeeId = await createEmployee(otherOrgId);
 
-        const result = await collection({ employeeId }).insert({ values: STEADY });
+        const result = await collection({ employeeId }).insert({ values: steady });
 
         expect(result.status).toBe("error");
         expect(
@@ -232,7 +229,7 @@ describe("payroll/records/employments", () => {
           await insert({
             employeeId,
             values: {
-              ...STEADY,
+              ...steady,
               startOn: new Date("2020-01-01"),
               endOn: new Date("2020-12-31"),
             },
