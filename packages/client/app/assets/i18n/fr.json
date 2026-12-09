@@ -1916,7 +1916,6 @@
       "edit_title": "Modifier l'emploi",
       "delete_title": "Supprimer cet emploi ?",
       "delete_description": "L'emploi est supprimé. Un emploi avec des fiches de salaire ne peut pas être supprimé. Cette action est irréversible.",
-      "empty_active": "Aucun emploi actif.",
       "weekly_hours": "Soit {hours} par semaine"
     },
     "action": {
@@ -1931,9 +1930,7 @@
       "working_time": "Temps de travail",
       "working_schedule": "Horaire de travail",
       "activity_rate": "Taux d'activité (%)",
-      "weekly_hours": "Heures par semaine",
-      "status": "Statut",
-      "active": "Actif"
+      "weekly_hours": "Heures par semaine"
     },
     "working_time": {
       "steady": "Régulier",

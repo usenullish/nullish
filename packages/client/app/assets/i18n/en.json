@@ -1916,7 +1916,6 @@
       "edit_title": "Edit employment",
       "delete_title": "Delete this employment?",
       "delete_description": "The employment is deleted. An employment with payslips cannot be deleted. This action is irreversible.",
-      "empty_active": "No active employment.",
       "weekly_hours": "That's {hours} per week"
     },
     "action": {
@@ -1931,9 +1930,7 @@
       "working_time": "Working time",
       "working_schedule": "Working schedule",
       "activity_rate": "Activity rate (%)",
-      "weekly_hours": "Weekly hours",
-      "status": "Status",
-      "active": "Active"
+      "weekly_hours": "Weekly hours"
     },
     "working_time": {
       "steady": "Regular",

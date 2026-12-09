@@ -1,11 +1,10 @@
-import { Link, useSearchParams } from "react-router";
+import { Link } from "react-router";
 import { Plus } from "lucide-react";
 import { isNullish, nonNullish } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { useOrganization } from "~/context/contexts/organization.context";
 import { useEmployee } from "~/context/contexts/employee.context";
 import { Pagination } from "~/components/core/pagination";
-import { FilterSelect, ListFilters } from "~/components/core/list-filters";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
 import { EmploymentActions } from "~/components/payroll/employees/employments/employment-actions";
 import { Button } from "~/ui/components/button";
@@ -47,25 +46,13 @@ export const Employments = ({
       : formatWeeklyHours((scheduleWeeklyHours * activityRate) / 100);
   };
 
-  const [searchParams] = useSearchParams();
-  const includeEnded = searchParams.get("includeEnded") === "true";
-
   const employmentsPath = PayrollPath.create({ organizationId: organization.id }).to({
     path: `/employees/${employee.id}/employments`,
   });
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <ListFilters>
-          <FilterSelect
-            name="includeEnded"
-            label={i18n.employments.label.status}
-            emptyLabel={i18n.employments.label.active}
-            options={[{ value: "true", label: i18n.core.label.all }]}
-          />
-        </ListFilters>
-
+      <div className="flex flex-wrap items-center justify-end gap-2">
         <WriteGuard>
           <Button nativeButton={false} render={<Link to={`${employmentsPath}/new`} />}>
             <Plus />
@@ -81,7 +68,7 @@ export const Employments = ({
             <TableHead>{i18n.employments.label.activity_rate}</TableHead>
             <TableHead>{i18n.employments.label.weekly_hours}</TableHead>
             <TableHead>{i18n.employments.label.start_on}</TableHead>
-            {includeEnded && <TableHead>{i18n.employments.label.end_on}</TableHead>}
+            <TableHead>{i18n.employments.label.end_on}</TableHead>
             <TableHead className="w-px" />
           </TableRow>
         </TableHeader>
@@ -89,8 +76,8 @@ export const Employments = ({
         <TableBody>
           {employments.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={includeEnded ? 6 : 5} className="text-muted-foreground">
-                {includeEnded ? i18n.employments.text.empty : i18n.employments.text.empty_active}
+              <TableCell colSpan={6} className="text-muted-foreground">
+                {i18n.employments.text.empty}
               </TableCell>
             </TableRow>
           ) : (
@@ -100,11 +87,9 @@ export const Employments = ({
                 <TableCell>{employment.activityRate}</TableCell>
                 <TableCell className="tabular-nums">{weeklyHoursOf(employment)}</TableCell>
                 <TableCell>{formatDate(employment.startOn)}</TableCell>
-                {includeEnded && (
-                  <TableCell>
-                    {nonNullish(employment.endOn) ? formatDate(employment.endOn) : null}
-                  </TableCell>
-                )}
+                <TableCell>
+                  {nonNullish(employment.endOn) ? formatDate(employment.endOn) : null}
+                </TableCell>
                 <TableCell className="w-px">
                   <EmploymentActions
                     employment={employment}
