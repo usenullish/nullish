@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from "~/ui/components/select";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { NO_SPIN_BUTTON_CLASS } from "~/kit/utils/input.utils";
 import { testId } from "~/kit/tests/test.utils";
 import { testIds } from "~/kit/tests/test-ids.constants";
 
@@ -94,6 +95,7 @@ export const VatRateFields = ({
             id={rateId}
             name="rate"
             type="number"
+            className={NO_SPIN_BUTTON_CLASS}
             step="0.001"
             defaultValue={initial?.rate}
             required
@@ -108,6 +110,7 @@ export const VatRateFields = ({
               id={netRateId}
               name="netRate"
               type="number"
+              className={NO_SPIN_BUTTON_CLASS}
               step="0.001"
               defaultValue={rate?.netRate ?? undefined}
               required

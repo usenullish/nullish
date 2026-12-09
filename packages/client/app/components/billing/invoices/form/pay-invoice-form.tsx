@@ -16,6 +16,7 @@ import { useBillingSettings } from "~/context/contexts/billing-settings.context"
 import { useInvoiceClientBillingSettings } from "~/context/contexts/invoice.context";
 import { useCurrencyDecimals } from "~/kit/data/currencies.hooks";
 import { amountStep } from "~/kit/utils/amount.utils";
+import { NO_SPIN_BUTTON_CLASS } from "~/kit/utils/input.utils";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 
@@ -89,6 +90,7 @@ export const PayInvoiceForm = ({
               type="number"
               step={amountStep(decimals)}
               min="0"
+              className={NO_SPIN_BUTTON_CLASS}
               required
             />
           </Field>

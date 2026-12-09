@@ -16,6 +16,7 @@ import {
 } from "~/ui/components/select";
 import { VatRateSelect } from "~/components/settings/vat/rates/select/vat-rate-select";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { NO_SPIN_BUTTON_CLASS } from "~/kit/utils/input.utils";
 import { useNotify } from "~/kit/notifications/notify.hook";
 import { useActionWithNotifyError } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
@@ -97,6 +98,7 @@ export const BillingSettingsEdit = ({
             id={paymentTermDaysId}
             name="paymentTermDays"
             type="number"
+            className={NO_SPIN_BUTTON_CLASS}
             min="0"
             step="1"
             defaultValue={billingSettings.paymentTermDays}
