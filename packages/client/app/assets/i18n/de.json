@@ -204,6 +204,7 @@
     "payroll": "Löhne",
     "contributions": "Beiträge",
     "wage_types": "Lohnarten",
+    "working_schedules": "Arbeitszeitmodelle",
     "employees": "Mitarbeitende"
   },
   "greeting": {
@@ -1781,6 +1782,29 @@
       "box_13_2_1": "Pauschale Repräsentationsspesen",
       "box_13_2_2": "Pauschale Autospesen",
       "box_13_2_3": "Übrige Pauschalspesen"
+    }
+  },
+  "working_schedules": {
+    "label": {
+      "weekly_hours": "Wochenstunden"
+    },
+    "text": {
+      "weekly_hours": "{hours} Std.",
+      "edit": "Arbeitszeitmodell bearbeiten",
+      "delete_title": "{name} löschen?",
+      "delete_description": "Das Arbeitszeitmodell wird gelöscht. Diese Aktion kann nicht rückgängig gemacht werden."
+    },
+    "action": {
+      "create": "Arbeitszeitmodell hinzufügen"
+    },
+    "state": {
+      "creating": "Wird hinzugefügt…"
+    },
+    "toast": {
+      "create_error": "Das Arbeitszeitmodell konnte nicht hinzugefügt werden.",
+      "update_error": "Das Arbeitszeitmodell konnte nicht gespeichert werden.",
+      "delete_success": "Das Arbeitszeitmodell wurde gelöscht.",
+      "delete_error": "Das Arbeitszeitmodell konnte nicht gelöscht werden."
     }
   },
   "employees": {

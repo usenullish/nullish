@@ -204,6 +204,7 @@
     "payroll": "Payroll",
     "contributions": "Contributions",
     "wage_types": "Wage types",
+    "working_schedules": "Working schedules",
     "employees": "Employees"
   },
   "greeting": {
@@ -1781,6 +1782,29 @@
       "box_13_2_1": "Lump-sum expenses: entertainment",
       "box_13_2_2": "Lump-sum expenses: car",
       "box_13_2_3": "Lump-sum expenses: other"
+    }
+  },
+  "working_schedules": {
+    "label": {
+      "weekly_hours": "Weekly hours"
+    },
+    "text": {
+      "weekly_hours": "{hours} h",
+      "edit": "Edit working schedule",
+      "delete_title": "Delete {name}?",
+      "delete_description": "The working schedule is deleted. This action is irreversible."
+    },
+    "action": {
+      "create": "Add a working schedule"
+    },
+    "state": {
+      "creating": "Adding…"
+    },
+    "toast": {
+      "create_error": "The working schedule could not be added.",
+      "update_error": "The working schedule could not be saved.",
+      "delete_success": "The working schedule is deleted.",
+      "delete_error": "The working schedule could not be deleted."
     }
   },
   "employees": {

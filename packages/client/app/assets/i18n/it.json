@@ -204,6 +204,7 @@
     "payroll": "Stipendi",
     "contributions": "Contributi",
     "wage_types": "Generi di salario",
+    "working_schedules": "Orari di lavoro",
     "employees": "Collaboratori"
   },
   "greeting": {
@@ -1781,6 +1782,29 @@
       "box_13_2_1": "Spese di rappresentanza forfettarie",
       "box_13_2_2": "Spese forfettarie per l'automobile",
       "box_13_2_3": "Altre spese forfettarie"
+    }
+  },
+  "working_schedules": {
+    "label": {
+      "weekly_hours": "Ore settimanali"
+    },
+    "text": {
+      "weekly_hours": "{hours} h",
+      "edit": "Modifica l'orario di lavoro",
+      "delete_title": "Eliminare {name}?",
+      "delete_description": "L'orario di lavoro viene eliminato. Questa azione è irreversibile."
+    },
+    "action": {
+      "create": "Aggiungi un orario di lavoro"
+    },
+    "state": {
+      "creating": "Aggiunta…"
+    },
+    "toast": {
+      "create_error": "Non è stato possibile aggiungere l'orario di lavoro.",
+      "update_error": "Non è stato possibile salvare l'orario di lavoro.",
+      "delete_success": "L'orario di lavoro è stato eliminato.",
+      "delete_error": "Non è stato possibile eliminare l'orario di lavoro."
     }
   },
   "employees": {

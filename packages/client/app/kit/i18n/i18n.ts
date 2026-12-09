@@ -191,6 +191,7 @@ const I18nNavigationSchema = z.strictObject({
   payroll: z.string(),
   contributions: z.string(),
   wage_types: z.string(),
+  working_schedules: z.string(),
   employees: z.string(),
 });
 
@@ -1620,6 +1621,24 @@ const I18nWage_typesSchema = z.strictObject({
   }),
 });
 
+const I18nWorking_schedulesSchema = z.strictObject({
+  label: z.strictObject({ weekly_hours: z.string() }),
+  text: z.strictObject({
+    weekly_hours: z.string(),
+    edit: z.string(),
+    delete_title: z.string(),
+    delete_description: z.string(),
+  }),
+  action: z.strictObject({ create: z.string() }),
+  state: z.strictObject({ creating: z.string() }),
+  toast: z.strictObject({
+    create_error: z.string(),
+    update_error: z.string(),
+    delete_success: z.string(),
+    delete_error: z.string(),
+  }),
+});
+
 const I18nEmployeesSchema = z.strictObject({
   text: z.strictObject({
     empty: z.string(),
@@ -1768,6 +1787,7 @@ export const I18nSchema = z.strictObject({
   environment: I18nEnvironmentSchema,
   subscription: I18nSubscriptionSchema,
   wage_types: I18nWage_typesSchema,
+  working_schedules: I18nWorking_schedulesSchema,
   employees: I18nEmployeesSchema,
   employee_bank_relations: I18nEmployee_bank_relationsSchema,
   employments: I18nEmploymentsSchema,
