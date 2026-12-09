@@ -13,9 +13,11 @@ import { workingScheduleIdReference } from "./working-schedules";
 export const workingTime = PayrollSchema.enum("working_time", WorkingTime);
 
 /**
- * Arbeitsverhältnis (Work): Eintritt, Austritt and Arbeitszeit.
+ * Arbeitsverhältnis (Work): Eintritt and Austritt. Its working time is in its positions.
+ *
+ * In other words: when the employee join the organization and leave.
+ *
  * @see Swissdec ELM 6.0.1, Richtlinien für Lohndatenverarbeitung, Kap. 7.4 Arbeitsverhältnis (Work), Tabelle 7.4
- * @see Swissdec ELM 6.0.1, Richtlinien für Lohndatenverarbeitung, Kap. 7.4.1 Arbeitszeit, Tabelle 7.5
  */
 export const EmploymentsSchema = PayrollSchema.table(
   "employments",
@@ -25,10 +27,6 @@ export const EmploymentsSchema = PayrollSchema.table(
     employeeId: employeeIdCascadeReference(),
     startOn: date().notNull(),
     endOn: date(),
-    workingTime: workingTime().notNull(),
-    workingScheduleId: workingScheduleIdReference(),
-    // There is no upper bound specified in Swissdec ELM, therefore no check on max 100.00%
-    activityRate: numeric({ precision: 5, scale: 2 }),
     ...auditFields(),
   },
   (table) => [
@@ -37,13 +35,7 @@ export const EmploymentsSchema = PayrollSchema.table(
       tableName: "employments",
     }),
     pg.index("employments_employee_idx").on(table.employeeId),
-    pg.index("employments_working_schedule_idx").on(table.workingScheduleId),
     pg.check("employments_end_after_start", sql`${table.endOn} >= ${table.startOn}`),
-    pg.check(
-      "employments_activity_rate_if_steady",
-      sql`(${table.workingTime} = 'steady') = (${table.activityRate} IS NOT NULL)`,
-    ),
-    pg.check("employments_activity_rate_positive", sql`${table.activityRate} > 0`),
   ],
 );
 
@@ -57,4 +49,51 @@ export const employmentIdCascadeReference = () =>
   pg
     .uuid()
     .references(() => EmploymentsSchema.id, { onDelete: "cascade" })
+    .notNull();
+
+/**
+ * The working time of an employment over a period: regular or irregular, its working schedule and
+ * its activity rate. A change, e.g. becoming Kader, is a new position of the same employment.
+ *
+ * In other words, the position of the employee across time. For example starts as a
+ * junior developer but years later they become the CTO of the company with more hours
+ * to achieve every week.
+ *
+ * @see Swissdec ELM 6.0.1, Richtlinien für Lohndatenverarbeitung, Kap. 7.4.1 Arbeitszeit, Tabelle 7.5
+ */
+export const PositionsSchema = PayrollSchema.table(
+  "positions",
+  {
+    id: primaryKey(),
+    organizationId: organizationIdReference(),
+    employmentId: employmentIdCascadeReference(),
+    startOn: date().notNull(),
+    endOn: date(),
+    workingTime: workingTime().notNull(),
+    // Mandatory even for WorkingTime.UNSTEADY because
+    workingScheduleId: workingScheduleIdReference(),
+    // There is no upper bound specified in Swissdec ELM, therefore no check on max 100.00%
+    activityRate: numeric({ precision: 5, scale: 2 }),
+    ...auditFields(),
+  },
+  (table) => [
+    ...organizationPolicies({
+      organizationId: table.organizationId,
+      tableName: "positions",
+    }),
+    pg.index("positions_employment_idx").on(table.employmentId),
+    pg.index("positions_working_schedule_idx").on(table.workingScheduleId),
+    pg.check("positions_end_after_start", sql`${table.endOn} >= ${table.startOn}`),
+    pg.check(
+      "positions_activity_rate_if_steady",
+      sql`(${table.workingTime} = 'steady') = (${table.activityRate} IS NOT NULL)`,
+    ),
+    pg.check("positions_activity_rate_positive", sql`${table.activityRate} > 0`),
+  ],
+);
+
+export const positionIdReference = () =>
+  pg
+    .uuid()
+    .references(() => PositionsSchema.id)
     .notNull();
