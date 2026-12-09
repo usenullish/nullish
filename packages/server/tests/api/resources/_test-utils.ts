@@ -44,6 +44,7 @@ import {
 } from "../../../../engine/tests/_test-utils";
 
 const periods = DbSchema.Ledger.Periods.PeriodsSchema;
+const workingSchedules = DbSchema.Payroll.WorkingSchedules.WorkingSchedulesSchema;
 const invoices = DbSchema.Billing.Invoices.InvoicesSchema;
 const memberships = DbSchema.Core.Memberships.MembershipsSchema;
 
@@ -696,6 +697,21 @@ export const testInvoiceAction = ({
     expect(context.consoleError).toHaveBeenCalled();
     expect(await invoiceStatus({ context, invoiceId })).toBe(status);
   });
+};
+
+export const workingScheduleIdOf = async ({
+  db,
+  organizationId,
+}: {
+  db: PostgresDbInstance;
+  organizationId: string;
+}): Promise<string> => {
+  const [row] = await db
+    .select()
+    .from(workingSchedules)
+    .where(eq(workingSchedules.organizationId, organizationId));
+  assertNonNullish(row);
+  return row.id;
 };
 
 export const createPeriod = async ({

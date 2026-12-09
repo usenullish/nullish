@@ -7,7 +7,13 @@ import type { Records } from "@usenullish/nullish-schema/records";
 import { CivilStatus, DbSchema, LegalSex, WorkingTime } from "@usenullish/nullish-schema/db";
 import { eq } from "drizzle-orm";
 import { loadEmployeeSummaries } from "../../../src/payroll/_helpers/employee-summaries";
-import { createOrganization, resetDb, seedUsers, TEST_USER_ID } from "../../_test-utils";
+import {
+  createOrganization,
+  resetDb,
+  seedUsers,
+  TEST_USER_ID,
+  workingScheduleIdOf,
+} from "../../_test-utils";
 
 const client = new BunSQL(envDbUrl());
 const db = drizzle({ client });
@@ -38,7 +44,7 @@ const createEmployee = async ({ organizationId }: { organizationId: string }): P
   return row.id;
 };
 
-const createEmployment = ({
+const createEmployment = async ({
   organizationId,
   employeeId,
   startOn,
@@ -55,6 +61,7 @@ const createEmployment = ({
     startOn: new Date(startOn),
     endOn: endOn === null ? null : new Date(endOn),
     workingTime: WorkingTime.UNSTEADY,
+    workingScheduleId: await workingScheduleIdOf(db, organizationId),
   });
 
 const employee = async (id: string): Promise<Employee> => {
