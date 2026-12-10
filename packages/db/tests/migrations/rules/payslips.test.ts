@@ -316,7 +316,10 @@ describe("payslips", () => {
 
       const error = await db
         .update(payslips)
-        .set({ employmentId: otherEmploymentId })
+        .set({
+          employmentId: otherEmploymentId,
+          positionId: (await positionOf(db, otherEmploymentId)).id,
+        })
         .where(eq(payslips.id, payslipId))
         .catch((e: unknown) => e);
 
