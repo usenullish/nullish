@@ -29,6 +29,7 @@ import { McpToolsEmployeeSummaries } from "./_employee-summaries";
 import { McpToolsEmployeeBankRelations } from "./_employee-bank-relations";
 import { McpToolsEmployments } from "./_employments";
 import { McpToolsPositions } from "./_positions";
+import { McpToolsWages } from "./_wages";
 import { McpToolsWageTypes } from "./_wage-types";
 import { McpToolsVatPeriods } from "./_vat-periods";
 import { McpToolsDocumentTemplates } from "./_document-templates";
@@ -97,6 +98,7 @@ export class McpHandler {
       McpToolsEmployeeBankRelations.create({ server, args, readOnly }),
       McpToolsEmployments.create({ server, args, readOnly }),
       McpToolsPositions.create({ server, args, readOnly }),
+      McpToolsWages.create({ server, args, readOnly }),
       McpToolsDocumentTemplates.create({ server, args, readOnly }),
       McpToolsTemplateContents.create({ server, args, readOnly }),
       McpToolsBankRelations.create({ server, args, readOnly }),
