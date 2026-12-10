@@ -4,17 +4,14 @@ import type { Records } from "@usenullish/nullish-schema/records";
 import { encodeWithCodecs, nonNullish } from "@usenullish/nullish-common";
 import { defineChildListHandler } from "../handlers/child/list";
 import { defineGetByIdHandler } from "../handlers/root/get-by-id";
-import { defineChildCreateHandler } from "../handlers/child/create";
 import { defineUpdateHandler } from "../handlers/root/update";
 import { defineDeleteHandler } from "../handlers/root/delete";
-import { CrudResource } from "./_factories/crud-resource";
-import { type ResourceArgs, ResourceProvider } from "./_factories/resource";
+import { Resource, type ResourceArgs, ResourceProvider } from "./_factories/resource";
 import {
   defineDeleteRoute,
   defineGetByIdRoute,
   defineListRoute,
   definePatchRoute,
-  definePostRoute,
 } from "./_factories/crud-route-config";
 
 type SelectEmployments = Records["Payroll"]["Employments"]["Select"];
@@ -59,22 +56,6 @@ const getByIdRoute = defineGetByIdRoute({
 
 type GetByIdRoute = typeof getByIdRoute;
 
-const createRoute = definePostRoute({
-  ...childRoute,
-  request: {
-    params: {
-      schema: CommonSchema.Params.RouteParentIdParamsSchema,
-    },
-    body: { schema: ApiSchema.Employments.CreateEmploymentRequestSchema },
-  },
-  response: {
-    body: { schema: ApiSchema.Employments.CreateEmploymentResponseSchema },
-    description: "Add an employment to an employee",
-  },
-});
-
-type CreateRoute = typeof createRoute;
-
 const updateRoute = definePatchRoute({
   ...rootRoute,
   request: {
@@ -104,13 +85,7 @@ const encodeEmployment = (employment: SelectEmployments) =>
   });
 
 @ResourceProvider
-export class EmploymentsHandlers extends CrudResource<{
-  list: ListRoute;
-  getById: GetByIdRoute;
-  create: CreateRoute;
-  update: UpdateRoute;
-  delete: DeleteRoute;
-}> {
+export class EmploymentsHandlers extends Resource {
   private constructor(args: Omit<ResourceArgs, "paths">) {
     super({ paths: [rootRoute.path, childRoute.path], ...args });
   }
@@ -119,64 +94,48 @@ export class EmploymentsHandlers extends CrudResource<{
     return new this(args);
   }
 
-  protected override readonly defineList = {
-    route: listRoute,
-    handler: defineChildListHandler<
-      ListRoute,
-      SelectEmployments,
-      Records["Payroll"]["Employments"]["Filter"]
-    >({
-      store: (args) => DbCollectionEmployments.create(args),
-      resourceKey: "employments",
-      filtersSchema: ApiSchema.Employments.GetEmploymentsFiltersQuerySchema,
-      build: ({ result }) =>
-        encodeWithCodecs({
-          schema: ApiSchema.Employments.GetEmploymentsResponseSchema,
-          value: result,
-        }),
-    }),
-  };
+  override register(): void {
+    this.registerRoute({ route: listRoute, handler: this.#list });
+    this.registerRoute({ route: getByIdRoute, handler: this.#getById });
+    this.registerRoute({ route: updateRoute, handler: this.#update });
+    this.registerRoute({ route: deleteRoute, handler: this.#delete });
+  }
 
-  protected override readonly defineGetById = {
-    route: getByIdRoute,
-    handler: defineGetByIdHandler<GetByIdRoute, SelectEmployments>({
-      store: (args) => DbEmployments.create(args),
-      resourceKey: "employment",
-      build: ({ result: employment }) => ({
-        employment: nonNullish(employment) ? encodeEmployment(employment) : employment,
+  readonly #list = defineChildListHandler<
+    ListRoute,
+    SelectEmployments,
+    Records["Payroll"]["Employments"]["Filter"]
+  >({
+    store: (args) => DbCollectionEmployments.create(args),
+    resourceKey: "employments",
+    filtersSchema: ApiSchema.Employments.GetEmploymentsFiltersQuerySchema,
+    build: ({ result }) =>
+      encodeWithCodecs({
+        schema: ApiSchema.Employments.GetEmploymentsResponseSchema,
+        value: result,
       }),
-    }),
-  };
+  });
 
-  protected override readonly defineCreate = {
-    route: createRoute,
-    handler: defineChildCreateHandler<CreateRoute, SelectEmployments>({
-      store: (args) => DbCollectionEmployments.create(args),
-      resourceKey: "employment",
-      build: ({ result: employment }) => ({
-        employment: encodeEmployment(employment),
-      }),
+  readonly #getById = defineGetByIdHandler<GetByIdRoute, SelectEmployments>({
+    store: (args) => DbEmployments.create(args),
+    resourceKey: "employment",
+    build: ({ result: employment }) => ({
+      employment: nonNullish(employment) ? encodeEmployment(employment) : employment,
     }),
-  };
+  });
 
-  protected override readonly defineUpdate = {
-    route: updateRoute,
-    handler: defineUpdateHandler<UpdateRoute, SelectEmployments, SelectEmployments["id"]>({
-      store: (args) => DbEmployments.create(args),
-      resourceKey: "employment",
-      build: ({ result: employment }) => ({
-        employment: encodeEmployment(employment),
-      }),
-      pKeySchema: ApiSchema.Employments.GetEmploymentsRequestSchema.shape.id,
+  readonly #update = defineUpdateHandler<UpdateRoute, SelectEmployments, SelectEmployments["id"]>({
+    store: (args) => DbEmployments.create(args),
+    resourceKey: "employment",
+    build: ({ result: employment }) => ({
+      employment: encodeEmployment(employment),
     }),
-  };
+    pKeySchema: ApiSchema.Employments.GetEmploymentsRequestSchema.shape.id,
+  });
 
-  protected override readonly defineDelete = {
-    route: deleteRoute,
-    handler: defineDeleteHandler<DeleteRoute, SelectEmployments, SelectEmployments["id"]>({
-      store: (args) => DbEmployments.create(args),
-      resourceKey: "employment",
-      pKeySchema: ApiSchema.Employments.GetEmploymentsRequestSchema.shape.id,
-    }),
-  };
+  readonly #delete = defineDeleteHandler<DeleteRoute, SelectEmployments, SelectEmployments["id"]>({
+    store: (args) => DbEmployments.create(args),
+    resourceKey: "employment",
+    pKeySchema: ApiSchema.Employments.GetEmploymentsRequestSchema.shape.id,
+  });
 }

@@ -311,10 +311,6 @@ interface Api {
       GetEmploymentsRequest: z.input<typeof ApiSchema.Employments.GetEmploymentsRequestSchema>;
       GetEmploymentsResponse: z.input<typeof ApiSchema.Employments.GetEmploymentsResponseSchema>;
       GetEmploymentResponse: z.input<typeof ApiSchema.Employments.GetEmploymentResponseSchema>;
-      CreateEmploymentRequest: typeof ApiSchema.Employments.CreateEmploymentRequestSchema;
-      CreateEmploymentResponse: z.input<
-        typeof ApiSchema.Employments.CreateEmploymentResponseSchema
-      >;
       UpdateEmploymentRequest: typeof ApiSchema.Employments.UpdateEmploymentRequestSchema;
       UpdateEmploymentResponse: z.input<
         typeof ApiSchema.Employments.UpdateEmploymentResponseSchema
@@ -324,13 +320,56 @@ interface Api {
       GetEmploymentsFilters: z.infer<typeof ApiSchema.Employments.GetEmploymentsFiltersSchema>;
       GetEmploymentsResponse: z.infer<typeof ApiSchema.Employments.GetEmploymentsResponseSchema>;
       GetEmploymentResponse: z.infer<typeof ApiSchema.Employments.GetEmploymentResponseSchema>;
-      CreateEmploymentBody: z.infer<typeof ApiSchema.Employments.CreateEmploymentRequestSchema>;
-      CreateEmploymentResponse: z.infer<
-        typeof ApiSchema.Employments.CreateEmploymentResponseSchema
-      >;
       UpdateEmploymentBody: z.infer<typeof ApiSchema.Employments.UpdateEmploymentRequestSchema>;
       UpdateEmploymentResponse: z.infer<
         typeof ApiSchema.Employments.UpdateEmploymentResponseSchema
+      >;
+    };
+  };
+  Positions: {
+    Server: {
+      GetPositionsRequest: z.input<typeof ApiSchema.Positions.GetPositionsRequestSchema>;
+      GetPositionsResponse: z.input<typeof ApiSchema.Positions.GetPositionsResponseSchema>;
+      GetPositionResponse: z.input<typeof ApiSchema.Positions.GetPositionResponseSchema>;
+      CreatePositionRequest: typeof ApiSchema.Positions.CreatePositionRequestSchema;
+      CreatePositionResponse: z.input<typeof ApiSchema.Positions.CreatePositionResponseSchema>;
+      UpdatePositionRequest: typeof ApiSchema.Positions.UpdatePositionRequestSchema;
+      UpdatePositionResponse: z.input<typeof ApiSchema.Positions.UpdatePositionResponseSchema>;
+    };
+    Client: {
+      GetPositionsFilters: z.infer<typeof ApiSchema.Positions.GetPositionsFiltersSchema>;
+      Position: z.infer<typeof ApiSchema.Positions.PositionResponseSchema>;
+      GetPositionsResponse: z.infer<typeof ApiSchema.Positions.GetPositionsResponseSchema>;
+      GetPositionResponse: z.infer<typeof ApiSchema.Positions.GetPositionResponseSchema>;
+      CreatePositionBody: z.infer<typeof ApiSchema.Positions.CreatePositionRequestSchema>;
+      CreatePositionResponse: z.infer<typeof ApiSchema.Positions.CreatePositionResponseSchema>;
+      UpdatePositionBody: z.infer<typeof ApiSchema.Positions.UpdatePositionRequestSchema>;
+      UpdatePositionResponse: z.infer<typeof ApiSchema.Positions.UpdatePositionResponseSchema>;
+      ChangePositionBody: z.infer<typeof ApiSchema.PositionsChange.ChangePositionRequestSchema>;
+      ChangePositionResponse: z.infer<
+        typeof ApiSchema.PositionsChange.ChangePositionResponseSchema
+      >;
+    };
+  };
+  EmploymentPosition: {
+    Server: {
+      GetEmploymentPositionsResponse: z.input<
+        typeof ApiSchema.EmploymentPosition.GetEmploymentPositionsResponseSchema
+      >;
+      CreateEmploymentPositionRequest: typeof ApiSchema.EmploymentPosition.CreateEmploymentPositionRequestSchema;
+      CreateEmploymentPositionResponse: z.input<
+        typeof ApiSchema.EmploymentPosition.CreateEmploymentPositionResponseSchema
+      >;
+    };
+    Client: {
+      GetEmploymentPositionsResponse: z.infer<
+        typeof ApiSchema.EmploymentPosition.GetEmploymentPositionsResponseSchema
+      >;
+      CreateEmploymentPositionBody: z.infer<
+        typeof ApiSchema.EmploymentPosition.CreateEmploymentPositionRequestSchema
+      >;
+      CreateEmploymentPositionResponse: z.infer<
+        typeof ApiSchema.EmploymentPosition.CreateEmploymentPositionResponseSchema
       >;
     };
   };

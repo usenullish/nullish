@@ -6,12 +6,8 @@ import { EmploymentResponseSchema } from "./employee-summaries";
 
 export { EmploymentResponseSchema };
 
-const {
-  FilterEmploymentsSchema,
-  SelectEmploymentsSchema,
-  InsertEmploymentsSchema,
-  UpdateEmploymentsSchema,
-} = RecordsSchema.Payroll.EmploymentsSchema;
+const { FilterEmploymentsSchema, SelectEmploymentsSchema, UpdateEmploymentsSchema } =
+  RecordsSchema.Payroll.EmploymentsSchema;
 
 export const GetEmploymentsResponseSchema = z.strictObject({
   data: z.array(EmploymentResponseSchema),
@@ -20,16 +16,11 @@ export const GetEmploymentsResponseSchema = z.strictObject({
 export const GetEmploymentResponseSchema = z.strictObject({
   employment: EmploymentResponseSchema.nullish(),
 });
-export const CreateEmploymentResponseSchema = z.strictObject({
+export const UpdateEmploymentResponseSchema = z.strictObject({
   employment: EmploymentResponseSchema,
 });
-export const UpdateEmploymentResponseSchema = CreateEmploymentResponseSchema;
 
 export const GetEmploymentsRequestSchema = SelectEmploymentsSchema;
-export const CreateEmploymentRequestSchema = InsertEmploymentsSchema.extend({
-  startOn: DateCodec,
-  endOn: DateCodec.nullish(),
-});
 export const UpdateEmploymentRequestSchema = UpdateEmploymentsSchema.extend({
   startOn: DateCodec.optional(),
   endOn: DateCodec.nullish(),
