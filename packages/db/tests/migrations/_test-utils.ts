@@ -750,7 +750,12 @@ export const createPayslip = async (
     .insert(payslips)
     .values({
       organizationId,
-      batchId: batchId ?? (await createBatch(db, organizationId, { startOn, endOn })),
+      batchId:
+        batchId ??
+        (await createBatch(db, organizationId, {
+          startOn: new Date(Date.UTC(startOn.getUTCFullYear(), startOn.getUTCMonth(), 1)),
+          endOn: new Date(Date.UTC(startOn.getUTCFullYear(), startOn.getUTCMonth() + 1, 0)),
+        })),
       employmentId,
       positionId,
       startOn,

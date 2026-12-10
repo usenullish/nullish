@@ -210,5 +210,17 @@ describe("wages", () => {
 
       expect(row?.currency).toBe("EUR");
     });
+
+    test("rejects another currency within the same month", async () => {
+      await createWage(db, organizationId, employmentId, monthlySalaryId, {
+        endOn: new Date("2026-03-15"),
+      });
+
+      expect(
+        causeMessage(await errorOf({ startOn: new Date("2026-03-16"), currency: "EUR" })),
+      ).toContain(
+        "must be in the currency of the other wages of its employment in the same months",
+      );
+    });
   });
 });
