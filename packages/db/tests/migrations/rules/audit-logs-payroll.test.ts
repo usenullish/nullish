@@ -12,7 +12,6 @@ import {
   employees,
   employments,
   positionOf,
-  positions,
   resetDb,
   seedUsers,
 } from "../_test-utils";
@@ -116,10 +115,6 @@ describe("audit.logs of payroll", () => {
     });
 
     test("records the end of an employment", async () => {
-      await db
-        .update(positions)
-        .set({ endOn: new Date("2026-12-31") })
-        .where(eq(positions.employmentId, employmentId));
       await db
         .update(employments)
         .set({ endOn: new Date("2026-12-31") })

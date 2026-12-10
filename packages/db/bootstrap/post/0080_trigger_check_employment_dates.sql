@@ -1,13 +1,21 @@
--- The dates of an employment can only change when its positions still lie within them. A position is
--- checked against its employment in payroll.check_positions_within_employment.
+-- The dates of an employment can only change when its positions can follow them (see
+-- payroll.align_positions_for_employment_dates): its first position cannot start after it ends, its
+-- last position cannot end before it starts. A position is checked against its employment in
+-- payroll.check_positions_within_employment.
 CREATE OR REPLACE FUNCTION payroll.check_employment_dates () RETURNS TRIGGER AS $$
 BEGIN
-  IF EXISTS (
-    SELECT 1 FROM payroll.positions p
-    WHERE p.employment_id = NEW.id
-      AND NOT daterange (p.start_on, p.end_on, '[]') <@ daterange (NEW.start_on, NEW.end_on, '[]')
+  IF NEW.start_on > (
+    SELECT end_on FROM payroll.positions
+    WHERE employment_id = NEW.id
+    ORDER BY start_on
+    LIMIT 1
   ) THEN
-    RAISE EXCEPTION 'Employment % must contain the dates of its positions', NEW.id
+    RAISE EXCEPTION 'Employment % cannot start after its first position ends', NEW.id
+      USING ERRCODE = 'R0001';
+  END IF;
+
+  IF NEW.end_on < (SELECT max(start_on) FROM payroll.positions WHERE employment_id = NEW.id) THEN
+    RAISE EXCEPTION 'Employment % cannot end before its last position starts', NEW.id
       USING ERRCODE = 'R0001';
   END IF;
 
@@ -16,6 +24,5 @@ END;
 $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER enforce_employment_dates
-BEFORE UPDATE OF start_on,
-end_on ON payroll.employments FOR EACH ROW
+BEFORE UPDATE OF start_on, end_on ON payroll.employments FOR EACH ROW
 EXECUTE FUNCTION payroll.check_employment_dates ();
