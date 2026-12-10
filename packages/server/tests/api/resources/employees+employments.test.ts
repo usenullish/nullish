@@ -1,11 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import { assertNonNullish } from "@usenullish/nullish-common";
+import { assertNonNullish, type Nullable } from "@usenullish/nullish-common";
 import { ApiSchema } from "@usenullish/nullish-schema/server";
-import { CivilStatus, DbSchema, LegalSex, WorkingTime } from "@usenullish/nullish-schema/db";
+import { CivilStatus, DbSchema, LegalSex } from "@usenullish/nullish-schema/db";
 import { EmploymentsHandlers } from "../../../src/api/resources/_employees+employments";
 import {
+  insertEmployment,
   ResourceTest,
-  testCreate,
   testDelete,
   testGet,
   testList,
@@ -14,7 +14,6 @@ import {
 } from "./_test-utils";
 
 const employees = DbSchema.Payroll.Employees.EmployeesSchema;
-const employments = DbSchema.Payroll.Employments.EmploymentsSchema;
 
 describe("employments", () => {
   const context = ResourceTest.init({ resource: EmploymentsHandlers });
@@ -42,23 +41,29 @@ describe("employments", () => {
     return row.id;
   };
 
-  const seed = async (employeeId: string): Promise<string> => {
-    const [row] = await context.db
-      .insert(employments)
-      .values({
+  const seedWith = async ({
+    employeeId,
+    startOn,
+    endOn = null,
+  }: {
+    employeeId: string;
+    startOn: Date;
+    endOn?: Nullable<Date>;
+  }): Promise<string> =>
+    await insertEmployment({
+      db: context.db,
+      organizationId: context.organizationId,
+      employeeId,
+      startOn,
+      endOn,
+      workingScheduleId: await workingScheduleIdOf({
+        db: context.db,
         organizationId: context.organizationId,
-        employeeId,
-        startOn: new Date("2025-01-01"),
-        workingTime: WorkingTime.UNSTEADY,
-        workingScheduleId: await workingScheduleIdOf({
-          db: context.db,
-          organizationId: context.organizationId,
-        }),
-      })
-      .returning();
-    assertNonNullish(row);
-    return row.id;
-  };
+      }),
+    });
+
+  const seed = (employeeId: string): Promise<string> =>
+    seedWith({ employeeId, startOn: new Date("2025-01-01") });
 
   const { GetEmploymentsResponseSchema: listSchema, GetEmploymentResponseSchema: schema } =
     ApiSchema.Employments;
@@ -76,25 +81,18 @@ describe("employments", () => {
 
   testGet(item);
 
-  testCreate({
-    context,
-    schemas: { list: listSchema, item: schema },
-    childPath,
-    resourceKey: "employment",
-    parent,
-    values: async () => ({
-      startOn: { __date__: "2026-01-01" },
-      workingTime: WorkingTime.STEADY,
-      workingScheduleId: await workingScheduleIdOf({
-        db: context.db,
-        organizationId: context.organizationId,
-      }),
-      activityRate: 80,
-    }),
-    invalid: { workingTime: "sometimes" },
-  });
-
   testUpdate({ ...item, values: async () => ({ endOn: { __date__: "2025-03-31" } }) });
+
+  test("answers 404 on create, employments are created with their position", async () => {
+    const response = await context.request({
+      path: childPath(await parent()),
+      method: "POST",
+      user: context.owner,
+      body: { startOn: { __date__: "2026-01-01" } },
+    });
+
+    expect(response.status).toBe(404);
+  });
 
   testDelete(item);
 
@@ -134,24 +132,8 @@ describe("employments", () => {
       return data.map(({ id }) => id);
     };
 
-    const seedEnded = async (employeeId: string): Promise<string> => {
-      const [row] = await context.db
-        .insert(employments)
-        .values({
-          organizationId: context.organizationId,
-          employeeId,
-          startOn: new Date("2020-01-01"),
-          endOn: new Date("2020-12-31"),
-          workingTime: WorkingTime.UNSTEADY,
-          workingScheduleId: await workingScheduleIdOf({
-            db: context.db,
-            organizationId: context.organizationId,
-          }),
-        })
-        .returning();
-      assertNonNullish(row);
-      return row.id;
-    };
+    const seedEnded = (employeeId: string): Promise<string> =>
+      seedWith({ employeeId, startOn: new Date("2020-01-01"), endOn: new Date("2020-12-31") });
 
     test("lists only the active employment by default", async () => {
       const employeeId = await parent();

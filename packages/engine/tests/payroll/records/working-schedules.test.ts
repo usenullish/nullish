@@ -25,11 +25,11 @@ import {
   TEST_MISSING_ID,
   TEST_OTHER_USER_ID,
   TEST_USER_ID,
+  insertEmployment,
 } from "../../_test-utils";
 
 const schedules = DbSchema.Payroll.WorkingSchedules.WorkingSchedulesSchema;
 const employees = DbSchema.Payroll.Employees.EmployeesSchema;
-const employments = DbSchema.Payroll.Employments.EmploymentsSchema;
 
 const client = new BunSQL(envDbUrl());
 const db = drizzle({ client });
@@ -65,12 +65,13 @@ const seedEmployment = async ({
     .returning();
   assertNonNullish(employee);
 
-  await db.insert(employments).values({
+  await insertEmployment({
+    db,
     organizationId,
     employeeId: employee.id,
     startOn: new Date("2026-01-01"),
-    workingTime: WorkingTime.STEADY,
     workingScheduleId,
+    workingTime: WorkingTime.STEADY,
     activityRate: 100,
   });
 };

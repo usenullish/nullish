@@ -4,7 +4,7 @@ import { SQL as BunSQL } from "bun";
 import { assertNonNullish, type Nullable } from "@usenullish/nullish-common";
 import { envDbUrl } from "@usenullish/nullish-env";
 import type { Records } from "@usenullish/nullish-schema/records";
-import { CivilStatus, DbSchema, LegalSex, WorkingTime } from "@usenullish/nullish-schema/db";
+import { CivilStatus, DbSchema, LegalSex } from "@usenullish/nullish-schema/db";
 import { eq } from "drizzle-orm";
 import { loadEmployeeSummaries } from "../../../src/payroll/_helpers/employee-summaries";
 import {
@@ -13,6 +13,7 @@ import {
   seedUsers,
   TEST_USER_ID,
   workingScheduleIdOf,
+  insertEmployment,
 } from "../../_test-utils";
 
 const client = new BunSQL(envDbUrl());
@@ -21,7 +22,6 @@ const db = drizzle({ client });
 type Employee = Records["Payroll"]["Employees"]["Select"];
 
 const employees = DbSchema.Payroll.Employees.EmployeesSchema;
-const employments = DbSchema.Payroll.Employments.EmploymentsSchema;
 
 const createEmployee = async ({ organizationId }: { organizationId: string }): Promise<string> => {
   const [row] = await db
@@ -55,12 +55,12 @@ const createEmployment = async ({
   startOn: string;
   endOn?: Nullable<string>;
 }) =>
-  db.insert(employments).values({
+  insertEmployment({
+    db,
     organizationId,
     employeeId,
     startOn: new Date(startOn),
     endOn: endOn === null ? null : new Date(endOn),
-    workingTime: WorkingTime.UNSTEADY,
     workingScheduleId: await workingScheduleIdOf(db, organizationId),
   });
 
@@ -121,6 +121,20 @@ describe("payroll/_helpers/employee-summaries", () => {
 
       expect(lone?.employments).toEqual([]);
       expect(anne?.employments).toHaveLength(2);
+    });
+
+    test("returns the position covering today, of the current employment", async () => {
+      const [summary] = await load([await employee(anneId)]);
+
+      const [current] = summary?.employments ?? [];
+
+      expect(summary?.position?.employmentId).toBe(current?.id);
+    });
+
+    test("returns no position without a current employment", async () => {
+      const [summary] = await load([await employee(loneId)]);
+
+      expect(summary?.position).toBeNull();
     });
   });
 });

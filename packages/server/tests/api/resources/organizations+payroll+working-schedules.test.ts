@@ -1,13 +1,20 @@
 import { describe, expect, test } from "bun:test";
 import { assertNonNullish } from "@usenullish/nullish-common";
 import { ApiSchema } from "@usenullish/nullish-schema/server";
-import { CivilStatus, DbSchema, LegalSex, WorkingTime } from "@usenullish/nullish-schema/db";
+import { CivilStatus, DbSchema, LegalSex } from "@usenullish/nullish-schema/db";
 import { WorkingSchedulesHandlers } from "../../../src/api/resources/_organizations+payroll+working-schedules";
-import { ResourceTest, testCreate, testDelete, testGet, testList, testUpdate } from "./_test-utils";
+import {
+  ResourceTest,
+  testCreate,
+  testDelete,
+  testGet,
+  testList,
+  testUpdate,
+  insertEmployment,
+} from "./_test-utils";
 
 const schedules = DbSchema.Payroll.WorkingSchedules.WorkingSchedulesSchema;
 const employees = DbSchema.Payroll.Employees.EmployeesSchema;
-const employments = DbSchema.Payroll.Employments.EmploymentsSchema;
 
 describe("organization payroll working schedules", () => {
   const context = ResourceTest.init({ resource: WorkingSchedulesHandlers });
@@ -75,11 +82,11 @@ describe("organization payroll working schedules", () => {
       .returning();
     assertNonNullish(employee);
 
-    await context.db.insert(employments).values({
+    await insertEmployment({
+      db: context.db,
       organizationId: context.organizationId,
       employeeId: employee.id,
       startOn: new Date("2026-01-01"),
-      workingTime: WorkingTime.UNSTEADY,
       workingScheduleId: id,
     });
 

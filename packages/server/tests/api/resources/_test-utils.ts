@@ -39,9 +39,12 @@ import {
   createDraftInvoice,
   createLine,
   createOrganization,
+  insertEmployment,
   leafAccountId,
   resetDb,
 } from "../../../../engine/tests/_test-utils";
+
+export { insertEmployment };
 
 const periods = DbSchema.Ledger.Periods.PeriodsSchema;
 const workingSchedules = DbSchema.Payroll.WorkingSchedules.WorkingSchedulesSchema;

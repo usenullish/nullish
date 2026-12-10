@@ -10,12 +10,15 @@ import { WageTypeSummariesHandlers } from "./_organizations+payroll+wage-type-su
 import { EmployeeSummariesHandlers } from "./_organizations+payroll+employee-summaries";
 import { EmployeeBankRelationsHandlers } from "./_employees+bank-relations";
 import { EmploymentsHandlers } from "./_employees+employments";
+import { PositionsHandlers } from "./_employments+positions";
+import { EmploymentPositionsHandlers } from "./_organizations+payroll+employment-positions";
 import { EmployeesHandlers } from "./_organizations+payroll+employees";
 import { WageTypesHandlers } from "./_organizations+payroll+wage-types";
 import { VatPeriodsHandlers } from "./_organizations+vat+periods";
 import { AccountsHandlers } from "./_organizations+accounts";
 import { PeriodsHandlers } from "./_organizations+periods";
 import { PeriodsCloseHandlers } from "./_periods+close";
+import { PositionsChangeHandlers } from "./_positions+change";
 import { ClientsHandlers } from "./_organizations+clients";
 import { ContactsHandlers } from "./_clients+contacts";
 import { ClientBillingSettingsHandlers } from "./_clients+billing+settings";
@@ -117,6 +120,8 @@ const RESOURCES = [
   EmployeeSummariesHandlers,
   EmployeeBankRelationsHandlers,
   EmploymentsHandlers,
+  PositionsHandlers,
+  EmploymentPositionsHandlers,
   WageTypesHandlers,
   AccountingSettingsHandlers,
   BillingSettingsHandlers,
@@ -139,6 +144,7 @@ const RESOURCES = [
   SystemAccountsHandlers,
   PeriodsHandlers,
   PeriodsCloseHandlers,
+  PositionsChangeHandlers,
   ClientsHandlers,
   ContactsHandlers,
   ClientBillingSettingsHandlers,

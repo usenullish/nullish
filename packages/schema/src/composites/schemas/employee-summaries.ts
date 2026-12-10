@@ -4,6 +4,7 @@ import { RecordsSchema } from "../../records";
 export const SelectEmployeeSummariesSchema = z.strictObject({
   employee: RecordsSchema.Payroll.EmployeesSchema.SelectEmployeesSchema,
   employments: z.array(RecordsSchema.Payroll.EmploymentsSchema.SelectEmploymentsSchema),
+  position: RecordsSchema.Payroll.EmploymentsSchema.SelectPositionsSchema.nullable(),
 });
 
 export const FilterEmployeeSummariesSchema =

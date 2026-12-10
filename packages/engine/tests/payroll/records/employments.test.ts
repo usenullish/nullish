@@ -10,14 +10,14 @@ import {
 } from "bun:test";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
-import { assertNonNullish } from "@usenullish/nullish-common";
+import { assertNonNullish, type Nullable } from "@usenullish/nullish-common";
 import { envDbUrl } from "@usenullish/nullish-env";
 import { CivilStatus, DbSchema, LegalSex, WorkingTime } from "@usenullish/nullish-schema/db";
-import type { Records } from "@usenullish/nullish-schema/records";
 import { DbCollectionEmployments, DbEmployments } from "../../../src/payroll/records/employments";
 import { eq } from "drizzle-orm";
 import {
   createOrganization,
+  insertEmployment,
   resetDb,
   seedUsers,
   TEST_MISSING_ID,
@@ -31,8 +31,7 @@ const db = drizzle({ client });
 
 const employees = DbSchema.Payroll.Employees.EmployeesSchema;
 const employments = DbSchema.Payroll.Employments.EmploymentsSchema;
-
-type InsertEmployments = Records["Payroll"]["Employments"]["Insert"];
+const positions = DbSchema.Payroll.Employments.PositionsSchema;
 
 const createEmployee = async (organizationId: string): Promise<string> => {
   const [row] = await db
@@ -57,23 +56,14 @@ const createEmployee = async (organizationId: string): Promise<string> => {
 
 describe("payroll/records/employments", () => {
   let orgId: string;
-  let otherOrgId: string;
-  let steady: InsertEmployments;
+  let workingScheduleId: string;
 
   beforeAll(async () => {
     await resetDb(db);
     await seedUsers(db);
 
     orgId = await createOrganization(db, TEST_USER_ID);
-    otherOrgId = await createOrganization(db, TEST_OTHER_USER_ID);
-
-    steady = {
-      startOn: new Date("2026-01-01"),
-      endOn: null,
-      workingTime: WorkingTime.STEADY,
-      workingScheduleId: await workingScheduleIdOf(db, orgId),
-      activityRate: 100,
-    };
+    workingScheduleId = await workingScheduleIdOf(db, orgId);
   });
 
   afterAll(async () => {
@@ -81,131 +71,50 @@ describe("payroll/records/employments", () => {
     await client.close();
   });
 
-  const collection = ({
-    employeeId,
-    userId = TEST_USER_ID,
-  }: {
-    employeeId: string;
-    userId?: string;
-  }) => DbCollectionEmployments.create({ db, userId, foreignKeyId: employeeId });
-
   const store = (userId = TEST_USER_ID) => DbEmployments.create({ db, userId });
 
   const insert = async ({
     employeeId,
-    values = steady,
+    startOn = new Date("2026-01-01"),
+    endOn = null,
   }: {
-    employeeId: string;
-    values?: InsertEmployments;
-  }) => {
-    const result = await collection({ employeeId }).insert({ values });
+    employeeId?: string;
+    startOn?: Date;
+    endOn?: Nullable<Date>;
+  } = {}) =>
+    await insertEmployment({
+      db,
+      organizationId: orgId,
+      employeeId: employeeId ?? (await createEmployee(orgId)),
+      startOn,
+      endOn,
+      workingScheduleId,
+      workingTime: WorkingTime.STEADY,
+      activityRate: 100,
+    });
 
-    if (result.status === "error") {
-      throw result.err;
-    }
-
-    return result.result;
+  const employmentOf = async (id: string) => {
+    const [row] = await db.select().from(employments).where(eq(employments.id, id));
+    assertNonNullish(row);
+    return row;
   };
 
-  describe("insert", () => {
-    test("stamps the employee and returns the employment", async () => {
-      const employeeId = await createEmployee(orgId);
-
-      const employment = await insert({ employeeId });
-
-      expect(employment.employeeId).toBe(employeeId);
-      expect(employment.organizationId).toBe(orgId);
-      expect(employment.startOn).toEqual(new Date("2026-01-01"));
-      expect(employment.activityRate).toBe(100);
-    });
-
-    test("adds an irregular employment without rate", async () => {
-      const employeeId = await createEmployee(orgId);
-
-      const employment = await insert({
-        employeeId,
-        values: { ...steady, workingTime: WorkingTime.UNSTEADY, activityRate: null },
-      });
-
-      expect(employment.workingTime).toBe(WorkingTime.UNSTEADY);
-    });
-
-    test("adds a re-entry after the previous employment ended", async () => {
-      const employeeId = await createEmployee(orgId);
-      await insert({ employeeId, values: { ...steady, endOn: new Date("2026-03-31") } });
-
-      const reentry = await insert({
-        employeeId,
-        values: { ...steady, startOn: new Date("2026-06-01") },
-      });
-
-      expect(reentry.startOn).toEqual(new Date("2026-06-01"));
-    });
-
-    describe("errors", () => {
-      let consoleErrorSpy: ReturnType<typeof spyOn>;
-
-      beforeEach(() => {
-        consoleErrorSpy = spyOn(console, "error").mockImplementation(() => {});
-      });
-
-      afterEach(() => {
-        consoleErrorSpy.mockRestore();
-      });
-
-      test("returns an error for an employment overlapping another", async () => {
-        const employeeId = await createEmployee(orgId);
-        await insert({ employeeId });
-
-        const result = await collection({ employeeId }).insert({
-          values: { ...steady, startOn: new Date("2026-06-01") },
-        });
-
-        expect(result.status).toBe("error");
-      });
-
-      test("returns an error for a steady employment without a rate", async () => {
-        const employeeId = await createEmployee(orgId);
-
-        const result = await collection({ employeeId }).insert({
-          values: { ...steady, activityRate: null },
-        });
-
-        expect(result.status).toBe("error");
-      });
-
-      test("returns an error for an end before the start", async () => {
-        const employeeId = await createEmployee(orgId);
-
-        const result = await collection({ employeeId }).insert({
-          values: { ...steady, endOn: new Date("2025-12-31") },
-        });
-
-        expect(result.status).toBe("error");
-      });
-
-      test("returns an error for an employee of another organization", async () => {
-        const employeeId = await createEmployee(otherOrgId);
-
-        const result = await collection({ employeeId }).insert({ values: steady });
-
-        expect(result.status).toBe("error");
-        expect(
-          await db.select().from(employments).where(eq(employments.employeeId, employeeId)),
-        ).toEqual([]);
-      });
-    });
-  });
+  const positionDatesOf = async (employmentId: string) =>
+    (await db.select().from(positions).where(eq(positions.employmentId, employmentId))).map(
+      ({ startOn, endOn }) => ({ startOn, endOn }),
+    );
 
   describe("list", () => {
     test("returns the employments of the employee only", async () => {
       const employeeId = await createEmployee(orgId);
-      const siblingId = await createEmployee(orgId);
+      const id = await insert({ employeeId });
+      await insert();
 
-      const employment = await insert({ employeeId });
-      await insert({ employeeId: siblingId });
-
-      const result = await collection({ employeeId }).list({
+      const result = await DbCollectionEmployments.create({
+        db,
+        userId: TEST_USER_ID,
+        foreignKeyId: employeeId,
+      }).list({
         pagination: { limit: 100, offset: 0 },
         sort: { field: "startOn", direction: "desc" },
       });
@@ -214,7 +123,7 @@ describe("payroll/records/employments", () => {
         throw result.err;
       }
 
-      expect(result.result.data.map(({ id }) => id)).toEqual([employment.id]);
+      expect(result.result.data.map(({ id }) => id)).toEqual([id]);
     });
 
     describe("ended employments", () => {
@@ -224,23 +133,20 @@ describe("payroll/records/employments", () => {
 
       beforeAll(async () => {
         employeeId = await createEmployee(orgId);
-
-        endedId = (
-          await insert({
-            employeeId,
-            values: {
-              ...steady,
-              startOn: new Date("2020-01-01"),
-              endOn: new Date("2020-12-31"),
-            },
-          })
-        ).id;
-
-        activeId = (await insert({ employeeId })).id;
+        endedId = await insert({
+          employeeId,
+          startOn: new Date("2020-01-01"),
+          endOn: new Date("2020-12-31"),
+        });
+        activeId = await insert({ employeeId });
       });
 
       const list = async (filters?: { includeEnded: boolean }) => {
-        const result = await collection({ employeeId }).list({
+        const result = await DbCollectionEmployments.create({
+          db,
+          userId: TEST_USER_ID,
+          foreignKeyId: employeeId,
+        }).list({
           pagination: { limit: 100, offset: 0 },
           sort: { field: "startOn", direction: "asc" },
           filters,
@@ -269,17 +175,15 @@ describe("payroll/records/employments", () => {
 
   describe("find", () => {
     test("returns the employment", async () => {
-      const employment = await insert({ employeeId: await createEmployee(orgId) });
+      const id = await insert();
 
-      const result = await store().find({ pKey: employment.id });
+      const result = await store().find({ pKey: id });
 
-      expect(result.status === "success" && result.result?.id).toBe(employment.id);
+      expect(result.status === "success" && result.result?.id).toBe(id);
     });
 
     test("returns undefined to a user outside the organization", async () => {
-      const employment = await insert({ employeeId: await createEmployee(orgId) });
-
-      const result = await store(TEST_OTHER_USER_ID).find({ pKey: employment.id });
+      const result = await store(TEST_OTHER_USER_ID).find({ pKey: await insert() });
 
       expect(result.status === "success" && result.result).toBeUndefined();
     });
@@ -292,20 +196,51 @@ describe("payroll/records/employments", () => {
   });
 
   describe("update", () => {
-    test("ends the employment and bumps the version", async () => {
-      const employment = await insert({ employeeId: await createEmployee(orgId) });
+    const update = async ({
+      id,
+      values,
+    }: {
+      id: string;
+      values: { startOn?: Date; endOn?: Nullable<Date> };
+    }) => {
+      const { version } = await employmentOf(id);
 
-      const result = await store().update({
-        pKey: employment.id,
-        values: { version: employment.version, endOn: new Date("2026-12-31") },
-      });
+      const result = await store().update({ pKey: id, values: { version, ...values } });
 
       if (result.status === "error") {
         throw result.err;
       }
 
-      expect(result.result.endOn).toEqual(new Date("2026-12-31"));
-      expect(result.result.version).toBe(employment.version + 1);
+      return result.result;
+    };
+
+    test("ends the employment and its position, and bumps the version", async () => {
+      const id = await insert();
+      const { version } = await employmentOf(id);
+
+      const updated = await update({ id, values: { endOn: new Date("2026-12-31") } });
+
+      expect(updated.endOn).toEqual(new Date("2026-12-31"));
+      expect(updated.version).toBe(version + 1);
+      expect(await positionDatesOf(id)).toEqual([
+        { startOn: new Date("2026-01-01"), endOn: new Date("2026-12-31") },
+      ]);
+    });
+
+    test("removes the end of the employment and its position", async () => {
+      const id = await insert({ endOn: new Date("2026-06-30") });
+
+      await update({ id, values: { endOn: null } });
+
+      expect(await positionDatesOf(id)).toEqual([{ startOn: new Date("2026-01-01"), endOn: null }]);
+    });
+
+    test("moves the start with its position", async () => {
+      const id = await insert();
+
+      await update({ id, values: { startOn: new Date("2026-03-01") } });
+
+      expect(await positionDatesOf(id)).toEqual([{ startOn: new Date("2026-03-01"), endOn: null }]);
     });
 
     describe("errors", () => {
@@ -320,22 +255,24 @@ describe("payroll/records/employments", () => {
       });
 
       test("returns an error on a stale version", async () => {
-        const employment = await insert({ employeeId: await createEmployee(orgId) });
+        const id = await insert();
+        const { version } = await employmentOf(id);
 
         const result = await store().update({
-          pKey: employment.id,
-          values: { version: employment.version + 1, activityRate: 80 },
+          pKey: id,
+          values: { version: version + 1, endOn: new Date("2026-12-31") },
         });
 
         expect(result.status).toBe("error");
       });
 
       test("returns an error to a user outside the organization", async () => {
-        const employment = await insert({ employeeId: await createEmployee(orgId) });
+        const id = await insert();
+        const { version } = await employmentOf(id);
 
         const result = await store(TEST_OTHER_USER_ID).update({
-          pKey: employment.id,
-          values: { version: employment.version, activityRate: 80 },
+          pKey: id,
+          values: { version, endOn: new Date("2026-12-31") },
         });
 
         expect(result.status).toBe("error");
@@ -344,26 +281,23 @@ describe("payroll/records/employments", () => {
   });
 
   describe("delete", () => {
-    test("deletes the employment and returns it", async () => {
-      const employment = await insert({ employeeId: await createEmployee(orgId) });
+    test("deletes the employment with its positions and returns it", async () => {
+      const id = await insert();
 
-      const result = await store().delete({ pKey: employment.id });
+      const result = await store().delete({ pKey: id });
 
-      expect(result.status === "success" && result.result?.id).toBe(employment.id);
-      expect(await db.select().from(employments).where(eq(employments.id, employment.id))).toEqual(
-        [],
-      );
+      expect(result.status === "success" && result.result?.id).toBe(id);
+      expect(await db.select().from(employments).where(eq(employments.id, id))).toEqual([]);
+      expect(await positionDatesOf(id)).toEqual([]);
     });
 
     test("deletes nothing for a user outside the organization", async () => {
-      const employment = await insert({ employeeId: await createEmployee(orgId) });
+      const id = await insert();
 
-      const result = await store(TEST_OTHER_USER_ID).delete({ pKey: employment.id });
+      const result = await store(TEST_OTHER_USER_ID).delete({ pKey: id });
 
       expect(result.status === "success" && result.result).toBeUndefined();
-      expect(
-        await db.select().from(employments).where(eq(employments.id, employment.id)),
-      ).toHaveLength(1);
+      expect(await db.select().from(employments).where(eq(employments.id, id))).toHaveLength(1);
     });
   });
 });
