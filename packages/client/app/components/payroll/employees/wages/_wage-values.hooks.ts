@@ -1,0 +1,41 @@
+import { useState } from "react";
+import { convertUlpsToString, isNullish, type Option } from "@usenullish/nullish-common";
+import type { Api } from "@usenullish/nullish-schema/server";
+import { useAccountingSettings } from "~/context/contexts/accounting-settings.context";
+import { useCurrencyDecimals } from "~/kit/data/currencies.hooks";
+
+type Wage = Api["Wages"]["Client"]["Wage"];
+
+type Currency = Api["Currencies"]["Client"]["Currency"];
+
+export interface WageValues {
+  quantity: string;
+  unitPrice: string;
+}
+
+export const useWageValues = ({
+  wage,
+}: {
+  wage?: Pick<Wage, "quantity" | "unitPrice" | "currency">;
+}): {
+  currency: Option<Currency["code"]>;
+  decimals: Option<Currency["decimals"]>;
+  values: WageValues;
+  setValues: (values: WageValues) => void;
+} => {
+  const accountingSettings = useAccountingSettings();
+  const currencyDecimals = useCurrencyDecimals();
+
+  const currency = wage?.currency ?? accountingSettings?.baseCurrency;
+  const decimals = currencyDecimals(currency);
+
+  const [values, setValues] = useState<WageValues>({
+    quantity: `${wage?.quantity ?? 1}`,
+    unitPrice:
+      isNullish(wage) || isNullish(decimals)
+        ? ""
+        : convertUlpsToString({ ulps: wage.unitPrice, decimals }),
+  });
+
+  return { currency, decimals, values, setValues };
+};
