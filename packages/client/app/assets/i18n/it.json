@@ -1879,7 +1879,7 @@
     },
     "employment": {
       "since": "{workload} dal {date}",
-      "from": "{workload} dal {date}",
+      "from": "Dal {date}",
       "left": "Uscito il {date}"
     }
   },
@@ -1913,16 +1913,18 @@
   "employments": {
     "text": {
       "empty": "Nessun impiego per ora.",
-      "edit_title": "Modifica impiego",
       "delete_title": "Eliminare questo impiego?",
       "delete_description": "L'impiego viene eliminato. Un impiego con conteggi di salario non può essere eliminato. Questa azione è irreversibile.",
-      "weekly_hours": "Pari a {hours} a settimana"
+      "weekly_hours": "Pari a {hours} a settimana",
+      "end_title": "Termina l'impiego"
     },
     "action": {
-      "add": "Aggiungi un impiego"
+      "add": "Aggiungi un impiego",
+      "end": "Termina"
     },
     "state": {
-      "adding": "Aggiunta…"
+      "adding": "Aggiunta…",
+      "ending": "Chiusura…"
     },
     "label": {
       "start_on": "Entrata",
@@ -1939,10 +1941,39 @@
     "toast": {
       "create_success": "L'impiego è stato aggiunto.",
       "create_error": "Impossibile aggiungere l'impiego.",
-      "update_success": "L'impiego è stato salvato.",
-      "update_error": "Impossibile salvare l'impiego.",
       "delete_success": "L'impiego è stato eliminato.",
-      "delete_error": "Impossibile eliminare l'impiego."
+      "delete_error": "Impossibile eliminare l'impiego.",
+      "end_success": "L'impiego è stato terminato.",
+      "end_error": "Impossibile terminare l'impiego."
+    }
+  },
+  "positions": {
+    "text": {
+      "empty": "Nessun grado di occupazione.",
+      "edit_title": "Modifica grado di occupazione",
+      "change_title": "Cambia il grado di occupazione",
+      "delete_title": "Eliminare questo grado di occupazione?",
+      "delete_description": "Il grado di occupazione viene eliminato. Un grado di occupazione con conteggi di salario, o l'unico di un impiego, non può essere eliminato. Questa azione è irreversibile."
+    },
+    "action": {
+      "change": "Cambia"
+    },
+    "state": {
+      "changing": "Modifica…"
+    },
+    "label": {
+      "start_on": "Dal",
+      "end_on": "Al",
+      "status": "Stato",
+      "active": "Attivo"
+    },
+    "toast": {
+      "change_success": "Il grado di occupazione è stato cambiato.",
+      "change_error": "Impossibile cambiare il grado di occupazione.",
+      "update_success": "Il grado di occupazione è stato salvato.",
+      "update_error": "Impossibile salvare il grado di occupazione.",
+      "delete_success": "Il grado di occupazione è stato eliminato.",
+      "delete_error": "Impossibile eliminare il grado di occupazione."
     }
   }
 }

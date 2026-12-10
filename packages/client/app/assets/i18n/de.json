@@ -1879,7 +1879,7 @@
     },
     "employment": {
       "since": "{workload} seit {date}",
-      "from": "{workload} ab {date}",
+      "from": "Ab {date}",
       "left": "Ausgetreten am {date}"
     }
   },
@@ -1913,16 +1913,18 @@
   "employments": {
     "text": {
       "empty": "Noch keine Anstellung.",
-      "edit_title": "Anstellung bearbeiten",
       "delete_title": "Diese Anstellung löschen?",
       "delete_description": "Die Anstellung wird gelöscht. Eine Anstellung mit Lohnabrechnungen kann nicht gelöscht werden. Diese Aktion kann nicht rückgängig gemacht werden.",
-      "weekly_hours": "Das sind {hours} pro Woche"
+      "weekly_hours": "Das sind {hours} pro Woche",
+      "end_title": "Anstellung beenden"
     },
     "action": {
-      "add": "Anstellung hinzufügen"
+      "add": "Anstellung hinzufügen",
+      "end": "Beenden"
     },
     "state": {
-      "adding": "Wird hinzugefügt…"
+      "adding": "Wird hinzugefügt…",
+      "ending": "Wird beendet…"
     },
     "label": {
       "start_on": "Eintritt",
@@ -1939,10 +1941,39 @@
     "toast": {
       "create_success": "Die Anstellung wurde hinzugefügt.",
       "create_error": "Die Anstellung konnte nicht hinzugefügt werden.",
-      "update_success": "Die Anstellung wurde gespeichert.",
-      "update_error": "Die Anstellung konnte nicht gespeichert werden.",
       "delete_success": "Die Anstellung wurde gelöscht.",
-      "delete_error": "Die Anstellung konnte nicht gelöscht werden."
+      "delete_error": "Die Anstellung konnte nicht gelöscht werden.",
+      "end_success": "Die Anstellung wurde beendet.",
+      "end_error": "Die Anstellung konnte nicht beendet werden."
+    }
+  },
+  "positions": {
+    "text": {
+      "empty": "Kein Pensum.",
+      "edit_title": "Pensum bearbeiten",
+      "change_title": "Pensum ändern",
+      "delete_title": "Dieses Pensum löschen?",
+      "delete_description": "Das Pensum wird gelöscht. Ein Pensum mit Lohnabrechnungen oder das einzige Pensum einer Anstellung kann nicht gelöscht werden. Diese Aktion kann nicht rückgängig gemacht werden."
+    },
+    "action": {
+      "change": "Ändern"
+    },
+    "state": {
+      "changing": "Wird geändert…"
+    },
+    "label": {
+      "start_on": "Ab",
+      "end_on": "Bis",
+      "status": "Status",
+      "active": "Aktiv"
+    },
+    "toast": {
+      "change_success": "Das Pensum wurde geändert.",
+      "change_error": "Das Pensum konnte nicht geändert werden.",
+      "update_success": "Das Pensum wurde gespeichert.",
+      "update_error": "Das Pensum konnte nicht gespeichert werden.",
+      "delete_success": "Das Pensum wurde gelöscht.",
+      "delete_error": "Das Pensum konnte nicht gelöscht werden."
     }
   }
 }

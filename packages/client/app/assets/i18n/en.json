@@ -1879,7 +1879,7 @@
     },
     "employment": {
       "since": "{workload} since {date}",
-      "from": "{workload} from {date}",
+      "from": "From {date}",
       "left": "Left on {date}"
     }
   },
@@ -1913,16 +1913,18 @@
   "employments": {
     "text": {
       "empty": "No employment yet.",
-      "edit_title": "Edit employment",
       "delete_title": "Delete this employment?",
       "delete_description": "The employment is deleted. An employment with payslips cannot be deleted. This action is irreversible.",
-      "weekly_hours": "That's {hours} per week"
+      "weekly_hours": "That's {hours} per week",
+      "end_title": "End the employment"
     },
     "action": {
-      "add": "Add an employment"
+      "add": "Add an employment",
+      "end": "End"
     },
     "state": {
-      "adding": "Adding…"
+      "adding": "Adding…",
+      "ending": "Ending…"
     },
     "label": {
       "start_on": "Entry",
@@ -1939,10 +1941,39 @@
     "toast": {
       "create_success": "The employment is added.",
       "create_error": "The employment could not be added.",
-      "update_success": "The employment is saved.",
-      "update_error": "The employment could not be saved.",
       "delete_success": "The employment is deleted.",
-      "delete_error": "The employment could not be deleted."
+      "delete_error": "The employment could not be deleted.",
+      "end_success": "The employment is ended.",
+      "end_error": "The employment could not be ended."
+    }
+  },
+  "positions": {
+    "text": {
+      "empty": "No position.",
+      "edit_title": "Edit position",
+      "change_title": "Change the position",
+      "delete_title": "Delete this position?",
+      "delete_description": "The position is deleted. A position with payslips, or the only position of an employment, cannot be deleted. This action is irreversible."
+    },
+    "action": {
+      "change": "Change"
+    },
+    "state": {
+      "changing": "Changing…"
+    },
+    "label": {
+      "start_on": "From",
+      "end_on": "Until",
+      "status": "Status",
+      "active": "Active"
+    },
+    "toast": {
+      "change_success": "The position is changed.",
+      "change_error": "The position could not be changed.",
+      "update_success": "The position is saved.",
+      "update_error": "The position could not be saved.",
+      "delete_success": "The position is deleted.",
+      "delete_error": "The position could not be deleted."
     }
   }
 }

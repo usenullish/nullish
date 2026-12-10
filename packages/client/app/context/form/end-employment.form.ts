@@ -2,23 +2,19 @@ import type { UseActionStateFn } from "~/context/form/form";
 import { ApiSchema } from "@usenullish/nullish-schema/server";
 import * as z from "zod";
 import { EmploymentsService } from "~/lib/services/employees+employments.services";
-import {
-  FormEmploymentFieldsSchema,
-  readEmploymentFormFields,
-} from "~/context/form/_employment.form";
 import type { ApiEmploymentsGetByIdArgs } from "~/lib/api/_employees";
 
-const FormEmploymentEditSchema = ApiSchema.Employments.UpdateEmploymentRequestSchema.extend({
-  ...FormEmploymentFieldsSchema.shape,
+const FormEndEmploymentSchema = ApiSchema.Employments.UpdateEmploymentRequestSchema.extend({
+  endOn: z.coerce.date(),
   version: z.coerce.number(),
 });
 
-export const buildUseEmploymentEditAction = ({
+export const buildUseEndEmploymentAction = ({
   id,
 }: ApiEmploymentsGetByIdArgs): UseActionStateFn => {
-  const useEmploymentEditAction: UseActionStateFn = async (_prevState, formData) => {
-    const values = FormEmploymentEditSchema.parse({
-      ...readEmploymentFormFields({ formData }),
+  const useEndEmploymentAction: UseActionStateFn = async (_prevState, formData) => {
+    const values = FormEndEmploymentSchema.parse({
+      endOn: formData.get("endOn"),
       version: formData.get("version"),
     });
 
@@ -31,5 +27,5 @@ export const buildUseEmploymentEditAction = ({
     return { name: "ready" as const, result: undefined };
   };
 
-  return useEmploymentEditAction;
+  return useEndEmploymentAction;
 };

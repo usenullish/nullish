@@ -1724,13 +1724,13 @@ const I18nEmployee_bank_relationsSchema = z.strictObject({
 const I18nEmploymentsSchema = z.strictObject({
   text: z.strictObject({
     empty: z.string(),
-    edit_title: z.string(),
     delete_title: z.string(),
     delete_description: z.string(),
     weekly_hours: z.string(),
+    end_title: z.string(),
   }),
-  action: z.strictObject({ add: z.string() }),
-  state: z.strictObject({ adding: z.string() }),
+  action: z.strictObject({ add: z.string(), end: z.string() }),
+  state: z.strictObject({ adding: z.string(), ending: z.string() }),
   label: z.strictObject({
     start_on: z.string(),
     end_on: z.string(),
@@ -1743,6 +1743,32 @@ const I18nEmploymentsSchema = z.strictObject({
   toast: z.strictObject({
     create_success: z.string(),
     create_error: z.string(),
+    delete_success: z.string(),
+    delete_error: z.string(),
+    end_success: z.string(),
+    end_error: z.string(),
+  }),
+});
+
+const I18nPositionsSchema = z.strictObject({
+  text: z.strictObject({
+    empty: z.string(),
+    edit_title: z.string(),
+    change_title: z.string(),
+    delete_title: z.string(),
+    delete_description: z.string(),
+  }),
+  action: z.strictObject({ change: z.string() }),
+  state: z.strictObject({ changing: z.string() }),
+  label: z.strictObject({
+    start_on: z.string(),
+    end_on: z.string(),
+    status: z.string(),
+    active: z.string(),
+  }),
+  toast: z.strictObject({
+    change_success: z.string(),
+    change_error: z.string(),
     update_success: z.string(),
     update_error: z.string(),
     delete_success: z.string(),
@@ -1790,6 +1816,7 @@ export const I18nSchema = z.strictObject({
   employees: I18nEmployeesSchema,
   employee_bank_relations: I18nEmployee_bank_relationsSchema,
   employments: I18nEmploymentsSchema,
+  positions: I18nPositionsSchema,
 });
 
 export type I18n = z.infer<typeof I18nSchema>;
