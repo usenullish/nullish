@@ -51,8 +51,6 @@ export const Employment = ({
     );
   }
 
-  const current = positions.find(({ endOn }) => isNullish(endOn));
-
   const rows = [
     { label: i18n.employments.label.start_on, value: formatDate(employment.startOn) },
     {
@@ -78,24 +76,13 @@ export const Employment = ({
         <WriteGuard>
           <div className="flex flex-wrap gap-2">
             {isNullish(employment.endOn) ? (
-              <>
-                {nonNullish(current) && (
-                  <Button
-                    nativeButton={false}
-                    render={<Link to={employeePath(`/positions/${current.id}/change`)} />}
-                  >
-                    {i18n.positions.action.change}
-                  </Button>
-                )}
-
-                <Button
-                  variant="outline"
-                  nativeButton={false}
-                  render={<Link to={employeePath(`/employments/${employment.id}/end`)} />}
-                >
-                  {i18n.employments.action.end}
-                </Button>
-              </>
+              <Button
+                variant="outline"
+                nativeButton={false}
+                render={<Link to={employeePath(`/employments/${employment.id}/end`)} />}
+              >
+                {i18n.employments.action.end}
+              </Button>
             ) : (
               newButton
             )}

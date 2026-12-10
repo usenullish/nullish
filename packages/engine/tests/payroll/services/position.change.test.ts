@@ -4,7 +4,7 @@ import { SQL as BunSQL } from "bun";
 import { assertNonNullish } from "@usenullish/nullish-common";
 import { envDbUrl } from "@usenullish/nullish-env";
 import { CivilStatus, DbSchema, LegalSex, WorkingTime } from "@usenullish/nullish-schema/db";
-import { ChangePositionService } from "../../../../src/payroll/services/positions/position.change";
+import { ChangePositionService } from "../../../src/payroll/services/position.change";
 import { asc, eq } from "drizzle-orm";
 import {
   createOrganization,
@@ -14,7 +14,7 @@ import {
   TEST_OTHER_USER_ID,
   TEST_USER_ID,
   workingScheduleIdOf,
-} from "../../../_test-utils";
+} from "../../_test-utils";
 
 const client = new BunSQL(envDbUrl());
 const db = drizzle({ client });

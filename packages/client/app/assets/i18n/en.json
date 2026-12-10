@@ -1055,7 +1055,7 @@
       "legal_sex": "Applies to",
       "everyone": "Everyone",
       "general": "General",
-      "more_options": "Settings",
+      "more_options": "Advanced",
       "select_contribution": "Select a contribution"
     },
     "text": {
@@ -1816,7 +1816,8 @@
       "delete_description": "The employee, their employments and bank accounts are deleted. An employee with payslips cannot be deleted. This action is irreversible."
     },
     "action": {
-      "create": "Add an employee"
+      "create": "Add an employee",
+      "finish_later": "Finish later"
     },
     "state": {
       "creating": "Adding…"
@@ -1889,7 +1890,11 @@
       "wages": "Pay",
       "ready": "{name} is part of the team",
       "add_another": "Add someone else",
-      "finish": "Done"
+      "ready_wages_title": "Add the pay",
+      "ready_insurances_title": "Add the insurances",
+      "ready_employment_title": "Add the employment",
+      "where_next": "Where to go from here?",
+      "open": "Open {name}'s details"
     },
     "wizard_done": {
       "employee": "Great, {name} joins the team",
@@ -1971,15 +1976,8 @@
     "text": {
       "empty": "No position.",
       "edit_title": "Edit position",
-      "change_title": "Change the position",
       "delete_title": "Delete this position?",
       "delete_description": "The position is deleted. A position with payslips, or the only position of an employment, cannot be deleted. This action is irreversible."
-    },
-    "action": {
-      "change": "Change"
-    },
-    "state": {
-      "changing": "Changing…"
     },
     "label": {
       "start_on": "From",
@@ -1988,8 +1986,6 @@
       "active": "Active"
     },
     "toast": {
-      "change_success": "The position is changed.",
-      "change_error": "The position could not be changed.",
       "update_success": "The position is saved.",
       "update_error": "The position could not be saved.",
       "delete_success": "The position is deleted.",
@@ -2030,6 +2026,55 @@
       "update_error": "The pay could not be saved.",
       "delete_success": "The pay is deleted.",
       "delete_error": "The pay could not be deleted."
+    }
+  },
+  "insurances": {
+    "text": {
+      "tab": "Insurances",
+      "no_employment": "No employment yet. Add one first, then the insurances.",
+      "no_insurances": "No insurance {link} yet.",
+      "no_insurances_link": "set up",
+      "pension": "Occupational pension (BVG)",
+      "empty": "No insurance yet.",
+      "edit_title": "Edit the BVG amount",
+      "delete_title": "Delete this BVG amount?",
+      "delete_description": "The BVG amount is deleted. An amount covered by a draft payslip cannot be deleted. This action is irreversible.",
+      "insurance_delete_title": "Delete {name}?",
+      "insurance_delete_description": "The insurance no longer applies to this employee."
+    },
+    "action": {
+      "add": "Add an insurance"
+    },
+    "state": {
+      "adding": "Adding…"
+    },
+    "label": {
+      "code": "Code",
+      "amount": "Amount",
+      "periodicity": "Periodicity",
+      "start_on": "From",
+      "end_on": "Until",
+      "insurance": "Insurance",
+      "choose": "Choose an insurance",
+      "status": "Status",
+      "active": "Active"
+    },
+    "periodicity": {
+      "monthly": "Per month",
+      "yearly": "Per year"
+    },
+    "per_periodicity": {
+      "monthly": "{amount} per month",
+      "yearly": "{amount} per year"
+    },
+    "toast": {
+      "create_error": "The insurance could not be added.",
+      "update_success": "The BVG amount is saved.",
+      "update_error": "The BVG amount could not be saved.",
+      "delete_success": "The BVG amount is deleted.",
+      "delete_error": "The BVG amount could not be deleted.",
+      "insurance_delete_success": "The insurance is deleted.",
+      "insurance_delete_error": "The insurance could not be deleted."
     }
   }
 }

@@ -29,4 +29,16 @@ export class ContributionRateSummariesServer extends ServerLoader {
       loaderWithOrgIdFn: this.#service.list,
     });
   }
+
+  async listAll(
+    args: LoaderFunctionArgs,
+  ): Promise<
+    Option<Api["ContributionRateSummaries"]["Client"]["GetContributionRateSummariesResponse"]>
+  > {
+    return await this._loadNested({
+      args,
+      errorFallbackMsg: "Unexpected error while loading the contribution rates",
+      loaderWithOrgIdFn: this.#service.listAll,
+    });
+  }
 }

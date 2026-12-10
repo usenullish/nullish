@@ -27,6 +27,7 @@ import * as OrganizationContributionRatesSchema from "./schemas/payroll/organiza
 import * as EmploymentContributionsSchema from "./schemas/payroll/employment-contributions";
 import * as IndividualContributionAmountsSchema from "./schemas/payroll/individual-contribution-amounts";
 import * as StatutoryContributionRatesSchema from "./schemas/payroll/statutory-contribution-rates";
+import * as BatchesSchema from "./schemas/payroll/batches";
 import * as PayslipsSchema from "./schemas/payroll/payslips";
 import * as PayslipJournalSchema from "./schemas/payroll/payslip-journal";
 import * as VatSchema from "./schemas/core/vat";
@@ -102,6 +103,7 @@ const DbSchema = {
     EmploymentContributions: EmploymentContributionsSchema,
     IndividualContributionAmounts: IndividualContributionAmountsSchema,
     StatutoryContributionRates: StatutoryContributionRatesSchema,
+    Batches: BatchesSchema,
     Payslips: PayslipsSchema,
     PayslipJournal: PayslipJournalSchema,
   },

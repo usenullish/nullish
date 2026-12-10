@@ -12,6 +12,8 @@ import { EmployeeBankRelationsHandlers } from "./_employees+bank-relations";
 import { EmploymentsHandlers } from "./_employees+employments";
 import { PositionsHandlers } from "./_employments+positions";
 import { WagesHandlers } from "./_employments+wages";
+import { EmploymentContributionsHandlers } from "./_employments+contributions";
+import { IndividualContributionAmountsHandlers } from "./_employments+individual-contribution-amounts";
 import { EmploymentPositionsHandlers } from "./_organizations+payroll+employment-positions";
 import { EmployeesHandlers } from "./_organizations+payroll+employees";
 import { WageTypesHandlers } from "./_organizations+payroll+wage-types";
@@ -21,6 +23,7 @@ import { PeriodsHandlers } from "./_organizations+periods";
 import { PeriodsCloseHandlers } from "./_periods+close";
 import { PositionsChangeHandlers } from "./_positions+change";
 import { WagesChangeHandlers } from "./_wages+change";
+import { IndividualContributionAmountsChangeHandlers } from "./_individual-contribution-amounts+change";
 import { ClientsHandlers } from "./_organizations+clients";
 import { ContactsHandlers } from "./_clients+contacts";
 import { ClientBillingSettingsHandlers } from "./_clients+billing+settings";
@@ -124,6 +127,8 @@ const RESOURCES = [
   EmploymentsHandlers,
   PositionsHandlers,
   WagesHandlers,
+  EmploymentContributionsHandlers,
+  IndividualContributionAmountsHandlers,
   EmploymentPositionsHandlers,
   WageTypesHandlers,
   AccountingSettingsHandlers,
@@ -149,6 +154,7 @@ const RESOURCES = [
   PeriodsCloseHandlers,
   PositionsChangeHandlers,
   WagesChangeHandlers,
+  IndividualContributionAmountsChangeHandlers,
   ClientsHandlers,
   ContactsHandlers,
   ClientBillingSettingsHandlers,

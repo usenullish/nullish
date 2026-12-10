@@ -1055,7 +1055,7 @@
       "legal_sex": "Gilt für",
       "everyone": "Alle",
       "general": "Allgemein",
-      "more_options": "Einstellungen",
+      "more_options": "Erweitert",
       "select_contribution": "Beitrag auswählen"
     },
     "text": {
@@ -1816,7 +1816,8 @@
       "delete_description": "Die Person, ihre Anstellungen und Bankverbindungen werden gelöscht. Eine Person mit Lohnabrechnungen kann nicht gelöscht werden. Diese Aktion kann nicht rückgängig gemacht werden."
     },
     "action": {
-      "create": "Mitarbeitende hinzufügen"
+      "create": "Mitarbeitende hinzufügen",
+      "finish_later": "Später abschliessen"
     },
     "state": {
       "creating": "Wird hinzugefügt…"
@@ -1889,7 +1890,11 @@
       "wages": "Lohn",
       "ready": "{name} ist jetzt Teil des Teams",
       "add_another": "Weitere Person hinzufügen",
-      "finish": "Fertig"
+      "ready_wages_title": "Lohn erfassen",
+      "ready_insurances_title": "Versicherungen erfassen",
+      "ready_employment_title": "Anstellung erfassen",
+      "where_next": "Wie geht's weiter?",
+      "open": "Details von {name} öffnen"
     },
     "wizard_done": {
       "employee": "Perfekt, {name} ist neu im Team",
@@ -1971,15 +1976,8 @@
     "text": {
       "empty": "Kein Pensum.",
       "edit_title": "Pensum bearbeiten",
-      "change_title": "Pensum ändern",
       "delete_title": "Dieses Pensum löschen?",
       "delete_description": "Das Pensum wird gelöscht. Ein Pensum mit Lohnabrechnungen oder das einzige Pensum einer Anstellung kann nicht gelöscht werden. Diese Aktion kann nicht rückgängig gemacht werden."
-    },
-    "action": {
-      "change": "Ändern"
-    },
-    "state": {
-      "changing": "Wird geändert…"
     },
     "label": {
       "start_on": "Ab",
@@ -1988,8 +1986,6 @@
       "active": "Aktiv"
     },
     "toast": {
-      "change_success": "Das Pensum wurde geändert.",
-      "change_error": "Das Pensum konnte nicht geändert werden.",
       "update_success": "Das Pensum wurde gespeichert.",
       "update_error": "Das Pensum konnte nicht gespeichert werden.",
       "delete_success": "Das Pensum wurde gelöscht.",
@@ -2030,6 +2026,55 @@
       "update_error": "Der Lohn konnte nicht gespeichert werden.",
       "delete_success": "Der Lohn ist gelöscht.",
       "delete_error": "Der Lohn konnte nicht gelöscht werden."
+    }
+  },
+  "insurances": {
+    "text": {
+      "tab": "Versicherungen",
+      "no_employment": "Noch keine Anstellung. Erfasse zuerst eine, dann die Versicherungen.",
+      "no_insurances": "Noch keine Versicherung {link}.",
+      "no_insurances_link": "eingerichtet",
+      "pension": "Berufliche Vorsorge (BVG)",
+      "empty": "Noch keine Versicherung.",
+      "edit_title": "BVG-Betrag bearbeiten",
+      "delete_title": "Diesen BVG-Betrag löschen?",
+      "delete_description": "Der BVG-Betrag wird gelöscht. Ein Betrag, den eine Entwurfsabrechnung abdeckt, kann nicht gelöscht werden. Diese Aktion ist unwiderruflich.",
+      "insurance_delete_title": "{name} löschen?",
+      "insurance_delete_description": "Die Versicherung gilt nicht mehr für diese Person."
+    },
+    "action": {
+      "add": "Versicherung hinzufügen"
+    },
+    "state": {
+      "adding": "Wird hinzugefügt…"
+    },
+    "label": {
+      "code": "Code",
+      "amount": "Betrag",
+      "periodicity": "Periodizität",
+      "start_on": "Ab",
+      "end_on": "Bis",
+      "insurance": "Versicherung",
+      "choose": "Versicherung auswählen",
+      "status": "Status",
+      "active": "Aktiv"
+    },
+    "periodicity": {
+      "monthly": "Pro Monat",
+      "yearly": "Pro Jahr"
+    },
+    "per_periodicity": {
+      "monthly": "{amount} pro Monat",
+      "yearly": "{amount} pro Jahr"
+    },
+    "toast": {
+      "create_error": "Die Versicherung konnte nicht hinzugefügt werden.",
+      "update_success": "Der BVG-Betrag ist gespeichert.",
+      "update_error": "Der BVG-Betrag konnte nicht gespeichert werden.",
+      "delete_success": "Der BVG-Betrag ist gelöscht.",
+      "delete_error": "Der BVG-Betrag konnte nicht gelöscht werden.",
+      "insurance_delete_success": "Die Versicherung ist gelöscht.",
+      "insurance_delete_error": "Die Versicherung konnte nicht gelöscht werden."
     }
   }
 }

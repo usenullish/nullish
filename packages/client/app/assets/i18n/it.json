@@ -1055,7 +1055,7 @@
       "legal_sex": "Si applica a",
       "everyone": "Tutti",
       "general": "Generale",
-      "more_options": "Impostazioni",
+      "more_options": "Avanzate",
       "select_contribution": "Seleziona un contributo"
     },
     "text": {
@@ -1816,7 +1816,8 @@
       "delete_description": "Il collaboratore, i suoi impieghi e i suoi conti bancari vengono eliminati. Un collaboratore con conteggi salariali non può essere eliminato. Questa azione è irreversibile."
     },
     "action": {
-      "create": "Aggiungi un collaboratore"
+      "create": "Aggiungi un collaboratore",
+      "finish_later": "Completa più tardi"
     },
     "state": {
       "creating": "Aggiunta…"
@@ -1889,7 +1890,11 @@
       "wages": "Salario",
       "ready": "{name} fa parte del team",
       "add_another": "Aggiungi un'altra persona",
-      "finish": "Fine"
+      "ready_wages_title": "Aggiungi il salario",
+      "ready_insurances_title": "Aggiungi le assicurazioni",
+      "ready_employment_title": "Aggiungi l'impiego",
+      "where_next": "E adesso?",
+      "open": "Apri i dettagli di {name}"
     },
     "wizard_done": {
       "employee": "Perfetto, {name} entra nel team",
@@ -1971,15 +1976,8 @@
     "text": {
       "empty": "Nessun grado di occupazione.",
       "edit_title": "Modifica grado di occupazione",
-      "change_title": "Cambia il grado di occupazione",
       "delete_title": "Eliminare questo grado di occupazione?",
       "delete_description": "Il grado di occupazione viene eliminato. Un grado di occupazione con conteggi di salario, o l'unico di un impiego, non può essere eliminato. Questa azione è irreversibile."
-    },
-    "action": {
-      "change": "Cambia"
-    },
-    "state": {
-      "changing": "Modifica…"
     },
     "label": {
       "start_on": "Dal",
@@ -1988,8 +1986,6 @@
       "active": "Attivo"
     },
     "toast": {
-      "change_success": "Il grado di occupazione è stato cambiato.",
-      "change_error": "Impossibile cambiare il grado di occupazione.",
       "update_success": "Il grado di occupazione è stato salvato.",
       "update_error": "Impossibile salvare il grado di occupazione.",
       "delete_success": "Il grado di occupazione è stato eliminato.",
@@ -2030,6 +2026,55 @@
       "update_error": "Il salario non è stato salvato.",
       "delete_success": "Il salario è eliminato.",
       "delete_error": "Il salario non è stato eliminato."
+    }
+  },
+  "insurances": {
+    "text": {
+      "tab": "Assicurazioni",
+      "no_employment": "Ancora nessun impiego. Aggiungine prima uno, poi le assicurazioni.",
+      "no_insurances": "Ancora nessuna assicurazione {link}.",
+      "no_insurances_link": "configurata",
+      "pension": "Previdenza professionale (LPP)",
+      "empty": "Ancora nessuna assicurazione.",
+      "edit_title": "Modifica l'importo LPP",
+      "delete_title": "Eliminare questo importo LPP?",
+      "delete_description": "L'importo LPP viene eliminato. Un importo coperto da un conteggio in bozza non può essere eliminato. Questa azione è irreversibile.",
+      "insurance_delete_title": "Eliminare {name}?",
+      "insurance_delete_description": "L'assicurazione non si applica più a questa persona."
+    },
+    "action": {
+      "add": "Aggiungi un'assicurazione"
+    },
+    "state": {
+      "adding": "Aggiunta…"
+    },
+    "label": {
+      "code": "Codice",
+      "amount": "Importo",
+      "periodicity": "Periodicità",
+      "start_on": "Dal",
+      "end_on": "Al",
+      "insurance": "Assicurazione",
+      "choose": "Scegli un'assicurazione",
+      "status": "Stato",
+      "active": "Attivo"
+    },
+    "periodicity": {
+      "monthly": "Al mese",
+      "yearly": "All'anno"
+    },
+    "per_periodicity": {
+      "monthly": "{amount} al mese",
+      "yearly": "{amount} all'anno"
+    },
+    "toast": {
+      "create_error": "L'assicurazione non è stata aggiunta.",
+      "update_success": "L'importo LPP è salvato.",
+      "update_error": "L'importo LPP non è stato salvato.",
+      "delete_success": "L'importo LPP è eliminato.",
+      "delete_error": "L'importo LPP non è stato eliminato.",
+      "insurance_delete_success": "L'assicurazione è eliminata.",
+      "insurance_delete_error": "L'assicurazione non è stata eliminata."
     }
   }
 }

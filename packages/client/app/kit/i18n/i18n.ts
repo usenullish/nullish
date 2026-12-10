@@ -1647,7 +1647,7 @@ const I18nEmployeesSchema = z.strictObject({
     delete_title: z.string(),
     delete_description: z.string(),
   }),
-  action: z.strictObject({ create: z.string() }),
+  action: z.strictObject({ create: z.string(), finish_later: z.string() }),
   state: z.strictObject({ creating: z.string() }),
   toast: z.strictObject({
     create_error: z.string(),
@@ -1707,7 +1707,11 @@ const I18nEmployeesSchema = z.strictObject({
     wages: z.string(),
     ready: z.string(),
     add_another: z.string(),
-    finish: z.string(),
+    ready_wages_title: z.string(),
+    ready_insurances_title: z.string(),
+    ready_employment_title: z.string(),
+    where_next: z.string(),
+    open: z.string(),
   }),
   wizard_done: z.strictObject({ employee: z.string(), bank: z.string(), employment: z.string() }),
   wizard_next: z.strictObject({
@@ -1770,12 +1774,9 @@ const I18nPositionsSchema = z.strictObject({
   text: z.strictObject({
     empty: z.string(),
     edit_title: z.string(),
-    change_title: z.string(),
     delete_title: z.string(),
     delete_description: z.string(),
   }),
-  action: z.strictObject({ change: z.string() }),
-  state: z.strictObject({ changing: z.string() }),
   label: z.strictObject({
     start_on: z.string(),
     end_on: z.string(),
@@ -1783,8 +1784,6 @@ const I18nPositionsSchema = z.strictObject({
     active: z.string(),
   }),
   toast: z.strictObject({
-    change_success: z.string(),
-    change_error: z.string(),
     update_success: z.string(),
     update_error: z.string(),
     delete_success: z.string(),
@@ -1822,6 +1821,46 @@ const I18nWagesSchema = z.strictObject({
     update_error: z.string(),
     delete_success: z.string(),
     delete_error: z.string(),
+  }),
+});
+
+const I18nInsurancesSchema = z.strictObject({
+  text: z.strictObject({
+    tab: z.string(),
+    no_employment: z.string(),
+    no_insurances: z.string(),
+    no_insurances_link: z.string(),
+    pension: z.string(),
+    empty: z.string(),
+    edit_title: z.string(),
+    delete_title: z.string(),
+    delete_description: z.string(),
+    insurance_delete_title: z.string(),
+    insurance_delete_description: z.string(),
+  }),
+  action: z.strictObject({ add: z.string() }),
+  state: z.strictObject({ adding: z.string() }),
+  label: z.strictObject({
+    code: z.string(),
+    amount: z.string(),
+    periodicity: z.string(),
+    start_on: z.string(),
+    end_on: z.string(),
+    insurance: z.string(),
+    choose: z.string(),
+    status: z.string(),
+    active: z.string(),
+  }),
+  periodicity: z.strictObject({ monthly: z.string(), yearly: z.string() }),
+  per_periodicity: z.strictObject({ monthly: z.string(), yearly: z.string() }),
+  toast: z.strictObject({
+    create_error: z.string(),
+    update_success: z.string(),
+    update_error: z.string(),
+    delete_success: z.string(),
+    delete_error: z.string(),
+    insurance_delete_success: z.string(),
+    insurance_delete_error: z.string(),
   }),
 });
 
@@ -1867,6 +1906,7 @@ export const I18nSchema = z.strictObject({
   employments: I18nEmploymentsSchema,
   positions: I18nPositionsSchema,
   wages: I18nWagesSchema,
+  insurances: I18nInsurancesSchema,
 });
 
 export type I18n = z.infer<typeof I18nSchema>;

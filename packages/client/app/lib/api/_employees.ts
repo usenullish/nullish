@@ -28,6 +28,16 @@ export interface ApiWagesGetByIdArgs {
   id: NonNullable<Api["Wages"]["Client"]["GetWageResponse"]["wage"]>["id"];
 }
 
+export interface ApiIndividualContributionAmountsGetByIdArgs {
+  id: NonNullable<
+    Api["IndividualContributionAmounts"]["Client"]["GetIndividualContributionAmountResponse"]["amount"]
+  >["id"];
+}
+
+export interface ApiEmploymentContributionsGetByIdArgs {
+  id: Api["EmploymentContributions"]["Client"]["EmploymentContribution"]["id"];
+}
+
 export interface ApiEmploymentsGetByIdArgs {
   id: NonNullable<Api["Employments"]["Client"]["GetEmploymentResponse"]["employment"]>["id"];
 }

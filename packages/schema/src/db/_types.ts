@@ -51,6 +51,8 @@ interface Db {
     WorkingSchedules: typeof DbSchema.Payroll.WorkingSchedules.WorkingSchedulesSchema;
     Positions: typeof DbSchema.Payroll.Employments.PositionsSchema;
     Wages: typeof DbSchema.Payroll.Wages.WagesSchema;
+    EmploymentContributions: typeof DbSchema.Payroll.EmploymentContributions.EmploymentContributionsSchema;
+    IndividualContributionAmounts: typeof DbSchema.Payroll.IndividualContributionAmounts.IndividualContributionAmountsSchema;
     OrganizationContributionRates: typeof DbSchema.Payroll.OrganizationContributionRates.OrganizationContributionRatesSchema;
   };
   Metering: {

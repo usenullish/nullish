@@ -1,0 +1,44 @@
+import { PayrollSchema } from "./_schema";
+import { primaryKey } from "../_common";
+import { organizationIdReference } from "../core/organizations";
+import * as pg from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { auditFields } from "../_audit";
+import { organizationPolicies } from "../_policies";
+import { date } from "../_temporal";
+import { BatchStatus } from "../../constants/batches";
+
+export const batchStatus = PayrollSchema.enum("batch_status", BatchStatus);
+
+/**
+ * A batch of payslips created together for the same dates, e.g. the payslips of March. It is closed
+ * once all its payslips are issued; a payslip forgotten after that goes into another batch of the
+ * same dates.
+ *
+ * In other words: there can be multiple batches per months.
+ */
+export const BatchesSchema = PayrollSchema.table(
+  "batches",
+  {
+    id: primaryKey(),
+    organizationId: organizationIdReference(),
+    startOn: date().notNull(),
+    endOn: date().notNull(),
+    status: batchStatus().notNull().default(BatchStatus.OPEN),
+    ...auditFields(),
+  },
+  (table) => [
+    ...organizationPolicies({
+      organizationId: table.organizationId,
+      tableName: "batches",
+    }),
+    pg.index("batches_organization_idx").on(table.organizationId),
+    pg.check("batches_end_after_start", sql`${table.endOn} >= ${table.startOn}`),
+  ],
+);
+
+export const batchIdReference = () =>
+  pg
+    .uuid()
+    .references(() => BatchesSchema.id)
+    .notNull();

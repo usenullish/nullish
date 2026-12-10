@@ -1,17 +1,9 @@
-import { useId, useState } from "react";
-import {
-  convertStringToUlps,
-  convertUlpsToString,
-  isNullish,
-  type Option,
-  toLocalDateString,
-} from "@usenullish/nullish-common";
+import { useId } from "react";
+import { convertStringToUlps, isNullish, toLocalDateString } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { Field, FieldGroup, FieldLabel } from "~/ui/components/field";
 import { Input } from "~/ui/components/input";
 import { WageTypeCombobox } from "~/components/settings/payroll/wage-types/combobox/wage-type-combobox";
-import { useAccountingSettings } from "~/context/contexts/accounting-settings.context";
-import { useCurrencyDecimals } from "~/kit/data/currencies.hooks";
 import { amountStep } from "~/kit/utils/amount.utils";
 import { NO_SPIN_BUTTON_CLASS } from "~/kit/utils/input.utils";
 import { useCurrencies } from "~/context/contexts/currencies.context";
@@ -19,10 +11,9 @@ import { useFormatAmount } from "~/kit/format/amount.hooks";
 import { useLocale } from "~/kit/locale/locale.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
+import type { useWageValues } from "~/components/payroll/employees/wages/_wage-values.hooks";
 
 type Wage = Api["Wages"]["Client"]["Wage"];
-
-type Currency = Api["Currencies"]["Client"]["Currency"];
 
 export type WageTypeSummary = Api["WageTypeSummaries"]["Client"]["WageTypeSummary"];
 
@@ -101,38 +92,6 @@ export const WageDatesFields = ({
       </Field>
     </div>
   );
-};
-
-export interface WageValues {
-  quantity: string;
-  unitPrice: string;
-}
-
-export const useWageValues = ({
-  wage,
-}: {
-  wage?: Pick<Wage, "quantity" | "unitPrice" | "currency">;
-}): {
-  currency: Option<Currency["code"]>;
-  decimals: Option<Currency["decimals"]>;
-  values: WageValues;
-  setValues: (values: WageValues) => void;
-} => {
-  const accountingSettings = useAccountingSettings();
-  const currencyDecimals = useCurrencyDecimals();
-
-  const currency = wage?.currency ?? accountingSettings?.baseCurrency;
-  const decimals = currencyDecimals(currency);
-
-  const [values, setValues] = useState<WageValues>({
-    quantity: `${wage?.quantity ?? 1}`,
-    unitPrice:
-      isNullish(wage) || isNullish(decimals)
-        ? ""
-        : convertUlpsToString({ ulps: wage.unitPrice, decimals }),
-  });
-
-  return { currency, decimals, values, setValues };
 };
 
 export const WageFields = ({
