@@ -58,16 +58,16 @@ describe("payroll/_helpers/wage-types", () => {
     test("inserts the wage type in the organization with its contributions, sorted", async () => {
       const wageType = await insert({
         contributions: [
-          WageTypeContribution.SOCIAL_SECURITY,
           WageTypeContribution.ACCIDENT_INSURANCE,
+          WageTypeContribution.SOCIAL_SECURITY,
         ],
       });
 
       expect(wageType.organizationId).toBe(organizationId);
       expect(wageType.name).toBe("Bonus");
       expect(wageType.contributions).toEqual([
-        WageTypeContribution.ACCIDENT_INSURANCE,
         WageTypeContribution.SOCIAL_SECURITY,
+        WageTypeContribution.ACCIDENT_INSURANCE,
       ]);
     });
 
@@ -138,8 +138,8 @@ describe("payroll/_helpers/wage-types", () => {
       );
 
       expect(wageType.contributions).toEqual([
-        WageTypeContribution.SICKNESS_INSURANCE,
         WageTypeContribution.SOCIAL_SECURITY,
+        WageTypeContribution.SICKNESS_INSURANCE,
       ]);
     });
 
