@@ -337,6 +337,28 @@ interface Records {
       Update: z.infer<typeof RecordsSchema.Payroll.WagesSchema.UpdateWagesSchema>;
       Filter: z.infer<typeof RecordsSchema.Payroll.WagesSchema.FilterWagesSchema>;
     };
+    EmploymentContributions: {
+      Select: z.infer<
+        typeof RecordsSchema.Payroll.EmploymentContributionsSchema.SelectEmploymentContributionsSchema
+      >;
+      Insert: z.infer<
+        typeof RecordsSchema.Payroll.EmploymentContributionsSchema.InsertEmploymentContributionsSchema
+      >;
+    };
+    IndividualContributionAmounts: {
+      Select: z.infer<
+        typeof RecordsSchema.Payroll.IndividualContributionAmountsSchema.SelectIndividualContributionAmountsSchema
+      >;
+      Insert: z.infer<
+        typeof RecordsSchema.Payroll.IndividualContributionAmountsSchema.InsertIndividualContributionAmountsSchema
+      >;
+      Update: z.infer<
+        typeof RecordsSchema.Payroll.IndividualContributionAmountsSchema.UpdateIndividualContributionAmountsSchema
+      >;
+      Filter: z.infer<
+        typeof RecordsSchema.Payroll.IndividualContributionAmountsSchema.FilterIndividualContributionAmountsSchema
+      >;
+    };
     EmployeeBankRelations: {
       Select: z.infer<
         typeof RecordsSchema.Payroll.EmployeeBankRelationsSchema.SelectEmployeeBankRelationsSchema
