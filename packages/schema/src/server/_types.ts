@@ -351,6 +351,29 @@ interface Api {
       >;
     };
   };
+  Wages: {
+    Server: {
+      GetWagesRequest: z.input<typeof ApiSchema.Wages.GetWagesRequestSchema>;
+      GetWagesResponse: z.input<typeof ApiSchema.Wages.GetWagesResponseSchema>;
+      GetWageResponse: z.input<typeof ApiSchema.Wages.GetWageResponseSchema>;
+      CreateWageRequest: typeof ApiSchema.Wages.CreateWageRequestSchema;
+      CreateWageResponse: z.input<typeof ApiSchema.Wages.CreateWageResponseSchema>;
+      UpdateWageRequest: typeof ApiSchema.Wages.UpdateWageRequestSchema;
+      UpdateWageResponse: z.input<typeof ApiSchema.Wages.UpdateWageResponseSchema>;
+    };
+    Client: {
+      GetWagesFilters: z.infer<typeof ApiSchema.Wages.GetWagesFiltersSchema>;
+      Wage: z.infer<typeof ApiSchema.Wages.WageResponseSchema>;
+      GetWagesResponse: z.infer<typeof ApiSchema.Wages.GetWagesResponseSchema>;
+      GetWageResponse: z.infer<typeof ApiSchema.Wages.GetWageResponseSchema>;
+      CreateWageBody: z.infer<typeof ApiSchema.Wages.CreateWageRequestSchema>;
+      CreateWageResponse: z.infer<typeof ApiSchema.Wages.CreateWageResponseSchema>;
+      UpdateWageBody: z.infer<typeof ApiSchema.Wages.UpdateWageRequestSchema>;
+      UpdateWageResponse: z.infer<typeof ApiSchema.Wages.UpdateWageResponseSchema>;
+      ChangeWageBody: z.infer<typeof ApiSchema.WagesChange.ChangeWageRequestSchema>;
+      ChangeWageResponse: z.infer<typeof ApiSchema.WagesChange.ChangeWageResponseSchema>;
+    };
+  };
   EmploymentPosition: {
     Server: {
       GetEmploymentPositionsResponse: z.input<
