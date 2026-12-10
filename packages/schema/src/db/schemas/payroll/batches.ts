@@ -33,7 +33,10 @@ export const BatchesSchema = PayrollSchema.table(
       tableName: "batches",
     }),
     pg.index("batches_organization_idx").on(table.organizationId),
-    pg.check("batches_end_after_start", sql`${table.endOn} >= ${table.startOn}`),
+    pg.check(
+      "batches_calendar_month",
+      sql`${table.startOn} = date_trunc('month', ${table.startOn})::date AND ${table.endOn} = (date_trunc('month', ${table.startOn}) + interval '1 month - 1 day')::date`,
+    ),
   ],
 );
 
