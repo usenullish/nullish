@@ -77,7 +77,9 @@ describe("payslips", () => {
       .returning();
 
   const insertStatutoryContribution = (
-    values: Partial<typeof payslipStatutoryContributions.$inferInsert> & { payslipId: string },
+    values: Partial<typeof payslipStatutoryContributions.$inferInsert> & {
+      payslipId: string;
+    },
   ) =>
     db
       .insert(payslipStatutoryContributions)
@@ -92,7 +94,9 @@ describe("payslips", () => {
       .returning();
 
   const insertOrganizationContribution = (
-    values: Partial<typeof payslipOrganizationContributions.$inferInsert> & { payslipId: string },
+    values: Partial<typeof payslipOrganizationContributions.$inferInsert> & {
+      payslipId: string;
+    },
   ) =>
     db
       .insert(payslipOrganizationContributions)
@@ -107,7 +111,9 @@ describe("payslips", () => {
       .returning();
 
   const insertIndividualContribution = (
-    values: Partial<typeof payslipIndividualContributions.$inferInsert> & { payslipId: string },
+    values: Partial<typeof payslipIndividualContributions.$inferInsert> & {
+      payslipId: string;
+    },
   ) =>
     db
       .insert(payslipIndividualContributions)
@@ -195,6 +201,7 @@ describe("payslips", () => {
   describe("payslips_end_after_start", () => {
     test("rejects a payslip ending before it starts", async () => {
       const error = await createPayslip(db, organizationId, employmentId, {
+        batchId: await createBatch(db, organizationId),
         startOn: new Date("2026-01-31"),
         endOn: new Date("2026-01-01"),
       }).catch((e: unknown) => e);
@@ -445,9 +452,10 @@ describe("payslips", () => {
       const payslipId = await createPayslip(db, organizationId, employmentId);
       const otherOrganizationId = await createOrganization(db);
 
-      const error = await insertLine({ payslipId, organizationId: otherOrganizationId }).catch(
-        (e: unknown) => e,
-      );
+      const error = await insertLine({
+        payslipId,
+        organizationId: otherOrganizationId,
+      }).catch((e: unknown) => e);
 
       expect(causeMessage(error)).toContain(
         "organization_id must match the parent payroll.payslips",
@@ -459,9 +467,10 @@ describe("payslips", () => {
       const otherOrganizationId = await createOrganization(db);
       const { id: otherWageTypeId } = await wageTypeByCode(db, otherOrganizationId, "1000");
 
-      const error = await insertLine({ payslipId, wageTypeId: otherWageTypeId }).catch(
-        (e: unknown) => e,
-      );
+      const error = await insertLine({
+        payslipId,
+        wageTypeId: otherWageTypeId,
+      }).catch((e: unknown) => e);
 
       expect(causeMessage(error)).toContain("organization_id must match the payroll.wage_types");
     });
@@ -606,7 +615,10 @@ describe("payslips", () => {
       const wageId = await createWage(db, organizationId, employmentId, monthlySalaryId);
       await issuedPayslip();
 
-      const result = await updateWage({ wageId, values: { endOn: new Date("2026-06-30") } });
+      const result = await updateWage({
+        wageId,
+        values: { endOn: new Date("2026-06-30") },
+      });
 
       expect(result).not.toBeInstanceOf(Error);
     });
@@ -645,7 +657,10 @@ describe("payslips", () => {
         startOn: new Date("2026-02-01"),
       });
 
-      const result = await updateWage({ wageId, values: { unitPrice: 750000n } });
+      const result = await updateWage({
+        wageId,
+        values: { unitPrice: 750000n },
+      });
 
       expect(result).not.toBeInstanceOf(Error);
     });
@@ -725,7 +740,11 @@ describe("payslips", () => {
     test("computes the quantity × the unit price whatever the caller sets", async () => {
       const payslipId = await createPayslip(db, organizationId, employmentId);
 
-      const [line] = await insertLine({ payslipId, unitPrice: 700000n, amount: 1n });
+      const [line] = await insertLine({
+        payslipId,
+        unitPrice: 700000n,
+        amount: 1n,
+      });
 
       expect(line?.amount).toBe(700000n);
     });
@@ -733,7 +752,11 @@ describe("payslips", () => {
     test("rounds to five units by default", async () => {
       const payslipId = await createPayslip(db, organizationId, employmentId);
 
-      const [line] = await insertLine({ payslipId, quantity: 1.5, unitPrice: 1234n });
+      const [line] = await insertLine({
+        payslipId,
+        quantity: 1.5,
+        unitPrice: 1234n,
+      });
 
       expect(line?.amount).toBe(1850n);
     });
@@ -741,7 +764,11 @@ describe("payslips", () => {
     test("rounds half away from zero", async () => {
       const payslipId = await createPayslip(db, organizationId, employmentId);
 
-      const [line] = await insertLine({ payslipId, quantity: 0.5, unitPrice: 2475n });
+      const [line] = await insertLine({
+        payslipId,
+        quantity: 0.5,
+        unitPrice: 2475n,
+      });
 
       expect(line?.amount).toBe(1240n);
     });
@@ -749,7 +776,11 @@ describe("payslips", () => {
     test("rounds a negative correction", async () => {
       const payslipId = await createPayslip(db, organizationId, employmentId);
 
-      const [line] = await insertLine({ payslipId, quantity: 1, unitPrice: -1237n });
+      const [line] = await insertLine({
+        payslipId,
+        quantity: 1,
+        unitPrice: -1237n,
+      });
 
       expect(line?.amount).toBe(-1235n);
     });
@@ -758,7 +789,11 @@ describe("payslips", () => {
       await setRounding(Rounding.UNIT);
       const payslipId = await createPayslip(db, organizationId, employmentId);
 
-      const [line] = await insertLine({ payslipId, quantity: 1.5, unitPrice: 1234n });
+      const [line] = await insertLine({
+        payslipId,
+        quantity: 1.5,
+        unitPrice: 1234n,
+      });
 
       expect(line?.amount).toBe(1851n);
     });
@@ -769,7 +804,11 @@ describe("payslips", () => {
         exchangeRate: 0.93,
       });
 
-      const [line] = await insertLine({ payslipId, quantity: 1.5, unitPrice: 1234n });
+      const [line] = await insertLine({
+        payslipId,
+        quantity: 1.5,
+        unitPrice: 1234n,
+      });
 
       expect(line?.amount).toBe(1851n);
     });
@@ -807,7 +846,11 @@ describe("payslips", () => {
     test("computes the base × the statutory rate whatever the caller sets", async () => {
       const payslipId = await createPayslip(db, organizationId, employmentId);
 
-      const [row] = await insertStatutoryContribution({ payslipId, base: 700000n, amount: 1n });
+      const [row] = await insertStatutoryContribution({
+        payslipId,
+        base: 700000n,
+        amount: 1n,
+      });
 
       expect(row?.amount).toBe(37100n);
     });
@@ -815,7 +858,10 @@ describe("payslips", () => {
     test("rounds to five units", async () => {
       const payslipId = await createPayslip(db, organizationId, employmentId);
 
-      const [row] = await insertStatutoryContribution({ payslipId, base: 123456n });
+      const [row] = await insertStatutoryContribution({
+        payslipId,
+        base: 123456n,
+      });
 
       expect(row?.amount).toBe(6545n);
     });
@@ -825,7 +871,11 @@ describe("payslips", () => {
     test("computes the base × the rate of the organization whatever the caller sets", async () => {
       const payslipId = await createPayslip(db, organizationId, employmentId);
 
-      const [row] = await insertOrganizationContribution({ payslipId, base: 700000n, amount: 1n });
+      const [row] = await insertOrganizationContribution({
+        payslipId,
+        base: 700000n,
+        amount: 1n,
+      });
 
       expect(row?.amount).toBe(7350n);
     });
@@ -833,7 +883,10 @@ describe("payslips", () => {
     test("rounds to five units", async () => {
       const payslipId = await createPayslip(db, organizationId, employmentId);
 
-      const [row] = await insertOrganizationContribution({ payslipId, base: 123456n });
+      const [row] = await insertOrganizationContribution({
+        payslipId,
+        base: 123456n,
+      });
 
       expect(row?.amount).toBe(1295n);
     });
@@ -1038,7 +1091,10 @@ describe("payslips", () => {
       test("computes the monthly amount whatever the caller sets", async () => {
         const payslipId = await createPayslip(db, organizationId, employmentId);
 
-        const [row] = await insertIndividualContribution({ payslipId, amount: 1n });
+        const [row] = await insertIndividualContribution({
+          payslipId,
+          amount: 1n,
+        });
 
         expect(row?.amount).toBe(25000n);
       });
