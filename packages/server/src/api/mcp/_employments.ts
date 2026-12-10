@@ -1,9 +1,5 @@
 import type { DbCollectionStore } from "@usenullish/nullish-engine";
-import {
-  DbCollectionEmploymentPosition,
-  DbCollectionEmployments,
-  DbEmployments,
-} from "@usenullish/nullish-engine/payroll";
+import { DbCollectionEmployments, DbEmployments } from "@usenullish/nullish-engine/payroll";
 import type { Records } from "@usenullish/nullish-schema/records";
 import { ApiSchema, CommonSchema } from "@usenullish/nullish-schema/server";
 import { encodeWithCodecs, nonNullish } from "@usenullish/nullish-common";
@@ -52,7 +48,7 @@ export class McpToolsEmployments extends McpTools {
       title: "list_employments",
       annotations: READ_ONLY_TOOL,
       description:
-        "Returns the active employment of an employee: its start and its end. An employment is active while it has no end or its end is today or later. An employee has one employment at a time, several over time: include the ended ones with includeEnded. Its working time is in its positions, see list_positions.",
+        "Returns the active employment of an employee: entry, exit and working time. An employment is active while it has no exit or its exit is today or later. An employee has one employment at a time, several over time: include the ended ones with includeEnded.",
       inputSchema: z.strictObject({
         employeeId: ApiSchema.Employees.GetEmployeesRequestSchema.shape.id,
         query: CommonSchema.Query.ListQuerySchema,
@@ -104,25 +100,20 @@ export class McpToolsEmployments extends McpTools {
       title: "create_employment",
       annotations: WRITE_TOOL,
       description:
-        "Adds an employment to an employee of the organization, with its first position running from the start to the end of the employment. Employments of an employee cannot overlap: a re-entry starts after the previous one ended, and an employment without an end runs indefinitely. With a steady working time, the activity rate (in %) of the position is required; with an unsteady one, it must be empty.",
+        "Adds an employment to an employee. Employments of an employee cannot overlap: a re-entry starts after the previous one ended, and an employment without an end runs indefinitely. With a steady working time, the weekly hours and the activity rate (in %) are required; with an unsteady one, they must be empty.",
       inputSchema: z.strictObject({
-        organizationId: ApiSchema.Organizations.OrganizationSchema.shape.id,
-        values: ApiSchema.EmploymentPosition.CreateEmploymentPositionRequestSchema,
+        employeeId: ApiSchema.Employees.GetEmployeesRequestSchema.shape.id,
+        values: ApiSchema.Employments.CreateEmploymentRequestSchema,
       }),
-      outputSchema: toJsonSchema(
-        ApiSchema.EmploymentPosition.CreateEmploymentPositionResponseSchema,
-      ),
-      fn: async ({ organizationId, values }) => {
-        const result = await DbCollectionEmploymentPosition.create({
+      outputSchema: toJsonSchema(ApiSchema.Employments.CreateEmploymentResponseSchema),
+      fn: async ({ employeeId, values }) => {
+        const result = await DbCollectionEmployments.create({
           ...this._args,
-          foreignKeyId: organizationId,
+          foreignKeyId: employeeId,
         }).insert({ values });
 
-        return this.mapResult(result, (employmentPosition) => ({
-          employmentPosition: encodeWithCodecs({
-            schema: ApiSchema.EmploymentPosition.EmploymentPositionResponseSchema,
-            value: employmentPosition,
-          }),
+        return this.mapResult(result, (employment) => ({
+          employment: this.#encodeResponse(employment),
         }));
       },
     });
@@ -133,7 +124,7 @@ export class McpToolsEmployments extends McpTools {
       title: "update_employment",
       annotations: UPDATE_TOOL,
       description:
-        "Updates the start or the end of an employment of an employee, e.g. sets its end when the employee leaves. Its first position starts and its last position ends with it. Employments of an employee cannot overlap. The current version must be provided for optimistic locking.",
+        "Updates an employment of an employee, e.g. sets its end when the employee leaves. Employments of an employee cannot overlap. With a steady working time, the weekly hours and the activity rate are required; with an unsteady one, they must be empty. The current version must be provided for optimistic locking.",
       inputSchema: z.strictObject({
         id: ApiSchema.Employments.GetEmploymentsRequestSchema.shape.id,
         values: ApiSchema.Employments.UpdateEmploymentRequestSchema,
@@ -154,7 +145,7 @@ export class McpToolsEmployments extends McpTools {
       title: "delete_employment",
       annotations: DELETE_TOOL,
       description:
-        "Deletes an employment of an employee with its positions, wages and contributions. An employment with payslips cannot be deleted.",
+        "Deletes an employment of an employee with its wages and contributions. An employment with payslips cannot be deleted.",
       inputSchema: z.strictObject({
         id: ApiSchema.Employments.GetEmploymentsRequestSchema.shape.id,
       }),

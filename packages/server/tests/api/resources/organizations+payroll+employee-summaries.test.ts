@@ -1,11 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import { assertNonNullish } from "@usenullish/nullish-common";
 import { ApiSchema } from "@usenullish/nullish-schema/server";
-import { CivilStatus, DbSchema, LegalSex } from "@usenullish/nullish-schema/db";
+import { CivilStatus, DbSchema, LegalSex, WorkingTime } from "@usenullish/nullish-schema/db";
 import { EmployeeSummariesHandlers } from "../../../src/api/resources/_organizations+payroll+employee-summaries";
-import { ResourceTest, testList, workingScheduleIdOf, insertEmployment } from "./_test-utils";
+import { ResourceTest, testList, workingScheduleIdOf } from "./_test-utils";
 
 const employees = DbSchema.Payroll.Employees.EmployeesSchema;
+const employments = DbSchema.Payroll.Employments.EmploymentsSchema;
 
 describe("organization payroll employee summaries", () => {
   const context = ResourceTest.init({ resource: EmployeeSummariesHandlers });
@@ -43,11 +44,11 @@ describe("organization payroll employee summaries", () => {
   test("returns the employments of the employee with their dates decoded", async () => {
     const employeeId = await seed(context.organizationId, "Zbinden");
 
-    await insertEmployment({
-      db: context.db,
+    await context.db.insert(employments).values({
       organizationId: context.organizationId,
       employeeId,
       startOn: new Date("2026-03-01"),
+      workingTime: WorkingTime.UNSTEADY,
       workingScheduleId: await workingScheduleIdOf({
         db: context.db,
         organizationId: context.organizationId,
