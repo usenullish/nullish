@@ -21,6 +21,7 @@ import {
   organizationContributionRates,
   createEmployee,
   createEmployment,
+  createBatch,
   createOrganization,
   createPayslip,
   createWage,
@@ -260,6 +261,7 @@ describe("payslips", () => {
         .insert(payslips)
         .values({
           organizationId,
+          batchId: await createBatch(db, organizationId),
           employmentId,
           positionId: (await positionOf(db, employmentId)).id,
           startOn: new Date("2026-01-01"),
