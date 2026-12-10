@@ -1971,15 +1971,8 @@
     "text": {
       "empty": "No position.",
       "edit_title": "Edit position",
-      "change_title": "Change the position",
       "delete_title": "Delete this position?",
       "delete_description": "The position is deleted. A position with payslips, or the only position of an employment, cannot be deleted. This action is irreversible."
-    },
-    "action": {
-      "change": "Change"
-    },
-    "state": {
-      "changing": "Changing…"
     },
     "label": {
       "start_on": "From",
@@ -1988,8 +1981,6 @@
       "active": "Active"
     },
     "toast": {
-      "change_success": "The position is changed.",
-      "change_error": "The position could not be changed.",
       "update_success": "The position is saved.",
       "update_error": "The position could not be saved.",
       "delete_success": "The position is deleted.",

@@ -28,8 +28,9 @@ export const buildUseWageEditAction = ({
 
     const service = WagesService.create();
 
+    // TODO: extract date comparison
     const result =
-      newStartOn > startOn
+      newStartOn.getTime() > startOn.getTime()
         ? await service.change({
             id,
             values: FormChangeWageSchema.parse({

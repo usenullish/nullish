@@ -1,4 +1,5 @@
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
+import { toLocalDateString } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { useLocation, useNavigate } from "react-router";
 import { Button } from "~/ui/components/button";
@@ -28,7 +29,11 @@ export const PositionEdit = ({
   const navigate = useNavigate();
   const location = useLocation();
 
-  const editAction = buildUsePositionEditAction({ id: position.id });
+  const editAction = buildUsePositionEditAction({ position });
+
+  const [startOn, setStartOn] = useState(toLocalDateString(position.startOn));
+
+  const newPeriod = startOn > toLocalDateString(position.startOn);
 
   const editWithToastAction = useActionWithNotifyError({
     action: async (prevState, formData) => {
@@ -57,7 +62,11 @@ export const PositionEdit = ({
       <FieldGroup>
         <h1 className="text-xs font-medium">{i18n.positions.text.edit_title}</h1>
 
-        <PositionDatesFields position={position} />
+        <PositionDatesFields
+          position={position}
+          onStartOnChange={setStartOn}
+          endOnDisabled={newPeriod}
+        />
 
         <PositionFields position={position} workingSchedules={workingSchedules} />
 

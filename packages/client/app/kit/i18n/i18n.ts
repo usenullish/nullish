@@ -1770,12 +1770,9 @@ const I18nPositionsSchema = z.strictObject({
   text: z.strictObject({
     empty: z.string(),
     edit_title: z.string(),
-    change_title: z.string(),
     delete_title: z.string(),
     delete_description: z.string(),
   }),
-  action: z.strictObject({ change: z.string() }),
-  state: z.strictObject({ changing: z.string() }),
   label: z.strictObject({
     start_on: z.string(),
     end_on: z.string(),
@@ -1783,8 +1780,6 @@ const I18nPositionsSchema = z.strictObject({
     active: z.string(),
   }),
   toast: z.strictObject({
-    change_success: z.string(),
-    change_error: z.string(),
     update_success: z.string(),
     update_error: z.string(),
     delete_success: z.string(),
