@@ -1700,6 +1700,22 @@ const I18nEmployeesSchema = z.strictObject({
   }),
   working_time: z.strictObject({ steady: z.string(), unsteady: z.string() }),
   employment: z.strictObject({ since: z.string(), from: z.string(), left: z.string() }),
+  wizard: z.strictObject({
+    employee: z.string(),
+    bank: z.string(),
+    employment: z.string(),
+    wages: z.string(),
+    ready: z.string(),
+    add_another: z.string(),
+    finish: z.string(),
+  }),
+  wizard_done: z.strictObject({ employee: z.string(), bank: z.string(), employment: z.string() }),
+  wizard_next: z.strictObject({
+    employee: z.string(),
+    bank: z.string(),
+    employment: z.string(),
+    wages: z.string(),
+  }),
 });
 
 const I18nEmployee_bank_relationsSchema = z.strictObject({
@@ -1776,6 +1792,39 @@ const I18nPositionsSchema = z.strictObject({
   }),
 });
 
+const I18nWagesSchema = z.strictObject({
+  text: z.strictObject({
+    tab: z.string(),
+    empty: z.string(),
+    no_employment: z.string(),
+    edit_title: z.string(),
+    delete_title: z.string(),
+    delete_description: z.string(),
+    no_wage_type: z.string(),
+    paid: z.string(),
+    paid_quantity: z.string(),
+  }),
+  action: z.strictObject({ add: z.string() }),
+  state: z.strictObject({ adding: z.string() }),
+  label: z.strictObject({
+    wage_type: z.string(),
+    quantity: z.string(),
+    unit_price: z.string(),
+    start_on: z.string(),
+    end_on: z.string(),
+    status: z.string(),
+    active: z.string(),
+  }),
+  toast: z.strictObject({
+    create_success: z.string(),
+    create_error: z.string(),
+    update_success: z.string(),
+    update_error: z.string(),
+    delete_success: z.string(),
+    delete_error: z.string(),
+  }),
+});
+
 export const I18nSchema = z.strictObject({
   core: I18nCoreSchema,
   auth: I18nAuthSchema,
@@ -1817,6 +1866,7 @@ export const I18nSchema = z.strictObject({
   employee_bank_relations: I18nEmployee_bank_relationsSchema,
   employments: I18nEmploymentsSchema,
   positions: I18nPositionsSchema,
+  wages: I18nWagesSchema,
 });
 
 export type I18n = z.infer<typeof I18nSchema>;

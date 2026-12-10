@@ -28,4 +28,26 @@ export class WageTypeSummariesService extends Service {
       return await ApiWageTypeSummariesSsr.create({ cookie }).list(rest);
     });
   };
+
+  listAll = async ({
+    cookie,
+    orgId,
+  }: {
+    cookie: Cookie;
+  } & ApiOrganizationsGetByIdArgs): Promise<
+    Result<Api["WageTypeSummaries"]["Client"]["GetWageTypeSummariesResponse"]>
+  > => {
+    return await tryCatch(async () => {
+      const api = ApiWageTypeSummariesSsr.create({ cookie });
+
+      const wageTypeSummaries = await this._listAll({
+        listFn: async (query) => {
+          const { data } = await api.list({ orgId, query });
+          return data;
+        },
+      });
+
+      return { data: wageTypeSummaries };
+    });
+  };
 }

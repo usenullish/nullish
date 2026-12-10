@@ -1881,6 +1881,26 @@
       "since": "{workload} seit {date}",
       "from": "Ab {date}",
       "left": "Ausgetreten am {date}"
+    },
+    "wizard": {
+      "employee": "Mitarbeitende",
+      "bank": "Bankkonto",
+      "employment": "Anstellung",
+      "wages": "Lohn",
+      "ready": "{name} ist jetzt Teil des Teams",
+      "add_another": "Weitere Person hinzufügen",
+      "finish": "Fertig"
+    },
+    "wizard_done": {
+      "employee": "Perfekt, {name} ist neu im Team",
+      "bank": "Bravo, das Bankkonto ist erfasst",
+      "employment": "Super, die Anstellung ist erfasst"
+    },
+    "wizard_next": {
+      "employee": "Wer kommt neu ins Team?",
+      "bank": "Auf welches Konto wird der Lohn überwiesen?",
+      "employment": "Wann beginnt die Anstellung, und mit welchem Pensum?",
+      "wages": "Wie viel verdient {name}?"
     }
   },
   "employee_bank_relations": {
@@ -1974,6 +1994,42 @@
       "update_error": "Das Pensum konnte nicht gespeichert werden.",
       "delete_success": "Das Pensum wurde gelöscht.",
       "delete_error": "Das Pensum konnte nicht gelöscht werden."
+    }
+  },
+  "wages": {
+    "text": {
+      "tab": "Lohn",
+      "empty": "Noch kein Lohn.",
+      "no_employment": "Noch keine Anstellung. Erfasse zuerst eine, dann den Lohn.",
+      "edit_title": "Lohn bearbeiten",
+      "delete_title": "Diesen Lohn löschen?",
+      "delete_description": "Der Lohn wird gelöscht. Ein Lohn, den eine Entwurfsabrechnung abdeckt, kann nicht gelöscht werden. Diese Aktion ist unwiderruflich.",
+      "no_wage_type": "Keine Lohnart gefunden.",
+      "paid": "Der ausbezahlte Betrag ist {total}.",
+      "paid_quantity": "Der ausbezahlte Betrag ist {total} ({quantity} × {amount})."
+    },
+    "action": {
+      "add": "Lohn hinzufügen"
+    },
+    "state": {
+      "adding": "Wird hinzugefügt…"
+    },
+    "label": {
+      "wage_type": "Lohnart",
+      "quantity": "Menge",
+      "unit_price": "Betrag",
+      "start_on": "Ab",
+      "end_on": "Bis",
+      "status": "Status",
+      "active": "Aktiv"
+    },
+    "toast": {
+      "create_success": "Der Lohn ist hinzugefügt.",
+      "create_error": "Der Lohn konnte nicht hinzugefügt werden.",
+      "update_success": "Der Lohn ist gespeichert.",
+      "update_error": "Der Lohn konnte nicht gespeichert werden.",
+      "delete_success": "Der Lohn ist gelöscht.",
+      "delete_error": "Der Lohn konnte nicht gelöscht werden."
     }
   }
 }
