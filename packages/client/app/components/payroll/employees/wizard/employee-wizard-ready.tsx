@@ -29,7 +29,7 @@ export const EmployeeWizardReady = ({
           nativeButton={false}
           render={<Link to={payrollPath.to({ path: `/employees/${employee.id}` })} />}
         >
-          {i18n.core.action.details}
+          {i18n.employees.wizard.finish}
         </Button>
 
         <Button

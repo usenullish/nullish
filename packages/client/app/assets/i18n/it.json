@@ -1887,7 +1887,8 @@
       "bank": "Conto bancario",
       "employment": "Impiego",
       "ready": "{name} fa parte del team",
-      "add_another": "Aggiungi un'altra persona"
+      "add_another": "Aggiungi un'altra persona",
+      "finish": "Fine"
     },
     "wizard_done": {
       "employee": "Perfetto, {name} entra nel team",

@@ -1887,7 +1887,8 @@
       "bank": "Bank account",
       "employment": "Employment",
       "ready": "{name} is part of the team",
-      "add_another": "Add someone else"
+      "add_another": "Add someone else",
+      "finish": "Done"
     },
     "wizard_done": {
       "employee": "Great, {name} joins the team",
