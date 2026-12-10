@@ -6,6 +6,7 @@ import { Field, FieldGroup } from "~/ui/components/field";
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { buildUseNewEmploymentAction } from "~/context/form/new-employment.form";
 import { EmploymentFields } from "~/components/payroll/employees/employments/employment-fields";
+import { PositionFields } from "~/components/payroll/employees/positions/position-fields";
 import type { ApiWithEmployeeIdArgs } from "~/lib/api/_employees";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
@@ -24,7 +25,7 @@ export const NewEmployment = ({
   const { i18n } = useI18n();
   const { notifySuccess } = useNotify();
 
-  const createAction = buildUseNewEmploymentAction({ employeeId });
+  const createAction = buildUseNewEmploymentAction({ employeeId, organizationId });
 
   const createWithToastAction = useActionWithNotifyError({
     action: async (prevState, formData) => {
@@ -59,7 +60,9 @@ export const NewEmployment = ({
       <FieldGroup>
         <h1 className="text-xs font-medium">{i18n.employments.action.add}</h1>
 
-        <EmploymentFields workingSchedules={workingSchedules} />
+        <EmploymentFields />
+
+        <PositionFields workingSchedules={workingSchedules} />
 
         <Field>
           <Button type="submit" disabled={pending}>

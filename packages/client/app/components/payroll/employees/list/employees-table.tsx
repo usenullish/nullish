@@ -48,7 +48,7 @@ export const EmployeesTable = ({
             </TableCell>
           </TableRow>
         ) : (
-          employeeSummaries.map(({ employee, employments }) => (
+          employeeSummaries.map(({ employee, employments, position }) => (
             <TableRow key={employee.id}>
               <TableCell className="w-px">
                 <EmployeeAvatar employee={employee} />
@@ -56,7 +56,7 @@ export const EmployeesTable = ({
               <TableCell className="whitespace-normal">{employee.lastName}</TableCell>
               <TableCell className="whitespace-normal">{employee.firstName}</TableCell>
               <TableCell>
-                <EmploymentStatus employments={employments} />
+                <EmploymentStatus employments={employments} position={position} />
               </TableCell>
               <TableCell>{employee.email}</TableCell>
               <TableCell>{employee.phone}</TableCell>

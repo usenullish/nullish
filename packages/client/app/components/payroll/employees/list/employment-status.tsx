@@ -1,5 +1,10 @@
 import { useState } from "react";
-import { isNullish, nonNullish, toLocalDateString } from "@usenullish/nullish-common";
+import {
+  isNullish,
+  nonNullish,
+  type Nullable,
+  toLocalDateString,
+} from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { WorkingTime } from "@usenullish/nullish-schema/db";
 import { useI18n } from "~/kit/i18n/i18n.context";
@@ -8,7 +13,13 @@ import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 
 type Employment = Api["EmployeeSummaries"]["Client"]["Employment"];
 
-export const EmploymentStatus = ({ employments }: { employments: Employment[] }) => {
+export const EmploymentStatus = ({
+  employments,
+  position,
+}: {
+  employments: Employment[];
+  position: Nullable<Api["Positions"]["Client"]["Position"]>;
+}) => {
   const { i18n } = useI18n();
   const formatDate = useFormatDate();
 
@@ -19,7 +30,15 @@ export const EmploymentStatus = ({ employments }: { employments: Employment[] })
   );
 
   if (nonNullish(current)) {
-    const { workingTime, activityRate, startOn } = current;
+    const { startOn } = current;
+
+    if (isNullish(position)) {
+      return replacePlaceholders(i18n.employees.employment.from, {
+        "{date}": formatDate(startOn),
+      });
+    }
+
+    const { workingTime, activityRate } = position;
 
     const workload =
       workingTime === WorkingTime.STEADY
@@ -28,12 +47,10 @@ export const EmploymentStatus = ({ employments }: { employments: Employment[] })
           })
         : i18n.employees.working_time.unsteady;
 
-    return replacePlaceholders(
-      toLocalDateString(startOn) > today
-        ? i18n.employees.employment.from
-        : i18n.employees.employment.since,
-      { "{workload}": workload, "{date}": formatDate(startOn) },
-    );
+    return replacePlaceholders(i18n.employees.employment.since, {
+      "{workload}": workload,
+      "{date}": formatDate(startOn),
+    });
   }
 
   const [latest] = employments;

@@ -4,11 +4,7 @@ import { type Result, tryCatch } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { ApiEmploymentsSsr } from "~/lib/api/employees+employments.ssr.api";
 import { ApiEmployments } from "~/lib/api/employees+employments.api";
-import type {
-  ApiEmploymentsGetByIdArgs,
-  ApiEmployeesGetByIdArgs,
-  ApiWithEmployeeIdArgs,
-} from "~/lib/api/_employees";
+import type { ApiEmploymentsGetByIdArgs, ApiEmployeesGetByIdArgs } from "~/lib/api/_employees";
 import { Service } from "./_services";
 
 export class EmploymentsService extends Service {
@@ -44,19 +40,6 @@ export class EmploymentsService extends Service {
   > => {
     return await tryCatch(async () => {
       return await ApiEmploymentsSsr.create({ cookie }).getById({ id });
-    });
-  };
-
-  submit = async ({
-    employeeId,
-    employment: body,
-  }: {
-    employment: Api["Employments"]["Client"]["CreateEmploymentBody"];
-  } & ApiWithEmployeeIdArgs): Promise<
-    Result<Api["Employments"]["Client"]["CreateEmploymentResponse"]>
-  > => {
-    return await tryCatch(async () => {
-      return await ApiEmployments.create().submit({ body, employeeId });
     });
   };
 

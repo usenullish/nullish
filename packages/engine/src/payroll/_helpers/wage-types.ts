@@ -61,6 +61,7 @@ const insertContributions = async ({
     });
 };
 
+// TODO: findWageTypeById
 export const findWageType = async ({
   tx,
   id,

@@ -17,18 +17,24 @@ export class EmploymentsServer extends ServerLoader {
     });
   }
 
-  async listEmploymentsByEmployeeId(
+  async getLatestEmployment(
     args: LoaderFunctionArgs,
   ): Promise<Option<Api["Employments"]["Client"]["GetEmploymentsResponse"]>> {
-    return await this._loadListWithId({
+    return await this._loadWithId({
       args,
       errorFallbackMsgs: {
-        load: "Unexpected error while loading the employments of the employee",
+        load: "Unexpected error while loading the employment of the employee",
         missingId: "Missing employee ID",
       },
-      defaultSort: { field: "startOn", direction: "desc" },
       loaderWithIdFn: (params) =>
-        this.#service.list({ ...params, filters: { includeEnded: true } }),
+        this.#service.list({
+          ...params,
+          query: {
+            pagination: { limit: 1, offset: 0 },
+            sort: { field: "startOn", direction: "desc" },
+          },
+          filters: { includeEnded: true },
+        }),
     });
   }
 

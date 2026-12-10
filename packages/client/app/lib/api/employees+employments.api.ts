@@ -3,7 +3,7 @@ import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import { assertNotEmptyString } from "@usenullish/nullish-common";
 import { API_URL } from "~/env";
 import { encodeJsonBody } from "~/lib/utils/json";
-import type { ApiEmploymentsGetByIdArgs, ApiWithEmployeeIdArgs } from "~/lib/api/_employees";
+import type { ApiEmploymentsGetByIdArgs } from "~/lib/api/_employees";
 
 export class ApiEmployments extends AppApi {
   static create(): ApiEmployments {
@@ -13,36 +13,6 @@ export class ApiEmployments extends AppApi {
 
     return new this({ apiUrl });
   }
-
-  submit = async ({
-    body,
-    employeeId,
-  }: {
-    body: Api["Employments"]["Client"]["CreateEmploymentBody"];
-  } & ApiWithEmployeeIdArgs): Promise<Api["Employments"]["Client"]["CreateEmploymentResponse"]> => {
-    const response = await fetch(`${this.apiUrl}/payroll/employees/${employeeId}/employments`, {
-      method: "POST",
-      credentials: "include",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: encodeJsonBody({
-        schema: ApiSchema.Employments.CreateEmploymentRequestSchema,
-        body,
-      }),
-    });
-
-    if (!response.ok) {
-      return await this.throwError({
-        response,
-        message: `Cannot post /payroll/employees/${employeeId}/employments`,
-      });
-    }
-
-    const result = await response.json();
-
-    return ApiSchema.Employments.CreateEmploymentResponseSchema.parse(result);
-  };
 
   update = async ({
     id,

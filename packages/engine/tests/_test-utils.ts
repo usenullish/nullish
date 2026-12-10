@@ -1,7 +1,7 @@
 import { CryptoHasher } from "bun";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sql";
-import { assertNonNullish } from "@usenullish/nullish-common";
+import { assertNonNullish, type Nullable } from "@usenullish/nullish-common";
 import {
   AccountType,
   castCurrencyValue,
@@ -14,6 +14,7 @@ import {
   type VatPaymentMethod,
   type VatRemunerationMethod,
   LegalForm,
+  WorkingTime,
 } from "@usenullish/nullish-schema/db";
 import type { DbStoreInitArgs } from "../src/store";
 
@@ -39,6 +40,8 @@ const vatMethods = DbSchema.Core.Vat.VatMethodsSchema;
 const vatRates = DbSchema.Core.Vat.VatRatesSchema;
 const systemAccounts = DbSchema.Ledger.SystemAccounts.SystemAccountsSchema;
 const workingSchedules = DbSchema.Payroll.WorkingSchedules.WorkingSchedulesSchema;
+const employments = DbSchema.Payroll.Employments.EmploymentsSchema;
+const positions = DbSchema.Payroll.Employments.PositionsSchema;
 
 export const TEST_USER_ID =
   "user-00000000-0000-4000-8000-000000000000" as DbStoreInitArgs["userId"];
@@ -266,6 +269,45 @@ export const workingScheduleIdOf = async (db: TestDb, organizationId: string): P
   assertNonNullish(row);
   return row.id;
 };
+
+export const insertEmployment = async ({
+  db,
+  organizationId,
+  employeeId,
+  startOn,
+  endOn = null,
+  workingScheduleId,
+  workingTime = WorkingTime.UNSTEADY,
+  activityRate = null,
+}: {
+  db: TestDb;
+  organizationId: string;
+  employeeId: string;
+  startOn: Date;
+  endOn?: Nullable<Date>;
+  workingScheduleId: string;
+  workingTime?: WorkingTime;
+  activityRate?: Nullable<number>;
+}): Promise<string> =>
+  await db.transaction(async (tx) => {
+    const [row] = await tx
+      .insert(employments)
+      .values({ organizationId, employeeId, startOn, endOn })
+      .returning();
+    assertNonNullish(row);
+
+    await tx.insert(positions).values({
+      organizationId,
+      employmentId: row.id,
+      startOn,
+      endOn,
+      workingTime,
+      workingScheduleId,
+      activityRate,
+    });
+
+    return row.id;
+  });
 
 export const systemAccountIdByPurpose = async (
   db: TestDb,
