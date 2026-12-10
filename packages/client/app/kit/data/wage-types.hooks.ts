@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from "react";
 import type { SalaryCertificateBox } from "@usenullish/nullish-schema/db";
+import type { Api } from "@usenullish/nullish-schema/server";
 import { useI18n } from "~/kit/i18n/i18n.context";
 
 export const useCertificateBoxLabel = (): ((box: SalaryCertificateBox) => string) => {
@@ -12,6 +13,23 @@ export const useCertificateBoxLabel = (): ((box: SalaryCertificateBox) => string
       const name = names.get(`box_${box.replaceAll(".", "_")}`);
 
       return name === undefined ? box : `${box} · ${name}`;
+    },
+    [names],
+  );
+};
+
+export const useWageTypeLabel = (): ((
+  wageType: Pick<Api["WageTypes"]["Client"]["WageType"], "code" | "name">,
+) => string) => {
+  const { i18n } = useI18n();
+
+  const names = useMemo(() => new Map(Object.entries(i18n.wage_types.names)), [i18n]);
+
+  return useCallback(
+    ({ code, name }) => {
+      const label = name ?? names.get(code);
+
+      return label === undefined ? code : `${code} · ${label}`;
     },
     [names],
   );

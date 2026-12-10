@@ -7,7 +7,7 @@ import { Button } from "~/ui/components/button";
 import { PayrollPath } from "~/navigation";
 import { useI18n } from "~/kit/i18n/i18n.context";
 
-const EMPLOYEE_WIZARD_STEPS = ["employee", "bank", "employment"] as const;
+const EMPLOYEE_WIZARD_STEPS = ["employee", "bank", "employment", "wages"] as const;
 
 type EmployeeWizardStepKey = (typeof EMPLOYEE_WIZARD_STEPS)[number];
 

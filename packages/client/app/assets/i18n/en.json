@@ -1886,18 +1886,21 @@
       "employee": "Employee",
       "bank": "Bank account",
       "employment": "Employment",
+      "wages": "Pay",
       "ready": "{name} is part of the team",
       "add_another": "Add someone else",
       "finish": "Done"
     },
     "wizard_done": {
       "employee": "Great, {name} joins the team",
-      "bank": "Well done, the bank account is added"
+      "bank": "Well done, the bank account is added",
+      "employment": "Nice, the employment is added"
     },
     "wizard_next": {
       "employee": "Who's joining the team?",
       "bank": "Which account is the salary paid to?",
-      "employment": "When does the employment start, and at what rate?"
+      "employment": "When does the employment start, and at what rate?",
+      "wages": "How much does {name} earn?"
     }
   },
   "employee_bank_relations": {
@@ -1991,6 +1994,42 @@
       "update_error": "The position could not be saved.",
       "delete_success": "The position is deleted.",
       "delete_error": "The position could not be deleted."
+    }
+  },
+  "wages": {
+    "text": {
+      "tab": "Pay",
+      "empty": "No pay yet.",
+      "no_employment": "No employment yet. Add one first, then the pay.",
+      "edit_title": "Edit the pay",
+      "delete_title": "Delete this pay?",
+      "delete_description": "The pay is deleted. A pay covered by a draft payslip cannot be deleted. This action is irreversible.",
+      "no_wage_type": "No wage type found.",
+      "paid": "The amount paid is {total}.",
+      "paid_quantity": "The amount paid is {total} ({quantity} × {amount})."
+    },
+    "action": {
+      "add": "Add a pay"
+    },
+    "state": {
+      "adding": "Adding…"
+    },
+    "label": {
+      "wage_type": "Wage type",
+      "quantity": "Quantity",
+      "unit_price": "Amount",
+      "start_on": "From",
+      "end_on": "Until",
+      "status": "Status",
+      "active": "Active"
+    },
+    "toast": {
+      "create_success": "The pay is added.",
+      "create_error": "The pay could not be added.",
+      "update_success": "The pay is saved.",
+      "update_error": "The pay could not be saved.",
+      "delete_success": "The pay is deleted.",
+      "delete_error": "The pay could not be deleted."
     }
   }
 }

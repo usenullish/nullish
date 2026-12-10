@@ -24,6 +24,10 @@ export interface ApiPositionsGetByIdArgs {
   id: NonNullable<Api["Positions"]["Client"]["GetPositionResponse"]["position"]>["id"];
 }
 
+export interface ApiWagesGetByIdArgs {
+  id: NonNullable<Api["Wages"]["Client"]["GetWageResponse"]["wage"]>["id"];
+}
+
 export interface ApiEmploymentsGetByIdArgs {
   id: NonNullable<Api["Employments"]["Client"]["GetEmploymentResponse"]["employment"]>["id"];
 }
