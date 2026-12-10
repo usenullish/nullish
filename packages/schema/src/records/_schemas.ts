@@ -45,6 +45,7 @@ import * as EmployeesSchema from "./schemas/payroll/employees";
 import * as EmploymentsSchema from "./schemas/payroll/employments";
 import * as EmployeeBankRelationsSchema from "./schemas/payroll/bank-relations";
 import * as WageTypesSchema from "./schemas/payroll/wage-types";
+import * as WagesSchema from "./schemas/payroll/wages";
 import * as WorkingSchedulesSchema from "./schemas/payroll/working-schedules";
 
 const RecordsSchema = {
@@ -116,6 +117,7 @@ const RecordsSchema = {
     EmploymentsSchema,
     EmployeeBankRelationsSchema,
     WageTypesSchema,
+    WagesSchema,
     WorkingSchedulesSchema,
   },
 };
