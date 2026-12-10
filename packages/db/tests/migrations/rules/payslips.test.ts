@@ -583,18 +583,69 @@ describe("payslips", () => {
 
       expect(wageId).toBeString();
     });
+  });
 
-    test("accepts changing a wage once its payslip is issued", async () => {
+  describe("check_wages_editable", () => {
+    const updateWage = ({
+      wageId,
+      values,
+    }: {
+      wageId: string;
+      values: Partial<typeof wages.$inferInsert>;
+    }) =>
+      db
+        .update(wages)
+        .set(values)
+        .where(eq(wages.id, wageId))
+        .returning()
+        .catch((e: unknown) => e);
+
+    test("accepts ending a wage once its payslip is issued", async () => {
       const wageId = await createWage(db, organizationId, employmentId, monthlySalaryId);
       await issuedPayslip();
 
-      const [row] = await db
-        .update(wages)
-        .set({ endOn: new Date("2026-06-30") })
-        .where(eq(wages.id, wageId))
-        .returning();
+      const result = await updateWage({ wageId, values: { endOn: new Date("2026-06-30") } });
 
-      expect(row?.endOn).toEqual(new Date("2026-06-30"));
+      expect(result).not.toBeInstanceOf(Error);
+    });
+
+    test.each([{ unitPrice: 750000n }, { quantity: 2 }, { startOn: new Date("2026-01-02") }])(
+      "rejects changing %p once its payslip is issued",
+      async (values) => {
+        const wageId = await createWage(db, organizationId, employmentId, monthlySalaryId);
+        await issuedPayslip();
+
+        expect(causeMessage(await updateWage({ wageId, values }))).toContain(
+          "An issued payslip covers the wage",
+        );
+      },
+    );
+
+    test("rejects deleting a wage once its payslip is issued", async () => {
+      const wageId = await createWage(db, organizationId, employmentId, monthlySalaryId);
+      await issuedPayslip();
+
+      const error = await db
+        .delete(wages)
+        .where(eq(wages.id, wageId))
+        .catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("An issued payslip covers the wage");
+    });
+
+    test("accepts changing a wage starting after the issued payslip", async () => {
+      await createWage(db, organizationId, employmentId, monthlySalaryId, {
+        endOn: new Date("2026-01-31"),
+      });
+      await issuedPayslip();
+
+      const wageId = await createWage(db, organizationId, employmentId, monthlySalaryId, {
+        startOn: new Date("2026-02-01"),
+      });
+
+      const result = await updateWage({ wageId, values: { unitPrice: 750000n } });
+
+      expect(result).not.toBeInstanceOf(Error);
     });
   });
 
