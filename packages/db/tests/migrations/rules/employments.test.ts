@@ -125,45 +125,121 @@ describe("employments", () => {
   });
 
   describe("check_employment_dates", () => {
-    test("rejects an exit before the end of a position", async () => {
-      const employmentId = await createEmployment(db, organizationId, employeeId);
+    let employmentId: string;
 
-      const error = await db
+    beforeEach(async () => {
+      employmentId = await createEmployment(db, organizationId, employeeId);
+
+      await db
+        .update(positions)
+        .set({ endOn: new Date("2026-06-30") })
+        .where(eq(positions.employmentId, employmentId));
+
+      await db.insert(positions).values({
+        organizationId,
+        employmentId,
+        startOn: new Date("2026-07-01"),
+        workingTime: WorkingTime.UNSTEADY,
+        workingScheduleId: await createWorkingSchedule(db, organizationId),
+      });
+    });
+
+    const updateDates = (values: Partial<typeof employments.$inferInsert>) =>
+      db
         .update(employments)
-        .set({ endOn: new Date("2026-12-31") })
+        .set(values)
         .where(eq(employments.id, employmentId))
         .catch((e: unknown) => e);
 
-      expect(causeMessage(error)).toContain("must contain the dates of its positions");
+    test("rejects a start after the end of the first position", async () => {
+      expect(causeMessage(await updateDates({ startOn: new Date("2026-07-01") }))).toContain(
+        "cannot start after its first position ends",
+      );
     });
 
-    test("accepts an exit once its positions ended", async () => {
+    test("rejects an end before the start of the last position", async () => {
+      expect(causeMessage(await updateDates({ endOn: new Date("2026-06-30") }))).toContain(
+        "cannot end before its last position starts",
+      );
+    });
+  });
+
+  describe("align_positions_for_employment_dates", () => {
+    const datesOf = async (employmentId: string) =>
+      (
+        await db
+          .select()
+          .from(positions)
+          .where(eq(positions.employmentId, employmentId))
+          .orderBy(positions.startOn)
+      ).map(({ startOn, endOn }) => ({ startOn, endOn }));
+
+    const updateDates = ({
+      employmentId,
+      values,
+    }: {
+      employmentId: string;
+      values: Partial<typeof employments.$inferInsert>;
+    }) => db.update(employments).set(values).where(eq(employments.id, employmentId));
+
+    test.each([
+      { endOn: new Date("2026-12-31") },
+      { endOn: new Date("2026-03-31") },
+      { startOn: new Date("2025-06-01") },
+      { startOn: new Date("2026-03-01") },
+      { startOn: new Date("2026-03-01"), endOn: new Date("2026-09-30") },
+    ])("moves the position with %p", async (values) => {
+      const employmentId = await createEmployment(db, organizationId, employeeId, {
+        endOn: new Date("2026-06-30"),
+      });
+
+      await updateDates({ employmentId, values });
+
+      expect(await datesOf(employmentId)).toEqual([
+        {
+          startOn: values.startOn ?? new Date("2026-01-01"),
+          endOn: values.endOn ?? new Date("2026-06-30"),
+        },
+      ]);
+    });
+
+    test("removes the end of the position", async () => {
+      const employmentId = await createEmployment(db, organizationId, employeeId, {
+        endOn: new Date("2026-06-30"),
+      });
+
+      await updateDates({ employmentId, values: { endOn: null } });
+
+      expect(await datesOf(employmentId)).toEqual([
+        { startOn: new Date("2026-01-01"), endOn: null },
+      ]);
+    });
+
+    test("moves only the start of the first and the end of the last position", async () => {
       const employmentId = await createEmployment(db, organizationId, employeeId);
 
       await db
         .update(positions)
-        .set({ endOn: new Date("2026-12-31") })
+        .set({ endOn: new Date("2026-06-30") })
         .where(eq(positions.employmentId, employmentId));
 
-      const [row] = await db
-        .update(employments)
-        .set({ endOn: new Date("2026-12-31") })
-        .where(eq(employments.id, employmentId))
-        .returning();
+      await db.insert(positions).values({
+        organizationId,
+        employmentId,
+        startOn: new Date("2026-07-01"),
+        workingTime: WorkingTime.UNSTEADY,
+        workingScheduleId: await createWorkingSchedule(db, organizationId),
+      });
 
-      expect(row?.endOn).toEqual(new Date("2026-12-31"));
-    });
+      await updateDates({
+        employmentId,
+        values: { startOn: new Date("2026-02-01"), endOn: new Date("2026-12-31") },
+      });
 
-    test("rejects an entry after the start of a position", async () => {
-      const employmentId = await createEmployment(db, organizationId, employeeId);
-
-      const error = await db
-        .update(employments)
-        .set({ startOn: new Date("2026-02-01") })
-        .where(eq(employments.id, employmentId))
-        .catch((e: unknown) => e);
-
-      expect(causeMessage(error)).toContain("must contain the dates of its positions");
+      expect(await datesOf(employmentId)).toEqual([
+        { startOn: new Date("2026-02-01"), endOn: new Date("2026-06-30") },
+        { startOn: new Date("2026-07-01"), endOn: new Date("2026-12-31") },
+      ]);
     });
   });
 });
