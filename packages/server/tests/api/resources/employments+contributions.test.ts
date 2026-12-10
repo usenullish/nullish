@@ -1,4 +1,5 @@
-import { describe } from "bun:test";
+import { describe, expect, test } from "bun:test";
+import { eq } from "drizzle-orm";
 import { assertNonNullish } from "@usenullish/nullish-common";
 import { ApiSchema } from "@usenullish/nullish-schema/server";
 import {
@@ -12,7 +13,6 @@ import {
   insertEmployment,
   ResourceTest,
   testCreate,
-  testDelete,
   testList,
   workingScheduleIdOf,
 } from "./_test-utils";
@@ -93,12 +93,60 @@ describe("employment contributions", () => {
     invalid: { contribution: "pension" },
   });
 
-  testDelete({
-    context,
-    schema,
-    rootPath: "/payroll/employment-contributions",
-    resourceKey: "contribution",
-    parent,
-    seed,
+  describe("delete", () => {
+    const rootPath = "/payroll/employment-contributions";
+
+    const exists = async (id: string): Promise<boolean> => {
+      const rows = await context.db
+        .select({ id: contributions.id })
+        .from(contributions)
+        .where(eq(contributions.id, id));
+      return rows.length > 0;
+    };
+
+    test("answers 401 without a session", async () => {
+      const id = await seed(await parent());
+
+      const response = await context.request({ path: `${rootPath}/${id}`, method: "DELETE" });
+
+      expect(response.status).toBe(401);
+      expect(await exists(id)).toBe(true);
+    });
+
+    test("deletes the item", async () => {
+      const id = await seed(await parent());
+
+      const response = await context.request({
+        path: `${rootPath}/${id}`,
+        method: "DELETE",
+        user: context.owner,
+      });
+
+      expect(response.status).toBe(204);
+      expect(await exists(id)).toBe(false);
+    });
+
+    test("answers 404 to a user outside the organization", async () => {
+      const id = await seed(await parent());
+
+      const response = await context.request({
+        path: `${rootPath}/${id}`,
+        method: "DELETE",
+        user: context.outsider,
+      });
+
+      expect(response.status).toBe(404);
+      expect(await exists(id)).toBe(true);
+    });
+
+    test("answers 400 for an invalid id", async () => {
+      const response = await context.request({
+        path: `${rootPath}/not-a-uuid`,
+        method: "DELETE",
+        user: context.owner,
+      });
+
+      expect(response.status).toBe(400);
+    });
   });
 });
