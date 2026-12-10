@@ -9,6 +9,7 @@ import { date } from "../_temporal";
 import { currencyValue } from "../_currency";
 import { employmentIdReference, positionIdReference } from "./employments";
 import { employeeBankRelationIdReferenceOptional } from "./bank";
+import { batchIdReference } from "./batches";
 import { wageTypeIdReference } from "./wage-types";
 import { contributionPayer } from "./contributions";
 import { organizationContributionRateIdReference } from "./organization-contribution-rates";
@@ -37,6 +38,7 @@ export const PayslipsSchema = PayrollSchema.table(
   {
     id: primaryKey(),
     organizationId: organizationIdReference(),
+    batchId: batchIdReference(),
     employmentId: employmentIdReference(),
     positionId: positionIdReference(),
     bankRelationId: employeeBankRelationIdReferenceOptional(),
@@ -56,6 +58,7 @@ export const PayslipsSchema = PayrollSchema.table(
       organizationId: table.organizationId,
       tableName: "payslips",
     }),
+    pg.index("payslips_batch_idx").on(table.batchId),
     pg.index("payslips_employment_idx").on(table.employmentId),
     pg.index("payslips_position_idx").on(table.positionId),
     pg.check("payslips_end_after_start", sql`${table.endOn} >= ${table.startOn}`),
