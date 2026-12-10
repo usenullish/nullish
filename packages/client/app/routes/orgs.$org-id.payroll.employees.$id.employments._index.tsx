@@ -1,7 +1,5 @@
 import type { Route } from "./+types/orgs.$org-id.payroll.employees.$id.employments._index";
-import { isNullish } from "@usenullish/nullish-common";
-import { EmploymentsServer } from "~/context/server/employees+employments.server";
-import { PositionsServer } from "~/context/server/employments+positions.server";
+import { loadEmploymentPositions } from "~/context/loaders/employment.loader.server";
 import { WorkingSchedulesServer } from "~/context/server/working-schedules.server";
 import { EmployeeTabs } from "~/components/payroll/employees/tabs/employee-tabs";
 import { Employment } from "~/components/payroll/employees/employments/employment";
@@ -16,19 +14,10 @@ export const handle: BreadcrumbHandle = {
 };
 
 export const loader = async (args: Route.LoaderArgs) => {
-  const [latest, workingSchedules] = await Promise.all([
-    EmploymentsServer.create().getLatestEmployment(args),
+  const [{ employment, positions }, workingSchedules] = await Promise.all([
+    loadEmploymentPositions(args),
     WorkingSchedulesServer.create().listAll(args),
   ]);
-
-  const [employment] = latest?.data ?? [];
-
-  const positions = isNullish(employment)
-    ? undefined
-    : await PositionsServer.create().listPositionsByEmploymentId({
-        args,
-        employmentId: employment.id,
-      });
 
   return { employment, positions, workingSchedules };
 };

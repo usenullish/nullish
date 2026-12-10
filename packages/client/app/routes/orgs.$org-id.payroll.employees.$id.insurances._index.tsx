@@ -1,8 +1,5 @@
 import type { Route } from "./+types/orgs.$org-id.payroll.employees.$id.insurances._index";
-import { isNullish } from "@usenullish/nullish-common";
-import { EmploymentsServer } from "~/context/server/employees+employments.server";
-import { EmploymentContributionsServer } from "~/context/server/employments+contributions.server";
-import { IndividualContributionAmountsServer } from "~/context/server/employments+individual-contribution-amounts.server";
+import { loadEmploymentInsurances } from "~/context/loaders/employment.loader.server";
 import { ContributionRateSummariesServer } from "~/context/server/contribution-rate-summaries.server";
 import { EmployeeTabs } from "~/components/payroll/employees/tabs/employee-tabs";
 import { Insurances } from "~/components/payroll/employees/insurances/insurances";
@@ -18,27 +15,9 @@ export const handle: BreadcrumbHandle = {
 };
 
 export const loader = async (args: Route.LoaderArgs) => {
-  const [latest, rates] = await Promise.all([
-    EmploymentsServer.create().getLatestEmployment(args),
+  const [{ employment, contributions, amounts }, rates] = await Promise.all([
+    loadEmploymentInsurances(args),
     ContributionRateSummariesServer.create().listAll(args),
-  ]);
-
-  const [employment] = latest?.data ?? [];
-
-  if (isNullish(employment)) {
-    return { employment, rates, contributions: undefined, amounts: undefined };
-  }
-
-  // TODO: needs review
-  const [contributions, amounts] = await Promise.all([
-    EmploymentContributionsServer.create().listAllByEmploymentId({
-      args,
-      employmentId: employment.id,
-    }),
-    IndividualContributionAmountsServer.create().listIndividualContributionAmountsByEmploymentId({
-      args,
-      employmentId: employment.id,
-    }),
   ]);
 
   return { employment, rates, contributions, amounts };

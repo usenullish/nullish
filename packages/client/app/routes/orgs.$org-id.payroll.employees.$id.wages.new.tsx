@@ -1,7 +1,7 @@
 import type { Route } from "./+types/orgs.$org-id.payroll.employees.$id.wages.new";
+import { loadLatestEmployment } from "~/context/loaders/employment.loader.server";
 import { isNullish } from "@usenullish/nullish-common";
 import { Navigate } from "react-router";
-import { EmploymentsServer } from "~/context/server/employees+employments.server";
 import { WageTypeSummariesServer } from "~/context/server/wage-type-summaries.server";
 import { NewWage } from "~/components/payroll/employees/wages/new-wage";
 import { useEmployee } from "~/context/contexts/employee.context";
@@ -21,12 +21,10 @@ export const handle: RouteHandle = {
 };
 
 export const loader = async (args: Route.LoaderArgs) => {
-  const [latest, wageTypes] = await Promise.all([
-    EmploymentsServer.create().getLatestEmployment(args),
+  const [employment, wageTypes] = await Promise.all([
+    loadLatestEmployment(args),
     WageTypeSummariesServer.create().listAll(args),
   ]);
-
-  const [employment] = latest?.data ?? [];
 
   return { employment, wageTypes };
 };

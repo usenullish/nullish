@@ -1,11 +1,8 @@
 import type { Route } from "./+types/orgs.$org-id.payroll.employees.$id.insurances.new";
+import { loadAvailableInsurances } from "~/context/loaders/employment.loader.server";
 import { isNullish } from "@usenullish/nullish-common";
 import { Navigate } from "react-router";
-import { EmploymentsServer } from "~/context/server/employees+employments.server";
-import { EmploymentContributionsServer } from "~/context/server/employments+contributions.server";
-import { ContributionRateSummariesServer } from "~/context/server/contribution-rate-summaries.server";
 import { NewInsurance } from "~/components/payroll/employees/insurances/new-insurance";
-import { insuranceKey, insurancesFromRates } from "~/lib/utils/insurances";
 import { useEmployee } from "~/context/contexts/employee.context";
 import { useOrganization } from "~/context/contexts/organization.context";
 import type { RouteHandle } from "~/kit/router/route-handle";
@@ -23,29 +20,7 @@ export const handle: RouteHandle = {
 };
 
 export const loader = async (args: Route.LoaderArgs) => {
-  const [latest, rates] = await Promise.all([
-    EmploymentsServer.create().getLatestEmployment(args),
-    ContributionRateSummariesServer.create().listAll(args),
-  ]);
-
-  const [employment] = latest?.data ?? [];
-
-  if (isNullish(employment)) {
-    return { employment, insurances: [] };
-  }
-
-  const contributions = await EmploymentContributionsServer.create().listAllByEmploymentId({
-    args,
-    employmentId: employment.id,
-  });
-
-  const taken = (contributions?.data ?? []).map(insuranceKey);
-
-  const insurances = insurancesFromRates(rates?.data ?? []).filter(
-    (insurance) => !taken.includes(insuranceKey(insurance)),
-  );
-
-  return { employment, insurances };
+  return await loadAvailableInsurances(args);
 };
 
 // /orgs/:orgId/payroll/employees/:id/insurances/new
