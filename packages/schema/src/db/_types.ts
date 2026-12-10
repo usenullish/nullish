@@ -54,6 +54,7 @@ interface Db {
     EmploymentContributions: typeof DbSchema.Payroll.EmploymentContributions.EmploymentContributionsSchema;
     IndividualContributionAmounts: typeof DbSchema.Payroll.IndividualContributionAmounts.IndividualContributionAmountsSchema;
     OrganizationContributionRates: typeof DbSchema.Payroll.OrganizationContributionRates.OrganizationContributionRatesSchema;
+    Batches: typeof DbSchema.Payroll.Batches.BatchesSchema;
   };
   Metering: {
     LlmUsages: typeof DbSchema.Metering.LlmUsages.LlmUsagesSchema;
