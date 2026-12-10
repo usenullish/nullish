@@ -1,0 +1,728 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
+import { drizzle } from "drizzle-orm/bun-sql";
+import { SQL as BunSQL } from "bun";
+import type { Nullable } from "@usenullish/nullish-common";
+import { envDbUrl } from "@usenullish/nullish-env";
+import {
+  changePosition,
+  createBatch,
+  createEmployee,
+  createEmployeeBankRelation,
+  createEmployment,
+  createOrganization,
+  createPayslip,
+  createWage,
+  resetDb,
+  seedUser,
+  wageTypeIdByCode,
+} from "../../../../_test-utils";
+import {
+  listBatchWages,
+  listEmploymentsToDraft,
+} from "../../../../../src/jobs/workers/draft-payslips/_helpers/drafts";
+
+const client = new BunSQL(envDbUrl());
+const db = drizzle({ client });
+
+const march = { startOn: new Date("2026-03-01"), endOn: new Date("2026-03-31") };
+
+describe("drafts helpers", () => {
+  let organizationId: string;
+  let monthlySalaryId: string;
+
+  beforeAll(async () => {
+    await resetDb({ db });
+    await seedUser({ db });
+  });
+
+  afterAll(async () => {
+    await resetDb({ db });
+    await client.close();
+  });
+
+  beforeEach(async () => {
+    organizationId = await createOrganization({ db, withAddress: false });
+    monthlySalaryId = await wageTypeIdByCode({ db, organizationId, code: "1000" });
+  });
+
+  const hire = async ({
+    employeeId,
+    startOn = new Date("2025-01-01"),
+    endOn = null,
+  }: { employeeId?: string; startOn?: Date; endOn?: Nullable<Date> } = {}) => {
+    const id = employeeId ?? (await createEmployee({ db, organizationId }));
+    const { employmentId, positionId } = await createEmployment({
+      db,
+      organizationId,
+      employeeId: id,
+      startOn,
+      endOn,
+    });
+    return { employeeId: id, employmentId, positionId };
+  };
+
+  describe("listEmploymentsToDraft", () => {
+    const list = ({ id = organizationId }: { id?: string } = {}) =>
+      db.transaction((tx) => listEmploymentsToDraft({ tx, organizationId: id, batch: march }));
+
+    const listedEmploymentIds = async () =>
+      (await list()).map(({ employment }) => employment.id).toSorted();
+
+    describe("employments", () => {
+      test("returns nothing without employments", async () => {
+        expect(await list()).toEqual([]);
+      });
+
+      test("returns the employment with its position and no bank account", async () => {
+        const { employeeId, employmentId, positionId } = await hire();
+
+        const [draft, ...rest] = await list();
+
+        expect(rest).toHaveLength(0);
+        expect(draft?.positionId).toBe(positionId);
+        expect(draft?.bankRelationId).toBeNull();
+        expect(draft?.employment).toMatchObject({
+          id: employmentId,
+          organizationId,
+          employeeId,
+          startOn: new Date("2025-01-01"),
+          endOn: null,
+        });
+      });
+
+      test("returns every employment of the month once", async () => {
+        const first = await hire();
+        const second = await hire();
+        const third = await hire();
+
+        expect(await listedEmploymentIds()).toEqual(
+          [first.employmentId, second.employmentId, third.employmentId].toSorted(),
+        );
+      });
+
+      test("returns an employment ending on the first day of the month", async () => {
+        const { employmentId } = await hire({ endOn: new Date("2026-03-01") });
+
+        expect(await listedEmploymentIds()).toEqual([employmentId]);
+      });
+
+      test("returns an employment starting on the last day of the month", async () => {
+        const { employmentId } = await hire({ startOn: new Date("2026-03-31") });
+
+        expect(await listedEmploymentIds()).toEqual([employmentId]);
+      });
+
+      test("returns an employment within the month", async () => {
+        const { employmentId } = await hire({
+          startOn: new Date("2026-03-05"),
+          endOn: new Date("2026-03-20"),
+        });
+
+        expect(await listedEmploymentIds()).toEqual([employmentId]);
+      });
+
+      test("returns an employment ending after the month", async () => {
+        const { employmentId } = await hire({ endOn: new Date("2026-12-31") });
+
+        expect(await listedEmploymentIds()).toEqual([employmentId]);
+      });
+
+      test("skips an employment ending on the day before the month", async () => {
+        await hire({ endOn: new Date("2026-02-28") });
+
+        expect(await list()).toEqual([]);
+      });
+
+      test("skips an employment starting on the day after the month", async () => {
+        await hire({ startOn: new Date("2026-04-01") });
+
+        expect(await list()).toEqual([]);
+      });
+
+      test("returns both employments of an employee leaving and coming back in the month", async () => {
+        const first = await hire({ endOn: new Date("2026-03-10") });
+        const second = await hire({
+          employeeId: first.employeeId,
+          startOn: new Date("2026-03-20"),
+        });
+
+        expect(await listedEmploymentIds()).toEqual(
+          [first.employmentId, second.employmentId].toSorted(),
+        );
+      });
+
+      test("skips the employments of another organization", async () => {
+        const otherOrganizationId = await createOrganization({ db, withAddress: false });
+        await createEmployment({
+          db,
+          organizationId: otherOrganizationId,
+          employeeId: await createEmployee({ db, organizationId: otherOrganizationId }),
+        });
+        const { employmentId } = await hire();
+
+        expect(await listedEmploymentIds()).toEqual([employmentId]);
+      });
+
+      test("returns the employments of the given organization only", async () => {
+        await hire();
+        const otherOrganizationId = await createOrganization({ db, withAddress: false });
+        const { employmentId } = await createEmployment({
+          db,
+          organizationId: otherOrganizationId,
+          employeeId: await createEmployee({ db, organizationId: otherOrganizationId }),
+        });
+
+        const listed = await list({ id: otherOrganizationId });
+
+        expect(listed.map(({ employment }) => employment.id)).toEqual([employmentId]);
+      });
+    });
+
+    describe("position", () => {
+      test("returns the position starting latest in the month", async () => {
+        const { employmentId, positionId } = await hire();
+        const newPositionId = await changePosition({
+          db,
+          organizationId,
+          employmentId,
+          positionId,
+          startOn: new Date("2026-03-20"),
+        });
+
+        const [draft, ...rest] = await list();
+
+        expect(rest).toHaveLength(0);
+        expect(draft?.positionId).toBe(newPositionId);
+      });
+
+      test("returns the position changed on the first day of the month", async () => {
+        const { employmentId, positionId } = await hire();
+        const newPositionId = await changePosition({
+          db,
+          organizationId,
+          employmentId,
+          positionId,
+          startOn: new Date("2026-03-01"),
+        });
+
+        const [draft] = await list();
+
+        expect(draft?.positionId).toBe(newPositionId);
+      });
+
+      test("returns the position changed on the last day of the month", async () => {
+        const { employmentId, positionId } = await hire();
+        const newPositionId = await changePosition({
+          db,
+          organizationId,
+          employmentId,
+          positionId,
+          startOn: new Date("2026-03-31"),
+        });
+
+        const [draft] = await list();
+
+        expect(draft?.positionId).toBe(newPositionId);
+      });
+
+      test("returns the position of the month when the next one starts after it", async () => {
+        const { employmentId, positionId } = await hire();
+        await changePosition({
+          db,
+          organizationId,
+          employmentId,
+          positionId,
+          startOn: new Date("2026-04-01"),
+        });
+
+        const [draft] = await list();
+
+        expect(draft?.positionId).toBe(positionId);
+      });
+
+      test("returns the position of the month when the previous one ended before it", async () => {
+        const { employmentId, positionId } = await hire();
+        const newPositionId = await changePosition({
+          db,
+          organizationId,
+          employmentId,
+          positionId,
+          startOn: new Date("2026-02-15"),
+        });
+
+        const [draft] = await list();
+
+        expect(draft?.positionId).toBe(newPositionId);
+      });
+
+      test("returns the latest of three positions in the month", async () => {
+        const { employmentId, positionId } = await hire();
+        const secondPositionId = await changePosition({
+          db,
+          organizationId,
+          employmentId,
+          positionId,
+          startOn: new Date("2026-03-10"),
+        });
+        const thirdPositionId = await changePosition({
+          db,
+          organizationId,
+          employmentId,
+          positionId: secondPositionId,
+          startOn: new Date("2026-03-20"),
+        });
+
+        const [draft, ...rest] = await list();
+
+        expect(rest).toHaveLength(0);
+        expect(draft?.positionId).toBe(thirdPositionId);
+      });
+
+      test("returns the position of each employment", async () => {
+        const first = await hire();
+        const second = await hire();
+
+        const listed = await list();
+
+        expect(
+          listed
+            .map(({ employment, positionId }) => ({ employmentId: employment.id, positionId }))
+            .toSorted((a, b) => a.employmentId.localeCompare(b.employmentId)),
+        ).toEqual(
+          [
+            { employmentId: first.employmentId, positionId: first.positionId },
+            { employmentId: second.employmentId, positionId: second.positionId },
+          ].toSorted((a, b) => a.employmentId.localeCompare(b.employmentId)),
+        );
+      });
+    });
+
+    describe("bank account", () => {
+      test("returns the active account of the employee", async () => {
+        const { employeeId } = await hire();
+        const bankRelationId = await createEmployeeBankRelation({ db, organizationId, employeeId });
+
+        const [draft] = await list();
+
+        expect(draft?.bankRelationId).toBe(bankRelationId);
+      });
+
+      test("returns no account when the only one is disabled", async () => {
+        const { employeeId } = await hire();
+        await createEmployeeBankRelation({
+          db,
+          organizationId,
+          employeeId,
+          disabledAt: new Date("2026-01-01"),
+        });
+
+        const [draft] = await list();
+
+        expect(draft?.bankRelationId).toBeNull();
+      });
+
+      test("returns the active account next to disabled ones, once", async () => {
+        const { employeeId } = await hire();
+        await createEmployeeBankRelation({
+          db,
+          organizationId,
+          employeeId,
+          disabledAt: new Date("2025-01-01"),
+        });
+        await createEmployeeBankRelation({
+          db,
+          organizationId,
+          employeeId,
+          disabledAt: new Date("2026-01-01"),
+        });
+        const bankRelationId = await createEmployeeBankRelation({ db, organizationId, employeeId });
+
+        const [draft, ...rest] = await list();
+
+        expect(rest).toHaveLength(0);
+        expect(draft?.bankRelationId).toBe(bankRelationId);
+      });
+
+      test("returns the account of each employee", async () => {
+        const first = await hire();
+        const second = await hire();
+        const firstBankRelationId = await createEmployeeBankRelation({
+          db,
+          organizationId,
+          employeeId: first.employeeId,
+        });
+        const secondBankRelationId = await createEmployeeBankRelation({
+          db,
+          organizationId,
+          employeeId: second.employeeId,
+        });
+
+        const listed = await list();
+
+        expect(
+          Object.fromEntries(
+            listed.map(({ employment, bankRelationId }) => [employment.id, bankRelationId]),
+          ),
+        ).toEqual({
+          [first.employmentId]: firstBankRelationId,
+          [second.employmentId]: secondBankRelationId,
+        });
+      });
+
+      test("returns the account of the employee for both employments of a comeback", async () => {
+        const first = await hire({ endOn: new Date("2026-03-10") });
+        await hire({ employeeId: first.employeeId, startOn: new Date("2026-03-20") });
+        const bankRelationId = await createEmployeeBankRelation({
+          db,
+          organizationId,
+          employeeId: first.employeeId,
+        });
+
+        const listed = await list();
+
+        expect(listed.map(({ bankRelationId: id }) => id)).toEqual([
+          bankRelationId,
+          bankRelationId,
+        ]);
+      });
+
+      test("returns the positions with several positions and accounts once per employment", async () => {
+        const { employeeId, employmentId, positionId } = await hire();
+        const newPositionId = await changePosition({
+          db,
+          organizationId,
+          employmentId,
+          positionId,
+          startOn: new Date("2026-03-20"),
+        });
+        await createEmployeeBankRelation({
+          db,
+          organizationId,
+          employeeId,
+          disabledAt: new Date("2026-01-01"),
+        });
+        const bankRelationId = await createEmployeeBankRelation({ db, organizationId, employeeId });
+
+        const listed = await list();
+
+        expect(listed).toHaveLength(1);
+        expect(listed[0]?.positionId).toBe(newPositionId);
+        expect(listed[0]?.bankRelationId).toBe(bankRelationId);
+      });
+    });
+
+    describe("payslips", () => {
+      const marchBatch = async () => createBatch({ db, organizationId });
+
+      test("skips an employment with a payslip in the month", async () => {
+        const { employmentId, positionId } = await hire();
+        await createPayslip({
+          db,
+          organizationId,
+          batchId: await marchBatch(),
+          employmentId,
+          positionId,
+        });
+
+        expect(await list()).toEqual([]);
+      });
+
+      test("skips an employment with a payslip for part of the month", async () => {
+        const { employmentId, positionId } = await hire();
+        await createPayslip({
+          db,
+          organizationId,
+          batchId: await marchBatch(),
+          employmentId,
+          positionId,
+          startOn: new Date("2026-03-20"),
+          endOn: new Date("2026-03-31"),
+        });
+
+        expect(await list()).toEqual([]);
+      });
+
+      test("skips an employment with a payslip on the last day of the month only", async () => {
+        const { employmentId, positionId } = await hire();
+        await createPayslip({
+          db,
+          organizationId,
+          batchId: await marchBatch(),
+          employmentId,
+          positionId,
+          startOn: new Date("2026-03-31"),
+          endOn: new Date("2026-03-31"),
+        });
+
+        expect(await list()).toEqual([]);
+      });
+
+      test("skips an employment with a payslip in another batch of the month", async () => {
+        const { employmentId, positionId } = await hire();
+        await marchBatch();
+        await createPayslip({
+          db,
+          organizationId,
+          batchId: await marchBatch(),
+          employmentId,
+          positionId,
+        });
+
+        expect(await list()).toEqual([]);
+      });
+
+      test("returns an employment with a payslip in the previous month only", async () => {
+        const { employmentId, positionId } = await hire();
+        await createPayslip({
+          db,
+          organizationId,
+          batchId: await createBatch({
+            db,
+            organizationId,
+            startOn: new Date("2026-02-01"),
+            endOn: new Date("2026-02-28"),
+          }),
+          employmentId,
+          positionId,
+          startOn: new Date("2026-02-01"),
+          endOn: new Date("2026-02-28"),
+        });
+
+        expect(await listedEmploymentIds()).toEqual([employmentId]);
+      });
+
+      test("returns an employment with a payslip in the next month only", async () => {
+        const { employmentId, positionId } = await hire();
+        await createPayslip({
+          db,
+          organizationId,
+          batchId: await createBatch({
+            db,
+            organizationId,
+            startOn: new Date("2026-04-01"),
+            endOn: new Date("2026-04-30"),
+          }),
+          employmentId,
+          positionId,
+          startOn: new Date("2026-04-01"),
+          endOn: new Date("2026-04-30"),
+        });
+
+        expect(await listedEmploymentIds()).toEqual([employmentId]);
+      });
+
+      test("returns the other employments of a batch with payslips", async () => {
+        const paid = await hire();
+        const forgotten = await hire();
+        await createPayslip({
+          db,
+          organizationId,
+          batchId: await marchBatch(),
+          employmentId: paid.employmentId,
+          positionId: paid.positionId,
+        });
+
+        expect(await listedEmploymentIds()).toEqual([forgotten.employmentId]);
+      });
+
+      test("returns the new employment of an employee paid in the month for the previous one", async () => {
+        const first = await hire({ endOn: new Date("2026-03-10") });
+        const second = await hire({
+          employeeId: first.employeeId,
+          startOn: new Date("2026-03-20"),
+        });
+        await createPayslip({
+          db,
+          organizationId,
+          batchId: await marchBatch(),
+          employmentId: first.employmentId,
+          positionId: first.positionId,
+          startOn: new Date("2026-03-01"),
+          endOn: new Date("2026-03-10"),
+        });
+
+        expect(await listedEmploymentIds()).toEqual([second.employmentId]);
+      });
+    });
+  });
+
+  describe("listBatchWages", () => {
+    const list = ({ employmentIds }: { employmentIds: [string, ...string[]] }) =>
+      db.transaction((tx) => listBatchWages({ tx, employmentIds, batch: march }));
+
+    const listedWageIds = async ({ employmentIds }: { employmentIds: [string, ...string[]] }) =>
+      (await list({ employmentIds })).map(({ id }) => id).toSorted();
+
+    const addWage = ({
+      employmentId,
+      startOn = new Date("2025-01-01"),
+      endOn = null,
+      unitPrice,
+      currency,
+    }: {
+      employmentId: string;
+      startOn?: Date;
+      endOn?: Nullable<Date>;
+      unitPrice?: bigint;
+      currency?: string;
+    }) =>
+      createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: monthlySalaryId,
+        startOn,
+        endOn,
+        unitPrice,
+        currency,
+      });
+
+    test("returns nothing without wages", async () => {
+      const { employmentId } = await hire();
+
+      expect(await list({ employmentIds: [employmentId] })).toEqual([]);
+    });
+
+    test("returns the wage with its values", async () => {
+      const { employmentId } = await hire();
+      const childAllowanceId = await wageTypeIdByCode({ db, organizationId, code: "3000" });
+      const wageId = await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: childAllowanceId,
+        startOn: new Date("2025-06-01"),
+        quantity: 2,
+        unitPrice: 21_500n,
+      });
+
+      const [wage, ...rest] = await list({ employmentIds: [employmentId] });
+
+      expect(rest).toHaveLength(0);
+      expect(wage).toMatchObject({
+        id: wageId,
+        organizationId,
+        employmentId,
+        wageTypeId: childAllowanceId,
+        startOn: new Date("2025-06-01"),
+        endOn: null,
+        quantity: 2,
+        unitPrice: 21_500n,
+        currency: "CHF",
+      });
+    });
+
+    test("returns a wage without end", async () => {
+      const { employmentId } = await hire();
+      const wageId = await addWage({ employmentId });
+
+      expect(await listedWageIds({ employmentIds: [employmentId] })).toEqual([wageId]);
+    });
+
+    test("returns a wage ending on the first day of the month", async () => {
+      const { employmentId } = await hire();
+      const wageId = await addWage({ employmentId, endOn: new Date("2026-03-01") });
+
+      expect(await listedWageIds({ employmentIds: [employmentId] })).toEqual([wageId]);
+    });
+
+    test("returns a wage starting on the last day of the month", async () => {
+      const { employmentId } = await hire();
+      const wageId = await addWage({ employmentId, startOn: new Date("2026-03-31") });
+
+      expect(await listedWageIds({ employmentIds: [employmentId] })).toEqual([wageId]);
+    });
+
+    test("returns a wage within the month", async () => {
+      const { employmentId } = await hire();
+      const wageId = await addWage({
+        employmentId,
+        startOn: new Date("2026-03-05"),
+        endOn: new Date("2026-03-20"),
+      });
+
+      expect(await listedWageIds({ employmentIds: [employmentId] })).toEqual([wageId]);
+    });
+
+    test("skips a wage ending on the day before the month", async () => {
+      const { employmentId } = await hire();
+      await addWage({ employmentId, endOn: new Date("2026-02-28") });
+
+      expect(await list({ employmentIds: [employmentId] })).toEqual([]);
+    });
+
+    test("skips a wage starting on the day after the month", async () => {
+      const { employmentId } = await hire();
+      await addWage({ employmentId, startOn: new Date("2026-04-01") });
+
+      expect(await list({ employmentIds: [employmentId] })).toEqual([]);
+    });
+
+    test("returns both wages of a raise during the month", async () => {
+      const { employmentId } = await hire();
+      const before = await addWage({ employmentId, endOn: new Date("2026-03-19") });
+      const after = await addWage({
+        employmentId,
+        startOn: new Date("2026-03-20"),
+        unitPrice: 660_000n,
+      });
+
+      expect(await listedWageIds({ employmentIds: [employmentId] })).toEqual(
+        [before, after].toSorted(),
+      );
+    });
+
+    test("returns only the wage of the month next to the previous and next ones", async () => {
+      const { employmentId } = await hire();
+      await addWage({ employmentId, endOn: new Date("2026-02-28") });
+      const current = await addWage({
+        employmentId,
+        startOn: new Date("2026-03-01"),
+        endOn: new Date("2026-03-31"),
+      });
+      await addWage({ employmentId, startOn: new Date("2026-04-01") });
+
+      expect(await listedWageIds({ employmentIds: [employmentId] })).toEqual([current]);
+    });
+
+    test("returns the wages of every given employment", async () => {
+      const first = await hire();
+      const second = await hire();
+      const firstWageId = await addWage({ employmentId: first.employmentId });
+      const secondWageId = await addWage({ employmentId: second.employmentId });
+
+      expect(
+        await listedWageIds({ employmentIds: [first.employmentId, second.employmentId] }),
+      ).toEqual([firstWageId, secondWageId].toSorted());
+    });
+
+    test("skips the wages of the employments not given", async () => {
+      const first = await hire();
+      const second = await hire();
+      const firstWageId = await addWage({ employmentId: first.employmentId });
+      await addWage({ employmentId: second.employmentId });
+
+      expect(await listedWageIds({ employmentIds: [first.employmentId] })).toEqual([firstWageId]);
+    });
+
+    test("returns a wage in a foreign currency", async () => {
+      const { employmentId } = await hire();
+      await addWage({ employmentId, currency: "EUR" });
+
+      const [wage] = await list({ employmentIds: [employmentId] });
+
+      expect(wage?.currency).toBe("EUR");
+    });
+
+    test("returns a wage outside the employment", async () => {
+      const { employmentId } = await hire({ startOn: new Date("2026-03-15") });
+      const wageId = await addWage({
+        employmentId,
+        startOn: new Date("2026-03-01"),
+        endOn: new Date("2026-03-10"),
+      });
+
+      expect(await listedWageIds({ employmentIds: [employmentId] })).toEqual([wageId]);
+    });
+  });
+});

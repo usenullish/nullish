@@ -1,0 +1,63 @@
+import { assertArrayExactlyOne } from "@usenullish/nullish-common";
+import { selectMany, type Tx } from "@usenullish/nullish-db";
+import { DbSchema } from "@usenullish/nullish-schema/db";
+import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
+import { eq } from "drizzle-orm";
+import type { LockStrength } from "drizzle-orm/pg-core";
+
+type SelectBatch = Records["Payroll"]["Batches"]["Select"];
+type SelectPayslip = Records["Payroll"]["Payslips"]["Select"];
+type InsertPayslip = Records["Payroll"]["Payslips"]["Insert"];
+type SelectPayslipLine = Records["Payroll"]["PayslipLines"]["Select"];
+type InsertPayslipLine = Records["Payroll"]["PayslipLines"]["Insert"];
+
+export type InsertPayslipValues = InsertPayslip & Pick<SelectPayslip, "organizationId">;
+export type InsertPayslipLineValues = InsertPayslipLine &
+  Pick<SelectPayslipLine, "organizationId" | "payslipId">;
+
+const batchesTable = DbSchema.Payroll.Batches.BatchesSchema;
+const payslipsTable = DbSchema.Payroll.Payslips.PayslipsSchema;
+const payslipLinesTable = DbSchema.Payroll.Payslips.PayslipLinesSchema;
+
+export const getBatch = async ({
+  tx,
+  id,
+  lock,
+}: { tx: Tx; lock?: LockStrength } & Pick<SelectBatch, "id">): Promise<SelectBatch> => {
+  const batches = await selectMany({
+    tx,
+    table: batchesTable,
+    schema: RecordsSchema.Payroll.BatchesSchema.SelectBatchesSchema,
+    where: eq(batchesTable.id, id),
+    lock,
+  });
+
+  assertArrayExactlyOne(batches);
+
+  const [batch] = batches;
+  return batch;
+};
+
+export const insertPayslips = async ({
+  tx,
+  values,
+}: {
+  tx: Tx;
+  values: [InsertPayslipValues, ...InsertPayslipValues[]];
+}): Promise<SelectPayslip[]> => {
+  const payslips = await tx.insert(payslipsTable).values(values).returning();
+
+  return payslips.map((payslip) =>
+    RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.parse(payslip),
+  );
+};
+
+export const insertPayslipLines = async ({
+  tx,
+  values,
+}: {
+  tx: Tx;
+  values: [InsertPayslipLineValues, ...InsertPayslipLineValues[]];
+}): Promise<void> => {
+  await tx.insert(payslipLinesTable).values(values.map((line) => ({ ...line, amount: 0n })));
+};
