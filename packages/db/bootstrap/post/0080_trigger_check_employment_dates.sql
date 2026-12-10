@@ -24,5 +24,6 @@ END;
 $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER enforce_employment_dates
-BEFORE UPDATE OF start_on, end_on ON payroll.employments FOR EACH ROW
+BEFORE UPDATE OF start_on,
+end_on ON payroll.employments FOR EACH ROW
 EXECUTE FUNCTION payroll.check_employment_dates ();

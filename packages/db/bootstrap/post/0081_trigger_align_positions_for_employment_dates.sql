@@ -33,7 +33,8 @@ END;
 $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER align_positions_after_employment_dates_update
-AFTER UPDATE OF start_on, end_on ON payroll.employments FOR EACH ROW WHEN (
+AFTER UPDATE OF start_on,
+end_on ON payroll.employments FOR EACH ROW WHEN (
   OLD.start_on IS DISTINCT FROM NEW.start_on
   OR OLD.end_on IS DISTINCT FROM NEW.end_on
 )
