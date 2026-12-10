@@ -1,8 +1,8 @@
 import { type DbUserContextArgs } from "@usenullish/nullish-db";
 import { type Records } from "@usenullish/nullish-schema/records";
 import { type Result, tryCatch } from "@usenullish/nullish-common";
-import { getPosition, insertPosition, updatePosition } from "../../_helpers/positions";
-import { ServiceContext } from "../../../_service/service";
+import { getPosition, insertPosition, updatePosition } from "../_helpers/positions";
+import { ServiceContext } from "../../_service/service";
 
 type Position = Records["Payroll"]["Positions"]["Select"];
 type InsertPosition = Records["Payroll"]["Positions"]["Insert"];

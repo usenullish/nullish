@@ -5,8 +5,8 @@ import {
   getIndividualContributionAmount,
   insertIndividualContributionAmount,
   updateIndividualContributionAmount,
-} from "../../_helpers/individual-contribution-amounts";
-import { ServiceContext } from "../../../_service/service";
+} from "../_helpers/individual-contribution-amounts";
+import { ServiceContext } from "../../_service/service";
 
 type IndividualContributionAmount = Records["Payroll"]["IndividualContributionAmounts"]["Select"];
 type InsertIndividualContributionAmount =
