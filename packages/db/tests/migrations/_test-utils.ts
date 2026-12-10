@@ -74,6 +74,7 @@ export const employmentContributions =
   DbSchema.Payroll.EmploymentContributions.EmploymentContributionsSchema;
 export const individualContributionAmounts =
   DbSchema.Payroll.IndividualContributionAmounts.IndividualContributionAmountsSchema;
+export const batches = DbSchema.Payroll.Batches.BatchesSchema;
 export const payslips = DbSchema.Payroll.Payslips.PayslipsSchema;
 export const payslipJournalEntries = DbSchema.Payroll.PayslipJournal.PayslipJournalEntriesSchema;
 export const payslipLines = DbSchema.Payroll.Payslips.PayslipLinesSchema;
@@ -712,6 +713,19 @@ export const createWage = async (
   return row.id;
 };
 
+export const createBatch = async (
+  db: TestDb,
+  organizationId: string,
+  {
+    startOn = new Date("2026-01-01"),
+    endOn = new Date("2026-01-31"),
+  }: { startOn?: Date; endOn?: Date } = {},
+): Promise<string> => {
+  const [row] = await db.insert(batches).values({ organizationId, startOn, endOn }).returning();
+  assertNonNullish(row);
+  return row.id;
+};
+
 export const createPayslip = async (
   db: TestDb,
   organizationId: string,
@@ -721,13 +735,29 @@ export const createPayslip = async (
     endOn = new Date("2026-01-31"),
     currency = "CHF",
     exchangeRate = 1,
-  }: { startOn?: Date; endOn?: Date; currency?: string; exchangeRate?: number } = {},
+    batchId,
+  }: {
+    startOn?: Date;
+    endOn?: Date;
+    currency?: string;
+    exchangeRate?: number;
+    batchId?: string;
+  } = {},
 ): Promise<string> => {
   const { id: positionId } = await positionOf(db, employmentId);
 
   const [row] = await db
     .insert(payslips)
-    .values({ organizationId, employmentId, positionId, startOn, endOn, currency, exchangeRate })
+    .values({
+      organizationId,
+      batchId: batchId ?? (await createBatch(db, organizationId, { startOn, endOn })),
+      employmentId,
+      positionId,
+      startOn,
+      endOn,
+      currency,
+      exchangeRate,
+    })
     .returning();
   assertNonNullish(row);
   return row.id;
