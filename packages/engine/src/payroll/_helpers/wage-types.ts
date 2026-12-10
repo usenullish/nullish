@@ -61,8 +61,7 @@ const insertContributions = async ({
     });
 };
 
-// TODO: findWageTypeById
-export const findWageType = async ({
+export const findWageTypeById = async ({
   tx,
   id,
 }: {
@@ -84,7 +83,10 @@ export const findWageType = async ({
     return undefined;
   }
 
-  const contributions = await listContributions({ tx, wageTypeId: wageType.id });
+  const contributions = await listContributions({
+    tx,
+    wageTypeId: wageType.id,
+  });
 
   return CompositesSchema.WageTypesSchema.SelectWageTypesSchema.parse({
     ...wageType,

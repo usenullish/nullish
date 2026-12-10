@@ -10,7 +10,7 @@ import type {
 } from "../../store";
 import {
   deleteWageType,
-  findWageType,
+  findWageTypeById,
   insertWageType,
   updateWageType,
 } from "../_helpers/wage-types";
@@ -38,7 +38,7 @@ export class DbWageTypes
   find({ pKey: id }: { pKey: SelectWageType["id"] }): Promise<Result<Option<SelectWageType>>> {
     return tryCatch(async () => {
       return await this._withAuth<Option<SelectWageType>>(async (tx) => {
-        return await findWageType({ tx, id });
+        return await findWageTypeById({ tx, id });
       });
     });
   }
