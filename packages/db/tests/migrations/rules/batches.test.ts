@@ -59,16 +59,16 @@ describe("batches", () => {
       .catch((e: unknown) => e);
 
   describe("check_batches_dates", () => {
-    const moveEndOn = () =>
+    const moveToFebruary = () =>
       db
         .update(batches)
-        .set({ endOn: new Date("2026-02-28") })
+        .set({ startOn: new Date("2026-02-01"), endOn: new Date("2026-02-28") })
         .where(eq(batches.id, batchId))
         .returning()
         .catch((e: unknown) => e);
 
     test("changes the dates of a batch without payslips", async () => {
-      const result = await moveEndOn();
+      const result = await moveToFebruary();
 
       expect(Array.isArray(result) ? result[0]?.endOn : undefined).toEqual(new Date("2026-02-28"));
     });
@@ -76,7 +76,191 @@ describe("batches", () => {
     test("rejects changing the dates of a batch with payslips", async () => {
       await createBatchPayslip();
 
-      expect(causeMessage(await moveEndOn())).toContain("cannot change once it has payslips");
+      expect(causeMessage(await moveToFebruary())).toContain("cannot change once it has payslips");
+    });
+  });
+
+  describe("batches_calendar_month", () => {
+    test("rejects a batch not starting on the first of a month", async () => {
+      const error = await createBatch(db, organizationId, {
+        startOn: new Date("2026-01-02"),
+        endOn: new Date("2026-01-31"),
+      }).catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("batches_calendar_month");
+    });
+
+    test("rejects a batch not ending on the last day of its month", async () => {
+      const error = await createBatch(db, organizationId, {
+        startOn: new Date("2026-01-01"),
+        endOn: new Date("2026-02-28"),
+      }).catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("batches_calendar_month");
+    });
+
+    test("accepts February", async () => {
+      const id = await createBatch(db, organizationId, {
+        startOn: new Date("2026-02-01"),
+        endOn: new Date("2026-02-28"),
+      });
+
+      expect(id).toBeString();
+    });
+
+    test("accepts February of a leap year", async () => {
+      const id = await createBatch(db, organizationId, {
+        startOn: new Date("2028-02-01"),
+        endOn: new Date("2028-02-29"),
+      });
+
+      expect(id).toBeString();
+    });
+
+    test("accepts a month of 30 days", async () => {
+      const id = await createBatch(db, organizationId, {
+        startOn: new Date("2026-04-01"),
+        endOn: new Date("2026-04-30"),
+      });
+
+      expect(id).toBeString();
+    });
+
+    test("accepts a month of 31 days", async () => {
+      const id = await createBatch(db, organizationId, {
+        startOn: new Date("2026-03-01"),
+        endOn: new Date("2026-03-31"),
+      });
+
+      expect(id).toBeString();
+    });
+
+    test("accepts December", async () => {
+      const id = await createBatch(db, organizationId, {
+        startOn: new Date("2026-12-01"),
+        endOn: new Date("2026-12-31"),
+      });
+
+      expect(id).toBeString();
+    });
+
+    test("accepts January", async () => {
+      const id = await createBatch(db, organizationId, {
+        startOn: new Date("2027-01-01"),
+        endOn: new Date("2027-01-31"),
+      });
+
+      expect(id).toBeString();
+    });
+
+    test("rejects February of a leap year ending on the 28th", async () => {
+      const error = await createBatch(db, organizationId, {
+        startOn: new Date("2028-02-01"),
+        endOn: new Date("2028-02-28"),
+      }).catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("batches_calendar_month");
+    });
+
+    test("rejects a month of 31 days ending on the 30th", async () => {
+      const error = await createBatch(db, organizationId, {
+        startOn: new Date("2026-03-01"),
+        endOn: new Date("2026-03-30"),
+      }).catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("batches_calendar_month");
+    });
+
+    test("rejects a month ending on the first of the next month", async () => {
+      const error = await createBatch(db, organizationId, {
+        startOn: new Date("2026-03-01"),
+        endOn: new Date("2026-04-01"),
+      }).catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("batches_calendar_month");
+    });
+
+    test("rejects a month of 30 days ending on the 1st of the next month", async () => {
+      const error = await createBatch(db, organizationId, {
+        startOn: new Date("2026-04-01"),
+        endOn: new Date("2026-05-01"),
+      }).catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("batches_calendar_month");
+    });
+
+    test("rejects a single day", async () => {
+      const error = await createBatch(db, organizationId, {
+        startOn: new Date("2026-03-01"),
+        endOn: new Date("2026-03-01"),
+      }).catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("batches_calendar_month");
+    });
+
+    test("rejects a batch over two months", async () => {
+      const error = await createBatch(db, organizationId, {
+        startOn: new Date("2026-03-01"),
+        endOn: new Date("2026-04-30"),
+      }).catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("batches_calendar_month");
+    });
+
+    test("rejects a batch over a year", async () => {
+      const error = await createBatch(db, organizationId, {
+        startOn: new Date("2026-01-01"),
+        endOn: new Date("2026-12-31"),
+      }).catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("batches_calendar_month");
+    });
+
+    test("rejects a batch starting on the last day of a month", async () => {
+      const error = await createBatch(db, organizationId, {
+        startOn: new Date("2026-03-31"),
+        endOn: new Date("2026-04-30"),
+      }).catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("batches_calendar_month");
+    });
+
+    test("rejects December ending in the next year", async () => {
+      const error = await createBatch(db, organizationId, {
+        startOn: new Date("2026-12-01"),
+        endOn: new Date("2027-01-31"),
+      }).catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("batches_calendar_month");
+    });
+
+    test("rejects a batch ending before it starts", async () => {
+      const error = await createBatch(db, organizationId, {
+        startOn: new Date("2026-03-01"),
+        endOn: new Date("2026-02-28"),
+      }).catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("batches_calendar_month");
+    });
+
+    test("rejects moving a batch to dates that are not a calendar month", async () => {
+      const error = await db
+        .update(batches)
+        .set({ endOn: new Date("2026-03-30") })
+        .where(eq(batches.id, batchId))
+        .catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("batches_calendar_month");
+    });
+
+    test("moves a batch to another calendar month", async () => {
+      const [row] = await db
+        .update(batches)
+        .set({ startOn: new Date("2026-04-01"), endOn: new Date("2026-04-30") })
+        .where(eq(batches.id, batchId))
+        .returning();
+
+      expect(row?.endOn).toEqual(new Date("2026-04-30"));
     });
   });
 
