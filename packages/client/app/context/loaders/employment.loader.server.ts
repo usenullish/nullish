@@ -90,3 +90,4 @@ export const loadAvailableInsurances = async (args: LoaderFunctionArgs) => {
 
   return { employment, insurances };
 };
+
