@@ -1700,6 +1700,15 @@ const I18nEmployeesSchema = z.strictObject({
   }),
   working_time: z.strictObject({ steady: z.string(), unsteady: z.string() }),
   employment: z.strictObject({ since: z.string(), from: z.string(), left: z.string() }),
+  wizard: z.strictObject({
+    employee: z.string(),
+    bank: z.string(),
+    employment: z.string(),
+    ready: z.string(),
+    add_another: z.string(),
+  }),
+  wizard_done: z.strictObject({ employee: z.string(), bank: z.string() }),
+  wizard_next: z.strictObject({ employee: z.string(), bank: z.string(), employment: z.string() }),
 });
 
 const I18nEmployee_bank_relationsSchema = z.strictObject({
