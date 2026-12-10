@@ -1,58 +1,57 @@
-import { type DbUserContextArgs } from "@usenullish/nullish-db";
+import type { DbUserContextArgs, Tx } from "@usenullish/nullish-db";
 import { type Records } from "@usenullish/nullish-schema/records";
-import { type Result, tryCatch } from "@usenullish/nullish-common";
+import type { LockStrength } from "drizzle-orm/pg-core";
 import { getPosition, insertPosition, updatePosition } from "../_helpers/positions";
-import { ServiceContext } from "../../_service/service";
+import { StartEndService } from "./_start-end";
 
 type Position = Records["Payroll"]["Positions"]["Select"];
 type InsertPosition = Records["Payroll"]["Positions"]["Insert"];
 
+type ChangePositionValues = Omit<InsertPosition, "endOn">;
+
 export type ChangePositionServiceArgs = DbUserContextArgs & { positionId: Position["id"] };
 
-export class ChangePositionService extends ServiceContext {
-  readonly #positionId: Position["id"];
-
+export class ChangePositionService extends StartEndService<Position, ChangePositionValues> {
   private constructor({ positionId, ...rest }: ChangePositionServiceArgs) {
-    super(rest);
-
-    this.#positionId = positionId;
+    super({ id: positionId, ...rest });
   }
 
   static create(args: ChangePositionServiceArgs): ChangePositionService {
     return new this(args);
   }
 
-  change({ values }: { values: Omit<InsertPosition, "endOn"> }): Promise<Result<Position>> {
-    return tryCatch(async () => {
-      return await this._withAuth(async (tx) => {
-        const position = await getPosition({
-          tx,
-          id: this.#positionId,
-          lock: "no key update",
-        });
-
-        await updatePosition({
-          tx,
-          id: position.id,
-          values: { endOn: this.#dayBefore(values.startOn) },
-        });
-
-        return await insertPosition({
-          tx,
-          values: {
-            ...values,
-            organizationId: position.organizationId,
-            employmentId: position.employmentId,
-          },
-        });
-      });
-    });
+  protected _get(args: { tx: Tx; id: Position["id"]; lock: LockStrength }): Promise<Position> {
+    return getPosition(args);
   }
 
-  // TODO: duplicated and to be replaced
-  #dayBefore(date: Date): Date {
-    const dayBefore = new Date(date);
-    dayBefore.setUTCDate(dayBefore.getUTCDate() - 1);
-    return dayBefore;
+  protected _updateEndOn({
+    tx,
+    id,
+    endOn,
+  }: {
+    tx: Tx;
+    id: Position["id"];
+    endOn: Date;
+  }): Promise<Position> {
+    return updatePosition({ tx, id, values: { endOn } });
+  }
+
+  protected _insert({
+    tx,
+    current,
+    values,
+  }: {
+    tx: Tx;
+    current: Position;
+    values: ChangePositionValues;
+  }): Promise<Position> {
+    return insertPosition({
+      tx,
+      values: {
+        ...values,
+        organizationId: current.organizationId,
+        employmentId: current.employmentId,
+      },
+    });
   }
 }
