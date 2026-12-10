@@ -1,0 +1,235 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
+import { drizzle } from "drizzle-orm/bun-sql";
+import { SQL as BunSQL } from "bun";
+import { and, eq } from "drizzle-orm";
+import { assertNonNullish, type Nullable } from "@usenullish/nullish-common";
+import { envDbUrl } from "@usenullish/nullish-env";
+import { BatchStatus, CivilStatus, DbSchema, LegalSex } from "@usenullish/nullish-schema/db";
+import { getBatch, listWageCurrencies } from "../../../src/payroll/_helpers/batches";
+import {
+  createOrganization,
+  insertEmployment,
+  resetDb,
+  seedUsers,
+  TEST_MISSING_ID,
+  TEST_OTHER_USER_ID,
+  TEST_USER_ID,
+  workingScheduleIdOf,
+} from "../../_test-utils";
+
+const client = new BunSQL(envDbUrl());
+const db = drizzle({ client });
+
+const batches = DbSchema.Payroll.Batches.BatchesSchema;
+const employees = DbSchema.Payroll.Employees.EmployeesSchema;
+const wageTypes = DbSchema.Payroll.WageTypes.WageTypesSchema;
+const wages = DbSchema.Payroll.Wages.WagesSchema;
+
+const march = { startOn: new Date("2026-03-01"), endOn: new Date("2026-03-31") };
+
+describe("payroll/_helpers/batches", () => {
+  let organizationId: string;
+
+  beforeAll(async () => {
+    await resetDb(db);
+    await seedUsers(db);
+  });
+
+  afterAll(async () => {
+    await resetDb(db);
+    await client.close();
+  });
+
+  beforeEach(async () => {
+    organizationId = await createOrganization(db, TEST_USER_ID);
+  });
+
+  const createEmployment = async ({ id = organizationId }: { id?: string } = {}) => {
+    const [employee] = await db
+      .insert(employees)
+      .values({
+        organizationId: id,
+        lastName: "Muster",
+        firstName: "Anne",
+        legalSex: LegalSex.FEMALE,
+        bornOn: new Date("1990-01-01"),
+        nationality: "CH",
+        civilStatus: CivilStatus.SINGLE,
+        postalCode: "3000",
+        city: "Bern",
+        country: "CH",
+        language: "de",
+      })
+      .returning();
+    assertNonNullish(employee);
+
+    return insertEmployment({
+      db,
+      organizationId: id,
+      employeeId: employee.id,
+      startOn: new Date("2024-01-01"),
+      workingScheduleId: await workingScheduleIdOf(db, id),
+    });
+  };
+
+  const createWage = async ({
+    id = organizationId,
+    employmentId,
+    startOn = new Date("2024-01-01"),
+    endOn = null,
+    currency = "CHF",
+  }: {
+    id?: string;
+    employmentId: string;
+    startOn?: Date;
+    endOn?: Nullable<Date>;
+    currency?: string;
+  }) => {
+    const [wageType] = await db
+      .select({ id: wageTypes.id })
+      .from(wageTypes)
+      .where(and(eq(wageTypes.organizationId, id), eq(wageTypes.code, "1000")));
+    assertNonNullish(wageType);
+
+    await db.insert(wages).values({
+      organizationId: id,
+      employmentId,
+      wageTypeId: wageType.id,
+      startOn,
+      endOn,
+      quantity: 1,
+      unitPrice: 600_000n,
+      currency,
+    });
+  };
+
+  const insertBatch = async ({
+    id = organizationId,
+    startOn = march.startOn,
+    endOn = march.endOn,
+  }: { id?: string; startOn?: Date; endOn?: Date } = {}) => {
+    const [row] = await db
+      .insert(batches)
+      .values({ organizationId: id, startOn, endOn })
+      .returning();
+    assertNonNullish(row);
+    return row.id;
+  };
+
+  describe("getBatch", () => {
+    test("returns the batch", async () => {
+      const batchId = await insertBatch();
+
+      const batch = await db.transaction((tx) => getBatch({ tx, id: batchId }));
+
+      expect(batch).toMatchObject({
+        id: batchId,
+        organizationId,
+        status: BatchStatus.OPEN,
+        ...march,
+      });
+    });
+
+    test("returns a closed batch", async () => {
+      const batchId = await insertBatch();
+      await db.update(batches).set({ status: BatchStatus.CLOSED }).where(eq(batches.id, batchId));
+
+      const batch = await db.transaction((tx) => getBatch({ tx, id: batchId }));
+
+      expect(batch.status).toBe(BatchStatus.CLOSED);
+    });
+
+    test("returns the given batch among others", async () => {
+      await insertBatch();
+      const aprilId = await insertBatch({
+        startOn: new Date("2026-04-01"),
+        endOn: new Date("2026-04-30"),
+      });
+
+      const batch = await db.transaction((tx) => getBatch({ tx, id: aprilId }));
+
+      expect(batch.id).toBe(aprilId);
+      expect(batch.startOn).toEqual(new Date("2026-04-01"));
+    });
+
+    test("throws for a missing batch", async () => {
+      await expect(db.transaction((tx) => getBatch({ tx, id: TEST_MISSING_ID }))).rejects.toThrow();
+    });
+  });
+
+  describe("listWageCurrencies", () => {
+    const list = ({ id = organizationId }: { id?: string } = {}) =>
+      db.transaction((tx) => listWageCurrencies({ tx, organizationId: id, batch: march }));
+
+    test("returns nothing without wages", async () => {
+      expect(await list()).toEqual([]);
+    });
+
+    test("returns the currency of a wage of the month", async () => {
+      await createWage({ employmentId: await createEmployment() });
+
+      expect(await list()).toEqual(["CHF"]);
+    });
+
+    test("returns each currency once", async () => {
+      await createWage({ employmentId: await createEmployment() });
+      await createWage({ employmentId: await createEmployment() });
+      await createWage({ employmentId: await createEmployment(), currency: "EUR" });
+      await createWage({ employmentId: await createEmployment(), currency: "EUR" });
+
+      expect((await list()).toSorted()).toEqual(["CHF", "EUR"]);
+    });
+
+    test("returns the currency of a wage ending on the first day of the month", async () => {
+      await createWage({
+        employmentId: await createEmployment(),
+        endOn: new Date("2026-03-01"),
+        currency: "EUR",
+      });
+
+      expect(await list()).toEqual(["EUR"]);
+    });
+
+    test("returns the currency of a wage starting on the last day of the month", async () => {
+      await createWage({
+        employmentId: await createEmployment(),
+        startOn: new Date("2026-03-31"),
+        currency: "EUR",
+      });
+
+      expect(await list()).toEqual(["EUR"]);
+    });
+
+    test("skips a wage ending before the month", async () => {
+      await createWage({
+        employmentId: await createEmployment(),
+        endOn: new Date("2026-02-28"),
+        currency: "EUR",
+      });
+
+      expect(await list()).toEqual([]);
+    });
+
+    test("skips a wage starting after the month", async () => {
+      await createWage({
+        employmentId: await createEmployment(),
+        startOn: new Date("2026-04-01"),
+        currency: "EUR",
+      });
+
+      expect(await list()).toEqual([]);
+    });
+
+    test("skips the wages of another organization", async () => {
+      const otherOrganizationId = await createOrganization(db, TEST_OTHER_USER_ID);
+      await createWage({
+        id: otherOrganizationId,
+        employmentId: await createEmployment({ id: otherOrganizationId }),
+        currency: "EUR",
+      });
+      await createWage({ employmentId: await createEmployment() });
+
+      expect(await list()).toEqual(["CHF"]);
+    });
+  });
+});

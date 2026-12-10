@@ -3,6 +3,7 @@ export enum TriggeredJobKey {
   Migration = "migration",
   Mail = "mail",
   Export = "export",
+  DraftPayslips = "draft-payslips",
 }
 
 export enum MailJobType {

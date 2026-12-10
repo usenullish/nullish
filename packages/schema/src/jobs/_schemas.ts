@@ -4,6 +4,7 @@ import * as MigrationsSchema from "./schemas/migrations";
 import * as PdfCleanupSchema from "./schemas/pdf-cleanup";
 import * as MailsSchema from "./schemas/mails";
 import * as ExportsSchema from "./schemas/exports";
+import * as DraftPayslipsSchema from "./schemas/draft-payslips";
 
 const JobsSchema = {
   PdfInvoicesSchema,
@@ -11,6 +12,7 @@ const JobsSchema = {
   PdfCleanupSchema,
   MailsSchema,
   ExportsSchema,
+  DraftPayslipsSchema,
   CommonSchema,
 };
 
