@@ -3,9 +3,7 @@
   "version": "10",
   "dialect": "postgres",
   "id": "e636e5ce-410b-4172-b207-9a797eda3a3a",
-  "prevIds": [
-    "c9f8f3cd-1562-40a1-8338-2af3ac3dfdb2"
-  ],
+  "prevIds": ["c9f8f3cd-1562-40a1-8338-2af3ac3dfdb2"],
   "footprints": [],
   "deltas": []
 }
