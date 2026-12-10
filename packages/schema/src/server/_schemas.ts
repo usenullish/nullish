@@ -4,6 +4,7 @@ import * as PeriodsSchema from "./api/periods";
 import * as PeriodsCloseSchema from "./api/periods+close";
 import * as PositionsChangeSchema from "./api/positions+change";
 import * as WagesChangeSchema from "./api/wages+change";
+import * as IndividualContributionAmountsChangeSchema from "./api/individual-contribution-amounts+change";
 import * as CurrenciesSchema from "./api/currencies";
 import * as AccountsSchema from "./api/accounts";
 import * as SystemAccountsSchema from "./api/accounts-system";
@@ -37,6 +38,8 @@ import * as EmployeeBankRelationsSchema from "./api/employees+bank-relations";
 import * as EmploymentsSchema from "./api/employees+employments";
 import * as PositionsSchema from "./api/employments+positions";
 import * as WagesSchema from "./api/employments+wages";
+import * as EmploymentContributionsSchema from "./api/employments+contributions";
+import * as IndividualContributionAmountsSchema from "./api/employments+individual-contribution-amounts";
 import * as EmploymentPositionSchema from "./api/employment-position";
 import * as EmployeeSummariesSchema from "./api/employee-summaries";
 import * as WageTypesSchema from "./api/wage-types";
@@ -93,6 +96,7 @@ const ApiSchema = {
   PeriodsClose: PeriodsCloseSchema,
   PositionsChange: PositionsChangeSchema,
   WagesChange: WagesChangeSchema,
+  IndividualContributionAmountsChange: IndividualContributionAmountsChangeSchema,
   Organizations: OrganizationsSchema,
   OrganizationsDelete: OrganizationsDeleteSchema,
   VatSettings: VatSettingsSchema,
@@ -108,6 +112,8 @@ const ApiSchema = {
   Employments: EmploymentsSchema,
   Positions: PositionsSchema,
   Wages: WagesSchema,
+  EmploymentContributions: EmploymentContributionsSchema,
+  IndividualContributionAmounts: IndividualContributionAmountsSchema,
   EmploymentPosition: EmploymentPositionSchema,
   EmployeeSummaries: EmployeeSummariesSchema,
   WageTypes: WageTypesSchema,

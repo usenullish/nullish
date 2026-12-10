@@ -374,6 +374,87 @@ interface Api {
       ChangeWageResponse: z.infer<typeof ApiSchema.WagesChange.ChangeWageResponseSchema>;
     };
   };
+  EmploymentContributions: {
+    Server: {
+      GetEmploymentContributionsRequest: z.input<
+        typeof ApiSchema.EmploymentContributions.GetEmploymentContributionsRequestSchema
+      >;
+      GetEmploymentContributionsResponse: z.input<
+        typeof ApiSchema.EmploymentContributions.GetEmploymentContributionsResponseSchema
+      >;
+      CreateEmploymentContributionRequest: typeof ApiSchema.EmploymentContributions.CreateEmploymentContributionRequestSchema;
+      CreateEmploymentContributionResponse: z.input<
+        typeof ApiSchema.EmploymentContributions.CreateEmploymentContributionResponseSchema
+      >;
+    };
+    Client: {
+      EmploymentContribution: z.infer<
+        typeof ApiSchema.EmploymentContributions.EmploymentContributionResponseSchema
+      >;
+      GetEmploymentContributionsResponse: z.infer<
+        typeof ApiSchema.EmploymentContributions.GetEmploymentContributionsResponseSchema
+      >;
+      CreateEmploymentContributionBody: z.infer<
+        typeof ApiSchema.EmploymentContributions.CreateEmploymentContributionRequestSchema
+      >;
+      CreateEmploymentContributionResponse: z.infer<
+        typeof ApiSchema.EmploymentContributions.CreateEmploymentContributionResponseSchema
+      >;
+    };
+  };
+  IndividualContributionAmounts: {
+    Server: {
+      GetIndividualContributionAmountsRequest: z.input<
+        typeof ApiSchema.IndividualContributionAmounts.GetIndividualContributionAmountsRequestSchema
+      >;
+      GetIndividualContributionAmountsResponse: z.input<
+        typeof ApiSchema.IndividualContributionAmounts.GetIndividualContributionAmountsResponseSchema
+      >;
+      GetIndividualContributionAmountResponse: z.input<
+        typeof ApiSchema.IndividualContributionAmounts.GetIndividualContributionAmountResponseSchema
+      >;
+      CreateIndividualContributionAmountRequest: typeof ApiSchema.IndividualContributionAmounts.CreateIndividualContributionAmountRequestSchema;
+      CreateIndividualContributionAmountResponse: z.input<
+        typeof ApiSchema.IndividualContributionAmounts.CreateIndividualContributionAmountResponseSchema
+      >;
+      UpdateIndividualContributionAmountRequest: typeof ApiSchema.IndividualContributionAmounts.UpdateIndividualContributionAmountRequestSchema;
+      UpdateIndividualContributionAmountResponse: z.input<
+        typeof ApiSchema.IndividualContributionAmounts.UpdateIndividualContributionAmountResponseSchema
+      >;
+    };
+    Client: {
+      GetIndividualContributionAmountsFilters: z.infer<
+        typeof ApiSchema.IndividualContributionAmounts.GetIndividualContributionAmountsFiltersSchema
+      >;
+      IndividualContributionAmount: z.infer<
+        typeof ApiSchema.IndividualContributionAmounts.IndividualContributionAmountResponseSchema
+      >;
+      GetIndividualContributionAmountsResponse: z.infer<
+        typeof ApiSchema.IndividualContributionAmounts.GetIndividualContributionAmountsResponseSchema
+      >;
+      GetIndividualContributionAmountResponse: z.infer<
+        typeof ApiSchema.IndividualContributionAmounts.GetIndividualContributionAmountResponseSchema
+      >;
+      CreateIndividualContributionAmountBody: z.infer<
+        typeof ApiSchema.IndividualContributionAmounts.CreateIndividualContributionAmountRequestSchema
+      >;
+      CreateIndividualContributionAmountResponse: z.infer<
+        typeof ApiSchema.IndividualContributionAmounts.CreateIndividualContributionAmountResponseSchema
+      >;
+      UpdateIndividualContributionAmountBody: z.infer<
+        typeof ApiSchema.IndividualContributionAmounts.UpdateIndividualContributionAmountRequestSchema
+      >;
+      UpdateIndividualContributionAmountResponse: z.infer<
+        typeof ApiSchema.IndividualContributionAmounts.UpdateIndividualContributionAmountResponseSchema
+      >;
+      ChangeIndividualContributionAmountBody: z.infer<
+        typeof ApiSchema.IndividualContributionAmountsChange.ChangeIndividualContributionAmountRequestSchema
+      >;
+      ChangeIndividualContributionAmountResponse: z.infer<
+        typeof ApiSchema.IndividualContributionAmountsChange.ChangeIndividualContributionAmountResponseSchema
+      >;
+    };
+  };
   EmploymentPosition: {
     Server: {
       GetEmploymentPositionsResponse: z.input<
