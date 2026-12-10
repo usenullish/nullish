@@ -2032,15 +2032,15 @@
     "text": {
       "tab": "Assicurazioni",
       "no_employment": "Ancora nessun impiego. Aggiungine prima uno, poi le assicurazioni.",
-      "no_contracts": "Ancora nessun contratto assicurativo {link}.",
-      "no_contracts_link": "configurato",
+      "no_insurances": "Ancora nessuna assicurazione {link}.",
+      "no_insurances_link": "configurata",
       "pension": "Previdenza professionale (LPP)",
       "empty": "Ancora nessuna assicurazione.",
       "edit_title": "Modifica l'importo LPP",
       "delete_title": "Eliminare questo importo LPP?",
       "delete_description": "L'importo LPP viene eliminato. Un importo coperto da un conteggio in bozza non può essere eliminato. Questa azione è irreversibile.",
-      "contract_delete_title": "Eliminare {name}?",
-      "contract_delete_description": "L'assicurazione non si applica più a questa persona."
+      "insurance_delete_title": "Eliminare {name}?",
+      "insurance_delete_description": "L'assicurazione non si applica più a questa persona."
     },
     "action": {
       "add": "Aggiungi un'assicurazione"
@@ -2073,8 +2073,8 @@
       "update_error": "L'importo LPP non è stato salvato.",
       "delete_success": "L'importo LPP è eliminato.",
       "delete_error": "L'importo LPP non è stato eliminato.",
-      "contract_delete_success": "L'assicurazione è eliminata.",
-      "contract_delete_error": "L'assicurazione non è stata eliminata."
+      "insurance_delete_success": "L'assicurazione è eliminata.",
+      "insurance_delete_error": "L'assicurazione non è stata eliminata."
     }
   }
 }

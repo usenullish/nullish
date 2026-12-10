@@ -23,7 +23,7 @@ export const readIndividualContributionAmountFormFields = ({
   };
 };
 
-export const readIndividualContributionAmountContractFormFields = ({
+export const readIndividualContributionAmountPayerAndCodeFormFields = ({
   formData,
 }: {
   formData: FormData;

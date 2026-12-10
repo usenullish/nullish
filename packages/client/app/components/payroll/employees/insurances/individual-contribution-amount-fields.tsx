@@ -26,10 +26,10 @@ type IndividualContributionAmount =
 
 export const IndividualContributionAmountFields = ({
   amount,
-  contractDisabled = false,
+  payerAndCodeDisabled = false,
 }: {
   amount?: IndividualContributionAmount;
-  contractDisabled?: boolean;
+  payerAndCodeDisabled?: boolean;
 }) => {
   const { i18n } = useI18n();
   const accountingSettings = useAccountingSettings();
@@ -70,7 +70,7 @@ export const IndividualContributionAmountFields = ({
             items={payers}
             name="payer"
             defaultValue={amount?.payer ?? ContributionPayer.EMPLOYEE}
-            disabled={contractDisabled}
+            disabled={payerAndCodeDisabled}
             required
           >
             <SelectTrigger id={fieldId("payer")} className="w-full">
@@ -92,7 +92,7 @@ export const IndividualContributionAmountFields = ({
             id={fieldId("code")}
             name="code"
             defaultValue={amount?.code ?? undefined}
-            disabled={contractDisabled}
+            disabled={payerAndCodeDisabled}
           />
         </Field>
       </div>

@@ -60,7 +60,7 @@ export const IndividualContributionAmountEdit = ({
       <FieldGroup>
         <h1 className="text-xs font-medium">{i18n.insurances.text.edit_title}</h1>
 
-        <IndividualContributionAmountFields amount={amount} contractDisabled={newPeriod} />
+        <IndividualContributionAmountFields amount={amount} payerAndCodeDisabled={newPeriod} />
 
         <IndividualContributionAmountDatesFields
           amount={amount}

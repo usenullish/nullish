@@ -6,21 +6,21 @@ import { useOrganization } from "~/context/contexts/organization.context";
 import { useEmployee } from "~/context/contexts/employee.context";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
 import { FilterSelect, ListFilters } from "~/components/core/list-filters";
-import { NoContracts } from "~/components/payroll/employees/insurances/insurance-contracts";
+import { NoInsurances } from "~/components/payroll/employees/insurances/no-insurances";
 import { InsurancesTable } from "~/components/payroll/employees/insurances/insurances-table";
-import type { Contract } from "~/context/form/employment-contributions.form";
+import type { Insurance } from "~/lib/utils/insurances";
 import { Button } from "~/ui/components/button";
 import { PayrollPath } from "~/navigation";
 import { useI18n } from "~/kit/i18n/i18n.context";
 
 export const Insurances = ({
   employment,
-  contracts,
+  insurances,
   contributions,
   amounts,
 }: {
   employment: Option<Api["Employments"]["Client"]["GetEmploymentsResponse"]["data"][number]>;
-  contracts: Contract[];
+  insurances: Insurance[];
   contributions: Api["EmploymentContributions"]["Client"]["EmploymentContribution"][];
   amounts: Api["IndividualContributionAmounts"]["Client"]["IndividualContributionAmount"][];
 }) => {
@@ -50,7 +50,7 @@ export const Insurances = ({
 
   return (
     <div className="flex flex-col gap-4">
-      {contracts.length === 0 && <NoContracts />}
+      {insurances.length === 0 && <NoInsurances />}
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <ListFilters>

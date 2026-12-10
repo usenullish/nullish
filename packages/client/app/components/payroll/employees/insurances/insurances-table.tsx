@@ -1,7 +1,7 @@
 import { isNullish, nonNullish } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
-import { ContractActions } from "~/components/payroll/employees/insurances/contract-actions";
-import { useContractName } from "~/components/payroll/employees/insurances/insurance-contracts";
+import { InsuranceActions } from "~/components/payroll/employees/insurances/insurance-actions";
+import { useInsuranceLabel } from "~/components/payroll/employees/insurances/_insurance-label.hooks";
 import { IndividualContributionAmountActions } from "~/components/payroll/employees/insurances/individual-contribution-amount-actions";
 import {
   Table,
@@ -33,9 +33,13 @@ export const InsurancesTable = ({
   const formatDate = useFormatDate();
   const formatAmount = useFormatAmount();
   const currencies = useCurrencies();
-  const contractName = useContractName();
+  const insuranceLabel = useInsuranceLabel();
 
-  const amountOf = ({ amount, currency: code, periodicity }: IndividualContributionAmount) => {
+  const formatAmountPerPeriod = ({
+    amount,
+    currency: code,
+    periodicity,
+  }: IndividualContributionAmount) => {
     const currency = currencies?.find((currency) => currency.code === code);
 
     if (isNullish(currency)) {
@@ -70,12 +74,12 @@ export const InsurancesTable = ({
           <>
             {contributions.map((contribution) => (
               <TableRow key={contribution.id}>
-                <TableCell>{contractName(contribution)}</TableCell>
+                <TableCell>{insuranceLabel(contribution)}</TableCell>
                 <TableCell />
                 <TableCell />
                 <TableCell />
                 <TableCell className="w-px">
-                  <ContractActions contribution={contribution} />
+                  <InsuranceActions contribution={contribution} />
                 </TableCell>
               </TableRow>
             ))}
@@ -86,7 +90,7 @@ export const InsurancesTable = ({
                   {i18n.insurances.text.pension}
                   {isNullish(amount.code) ? null : ` · ${amount.code}`}
                 </TableCell>
-                <TableCell className="tabular-nums">{amountOf(amount)}</TableCell>
+                <TableCell className="tabular-nums">{formatAmountPerPeriod(amount)}</TableCell>
                 <TableCell>{formatDate(amount.startOn)}</TableCell>
                 <TableCell>{nonNullish(amount.endOn) ? formatDate(amount.endOn) : null}</TableCell>
                 <TableCell className="w-px">

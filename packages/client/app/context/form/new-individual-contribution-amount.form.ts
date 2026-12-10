@@ -4,7 +4,7 @@ import { IndividualContributionAmountsService } from "~/lib/services/employments
 import { FormDatesFieldsSchema, readDatesFormFields } from "~/context/form/_employment.form";
 import {
   FormIndividualContributionAmountFieldsSchema,
-  readIndividualContributionAmountContractFormFields,
+  readIndividualContributionAmountPayerAndCodeFormFields,
   readIndividualContributionAmountFormFields,
 } from "~/context/form/_individual-contribution-amount.form";
 import type { ApiWithEmploymentIdArgs } from "~/lib/api/_employees";
@@ -23,7 +23,7 @@ export const buildUseNewIndividualContributionAmountAction = ({
     formData,
   ) => {
     const values = FormCreateIndividualContributionAmountSchema.parse({
-      ...readIndividualContributionAmountContractFormFields({ formData }),
+      ...readIndividualContributionAmountPayerAndCodeFormFields({ formData }),
       ...readDatesFormFields({ formData }),
       ...readIndividualContributionAmountFormFields({ formData }),
     });

@@ -12,12 +12,12 @@ import {
 } from "~/ui/components/select";
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { buildUseNewInsuranceAction, PENSION_INSURANCE } from "~/context/form/new-insurance.form";
-import { type Contract, contractKey } from "~/context/form/employment-contributions.form";
+import { type Insurance, insuranceKey } from "~/lib/utils/insurances";
 import {
   IndividualContributionAmountDatesFields,
   IndividualContributionAmountFields,
 } from "~/components/payroll/employees/insurances/individual-contribution-amount-fields";
-import { useContractName } from "~/components/payroll/employees/insurances/insurance-contracts";
+import { useInsuranceLabel } from "~/components/payroll/employees/insurances/_insurance-label.hooks";
 import type { ApiWithEmploymentIdArgs } from "~/lib/api/_employees";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useActionWithNotifyError } from "~/kit/data/form.hooks";
@@ -25,20 +25,20 @@ import { buildFormSubmit } from "~/kit/utils/form.utils";
 
 export const NewInsurance = ({
   employmentId,
-  contracts,
+  insurances,
   redirectTo,
 }: ApiWithEmploymentIdArgs & {
-  contracts: Contract[];
+  insurances: Insurance[];
   redirectTo: Pick<NavigateProps, "to" | "state">;
 }) => {
   const { i18n } = useI18n();
-  const contractName = useContractName();
+  const insuranceLabel = useInsuranceLabel();
   const id = useId();
 
-  const [insurance, setInsurance] = useState<Nullable<string>>(null);
+  const [selected, setSelected] = useState<Nullable<string>>(null);
 
   const createAction = useActionWithNotifyError({
-    action: buildUseNewInsuranceAction({ employmentId, contracts }),
+    action: buildUseNewInsuranceAction({ employmentId, insurances }),
     errorMsg: i18n.insurances.toast.create_error,
   });
 
@@ -51,10 +51,10 @@ export const NewInsurance = ({
     return <Navigate {...redirectTo} />;
   }
 
-  const insurances = [
-    ...contracts.map((contract) => ({
-      value: contractKey(contract),
-      label: contractName(contract),
+  const options = [
+    ...insurances.map((insurance) => ({
+      value: insuranceKey(insurance),
+      label: insuranceLabel(insurance),
     })),
     { value: PENSION_INSURANCE, label: i18n.insurances.text.pension },
   ];
@@ -69,17 +69,17 @@ export const NewInsurance = ({
             {i18n.insurances.label.insurance} <span aria-hidden="true">*</span>
           </FieldLabel>
           <Select
-            items={insurances}
+            items={options}
             name="insurance"
-            value={insurance}
-            onValueChange={(value: Nullable<string>) => setInsurance(value)}
+            value={selected}
+            onValueChange={(value: Nullable<string>) => setSelected(value)}
             required
           >
             <SelectTrigger id={id} className="w-full">
               <SelectValue placeholder={i18n.insurances.label.choose} />
             </SelectTrigger>
             <SelectContent>
-              {insurances.map(({ value, label }) => (
+              {options.map(({ value, label }) => (
                 <SelectItem key={value} value={value}>
                   {label}
                 </SelectItem>
@@ -88,7 +88,7 @@ export const NewInsurance = ({
           </Select>
         </Field>
 
-        {insurance === PENSION_INSURANCE && (
+        {selected === PENSION_INSURANCE && (
           <>
             <IndividualContributionAmountFields />
 
