@@ -2032,15 +2032,15 @@
     "text": {
       "tab": "Insurances",
       "no_employment": "No employment yet. Add one first, then the insurances.",
-      "no_contracts": "No insurance contract {link} yet.",
-      "no_contracts_link": "set up",
+      "no_insurances": "No insurance {link} yet.",
+      "no_insurances_link": "set up",
       "pension": "Occupational pension (BVG)",
       "empty": "No insurance yet.",
       "edit_title": "Edit the BVG amount",
       "delete_title": "Delete this BVG amount?",
       "delete_description": "The BVG amount is deleted. An amount covered by a draft payslip cannot be deleted. This action is irreversible.",
-      "contract_delete_title": "Delete {name}?",
-      "contract_delete_description": "The insurance no longer applies to this employee."
+      "insurance_delete_title": "Delete {name}?",
+      "insurance_delete_description": "The insurance no longer applies to this employee."
     },
     "action": {
       "add": "Add an insurance"
@@ -2073,8 +2073,8 @@
       "update_error": "The BVG amount could not be saved.",
       "delete_success": "The BVG amount is deleted.",
       "delete_error": "The BVG amount could not be deleted.",
-      "contract_delete_success": "The insurance is deleted.",
-      "contract_delete_error": "The insurance could not be deleted."
+      "insurance_delete_success": "The insurance is deleted.",
+      "insurance_delete_error": "The insurance could not be deleted."
     }
   }
 }

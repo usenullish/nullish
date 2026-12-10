@@ -8,10 +8,10 @@ import {
   WageDatesFields,
   WageFields,
   WagePaid,
-  useWageValues,
   WageTypeField,
   type WageTypeSummary,
 } from "~/components/payroll/employees/wages/wage-fields";
+import { useWageValues } from "~/components/payroll/employees/wages/_wage-values.hooks";
 import type { ApiWithEmploymentIdArgs } from "~/lib/api/_employees";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";

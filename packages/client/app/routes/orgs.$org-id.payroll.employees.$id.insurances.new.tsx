@@ -5,8 +5,7 @@ import { EmploymentsServer } from "~/context/server/employees+employments.server
 import { EmploymentContributionsServer } from "~/context/server/employments+contributions.server";
 import { ContributionRateSummariesServer } from "~/context/server/contribution-rate-summaries.server";
 import { NewInsurance } from "~/components/payroll/employees/insurances/new-insurance";
-import { contractsOf } from "~/components/payroll/employees/insurances/insurance-contracts";
-import { contractKey } from "~/context/form/employment-contributions.form";
+import { insuranceKey, insurancesFromRates } from "~/lib/utils/insurances";
 import { useEmployee } from "~/context/contexts/employee.context";
 import { useOrganization } from "~/context/contexts/organization.context";
 import type { RouteHandle } from "~/kit/router/route-handle";
@@ -32,7 +31,7 @@ export const loader = async (args: Route.LoaderArgs) => {
   const [employment] = latest?.data ?? [];
 
   if (isNullish(employment)) {
-    return { employment, contracts: [] };
+    return { employment, insurances: [] };
   }
 
   const contributions = await EmploymentContributionsServer.create().listAllByEmploymentId({
@@ -40,13 +39,13 @@ export const loader = async (args: Route.LoaderArgs) => {
     employmentId: employment.id,
   });
 
-  const taken = (contributions?.data ?? []).map(contractKey);
+  const taken = (contributions?.data ?? []).map(insuranceKey);
 
-  const contracts = contractsOf(rates?.data ?? []).filter(
-    (contract) => !taken.includes(contractKey(contract)),
+  const insurances = insurancesFromRates(rates?.data ?? []).filter(
+    (insurance) => !taken.includes(insuranceKey(insurance)),
   );
 
-  return { employment, contracts };
+  return { employment, insurances };
 };
 
 // /orgs/:orgId/payroll/employees/:id/insurances/new
@@ -58,7 +57,7 @@ const NewInsurancePage = ({ loaderData }: Route.ComponentProps) => {
     path: `/employees/${employee.id}/insurances`,
   });
 
-  const { employment, contracts } = loaderData;
+  const { employment, insurances } = loaderData;
 
   if (isNullish(employment)) {
     return <Navigate to={insurancesPath} replace />;
@@ -67,7 +66,7 @@ const NewInsurancePage = ({ loaderData }: Route.ComponentProps) => {
   return (
     <NewInsurance
       employmentId={employment.id}
-      contracts={contracts}
+      insurances={insurances}
       redirectTo={{ to: insurancesPath }}
     />
   );

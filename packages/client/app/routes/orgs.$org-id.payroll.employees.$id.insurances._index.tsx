@@ -6,7 +6,7 @@ import { IndividualContributionAmountsServer } from "~/context/server/employment
 import { ContributionRateSummariesServer } from "~/context/server/contribution-rate-summaries.server";
 import { EmployeeTabs } from "~/components/payroll/employees/tabs/employee-tabs";
 import { Insurances } from "~/components/payroll/employees/insurances/insurances";
-import { contractsOf } from "~/components/payroll/employees/insurances/insurance-contracts";
+import { insurancesFromRates } from "~/lib/utils/insurances";
 import type { BreadcrumbHandle } from "~/kit/router/route-handle";
 import { PayrollPath } from "~/navigation";
 
@@ -53,7 +53,7 @@ const InsurancesPage = ({ loaderData }: Route.ComponentProps) => {
       <Insurances
         key={loaderData.employment?.id}
         employment={loaderData.employment}
-        contracts={contractsOf(loaderData.rates?.data ?? [])}
+        insurances={insurancesFromRates(loaderData.rates?.data ?? [])}
         contributions={loaderData.contributions?.data ?? []}
         amounts={loaderData.amounts?.data ?? []}
       />

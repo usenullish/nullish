@@ -2032,15 +2032,15 @@
     "text": {
       "tab": "Versicherungen",
       "no_employment": "Noch keine Anstellung. Erfasse zuerst eine, dann die Versicherungen.",
-      "no_contracts": "Noch kein Versicherungsvertrag {link}.",
-      "no_contracts_link": "eingerichtet",
+      "no_insurances": "Noch keine Versicherung {link}.",
+      "no_insurances_link": "eingerichtet",
       "pension": "Berufliche Vorsorge (BVG)",
       "empty": "Noch keine Versicherung.",
       "edit_title": "BVG-Betrag bearbeiten",
       "delete_title": "Diesen BVG-Betrag löschen?",
       "delete_description": "Der BVG-Betrag wird gelöscht. Ein Betrag, den eine Entwurfsabrechnung abdeckt, kann nicht gelöscht werden. Diese Aktion ist unwiderruflich.",
-      "contract_delete_title": "{name} löschen?",
-      "contract_delete_description": "Die Versicherung gilt nicht mehr für diese Person."
+      "insurance_delete_title": "{name} löschen?",
+      "insurance_delete_description": "Die Versicherung gilt nicht mehr für diese Person."
     },
     "action": {
       "add": "Versicherung hinzufügen"
@@ -2073,8 +2073,8 @@
       "update_error": "Der BVG-Betrag konnte nicht gespeichert werden.",
       "delete_success": "Der BVG-Betrag ist gelöscht.",
       "delete_error": "Der BVG-Betrag konnte nicht gelöscht werden.",
-      "contract_delete_success": "Die Versicherung ist gelöscht.",
-      "contract_delete_error": "Die Versicherung konnte nicht gelöscht werden."
+      "insurance_delete_success": "Die Versicherung ist gelöscht.",
+      "insurance_delete_error": "Die Versicherung konnte nicht gelöscht werden."
     }
   }
 }

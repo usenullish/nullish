@@ -5,7 +5,7 @@ import { IndividualContributionAmountsService } from "~/lib/services/employments
 import { FormDatesFieldsSchema, readDatesFormFields } from "~/context/form/_employment.form";
 import {
   FormIndividualContributionAmountFieldsSchema,
-  readIndividualContributionAmountContractFormFields,
+  readIndividualContributionAmountPayerAndCodeFormFields,
   readIndividualContributionAmountFormFields,
 } from "~/context/form/_individual-contribution-amount.form";
 
@@ -54,7 +54,7 @@ export const buildUseIndividualContributionAmountEditAction = ({
         : await service.update({
             id,
             values: FormIndividualContributionAmountEditSchema.parse({
-              ...readIndividualContributionAmountContractFormFields({ formData }),
+              ...readIndividualContributionAmountPayerAndCodeFormFields({ formData }),
               ...readDatesFormFields({ formData }),
               ...readIndividualContributionAmountFormFields({ formData }),
               version: formData.get("version"),
