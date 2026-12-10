@@ -1881,6 +1881,23 @@
       "since": "{workload} since {date}",
       "from": "From {date}",
       "left": "Left on {date}"
+    },
+    "wizard": {
+      "employee": "Employee",
+      "bank": "Bank account",
+      "employment": "Employment",
+      "ready": "{name} is part of the team",
+      "add_another": "Add someone else",
+      "finish": "Done"
+    },
+    "wizard_done": {
+      "employee": "Great, {name} joins the team",
+      "bank": "Well done, the bank account is added"
+    },
+    "wizard_next": {
+      "employee": "Who's joining the team?",
+      "bank": "Which account is the salary paid to?",
+      "employment": "When does the employment start, and at what rate?"
     }
   },
   "employee_bank_relations": {

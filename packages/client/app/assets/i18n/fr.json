@@ -1881,6 +1881,23 @@
       "since": "{workload} depuis le {date}",
       "from": "Dès le {date}",
       "left": "Parti le {date}"
+    },
+    "wizard": {
+      "employee": "Collaborateur",
+      "bank": "Compte bancaire",
+      "employment": "Emploi",
+      "ready": "{name} fait partie de l'équipe",
+      "add_another": "Ajouter quelqu'un d'autre",
+      "finish": "Terminer"
+    },
+    "wizard_done": {
+      "employee": "Parfait, {name} rejoint l'équipe",
+      "bank": "Bravo, le compte bancaire est ajouté"
+    },
+    "wizard_next": {
+      "employee": "Qui rejoint l'équipe ?",
+      "bank": "Sur quel compte le salaire est-il versé ?",
+      "employment": "Quand l'emploi commence-t-il, et à quel taux ?"
     }
   },
   "employee_bank_relations": {

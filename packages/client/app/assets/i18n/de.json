@@ -1881,6 +1881,23 @@
       "since": "{workload} seit {date}",
       "from": "Ab {date}",
       "left": "Ausgetreten am {date}"
+    },
+    "wizard": {
+      "employee": "Mitarbeitende",
+      "bank": "Bankkonto",
+      "employment": "Anstellung",
+      "ready": "{name} ist jetzt Teil des Teams",
+      "add_another": "Weitere Person hinzufügen",
+      "finish": "Fertig"
+    },
+    "wizard_done": {
+      "employee": "Perfekt, {name} ist neu im Team",
+      "bank": "Bravo, das Bankkonto ist erfasst"
+    },
+    "wizard_next": {
+      "employee": "Wer kommt neu ins Team?",
+      "bank": "Auf welches Konto wird der Lohn überwiesen?",
+      "employment": "Wann beginnt die Anstellung, und mit welchem Pensum?"
     }
   },
   "employee_bank_relations": {
