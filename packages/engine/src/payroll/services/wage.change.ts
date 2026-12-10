@@ -1,59 +1,58 @@
-import { type DbUserContextArgs } from "@usenullish/nullish-db";
+import type { DbUserContextArgs, Tx } from "@usenullish/nullish-db";
 import { type Records } from "@usenullish/nullish-schema/records";
-import { type Result, tryCatch } from "@usenullish/nullish-common";
+import type { LockStrength } from "drizzle-orm/pg-core";
 import { getWage, insertWage, updateWage } from "../_helpers/wages";
-import { ServiceContext } from "../../_service/service";
+import { StartEndService } from "./_start-end";
 
 type Wage = Records["Payroll"]["Wages"]["Select"];
 type InsertWage = Records["Payroll"]["Wages"]["Insert"];
 
+type ChangeWageValues = Omit<InsertWage, "endOn" | "wageTypeId">;
+
 export type ChangeWageServiceArgs = DbUserContextArgs & { wageId: Wage["id"] };
 
-export class ChangeWageService extends ServiceContext {
-  readonly #wageId: Wage["id"];
-
+export class ChangeWageService extends StartEndService<Wage, ChangeWageValues> {
   private constructor({ wageId, ...rest }: ChangeWageServiceArgs) {
-    super(rest);
-
-    this.#wageId = wageId;
+    super({ id: wageId, ...rest });
   }
 
   static create(args: ChangeWageServiceArgs): ChangeWageService {
     return new this(args);
   }
 
-  change({ values }: { values: Omit<InsertWage, "endOn" | "wageTypeId"> }): Promise<Result<Wage>> {
-    return tryCatch(async () => {
-      return await this._withAuth(async (tx) => {
-        const wage = await getWage({
-          tx,
-          id: this.#wageId,
-          lock: "no key update",
-        });
-
-        await updateWage({
-          tx,
-          id: wage.id,
-          values: { endOn: this.#dayBefore(values.startOn) },
-        });
-
-        return await insertWage({
-          tx,
-          values: {
-            ...values,
-            organizationId: wage.organizationId,
-            employmentId: wage.employmentId,
-            wageTypeId: wage.wageTypeId,
-          },
-        });
-      });
-    });
+  protected _get(args: { tx: Tx; id: Wage["id"]; lock: LockStrength }): Promise<Wage> {
+    return getWage(args);
   }
 
-  // TODO: duplicated and to be replaced
-  #dayBefore(date: Date): Date {
-    const dayBefore = new Date(date);
-    dayBefore.setUTCDate(dayBefore.getUTCDate() - 1);
-    return dayBefore;
+  protected _updateEndOn({
+    tx,
+    id,
+    endOn,
+  }: {
+    tx: Tx;
+    id: Wage["id"];
+    endOn: Date;
+  }): Promise<Wage> {
+    return updateWage({ tx, id, values: { endOn } });
+  }
+
+  protected _insert({
+    tx,
+    current,
+    values,
+  }: {
+    tx: Tx;
+    current: Wage;
+    values: ChangeWageValues;
+  }): Promise<Wage> {
+    return insertWage({
+      tx,
+      values: {
+        ...values,
+        organizationId: current.organizationId,
+        employmentId: current.employmentId,
+        wageTypeId: current.wageTypeId,
+      },
+    });
   }
 }

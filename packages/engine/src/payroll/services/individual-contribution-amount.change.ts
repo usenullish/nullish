@@ -1,31 +1,35 @@
-import { type DbUserContextArgs } from "@usenullish/nullish-db";
+import type { DbUserContextArgs, Tx } from "@usenullish/nullish-db";
 import { type Records } from "@usenullish/nullish-schema/records";
-import { type Result, tryCatch } from "@usenullish/nullish-common";
+import type { LockStrength } from "drizzle-orm/pg-core";
 import {
   getIndividualContributionAmount,
   insertIndividualContributionAmount,
   updateIndividualContributionAmount,
 } from "../_helpers/individual-contribution-amounts";
-import { ServiceContext } from "../../_service/service";
+import { StartEndService } from "./_start-end";
 
 type IndividualContributionAmount = Records["Payroll"]["IndividualContributionAmounts"]["Select"];
 type InsertIndividualContributionAmount =
   Records["Payroll"]["IndividualContributionAmounts"]["Insert"];
 
+type ChangeIndividualContributionAmountValues = Omit<
+  InsertIndividualContributionAmount,
+  "endOn" | "contribution" | "code" | "payer"
+>;
+
 export type ChangeIndividualContributionAmountServiceArgs = DbUserContextArgs & {
   individualContributionAmountId: IndividualContributionAmount["id"];
 };
 
-export class ChangeIndividualContributionAmountService extends ServiceContext {
-  readonly #individualContributionAmountId: IndividualContributionAmount["id"];
-
+export class ChangeIndividualContributionAmountService extends StartEndService<
+  IndividualContributionAmount,
+  ChangeIndividualContributionAmountValues
+> {
   private constructor({
     individualContributionAmountId,
     ...rest
   }: ChangeIndividualContributionAmountServiceArgs) {
-    super(rest);
-
-    this.#individualContributionAmountId = individualContributionAmountId;
+    super({ id: individualContributionAmountId, ...rest });
   }
 
   static create(
@@ -34,45 +38,45 @@ export class ChangeIndividualContributionAmountService extends ServiceContext {
     return new this(args);
   }
 
-  // TODO: duplicated change three times
-  change({
-    values,
-  }: {
-    values: Omit<InsertIndividualContributionAmount, "endOn" | "contribution" | "code" | "payer">;
-  }): Promise<Result<IndividualContributionAmount>> {
-    return tryCatch(async () => {
-      return await this._withAuth(async (tx) => {
-        const amount = await getIndividualContributionAmount({
-          tx,
-          id: this.#individualContributionAmountId,
-          lock: "no key update",
-        });
-
-        await updateIndividualContributionAmount({
-          tx,
-          id: amount.id,
-          values: { endOn: this.#dayBefore(values.startOn) },
-        });
-
-        return await insertIndividualContributionAmount({
-          tx,
-          values: {
-            ...values,
-            organizationId: amount.organizationId,
-            employmentId: amount.employmentId,
-            contribution: amount.contribution,
-            code: amount.code,
-            payer: amount.payer,
-          },
-        });
-      });
-    });
+  protected _get(args: {
+    tx: Tx;
+    id: IndividualContributionAmount["id"];
+    lock: LockStrength;
+  }): Promise<IndividualContributionAmount> {
+    return getIndividualContributionAmount(args);
   }
 
-  // TODO: duplicated and to be replaced
-  #dayBefore(date: Date): Date {
-    const dayBefore = new Date(date);
-    dayBefore.setUTCDate(dayBefore.getUTCDate() - 1);
-    return dayBefore;
+  protected _updateEndOn({
+    tx,
+    id,
+    endOn,
+  }: {
+    tx: Tx;
+    id: IndividualContributionAmount["id"];
+    endOn: Date;
+  }): Promise<IndividualContributionAmount> {
+    return updateIndividualContributionAmount({ tx, id, values: { endOn } });
+  }
+
+  protected _insert({
+    tx,
+    current,
+    values,
+  }: {
+    tx: Tx;
+    current: IndividualContributionAmount;
+    values: ChangeIndividualContributionAmountValues;
+  }): Promise<IndividualContributionAmount> {
+    return insertIndividualContributionAmount({
+      tx,
+      values: {
+        ...values,
+        organizationId: current.organizationId,
+        employmentId: current.employmentId,
+        contribution: current.contribution,
+        code: current.code,
+        payer: current.payer,
+      },
+    });
   }
 }
