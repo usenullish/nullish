@@ -1886,18 +1886,21 @@
       "employee": "Collaboratore",
       "bank": "Conto bancario",
       "employment": "Impiego",
+      "wages": "Salario",
       "ready": "{name} fa parte del team",
       "add_another": "Aggiungi un'altra persona",
       "finish": "Fine"
     },
     "wizard_done": {
       "employee": "Perfetto, {name} entra nel team",
-      "bank": "Bravo, il conto bancario è aggiunto"
+      "bank": "Bravo, il conto bancario è aggiunto",
+      "employment": "Perfetto, l'impiego è aggiunto"
     },
     "wizard_next": {
       "employee": "Chi entra nel team?",
       "bank": "Su quale conto viene versato lo stipendio?",
-      "employment": "Quando inizia l'impiego, e con quale grado di occupazione?"
+      "employment": "Quando inizia l'impiego, e con quale grado di occupazione?",
+      "wages": "Quanto guadagna {name}?"
     }
   },
   "employee_bank_relations": {
@@ -1991,6 +1994,42 @@
       "update_error": "Impossibile salvare il grado di occupazione.",
       "delete_success": "Il grado di occupazione è stato eliminato.",
       "delete_error": "Impossibile eliminare il grado di occupazione."
+    }
+  },
+  "wages": {
+    "text": {
+      "tab": "Salario",
+      "empty": "Ancora nessun salario.",
+      "no_employment": "Ancora nessun impiego. Aggiungine prima uno, poi il salario.",
+      "edit_title": "Modifica il salario",
+      "delete_title": "Eliminare questo salario?",
+      "delete_description": "Il salario viene eliminato. Un salario coperto da un conteggio in bozza non può essere eliminato. Questa azione è irreversibile.",
+      "no_wage_type": "Nessun genere di salario trovato.",
+      "paid": "L'importo versato è di {total}.",
+      "paid_quantity": "L'importo versato è di {total} ({quantity} × {amount})."
+    },
+    "action": {
+      "add": "Aggiungi un salario"
+    },
+    "state": {
+      "adding": "Aggiunta…"
+    },
+    "label": {
+      "wage_type": "Genere di salario",
+      "quantity": "Quantità",
+      "unit_price": "Importo",
+      "start_on": "Dal",
+      "end_on": "Al",
+      "status": "Stato",
+      "active": "Attivo"
+    },
+    "toast": {
+      "create_success": "Il salario è aggiunto.",
+      "create_error": "Il salario non è stato aggiunto.",
+      "update_success": "Il salario è salvato.",
+      "update_error": "Il salario non è stato salvato.",
+      "delete_success": "Il salario è eliminato.",
+      "delete_error": "Il salario non è stato eliminato."
     }
   }
 }

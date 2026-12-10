@@ -1,0 +1,91 @@
+import { nonNullish } from "@usenullish/nullish-common";
+import type { Api } from "@usenullish/nullish-schema/server";
+import { Pagination } from "~/components/core/pagination";
+import { SortableHeader } from "~/components/core/sortable-header";
+import { WageActions } from "~/components/payroll/employees/wages/wage-actions";
+import type { WageTypeSummary } from "~/components/payroll/employees/wages/wage-fields";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "~/ui/components/table";
+import { useCurrencies } from "~/context/contexts/currencies.context";
+import { useI18n } from "~/kit/i18n/i18n.context";
+import { useFormatDate } from "~/kit/format/date.hooks";
+import { useFormatAmount } from "~/kit/format/amount.hooks";
+import { useWageTypeLabel } from "~/kit/data/wage-types.hooks";
+
+type Wage = Api["Wages"]["Client"]["Wage"];
+
+export const WagesTable = ({
+  wages,
+  wagesPath,
+  wageTypes,
+}: {
+  wages: Wage[];
+  wagesPath: string;
+  wageTypes: WageTypeSummary[];
+}) => {
+  const { i18n } = useI18n();
+  const formatDate = useFormatDate();
+  const formatAmount = useFormatAmount();
+  const wageTypeLabel = useWageTypeLabel();
+  const currencies = useCurrencies();
+
+  const wageTypeOf = ({ wageTypeId }: Wage): string => {
+    const summary = wageTypes.find(({ wageType: { id } }) => id === wageTypeId);
+
+    return nonNullish(summary) ? wageTypeLabel(summary.wageType) : "";
+  };
+
+  const unitPriceOf = ({ unitPrice, currency: code }: Wage): string => {
+    const currency = currencies?.find((currency) => currency.code === code);
+
+    return nonNullish(currency) ? (formatAmount({ currency, amount: unitPrice }) ?? "") : "";
+  };
+
+  return (
+    <>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>{i18n.wages.label.wage_type}</TableHead>
+            <TableHead className="text-right">{i18n.wages.label.quantity}</TableHead>
+            <TableHead className="text-right">{i18n.wages.label.unit_price}</TableHead>
+            <SortableHeader field="startOn" label={i18n.wages.label.start_on} />
+            <TableHead>{i18n.wages.label.end_on}</TableHead>
+            <TableHead className="w-px" />
+          </TableRow>
+        </TableHeader>
+
+        <TableBody>
+          {wages.length === 0 ? (
+            <TableRow>
+              <TableCell colSpan={6} className="text-muted-foreground">
+                {i18n.wages.text.empty}
+              </TableCell>
+            </TableRow>
+          ) : (
+            wages.map((wage) => (
+              <TableRow key={wage.id}>
+                <TableCell>{wageTypeOf(wage)}</TableCell>
+                <TableCell className="text-right tabular-nums">{wage.quantity}</TableCell>
+                <TableCell className="text-right tabular-nums">{unitPriceOf(wage)}</TableCell>
+                <TableCell>{formatDate(wage.startOn)}</TableCell>
+                <TableCell>{nonNullish(wage.endOn) ? formatDate(wage.endOn) : null}</TableCell>
+                <TableCell className="w-px">
+                  <WageActions wage={wage} wagePath={`${wagesPath}/${wage.id}`} />
+                </TableCell>
+              </TableRow>
+            ))
+          )}
+        </TableBody>
+      </Table>
+
+      <Pagination count={wages.length} />
+    </>
+  );
+};

@@ -26,4 +26,14 @@ export class WageTypeSummariesServer extends ServerLoader {
       loaderWithOrgIdFn: this.#service.list,
     });
   }
+
+  async listAll(
+    args: LoaderFunctionArgs,
+  ): Promise<Option<Api["WageTypeSummaries"]["Client"]["GetWageTypeSummariesResponse"]>> {
+    return await this._loadNested({
+      args,
+      errorFallbackMsg: "Unexpected error while loading the wage types",
+      loaderWithOrgIdFn: this.#service.listAll,
+    });
+  }
 }

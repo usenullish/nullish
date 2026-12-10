@@ -1886,18 +1886,21 @@
       "employee": "Collaborateur",
       "bank": "Compte bancaire",
       "employment": "Emploi",
+      "wages": "Salaire",
       "ready": "{name} fait partie de l'équipe",
       "add_another": "Ajouter quelqu'un d'autre",
       "finish": "Terminer"
     },
     "wizard_done": {
       "employee": "Parfait, {name} rejoint l'équipe",
-      "bank": "Bravo, le compte bancaire est ajouté"
+      "bank": "Bravo, le compte bancaire est ajouté",
+      "employment": "Parfait, l'emploi est ajouté"
     },
     "wizard_next": {
       "employee": "Qui rejoint l'équipe ?",
       "bank": "Sur quel compte le salaire est-il versé ?",
-      "employment": "Quand l'emploi commence-t-il, et à quel taux ?"
+      "employment": "Quand l'emploi commence-t-il, et à quel taux ?",
+      "wages": "Combien gagne {name} ?"
     }
   },
   "employee_bank_relations": {
@@ -1991,6 +1994,42 @@
       "update_error": "Le taux n'a pas pu être enregistré.",
       "delete_success": "Le taux est supprimé.",
       "delete_error": "Le taux n'a pas pu être supprimé."
+    }
+  },
+  "wages": {
+    "text": {
+      "tab": "Salaire",
+      "empty": "Pas encore de salaire.",
+      "no_employment": "Pas encore d'emploi. Ajoute d'abord un emploi, puis le salaire.",
+      "edit_title": "Modifier le salaire",
+      "delete_title": "Supprimer ce salaire ?",
+      "delete_description": "Le salaire est supprimé. Un salaire couvert par un décompte en brouillon ne peut pas être supprimé. Cette action est irréversible.",
+      "no_wage_type": "Aucun genre de salaire trouvé.",
+      "paid": "Le montant versé est de {total}.",
+      "paid_quantity": "Le montant versé est de {total} ({quantity} × {amount})."
+    },
+    "action": {
+      "add": "Ajouter un salaire"
+    },
+    "state": {
+      "adding": "Ajout…"
+    },
+    "label": {
+      "wage_type": "Genre de salaire",
+      "quantity": "Quantité",
+      "unit_price": "Montant",
+      "start_on": "Dès le",
+      "end_on": "Jusqu'au",
+      "status": "Statut",
+      "active": "Actif"
+    },
+    "toast": {
+      "create_success": "Le salaire est ajouté.",
+      "create_error": "Le salaire n'a pas pu être ajouté.",
+      "update_success": "Le salaire est enregistré.",
+      "update_error": "Le salaire n'a pas pu être enregistré.",
+      "delete_success": "Le salaire est supprimé.",
+      "delete_error": "Le salaire n'a pas pu être supprimé."
     }
   }
 }

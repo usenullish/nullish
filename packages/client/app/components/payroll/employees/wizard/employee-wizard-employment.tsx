@@ -31,6 +31,10 @@ export const EmployeeWizardEmployment = ({
     to: employeeWizardPath({ organizationId, employeeId: employee.id, step: "ready" }),
   };
 
+  const next = {
+    to: employeeWizardPath({ organizationId, employeeId: employee.id, step: "wages" }),
+  };
+
   return (
     <EmployeeWizardStep
       organizationId={organizationId}
@@ -43,7 +47,7 @@ export const EmployeeWizardEmployment = ({
         organizationId={organizationId}
         employeeId={employee.id}
         workingSchedules={workingSchedules}
-        redirectTo={ready}
+        redirectTo={next}
         withTitle={false}
       />
     </EmployeeWizardStep>
