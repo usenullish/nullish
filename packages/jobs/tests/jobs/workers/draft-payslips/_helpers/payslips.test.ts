@@ -1,0 +1,383 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
+import { drizzle } from "drizzle-orm/bun-sql";
+import { SQL as BunSQL } from "bun";
+import { asc, eq } from "drizzle-orm";
+import { tryCatch } from "@usenullish/nullish-common";
+import { envDbUrl } from "@usenullish/nullish-env";
+import { BatchStatus, DbSchema, PayslipStatus } from "@usenullish/nullish-schema/db";
+import {
+  createBatch,
+  createEmployee,
+  createEmployeeBankRelation,
+  createEmployment,
+  createOrganization,
+  createPayslip,
+  resetDb,
+  seedUser,
+  wageTypeIdByCode,
+} from "../../../../_test-utils";
+import {
+  getBatch,
+  insertPayslipLines,
+  insertPayslips,
+} from "../../../../../src/jobs/workers/draft-payslips/_helpers/payslips";
+
+const client = new BunSQL(envDbUrl());
+const db = drizzle({ client });
+
+const batches = DbSchema.Payroll.Batches.BatchesSchema;
+const payslips = DbSchema.Payroll.Payslips.PayslipsSchema;
+const lines = DbSchema.Payroll.Payslips.PayslipLinesSchema;
+
+describe("payslips helpers", () => {
+  let organizationId: string;
+  let batchId: string;
+  let employeeId: string;
+  let employmentId: string;
+  let positionId: string;
+
+  beforeAll(async () => {
+    await resetDb({ db });
+    await seedUser({ db });
+  });
+
+  afterAll(async () => {
+    await resetDb({ db });
+    await client.close();
+  });
+
+  beforeEach(async () => {
+    organizationId = await createOrganization({ db, withAddress: false });
+    batchId = await createBatch({ db, organizationId });
+    employeeId = await createEmployee({ db, organizationId });
+    ({ employmentId, positionId } = await createEmployment({
+      db,
+      organizationId,
+      employeeId,
+      startOn: new Date("2025-01-01"),
+    }));
+  });
+
+  const payslipValues = (
+    overrides: Partial<Parameters<typeof insertPayslips>[0]["values"][0]> = {},
+  ) => ({
+    organizationId,
+    batchId,
+    employmentId,
+    positionId,
+    bankRelationId: null,
+    startOn: new Date("2026-03-01"),
+    endOn: new Date("2026-03-31"),
+    currency: "CHF",
+    exchangeRate: 1,
+    ...overrides,
+  });
+
+  const linesOfPayslip = (payslipId: string) =>
+    db.select().from(lines).where(eq(lines.payslipId, payslipId)).orderBy(asc(lines.unitPrice));
+
+  describe("getBatch", () => {
+    test("returns the batch", async () => {
+      const batch = await db.transaction((tx) => getBatch({ tx, id: batchId }));
+
+      expect(batch).toMatchObject({
+        id: batchId,
+        organizationId,
+        startOn: new Date("2026-03-01"),
+        endOn: new Date("2026-03-31"),
+        status: BatchStatus.OPEN,
+      });
+    });
+
+    test("returns the batch, locked", async () => {
+      const batch = await db.transaction((tx) =>
+        getBatch({ tx, id: batchId, lock: "no key update" }),
+      );
+
+      expect(batch.id).toBe(batchId);
+    });
+
+    test("returns a closed batch", async () => {
+      await db.update(batches).set({ status: BatchStatus.CLOSED }).where(eq(batches.id, batchId));
+
+      const batch = await db.transaction((tx) => getBatch({ tx, id: batchId }));
+
+      expect(batch.status).toBe(BatchStatus.CLOSED);
+    });
+
+    test("returns the given batch among others", async () => {
+      const aprilId = await createBatch({
+        db,
+        organizationId,
+        startOn: new Date("2026-04-01"),
+        endOn: new Date("2026-04-30"),
+      });
+
+      const batch = await db.transaction((tx) => getBatch({ tx, id: aprilId }));
+
+      expect(batch.id).toBe(aprilId);
+      expect(batch.startOn).toEqual(new Date("2026-04-01"));
+      expect(batch.endOn).toEqual(new Date("2026-04-30"));
+    });
+
+    test("rejects when the batch does not exist", async () => {
+      const result = await tryCatch(() =>
+        db.transaction((tx) => getBatch({ tx, id: crypto.randomUUID() })),
+      );
+
+      expect(result.status).toBe("error");
+    });
+  });
+
+  describe("insertPayslips", () => {
+    test("inserts a draft and returns it", async () => {
+      const [payslip, ...rest] = await db.transaction((tx) =>
+        insertPayslips({ tx, values: [payslipValues()] }),
+      );
+
+      expect(rest).toHaveLength(0);
+      expect(payslip).toMatchObject({
+        organizationId,
+        batchId,
+        employmentId,
+        positionId,
+        bankRelationId: null,
+        startOn: new Date("2026-03-01"),
+        endOn: new Date("2026-03-31"),
+        status: PayslipStatus.DRAFT,
+        currency: "CHF",
+        exchangeRate: 1,
+      });
+
+      const rows = await db.select().from(payslips).where(eq(payslips.batchId, batchId));
+      expect(rows.map(({ id }) => id)).toEqual([payslip?.id ?? ""]);
+    });
+
+    test("inserts several payslips at once", async () => {
+      const second = await createEmployment({
+        db,
+        organizationId,
+        employeeId: await createEmployee({ db, organizationId }),
+      });
+
+      const inserted = await db.transaction((tx) =>
+        insertPayslips({
+          tx,
+          values: [
+            payslipValues(),
+            payslipValues({
+              employmentId: second.employmentId,
+              positionId: second.positionId,
+            }),
+          ],
+        }),
+      );
+
+      expect(inserted.map(({ employmentId: id }) => id).toSorted()).toEqual(
+        [employmentId, second.employmentId].toSorted(),
+      );
+    });
+
+    test("inserts the bank account", async () => {
+      const bankRelationId = await createEmployeeBankRelation({ db, organizationId, employeeId });
+
+      const [payslip] = await db.transaction((tx) =>
+        insertPayslips({ tx, values: [payslipValues({ bankRelationId })] }),
+      );
+
+      expect(payslip?.bankRelationId).toBe(bankRelationId);
+    });
+
+    test("inserts the dates of an entry during the month", async () => {
+      const [payslip] = await db.transaction((tx) =>
+        insertPayslips({ tx, values: [payslipValues({ startOn: new Date("2026-03-15") })] }),
+      );
+
+      expect(payslip?.startOn).toEqual(new Date("2026-03-15"));
+      expect(payslip?.endOn).toEqual(new Date("2026-03-31"));
+    });
+
+    test("inserts a foreign currency and its rate", async () => {
+      const [payslip] = await db.transaction((tx) =>
+        insertPayslips({ tx, values: [payslipValues({ currency: "EUR", exchangeRate: 0.93 })] }),
+      );
+
+      expect(payslip?.currency).toBe("EUR");
+      expect(payslip?.exchangeRate).toBe(0.93);
+    });
+
+    test("inserts nothing when one of the payslips is rejected", async () => {
+      const result = await tryCatch(() =>
+        db.transaction((tx) =>
+          insertPayslips({
+            tx,
+            values: [payslipValues(), payslipValues({ endOn: new Date("2026-04-30") })],
+          }),
+        ),
+      );
+
+      expect(result.status).toBe("error");
+      expect(await db.select().from(payslips).where(eq(payslips.batchId, batchId))).toHaveLength(0);
+    });
+
+    test("rejects a payslip into a closed batch", async () => {
+      await db.update(batches).set({ status: BatchStatus.CLOSED }).where(eq(batches.id, batchId));
+
+      const result = await tryCatch(() =>
+        db.transaction((tx) => insertPayslips({ tx, values: [payslipValues()] })),
+      );
+
+      expect(result.status).toBe("error");
+    });
+
+    test("rejects the base currency at another rate than one", async () => {
+      const result = await tryCatch(() =>
+        db.transaction((tx) =>
+          insertPayslips({ tx, values: [payslipValues({ exchangeRate: 0.93 })] }),
+        ),
+      );
+
+      expect(result.status).toBe("error");
+    });
+  });
+
+  describe("insertPayslipLines", () => {
+    let payslipId: string;
+    let monthlySalaryId: string;
+
+    beforeEach(async () => {
+      payslipId = await createPayslip({ db, organizationId, batchId, employmentId, positionId });
+      monthlySalaryId = await wageTypeIdByCode({ db, organizationId, code: "1000" });
+    });
+
+    const lineValues = ({
+      id = payslipId,
+      quantity = 1,
+      unitPrice = 600_000n,
+    }: { id?: string; quantity?: number; unitPrice?: bigint } = {}) => ({
+      organizationId,
+      payslipId: id,
+      wageTypeId: monthlySalaryId,
+      quantity,
+      unitPrice,
+    });
+
+    test("inserts a line with its amount", async () => {
+      await db.transaction((tx) => insertPayslipLines({ tx, values: [lineValues()] }));
+
+      const rows = await linesOfPayslip(payslipId);
+      expect(
+        rows.map(({ wageTypeId, quantity, unitPrice, amount }) => ({
+          wageTypeId,
+          quantity,
+          unitPrice,
+          amount,
+        })),
+      ).toEqual([
+        { wageTypeId: monthlySalaryId, quantity: 1, unitPrice: 600_000n, amount: 600_000n },
+      ]);
+    });
+
+    test("inserts several lines at once", async () => {
+      await db.transaction((tx) =>
+        insertPayslipLines({
+          tx,
+          values: [
+            lineValues({ unitPrice: 320_000n }),
+            lineValues({ quantity: 2, unitPrice: 21_500n }),
+          ],
+        }),
+      );
+
+      const rows = await linesOfPayslip(payslipId);
+      expect(rows.map(({ amount }) => amount)).toEqual([43_000n, 320_000n]);
+    });
+
+    test("computes the amount from the quantity and the unit price", async () => {
+      await db.transaction((tx) =>
+        insertPayslipLines({ tx, values: [lineValues({ quantity: 8.5, unitPrice: 4_000n })] }),
+      );
+
+      const [line] = await linesOfPayslip(payslipId);
+      expect(line?.amount).toBe(34_000n);
+    });
+
+    test("rounds the amount in the base currency to 5 Rappen", async () => {
+      await db.transaction((tx) =>
+        insertPayslipLines({ tx, values: [lineValues({ unitPrice: 325_333n })] }),
+      );
+
+      const [line] = await linesOfPayslip(payslipId);
+      expect(line?.unitPrice).toBe(325_333n);
+      expect(line?.amount).toBe(325_335n);
+    });
+
+    test("rounds the amount in a foreign currency to the cent", async () => {
+      const second = await createEmployment({
+        db,
+        organizationId,
+        employeeId: await createEmployee({ db, organizationId }),
+      });
+      const euroPayslipId = await createPayslip({
+        db,
+        organizationId,
+        batchId,
+        employmentId: second.employmentId,
+        positionId: second.positionId,
+        currency: "EUR",
+        exchangeRate: 0.93,
+      });
+
+      await db.transaction((tx) =>
+        insertPayslipLines({
+          tx,
+          values: [lineValues({ id: euroPayslipId, quantity: 1.5, unitPrice: 100_003n })],
+        }),
+      );
+
+      const [line] = await linesOfPayslip(euroPayslipId);
+      expect(line?.amount).toBe(150_005n);
+    });
+
+    test("inserts the lines of several payslips at once", async () => {
+      const second = await createEmployment({
+        db,
+        organizationId,
+        employeeId: await createEmployee({ db, organizationId }),
+      });
+      const secondPayslipId = await createPayslip({
+        db,
+        organizationId,
+        batchId,
+        employmentId: second.employmentId,
+        positionId: second.positionId,
+      });
+
+      await db.transaction((tx) =>
+        insertPayslipLines({
+          tx,
+          values: [lineValues(), lineValues({ id: secondPayslipId, unitPrice: 700_000n })],
+        }),
+      );
+
+      expect((await linesOfPayslip(payslipId)).map(({ amount }) => amount)).toEqual([600_000n]);
+      expect((await linesOfPayslip(secondPayslipId)).map(({ amount }) => amount)).toEqual([
+        700_000n,
+      ]);
+    });
+
+    test("inserts nothing when one of the lines is rejected", async () => {
+      const result = await tryCatch(() =>
+        db.transaction((tx) =>
+          insertPayslipLines({
+            tx,
+            values: [lineValues(), lineValues({ id: crypto.randomUUID() })],
+          }),
+        ),
+      );
+
+      expect(result.status).toBe("error");
+      expect(await linesOfPayslip(payslipId)).toHaveLength(0);
+    });
+  });
+});

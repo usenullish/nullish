@@ -1,0 +1,655 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
+import { drizzle } from "drizzle-orm/bun-sql";
+import { SQL as BunSQL } from "bun";
+import { asc, eq } from "drizzle-orm";
+import type { Nullable } from "@usenullish/nullish-common";
+import { envDbUrl } from "@usenullish/nullish-env";
+import { DbSchema, PayslipStatus } from "@usenullish/nullish-schema/db";
+import {
+  changePosition,
+  createBatch,
+  createEmployee,
+  createEmployeeBankRelation,
+  createEmployment,
+  createOrganization,
+  createWage,
+  resetDb,
+  seedUser,
+  TEST_OTHER_USER_ID,
+  TEST_USER_ID,
+  wageTypeIdByCode,
+} from "../../../_test-utils";
+import { DraftPayslipsWorker } from "../../../../src/jobs/workers/draft-payslips/worker";
+
+const client = new BunSQL(envDbUrl());
+const db = drizzle({ client });
+
+const payslips = DbSchema.Payroll.Payslips.PayslipsSchema;
+const lines = DbSchema.Payroll.Payslips.PayslipLinesSchema;
+const accountingSettings = DbSchema.Core.Accounting.AccountingSettingsSchema;
+
+describe("DraftPayslipsWorker", () => {
+  let organizationId: string;
+  let monthlySalaryId: string;
+  let batchId: string;
+
+  beforeAll(async () => {
+    await resetDb({ db });
+    await seedUser({ db });
+    await seedUser({ db, userId: TEST_OTHER_USER_ID });
+  });
+
+  afterAll(async () => {
+    await resetDb({ db });
+    await client.close();
+  });
+
+  beforeEach(async () => {
+    organizationId = await createOrganization({ db, withAddress: false });
+    monthlySalaryId = await wageTypeIdByCode({ db, organizationId, code: "1000" });
+    batchId = await createBatch({ db, organizationId });
+  });
+
+  const draft = ({
+    id = batchId,
+    userId = TEST_USER_ID,
+    exchangeRates = [],
+  }: {
+    id?: string;
+    userId?: string;
+    exchangeRates?: { currency: string; exchangeRate: number }[];
+  } = {}) =>
+    DraftPayslipsWorker.create({ db, payload: { userId, batchId: id, exchangeRates } }).draft();
+
+  const hire = async ({
+    startOn = new Date("2025-01-01"),
+    endOn = null,
+  }: { startOn?: Date; endOn?: Nullable<Date> } = {}) => {
+    const employeeId = await createEmployee({ db, organizationId });
+    const { employmentId, positionId } = await createEmployment({
+      db,
+      organizationId,
+      employeeId,
+      startOn,
+      endOn,
+    });
+    return { employeeId, employmentId, positionId };
+  };
+
+  const setBaseCurrency = (baseCurrency: string) =>
+    db
+      .update(accountingSettings)
+      .set({ baseCurrency })
+      .where(eq(accountingSettings.organizationId, organizationId));
+
+  const payslipsOfBatch = (id: string = batchId) =>
+    db.select().from(payslips).where(eq(payslips.batchId, id));
+
+  const payslipOfEmployment = async (employmentId: string) => {
+    const rows = await db.select().from(payslips).where(eq(payslips.employmentId, employmentId));
+    expect(rows).toHaveLength(1);
+    const [row] = rows;
+    return row;
+  };
+
+  const linesOfPayslip = (payslipId: string) =>
+    db.select().from(lines).where(eq(lines.payslipId, payslipId)).orderBy(asc(lines.unitPrice));
+
+  describe("drafts", () => {
+    test("creates a draft for each employment of the month", async () => {
+      await hire();
+      await hire();
+
+      const result = await draft();
+
+      expect(result.status).toBe("success");
+      expect(await payslipsOfBatch()).toHaveLength(2);
+    });
+
+    test("creates the drafts as draft in the batch", async () => {
+      const { employmentId } = await hire();
+
+      await draft();
+
+      const payslip = await payslipOfEmployment(employmentId);
+      expect(payslip?.batchId).toBe(batchId);
+      expect(payslip?.status).toBe(PayslipStatus.DRAFT);
+      expect(payslip?.organizationId).toBe(organizationId);
+    });
+
+    test("creates nothing without employments", async () => {
+      const result = await draft();
+
+      expect(result.status).toBe("success");
+      expect(await payslipsOfBatch()).toHaveLength(0);
+    });
+
+    test("skips an employment ended before the month", async () => {
+      await hire({ startOn: new Date("2025-01-01"), endOn: new Date("2026-02-28") });
+
+      await draft();
+
+      expect(await payslipsOfBatch()).toHaveLength(0);
+    });
+
+    test("skips an employment starting after the month", async () => {
+      await hire({ startOn: new Date("2026-04-01") });
+
+      await draft();
+
+      expect(await payslipsOfBatch()).toHaveLength(0);
+    });
+
+    test("skips the employments of another organization", async () => {
+      const otherOrganizationId = await createOrganization({ db, withAddress: false });
+      const employeeId = await createEmployee({ db, organizationId: otherOrganizationId });
+      await createEmployment({ db, organizationId: otherOrganizationId, employeeId });
+
+      await draft();
+
+      expect(await payslipsOfBatch()).toHaveLength(0);
+    });
+  });
+
+  describe("dates", () => {
+    test("covers the whole month", async () => {
+      const { employmentId } = await hire();
+
+      await draft();
+
+      const payslip = await payslipOfEmployment(employmentId);
+      expect(payslip?.startOn).toEqual(new Date("2026-03-01"));
+      expect(payslip?.endOn).toEqual(new Date("2026-03-31"));
+    });
+
+    test("starts on an entry during the month", async () => {
+      const { employmentId } = await hire({ startOn: new Date("2026-03-15") });
+
+      await draft();
+
+      const payslip = await payslipOfEmployment(employmentId);
+      expect(payslip?.startOn).toEqual(new Date("2026-03-15"));
+      expect(payslip?.endOn).toEqual(new Date("2026-03-31"));
+    });
+
+    test("ends on an exit during the month", async () => {
+      const { employmentId } = await hire({ endOn: new Date("2026-03-10") });
+
+      await draft();
+
+      const payslip = await payslipOfEmployment(employmentId);
+      expect(payslip?.startOn).toEqual(new Date("2026-03-01"));
+      expect(payslip?.endOn).toEqual(new Date("2026-03-10"));
+    });
+  });
+
+  describe("position", () => {
+    test("takes the position of the employment", async () => {
+      const { employmentId, positionId } = await hire();
+
+      await draft();
+
+      expect((await payslipOfEmployment(employmentId))?.positionId).toBe(positionId);
+    });
+
+    test("takes the position at the end of the month when it changes during it", async () => {
+      const { employmentId, positionId } = await hire();
+      const newPositionId = await changePosition({
+        db,
+        organizationId,
+        employmentId,
+        positionId,
+        startOn: new Date("2026-03-20"),
+      });
+
+      await draft();
+
+      expect((await payslipOfEmployment(employmentId))?.positionId).toBe(newPositionId);
+    });
+
+    test("takes the position that ended at the exit", async () => {
+      const { employmentId, positionId } = await hire({ endOn: new Date("2026-03-10") });
+
+      await draft();
+
+      expect((await payslipOfEmployment(employmentId))?.positionId).toBe(positionId);
+    });
+  });
+
+  describe("bank account", () => {
+    test("takes the active account of the employee", async () => {
+      const { employeeId, employmentId } = await hire();
+      const bankRelationId = await createEmployeeBankRelation({ db, organizationId, employeeId });
+
+      await draft();
+
+      expect((await payslipOfEmployment(employmentId))?.bankRelationId).toBe(bankRelationId);
+    });
+
+    test("leaves the account empty without one", async () => {
+      const { employmentId } = await hire();
+
+      await draft();
+
+      expect((await payslipOfEmployment(employmentId))?.bankRelationId).toBeNull();
+    });
+
+    test("ignores a disabled account", async () => {
+      const { employeeId, employmentId } = await hire();
+      await createEmployeeBankRelation({
+        db,
+        organizationId,
+        employeeId,
+        disabledAt: new Date("2026-01-01"),
+      });
+
+      await draft();
+
+      expect((await payslipOfEmployment(employmentId))?.bankRelationId).toBeNull();
+    });
+
+    test("ignores a disabled account next to the active one", async () => {
+      const { employeeId, employmentId } = await hire();
+      await createEmployeeBankRelation({
+        db,
+        organizationId,
+        employeeId,
+        disabledAt: new Date("2026-01-01"),
+      });
+      const bankRelationId = await createEmployeeBankRelation({ db, organizationId, employeeId });
+
+      await draft();
+
+      expect((await payslipOfEmployment(employmentId))?.bankRelationId).toBe(bankRelationId);
+    });
+  });
+
+  describe("lines", () => {
+    test("creates a line per wage of the month", async () => {
+      const { employmentId } = await hire();
+      const childAllowanceId = await wageTypeIdByCode({ db, organizationId, code: "3000" });
+      await createWage({ db, organizationId, employmentId, wageTypeId: monthlySalaryId });
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: childAllowanceId,
+        quantity: 2,
+        unitPrice: 21_500n,
+      });
+
+      await draft();
+
+      const payslip = await payslipOfEmployment(employmentId);
+      const rows = await linesOfPayslip(payslip?.id ?? "");
+      expect(
+        rows.map(({ wageTypeId, quantity, unitPrice, amount }) => ({
+          wageTypeId,
+          quantity,
+          unitPrice,
+          amount,
+        })),
+      ).toEqual([
+        { wageTypeId: childAllowanceId, quantity: 2, unitPrice: 21_500n, amount: 43_000n },
+        { wageTypeId: monthlySalaryId, quantity: 1, unitPrice: 600_000n, amount: 600_000n },
+      ]);
+    });
+
+    test("creates no line without wages", async () => {
+      const { employmentId } = await hire();
+
+      await draft();
+
+      const payslip = await payslipOfEmployment(employmentId);
+      expect(await linesOfPayslip(payslip?.id ?? "")).toHaveLength(0);
+    });
+
+    test("prorates the wages of an entry during the month on 30 days", async () => {
+      const { employmentId } = await hire({ startOn: new Date("2026-03-15") });
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: monthlySalaryId,
+        startOn: new Date("2026-03-15"),
+      });
+
+      await draft();
+
+      const payslip = await payslipOfEmployment(employmentId);
+      const [line] = await linesOfPayslip(payslip?.id ?? "");
+      expect(line?.unitPrice).toBe(320_000n);
+      expect(line?.amount).toBe(320_000n);
+    });
+
+    test("prorates the wages of an exit during the month on 30 days", async () => {
+      const { employmentId } = await hire({ endOn: new Date("2026-03-10") });
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: monthlySalaryId,
+        startOn: new Date("2025-01-01"),
+        endOn: new Date("2026-03-10"),
+      });
+
+      await draft();
+
+      const payslip = await payslipOfEmployment(employmentId);
+      const [line] = await linesOfPayslip(payslip?.id ?? "");
+      expect(line?.unitPrice).toBe(200_000n);
+    });
+
+    test("splits a raise during the month into two prorated lines", async () => {
+      const { employmentId } = await hire();
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: monthlySalaryId,
+        startOn: new Date("2025-01-01"),
+        endOn: new Date("2026-03-19"),
+      });
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: monthlySalaryId,
+        startOn: new Date("2026-03-20"),
+        unitPrice: 660_000n,
+      });
+
+      await draft();
+
+      const payslip = await payslipOfEmployment(employmentId);
+      const rows = await linesOfPayslip(payslip?.id ?? "");
+      expect(rows.map(({ unitPrice }) => unitPrice)).toEqual([242_000n, 380_000n]);
+    });
+
+    test("leaves out the wages of other months", async () => {
+      const { employmentId } = await hire();
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: monthlySalaryId,
+        startOn: new Date("2025-01-01"),
+        endOn: new Date("2026-02-28"),
+      });
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: monthlySalaryId,
+        startOn: new Date("2026-03-01"),
+        unitPrice: 650_000n,
+      });
+
+      await draft();
+
+      const payslip = await payslipOfEmployment(employmentId);
+      const rows = await linesOfPayslip(payslip?.id ?? "");
+      expect(rows.map(({ unitPrice }) => unitPrice)).toEqual([650_000n]);
+    });
+
+    test("leaves out a wage outside the days of the payslip", async () => {
+      const { employmentId } = await hire({ startOn: new Date("2026-03-15") });
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: monthlySalaryId,
+        startOn: new Date("2026-03-01"),
+        endOn: new Date("2026-03-10"),
+      });
+
+      await draft();
+
+      const payslip = await payslipOfEmployment(employmentId);
+      expect(await linesOfPayslip(payslip?.id ?? "")).toHaveLength(0);
+    });
+
+    test("puts each wage on the payslip of its employment", async () => {
+      const first = await hire();
+      const second = await hire();
+      await createWage({
+        db,
+        organizationId,
+        employmentId: first.employmentId,
+        wageTypeId: monthlySalaryId,
+        unitPrice: 500_000n,
+      });
+      await createWage({
+        db,
+        organizationId,
+        employmentId: second.employmentId,
+        wageTypeId: monthlySalaryId,
+        unitPrice: 700_000n,
+      });
+
+      await draft();
+
+      const firstPayslip = await payslipOfEmployment(first.employmentId);
+      const secondPayslip = await payslipOfEmployment(second.employmentId);
+      expect(
+        (await linesOfPayslip(firstPayslip?.id ?? "")).map(({ unitPrice }) => unitPrice),
+      ).toEqual([500_000n]);
+      expect(
+        (await linesOfPayslip(secondPayslip?.id ?? "")).map(({ unitPrice }) => unitPrice),
+      ).toEqual([700_000n]);
+    });
+  });
+
+  describe("currency", () => {
+    test("is the base currency at rate one for wages in the base currency", async () => {
+      const { employmentId } = await hire();
+      await createWage({ db, organizationId, employmentId, wageTypeId: monthlySalaryId });
+
+      await draft();
+
+      const payslip = await payslipOfEmployment(employmentId);
+      expect(payslip?.currency).toBe("CHF");
+      expect(payslip?.exchangeRate).toBe(1);
+    });
+
+    test("is the base currency at rate one without wages", async () => {
+      const { employmentId } = await hire();
+
+      await draft({ exchangeRates: [{ currency: "EUR", exchangeRate: 0.93 }] });
+
+      const payslip = await payslipOfEmployment(employmentId);
+      expect(payslip?.currency).toBe("CHF");
+      expect(payslip?.exchangeRate).toBe(1);
+    });
+
+    test("is the currency of the wages at the rate of the batch", async () => {
+      const { employmentId } = await hire();
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: monthlySalaryId,
+        currency: "EUR",
+      });
+
+      await draft({ exchangeRates: [{ currency: "EUR", exchangeRate: 0.93 }] });
+
+      const payslip = await payslipOfEmployment(employmentId);
+      expect(payslip?.currency).toBe("EUR");
+      expect(payslip?.exchangeRate).toBe(0.93);
+    });
+
+    test("rounds the lines in a foreign currency to the cent", async () => {
+      const { employmentId } = await hire();
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: monthlySalaryId,
+        quantity: 1.5,
+        unitPrice: 100_003n,
+        currency: "EUR",
+      });
+
+      await draft({ exchangeRates: [{ currency: "EUR", exchangeRate: 0.93 }] });
+
+      const payslip = await payslipOfEmployment(employmentId);
+      const [line] = await linesOfPayslip(payslip?.id ?? "");
+      expect(line?.amount).toBe(150_005n);
+    });
+
+    test("is the base currency at rate one when it is not CHF", async () => {
+      await setBaseCurrency("EUR");
+      const { employmentId } = await hire();
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: monthlySalaryId,
+        currency: "EUR",
+      });
+
+      await draft();
+
+      const payslip = await payslipOfEmployment(employmentId);
+      expect(payslip?.currency).toBe("EUR");
+      expect(payslip?.exchangeRate).toBe(1);
+    });
+
+    test("is CHF at the rate of the batch when the base currency is not CHF", async () => {
+      await setBaseCurrency("EUR");
+      const { employmentId } = await hire();
+      await createWage({ db, organizationId, employmentId, wageTypeId: monthlySalaryId });
+
+      await draft({ exchangeRates: [{ currency: "CHF", exchangeRate: 1.07 }] });
+
+      const payslip = await payslipOfEmployment(employmentId);
+      expect(payslip?.currency).toBe("CHF");
+      expect(payslip?.exchangeRate).toBe(1.07);
+    });
+
+    test("takes the rate of each currency of the batch", async () => {
+      const chf = await hire();
+      const eur = await hire();
+      const usd = await hire();
+      await createWage({
+        db,
+        organizationId,
+        employmentId: chf.employmentId,
+        wageTypeId: monthlySalaryId,
+      });
+      await createWage({
+        db,
+        organizationId,
+        employmentId: eur.employmentId,
+        wageTypeId: monthlySalaryId,
+        currency: "EUR",
+      });
+      await createWage({
+        db,
+        organizationId,
+        employmentId: usd.employmentId,
+        wageTypeId: monthlySalaryId,
+        currency: "USD",
+      });
+
+      await draft({
+        exchangeRates: [
+          { currency: "EUR", exchangeRate: 0.93 },
+          { currency: "USD", exchangeRate: 0.8 },
+        ],
+      });
+
+      expect((await payslipOfEmployment(chf.employmentId))?.exchangeRate).toBe(1);
+      expect((await payslipOfEmployment(eur.employmentId))?.exchangeRate).toBe(0.93);
+      expect((await payslipOfEmployment(usd.employmentId))?.exchangeRate).toBe(0.8);
+    });
+
+    test("fails when the rate of one of the currencies is missing", async () => {
+      const eur = await hire();
+      const usd = await hire();
+      await createWage({
+        db,
+        organizationId,
+        employmentId: eur.employmentId,
+        wageTypeId: monthlySalaryId,
+        currency: "EUR",
+      });
+      await createWage({
+        db,
+        organizationId,
+        employmentId: usd.employmentId,
+        wageTypeId: monthlySalaryId,
+        currency: "USD",
+      });
+
+      const result = await draft({ exchangeRates: [{ currency: "EUR", exchangeRate: 0.93 }] });
+
+      expect(result.status).toBe("error");
+      expect(await payslipsOfBatch()).toHaveLength(0);
+    });
+
+    test("fails without a rate for the currency of the wages", async () => {
+      const { employmentId } = await hire();
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: monthlySalaryId,
+        currency: "EUR",
+      });
+
+      const result = await draft();
+
+      expect(result.status).toBe("error");
+      expect(await payslipsOfBatch()).toHaveLength(0);
+    });
+  });
+
+  describe("run again", () => {
+    test("creates no second payslip for an employment that has one", async () => {
+      await hire();
+      await hire();
+
+      await draft();
+      await draft();
+
+      expect(await payslipsOfBatch()).toHaveLength(2);
+    });
+
+    test("only drafts the employments added since", async () => {
+      await hire();
+      await draft();
+
+      const { employmentId } = await hire();
+      await draft();
+
+      expect(await payslipsOfBatch()).toHaveLength(2);
+      expect((await payslipOfEmployment(employmentId))?.batchId).toBe(batchId);
+    });
+
+    test("skips the employments already paid in another batch of the month", async () => {
+      await hire();
+      await draft();
+
+      const otherBatchId = await createBatch({ db, organizationId });
+      const { employmentId } = await hire();
+
+      await draft({ id: otherBatchId });
+
+      expect(await payslipsOfBatch(otherBatchId)).toHaveLength(1);
+      expect((await payslipOfEmployment(employmentId))?.batchId).toBe(otherBatchId);
+    });
+  });
+
+  describe("access", () => {
+    test("fails for a user outside the organization", async () => {
+      await hire();
+
+      const result = await draft({ userId: TEST_OTHER_USER_ID });
+
+      expect(result.status).toBe("error");
+      expect(await payslipsOfBatch()).toHaveLength(0);
+    });
+  });
+});

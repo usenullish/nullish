@@ -1,6 +1,6 @@
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import type { drizzle } from "drizzle-orm/bun-sql";
-import { assertNonNullish } from "@usenullish/nullish-common";
+import { assertNonNullish, type Nullable } from "@usenullish/nullish-common";
 import {
   AccountType,
   DbSchema,
@@ -10,6 +10,9 @@ import {
   VatType,
   LegalForm,
   MigrationProvider,
+  CivilStatus,
+  LegalSex,
+  WorkingTime,
 } from "@usenullish/nullish-schema/db";
 
 type TestDb = ReturnType<typeof drizzle>;
@@ -29,6 +32,15 @@ const accounts = DbSchema.Ledger.Accounts.AccountsSchema;
 const bankRelations = DbSchema.Core.Bank.BankRelationsSchema;
 const vatRates = DbSchema.Core.Vat.VatRatesSchema;
 const migrations = DbSchema.Migration.Migrations.MigrationsSchema;
+const employees = DbSchema.Payroll.Employees.EmployeesSchema;
+const employeeBankRelations = DbSchema.Payroll.BankRelations.EmployeeBankRelationsSchema;
+const employments = DbSchema.Payroll.Employments.EmploymentsSchema;
+const positions = DbSchema.Payroll.Employments.PositionsSchema;
+const workingSchedules = DbSchema.Payroll.WorkingSchedules.WorkingSchedulesSchema;
+const wageTypes = DbSchema.Payroll.WageTypes.WageTypesSchema;
+const wages = DbSchema.Payroll.Wages.WagesSchema;
+const batches = DbSchema.Payroll.Batches.BatchesSchema;
+const payslips = DbSchema.Payroll.Payslips.PayslipsSchema;
 
 export const waitFor = async <T>(
   fn: () => Promise<T>,
@@ -251,4 +263,248 @@ export const createBankRelation = async ({
     .returning();
   assertNonNullish(bankRelation);
   return bankRelation.id;
+};
+
+export const createEmployee = async ({
+  db,
+  organizationId,
+}: {
+  db: TestDb;
+  organizationId: string;
+}): Promise<string> => {
+  const [row] = await db
+    .insert(employees)
+    .values({
+      organizationId,
+      lastName: "Muster",
+      firstName: "Hans",
+      legalSex: LegalSex.MALE,
+      bornOn: new Date("1990-01-01"),
+      nationality: "CH",
+      civilStatus: CivilStatus.SINGLE,
+      postalCode: "3000",
+      city: "Bern",
+      country: "CH",
+      language: "de",
+    })
+    .returning();
+  assertNonNullish(row);
+  return row.id;
+};
+
+export const createEmployeeBankRelation = async ({
+  db,
+  organizationId,
+  employeeId,
+  disabledAt = null,
+}: {
+  db: TestDb;
+  organizationId: string;
+  employeeId: string;
+  disabledAt?: Nullable<Date>;
+}): Promise<string> => {
+  const [row] = await db
+    .insert(employeeBankRelations)
+    .values({
+      organizationId,
+      employeeId,
+      name: "Salary account",
+      iban: "CH9300762011623852957",
+      disabledAt,
+    })
+    .returning();
+  assertNonNullish(row);
+  return row.id;
+};
+
+export const createEmployment = async ({
+  db,
+  organizationId,
+  employeeId,
+  startOn = new Date("2026-01-01"),
+  endOn = null,
+}: {
+  db: TestDb;
+  organizationId: string;
+  employeeId: string;
+  startOn?: Date;
+  endOn?: Nullable<Date>;
+}): Promise<{ employmentId: string; positionId: string }> => {
+  const [schedule] = await db
+    .insert(workingSchedules)
+    .values({ organizationId, weeklyHours: 42 })
+    .returning();
+  assertNonNullish(schedule);
+
+  return await db.transaction(async (tx) => {
+    const [employment] = await tx
+      .insert(employments)
+      .values({ organizationId, employeeId, startOn, endOn })
+      .returning();
+    assertNonNullish(employment);
+
+    const [position] = await tx
+      .insert(positions)
+      .values({
+        organizationId,
+        employmentId: employment.id,
+        startOn,
+        endOn,
+        workingTime: WorkingTime.STEADY,
+        workingScheduleId: schedule.id,
+        activityRate: 100,
+      })
+      .returning();
+    assertNonNullish(position);
+
+    return { employmentId: employment.id, positionId: position.id };
+  });
+};
+
+export const changePosition = async ({
+  db,
+  organizationId,
+  employmentId,
+  positionId,
+  startOn,
+}: {
+  db: TestDb;
+  organizationId: string;
+  employmentId: string;
+  positionId: string;
+  startOn: Date;
+}): Promise<string> => {
+  const [current] = await db.select().from(positions).where(eq(positions.id, positionId));
+  assertNonNullish(current);
+
+  return await db.transaction(async (tx) => {
+    await tx
+      .update(positions)
+      .set({ endOn: new Date(startOn.getTime() - 24 * 60 * 60 * 1000) })
+      .where(eq(positions.id, positionId));
+
+    const [position] = await tx
+      .insert(positions)
+      .values({
+        organizationId,
+        employmentId,
+        startOn,
+        endOn: null,
+        workingTime: WorkingTime.STEADY,
+        workingScheduleId: current.workingScheduleId,
+        activityRate: 80,
+      })
+      .returning();
+    assertNonNullish(position);
+    return position.id;
+  });
+};
+
+export const wageTypeIdByCode = async ({
+  db,
+  organizationId,
+  code,
+}: {
+  db: TestDb;
+  organizationId: string;
+  code: string;
+}): Promise<string> => {
+  const [row] = await db
+    .select({ id: wageTypes.id })
+    .from(wageTypes)
+    .where(and(eq(wageTypes.organizationId, organizationId), eq(wageTypes.code, code)));
+  assertNonNullish(row);
+  return row.id;
+};
+
+export const createWage = async ({
+  db,
+  organizationId,
+  employmentId,
+  wageTypeId,
+  startOn = new Date("2026-01-01"),
+  endOn = null,
+  quantity = 1,
+  unitPrice = 600_000n,
+  currency = "CHF",
+}: {
+  db: TestDb;
+  organizationId: string;
+  employmentId: string;
+  wageTypeId: string;
+  startOn?: Date;
+  endOn?: Nullable<Date>;
+  quantity?: number;
+  unitPrice?: bigint;
+  currency?: string;
+}): Promise<string> => {
+  const [row] = await db
+    .insert(wages)
+    .values({
+      organizationId,
+      employmentId,
+      wageTypeId,
+      startOn,
+      endOn,
+      quantity,
+      unitPrice,
+      currency,
+    })
+    .returning();
+  assertNonNullish(row);
+  return row.id;
+};
+
+export const createBatch = async ({
+  db,
+  organizationId,
+  startOn = new Date("2026-03-01"),
+  endOn = new Date("2026-03-31"),
+}: {
+  db: TestDb;
+  organizationId: string;
+  startOn?: Date;
+  endOn?: Date;
+}): Promise<string> => {
+  const [row] = await db.insert(batches).values({ organizationId, startOn, endOn }).returning();
+  assertNonNullish(row);
+  return row.id;
+};
+
+export const createPayslip = async ({
+  db,
+  organizationId,
+  batchId,
+  employmentId,
+  positionId,
+  startOn = new Date("2026-03-01"),
+  endOn = new Date("2026-03-31"),
+  currency = "CHF",
+  exchangeRate = 1,
+}: {
+  db: TestDb;
+  organizationId: string;
+  batchId: string;
+  employmentId: string;
+  positionId: string;
+  startOn?: Date;
+  endOn?: Date;
+  currency?: string;
+  exchangeRate?: number;
+}): Promise<string> => {
+  const [row] = await db
+    .insert(payslips)
+    .values({
+      organizationId,
+      batchId,
+      employmentId,
+      positionId,
+      startOn,
+      endOn,
+      currency,
+      exchangeRate,
+    })
+    .returning();
+  assertNonNullish(row);
+  return row.id;
 };
