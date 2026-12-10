@@ -1879,7 +1879,7 @@
     },
     "employment": {
       "since": "{workload} depuis le {date}",
-      "from": "{workload} dès le {date}",
+      "from": "Dès le {date}",
       "left": "Parti le {date}"
     }
   },
@@ -1913,16 +1913,18 @@
   "employments": {
     "text": {
       "empty": "Aucun emploi pour le moment.",
-      "edit_title": "Modifier l'emploi",
       "delete_title": "Supprimer cet emploi ?",
       "delete_description": "L'emploi est supprimé. Un emploi avec des fiches de salaire ne peut pas être supprimé. Cette action est irréversible.",
-      "weekly_hours": "Soit {hours} par semaine"
+      "weekly_hours": "Soit {hours} par semaine",
+      "end_title": "Terminer l'emploi"
     },
     "action": {
-      "add": "Ajouter un emploi"
+      "add": "Ajouter un emploi",
+      "end": "Terminer"
     },
     "state": {
-      "adding": "Ajout…"
+      "adding": "Ajout…",
+      "ending": "Fin…"
     },
     "label": {
       "start_on": "Entrée",
@@ -1939,10 +1941,39 @@
     "toast": {
       "create_success": "L'emploi est ajouté.",
       "create_error": "L'emploi n'a pas pu être ajouté.",
-      "update_success": "L'emploi est enregistré.",
-      "update_error": "L'emploi n'a pas pu être enregistré.",
       "delete_success": "L'emploi est supprimé.",
-      "delete_error": "L'emploi n'a pas pu être supprimé."
+      "delete_error": "L'emploi n'a pas pu être supprimé.",
+      "end_success": "L'emploi est terminé.",
+      "end_error": "L'emploi n'a pas pu être terminé."
+    }
+  },
+  "positions": {
+    "text": {
+      "empty": "Aucun taux.",
+      "edit_title": "Modifier le taux",
+      "change_title": "Changer le taux",
+      "delete_title": "Supprimer ce taux ?",
+      "delete_description": "Le taux est supprimé. Un taux avec des fiches de salaire, ou le seul taux d'un emploi, ne peut pas être supprimé. Cette action est irréversible."
+    },
+    "action": {
+      "change": "Changer"
+    },
+    "state": {
+      "changing": "Changement…"
+    },
+    "label": {
+      "start_on": "Dès le",
+      "end_on": "Jusqu'au",
+      "status": "Statut",
+      "active": "Actif"
+    },
+    "toast": {
+      "change_success": "Le taux est changé.",
+      "change_error": "Le taux n'a pas pu être changé.",
+      "update_success": "Le taux est enregistré.",
+      "update_error": "Le taux n'a pas pu être enregistré.",
+      "delete_success": "Le taux est supprimé.",
+      "delete_error": "Le taux n'a pas pu être supprimé."
     }
   }
 }

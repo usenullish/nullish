@@ -14,6 +14,16 @@ export interface ApiEmployeeBankRelationsGetByIdArgs {
   >["id"];
 }
 
+export interface ApiWithEmploymentIdArgs {
+  employmentId: NonNullable<
+    Api["Employments"]["Client"]["GetEmploymentResponse"]["employment"]
+  >["id"];
+}
+
+export interface ApiPositionsGetByIdArgs {
+  id: NonNullable<Api["Positions"]["Client"]["GetPositionResponse"]["position"]>["id"];
+}
+
 export interface ApiEmploymentsGetByIdArgs {
   id: NonNullable<Api["Employments"]["Client"]["GetEmploymentResponse"]["employment"]>["id"];
 }

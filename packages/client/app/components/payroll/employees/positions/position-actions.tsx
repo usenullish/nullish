@@ -4,25 +4,25 @@ import type { Api } from "@usenullish/nullish-schema/server";
 import { DropdownMenuItem } from "~/ui/components/dropdown-menu";
 import { RecordActions } from "~/components/core/record-actions";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
-import { DeleteEmployment } from "~/components/payroll/employees/employments/delete-employment";
+import { DeletePosition } from "~/components/payroll/employees/positions/delete-position";
 import { useI18n } from "~/kit/i18n/i18n.context";
 
-export const EmploymentActions = ({
-  employment,
-  employmentPath,
+export const PositionActions = ({
+  position,
+  positionPath,
 }: {
-  employment: NonNullable<Api["Employments"]["Client"]["GetEmploymentResponse"]["employment"]>;
-  employmentPath: string;
+  position: Api["Positions"]["Client"]["Position"];
+  positionPath: string;
 }) => {
   const { i18n } = useI18n();
   const [deleteOpen, setDeleteOpen] = useState(false);
 
   return (
     <RecordActions
-      record={employment}
+      record={position}
       items={
         <WriteGuard>
-          <DropdownMenuItem render={<Link to={`${employmentPath}/edit`} />}>
+          <DropdownMenuItem render={<Link to={`${positionPath}/edit`} />}>
             {i18n.core.action.edit}
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => setDeleteOpen(true)}>
@@ -31,7 +31,7 @@ export const EmploymentActions = ({
         </WriteGuard>
       }
     >
-      <DeleteEmployment employment={employment} open={deleteOpen} onOpenChange={setDeleteOpen} />
+      <DeletePosition position={position} open={deleteOpen} onOpenChange={setDeleteOpen} />
     </RecordActions>
   );
 };
