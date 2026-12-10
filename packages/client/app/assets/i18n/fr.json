@@ -1055,7 +1055,7 @@
       "legal_sex": "S'applique à",
       "everyone": "Tout le monde",
       "general": "Général",
-      "more_options": "Paramètres",
+      "more_options": "Avancé",
       "select_contribution": "Choisir une cotisation"
     },
     "text": {
@@ -1816,7 +1816,8 @@
       "delete_description": "Le collaborateur, ses emplois et ses comptes bancaires sont supprimés. Un collaborateur avec des fiches de salaire ne peut pas être supprimé. Cette action est irréversible."
     },
     "action": {
-      "create": "Ajouter un collaborateur"
+      "create": "Ajouter un collaborateur",
+      "finish_later": "Terminer plus tard"
     },
     "state": {
       "creating": "Ajout…"
@@ -1889,7 +1890,11 @@
       "wages": "Salaire",
       "ready": "{name} fait partie de l'équipe",
       "add_another": "Ajouter quelqu'un d'autre",
-      "finish": "Terminer"
+      "ready_wages_title": "Ajouter le salaire",
+      "ready_insurances_title": "Ajouter les assurances",
+      "ready_employment_title": "Ajouter l'emploi",
+      "where_next": "Et maintenant ?",
+      "open": "Ouvrir les détails de {name}"
     },
     "wizard_done": {
       "employee": "Parfait, {name} rejoint l'équipe",
@@ -2021,6 +2026,55 @@
       "update_error": "Le salaire n'a pas pu être enregistré.",
       "delete_success": "Le salaire est supprimé.",
       "delete_error": "Le salaire n'a pas pu être supprimé."
+    }
+  },
+  "insurances": {
+    "text": {
+      "tab": "Assurances",
+      "no_employment": "Pas encore d'emploi. Ajoute d'abord un emploi, puis les assurances.",
+      "no_contracts": "Pas encore de contrat d'assurance {link}.",
+      "no_contracts_link": "configuré",
+      "pension": "Prévoyance professionnelle (LPP)",
+      "empty": "Pas encore d'assurance.",
+      "edit_title": "Modifier le montant LPP",
+      "delete_title": "Supprimer ce montant LPP ?",
+      "delete_description": "Le montant LPP est supprimé. Un montant couvert par un décompte en brouillon ne peut pas être supprimé. Cette action est irréversible.",
+      "contract_delete_title": "Supprimer {name} ?",
+      "contract_delete_description": "L'assurance ne s'applique plus à cette personne."
+    },
+    "action": {
+      "add": "Ajouter une assurance"
+    },
+    "state": {
+      "adding": "Ajout…"
+    },
+    "label": {
+      "code": "Code",
+      "amount": "Montant",
+      "periodicity": "Périodicité",
+      "start_on": "Dès le",
+      "end_on": "Jusqu'au",
+      "insurance": "Assurance",
+      "choose": "Choisis une assurance",
+      "status": "Statut",
+      "active": "Actif"
+    },
+    "periodicity": {
+      "monthly": "Par mois",
+      "yearly": "Par année"
+    },
+    "per_periodicity": {
+      "monthly": "{amount} par mois",
+      "yearly": "{amount} par année"
+    },
+    "toast": {
+      "create_error": "L'assurance n'a pas pu être ajoutée.",
+      "update_success": "Le montant LPP est enregistré.",
+      "update_error": "Le montant LPP n'a pas pu être enregistré.",
+      "delete_success": "Le montant LPP est supprimé.",
+      "delete_error": "Le montant LPP n'a pas pu être supprimé.",
+      "contract_delete_success": "L'assurance est supprimée.",
+      "contract_delete_error": "L'assurance n'a pas pu être supprimée."
     }
   }
 }

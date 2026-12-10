@@ -33,6 +33,7 @@ export const EmployeeWizardStep = ({
   done,
   next,
   skipTo,
+  skipLabel,
   children,
 }: {
   organizationId: OrganizationId;
@@ -40,6 +41,7 @@ export const EmployeeWizardStep = ({
   done?: Option<string>;
   next?: string;
   skipTo?: Pick<NavigateProps, "to" | "state">;
+  skipLabel?: string;
   children: React.ReactNode;
 }) => {
   const { i18n } = useI18n();
@@ -67,7 +69,7 @@ export const EmployeeWizardStep = ({
             nativeButton={false}
             render={<Link to={skipTo.to} state={skipTo.state} />}
           >
-            {i18n.core.action.skip}
+            {skipLabel ?? i18n.core.action.skip}
           </Button>
         </div>
       )}

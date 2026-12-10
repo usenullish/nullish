@@ -30,4 +30,26 @@ export class ContributionRateSummariesService extends Service {
       return await ApiContributionRateSummariesSsr.create({ cookie }).list(rest);
     });
   };
+
+  listAll = async ({
+    cookie,
+    orgId,
+  }: {
+    cookie: Cookie;
+  } & ApiOrganizationsGetByIdArgs): Promise<
+    Result<Api["ContributionRateSummaries"]["Client"]["GetContributionRateSummariesResponse"]>
+  > => {
+    return await tryCatch(async () => {
+      const api = ApiContributionRateSummariesSsr.create({ cookie });
+
+      const contributionRateSummaries = await this._listAll({
+        listFn: async (query) => {
+          const { data } = await api.list({ orgId, query });
+          return data;
+        },
+      });
+
+      return { data: contributionRateSummaries };
+    });
+  };
 }

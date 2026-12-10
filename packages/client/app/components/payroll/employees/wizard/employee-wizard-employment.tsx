@@ -42,6 +42,7 @@ export const EmployeeWizardEmployment = ({
       done={bankAdded ? i18n.employees.wizard_done.bank : undefined}
       next={i18n.employees.wizard_next.employment}
       skipTo={ready}
+      skipLabel={i18n.employees.action.finish_later}
     >
       <NewEmployment
         organizationId={organizationId}
