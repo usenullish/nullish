@@ -22,8 +22,12 @@ type Position = Api["Positions"]["Client"]["Position"];
 
 export const PositionDatesFields = ({
   position,
+  onStartOnChange,
+  endOnDisabled = false,
 }: {
   position?: Pick<Position, "startOn" | "endOn">;
+  onStartOnChange?: (startOn: string) => void;
+  endOnDisabled?: boolean;
 }) => {
   const { i18n } = useI18n();
   const id = useId();
@@ -41,6 +45,7 @@ export const PositionDatesFields = ({
           name="startOn"
           type="date"
           defaultValue={isNullish(position) ? undefined : toLocalDateString(position.startOn)}
+          onChange={({ target: { value } }) => onStartOnChange?.(value)}
           autoFocus
           required
         />
@@ -53,6 +58,7 @@ export const PositionDatesFields = ({
           name="endOn"
           type="date"
           defaultValue={isNullish(position?.endOn) ? undefined : toLocalDateString(position.endOn)}
+          disabled={endOnDisabled}
         />
       </Field>
     </div>

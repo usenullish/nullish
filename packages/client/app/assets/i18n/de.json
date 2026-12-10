@@ -1971,15 +1971,8 @@
     "text": {
       "empty": "Kein Pensum.",
       "edit_title": "Pensum bearbeiten",
-      "change_title": "Pensum ändern",
       "delete_title": "Dieses Pensum löschen?",
       "delete_description": "Das Pensum wird gelöscht. Ein Pensum mit Lohnabrechnungen oder das einzige Pensum einer Anstellung kann nicht gelöscht werden. Diese Aktion kann nicht rückgängig gemacht werden."
-    },
-    "action": {
-      "change": "Ändern"
-    },
-    "state": {
-      "changing": "Wird geändert…"
     },
     "label": {
       "start_on": "Ab",
@@ -1988,8 +1981,6 @@
       "active": "Aktiv"
     },
     "toast": {
-      "change_success": "Das Pensum wurde geändert.",
-      "change_error": "Das Pensum konnte nicht geändert werden.",
       "update_success": "Das Pensum wurde gespeichert.",
       "update_error": "Das Pensum konnte nicht gespeichert werden.",
       "delete_success": "Das Pensum wurde gelöscht.",
