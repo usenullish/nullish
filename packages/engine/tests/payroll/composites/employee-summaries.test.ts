@@ -3,7 +3,7 @@ import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
 import { assertNonNullish } from "@usenullish/nullish-common";
 import { envDbUrl } from "@usenullish/nullish-env";
-import { CivilStatus, DbSchema, LegalSex, WorkingTime } from "@usenullish/nullish-schema/db";
+import { CivilStatus, DbSchema, LegalSex } from "@usenullish/nullish-schema/db";
 import { DbCollectionEmployeeSummaries } from "../../../src/payroll/composites/employee-summaries";
 import {
   createOrganization,
@@ -12,13 +12,13 @@ import {
   TEST_OTHER_USER_ID,
   TEST_USER_ID,
   workingScheduleIdOf,
+  insertEmployment,
 } from "../../_test-utils";
 
 const client = new BunSQL(envDbUrl());
 const db = drizzle({ client });
 
 const employees = DbSchema.Payroll.Employees.EmployeesSchema;
-const employments = DbSchema.Payroll.Employments.EmploymentsSchema;
 
 describe("payroll/composites/employee-summaries", () => {
   let orgId: string;
@@ -63,11 +63,11 @@ describe("payroll/composites/employee-summaries", () => {
     peterId = await createEmployee({ organizationId: orgId, lastName: "Keller" });
     await createEmployee({ organizationId: otherOrgId, lastName: "Other" });
 
-    await db.insert(employments).values({
+    await insertEmployment({
+      db,
       organizationId: orgId,
       employeeId: anneId,
       startOn: new Date("2026-03-01"),
-      workingTime: WorkingTime.UNSTEADY,
       workingScheduleId: await workingScheduleIdOf(db, orgId),
     });
   });
