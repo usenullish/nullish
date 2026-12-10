@@ -44,6 +44,38 @@ describe("countThirtyDays", () => {
     expect(count({ startOn: "2026-02-28", endOn: "2026-02-28" })).toBe(1);
   });
 
+  test("counts an entry on the 29th of February of a leap year as one day", () => {
+    expect(count({ startOn: "2028-02-29", endOn: "2028-02-29" })).toBe(1);
+  });
+
+  test("counts an entry on the last day of February until the 1st of March as two days", () => {
+    expect(count({ startOn: "2026-02-28", endOn: "2026-03-01" })).toBe(2);
+  });
+
+  test("counts an exit on the last day of February as 30", () => {
+    expect(count({ startOn: "2026-02-01", endOn: "2026-02-28" })).toBe(30);
+  });
+
+  test("counts an exit on the 27th of February as 27", () => {
+    expect(count({ startOn: "2026-02-01", endOn: "2026-02-27" })).toBe(27);
+  });
+
+  test("counts an entry on the 27th of February as four days", () => {
+    expect(count({ startOn: "2026-02-27", endOn: "2026-02-28" })).toBe(4);
+  });
+
+  test("counts an entry on the 31st until the 2nd of the next month as three days", () => {
+    expect(count({ startOn: "2026-10-31", endOn: "2026-11-02" })).toBe(3);
+  });
+
+  test("counts an entry on the 30th of a month of 31 days until the 2nd of the next month as three days", () => {
+    expect(count({ startOn: "2026-10-30", endOn: "2026-11-02" })).toBe(3);
+  });
+
+  test("counts an exit on the 29th of a month of 31 days as 29", () => {
+    expect(count({ startOn: "2026-10-01", endOn: "2026-10-29" })).toBe(29);
+  });
+
   test("counts an exit on the 30th of a month of 31 days as 30", () => {
     expect(count({ startOn: "2026-03-01", endOn: "2026-03-30" })).toBe(30);
   });
