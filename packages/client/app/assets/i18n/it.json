@@ -28,7 +28,8 @@
       "delete": "Elimina",
       "choose_file": "Scegli un file",
       "continue": "Continua",
-      "back": "Indietro"
+      "back": "Indietro",
+      "add": "Aggiungi"
     },
     "label": {
       "number": "Numero",
@@ -60,7 +61,6 @@
       "from": "Dal",
       "to": "Al",
       "valid_on": "Valido il",
-      "valid_from": "Valido dal",
       "reference": "Riferimento",
       "all": "Tutti",
       "step": "Passo {current} di {total}",
@@ -1057,24 +1057,26 @@
       "everyone": "Tutti",
       "general": "Generale",
       "more_options": "Avanzate",
-      "select_contribution": "Seleziona un contributo"
+      "select_contribution": "Seleziona un contributo",
+      "applies_from": "Si applica dal"
     },
     "text": {
       "statutory": "Fissati per legge",
       "edit": "Modifica l'aliquota di contributo",
       "delete_title": "Eliminare {name}?",
-      "delete_description": "L'aliquota di contributo viene eliminata. Questa azione è irreversibile."
+      "delete_description": "L'aliquota di contributo viene eliminata. Questa azione è irreversibile.",
+      "contribution_rate": "Aliquota di contributo"
     },
     "statutory_contribution": {
       "social_security": "Assicurazioni sociali (AVS/AI/IPG)",
       "unemployment_insurance": "Assicurazione contro la disoccupazione (AD)"
     },
     "organization_contribution": {
-      "social_security_admin_costs": "Spese amministrative AVS",
       "family_allowance": "Assegni familiari (CAF)",
       "occupational_accident_insurance": "Infortuni professionali (IP)",
       "non_occupational_accident_insurance": "Infortuni non professionali (INP)",
-      "sickness_insurance": "Indennità giornaliera di malattia (IGM)"
+      "sickness_insurance": "Indennità giornaliera di malattia (IGM)",
+      "supplementary_accident_insurance": "Assicurazione complementare LAINF (LAINFC)"
     },
     "payer": {
       "employee": "Dipendente",
@@ -1096,6 +1098,23 @@
       "update_error": "Impossibile salvare l'aliquota di contributo.",
       "delete_success": "L'aliquota di contributo è stata eliminata.",
       "delete_error": "Impossibile eliminare l'aliquota di contributo."
+    }
+  },
+  "admin_costs": {
+    "text": {
+      "admin_costs": "Spese amministrative",
+      "edit": "Modifica le spese amministrative",
+      "delete_title": "Eliminare le spese amministrative su {name}?",
+      "delete_description": "L'aliquota delle spese amministrative viene eliminata. Questa azione è irreversibile."
+    },
+    "action": {
+      "create": "Aggiungi spese amministrative"
+    },
+    "toast": {
+      "create_error": "Impossibile aggiungere le spese amministrative.",
+      "update_error": "Impossibile salvare le spese amministrative.",
+      "delete_success": "Le spese amministrative sono state eliminate.",
+      "delete_error": "Impossibile eliminare le spese amministrative."
     }
   },
   "document_templates": {
@@ -2084,8 +2103,8 @@
       "tab": "Pensione",
       "no_employment": "Ancora nessun impiego. Aggiungine prima uno, poi le rinunce.",
       "empty": "Nessuna rinuncia alla franchigia.",
-      "delete_title": "Eliminare la rinuncia del {year}?",
-      "delete_description": "La franchigia AVS si applica di nuovo per quest'anno.",
+      "delete_title": "Eliminare la rinuncia dal {year}?",
+      "delete_description": "La franchigia AVS si applica di nuovo per i suoi anni.",
       "retires_in": "{name} andrà in pensione nel {year}."
     },
     "action": {
@@ -2095,7 +2114,6 @@
       "adding": "Aggiunta…"
     },
     "label": {
-      "waived_exemption": "Rinuncia alla franchigia AVS",
       "year": "Anno",
       "choose": "Scegli un anno"
     },

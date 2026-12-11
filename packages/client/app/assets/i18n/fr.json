@@ -28,7 +28,8 @@
       "delete": "Supprimer",
       "choose_file": "Choisir un fichier",
       "continue": "Continuer",
-      "back": "Retour"
+      "back": "Retour",
+      "add": "Ajouter"
     },
     "label": {
       "number": "Numéro",
@@ -60,7 +61,6 @@
       "from": "Du",
       "to": "Au",
       "valid_on": "Valable le",
-      "valid_from": "Valable dès",
       "reference": "Référence",
       "all": "Tous",
       "step": "Étape {current} sur {total}",
@@ -1057,24 +1057,26 @@
       "everyone": "Tout le monde",
       "general": "Général",
       "more_options": "Avancé",
-      "select_contribution": "Choisir une cotisation"
+      "select_contribution": "Choisir une cotisation",
+      "applies_from": "S'applique dès"
     },
     "text": {
       "statutory": "Fixé par la loi",
       "edit": "Modifier le taux de cotisation",
       "delete_title": "Supprimer {name} ?",
-      "delete_description": "Le taux de cotisation est supprimé. Cette action est irréversible."
+      "delete_description": "Le taux de cotisation est supprimé. Cette action est irréversible.",
+      "contribution_rate": "Taux de cotisation"
     },
     "statutory_contribution": {
       "social_security": "Assurances sociales (AVS/AI/APG)",
       "unemployment_insurance": "Assurance chômage (AC)"
     },
     "organization_contribution": {
-      "social_security_admin_costs": "Frais d'administration AVS",
       "family_allowance": "Allocations familiales (CAF)",
       "occupational_accident_insurance": "Accidents professionnels (AP)",
       "non_occupational_accident_insurance": "Accidents non professionnels (ANP)",
-      "sickness_insurance": "Indemnités journalières maladie (IJM)"
+      "sickness_insurance": "Indemnités journalières maladie (IJM)",
+      "supplementary_accident_insurance": "Assurance complémentaire LAA (LAAC)"
     },
     "payer": {
       "employee": "Employé",
@@ -1096,6 +1098,23 @@
       "update_error": "Le taux de cotisation n'a pas pu être enregistré.",
       "delete_success": "Le taux de cotisation est supprimé.",
       "delete_error": "Le taux de cotisation n'a pas pu être supprimé."
+    }
+  },
+  "admin_costs": {
+    "text": {
+      "admin_costs": "Frais d'administration",
+      "edit": "Modifier les frais d'administration",
+      "delete_title": "Supprimer les frais d'administration sur {name} ?",
+      "delete_description": "Le taux des frais d'administration est supprimé. Cette action est irréversible."
+    },
+    "action": {
+      "create": "Ajouter des frais d'administration"
+    },
+    "toast": {
+      "create_error": "Les frais d'administration n'ont pas pu être ajoutés.",
+      "update_error": "Les frais d'administration n'ont pas pu être enregistrés.",
+      "delete_success": "Les frais d'administration sont supprimés.",
+      "delete_error": "Les frais d'administration n'ont pas pu être supprimés."
     }
   },
   "document_templates": {
@@ -2084,8 +2103,8 @@
       "tab": "Retraite",
       "no_employment": "Pas encore d'emploi. Ajoute d'abord un emploi, puis les renonciations.",
       "empty": "Aucune renonciation à la franchise.",
-      "delete_title": "Supprimer la renonciation de {year} ?",
-      "delete_description": "La franchise AVS s'applique à nouveau pour cette année.",
+      "delete_title": "Supprimer la renonciation dès {year} ?",
+      "delete_description": "La franchise AVS s'applique à nouveau pour ses années.",
       "retires_in": "{name} sera à la retraite en {year}."
     },
     "action": {
@@ -2095,7 +2114,6 @@
       "adding": "Ajout…"
     },
     "label": {
-      "waived_exemption": "Renonciation à la franchise AVS",
       "year": "Année",
       "choose": "Choisis une année"
     },

@@ -28,7 +28,8 @@
       "delete": "Delete",
       "choose_file": "Choose a file",
       "continue": "Continue",
-      "back": "Back"
+      "back": "Back",
+      "add": "Add"
     },
     "label": {
       "number": "Number",
@@ -60,7 +61,6 @@
       "from": "From",
       "to": "To",
       "valid_on": "Valid on",
-      "valid_from": "Valid from",
       "reference": "Reference",
       "all": "All",
       "step": "Step {current} of {total}",
@@ -1057,24 +1057,26 @@
       "everyone": "Everyone",
       "general": "General",
       "more_options": "Advanced",
-      "select_contribution": "Select a contribution"
+      "select_contribution": "Select a contribution",
+      "applies_from": "Applies from"
     },
     "text": {
       "statutory": "Set by law",
       "edit": "Edit contribution rate",
       "delete_title": "Delete {name}?",
-      "delete_description": "The contribution rate is deleted. This action is irreversible."
+      "delete_description": "The contribution rate is deleted. This action is irreversible.",
+      "contribution_rate": "Contribution rate"
     },
     "statutory_contribution": {
       "social_security": "Social security (AHV/IV/EO)",
       "unemployment_insurance": "Unemployment insurance (ALV)"
     },
     "organization_contribution": {
-      "social_security_admin_costs": "AHV admin costs",
       "family_allowance": "Family allowances (FAK)",
       "occupational_accident_insurance": "Occupational accidents (BU)",
       "non_occupational_accident_insurance": "Non-occupational accidents (NBU)",
-      "sickness_insurance": "Sickness daily allowance (KTG)"
+      "sickness_insurance": "Sickness daily allowance (KTG)",
+      "supplementary_accident_insurance": "Supplementary accident insurance (UVGZ)"
     },
     "payer": {
       "employee": "Employee",
@@ -1096,6 +1098,23 @@
       "update_error": "The contribution rate could not be saved.",
       "delete_success": "The contribution rate is deleted.",
       "delete_error": "The contribution rate could not be deleted."
+    }
+  },
+  "admin_costs": {
+    "text": {
+      "admin_costs": "Admin costs",
+      "edit": "Edit admin costs",
+      "delete_title": "Delete the admin costs on {name}?",
+      "delete_description": "The admin cost rate is deleted. This action is irreversible."
+    },
+    "action": {
+      "create": "Add admin costs"
+    },
+    "toast": {
+      "create_error": "The admin costs could not be added.",
+      "update_error": "The admin costs could not be saved.",
+      "delete_success": "The admin costs are deleted.",
+      "delete_error": "The admin costs could not be deleted."
     }
   },
   "document_templates": {
@@ -2084,8 +2103,8 @@
       "tab": "Retirement",
       "no_employment": "No employment yet. Add one first, then the waived exemptions.",
       "empty": "No waived exemption.",
-      "delete_title": "Delete the waiver of {year}?",
-      "delete_description": "The AHV exemption applies again for this year.",
+      "delete_title": "Delete the waiver from {year}?",
+      "delete_description": "The AHV exemption applies again for its years.",
       "retires_in": "{name} retires in {year}."
     },
     "action": {
@@ -2095,7 +2114,6 @@
       "adding": "Adding…"
     },
     "label": {
-      "waived_exemption": "AHV exemption waived",
       "year": "Year",
       "choose": "Choose a year"
     },

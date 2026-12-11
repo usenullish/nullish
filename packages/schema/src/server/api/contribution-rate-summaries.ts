@@ -5,6 +5,7 @@ import { CompositesSchema } from "../../composites";
 import { ContributionRateType } from "../../composites/schemas/contribution-rate-summaries";
 import { withAuditFieldsCodecs } from "./_audit";
 import { PaginationResponseSchema } from "../common/query";
+import { StatutoryAdminCostRatesResponseSchema } from "./statutory-admin-cost-rates";
 
 const { SelectStatutoryContributionRatesSchema, SelectOrganizationContributionRatesSchema } =
   RecordsSchema.Payroll.ContributionRatesSchema;
@@ -29,6 +30,10 @@ export const ContributionRateSummarySchema = z.discriminatedUnion("type", [
       annualMaxSalary: BigIntCodec.nullable(),
     }),
   }),
+  z.strictObject({
+    type: z.literal(ContributionRateType.ADMIN_COST),
+    rate: StatutoryAdminCostRatesResponseSchema,
+  }),
 ]);
 
 export const GetContributionRateSummariesResponseSchema = z.strictObject({
@@ -38,10 +43,10 @@ export const GetContributionRateSummariesResponseSchema = z.strictObject({
 
 export const GetContributionRateSummariesFiltersSchema =
   CompositesSchema.ContributionRateSummariesSchema.FilterContributionRateSummariesSchema.extend({
-    validFrom: DateCodec.optional(),
+    endsFrom: DateCodec.optional(),
   });
 
 export const GetContributionRateSummariesFiltersQuerySchema =
   CompositesSchema.ContributionRateSummariesSchema.FilterContributionRateSummariesSchema.extend({
-    validFrom: DateStringCodec.optional(),
+    endsFrom: DateStringCodec.optional(),
   });

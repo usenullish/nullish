@@ -264,7 +264,7 @@ describe("contribution-rate-summaries", () => {
       ]);
     });
 
-    test("filters out the rates ended before validFrom, keeping the ongoing and the ending ones", async () => {
+    test("filters out the rates ended before endsFrom, keeping the ongoing and the ending ones", async () => {
       await seedRate({
         organizationId: orgId,
         contribution: OrganizationContribution.FAMILY_ALLOWANCE,
@@ -286,7 +286,7 @@ describe("contribution-rate-summaries", () => {
       const result = await store.list({
         pagination,
         sort: byContribution,
-        filters: { validFrom: new Date("2026-01-01") },
+        filters: { endsFrom: new Date("2026-01-01") },
       });
 
       if (result.status === "error") {

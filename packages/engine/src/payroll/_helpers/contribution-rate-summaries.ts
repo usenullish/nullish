@@ -11,6 +11,7 @@ type FilterContributionRateSummaries = Composites["ContributionRateSummaries"]["
 
 type StatutoryContributionRate = Records["Payroll"]["StatutoryContributionRates"]["Select"];
 type OrganizationContributionRate = Records["Payroll"]["OrganizationContributionRates"]["Select"];
+type StatutoryAdminCostRate = Records["Payroll"]["StatutoryAdminCostRates"]["Select"];
 type Contribution =
   | StatutoryContributionRate["contribution"]
   | OrganizationContributionRate["contribution"];
@@ -28,9 +29,9 @@ const filtersWhere = ({
     isNullish(filters?.contribution)
       ? undefined
       : sql`${contributionColumn}::text = ${filters.contribution}`,
-    isNullish(filters?.validFrom)
+    isNullish(filters?.endsFrom)
       ? undefined
-      : or(isNull(endOnColumn), gte(endOnColumn, filters.validFrom)),
+      : or(isNull(endOnColumn), gte(endOnColumn, filters.endsFrom)),
   );
 
 export const listContributionRateSummaries = async ({
@@ -48,6 +49,7 @@ export const listContributionRateSummaries = async ({
     DbSchema.Payroll.OrganizationContributionRates.OrganizationContributionRatesSchema;
   const statutoryRates =
     DbSchema.Payroll.StatutoryContributionRates.StatutoryContributionRatesSchema;
+  const adminCostRates = DbSchema.Payroll.StatutoryAdminCostRates.StatutoryAdminCostRatesSchema;
 
   const organizationSelect = tx
     .select({
@@ -126,8 +128,57 @@ export const listContributionRateSummaries = async ({
       }),
     );
 
+  const adminCostSelect = tx
+    .select({
+      type: sql<ContributionRateType>`${ContributionRateType.ADMIN_COST}::text`.as("type"),
+      id: adminCostRates.id,
+      organizationId: sql<
+        Nullable<OrganizationContributionRate["organizationId"]>
+      >`${adminCostRates.organizationId}`.as("organization_id"),
+      contribution: sql<Contribution>`${adminCostRates.contribution}::text`.as("contribution"),
+      code: sql<OrganizationContributionRate["code"]>`NULL`.as("code"),
+      legalSex: sql<OrganizationContributionRate["legalSex"]>`NULL`.as("legal_sex"),
+      payer: adminCostRates.payer,
+      rate: adminCostRates.rate,
+      annualMinSalary: sql<OrganizationContributionRate["annualMinSalary"]>`NULL`.as(
+        "annual_min_salary",
+      ),
+      annualMaxSalary: sql<OrganizationContributionRate["annualMaxSalary"]>`NULL`.as(
+        "annual_max_salary",
+      ),
+      retireeAnnualExemption: sql<StatutoryContributionRate["retireeAnnualExemption"]>`NULL`.as(
+        "retiree_annual_exemption",
+      ),
+      smallSalaryAnnualLimit: sql<StatutoryContributionRate["smallSalaryAnnualLimit"]>`NULL`.as(
+        "small_salary_annual_limit",
+      ),
+      startOn: adminCostRates.startOn,
+      endOn: adminCostRates.endOn,
+      createdAt: sql<Nullable<StatutoryAdminCostRate["createdAt"]>>`${adminCostRates.createdAt}`.as(
+        "created_at",
+      ),
+      updatedAt: sql<Nullable<StatutoryAdminCostRate["updatedAt"]>>`${adminCostRates.updatedAt}`.as(
+        "updated_at",
+      ),
+      version: sql<Nullable<StatutoryAdminCostRate["version"]>>`${adminCostRates.version}`.as(
+        "version",
+      ),
+    })
+    .from(adminCostRates)
+    .where(
+      and(
+        eq(adminCostRates.organizationId, organizationId),
+        filtersWhere({
+          contributionColumn: adminCostRates.contribution,
+          endOnColumn: adminCostRates.endOn,
+          filters,
+        }),
+      ),
+    );
+
   const rows = await organizationSelect
     .unionAll(statutorySelect)
+    .unionAll(adminCostSelect)
     .orderBy(...orderBy)
     .limit(limit)
     .offset(offset);
@@ -158,15 +209,26 @@ const toContributionRateSummary = ({
   version: Nullable<OrganizationContributionRate["version"]>;
 } & Omit<StatutoryContributionRate, "contribution"> & {
     contribution: Contribution;
-  }): ContributionRateSummary =>
-  type === ContributionRateType.STATUTORY
-    ? {
+  }): ContributionRateSummary => {
+  switch (type) {
+    case ContributionRateType.STATUTORY: {
+      return {
         type,
         rate: RecordsSchema.Payroll.ContributionRatesSchema.SelectStatutoryContributionRatesSchema.parse(
           { ...rate, retireeAnnualExemption, smallSalaryAnnualLimit },
         ),
-      }
-    : {
+      };
+    }
+    case ContributionRateType.ADMIN_COST: {
+      return {
+        type,
+        rate: RecordsSchema.Payroll.StatutoryAdminCostRatesSchema.SelectStatutoryAdminCostRatesSchema.parse(
+          { ...rate, organizationId, createdAt, updatedAt, version },
+        ),
+      };
+    }
+    case ContributionRateType.ORGANIZATION: {
+      return {
         type,
         rate: RecordsSchema.Payroll.ContributionRatesSchema.SelectOrganizationContributionRatesSchema.parse(
           {
@@ -181,3 +243,6 @@ const toContributionRateSummary = ({
           },
         ),
       };
+    }
+  }
+};

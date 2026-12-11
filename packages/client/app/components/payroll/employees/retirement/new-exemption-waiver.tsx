@@ -25,13 +25,13 @@ import { buildFormSubmit } from "~/kit/utils/form.utils";
 export const NewExemptionWaiver = ({
   employment,
   waivers,
-  settings,
+  ages,
   currentYear,
   redirectTo,
 }: {
   employment: Api["Employments"]["Client"]["GetEmploymentsResponse"]["data"][number];
   waivers: Api["ExemptionWaivers"]["Client"]["ExemptionWaiver"][];
-  settings: Api["StatutorySettings"]["Client"]["StatutorySetting"][];
+  ages: Api["StatutoryAges"]["Client"]["StatutoryAge"][];
   currentYear: number;
   redirectTo: Pick<NavigateProps, "to" | "state">;
 }) => {
@@ -39,7 +39,7 @@ export const NewExemptionWaiver = ({
   const id = useId();
   const employee = useEmployee();
 
-  const retiresIn = retirementYear({ bornOn: employee.bornOn, settings });
+  const retiresIn = retirementYear({ employee, ages });
 
   const createAction = useActionWithNotifyError({
     action: buildUseNewExemptionWaiverAction({ employmentId: employment.id }),
@@ -73,7 +73,7 @@ export const NewExemptionWaiver = ({
           <FieldLabel htmlFor={id}>
             {i18n.retirement.label.year} <span aria-hidden="true">*</span>
           </FieldLabel>
-          <Select items={options} name="year" required>
+          <Select items={options} name="startYear" required>
             <SelectTrigger id={id} className="w-full">
               <SelectValue placeholder={i18n.retirement.label.choose} />
             </SelectTrigger>

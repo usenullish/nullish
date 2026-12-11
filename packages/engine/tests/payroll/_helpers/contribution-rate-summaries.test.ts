@@ -22,6 +22,7 @@ describe("payroll/_helpers/contribution-rate-summaries", () => {
   const rates = DbSchema.Payroll.OrganizationContributionRates.OrganizationContributionRatesSchema;
   const statutoryRates =
     DbSchema.Payroll.StatutoryContributionRates.StatutoryContributionRatesSchema;
+  const adminCostRates = DbSchema.Payroll.StatutoryAdminCostRates.StatutoryAdminCostRatesSchema;
 
   const pagination = { limit: 100, offset: 0 };
   const byContribution = [asc(rates.contribution), desc(rates.id)];
@@ -251,9 +252,9 @@ describe("payroll/_helpers/contribution-rate-summaries", () => {
       expect(contributions(result)).toEqual([OrganizationContribution.SICKNESS_INSURANCE]);
     });
 
-    test("keeps the rates ending on validFrom, the ongoing and the future ones", async () => {
+    test("keeps the rates ending on endsFrom, the ongoing and the future ones", async () => {
       const result = await list({
-        filters: { validFrom: new Date("2025-12-31") },
+        filters: { endsFrom: new Date("2025-12-31") },
         orderBy: byContribution,
         pagination,
       });
@@ -266,9 +267,9 @@ describe("payroll/_helpers/contribution-rate-summaries", () => {
       ]);
     });
 
-    test("leaves out the rates ended before validFrom", async () => {
+    test("leaves out the rates ended before endsFrom", async () => {
       const result = await list({
-        filters: { validFrom: new Date("2026-01-01") },
+        filters: { endsFrom: new Date("2026-01-01") },
         orderBy: byContribution,
         pagination,
       });
@@ -280,7 +281,7 @@ describe("payroll/_helpers/contribution-rate-summaries", () => {
       ]);
     });
 
-    test("leaves out the statutory rates ended before validFrom", async () => {
+    test("leaves out the statutory rates ended before endsFrom", async () => {
       await db.insert(statutoryRates).values({
         contribution: StatutoryContribution.SOCIAL_SECURITY,
         startOn: new Date("2016-01-01"),
@@ -291,7 +292,7 @@ describe("payroll/_helpers/contribution-rate-summaries", () => {
 
       const all = await list({ filters: undefined, orderBy: byContribution, pagination });
       const valid = await list({
-        filters: { validFrom: new Date("2021-01-01") },
+        filters: { endsFrom: new Date("2021-01-01") },
         orderBy: byContribution,
         pagination,
       });
@@ -304,17 +305,79 @@ describe("payroll/_helpers/contribution-rate-summaries", () => {
       ).toHaveLength(2);
     });
 
-    test("combines the contribution and validFrom filters", async () => {
+    test("combines the contribution and endsFrom filters", async () => {
       const result = await list({
         filters: {
           contribution: OrganizationContribution.FAMILY_ALLOWANCE,
-          validFrom: new Date("2026-01-01"),
+          endsFrom: new Date("2026-01-01"),
         },
         orderBy: byContribution,
         pagination,
       });
 
       expect(result).toEqual([]);
+    });
+
+    test("returns the admin cost rates of the organization with all their fields", async () => {
+      const adminCostOrganizationId = await createOrganization(db, TEST_USER_ID);
+
+      const [adminCostRate] = await db
+        .insert(adminCostRates)
+        .values({
+          organizationId: adminCostOrganizationId,
+          contribution: StatutoryContribution.SOCIAL_SECURITY,
+          startOn: new Date("2026-01-01"),
+          payer: ContributionPayer.EMPLOYER,
+          rate: 2.55,
+        })
+        .returning();
+      assertNonNullish(adminCostRate);
+
+      const result = await db.transaction((tx) =>
+        listContributionRateSummaries({
+          tx,
+          organizationId: adminCostOrganizationId,
+          filters: undefined,
+          orderBy: byContribution,
+          pagination,
+        }),
+      );
+
+      const summary = result.find(({ type }) => type === ContributionRateType.ADMIN_COST);
+
+      if (summary?.type !== ContributionRateType.ADMIN_COST) {
+        expect(true).toBeFalse();
+        return;
+      }
+
+      expect(summary.rate).toEqual({
+        id: adminCostRate.id,
+        organizationId: adminCostOrganizationId,
+        contribution: StatutoryContribution.SOCIAL_SECURITY,
+        startOn: new Date("2026-01-01"),
+        endOn: null,
+        payer: ContributionPayer.EMPLOYER,
+        rate: 2.55,
+        createdAt: expect.any(Date),
+        updatedAt: expect.any(Date),
+        version: 1,
+      });
+    });
+
+    test("leaves out the admin cost rates of another organization", async () => {
+      const otherOrganizationId = await createOrganization(db, TEST_USER_ID);
+
+      await db.insert(adminCostRates).values({
+        organizationId: otherOrganizationId,
+        contribution: StatutoryContribution.SOCIAL_SECURITY,
+        startOn: new Date("2026-01-01"),
+        payer: ContributionPayer.EMPLOYER,
+        rate: 2.55,
+      });
+
+      const result = await list({ filters: undefined, orderBy: byContribution, pagination });
+
+      expect(result.some(({ type }) => type === ContributionRateType.ADMIN_COST)).toBeFalse();
     });
 
     test("returns only the statutory rates for an organization without rates", async () => {

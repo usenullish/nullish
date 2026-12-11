@@ -32,7 +32,7 @@ const NewExemptionWaiverPage = ({ loaderData }: Route.ComponentProps) => {
     path: `/employees/${employee.id}/retirement`,
   });
 
-  const { employment, waivers, settings, currentYear } = loaderData;
+  const { employment, waivers, ages, currentYear } = loaderData;
 
   if (isNullish(employment)) {
     return <Navigate to={retirementPath} replace />;
@@ -42,7 +42,7 @@ const NewExemptionWaiverPage = ({ loaderData }: Route.ComponentProps) => {
     <NewExemptionWaiver
       employment={employment}
       waivers={waivers?.data ?? []}
-      settings={settings?.data ?? []}
+      ages={ages?.data ?? []}
       currentYear={currentYear}
       redirectTo={{ to: retirementPath }}
     />

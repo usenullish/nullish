@@ -22,6 +22,7 @@ import { McpToolsVatMethodSummaries } from "./_vat-method-summaries";
 import { McpToolsVatRates } from "./_vat-rates";
 import { McpToolsContributionRateSummaries } from "./_contribution-rate-summaries";
 import { McpToolsOrganizationContributionRates } from "./_organization-contribution-rates";
+import { McpToolsStatutoryAdminCostRates } from "./_statutory-admin-cost-rates";
 import { McpToolsWorkingSchedules } from "./_working-schedules";
 import { McpToolsBatches } from "./_batches";
 import { McpToolsBatchesDrafts } from "./_batches-drafts";
@@ -98,6 +99,7 @@ export class McpHandler {
       McpToolsVatPeriods.create({ server, args, readOnly }),
       McpToolsContributionRateSummaries.create({ server, args, readOnly }),
       McpToolsOrganizationContributionRates.create({ server, args, readOnly }),
+      McpToolsStatutoryAdminCostRates.create({ server, args, readOnly }),
       McpToolsWorkingSchedules.create({ server, args, readOnly }),
       McpToolsWageTypeSummaries.create({ server, args, readOnly }),
       McpToolsWageTypes.create({ server, args, readOnly }),
