@@ -14,6 +14,7 @@ type ContributionRateSummary =
 
 const CONTRIBUTIONS_ORDER = Object.values(OrganizationContribution);
 
+
 export const insurancesFromRates = (rates: ContributionRateSummary[]): Insurance[] =>
   rates
     .flatMap((summary) =>
