@@ -18,6 +18,7 @@ import {
   SelectValue,
 } from "~/ui/components/select";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { InputDate } from "~/components/core/input-date";
 
 const OFFSET_KEY = "offset" as const;
 
@@ -156,9 +157,9 @@ export const FilterDate = ({ name, label }: { name: string; label: string }) => 
       <InputGroupAddon>
         <InputGroupText>{label}</InputGroupText>
       </InputGroupAddon>
-      <InputGroupInput
+      <InputDate
+        group
         key={param}
-        type="date"
         defaultValue={param}
         onChange={({ target: { value } }) => {
           if (value !== param) {
