@@ -8,6 +8,7 @@ export * from "./records/batches";
 export * from "./records/employees";
 export * from "./records/employments";
 export * from "./records/organization-contribution-rates";
+export * from "./records/statutory-admin-cost-rates";
 export * from "./records/positions";
 export * from "./records/wages";
 export * from "./records/employment-contributions";

@@ -41,6 +41,7 @@ import * as SubscriptionTaxRatesSchema from "./schemas/subscription/subscription
 import * as DatasetsSchema from "./schemas/migration/datasets";
 import * as InstanceRulesSchema from "./schemas/instance/instance-rules";
 import * as ContributionRatesSchema from "./schemas/payroll/contribution-rates";
+import * as StatutoryAdminCostRatesSchema from "./schemas/payroll/statutory-admin-cost-rates";
 import * as EmployeesSchema from "./schemas/payroll/employees";
 import * as EmploymentsSchema from "./schemas/payroll/employments";
 import * as EmployeeBankRelationsSchema from "./schemas/payroll/bank-relations";
@@ -120,6 +121,7 @@ const RecordsSchema = {
   },
   Payroll: {
     ContributionRatesSchema,
+    StatutoryAdminCostRatesSchema,
     EmployeesSchema,
     EmploymentsSchema,
     EmployeeBankRelationsSchema,

@@ -5,6 +5,7 @@ import { VatMethodsHandlers } from "./_organizations+vat+methods";
 import { VatRatesHandlers } from "./_organizations+vat+rates";
 import { ContributionRateSummariesHandlers } from "./_organizations+payroll+contribution-rate-summaries";
 import { OrganizationContributionRatesHandlers } from "./_organizations+payroll+contribution-rates";
+import { StatutoryAdminCostRatesHandlers } from "./_organizations+payroll+admin-cost-rates";
 import { WorkingSchedulesHandlers } from "./_organizations+payroll+working-schedules";
 import { BatchesHandlers } from "./_organizations+payroll+batches";
 import { BatchesDraftsHandlers } from "./_batches+drafts";
@@ -128,6 +129,7 @@ const RESOURCES = [
   VatMethodSummariesHandlers,
   ContributionRateSummariesHandlers,
   OrganizationContributionRatesHandlers,
+  StatutoryAdminCostRatesHandlers,
   WorkingSchedulesHandlers,
   BatchesHandlers,
   BatchesDraftsHandlers,
