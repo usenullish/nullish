@@ -24,6 +24,7 @@ export enum OrganizationContribution {
   OCCUPATIONAL_ACCIDENT_INSURANCE = "occupational_accident_insurance", // BUV
   NON_OCCUPATIONAL_ACCIDENT_INSURANCE = "non_occupational_accident_insurance", // NBUV
   SICKNESS_INSURANCE = "sickness_insurance", // KTG
+  SUPPLEMENTARY_ACCIDENT_INSURANCE = "supplementary_accident_insurance", // UVGZ
 }
 
 /**
