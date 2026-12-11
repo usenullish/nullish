@@ -9,6 +9,12 @@ import { Link } from "react-router";
 import { Plus } from "lucide-react";
 import { useOrganization } from "~/context/contexts/organization.context";
 import { Button } from "~/ui/components/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "~/ui/components/dropdown-menu";
 import { PayrollPath } from "~/navigation";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
 
@@ -61,19 +67,37 @@ const PayrollContributionsPage = ({ loaderData }: Route.ComponentProps) => {
         </ListFilters>
 
         <WriteGuard>
-          <Button
-            nativeButton={false}
-            render={
-              <Link
-                to={PayrollPath.create({
-                  organizationId: organization.id,
-                }).to({ path: "/settings/contributions/new" })}
-              />
-            }
-          >
-            <Plus />
-            {i18n.contributions.action.create}
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger render={<Button />}>
+              <Plus />
+              {i18n.core.action.add}
+            </DropdownMenuTrigger>
+
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem
+                render={
+                  <Link
+                    to={PayrollPath.create({
+                      organizationId: organization.id,
+                    }).to({ path: "/settings/contributions/new" })}
+                  />
+                }
+              >
+                {i18n.contributions.text.contribution_rate}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                render={
+                  <Link
+                    to={PayrollPath.create({
+                      organizationId: organization.id,
+                    }).to({ path: "/settings/admin-costs/new" })}
+                  />
+                }
+              >
+                {i18n.admin_costs.text.admin_costs}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </WriteGuard>
       </div>
 

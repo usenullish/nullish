@@ -28,7 +28,8 @@
       "delete": "Löschen",
       "choose_file": "Datei auswählen",
       "continue": "Weiter",
-      "back": "Zurück"
+      "back": "Zurück",
+      "add": "Hinzufügen"
     },
     "label": {
       "number": "Nummer",
@@ -1063,7 +1064,8 @@
       "statutory": "Gesetzlich festgelegt",
       "edit": "Beitragssatz bearbeiten",
       "delete_title": "{name} löschen?",
-      "delete_description": "Der Beitragssatz wird gelöscht. Diese Aktion kann nicht rückgängig gemacht werden."
+      "delete_description": "Der Beitragssatz wird gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.",
+      "contribution_rate": "Beitragssatz"
     },
     "statutory_contribution": {
       "social_security": "Sozialversicherungen (AHV/IV/EO)",
@@ -1096,6 +1098,23 @@
       "update_error": "Der Beitragssatz konnte nicht gespeichert werden.",
       "delete_success": "Der Beitragssatz wurde gelöscht.",
       "delete_error": "Der Beitragssatz konnte nicht gelöscht werden."
+    }
+  },
+  "admin_costs": {
+    "text": {
+      "admin_costs": "Verwaltungskosten",
+      "edit": "Verwaltungskosten bearbeiten",
+      "delete_title": "Verwaltungskosten auf {name} löschen?",
+      "delete_description": "Der Verwaltungskostensatz wird gelöscht. Diese Aktion kann nicht rückgängig gemacht werden."
+    },
+    "action": {
+      "create": "Verwaltungskosten hinzufügen"
+    },
+    "toast": {
+      "create_error": "Die Verwaltungskosten konnten nicht hinzugefügt werden.",
+      "update_error": "Die Verwaltungskosten konnten nicht gespeichert werden.",
+      "delete_success": "Die Verwaltungskosten wurden gelöscht.",
+      "delete_error": "Die Verwaltungskosten konnten nicht gelöscht werden."
     }
   },
   "document_templates": {

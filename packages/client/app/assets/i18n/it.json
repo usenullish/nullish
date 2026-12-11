@@ -28,7 +28,8 @@
       "delete": "Elimina",
       "choose_file": "Scegli un file",
       "continue": "Continua",
-      "back": "Indietro"
+      "back": "Indietro",
+      "add": "Aggiungi"
     },
     "label": {
       "number": "Numero",
@@ -1063,7 +1064,8 @@
       "statutory": "Fissati per legge",
       "edit": "Modifica l'aliquota di contributo",
       "delete_title": "Eliminare {name}?",
-      "delete_description": "L'aliquota di contributo viene eliminata. Questa azione è irreversibile."
+      "delete_description": "L'aliquota di contributo viene eliminata. Questa azione è irreversibile.",
+      "contribution_rate": "Aliquota di contributo"
     },
     "statutory_contribution": {
       "social_security": "Assicurazioni sociali (AVS/AI/IPG)",
@@ -1096,6 +1098,23 @@
       "update_error": "Impossibile salvare l'aliquota di contributo.",
       "delete_success": "L'aliquota di contributo è stata eliminata.",
       "delete_error": "Impossibile eliminare l'aliquota di contributo."
+    }
+  },
+  "admin_costs": {
+    "text": {
+      "admin_costs": "Spese amministrative",
+      "edit": "Modifica le spese amministrative",
+      "delete_title": "Eliminare le spese amministrative su {name}?",
+      "delete_description": "L'aliquota delle spese amministrative viene eliminata. Questa azione è irreversibile."
+    },
+    "action": {
+      "create": "Aggiungi spese amministrative"
+    },
+    "toast": {
+      "create_error": "Impossibile aggiungere le spese amministrative.",
+      "update_error": "Impossibile salvare le spese amministrative.",
+      "delete_success": "Le spese amministrative sono state eliminate.",
+      "delete_error": "Impossibile eliminare le spese amministrative."
     }
   },
   "document_templates": {
