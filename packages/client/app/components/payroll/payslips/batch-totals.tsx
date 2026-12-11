@@ -23,7 +23,9 @@ export const BatchTotals = ({
       </dd>
 
       <dt className="text-muted-foreground">{i18n.payslips.label.to_pay}</dt>
-      <dd className="text-right text-muted-foreground">—</dd>
+      <dd className="text-right">
+        <Amount amount={totals.toPay} currencyCode={baseCurrency} />
+      </dd>
     </dl>
   );
 };

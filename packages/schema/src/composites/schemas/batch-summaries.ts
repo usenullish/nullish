@@ -8,6 +8,7 @@ export const BatchPayslipsSchema = z.strictObject({
 
 export const BatchTotalsSchema = z.strictObject({
   gross: z.bigint(),
+  toPay: z.bigint(),
 });
 
 export const SelectBatchSummariesSchema = z.strictObject({

@@ -171,7 +171,7 @@ describe("payroll/composites/batch-summaries", () => {
       expect(result.result?.batch).toMatchObject({ id: marchId, status: BatchStatus.OPEN });
       expect(result.result?.payslips).toEqual({ count: 1, drafts: 1 });
       expect(result.result?.baseCurrency).toBe("CHF");
-      expect(result.result?.totals).toEqual({ gross: 600_000n });
+      expect(result.result?.totals).toEqual({ gross: 600_000n, toPay: 600_000n });
     });
 
     test("resolves to undefined for a batch of another organization", async () => {

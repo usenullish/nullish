@@ -126,7 +126,7 @@ describe("payroll batch summaries", () => {
     expect(batchSummary?.batch.startOn).toBeInstanceOf(Date);
     expect(batchSummary?.payslips).toEqual({ count: 1, drafts: 1 });
     expect(batchSummary?.baseCurrency).toBe("CHF");
-    expect(batchSummary?.totals).toEqual({ gross: 600000n });
+    expect(batchSummary?.totals).toEqual({ gross: 600000n, toPay: 600000n });
   });
 
   test("returns empty totals for a batch without payslips", async () => {
@@ -139,7 +139,7 @@ describe("payroll batch summaries", () => {
     const { batchSummary } = schema.parse(await response.json());
 
     expect(batchSummary?.payslips).toEqual({ count: 0, drafts: 0 });
-    expect(batchSummary?.totals).toEqual({ gross: 0n });
+    expect(batchSummary?.totals).toEqual({ gross: 0n, toPay: 0n });
   });
 
   test("answers 404 to a user outside the organization", async () => {

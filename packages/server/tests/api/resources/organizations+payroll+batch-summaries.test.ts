@@ -92,7 +92,7 @@ describe("organization payroll batch summaries", () => {
     expect(summary?.batch.startOn).toBeInstanceOf(Date);
     expect(summary?.payslips).toEqual({ count: 0, drafts: 0 });
     expect(summary?.baseCurrency).toBe("CHF");
-    expect(summary?.totals).toEqual({ gross: 0n });
+    expect(summary?.totals).toEqual({ gross: 0n, toPay: 0n });
   });
 
   test("filters the open batches", async () => {
