@@ -137,7 +137,7 @@ export class McpToolsBatches extends McpTools {
       title: "delete_batch",
       annotations: DELETE_TOOL,
       description:
-        "Deletes a payroll batch of the organization. A batch with payslips cannot be deleted.",
+        "Deletes a payroll batch of the organization with its draft payslips. A batch with an issued payslip cannot be deleted.",
       inputSchema: z.strictObject({
         id: ApiSchema.Batches.GetBatchesRequestSchema.shape.id,
       }),

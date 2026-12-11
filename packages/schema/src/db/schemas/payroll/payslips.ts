@@ -9,7 +9,7 @@ import { date } from "../_temporal";
 import { currencyValue } from "../_currency";
 import { employmentIdReference, positionIdReference } from "./employments";
 import { employeeBankRelationIdReferenceOptional } from "./bank";
-import { batchIdReference } from "./batches";
+import { batchIdCascadeReference } from "./batches";
 import { wageTypeIdReference } from "./wage-types";
 import { contributionPayer } from "./contributions";
 import { organizationContributionRateIdReference } from "./organization-contribution-rates";
@@ -38,7 +38,7 @@ export const PayslipsSchema = PayrollSchema.table(
   {
     id: primaryKey(),
     organizationId: organizationIdReference(),
-    batchId: batchIdReference(),
+    batchId: batchIdCascadeReference(),
     employmentId: employmentIdReference(),
     positionId: positionIdReference(),
     bankRelationId: employeeBankRelationIdReferenceOptional(),
