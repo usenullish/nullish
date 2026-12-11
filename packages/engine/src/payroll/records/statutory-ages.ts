@@ -7,46 +7,41 @@ import type { DbListArgs, DbListResult, DbStoreInitArgs } from "../../store";
 import { parseQueryArgs } from "../../_query/helpers";
 import type { DbRecordsSortField } from "../../_records/records";
 
-type SelectStatutorySettings = Records["Payroll"]["StatutorySettings"]["Select"];
-type StatutorySettingsSortField = DbRecordsSortField<Db["Payroll"]["StatutorySettings"]>;
+type SelectStatutoryAges = Records["Payroll"]["StatutoryAges"]["Select"];
+type StatutoryAgesSortField = DbRecordsSortField<Db["Payroll"]["StatutoryAges"]>;
 
-const statutorySettings = DbSchema.Payroll.StatutorySettings.StatutorySettingsSchema;
+const statutoryAges = DbSchema.Payroll.StatutoryAges.StatutoryAgesSchema;
 
-export class DbStatutorySettings extends DbUserContext {
+export class DbStatutoryAges extends DbUserContext {
   readonly #queryArgsSchema = queryArgsSchema(
-    Object.keys(getColumns(statutorySettings)) as [
-      StatutorySettingsSortField,
-      ...StatutorySettingsSortField[],
-    ],
+    Object.keys(getColumns(statutoryAges)) as [StatutoryAgesSortField, ...StatutoryAgesSortField[]],
   );
 
   private constructor(args: DbStoreInitArgs) {
     super(args);
   }
 
-  static create(args: DbStoreInitArgs): DbStatutorySettings {
+  static create(args: DbStoreInitArgs): DbStatutoryAges {
     return new this(args);
   }
 
   list({
     pagination,
     sort,
-  }: DbListArgs<StatutorySettingsSortField>): Promise<
-    Result<DbListResult<SelectStatutorySettings>>
-  > {
+  }: DbListArgs<StatutoryAgesSortField>): Promise<Result<DbListResult<SelectStatutoryAges>>> {
     return tryCatch(async () => {
       const { orderBy, pagination: queryPagination } = parseQueryArgs({
         args: { pagination, sort },
         schema: this.#queryArgsSchema,
-        table: statutorySettings,
-        pKey: statutorySettings.id,
+        table: statutoryAges,
+        pKey: statutoryAges.id,
       });
 
-      return await this._withAuth<DbListResult<SelectStatutorySettings>>(async (tx) => {
+      return await this._withAuth<DbListResult<SelectStatutoryAges>>(async (tx) => {
         const data = await selectMany({
           tx,
-          table: statutorySettings,
-          schema: RecordsSchema.Payroll.StatutorySettingsSchema.SelectStatutorySettingsSchema,
+          table: statutoryAges,
+          schema: RecordsSchema.Payroll.StatutoryAgesSchema.SelectStatutoryAgesSchema,
           orderBy,
           pagination: queryPagination,
         });

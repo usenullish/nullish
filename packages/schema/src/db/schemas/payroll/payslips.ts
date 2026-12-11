@@ -11,16 +11,21 @@ import { employmentIdReference, positionIdReference } from "./employments";
 import { employeeBankRelationIdReferenceOptional } from "./bank";
 import { batchIdCascadeReference } from "./batches";
 import { wageTypeIdReference } from "./wage-types";
-import { contributionPayer } from "./contributions";
 import { organizationContributionRateIdReference } from "./organization-contribution-rates";
 import { statutoryContributionRateIdReference } from "./statutory-contribution-rates";
 import { individualContributionAmountIdReference } from "./individual-contribution-amounts";
-import { ContributionAmountMethod } from "../../constants/contributions";
+import { statutoryAdminCostRateIdReference } from "./statutory-admin-cost-rates";
+import { ContributionAmountMethod, PayslipContributionPayer } from "../../constants/contributions";
 import { PayslipStatus } from "../../constants/payslips";
 import { QUANTITY_DECIMALS } from "../../constants/invoices";
 import { currencyFields } from "../_monetary";
 
 export const payslipStatus = PayrollSchema.enum("payslip_status", PayslipStatus);
+
+export const payslipContributionPayer = PayrollSchema.enum(
+  "payslip_contribution_payer",
+  PayslipContributionPayer,
+);
 
 export const contributionAmountMethod = PayrollSchema.enum(
   "contribution_amount_method",
@@ -94,9 +99,11 @@ export const PayslipLinesSchema = PayrollSchema.table(
 );
 
 const contributionFields = () => ({
-  payer: contributionPayer().notNull(),
+  payer: payslipContributionPayer().notNull(),
   // The salary the rate applies to, e.g. the AHV salary, which the maximum salaries of the following
-  // months and the yearly declaration add up
+  // months and the yearly declaration add up.
+  // - AHV row: base = 4,500.00 (the salary), rate 5.3 %, amount = 238.50
+  // - Admin costs row: base = 477.00 (the related AHV contribution both side 238.50 + 238.50), rate 2.55 %, amount = 12.16
   base: currencyValue().notNull(),
   // Computed by a trigger, whatever the caller sets: the base × the rate, rounded as the payroll
   // settings say when the payslip is in the base currency of the organization
@@ -125,10 +132,6 @@ export const PayslipStatutoryContributionsSchema = PayrollSchema.table(
       tableName: "statutory_contributions",
     }),
     pg.index("statutory_contributions_payslip_idx").on(table.payslipId),
-    pg.check(
-      "statutory_contributions_payer_single",
-      sql`${table.payer} <> 'employee_and_employer'`,
-    ),
   ],
 );
 
@@ -154,10 +157,6 @@ export const PayslipOrganizationContributionsSchema = PayrollSchema.table(
       tableName: "organization_contributions",
     }),
     pg.index("organization_contributions_payslip_idx").on(table.payslipId),
-    pg.check(
-      "organization_contributions_payer_single",
-      sql`${table.payer} <> 'employee_and_employer'`,
-    ),
   ],
 );
 
@@ -174,7 +173,7 @@ export const PayslipIndividualContributionsSchema = PayrollSchema.table(
     organizationId: organizationIdReference(),
     payslipId: payslipIdCascadeReference(),
     individualContributionAmountId: individualContributionAmountIdReference(),
-    payer: contributionPayer().notNull(),
+    payer: payslipContributionPayer().notNull(),
     amountMethod: contributionAmountMethod().notNull(),
     // Computed by a trigger when calculated, whatever the caller sets: the monthly amount, or the
     // yearly amount divided by 12, rounded as the payroll settings say when the payslip is in the base
@@ -188,9 +187,29 @@ export const PayslipIndividualContributionsSchema = PayrollSchema.table(
       tableName: "individual_contributions",
     }),
     pg.index("individual_contributions_payslip_idx").on(table.payslipId),
-    pg.check(
-      "individual_contributions_payer_single",
-      sql`${table.payer} <> 'employee_and_employer'`,
-    ),
+  ],
+);
+
+/**
+ * The admin costs of a payslip, at the rate the fund of the organization charges on a statutory
+ * contribution, e.g. 2.55 % of the AHV/IV/EO contributions of the payslip, employee and employer
+ * together, one row per payer.
+ */
+export const PayslipStatutoryAdminCostsSchema = PayrollSchema.table(
+  "statutory_admin_costs",
+  {
+    id: primaryKey(),
+    organizationId: organizationIdReference(),
+    payslipId: payslipIdCascadeReference(),
+    statutoryAdminCostRateId: statutoryAdminCostRateIdReference(),
+    ...contributionFields(),
+    ...auditFields(),
+  },
+  (table) => [
+    ...organizationPolicies({
+      organizationId: table.organizationId,
+      tableName: "statutory_admin_costs",
+    }),
+    pg.index("statutory_admin_costs_payslip_idx").on(table.payslipId),
   ],
 );
