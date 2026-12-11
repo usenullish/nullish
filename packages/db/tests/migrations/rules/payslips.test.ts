@@ -13,6 +13,7 @@ import {
   PayslipStatus,
   Rounding,
   StatutoryContribution,
+  WageTypeKind,
 } from "@usenullish/nullish-schema/db";
 import {
   accountingSettings,
@@ -40,6 +41,7 @@ import {
   seedUsers,
   statutoryContributionRates,
   wageTypeByCode,
+  wageTypes,
   wages,
   positionOf,
 } from "../_test-utils";
@@ -983,6 +985,93 @@ describe("payslips", () => {
       expect(await aggregatesOf(payslipId)).toMatchObject({
         grossAmount: 800000n,
         toPayAmount: 800000n,
+      });
+    });
+
+    test("leaves the lines outside the gross salary out of the gross but pays them", async () => {
+      const { id: expensesId } = await wageTypeByCode(db, organizationId, "6000");
+      const payslipId = await createPayslip(db, organizationId, employmentId);
+      await insertLine({ payslipId, unitPrice: 700000n });
+      await insertLine({ payslipId, wageTypeId: expensesId, unitPrice: 20000n });
+
+      expect(await aggregatesOf(payslipId)).toMatchObject({
+        grossAmount: 700000n,
+        toPayAmount: 720000n,
+      });
+    });
+
+    test("subtracts the deduction lines", async () => {
+      const { id: deductionId } = await wageTypeByCode(db, organizationId, "2050");
+      const payslipId = await createPayslip(db, organizationId, employmentId);
+      await insertLine({ payslipId, unitPrice: 700000n });
+      await insertLine({ payslipId, wageTypeId: deductionId, unitPrice: 50000n });
+
+      expect(await aggregatesOf(payslipId)).toMatchObject({
+        grossAmount: 650000n,
+        toPayAmount: 650000n,
+      });
+    });
+
+    test("recomputes the amounts when the wage type of a line changes", async () => {
+      const { id: expensesId } = await wageTypeByCode(db, organizationId, "6000");
+      const payslipId = await createPayslip(db, organizationId, employmentId);
+      const [line] = await insertLine({ payslipId, unitPrice: 700000n });
+      assertNonNullish(line);
+
+      await db
+        .update(payslipLines)
+        .set({ wageTypeId: expensesId })
+        .where(eq(payslipLines.id, line.id));
+
+      expect(await aggregatesOf(payslipId)).toMatchObject({
+        grossAmount: 0n,
+        toPayAmount: 700000n,
+      });
+    });
+
+    test("recomputes the drafts when a wage type leaves the gross salary", async () => {
+      const payslipId = await createPayslip(db, organizationId, employmentId);
+      await insertLine({ payslipId, unitPrice: 700000n });
+
+      await db
+        .update(wageTypes)
+        .set({ inGrossSalary: false })
+        .where(eq(wageTypes.id, monthlySalaryId));
+
+      expect(await aggregatesOf(payslipId)).toMatchObject({
+        grossAmount: 0n,
+        toPayAmount: 700000n,
+      });
+    });
+
+    test("recomputes the drafts when a wage type becomes a deduction", async () => {
+      const payslipId = await createPayslip(db, organizationId, employmentId);
+      await insertLine({ payslipId, unitPrice: 700000n });
+
+      await db
+        .update(wageTypes)
+        .set({ kind: WageTypeKind.DEDUCTION })
+        .where(eq(wageTypes.id, monthlySalaryId));
+
+      expect(await aggregatesOf(payslipId)).toMatchObject({
+        grossAmount: -700000n,
+        toPayAmount: -700000n,
+      });
+    });
+
+    test("keeps the aggregates of an issued payslip when its wage type changes", async () => {
+      const payslipId = await createPayslip(db, organizationId, employmentId);
+      await insertLine({ payslipId, unitPrice: 700000n });
+      await setStatus(payslipId, PayslipStatus.ISSUED);
+
+      await db
+        .update(wageTypes)
+        .set({ inGrossSalary: false })
+        .where(eq(wageTypes.id, monthlySalaryId));
+
+      expect(await aggregatesOf(payslipId)).toMatchObject({
+        grossAmount: 700000n,
+        toPayAmount: 700000n,
       });
     });
 
