@@ -1811,7 +1811,7 @@
   "employees": {
     "text": {
       "empty": "Aucun collaborateur pour le moment.",
-      "no_working_schedule": "Avant l'arrivée de l'équipe : combien d'heures compte une semaine à plein temps chez vous ?",
+      "no_working_schedule": "Avant l'arrivée de l'équipe : combien d'heures compte une semaine à plein temps ?",
       "details": "Collaborateur",
       "edit_title": "Modifier le collaborateur",
       "delete_title": "Supprimer {name} ?",

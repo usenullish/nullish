@@ -1811,7 +1811,7 @@
   "employees": {
     "text": {
       "empty": "Nessun collaboratore per ora.",
-      "no_working_schedule": "Prima che arrivi il team: quante ore conta una settimana a tempo pieno da voi?",
+      "no_working_schedule": "Prima che arrivi il team: quante ore conta una settimana a tempo pieno?",
       "details": "Collaboratore",
       "edit_title": "Modifica collaboratore",
       "delete_title": "Eliminare {name}?",

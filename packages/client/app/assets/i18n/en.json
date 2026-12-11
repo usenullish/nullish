@@ -1811,7 +1811,7 @@
   "employees": {
     "text": {
       "empty": "No employees yet.",
-      "no_working_schedule": "Before the team arrives: how many hours make a full-time week here?",
+      "no_working_schedule": "Before the team arrives: how many hours make a full-time week?",
       "details": "Employee",
       "edit_title": "Edit employee",
       "delete_title": "Delete {name}?",
