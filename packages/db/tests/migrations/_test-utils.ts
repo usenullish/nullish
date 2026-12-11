@@ -72,6 +72,7 @@ export const organizationContributionRates =
   DbSchema.Payroll.OrganizationContributionRates.OrganizationContributionRatesSchema;
 export const employmentContributions =
   DbSchema.Payroll.EmploymentContributions.EmploymentContributionsSchema;
+export const exemptionWaivers = DbSchema.Payroll.ExemptionWaivers.ExemptionWaiversSchema;
 export const individualContributionAmounts =
   DbSchema.Payroll.IndividualContributionAmounts.IndividualContributionAmountsSchema;
 export const batches = DbSchema.Payroll.Batches.BatchesSchema;
