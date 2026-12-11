@@ -402,6 +402,45 @@ interface Api {
       >;
     };
   };
+  ExemptionWaivers: {
+    Server: {
+      GetExemptionWaiversRequest: z.input<
+        typeof ApiSchema.ExemptionWaivers.GetExemptionWaiversRequestSchema
+      >;
+      GetExemptionWaiversResponse: z.input<
+        typeof ApiSchema.ExemptionWaivers.GetExemptionWaiversResponseSchema
+      >;
+      CreateExemptionWaiverRequest: typeof ApiSchema.ExemptionWaivers.CreateExemptionWaiverRequestSchema;
+      CreateExemptionWaiverResponse: z.input<
+        typeof ApiSchema.ExemptionWaivers.CreateExemptionWaiverResponseSchema
+      >;
+    };
+    Client: {
+      ExemptionWaiver: z.infer<typeof ApiSchema.ExemptionWaivers.ExemptionWaiverResponseSchema>;
+      GetExemptionWaiversResponse: z.infer<
+        typeof ApiSchema.ExemptionWaivers.GetExemptionWaiversResponseSchema
+      >;
+      CreateExemptionWaiverBody: z.infer<
+        typeof ApiSchema.ExemptionWaivers.CreateExemptionWaiverRequestSchema
+      >;
+      CreateExemptionWaiverResponse: z.infer<
+        typeof ApiSchema.ExemptionWaivers.CreateExemptionWaiverResponseSchema
+      >;
+    };
+  };
+  StatutorySettings: {
+    Server: {
+      GetStatutorySettingsResponse: z.input<
+        typeof ApiSchema.StatutorySettings.GetStatutorySettingsResponseSchema
+      >;
+    };
+    Client: {
+      StatutorySetting: z.infer<typeof ApiSchema.StatutorySettings.StatutorySettingSchema>;
+      GetStatutorySettingsResponse: z.infer<
+        typeof ApiSchema.StatutorySettings.GetStatutorySettingsResponseSchema
+      >;
+    };
+  };
   IndividualContributionAmounts: {
     Server: {
       GetIndividualContributionAmountsRequest: z.input<

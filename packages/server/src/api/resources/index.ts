@@ -20,6 +20,8 @@ import { EmploymentsHandlers } from "./_employees+employments";
 import { PositionsHandlers } from "./_employments+positions";
 import { WagesHandlers } from "./_employments+wages";
 import { EmploymentContributionsHandlers } from "./_employments+contributions";
+import { ExemptionWaiversHandlers } from "./_employments+exemption-waivers";
+import { StatutorySettingsHandlers } from "./_statutory-settings";
 import { IndividualContributionAmountsHandlers } from "./_employments+individual-contribution-amounts";
 import { EmploymentPositionsHandlers } from "./_organizations+payroll+employment-positions";
 import { EmployeesHandlers } from "./_organizations+payroll+employees";
@@ -142,6 +144,8 @@ const RESOURCES = [
   PositionsHandlers,
   WagesHandlers,
   EmploymentContributionsHandlers,
+  ExemptionWaiversHandlers,
+  StatutorySettingsHandlers,
   IndividualContributionAmountsHandlers,
   EmploymentPositionsHandlers,
   WageTypesHandlers,
