@@ -23,6 +23,7 @@ export class McpToolsBatchesDrafts extends McpTools<BatchesDraftsArgs> {
 
   override registerWriteTools() {
     this.#registerGeneratePayslips();
+    this.#registerAddMissingPayslips();
   }
 
   #registerGeneratePayslips() {
@@ -38,6 +39,23 @@ export class McpToolsBatchesDrafts extends McpTools<BatchesDraftsArgs> {
       outputSchema: toJsonSchema(ApiSchema.BatchesDrafts.DraftPayslipsResponseSchema),
       fn: async ({ batchId, values }) => {
         return await JobsBatchService.create({ ...this._args, batchId }).draft(values);
+      },
+    });
+  }
+
+  #registerAddMissingPayslips() {
+    this.registerTool({
+      title: "add_missing_payslips",
+      annotations: WRITE_TOOL,
+      description:
+        "Queues the generation of the missing draft payslips of an open payroll batch: one per employment active in its month that has none yet. The currencies already in the batch keep their exchange rate; rates are only needed for currencies new to the batch. Returns status queued with a job whose state can be followed with get_generate_payslips_job, or status rejected with the currencies that need an exchange rate to the base currency (e.g. 1 EUR = 0.93 CHF is 0.93): call again with those rates in values.exchangeRates.",
+      inputSchema: z.strictObject({
+        batchId: ApiSchema.Batches.BatchResponseSchema.shape.id,
+        values: ApiSchema.BatchesDrafts.DraftPayslipsRequestSchema,
+      }),
+      outputSchema: toJsonSchema(ApiSchema.BatchesDrafts.DraftPayslipsResponseSchema),
+      fn: async ({ batchId, values }) => {
+        return await JobsBatchService.create({ ...this._args, batchId }).addMissing(values);
       },
     });
   }

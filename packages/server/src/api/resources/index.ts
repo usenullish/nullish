@@ -8,6 +8,7 @@ import { OrganizationContributionRatesHandlers } from "./_organizations+payroll+
 import { WorkingSchedulesHandlers } from "./_organizations+payroll+working-schedules";
 import { BatchesHandlers } from "./_organizations+payroll+batches";
 import { BatchesDraftsHandlers } from "./_batches+drafts";
+import { BatchesDraftsMissingHandlers } from "./_batches+drafts+missing";
 import { BatchesDraftsJobsHandlers } from "./_batches+drafts+jobs";
 import { BatchSummariesHandlers } from "./_payroll+batch-summaries";
 import { OrganizationBatchSummariesHandlers } from "./_organizations+payroll+batch-summaries";
@@ -128,6 +129,7 @@ const RESOURCES = [
   WorkingSchedulesHandlers,
   BatchesHandlers,
   BatchesDraftsHandlers,
+  BatchesDraftsMissingHandlers,
   BatchesDraftsJobsHandlers,
   BatchSummariesHandlers,
   OrganizationBatchSummariesHandlers,

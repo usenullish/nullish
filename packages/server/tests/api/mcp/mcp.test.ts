@@ -159,6 +159,7 @@ const EXPECTED_TOOLS = [
   "update_batch",
   "delete_batch",
   "generate_payslips",
+  "add_missing_payslips",
   "get_generate_payslips_job",
   "list_batch_summaries",
   "get_batch_summary",
