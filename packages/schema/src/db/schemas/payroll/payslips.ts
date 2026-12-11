@@ -18,8 +18,7 @@ import { individualContributionAmountIdReference } from "./individual-contributi
 import { ContributionAmountMethod } from "../../constants/contributions";
 import { PayslipStatus } from "../../constants/payslips";
 import { QUANTITY_DECIMALS } from "../../constants/invoices";
-import { currencyCodeReference } from "../core/currencies";
-import { EXCHANGE_RATE_DECIMALS, EXCHANGE_RATE_PRECISION } from "../../constants/currencies";
+import { currencyFields } from "../_monetary";
 
 export const payslipStatus = PayrollSchema.enum("payslip_status", PayslipStatus);
 
@@ -45,12 +44,7 @@ export const PayslipsSchema = PayrollSchema.table(
     startOn: date().notNull(),
     endOn: date().notNull(),
     status: payslipStatus().notNull().default(PayslipStatus.DRAFT),
-    // TODO: extract the currency and the exchange rate of monetaryFields() into a helper shared with
-    // the payslips, which have no VAT rate
-    currency: currencyCodeReference(),
-    exchangeRate: numeric({ precision: EXCHANGE_RATE_PRECISION, scale: EXCHANGE_RATE_DECIMALS })
-      .notNull()
-      .default(1),
+    ...currencyFields(),
     ...auditFields(),
   },
   (table) => [
