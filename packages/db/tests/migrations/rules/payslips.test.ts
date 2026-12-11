@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
 import { SQL as BunSQL } from "bun";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { envDbUrl } from "@usenullish/nullish-env";
 import { assertNonNullish } from "@usenullish/nullish-common";
@@ -30,6 +30,7 @@ import {
   organizations,
   payslipIndividualContributions,
   payslipOrganizationContributions,
+  payslipAggregates,
   payslipLines,
   payslips,
   payslipStatutoryContributions,
@@ -839,6 +840,177 @@ describe("payslips", () => {
         .returning();
 
       expect(updated?.amount).toBe(700000n);
+    });
+  });
+
+  const aggregatesOf = async (payslipId: string) => {
+    const [row] = await db
+      .select()
+      .from(payslipAggregates)
+      .where(eq(payslipAggregates.payslipId, payslipId));
+    assertNonNullish(row);
+    return row;
+  };
+
+  describe("create_payslip_aggregates", () => {
+    test("starts at zero without lines", async () => {
+      const payslipId = await createPayslip(db, organizationId, employmentId);
+
+      expect(await aggregatesOf(payslipId)).toMatchObject({ grossAmount: 0n, toPayAmount: 0n });
+    });
+
+    test("deletes the aggregates with their payslip", async () => {
+      const payslipId = await createPayslip(db, organizationId, employmentId);
+      await insertLine({ payslipId });
+
+      await db.delete(payslips).where(eq(payslips.id, payslipId));
+
+      const rows = await db
+        .select()
+        .from(payslipAggregates)
+        .where(eq(payslipAggregates.payslipId, payslipId));
+
+      expect(rows).toEqual([]);
+    });
+  });
+
+  describe("refresh_payslip_aggregates", () => {
+    test("sums the lines into the gross", async () => {
+      const payslipId = await createPayslip(db, organizationId, employmentId);
+      await insertLine({ payslipId, unitPrice: 700000n });
+      await insertLine({ payslipId, quantity: 0.5, unitPrice: 100000n });
+
+      expect(await aggregatesOf(payslipId)).toMatchObject({
+        grossAmount: 750000n,
+        toPayAmount: 750000n,
+      });
+    });
+
+    test("subtracts the contributions paid by the employee from the gross", async () => {
+      individualContributionAmountId = await insertIndividualContributionAmount({
+        organizationId,
+        employmentId,
+        payer: ContributionPayer.EMPLOYEE,
+      });
+      const payslipId = await createPayslip(db, organizationId, employmentId);
+      await insertLine({ payslipId, unitPrice: 700000n });
+      await insertStatutoryContribution({ payslipId, base: 700000n });
+      await insertOrganizationContribution({ payslipId, base: 700000n });
+      await insertIndividualContribution({ payslipId, payer: ContributionPayer.EMPLOYEE });
+
+      expect(await aggregatesOf(payslipId)).toMatchObject({
+        grossAmount: 700000n,
+        toPayAmount: 700000n - 37100n - 7350n - 25000n,
+      });
+    });
+
+    test("ignores the contributions paid by the employer", async () => {
+      const payslipId = await createPayslip(db, organizationId, employmentId);
+      await insertLine({ payslipId, unitPrice: 700000n });
+      await insertStatutoryContribution({ payslipId, payer: ContributionPayer.EMPLOYER });
+
+      expect(await aggregatesOf(payslipId)).toMatchObject({
+        grossAmount: 700000n,
+        toPayAmount: 700000n,
+      });
+    });
+
+    test("recomputes the amounts when a line changes", async () => {
+      const payslipId = await createPayslip(db, organizationId, employmentId);
+      const [line] = await insertLine({ payslipId, unitPrice: 700000n });
+      assertNonNullish(line);
+
+      await db.update(payslipLines).set({ quantity: 2 }).where(eq(payslipLines.id, line.id));
+
+      expect(await aggregatesOf(payslipId)).toMatchObject({
+        grossAmount: 1400000n,
+        toPayAmount: 1400000n,
+      });
+    });
+
+    test("recomputes the amounts when a line is deleted", async () => {
+      const payslipId = await createPayslip(db, organizationId, employmentId);
+      const [line] = await insertLine({ payslipId, unitPrice: 700000n });
+      assertNonNullish(line);
+
+      await db.delete(payslipLines).where(eq(payslipLines.id, line.id));
+
+      expect(await aggregatesOf(payslipId)).toMatchObject({ grossAmount: 0n, toPayAmount: 0n });
+    });
+
+    test("sums the lines of two transactions adding a line to the same payslip", async () => {
+      const payslipId = await createPayslip(db, organizationId, employmentId);
+      const line = {
+        organizationId,
+        payslipId,
+        wageTypeId: monthlySalaryId,
+        quantity: 1,
+        amount: 0n,
+      };
+
+      const { promise: firstInserted, resolve: markFirstInserted } = Promise.withResolvers<void>();
+      const { promise: firstReleased, resolve: releaseFirst } = Promise.withResolvers<void>();
+
+      const first = db.transaction(async (tx) => {
+        await tx.insert(payslipLines).values({ ...line, unitPrice: 700000n });
+        markFirstInserted();
+        await firstReleased;
+      });
+
+      await firstInserted;
+
+      const second = db.transaction(async (tx) => {
+        await tx.insert(payslipLines).values({ ...line, unitPrice: 100000n });
+      });
+
+      const waitForSecondBlocked = async (): Promise<void> => {
+        const [row] = await db.execute<{ waiting: number }>(
+          sql`SELECT count(*)::int AS waiting FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND datname = current_database()`,
+        );
+
+        if ((row?.waiting ?? 0) > 0) {
+          return;
+        }
+
+        await Bun.sleep(10);
+        await waitForSecondBlocked();
+      };
+
+      await waitForSecondBlocked();
+      releaseFirst();
+      await Promise.all([first, second]);
+
+      expect(await aggregatesOf(payslipId)).toMatchObject({
+        grossAmount: 800000n,
+        toPayAmount: 800000n,
+      });
+    });
+
+    test("recomputes the amount to pay when the payer of a contribution changes", async () => {
+      const payslipId = await createPayslip(db, organizationId, employmentId);
+      await insertLine({ payslipId, unitPrice: 700000n });
+      const [contribution] = await insertStatutoryContribution({ payslipId, base: 700000n });
+      assertNonNullish(contribution);
+
+      await db
+        .update(payslipStatutoryContributions)
+        .set({ payer: ContributionPayer.EMPLOYER })
+        .where(eq(payslipStatutoryContributions.id, contribution.id));
+
+      expect(await aggregatesOf(payslipId)).toMatchObject({ toPayAmount: 700000n });
+    });
+
+    test("recomputes the amount to pay when a contribution is deleted", async () => {
+      const payslipId = await createPayslip(db, organizationId, employmentId);
+      await insertLine({ payslipId, unitPrice: 700000n });
+      const [contribution] = await insertStatutoryContribution({ payslipId, base: 700000n });
+      assertNonNullish(contribution);
+
+      await db
+        .delete(payslipStatutoryContributions)
+        .where(eq(payslipStatutoryContributions.id, contribution.id));
+
+      expect(await aggregatesOf(payslipId)).toMatchObject({ toPayAmount: 700000n });
     });
   });
 

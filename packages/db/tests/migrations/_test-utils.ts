@@ -78,6 +78,7 @@ export const batches = DbSchema.Payroll.Batches.BatchesSchema;
 export const payslips = DbSchema.Payroll.Payslips.PayslipsSchema;
 export const payslipJournalEntries = DbSchema.Payroll.PayslipJournal.PayslipJournalEntriesSchema;
 export const payslipLines = DbSchema.Payroll.Payslips.PayslipLinesSchema;
+export const payslipAggregates = DbSchema.Payroll.PayslipAggregates.PayslipAggregatesSchema;
 export const payslipStatutoryContributions =
   DbSchema.Payroll.Payslips.PayslipStatutoryContributionsSchema;
 export const payslipOrganizationContributions =
