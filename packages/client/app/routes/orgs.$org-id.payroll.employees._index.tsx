@@ -29,14 +29,14 @@ const PayrollEmployeesPage = ({ loaderData }: Route.ComponentProps) => {
   const employeeSummaries = loaderData.employeeSummaries?.data ?? [];
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <ListFilters>
-          <FilterText name="search" label={i18n.core.label.search} />
-        </ListFilters>
+    <WorkingScheduleGuard workingSchedules={loaderData.workingSchedules}>
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <ListFilters>
+            <FilterText name="search" label={i18n.core.label.search} />
+          </ListFilters>
 
-        <WriteGuard>
-          <WorkingScheduleGuard workingSchedules={loaderData.workingSchedules}>
+          <WriteGuard>
             <Button
               nativeButton={false}
               render={
@@ -50,14 +50,14 @@ const PayrollEmployeesPage = ({ loaderData }: Route.ComponentProps) => {
               <Plus />
               {i18n.employees.action.create}
             </Button>
-          </WorkingScheduleGuard>
-        </WriteGuard>
+          </WriteGuard>
+        </div>
+
+        <EmployeesTable employeeSummaries={employeeSummaries} />
+
+        <Pagination count={employeeSummaries.length} />
       </div>
-
-      <EmployeesTable employeeSummaries={employeeSummaries} />
-
-      <Pagination count={employeeSummaries.length} />
-    </div>
+    </WorkingScheduleGuard>
   );
 };
 
