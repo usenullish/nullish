@@ -16,6 +16,7 @@ export const ContributionRateSummarySchema = z.discriminatedUnion("type", [
       startOn: DateCodec,
       endOn: DateCodec.nullable(),
       annualMaxSalary: BigIntCodec.nullable(),
+      retireeAnnualExemption: BigIntCodec.nullable(),
     }),
   }),
   z.strictObject({
