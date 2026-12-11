@@ -2,10 +2,7 @@
 -- the whole year. It cannot be added, changed or deleted once the employment has a payslip in that
 -- year: a draft is deleted first, an issued payslip keeps the year as it was paid.
 -- @see Swissdec ELM 6.0.1, Richtlinien für Lohndatenverarbeitung, Kap. 8.1.1 AHV-Freibetrag
-CREATE OR REPLACE FUNCTION payroll.exemption_waivers_year_has_payslip (
-  waiver_employment_id uuid,
-  waiver_year integer
-) RETURNS boolean AS $$
+CREATE OR REPLACE FUNCTION payroll.exemption_waivers_year_has_payslip (waiver_employment_id uuid, waiver_year integer) RETURNS boolean AS $$
   SELECT EXISTS (
     SELECT 1
     FROM payroll.payslips
