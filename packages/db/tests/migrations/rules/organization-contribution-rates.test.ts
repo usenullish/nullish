@@ -61,6 +61,20 @@ describe("organization contribution rates", () => {
     expect(row?.rate).toBe(0.966);
   });
 
+  test("accepts a supplementary accident insurance rate on the salary above the accident insurance maximum", async () => {
+    const [row] = await insertRate({
+      contribution: OrganizationContribution.SUPPLEMENTARY_ACCIDENT_INSURANCE,
+      annualMinSalary: 14820000n,
+      annualMaxSalary: 30000000n,
+    });
+
+    expect(row).toMatchObject({
+      contribution: OrganizationContribution.SUPPLEMENTARY_ACCIDENT_INSURANCE,
+      annualMinSalary: 14820000n,
+      annualMaxSalary: 30000000n,
+    });
+  });
+
   describe("organization_contribution_rates_no_overlap", () => {
     test("rejects the same rate twice at the same time", async () => {
       await insertRate({});
