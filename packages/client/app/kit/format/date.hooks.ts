@@ -23,3 +23,15 @@ export const useFormatDateTime = (): ((date: Date) => string) => {
 
   return (date) => format.format(date);
 };
+
+export const useFormatMonth = (): ((date: Date) => string) => {
+  const locale = useLocale();
+
+  const format = new Intl.DateTimeFormat(locale, {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+
+  return (date) => format.format(date);
+};

@@ -205,7 +205,8 @@
     "contributions": "Cotisations",
     "wage_types": "Genres de salaire",
     "working_schedules": "Horaires de travail",
-    "employees": "Collaborateurs"
+    "employees": "Collaborateurs",
+    "payslips": "Bulletins de salaire"
   },
   "greeting": {
     "morning": "Bonjour, {name}",
@@ -2075,6 +2076,41 @@
       "delete_error": "Le montant LPP n'a pas pu être supprimé.",
       "insurance_delete_success": "L'assurance est supprimée.",
       "insurance_delete_error": "L'assurance n'a pas pu être supprimée."
+    }
+  },
+  "payslips": {
+    "text": {
+      "empty": "Pas encore de bulletin de salaire pour ce mois.",
+      "batches_empty": "Pas encore de bulletin de salaire. Génère le premier mois pour commencer.",
+      "drafting": "Génération des bulletins de salaire…",
+      "timeout": "Ça prend plus de temps que prévu. Réessaie dans un instant."
+    },
+    "action": {
+      "create": "Générer les bulletins de salaire",
+      "add_rate": "Ajouter un cours de change",
+      "remove_rate": "Retirer le cours de change"
+    },
+    "state": {
+      "creating": "Génération…"
+    },
+    "toast": {
+      "create_error": "Les bulletins de salaire n'ont pas pu être générés."
+    },
+    "label": {
+      "month": "Mois",
+      "employee": "Employé·e",
+      "dates": "Dates",
+      "to_pay": "À payer",
+      "gross": "Brut",
+      "payslips": "Bulletins",
+      "drafts": "Brouillons",
+      "year": "Année",
+      "general": "Général"
+    },
+    "status": {
+      "draft": "Brouillon",
+      "issued": "Émis",
+      "paid": "Payé"
     }
   }
 }
