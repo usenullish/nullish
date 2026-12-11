@@ -1,6 +1,7 @@
 import { useActionState } from "react";
 import type { Api } from "@usenullish/nullish-schema/server";
-import { useLocation, useNavigate, useRevalidator } from "react-router";
+import { useRevalidator } from "react-router";
+import { useNavigateBack } from "~/kit/router/navigate-back.hooks";
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { JournalEditForm } from "~/components/journal/edit/journal-edit-form";
 import { buildUseJournalEditAction } from "~/context/form/journal-edit.form";
@@ -24,9 +25,8 @@ export const JournalEdit = ({
 }) => {
   const { i18n } = useI18n();
   const { notifySuccess } = useNotify();
-  const navigate = useNavigate();
+  const navigateBack = useNavigateBack();
   const { revalidate } = useRevalidator();
-  const location = useLocation();
 
   const {
     entry: { id },
@@ -42,9 +42,9 @@ export const JournalEdit = ({
         await revalidate();
         notifySuccess({ msg: i18n.journal.toast.update_success });
 
-        await (location.key === "default"
-          ? navigate(AccountingPath.create({ organizationId }).to({ path: `/journal/${id}` }))
-          : navigate(-1));
+        await navigateBack({
+          fallback: AccountingPath.create({ organizationId }).to({ path: `/journal/${id}` }),
+        });
       }
 
       return state;

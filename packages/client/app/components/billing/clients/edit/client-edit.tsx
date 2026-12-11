@@ -1,6 +1,7 @@
 import { useActionState } from "react";
 import type { Api } from "@usenullish/nullish-schema/server";
-import { useLocation, useNavigate, useRevalidator } from "react-router";
+import { useRevalidator } from "react-router";
+import { useNavigateBack } from "~/kit/router/navigate-back.hooks";
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { ClientEditForm } from "~/components/billing/clients/edit/client-edit-form";
 import { buildUseClientEditAction } from "~/context/form/client-edit.form";
@@ -18,9 +19,8 @@ export const ClientEdit = ({
 }) => {
   const { i18n } = useI18n();
   const { notifySuccess } = useNotify();
-  const navigate = useNavigate();
+  const navigateBack = useNavigateBack();
   const { revalidate } = useRevalidator();
-  const location = useLocation();
 
   const editAction = buildUseClientEditAction({ id: client.id });
 
@@ -32,9 +32,9 @@ export const ClientEdit = ({
         await revalidate();
         notifySuccess({ msg: i18n.clients.toast.update_success });
 
-        await (location.key === "default"
-          ? navigate(BillingPath.create({ organizationId }).to({ path: `/clients/${client.id}` }))
-          : navigate(-1));
+        await navigateBack({
+          fallback: BillingPath.create({ organizationId }).to({ path: `/clients/${client.id}` }),
+        });
       }
 
       return state;

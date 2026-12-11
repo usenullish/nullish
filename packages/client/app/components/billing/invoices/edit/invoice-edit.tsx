@@ -1,6 +1,7 @@
 import { useActionState } from "react";
 import type { Api } from "@usenullish/nullish-schema/server";
-import { useLocation, useNavigate, useRevalidator } from "react-router";
+import { useRevalidator } from "react-router";
+import { useNavigateBack } from "~/kit/router/navigate-back.hooks";
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { InvoiceEditForm } from "~/components/billing/invoices/edit/invoice-edit-form";
 import { buildUseInvoiceEditAction } from "~/context/form/invoice-edit.form";
@@ -24,9 +25,8 @@ export const InvoiceEdit = ({
 }) => {
   const { i18n } = useI18n();
   const { notifySuccess } = useNotify();
-  const navigate = useNavigate();
+  const navigateBack = useNavigateBack();
   const { revalidate } = useRevalidator();
-  const location = useLocation();
 
   const editAction = buildUseInvoiceEditAction({ invoiceId: invoice.id });
 
@@ -38,9 +38,9 @@ export const InvoiceEdit = ({
         await revalidate();
         notifySuccess({ msg: i18n.invoices.toast.update_success });
 
-        await (location.key === "default"
-          ? navigate(BillingPath.create({ organizationId }).to({ path: `/invoices/${invoice.id}` }))
-          : navigate(-1));
+        await navigateBack({
+          fallback: BillingPath.create({ organizationId }).to({ path: `/invoices/${invoice.id}` }),
+        });
       }
 
       return state;
