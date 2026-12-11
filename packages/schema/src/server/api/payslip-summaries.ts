@@ -1,5 +1,5 @@
 import * as z from "zod";
-import { DateCodec } from "@usenullish/nullish-common";
+import { BigIntCodec, DateCodec } from "@usenullish/nullish-common";
 import { RecordsSchema } from "../../records";
 import { PaginationResponseSchema } from "../common/query";
 import { withAuditFieldsCodecs } from "./_audit";
@@ -12,9 +12,19 @@ export const PayslipResponseSchema = withAuditFieldsCodecs(
   endOn: DateCodec,
 });
 
+export const PayslipAggregatesResponseSchema =
+  RecordsSchema.Payroll.PayslipAggregatesSchema.SelectPayslipAggregatesSchema.pick({
+    grossAmount: true,
+    toPayAmount: true,
+  }).extend({
+    grossAmount: BigIntCodec,
+    toPayAmount: BigIntCodec,
+  });
+
 export const PayslipSummarySchema = z.strictObject({
   payslip: PayslipResponseSchema,
   employee: EmployeeResponseSchema,
+  aggregates: PayslipAggregatesResponseSchema,
 });
 
 export const GetPayslipSummariesResponseSchema = z.strictObject({

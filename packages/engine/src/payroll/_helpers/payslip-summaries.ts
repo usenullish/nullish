@@ -10,6 +10,7 @@ type PayslipSummary = Composites["PayslipSummaries"]["Select"];
 const payslipsTable = DbSchema.Payroll.Payslips.PayslipsSchema;
 const employmentsTable = DbSchema.Payroll.Employments.EmploymentsSchema;
 const employeesTable = DbSchema.Payroll.Employees.EmployeesSchema;
+const aggregatesTable = DbSchema.Payroll.PayslipAggregates.PayslipAggregatesSchema;
 
 export const listPayslipSummaries = async ({
   tx,
@@ -21,8 +22,16 @@ export const listPayslipSummaries = async ({
   batchId: Payslip["batchId"];
 } & Required<SelectManyFilterArgs>): Promise<PayslipSummary[]> => {
   const rows = await tx
-    .select({ payslip: getTableColumns(payslipsTable), employee: getTableColumns(employeesTable) })
+    .select({
+      payslip: getTableColumns(payslipsTable),
+      employee: getTableColumns(employeesTable),
+      aggregates: {
+        grossAmount: aggregatesTable.grossAmount,
+        toPayAmount: aggregatesTable.toPayAmount,
+      },
+    })
     .from(payslipsTable)
+    .innerJoin(aggregatesTable, eq(aggregatesTable.payslipId, payslipsTable.id))
     .innerJoin(employmentsTable, eq(employmentsTable.id, payslipsTable.employmentId))
     .innerJoin(employeesTable, eq(employeesTable.id, employmentsTable.employeeId))
     .where(eq(payslipsTable.batchId, batchId))
