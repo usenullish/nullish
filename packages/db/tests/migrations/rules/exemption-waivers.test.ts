@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { envDbUrl } from "@usenullish/nullish-env";
 import { assertNonNullish } from "@usenullish/nullish-common";
+import { ExemptionWaiverType } from "@usenullish/nullish-schema/db";
 import {
   causeMessage,
   createEmployee,
@@ -27,7 +28,14 @@ describe("exemption waivers", () => {
   const insertWaiver = (values: Partial<typeof exemptionWaivers.$inferInsert>) =>
     db
       .insert(exemptionWaivers)
-      .values({ organizationId, employmentId, startYear: 2026, endYear: null, ...values })
+      .values({
+        organizationId,
+        employmentId,
+        type: ExemptionWaiverType.RETIREE,
+        startYear: 2026,
+        endYear: null,
+        ...values,
+      })
       .returning();
 
   const errorOf = (values: Partial<typeof exemptionWaivers.$inferInsert>) =>
@@ -113,6 +121,32 @@ describe("exemption waivers", () => {
       const [row] = await insertWaiver({ startYear: 2029 });
 
       expect(row).toMatchObject({ startYear: 2029, endYear: null });
+    });
+
+    test("accepts a small salary waiver in a year the retiree waiver covers", async () => {
+      await insertWaiver({});
+
+      const [row] = await insertWaiver({
+        type: ExemptionWaiverType.SMALL_SALARY,
+        startYear: 2027,
+        endYear: 2027,
+      });
+
+      expect(row?.type).toBe(ExemptionWaiverType.SMALL_SALARY);
+    });
+
+    test("rejects a second small salary waiver of the same year", async () => {
+      await insertWaiver({
+        type: ExemptionWaiverType.SMALL_SALARY,
+        startYear: 2027,
+        endYear: 2027,
+      });
+
+      expect(
+        causeMessage(
+          await errorOf({ type: ExemptionWaiverType.SMALL_SALARY, startYear: 2027, endYear: 2027 }),
+        ),
+      ).toContain("exemption_waivers_no_overlap");
     });
 
     test("accepts the same years for another employment", async () => {
