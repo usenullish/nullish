@@ -6,11 +6,11 @@ import { PositionsServer } from "~/context/server/employments+positions.server";
 import { WagesServer } from "~/context/server/employments+wages.server";
 import { EmploymentContributionsServer } from "~/context/server/employments+contributions.server";
 import { ExemptionWaiversServer } from "~/context/server/employments+exemption-waivers.server";
-import { StatutorySettingsServer } from "~/context/server/statutory-settings.server";
+import { StatutoryAgesServer } from "~/context/server/statutory-ages.server";
 import { IndividualContributionAmountsServer } from "~/context/server/employments+individual-contribution-amounts.server";
 import { ContributionRateSummariesServer } from "~/context/server/contribution-rate-summaries.server";
 import { ContributionRateType } from "@usenullish/nullish-schema/composites";
-import { OrganizationContribution } from "@usenullish/nullish-schema/db";
+import { ExemptionWaiverType, OrganizationContribution } from "@usenullish/nullish-schema/db";
 import type { Insurance } from "~/context/form/new-insurance.form";
 
 type ContributionRateSummary =
@@ -104,15 +104,15 @@ export const loadEmploymentInsurances = async (args: LoaderFunctionArgs) => {
 };
 
 export const loadEmploymentExemptionWaivers = async (args: LoaderFunctionArgs) => {
-  const [employment, settings] = await Promise.all([
+  const [employment, ages] = await Promise.all([
     loadLatestEmployment(args),
-    StatutorySettingsServer.create().listAll(args),
+    StatutoryAgesServer.create().listAll(args),
   ]);
 
   const currentYear = new Date().getUTCFullYear();
 
   if (isNullish(employment)) {
-    return { employment, waivers: undefined, settings, currentYear };
+    return { employment, waivers: undefined, ages, currentYear };
   }
 
   const waivers = await ExemptionWaiversServer.create().listAllByEmploymentId({
@@ -120,7 +120,17 @@ export const loadEmploymentExemptionWaivers = async (args: LoaderFunctionArgs) =
     employmentId: employment.id,
   });
 
-  return { employment, waivers, settings, currentYear };
+  return {
+    employment,
+    waivers: isNullish(waivers)
+      ? waivers
+      : {
+          ...waivers,
+          data: waivers.data.filter(({ type }) => type === ExemptionWaiverType.RETIREE),
+        },
+    ages,
+    currentYear,
+  };
 };
 
 export const loadAvailableInsurances = async (args: LoaderFunctionArgs) => {

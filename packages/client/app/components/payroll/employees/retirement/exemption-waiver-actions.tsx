@@ -31,7 +31,7 @@ export const ExemptionWaiverActions = ({
         delete={() => ExemptionWaiversService.create().delete({ id: waiver.id })}
         texts={{
           title: replacePlaceholders(i18n.retirement.text.delete_title, {
-            "{year}": `${waiver.year}`,
+            "{year}": `${waiver.startYear}`,
           }),
           description: i18n.retirement.text.delete_description,
           success: i18n.retirement.toast.delete_success,
