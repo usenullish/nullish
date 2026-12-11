@@ -7,7 +7,7 @@ import { useEmployee } from "~/context/contexts/employee.context";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
 import { ExemptionWaiversTable } from "~/components/payroll/employees/retirement/exemption-waivers-table";
 import { Button } from "~/ui/components/button";
-import { retirementYear } from "~/lib/utils/retirement";
+import { retirementYear } from "~/components/payroll/employees/retirement/_retirement";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import { PayrollPath } from "~/navigation";
 import { useI18n } from "~/kit/i18n/i18n.context";

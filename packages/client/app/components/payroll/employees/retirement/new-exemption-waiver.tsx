@@ -14,7 +14,10 @@ import { buildUseNewExemptionWaiverAction } from "~/context/form/new-exemption-w
 import type { Api } from "@usenullish/nullish-schema/server";
 import { isNullish } from "@usenullish/nullish-common";
 import { useEmployee } from "~/context/contexts/employee.context";
-import { exemptionWaiverYears, retirementYear } from "~/lib/utils/retirement";
+import {
+  exemptionWaiverYears,
+  retirementYear,
+} from "~/components/payroll/employees/retirement/_retirement";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useActionWithNotifyError } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
