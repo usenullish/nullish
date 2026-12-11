@@ -1811,6 +1811,7 @@
   "employees": {
     "text": {
       "empty": "Noch keine Mitarbeitenden.",
+      "no_working_schedule": "Bevor das Team ankommt: Wie viele Stunden hat bei euch eine Vollzeitwoche?",
       "details": "Mitarbeitende",
       "edit_title": "Mitarbeitende bearbeiten",
       "delete_title": "{name} löschen?",
