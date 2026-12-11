@@ -4,12 +4,8 @@ import { Pagination } from "~/components/core/pagination";
 import { FilterDate, FilterSelect, ListFilters } from "~/components/core/list-filters";
 import { OrganizationContribution, StatutoryContribution } from "@usenullish/nullish-schema/db";
 import { ContributionRateSummariesTable } from "~/components/settings/payroll/contributions/list/contribution-rate-summaries-table";
+import { AddRateMenu } from "~/components/settings/payroll/contributions/list/add-rate-menu";
 import { useI18n } from "~/kit/i18n/i18n.context";
-import { Link } from "react-router";
-import { Plus } from "lucide-react";
-import { useOrganization } from "~/context/contexts/organization.context";
-import { Button } from "~/ui/components/button";
-import { PayrollPath } from "~/navigation";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
 
 const ENDS_FROM_KEY = "endsFrom";
@@ -31,7 +27,6 @@ export const loader = async (args: Route.LoaderArgs) => {
 
 const PayrollContributionsPage = ({ loaderData }: Route.ComponentProps) => {
   const { i18n } = useI18n();
-  const organization = useOrganization();
 
   const summaries = loaderData.summaries?.data ?? [];
 
@@ -61,19 +56,7 @@ const PayrollContributionsPage = ({ loaderData }: Route.ComponentProps) => {
         </ListFilters>
 
         <WriteGuard>
-          <Button
-            nativeButton={false}
-            render={
-              <Link
-                to={PayrollPath.create({
-                  organizationId: organization.id,
-                }).to({ path: "/settings/contributions/new" })}
-              />
-            }
-          >
-            <Plus />
-            {i18n.contributions.action.create}
-          </Button>
+          <AddRateMenu />
         </WriteGuard>
       </div>
 

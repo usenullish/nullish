@@ -28,7 +28,8 @@
       "delete": "Delete",
       "choose_file": "Choose a file",
       "continue": "Continue",
-      "back": "Back"
+      "back": "Back",
+      "add": "Add"
     },
     "label": {
       "number": "Number",
@@ -1063,7 +1064,8 @@
       "statutory": "Set by law",
       "edit": "Edit contribution rate",
       "delete_title": "Delete {name}?",
-      "delete_description": "The contribution rate is deleted. This action is irreversible."
+      "delete_description": "The contribution rate is deleted. This action is irreversible.",
+      "contribution_rate": "Contribution rate"
     },
     "statutory_contribution": {
       "social_security": "Social security (AHV/IV/EO)",
@@ -1096,6 +1098,23 @@
       "update_error": "The contribution rate could not be saved.",
       "delete_success": "The contribution rate is deleted.",
       "delete_error": "The contribution rate could not be deleted."
+    }
+  },
+  "admin_costs": {
+    "text": {
+      "admin_costs": "Admin costs",
+      "edit": "Edit admin costs",
+      "delete_title": "Delete the admin costs on {name}?",
+      "delete_description": "The admin cost rate is deleted. This action is irreversible."
+    },
+    "action": {
+      "create": "Add admin costs"
+    },
+    "toast": {
+      "create_error": "The admin costs could not be added.",
+      "update_error": "The admin costs could not be saved.",
+      "delete_success": "The admin costs are deleted.",
+      "delete_error": "The admin costs could not be deleted."
     }
   },
   "document_templates": {

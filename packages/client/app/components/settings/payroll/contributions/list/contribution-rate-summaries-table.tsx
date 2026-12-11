@@ -13,6 +13,7 @@ import { Badge } from "~/ui/components/badge";
 import { SortableHeader } from "~/components/core/sortable-header";
 import { Amount } from "~/components/core/amount";
 import { ContributionRateActions } from "~/components/settings/payroll/contributions/list/contribution-rate-actions";
+import { StatutoryAdminCostRateActions } from "~/components/settings/payroll/admin-costs/list/statutory-admin-cost-rate-actions";
 import { useAccountingSettings } from "~/context/contexts/accounting-settings.context";
 import { useFormatDate } from "~/kit/format/date.hooks";
 import { useFormatNumber } from "~/kit/format/number.hooks";
@@ -34,15 +35,18 @@ export const ContributionRateSummariesTable = ({
   const currencyCode = accountingSettings?.baseCurrency;
 
   const contributionOf = (summary: ContributionRateSummary): string =>
-    summary.type === ContributionRateType.STATUTORY
-      ? i18n.contributions.statutory_contribution[summary.rate.contribution]
-      : i18n.contributions.organization_contribution[summary.rate.contribution];
+    summary.type === ContributionRateType.ORGANIZATION
+      ? i18n.contributions.organization_contribution[summary.rate.contribution]
+      : i18n.contributions.statutory_contribution[summary.rate.contribution];
 
   const legalSexOf = (summary: ContributionRateSummary) =>
     summary.type === ContributionRateType.ORGANIZATION ? summary.rate.legalSex : null;
 
   const minSalaryOf = (summary: ContributionRateSummary) =>
     summary.type === ContributionRateType.ORGANIZATION ? summary.rate.annualMinSalary : null;
+
+  const maxSalaryOf = (summary: ContributionRateSummary) =>
+    summary.type === ContributionRateType.ADMIN_COST ? null : summary.rate.annualMaxSalary;
 
   return (
     <Table>
@@ -63,6 +67,7 @@ export const ContributionRateSummariesTable = ({
         {summaries.map((summary) => {
           const { rate } = summary;
           const minSalary = minSalaryOf(summary);
+          const maxSalary = maxSalaryOf(summary);
           const legalSex = legalSexOf(summary);
 
           return (
@@ -72,6 +77,9 @@ export const ContributionRateSummariesTable = ({
                   {contributionOf(summary)}
                   {summary.type === ContributionRateType.STATUTORY && (
                     <Badge variant="outline">{i18n.contributions.text.statutory}</Badge>
+                  )}
+                  {summary.type === ContributionRateType.ADMIN_COST && (
+                    <Badge variant="outline">{i18n.admin_costs.text.admin_costs}</Badge>
                   )}
                   {legalSex !== null && (
                     <Badge variant="outline">{i18n.contributions.legal_sex[legalSex]}</Badge>
@@ -90,10 +98,10 @@ export const ContributionRateSummariesTable = ({
                 )}
               </TableCell>
               <TableCell className="tabular-nums">
-                {rate.annualMaxSalary === null ? (
+                {maxSalary === null ? (
                   ""
                 ) : (
-                  <Amount amount={rate.annualMaxSalary} currencyCode={currencyCode} />
+                  <Amount amount={maxSalary} currencyCode={currencyCode} />
                 )}
               </TableCell>
               <TableCell>{formatDate(rate.startOn)}</TableCell>
@@ -101,6 +109,9 @@ export const ContributionRateSummariesTable = ({
               <TableCell className="w-px">
                 {summary.type === ContributionRateType.ORGANIZATION && (
                   <ContributionRateActions rate={summary.rate} />
+                )}
+                {summary.type === ContributionRateType.ADMIN_COST && (
+                  <StatutoryAdminCostRateActions rate={summary.rate} />
                 )}
               </TableCell>
             </TableRow>
