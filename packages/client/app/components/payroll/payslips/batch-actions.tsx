@@ -33,6 +33,17 @@ export const BatchActions = ({ batch }: { batch: Api["Batches"]["Client"]["Batch
           </DropdownMenuItem>
           {batch.status === BatchStatus.OPEN && (
             <WriteGuard>
+              <DropdownMenuItem
+                render={
+                  <Link
+                    to={PayrollPath.create({ organizationId: organization.id }).to({
+                      path: `/payslips/${batch.id}/add-missing`,
+                    })}
+                  />
+                }
+              >
+                {i18n.payslips.action.add_missing}
+              </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setDeleteOpen(true)}>
                 {i18n.core.action.delete}
               </DropdownMenuItem>

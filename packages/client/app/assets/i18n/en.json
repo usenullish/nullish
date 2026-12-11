@@ -2088,12 +2088,15 @@
       "failed": "The payslips could not be generated",
       "generated": "All done, the payslips are ready",
       "month_title": "Which month are you paying?",
+      "missing_title": "Anyone left out in {month}?",
       "rates_title": "Which exchange rates apply?",
       "delete_title": "Delete {month}?",
       "delete_description": "The month and its draft payslips are deleted. A month with an issued payslip cannot be deleted. This action is irreversible."
     },
     "action": {
-      "create": "Generate payslips"
+      "create": "Generate payslips",
+      "add_missing": "Add missing",
+      "add_missing_payslips": "Add missing payslips"
     },
     "state": {
       "creating": "Generating…"

@@ -1,5 +1,6 @@
 import type { Route } from "./+types/orgs.$org-id.payroll.payslips.$id";
-import { Navigate } from "react-router";
+import { Link, Navigate } from "react-router";
+import { Plus } from "lucide-react";
 import { isNullish } from "@usenullish/nullish-common";
 import { BatchStatus } from "@usenullish/nullish-schema/db";
 import { BatchSummariesServer } from "~/context/server/batch-summaries.server";
@@ -9,6 +10,8 @@ import { Pagination } from "~/components/core/pagination";
 import { BatchTotals } from "~/components/payroll/payslips/batch-totals";
 import { PayslipsTable } from "~/components/payroll/payslips/payslips-table";
 import { Badge } from "~/ui/components/badge";
+import { Button } from "~/ui/components/button";
+import { WriteGuard } from "~/components/auth/guards/write-guard";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useFormatMonth } from "~/kit/format/date.hooks";
 import { PayrollPath } from "~/navigation";
@@ -43,11 +46,25 @@ const PayrollBatchPage = ({ loaderData }: Route.ComponentProps) => {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-2">
-        <h1 className="text-xs font-medium">{formatMonth(batch.startOn)}</h1>
-        <Badge variant={batch.status === BatchStatus.OPEN ? "outline" : "secondary"}>
-          {i18n.core.status[batch.status]}
-        </Badge>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <h1 className="text-xs font-medium">{formatMonth(batch.startOn)}</h1>
+          <Badge variant={batch.status === BatchStatus.OPEN ? "outline" : "secondary"}>
+            {i18n.core.status[batch.status]}
+          </Badge>
+        </div>
+
+        {batch.status === BatchStatus.OPEN && (
+          <WriteGuard>
+            <Button
+              nativeButton={false}
+              render={<Link to={path.to({ path: `/payslips/${batch.id}/add-missing` })} />}
+            >
+              <Plus />
+              {i18n.payslips.action.add_missing_payslips}
+            </Button>
+          </WriteGuard>
+        )}
       </div>
 
       <PayslipsTable payslipSummaries={payslipSummaries} />

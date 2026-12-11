@@ -2088,12 +2088,15 @@
       "failed": "Non è stato possibile generare le buste paga",
       "generated": "Fatto, le buste paga sono pronte",
       "month_title": "Quale mese stai pagando?",
+      "missing_title": "Manca qualcuno a {month}?",
       "rates_title": "Quali tassi di cambio si applicano?",
       "delete_title": "Eliminare {month}?",
       "delete_description": "Il mese e le sue buste paga in bozza vengono eliminati. Un mese con una busta paga emessa non può essere eliminato. Questa azione è irreversibile."
     },
     "action": {
-      "create": "Genera le buste paga"
+      "create": "Genera le buste paga",
+      "add_missing": "Aggiungi mancanti",
+      "add_missing_payslips": "Aggiungi le buste paga mancanti"
     },
     "state": {
       "creating": "Generazione…"

@@ -61,6 +61,17 @@ export class BatchesService extends Service {
     });
   };
 
+  addMissing = async ({
+    batchId,
+    exchangeRates,
+  }: Api["BatchesDrafts"]["Client"]["DraftPayslipsBody"] & ApiBatchesWritableArgs): Promise<
+    Result<Api["BatchesDrafts"]["Client"]["DraftPayslipsResponse"]>
+  > => {
+    return await tryCatch(async () => {
+      return await ApiBatches.create().addMissing({ batchId, body: { exchangeRates } });
+    });
+  };
+
   getDraftJobState = async ({
     batchId,
     jobId,
