@@ -1875,11 +1875,16 @@ const I18nPayslipsSchema = z.strictObject({
     failed: z.string(),
     generated: z.string(),
     month_title: z.string(),
+    missing_title: z.string(),
     rates_title: z.string(),
     delete_title: z.string(),
     delete_description: z.string(),
   }),
-  action: z.strictObject({ create: z.string() }),
+  action: z.strictObject({
+    create: z.string(),
+    add_missing: z.string(),
+    add_missing_payslips: z.string(),
+  }),
   state: z.strictObject({ creating: z.string() }),
   toast: z.strictObject({
     create_error: z.string(),

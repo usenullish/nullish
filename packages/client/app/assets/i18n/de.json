@@ -2088,12 +2088,15 @@
       "failed": "Die Lohnabrechnungen konnten nicht erstellt werden",
       "generated": "Erledigt, die Lohnabrechnungen sind bereit",
       "month_title": "Welchen Monat zahlst du aus?",
+      "missing_title": "Wurde im {month} jemand vergessen?",
       "rates_title": "Welche Wechselkurse gelten?",
       "delete_title": "{month} löschen?",
       "delete_description": "Der Monat und seine Lohnabrechnungen im Entwurf werden gelöscht. Ein Monat mit einer ausgestellten Lohnabrechnung kann nicht gelöscht werden. Diese Aktion ist unwiderruflich."
     },
     "action": {
-      "create": "Lohnabrechnungen erstellen"
+      "create": "Lohnabrechnungen erstellen",
+      "add_missing": "Fehlende hinzufügen",
+      "add_missing_payslips": "Fehlende Lohnabrechnungen hinzufügen"
     },
     "state": {
       "creating": "Wird erstellt…"

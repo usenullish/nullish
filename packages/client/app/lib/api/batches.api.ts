@@ -71,6 +71,34 @@ export class ApiBatches extends AppApi {
     return ApiSchema.BatchesDrafts.DraftPayslipsResponseSchema.parse(await response.json());
   };
 
+  addMissing = async ({
+    batchId,
+    body,
+  }: {
+    body: Api["BatchesDrafts"]["Client"]["DraftPayslipsBody"];
+  } & ApiBatchesWritableArgs): Promise<Api["BatchesDrafts"]["Client"]["DraftPayslipsResponse"]> => {
+    const response = await fetch(`${this.apiUrl}/payroll/batches/${batchId}/drafts/missing`, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: encodeJsonBody({
+        schema: ApiSchema.BatchesDrafts.DraftPayslipsRequestSchema,
+        body,
+      }),
+    });
+
+    if (!response.ok) {
+      return await this.throwError({
+        response,
+        message: `Cannot post /payroll/batches/${batchId}/drafts/missing`,
+      });
+    }
+
+    return ApiSchema.BatchesDrafts.DraftPayslipsResponseSchema.parse(await response.json());
+  };
+
   getDraftJobState = async ({
     batchId,
     jobId,

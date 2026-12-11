@@ -2088,12 +2088,15 @@
       "failed": "Les décomptes de salaire n'ont pas pu être générés",
       "generated": "C'est fait, les décomptes de salaire sont prêts",
       "month_title": "Quel mois paies-tu ?",
+      "missing_title": "Quelqu'un a été oublié en {month} ?",
       "rates_title": "Quels taux de change s'appliquent ?",
       "delete_title": "Supprimer {month} ?",
       "delete_description": "Le mois et ses décomptes de salaire en brouillon sont supprimés. Un mois avec un décompte de salaire émis ne peut pas être supprimé. Cette action est irréversible."
     },
     "action": {
-      "create": "Générer les décomptes de salaire"
+      "create": "Générer les décomptes de salaire",
+      "add_missing": "Ajouter les manquants",
+      "add_missing_payslips": "Ajouter les décomptes de salaire manquants"
     },
     "state": {
       "creating": "Génération…"

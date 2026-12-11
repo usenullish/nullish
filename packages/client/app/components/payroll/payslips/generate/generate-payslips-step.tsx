@@ -24,12 +24,14 @@ export const generatePayslipsPath = ({
 
 export const GeneratePayslipsStep = ({
   organizationId,
+  title,
   current,
   withRates,
   intro,
   children,
 }: {
   organizationId: OrganizationId;
+  title: string;
   current: GeneratePayslipsStepKey;
   withRates: boolean;
   intro?: string;
@@ -38,7 +40,7 @@ export const GeneratePayslipsStep = ({
   const { i18n } = useI18n();
 
   return (
-    <WizardLayout title={i18n.payslips.action.create} closeTo={payslipsPath({ organizationId })}>
+    <WizardLayout title={title} closeTo={payslipsPath({ organizationId })}>
       <WizardProgress
         current={current}
         steps={GENERATE_PAYSLIPS_STEPS.filter((key) => withRates || key !== "rates").map((key) => ({
