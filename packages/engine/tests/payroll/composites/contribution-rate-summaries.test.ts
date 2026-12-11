@@ -88,6 +88,8 @@ describe("contribution-rate-summaries", () => {
 
       expect(result.result.data.map(({ type, rate }) => [type, rate.contribution])).toEqual([
         [ContributionRateType.STATUTORY, StatutoryContribution.SOCIAL_SECURITY],
+        [ContributionRateType.STATUTORY, StatutoryContribution.SOCIAL_SECURITY],
+        [ContributionRateType.STATUTORY, StatutoryContribution.UNEMPLOYMENT_INSURANCE],
         [ContributionRateType.STATUTORY, StatutoryContribution.UNEMPLOYMENT_INSURANCE],
       ]);
     });
@@ -116,6 +118,8 @@ describe("contribution-rate-summaries", () => {
           OrganizationContribution.FAMILY_ALLOWANCE,
           OrganizationContribution.SICKNESS_INSURANCE,
           StatutoryContribution.SOCIAL_SECURITY,
+          StatutoryContribution.SOCIAL_SECURITY,
+          StatutoryContribution.UNEMPLOYMENT_INSURANCE,
           StatutoryContribution.UNEMPLOYMENT_INSURANCE,
         ].toSorted(),
       );
@@ -201,10 +205,10 @@ describe("contribution-rate-summaries", () => {
       }
 
       expect(first.result.data).toHaveLength(3);
-      expect(second.result.data).toHaveLength(1);
+      expect(second.result.data).toHaveLength(3);
       expect(
         new Set([...first.result.data, ...second.result.data].map(({ rate }) => rate.id)).size,
-      ).toBe(4);
+      ).toBe(6);
     });
 
     test("sorts by start date", async () => {
@@ -252,6 +256,7 @@ describe("contribution-rate-summaries", () => {
       }
 
       expect(statutory.result.data.map(({ rate }) => rate.contribution)).toEqual([
+        StatutoryContribution.SOCIAL_SECURITY,
         StatutoryContribution.SOCIAL_SECURITY,
       ]);
       expect(organization.result.data.map(({ rate }) => rate.contribution)).toEqual([

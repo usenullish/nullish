@@ -81,5 +81,16 @@ export enum PayslipContributionPayer {
   EMPLOYER = "employer",
 }
 
+/**
+ * The exemption an employee gives up to pay the contributions anyway: the retiree exemption, e.g.
+ * CHF 1,400 a month of the AHV, or the small salary, e.g. up to CHF 2,500 a year per employer.
+ * @see Swissdec ELM 6.0.1, Richtlinien für Lohndatenverarbeitung, Kap. 8.1.1 AHV-Freibetrag and
+ * Kap. 8.1.4 AHV-/ALV-freie Personen
+ */
+export enum ExemptionWaiverType {
+  RETIREE = "retiree",
+  SMALL_SALARY = "small_salary",
+}
+
 // Swissdec ELM writes the premium rates with four decimals (Percent4DigitType), e.g. 0.9660 %
 export const CONTRIBUTION_RATE_DECIMALS = 4;
