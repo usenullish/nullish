@@ -25,7 +25,7 @@ export class McpToolsContributionRateSummaries extends McpTools {
       title: "list_contribution_rate_summaries",
       annotations: READ_ONLY_TOOL,
       description:
-        "Returns the payroll contribution rates of an organization, paginated: the ones set by law (type statutory, e.g. the AHV/IV/EO) and the ones of its contracts with its fund and insurers (type organization, e.g. the FAK, the accident or the sickness insurance). Filter by contribution, or with validFrom to keep only the rates not ended on that date, including the ones starting later.",
+        "Returns the payroll contribution rates of an organization, paginated: the ones set by law (type statutory, e.g. the AHV/IV/EO) and the ones of its contracts with its fund and insurers (type organization, e.g. the FAK, the accident or the sickness insurance). Filter by contribution, or with endsFrom to keep only the rates not ended on that date, including the ones starting later.",
       inputSchema: z.strictObject({
         organizationId: ApiSchema.Organizations.OrganizationSchema.shape.id,
         query: CommonSchema.Query.ListQuerySchema,

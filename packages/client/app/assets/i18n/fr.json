@@ -60,7 +60,6 @@
       "from": "Du",
       "to": "Au",
       "valid_on": "Valable le",
-      "valid_from": "Valable dès",
       "reference": "Référence",
       "all": "Tous",
       "step": "Étape {current} sur {total}",
@@ -1057,7 +1056,8 @@
       "everyone": "Tout le monde",
       "general": "Général",
       "more_options": "Avancé",
-      "select_contribution": "Choisir une cotisation"
+      "select_contribution": "Choisir une cotisation",
+      "applies_from": "S'applique dès"
     },
     "text": {
       "statutory": "Fixé par la loi",

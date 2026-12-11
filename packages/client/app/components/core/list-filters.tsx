@@ -149,8 +149,18 @@ export const FilterText = ({
   );
 };
 
-export const FilterDate = ({ name, label }: { name: string; label: string }) => {
+export const FilterDate = ({
+  name,
+  label,
+  fallback = "",
+}: {
+  name: string;
+  label: string;
+  fallback?: string;
+}) => {
   const [param, setParam] = useFilterParam({ name });
+
+  const value = isEmptyString(param) ? fallback : param;
 
   return (
     <InputGroup className="w-fit">
@@ -159,8 +169,8 @@ export const FilterDate = ({ name, label }: { name: string; label: string }) => 
       </InputGroupAddon>
       <InputDate
         group
-        key={param}
-        defaultValue={param}
+        key={value}
+        defaultValue={value}
         onChange={({ target: { value } }) => {
           if (value !== param) {
             setParam(value);

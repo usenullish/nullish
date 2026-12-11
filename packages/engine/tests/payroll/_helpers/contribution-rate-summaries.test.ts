@@ -251,9 +251,9 @@ describe("payroll/_helpers/contribution-rate-summaries", () => {
       expect(contributions(result)).toEqual([OrganizationContribution.SICKNESS_INSURANCE]);
     });
 
-    test("keeps the rates ending on validFrom, the ongoing and the future ones", async () => {
+    test("keeps the rates ending on endsFrom, the ongoing and the future ones", async () => {
       const result = await list({
-        filters: { validFrom: new Date("2025-12-31") },
+        filters: { endsFrom: new Date("2025-12-31") },
         orderBy: byContribution,
         pagination,
       });
@@ -266,9 +266,9 @@ describe("payroll/_helpers/contribution-rate-summaries", () => {
       ]);
     });
 
-    test("leaves out the rates ended before validFrom", async () => {
+    test("leaves out the rates ended before endsFrom", async () => {
       const result = await list({
-        filters: { validFrom: new Date("2026-01-01") },
+        filters: { endsFrom: new Date("2026-01-01") },
         orderBy: byContribution,
         pagination,
       });
@@ -280,7 +280,7 @@ describe("payroll/_helpers/contribution-rate-summaries", () => {
       ]);
     });
 
-    test("leaves out the statutory rates ended before validFrom", async () => {
+    test("leaves out the statutory rates ended before endsFrom", async () => {
       await db.insert(statutoryRates).values({
         contribution: StatutoryContribution.SOCIAL_SECURITY,
         startOn: new Date("2016-01-01"),
@@ -291,7 +291,7 @@ describe("payroll/_helpers/contribution-rate-summaries", () => {
 
       const all = await list({ filters: undefined, orderBy: byContribution, pagination });
       const valid = await list({
-        filters: { validFrom: new Date("2021-01-01") },
+        filters: { endsFrom: new Date("2021-01-01") },
         orderBy: byContribution,
         pagination,
       });
@@ -304,11 +304,11 @@ describe("payroll/_helpers/contribution-rate-summaries", () => {
       ).toHaveLength(2);
     });
 
-    test("combines the contribution and validFrom filters", async () => {
+    test("combines the contribution and endsFrom filters", async () => {
       const result = await list({
         filters: {
           contribution: OrganizationContribution.FAMILY_ALLOWANCE,
-          validFrom: new Date("2026-01-01"),
+          endsFrom: new Date("2026-01-01"),
         },
         orderBy: byContribution,
         pagination,

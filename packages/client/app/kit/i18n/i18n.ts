@@ -60,7 +60,6 @@ const I18nCoreSchema = z.strictObject({
     from: z.string(),
     to: z.string(),
     valid_on: z.string(),
-    valid_from: z.string(),
     reference: z.string(),
     all: z.string(),
     step: z.string(),
@@ -977,6 +976,7 @@ const I18nContributionsSchema = z.strictObject({
     general: z.string(),
     more_options: z.string(),
     select_contribution: z.string(),
+    applies_from: z.string(),
   }),
   text: z.strictObject({
     statutory: z.string(),

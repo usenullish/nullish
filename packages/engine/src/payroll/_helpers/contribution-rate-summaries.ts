@@ -28,9 +28,9 @@ const filtersWhere = ({
     isNullish(filters?.contribution)
       ? undefined
       : sql`${contributionColumn}::text = ${filters.contribution}`,
-    isNullish(filters?.validFrom)
+    isNullish(filters?.endsFrom)
       ? undefined
-      : or(isNull(endOnColumn), gte(endOnColumn, filters.validFrom)),
+      : or(isNull(endOnColumn), gte(endOnColumn, filters.endsFrom)),
   );
 
 export const listContributionRateSummaries = async ({

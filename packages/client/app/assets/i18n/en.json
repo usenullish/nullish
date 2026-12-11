@@ -60,7 +60,6 @@
       "from": "From",
       "to": "To",
       "valid_on": "Valid on",
-      "valid_from": "Valid from",
       "reference": "Reference",
       "all": "All",
       "step": "Step {current} of {total}",
@@ -1057,7 +1056,8 @@
       "everyone": "Everyone",
       "general": "General",
       "more_options": "Advanced",
-      "select_contribution": "Select a contribution"
+      "select_contribution": "Select a contribution",
+      "applies_from": "Applies from"
     },
     "text": {
       "statutory": "Set by law",
