@@ -8,7 +8,7 @@ import { WriteGuard } from "~/components/auth/guards/write-guard";
 import { FilterSelect, ListFilters } from "~/components/core/list-filters";
 import { NoInsurances } from "~/components/payroll/employees/insurances/no-insurances";
 import { InsurancesTable } from "~/components/payroll/employees/insurances/insurances-table";
-import type { Insurance } from "~/lib/utils/insurances";
+import type { Insurance } from "~/context/form/new-insurance.form";
 import { Button } from "~/ui/components/button";
 import { PayrollPath } from "~/navigation";
 import { useI18n } from "~/kit/i18n/i18n.context";
