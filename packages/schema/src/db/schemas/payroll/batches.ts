@@ -40,8 +40,8 @@ export const BatchesSchema = PayrollSchema.table(
   ],
 );
 
-export const batchIdReference = () =>
+export const batchIdCascadeReference = () =>
   pg
     .uuid()
-    .references(() => BatchesSchema.id)
+    .references(() => BatchesSchema.id, { onDelete: "cascade" })
     .notNull();

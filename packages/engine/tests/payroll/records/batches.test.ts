@@ -309,6 +309,16 @@ describe("batches", () => {
       expect(await store.find({ pKey: batchId })).toEqual({ status: "success", result: undefined });
     });
 
+    test("deletes a batch with its draft payslips", async () => {
+      await seedPayslip({ organizationId: orgId, batchId });
+      await seedPayslip({ organizationId: orgId, batchId });
+
+      const result = await store.delete({ pKey: batchId });
+
+      expect(result.status).toBe("success");
+      expect(await db.select().from(payslips).where(eq(payslips.batchId, batchId))).toEqual([]);
+    });
+
     test("deletes a closed batch without payslips", async () => {
       await db.update(batches).set({ status: BatchStatus.CLOSED }).where(eq(batches.id, batchId));
 
@@ -345,8 +355,8 @@ describe("batches", () => {
         consoleErrorSpy.mockRestore();
       });
 
-      test("returns an error for a batch with a draft payslip", async () => {
-        await seedPayslip({ organizationId: orgId, batchId });
+      test("returns an error and keeps a batch with an issued payslip", async () => {
+        await seedPayslip({ organizationId: orgId, batchId, status: PayslipStatus.ISSUED });
 
         const result = await store.delete({ pKey: batchId });
 
@@ -354,12 +364,14 @@ describe("batches", () => {
         expect(await store.find({ pKey: batchId })).toMatchObject({ result: { id: batchId } });
       });
 
-      test("returns an error for a batch with an issued payslip", async () => {
+      test("returns an error and keeps the draft payslips of a batch with an issued one", async () => {
+        const draftId = await seedPayslip({ organizationId: orgId, batchId });
         await seedPayslip({ organizationId: orgId, batchId, status: PayslipStatus.ISSUED });
 
         const result = await store.delete({ pKey: batchId });
 
         expect(result.status).toBe("error");
+        expect(await db.select().from(payslips).where(eq(payslips.id, draftId))).toHaveLength(1);
       });
     });
   });
