@@ -27,6 +27,13 @@ export const EmploymentsSchema = PayrollSchema.table(
     employeeId: employeeIdCascadeReference(),
     startOn: date().notNull(),
     endOn: date(),
+    // Exempt from the statutory contributions despite the age, e.g. posted from abroad and insured
+    // there (Swissdec ELM 6.0.1, Kap. 7.5 Versicherungscodes and 8.1.4 AHV-/ALV-freie Personen)
+    //
+    // Note: likely an exception to the model of architecture but, did not find any better one that does not have tradeoffs
+    // In other words, it uses a flag instead of rows, because unlike the other contributions, the exemption holds for the whole
+    // employment, and a table with dates would just add rules for no gain.
+    statutoryContributionsExempt: pg.boolean().notNull().default(false),
     ...auditFields(),
   },
   (table) => [

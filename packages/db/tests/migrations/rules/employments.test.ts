@@ -41,6 +41,28 @@ describe("employments", () => {
     employeeId = await createEmployee(db, organizationId);
   });
 
+  describe("statutory_contributions_exempt", () => {
+    test("owes the statutory contributions by default", async () => {
+      const employmentId = await createEmployment(db, organizationId, employeeId);
+
+      const [row] = await db.select().from(employments).where(eq(employments.id, employmentId));
+
+      expect(row?.statutoryContributionsExempt).toBeFalse();
+    });
+
+    test("accepts an employment exempt from the statutory contributions", async () => {
+      const employmentId = await createEmployment(db, organizationId, employeeId);
+
+      const [row] = await db
+        .update(employments)
+        .set({ statutoryContributionsExempt: true })
+        .where(eq(employments.id, employmentId))
+        .returning();
+
+      expect(row?.statutoryContributionsExempt).toBeTrue();
+    });
+  });
+
   describe("employments_end_after_start", () => {
     test("accepts an employment ending on the day it starts", async () => {
       const employmentId = await createEmployment(db, organizationId, employeeId, {
