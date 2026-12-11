@@ -293,6 +293,110 @@ describe("JobsBatchService", () => {
     });
   });
 
+  describe("addMissing", () => {
+    test("adds the payslips of the new employments with the rates of the batch", async () => {
+      await hireWithSalary({ currency: "EUR" });
+
+      const first = await service().draft({
+        exchangeRates: [{ currency: "EUR", exchangeRate: 0.93 }],
+      });
+      expect(first).toMatchObject({ status: "success", result: { status: "queued" } });
+      await waitFor(payslipsOfBatch, (current) => current.length === 1);
+
+      await hireWithSalary({ currency: "EUR" });
+
+      const result = await service().addMissing({ exchangeRates: [] });
+
+      expect(result).toMatchObject({ status: "success", result: { status: "queued" } });
+
+      const rows = await waitFor(payslipsOfBatch, (current) => current.length === 2);
+
+      expect(rows.map(({ currency, exchangeRate }) => ({ currency, exchangeRate }))).toEqual([
+        { currency: "EUR", exchangeRate: 0.93 },
+        { currency: "EUR", exchangeRate: 0.93 },
+      ]);
+    }, 15000);
+
+    test("keeps the rate of the batch over a given rate for the same currency", async () => {
+      await hireWithSalary({ currency: "EUR" });
+
+      await service().draft({ exchangeRates: [{ currency: "EUR", exchangeRate: 0.93 }] });
+      await waitFor(payslipsOfBatch, (current) => current.length === 1);
+
+      await hireWithSalary({ currency: "EUR" });
+
+      await service().addMissing({ exchangeRates: [{ currency: "EUR", exchangeRate: 0.95 }] });
+
+      const rows = await waitFor(payslipsOfBatch, (current) => current.length === 2);
+
+      expect(rows.every(({ exchangeRate }) => exchangeRate === 0.93)).toBeTrue();
+    }, 15000);
+
+    test("requires no rate for a currency already in the batch", async () => {
+      await hireWithSalary({ currency: "EUR" });
+
+      await service().draft({ exchangeRates: [{ currency: "EUR", exchangeRate: 0.93 }] });
+      await waitFor(payslipsOfBatch, (current) => current.length === 1);
+
+      await hireWithSalary();
+
+      const result = await service().addMissing({ exchangeRates: [] });
+
+      expect(result).toMatchObject({ status: "success", result: { status: "queued" } });
+    }, 15000);
+
+    test("rejects without a rate for a currency new to the batch", async () => {
+      await hireWithSalary();
+
+      await service().draft({ exchangeRates: [] });
+      await waitFor(payslipsOfBatch, (current) => current.length === 1);
+
+      await hireWithSalary({ currency: "USD" });
+
+      const result = await service().addMissing({ exchangeRates: [] });
+
+      expect(result).toEqual({
+        status: "success",
+        result: { status: "rejected", exchangeRates: ["USD"] },
+      });
+    }, 15000);
+
+    test("queues with the given rate of a currency new to the batch", async () => {
+      await hireWithSalary({ currency: "USD" });
+
+      const result = await service().addMissing({
+        exchangeRates: [{ currency: "USD", exchangeRate: 0.88 }],
+      });
+
+      expect(result).toMatchObject({ status: "success", result: { status: "queued" } });
+
+      const [payslip] = await waitFor(payslipsOfBatch, (current) => current.length === 1);
+
+      expect(payslip?.exchangeRate).toBe(0.88);
+    }, 15000);
+
+    test("returns an EngineError for a closed batch", async () => {
+      await closeBatch();
+
+      const result = await service().addMissing({ exchangeRates: [] });
+
+      if (result.status === "success") {
+        expect(true).toBeFalse();
+        return;
+      }
+
+      expect(result.err).toBeInstanceOf(EngineError);
+    });
+
+    test("returns an error Result for a batch of another organization", async () => {
+      const result = await service({ id: await otherOrganizationBatchId() }).addMissing({
+        exchangeRates: [],
+      });
+
+      expect(result.status).toBe("error");
+    });
+  });
+
   describe("jobState", () => {
     test("returns the state of the job of the batch", async () => {
       await hireWithSalary();

@@ -8,6 +8,7 @@ import { BatchStatus, CivilStatus, DbSchema, LegalSex } from "@usenullish/nullis
 import {
   findBatch,
   getBatch,
+  listBatchExchangeRates,
   listBatches,
   listWageCurrencies,
 } from "../../../src/payroll/_helpers/batches";
@@ -29,6 +30,8 @@ const batches = DbSchema.Payroll.Batches.BatchesSchema;
 const employees = DbSchema.Payroll.Employees.EmployeesSchema;
 const wageTypes = DbSchema.Payroll.WageTypes.WageTypesSchema;
 const wages = DbSchema.Payroll.Wages.WagesSchema;
+const positions = DbSchema.Payroll.Employments.PositionsSchema;
+const payslips = DbSchema.Payroll.Payslips.PayslipsSchema;
 
 const march = { startOn: new Date("2026-03-01"), endOn: new Date("2026-03-31") };
 
@@ -355,6 +358,79 @@ describe("payroll/_helpers/batches", () => {
       await createWage({ employmentId: await createEmployment() });
 
       expect(await list()).toEqual(["CHF"]);
+    });
+  });
+
+  describe("listBatchExchangeRates", () => {
+    const list = (batchId: string) =>
+      db.transaction((tx) => listBatchExchangeRates({ tx, batchId }));
+
+    const insertPayslip = async ({
+      batchId,
+      startOn = march.startOn,
+      endOn = march.endOn,
+      currency = "CHF",
+      exchangeRate = 1,
+    }: {
+      batchId: string;
+      startOn?: Date;
+      endOn?: Date;
+      currency?: string;
+      exchangeRate?: number;
+    }) => {
+      const employmentId = await createEmployment();
+
+      const [position] = await db
+        .select()
+        .from(positions)
+        .where(eq(positions.employmentId, employmentId));
+      assertNonNullish(position);
+
+      await db.insert(payslips).values({
+        organizationId,
+        batchId,
+        employmentId,
+        positionId: position.id,
+        startOn,
+        endOn,
+        currency,
+        exchangeRate,
+      });
+    };
+
+    test("returns nothing for a batch without payslips", async () => {
+      expect(await list(await insertBatch())).toEqual([]);
+    });
+
+    test("returns the currency and the rate of the payslips once", async () => {
+      const batchId = await insertBatch();
+      await insertPayslip({ batchId, currency: "EUR", exchangeRate: 0.93 });
+      await insertPayslip({ batchId, currency: "EUR", exchangeRate: 0.93 });
+      await insertPayslip({ batchId });
+
+      const rates = await list(batchId);
+
+      expect(rates.toSorted((a, b) => a.currency.localeCompare(b.currency))).toEqual([
+        { currency: "CHF", exchangeRate: 1 },
+        { currency: "EUR", exchangeRate: 0.93 },
+      ]);
+    });
+
+    test("skips the payslips of another batch", async () => {
+      const batchId = await insertBatch();
+      const aprilId = await insertBatch({
+        startOn: new Date("2026-04-01"),
+        endOn: new Date("2026-04-30"),
+      });
+      await insertPayslip({
+        batchId: aprilId,
+        startOn: new Date("2026-04-01"),
+        endOn: new Date("2026-04-30"),
+        currency: "USD",
+        exchangeRate: 0.88,
+      });
+
+      expect(await list(batchId)).toEqual([]);
     });
   });
 });

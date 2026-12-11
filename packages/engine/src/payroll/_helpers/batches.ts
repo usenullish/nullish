@@ -12,10 +12,12 @@ import { and, eq, gte, isNull, lte, or } from "drizzle-orm";
 
 type SelectBatch = Records["Payroll"]["Batches"]["Select"];
 type Wage = Records["Payroll"]["Wages"]["Select"];
+type Payslip = Records["Payroll"]["Payslips"]["Select"];
 type FilterBatchSummaries = Composites["BatchSummaries"]["Filter"];
 
 const batchesTable = DbSchema.Payroll.Batches.BatchesSchema;
 const wagesTable = DbSchema.Payroll.Wages.WagesSchema;
+const payslipsTable = DbSchema.Payroll.Payslips.PayslipsSchema;
 
 export const getBatch = async ({
   tx,
@@ -93,5 +95,28 @@ export const listWageCurrencies = async ({
     (row) =>
       RecordsSchema.Payroll.WagesSchema.SelectWagesSchema.pick({ currency: true }).parse(row)
         .currency,
+  );
+};
+
+export const listBatchExchangeRates = async ({
+  tx,
+  batchId,
+}: {
+  tx: Tx;
+  batchId: Payslip["batchId"];
+}): Promise<Pick<Payslip, "currency" | "exchangeRate">[]> => {
+  const rows = await tx
+    .selectDistinct({
+      currency: payslipsTable.currency,
+      exchangeRate: payslipsTable.exchangeRate,
+    })
+    .from(payslipsTable)
+    .where(eq(payslipsTable.batchId, batchId));
+
+  return rows.map((row) =>
+    RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.pick({
+      currency: true,
+      exchangeRate: true,
+    }).parse(row),
   );
 };
