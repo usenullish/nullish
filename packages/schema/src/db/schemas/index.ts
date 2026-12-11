@@ -40,6 +40,7 @@ export * from "./payroll/employment-contributions";
 export * from "./payroll/exemption-waivers";
 export * from "./payroll/individual-contribution-amounts";
 export * from "./payroll/statutory-contribution-rates";
+export * from "./payroll/statutory-settings";
 export * from "./payroll/employees";
 export * from "./payroll/bank";
 export * from "./payroll/employments";

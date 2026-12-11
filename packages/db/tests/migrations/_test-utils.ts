@@ -68,6 +68,7 @@ export const systemWageTypes = DbSchema.Payroll.SystemWageTypes.SystemWageTypesS
 export const wageTypeContributions = DbSchema.Payroll.WageTypes.WageTypeContributionsSchema;
 export const statutoryContributionRates =
   DbSchema.Payroll.StatutoryContributionRates.StatutoryContributionRatesSchema;
+export const statutorySettings = DbSchema.Payroll.StatutorySettings.StatutorySettingsSchema;
 export const organizationContributionRates =
   DbSchema.Payroll.OrganizationContributionRates.OrganizationContributionRatesSchema;
 export const employmentContributions =
