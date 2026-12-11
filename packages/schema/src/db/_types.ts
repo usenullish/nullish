@@ -52,6 +52,8 @@ interface Db {
     Positions: typeof DbSchema.Payroll.Employments.PositionsSchema;
     Wages: typeof DbSchema.Payroll.Wages.WagesSchema;
     EmploymentContributions: typeof DbSchema.Payroll.EmploymentContributions.EmploymentContributionsSchema;
+    ExemptionWaivers: typeof DbSchema.Payroll.ExemptionWaivers.ExemptionWaiversSchema;
+    StatutorySettings: typeof DbSchema.Payroll.StatutorySettings.StatutorySettingsSchema;
     IndividualContributionAmounts: typeof DbSchema.Payroll.IndividualContributionAmounts.IndividualContributionAmountsSchema;
     OrganizationContributionRates: typeof DbSchema.Payroll.OrganizationContributionRates.OrganizationContributionRatesSchema;
     Batches: typeof DbSchema.Payroll.Batches.BatchesSchema;
