@@ -92,19 +92,6 @@ export const organizationPolicies = ({
   }),
 ];
 
-// TODO: refactor and use use organizationReadonlyPolicies
-export const subscriptionPolicies = ({
-  organizationId,
-}: {
-  organizationId: ExtraConfigColumn<PgColumnBaseConfig<ColumnType>>;
-}) => [
-  pg.pgPolicy(`subscriptions_select_policy`, {
-    for: "select",
-    to: [authenticatedUser],
-    using: userBelongsToOrg({ organizationId }),
-  }),
-];
-
 export const organizationReadonlyPolicies = ({
   organizationId,
   tableName,

@@ -6,7 +6,7 @@ import { timestamp } from "../_temporal";
 import * as pg from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { SubscriptionStatus } from "../../constants/subscriptions";
-import { subscriptionPolicies } from "../_policies";
+import { organizationReadonlyPolicies } from "../_policies";
 import { planIdReference } from "./plans";
 
 export const subscriptionStatus = SubscriptionSchema.enum(
@@ -47,6 +47,9 @@ export const SubscriptionsSchema = SubscriptionSchema.table(
       "subscriptions_inactive_cancel_at",
       sql`${table.status} <> 'inactive' OR ${table.cancelAt} IS NULL`,
     ),
-    ...subscriptionPolicies({ organizationId: table.organizationId }),
+    ...organizationReadonlyPolicies({
+      organizationId: table.organizationId,
+      tableName: "subscriptions",
+    }),
   ],
 );
