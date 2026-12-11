@@ -363,6 +363,19 @@ interface Records {
         typeof RecordsSchema.Payroll.EmploymentContributionsSchema.InsertEmploymentContributionsSchema
       >;
     };
+    StatutorySettings: {
+      Select: z.infer<
+        typeof RecordsSchema.Payroll.StatutorySettingsSchema.SelectStatutorySettingsSchema
+      >;
+    };
+    ExemptionWaivers: {
+      Select: z.infer<
+        typeof RecordsSchema.Payroll.ExemptionWaiversSchema.SelectExemptionWaiversSchema
+      >;
+      Insert: z.infer<
+        typeof RecordsSchema.Payroll.ExemptionWaiversSchema.InsertExemptionWaiversSchema
+      >;
+    };
     IndividualContributionAmounts: {
       Select: z.infer<
         typeof RecordsSchema.Payroll.IndividualContributionAmountsSchema.SelectIndividualContributionAmountsSchema
