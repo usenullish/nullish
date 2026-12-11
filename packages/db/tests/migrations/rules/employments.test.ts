@@ -12,6 +12,7 @@ import {
   createWorkingSchedule,
   employees,
   employments,
+  exemptionWaivers,
   positionOf,
   positions,
   resetDb,
@@ -161,6 +162,42 @@ describe("employments", () => {
       expect(causeMessage(await updateDates({ endOn: new Date("2026-06-30") }))).toContain(
         "cannot end before its last position starts",
       );
+    });
+  });
+
+  describe("check_employment_dates with exemption waivers", () => {
+    let employmentId: string;
+
+    beforeEach(async () => {
+      employmentId = await createEmployment(db, organizationId, employeeId);
+
+      await db.insert(exemptionWaivers).values({ organizationId, employmentId, year: 2027 });
+    });
+
+    const updateDates = (values: Partial<typeof employments.$inferInsert>) =>
+      db
+        .update(employments)
+        .set(values)
+        .where(eq(employments.id, employmentId))
+        .returning()
+        .catch((e: unknown) => e);
+
+    test("rejects a start after the year of a waiver", async () => {
+      expect(causeMessage(await updateDates({ startOn: new Date("2028-01-01") }))).toContain(
+        "cannot leave out the year of an exemption waiver",
+      );
+    });
+
+    test("rejects an end before the year of a waiver", async () => {
+      expect(causeMessage(await updateDates({ endOn: new Date("2026-12-31") }))).toContain(
+        "cannot leave out the year of an exemption waiver",
+      );
+    });
+
+    test("accepts an end within the year of a waiver", async () => {
+      expect(await updateDates({ endOn: new Date("2027-03-31") })).toMatchObject([
+        { endOn: new Date("2027-03-31") },
+      ]);
     });
   });
 
