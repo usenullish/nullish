@@ -28,6 +28,9 @@ export const StatutoryContributionRatesSchema = PayrollSchema.table(
     ...contributionRateFields(),
     // e.g. CHF 148,200 for the ALV (ALV-Höchstlohn, Swissdec ELM 6.0.1, Kap. 8.1, printed p. 78)
     annualMaxSalary: currencyValue(),
+    // The part of the salary of a retiree not subject to the contribution, e.g. CHF 16,800 a year for
+    // the AHV (AHV-Freibetrag, Swissdec ELM 6.0.1, Kap. 8.1.1, printed p. 77)
+    retireeAnnualExemption: currencyValue(),
   },
   (table) => [
     ...readonlyPolicies({ tableName: "statutory_contribution_rates" }),
@@ -39,6 +42,10 @@ export const StatutoryContributionRatesSchema = PayrollSchema.table(
     pg.check(
       "statutory_contribution_rates_annual_max_salary_positive",
       sql`${table.annualMaxSalary} > 0`,
+    ),
+    pg.check(
+      "statutory_contribution_rates_retiree_annual_exemption_positive",
+      sql`${table.retireeAnnualExemption} > 0`,
     ),
   ],
 );

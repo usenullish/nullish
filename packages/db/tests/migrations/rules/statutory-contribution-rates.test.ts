@@ -64,7 +64,7 @@ describe("statutory contribution rates", () => {
   });
 
   describe("seed", () => {
-    test("seeds the social security of 5.3 % for the employee and the employer", async () => {
+    test("seeds the social security of 5.3 % for the employee and the employer with CHF 16,800 exempt for the retirees", async () => {
       const row = await rateOf({
         contribution: StatutoryContribution.SOCIAL_SECURITY,
         startOn: new Date("2021-01-01"),
@@ -73,6 +73,7 @@ describe("statutory contribution rates", () => {
       expect(row?.payer).toBe(ContributionPayer.EMPLOYEE_AND_EMPLOYER);
       expect(row?.rate).toBe(5.3);
       expect(row?.annualMaxSalary).toBeNull();
+      expect(row?.retireeAnnualExemption).toBe(1680000n);
     });
 
     test("seeds the unemployment insurance of 1.1 % up to CHF 148,200", async () => {
@@ -84,6 +85,7 @@ describe("statutory contribution rates", () => {
       expect(row?.payer).toBe(ContributionPayer.EMPLOYEE_AND_EMPLOYER);
       expect(row?.rate).toBe(1.1);
       expect(row?.annualMaxSalary).toBe(14820000n);
+      expect(row?.retireeAnnualExemption).toBeNull();
     });
   });
 
@@ -132,6 +134,18 @@ describe("statutory contribution rates", () => {
           }),
         ),
       ).toContain("statutory_contribution_rates_rate_non_negative");
+    });
+
+    test("rejects a retiree exemption of zero", async () => {
+      expect(
+        causeMessage(
+          await errorOf({
+            startOn: new Date("2017-01-01"),
+            endOn: new Date("2017-12-31"),
+            retireeAnnualExemption: 0n,
+          }),
+        ),
+      ).toContain("statutory_contribution_rates_retiree_annual_exemption_positive");
     });
 
     test("rejects a maximum salary of zero", async () => {
