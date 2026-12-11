@@ -9,8 +9,10 @@ import {
 } from "~/ui/components/select";
 import { useLocale } from "~/kit/locale/locale.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import type { Api } from "@usenullish/nullish-schema/server";
+import { isNullish, nonNullish } from "@usenullish/nullish-common";
 
-export const BatchMonthFields = () => {
+export const BatchMonthFields = ({ batch }: { batch?: Api["Batches"]["Client"]["Batch"] }) => {
   const { i18n } = useI18n();
   const locale = useLocale();
   const monthId = useId();
@@ -25,16 +27,26 @@ export const BatchMonthFields = () => {
     label: formatMonth.format(new Date(Date.UTC(2000, index, 1))),
   }));
 
-  const years = [-1, 0, 1].map((offset) => {
-    const year = `${today.getFullYear() + offset}`;
-    return { value: year, label: year };
-  });
+  const years = (
+    isNullish(batch)
+      ? [-1, 0, 1].map((offset) => today.getFullYear() + offset)
+      : [batch.startOn.getUTCFullYear()]
+  ).map((year) => ({ value: `${year}`, label: `${year}` }));
+
+  const month = `${isNullish(batch) ? today.getMonth() + 1 : batch.startOn.getUTCMonth() + 1}`;
+  const year = `${isNullish(batch) ? today.getFullYear() : batch.startOn.getUTCFullYear()}`;
 
   return (
     <div className="grid grid-cols-2 gap-4">
       <Field>
         <FieldLabel htmlFor={monthId}>{i18n.payslips.label.month}</FieldLabel>
-        <Select items={months} name="month" defaultValue={`${today.getMonth() + 1}`} required>
+        <Select
+          items={months}
+          name="month"
+          defaultValue={month}
+          disabled={nonNullish(batch)}
+          required
+        >
           <SelectTrigger id={monthId} className="w-full">
             <SelectValue />
           </SelectTrigger>
@@ -50,7 +62,7 @@ export const BatchMonthFields = () => {
 
       <Field>
         <FieldLabel htmlFor={yearId}>{i18n.payslips.label.year}</FieldLabel>
-        <Select items={years} name="year" defaultValue={`${today.getFullYear()}`} required>
+        <Select items={years} name="year" defaultValue={year} disabled={nonNullish(batch)} required>
           <SelectTrigger id={yearId} className="w-full">
             <SelectValue />
           </SelectTrigger>

@@ -75,7 +75,10 @@ export class ApiBatches extends AppApi {
     batchId,
     jobId,
   }: {
-    jobId: Api["BatchesDrafts"]["Client"]["DraftPayslipsResponse"]["jobId"];
+    jobId: Extract<
+      Api["BatchesDrafts"]["Client"]["DraftPayslipsResponse"],
+      { status: "queued" }
+    >["jobId"];
   } & ApiBatchesWritableArgs): Promise<
     Api["BatchesDrafts"]["Client"]["DraftPayslipsJobStateResponse"]
   > => {
