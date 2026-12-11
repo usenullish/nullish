@@ -15,6 +15,7 @@ import { useI18n } from "~/kit/i18n/i18n.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import { NO_SPIN_BUTTON_CLASS } from "~/kit/utils/input.utils";
 import { useFormatWeeklyHours, useWorkingScheduleLabel } from "~/kit/data/working-schedules.hooks";
+import { InputDate } from "~/components/core/input-date";
 
 const DEFAULT_ACTIVITY_RATE = 100;
 
@@ -40,10 +41,9 @@ export const PositionDatesFields = ({
         <FieldLabel htmlFor={fieldId("startOn")}>
           {i18n.positions.label.start_on} <span aria-hidden="true">*</span>
         </FieldLabel>
-        <Input
+        <InputDate
           id={fieldId("startOn")}
           name="startOn"
-          type="date"
           defaultValue={isNullish(position) ? undefined : toLocalDateString(position.startOn)}
           onChange={({ target: { value } }) => onStartOnChange?.(value)}
           autoFocus

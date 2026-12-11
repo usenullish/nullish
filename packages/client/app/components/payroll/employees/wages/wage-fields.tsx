@@ -12,6 +12,7 @@ import { useLocale } from "~/kit/locale/locale.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import type { useWageValues } from "~/components/payroll/employees/wages/_wage-values.hooks";
+import { InputDate } from "~/components/core/input-date";
 
 type Wage = Api["Wages"]["Client"]["Wage"];
 
@@ -70,10 +71,9 @@ export const WageDatesFields = ({
         <FieldLabel htmlFor={fieldId("startOn")}>
           {i18n.wages.label.start_on} <span aria-hidden="true">*</span>
         </FieldLabel>
-        <Input
+        <InputDate
           id={fieldId("startOn")}
           name="startOn"
-          type="date"
           defaultValue={isNullish(wage) ? undefined : toLocalDateString(wage.startOn)}
           onChange={({ target: { value } }) => onStartOnChange?.(value)}
           required

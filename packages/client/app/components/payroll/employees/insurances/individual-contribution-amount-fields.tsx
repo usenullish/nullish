@@ -20,6 +20,7 @@ import { useCurrencyDecimals } from "~/kit/data/currencies.hooks";
 import { amountStep } from "~/kit/utils/amount.utils";
 import { NO_SPIN_BUTTON_CLASS } from "~/kit/utils/input.utils";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { InputDate } from "~/components/core/input-date";
 
 type IndividualContributionAmount =
   Api["IndividualContributionAmounts"]["Client"]["IndividualContributionAmount"];
@@ -165,10 +166,9 @@ export const IndividualContributionAmountDatesFields = ({
         <FieldLabel htmlFor={fieldId("startOn")}>
           {i18n.insurances.label.start_on} <span aria-hidden="true">*</span>
         </FieldLabel>
-        <Input
+        <InputDate
           id={fieldId("startOn")}
           name="startOn"
-          type="date"
           defaultValue={isNullish(amount) ? undefined : toLocalDateString(amount.startOn)}
           onChange={({ target: { value } }) => onStartOnChange?.(value)}
           required
