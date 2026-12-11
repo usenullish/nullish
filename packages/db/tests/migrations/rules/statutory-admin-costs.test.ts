@@ -204,7 +204,7 @@ describe("statutory admin costs", () => {
         .where(eq(payslips.id, payslipId));
 
       expect(await updateRate({ id: statutoryAdminCostRateId, rate: 3 })).toMatchObject([
-        { rate: "3.0000" },
+        { rate: 3 },
       ]);
     });
   });
