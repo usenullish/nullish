@@ -21,7 +21,8 @@ const actionRoute = defineActionWithRequestBodyRoute({
   },
   response: {
     body: { schema: ApiSchema.BatchesDrafts.DraftPayslipsResponseSchema },
-    description: "Drafting of the payslips of the batch queued",
+    description:
+      "Drafting of the payslips of the batch queued, or rejected with the currencies missing an exchange rate",
   },
 });
 
@@ -83,7 +84,7 @@ export class BatchesDraftsHandlers extends Resource {
       }
 
       const build = (): Response200<ActionRoute> => {
-        return { status: "queued", ...result.result };
+        return result.result;
       };
 
       return context.json(build(), 200);

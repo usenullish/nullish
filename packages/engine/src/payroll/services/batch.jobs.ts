@@ -7,14 +7,17 @@ import {
   TriggeredJobKey,
 } from "@usenullish/nullish-schema/jobs";
 import type { Records } from "@usenullish/nullish-schema/records";
+import type { Services } from "@usenullish/nullish-schema/services";
 import { EngineError } from "../../errors";
 import { ServiceContext } from "../../_service/service";
 import { getAccountingSetting } from "../../core/_helpers/accounting-settings";
 import { getBatch, listWageCurrencies } from "../_helpers/batches";
 
 type Batch = Records["Payroll"]["Batches"]["Select"];
+type Wage = Records["Payroll"]["Wages"]["Select"];
 type UserId = Records["Auth"]["Users"]["Select"]["id"];
 type ExchangeRates = JobsType["DraftPayslips"]["Payload"]["exchangeRates"];
+type DraftPayslipsResult = Services["Payroll"]["DraftPayslips"]["Result"];
 
 export type JobsBatchServiceArgs = DbUserContextArgs & {
   batchId: Batch["id"];
@@ -22,7 +25,6 @@ export type JobsBatchServiceArgs = DbUserContextArgs & {
 };
 
 class BatchClosedError extends EngineError {}
-class BatchExchangeRateMissingError extends EngineError {}
 
 export class JobsBatchService extends ServiceContext {
   readonly #batchId: Batch["id"];
@@ -41,24 +43,27 @@ export class JobsBatchService extends ServiceContext {
     return new this(args);
   }
 
-  draft({
-    exchangeRates,
-  }: {
-    exchangeRates: ExchangeRates;
-  }): Promise<Result<JobsType["Common"]["ScheduledJobs"]>> {
+  draft({ exchangeRates }: { exchangeRates: ExchangeRates }): Promise<Result<DraftPayslipsResult>> {
     return tryCatch(async () => {
-      return await this._withAuth(async (tx) => {
+      return await this._withAuth(async (tx): Promise<DraftPayslipsResult> => {
         // 1. Ensure the user has access to the batch and that it takes payslips
         const batch = await getBatch({ tx, id: this.#batchId });
 
         this.#assertOpen({ batch });
 
-        // 2. Ensure a rate is given for each currency of the month's wages other than the base
-        // currency, e.g. EUR for a March batch with wages in EUR
-        await this.#assertExchangeRates({ tx, batch, exchangeRates });
+        // 2. Reject without a rate for each currency of the month's wages other than the base
+        // currency, e.g. EUR for a March batch with wages in EUR, and return the missing ones
+        const missing = await this.#listMissingExchangeRates({ tx, batch, exchangeRates });
+
+        // Unlike e.g. the "open" assertion above we send back a specific rejection to the client
+        // for the missing exchange rates. That way, it can read the information and
+        // present the user a form to resolve the problems or a LLM could try to resolve it itself.
+        if (missing.length > 0) {
+          return { status: "rejected", exchangeRates: missing };
+        }
 
         // 3. Trigger the job
-        return await this.#jobs.trigger({
+        const job = await this.#jobs.trigger({
           key: TriggeredJobKey.DraftPayslips,
           payload: {
             batchId: batch.id,
@@ -66,6 +71,8 @@ export class JobsBatchService extends ServiceContext {
             exchangeRates,
           },
         });
+
+        return { status: "queued", ...job };
       });
     });
   }
@@ -105,7 +112,7 @@ export class JobsBatchService extends ServiceContext {
     }
   }
 
-  async #assertExchangeRates({
+  async #listMissingExchangeRates({
     tx,
     batch,
     exchangeRates,
@@ -113,21 +120,15 @@ export class JobsBatchService extends ServiceContext {
     tx: Tx;
     batch: Batch;
     exchangeRates: ExchangeRates;
-  }): Promise<void> {
+  }): Promise<Wage["currency"][]> {
     const [currencies, { baseCurrency }] = await Promise.all([
       listWageCurrencies({ tx, organizationId: batch.organizationId, batch }),
       getAccountingSetting({ tx, organizationId: batch.organizationId }),
     ]);
 
-    const missing = currencies.filter(
+    return currencies.filter(
       (currency) =>
         currency !== baseCurrency && !exchangeRates.some((rate) => rate.currency === currency),
     );
-
-    if (missing.length > 0) {
-      throw new BatchExchangeRateMissingError(
-        `An exchange rate to ${baseCurrency} is required for ${missing.join(", ")}`,
-      );
-    }
   }
 }

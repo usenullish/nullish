@@ -113,13 +113,15 @@ describe("JobsBatchService", () => {
     test("triggers the job for a batch without employments", async () => {
       const result = await service().draft({ exchangeRates: [] });
 
-      if (result.status === "error") {
+      if (result.status === "error" || result.result.status === "rejected") {
         expect(true).toBeFalse();
         return;
       }
 
+      const { jobId } = result.result;
+
       const state = await waitFor(
-        () => service().jobState({ jobId: result.result.jobId }),
+        () => service().jobState({ jobId }),
         (current) => current.status === "success" && current.result.status === "completed",
       );
 
@@ -164,7 +166,7 @@ describe("JobsBatchService", () => {
 
       const result = await service().draft({ exchangeRates: [] });
 
-      expect(result.status).toBe("success");
+      expect(result).toMatchObject({ status: "success", result: { status: "queued" } });
     });
 
     test("requires a rate for CHF when the base currency is EUR", async () => {
@@ -176,12 +178,10 @@ describe("JobsBatchService", () => {
 
       const result = await service().draft({ exchangeRates: [] });
 
-      if (result.status === "success") {
-        expect(true).toBeFalse();
-        return;
-      }
-
-      expect(result.err).toBeInstanceOf(EngineError);
+      expect(result).toEqual({
+        status: "success",
+        result: { status: "rejected", exchangeRates: ["CHF"] },
+      });
     });
 
     test("requires no rate for the currency of wages outside the month", async () => {
@@ -189,7 +189,7 @@ describe("JobsBatchService", () => {
 
       const result = await service().draft({ exchangeRates: [] });
 
-      expect(result.status).toBe("success");
+      expect(result).toMatchObject({ status: "success", result: { status: "queued" } });
     });
 
     test("requires no rate for the wages of another organization", async () => {
@@ -214,23 +214,18 @@ describe("JobsBatchService", () => {
 
       const result = await service().draft({ exchangeRates: [] });
 
-      expect(result.status).toBe("success");
+      expect(result).toMatchObject({ status: "success", result: { status: "queued" } });
     });
 
-    test("returns an EngineError without a rate for a foreign currency of the wages", async () => {
+    test("rejects without a rate for a foreign currency of the wages", async () => {
       await hireWithSalary({ currency: "EUR" });
 
       const result = await service().draft({ exchangeRates: [] });
 
-      if (result.status === "success") {
-        expect(true).toBeFalse();
-        return;
-      }
-
-      expect(result.err).toBeInstanceOf(EngineError);
-      expect((result.err as EngineError).message).toBe(
-        "An exchange rate to CHF is required for EUR",
-      );
+      expect(result).toEqual({
+        status: "success",
+        result: { status: "rejected", exchangeRates: ["EUR"] },
+      });
     });
 
     test("names every currency missing a rate", async () => {
@@ -239,17 +234,15 @@ describe("JobsBatchService", () => {
 
       const result = await service().draft({ exchangeRates: [] });
 
-      if (result.status === "success") {
+      if (result.status === "error" || result.result.status === "queued") {
         expect(true).toBeFalse();
         return;
       }
 
-      expect(result.err).toBeInstanceOf(EngineError);
-      expect((result.err as EngineError).message).toContain("EUR");
-      expect((result.err as EngineError).message).toContain("USD");
+      expect(result.result.exchangeRates.toSorted()).toEqual(["EUR", "USD"]);
     });
 
-    test("returns an EngineError when the rate of one of the currencies is missing", async () => {
+    test("rejects when the rate of one of the currencies is missing", async () => {
       await hireWithSalary({ currency: "EUR" });
       await hireWithSalary({ currency: "USD" });
 
@@ -257,14 +250,10 @@ describe("JobsBatchService", () => {
         exchangeRates: [{ currency: "EUR", exchangeRate: 0.93 }],
       });
 
-      if (result.status === "success") {
-        expect(true).toBeFalse();
-        return;
-      }
-
-      expect((result.err as EngineError).message).toBe(
-        "An exchange rate to CHF is required for USD",
-      );
+      expect(result).toEqual({
+        status: "success",
+        result: { status: "rejected", exchangeRates: ["USD"] },
+      });
     });
 
     test("triggers no job without a rate", async () => {
@@ -310,13 +299,15 @@ describe("JobsBatchService", () => {
 
       const started = await service().draft({ exchangeRates: [] });
 
-      if (started.status === "error") {
+      if (started.status === "error" || started.result.status === "rejected") {
         expect(true).toBeFalse();
         return;
       }
 
+      const { jobId } = started.result;
+
       const state = await waitFor(
-        () => service().jobState({ jobId: started.result.jobId }),
+        () => service().jobState({ jobId }),
         (result) => result.status === "success" && result.result.status === "completed",
       );
 
@@ -337,7 +328,7 @@ describe("JobsBatchService", () => {
     test("returns an error Result for the job of another batch of the organization", async () => {
       const started = await service().draft({ exchangeRates: [] });
 
-      if (started.status === "error") {
+      if (started.status === "error" || started.result.status === "rejected") {
         expect(true).toBeFalse();
         return;
       }
