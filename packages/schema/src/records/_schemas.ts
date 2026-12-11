@@ -48,6 +48,7 @@ import * as WageTypesSchema from "./schemas/payroll/wage-types";
 import * as WagesSchema from "./schemas/payroll/wages";
 import * as BatchesSchema from "./schemas/payroll/batches";
 import * as PayslipsSchema from "./schemas/payroll/payslips";
+import * as PayslipAggregatesSchema from "./schemas/payroll/payslip-aggregates";
 import * as EmploymentContributionsSchema from "./schemas/payroll/employment-contributions";
 import * as IndividualContributionAmountsSchema from "./schemas/payroll/individual-contribution-amounts";
 import * as WorkingSchedulesSchema from "./schemas/payroll/working-schedules";
@@ -127,6 +128,7 @@ const RecordsSchema = {
     WorkingSchedulesSchema,
     BatchesSchema,
     PayslipsSchema,
+    PayslipAggregatesSchema,
   },
 };
 

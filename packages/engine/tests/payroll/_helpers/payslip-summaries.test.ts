@@ -164,6 +164,12 @@ describe("payroll/_helpers/payslip-summaries", () => {
       expect(summary?.employee).toMatchObject({ id: muster.employeeId, lastName: "Muster" });
     });
 
+    test("returns the aggregates of the payslip", async () => {
+      const [summary] = await list({ batchId, orderBy: byCreation, pagination });
+
+      expect(summary?.aggregates).toEqual({ grossAmount: 0n, toPayAmount: 0n });
+    });
+
     test("returns the payslips in the given order", async () => {
       const summaries = await list({
         batchId,

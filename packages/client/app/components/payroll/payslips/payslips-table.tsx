@@ -9,6 +9,7 @@ import {
   TableRow,
 } from "~/ui/components/table";
 import { Badge } from "~/ui/components/badge";
+import { Amount } from "~/components/core/amount";
 import { SortableHeader } from "~/components/core/sortable-header";
 import { useFormatDate } from "~/kit/format/date.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
@@ -28,6 +29,7 @@ export const PayslipsTable = ({
           <TableHead>{i18n.payslips.label.employee}</TableHead>
           <SortableHeader field="startOn" label={i18n.payslips.label.dates} />
           <SortableHeader field="currency" label={i18n.core.label.currency} />
+          <TableHead className="text-right">{i18n.payslips.label.gross}</TableHead>
           <TableHead className="text-right">{i18n.payslips.label.to_pay}</TableHead>
           <SortableHeader field="status" label={i18n.core.label.status} />
         </TableRow>
@@ -36,12 +38,12 @@ export const PayslipsTable = ({
       <TableBody>
         {payslipSummaries.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={5} className="text-muted-foreground">
+            <TableCell colSpan={6} className="text-muted-foreground">
               {i18n.payslips.text.empty}
             </TableCell>
           </TableRow>
         ) : (
-          payslipSummaries.map(({ payslip, employee }) => (
+          payslipSummaries.map(({ payslip, employee, aggregates }) => (
             <TableRow key={payslip.id}>
               <TableCell className="whitespace-normal">
                 {employee.firstName} {employee.lastName}
@@ -50,7 +52,12 @@ export const PayslipsTable = ({
                 {formatDate(payslip.startOn)} – {formatDate(payslip.endOn)}
               </TableCell>
               <TableCell>{payslip.currency}</TableCell>
-              <TableCell className="text-right text-muted-foreground">—</TableCell>
+              <TableCell className="text-right tabular-nums">
+                <Amount amount={aggregates.grossAmount} currencyCode={payslip.currency} />
+              </TableCell>
+              <TableCell className="text-right tabular-nums">
+                <Amount amount={aggregates.toPayAmount} currencyCode={payslip.currency} />
+              </TableCell>
               <TableCell>
                 <Badge variant={payslip.status === PayslipStatus.DRAFT ? "outline" : "secondary"}>
                   {i18n.payslips.status[payslip.status]}

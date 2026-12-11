@@ -113,6 +113,7 @@ describe("batch payslip summaries", () => {
     expect(summary?.payslip.status).toBe(PayslipStatus.DRAFT);
     expect(summary?.payslip.startOn).toBeInstanceOf(Date);
     expect(summary?.employee.lastName).toBe("Muster");
+    expect(summary?.aggregates).toEqual({ grossAmount: 0n, toPayAmount: 0n });
   });
 
   test("lists nothing for a batch without payslips", async () => {
