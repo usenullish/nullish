@@ -20,9 +20,6 @@ export enum StatutoryContribution {
  * @see Swissdec ELM 6.0.1, Richtlinien für Lohndatenverarbeitung, Kap. 8 Versicherungen
  */
 export enum OrganizationContribution {
-  // AHV-Verwaltungskosten: charged by the compensation fund at its own rate, calculated on the
-  // AHV/IV/EO contributions rather than on the salary
-  SOCIAL_SECURITY_ADMIN_COSTS = "social_security_admin_costs",
   FAMILY_ALLOWANCE = "family_allowance", // FAK
   OCCUPATIONAL_ACCIDENT_INSURANCE = "occupational_accident_insurance", // BUV
   NON_OCCUPATIONAL_ACCIDENT_INSURANCE = "non_occupational_accident_insurance", // NBUV
@@ -69,6 +66,18 @@ export enum ContributionPayer {
   EMPLOYEE = "employee",
   EMPLOYER = "employer",
   EMPLOYEE_AND_EMPLOYER = "employee_and_employer",
+}
+
+/**
+ * Who pays a contribution row of a payslip: the employee or the employer, never both.
+ *
+ * ContributionPayer also has "employee and employer", for a rate entered once for both, e.g. the
+ * AHV 5.3 %. On a payslip, that rate gives two rows: the employee's, deducted from the salary, and
+ * the employer's.
+ */
+export enum PayslipContributionPayer {
+  EMPLOYEE = "employee",
+  EMPLOYER = "employer",
 }
 
 // Swissdec ELM writes the premium rates with four decimals (Percent4DigitType), e.g. 0.9660 %

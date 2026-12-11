@@ -12,7 +12,7 @@ export * from "./records/positions";
 export * from "./records/wages";
 export * from "./records/employment-contributions";
 export * from "./records/exemption-waivers";
-export * from "./records/statutory-settings";
+export * from "./records/statutory-ages";
 export * from "./records/individual-contribution-amounts";
 export * from "./records/working-schedules";
 export * from "./services/position.change";

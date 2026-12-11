@@ -7,7 +7,7 @@ import { envDbUrl } from "@usenullish/nullish-env";
 import type { Records } from "@usenullish/nullish-schema/records";
 import {
   CivilStatus,
-  ContributionPayer,
+  PayslipContributionPayer,
   DbSchema,
   LegalSex,
   PayslipStatus,
@@ -165,7 +165,7 @@ const createEmployeeContribution = async ({
     organizationId,
     payslipId,
     statutoryContributionRateId: rate.id,
-    payer: ContributionPayer.EMPLOYEE,
+    payer: PayslipContributionPayer.EMPLOYEE,
     base,
     amount: 0n,
   });

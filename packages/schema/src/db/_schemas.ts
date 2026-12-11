@@ -28,7 +28,8 @@ import * as EmploymentContributionsSchema from "./schemas/payroll/employment-con
 import * as ExemptionWaiversSchema from "./schemas/payroll/exemption-waivers";
 import * as IndividualContributionAmountsSchema from "./schemas/payroll/individual-contribution-amounts";
 import * as StatutoryContributionRatesSchema from "./schemas/payroll/statutory-contribution-rates";
-import * as StatutorySettingsSchema from "./schemas/payroll/statutory-settings";
+import * as StatutoryAgesSchema from "./schemas/payroll/statutory-ages";
+import * as StatutoryAdminCostRatesSchema from "./schemas/payroll/statutory-admin-cost-rates";
 import * as BatchesSchema from "./schemas/payroll/batches";
 import * as PayslipsSchema from "./schemas/payroll/payslips";
 import * as PayslipJournalSchema from "./schemas/payroll/payslip-journal";
@@ -107,7 +108,8 @@ const DbSchema = {
     ExemptionWaivers: ExemptionWaiversSchema,
     IndividualContributionAmounts: IndividualContributionAmountsSchema,
     StatutoryContributionRates: StatutoryContributionRatesSchema,
-    StatutorySettings: StatutorySettingsSchema,
+    StatutoryAges: StatutoryAgesSchema,
+    StatutoryAdminCostRates: StatutoryAdminCostRatesSchema,
     Batches: BatchesSchema,
     Payslips: PayslipsSchema,
     PayslipJournal: PayslipJournalSchema,

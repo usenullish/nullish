@@ -274,7 +274,7 @@ describe("contribution-rate-summaries", () => {
       });
       await seedRate({
         organizationId: orgId,
-        contribution: OrganizationContribution.SOCIAL_SECURITY_ADMIN_COSTS,
+        contribution: OrganizationContribution.NON_OCCUPATIONAL_ACCIDENT_INSURANCE,
         startOn: "2027-01-01",
       });
 
@@ -294,8 +294,8 @@ describe("contribution-rate-summaries", () => {
         .map(({ rate }) => rate.contribution);
 
       expect(contributions).toEqual([
+        OrganizationContribution.NON_OCCUPATIONAL_ACCIDENT_INSURANCE,
         OrganizationContribution.SICKNESS_INSURANCE,
-        OrganizationContribution.SOCIAL_SECURITY_ADMIN_COSTS,
       ]);
     });
 
