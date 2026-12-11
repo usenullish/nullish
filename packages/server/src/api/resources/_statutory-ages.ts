@@ -1,6 +1,6 @@
 import { Resource, type ResourceArgs, ResourceProvider } from "./_factories/resource";
 import { ApiSchema, CommonSchema, ErrorCode } from "@usenullish/nullish-schema/server";
-import { DbStatutorySettings } from "@usenullish/nullish-engine/payroll";
+import { DbStatutoryAges } from "@usenullish/nullish-engine/payroll";
 import type { DbCollectionStore } from "@usenullish/nullish-engine";
 import type { Records } from "@usenullish/nullish-schema/records";
 import { encodeWithCodecs } from "@usenullish/nullish-common";
@@ -12,25 +12,25 @@ import { withRest } from "../guards/rest";
 import { withPermission } from "../guards/permission";
 
 const listRoute = defineListRoute({
-  path: "/payroll/statutory-settings",
-  spec: { tag: "StatutorySettings" },
+  path: "/payroll/statutory-ages",
+  spec: { tag: "StatutoryAges" },
   response: {
-    body: { schema: ApiSchema.StatutorySettings.GetStatutorySettingsResponseSchema },
-    description: "The payroll values set by law, e.g. the retirement age",
+    body: { schema: ApiSchema.StatutoryAges.GetStatutoryAgesResponseSchema },
+    description: "The ages set by law, e.g. the retirement age",
   },
 });
 
 type ListRoute = typeof listRoute;
 
-type SelectStatutorySettings = Records["Payroll"]["StatutorySettings"]["Select"];
+type SelectStatutoryAges = Records["Payroll"]["StatutoryAges"]["Select"];
 
 @ResourceProvider
-export class StatutorySettingsHandlers extends Resource {
+export class StatutoryAgesHandlers extends Resource {
   private constructor(args: Omit<ResourceArgs, "paths">) {
     super({ paths: [listRoute.path], ...args });
   }
 
-  static create(args: Omit<ResourceArgs, "paths">): StatutorySettingsHandlers {
+  static create(args: Omit<ResourceArgs, "paths">): StatutoryAgesHandlers {
     return new this(args);
   }
 
@@ -59,9 +59,9 @@ export class StatutorySettingsHandlers extends Resource {
       }
 
       const store: Pick<
-        DbCollectionStore<SelectStatutorySettings, never, string>,
+        DbCollectionStore<SelectStatutoryAges, never, string>,
         "list"
-      > = DbStatutorySettings.create({
+      > = DbStatutoryAges.create({
         db: connection,
         userId: caller.userId,
       });
@@ -90,7 +90,7 @@ export class StatutorySettingsHandlers extends Resource {
 
       const build = (): Response200<ListRoute> => {
         return encodeWithCodecs({
-          schema: ApiSchema.StatutorySettings.GetStatutorySettingsResponseSchema,
+          schema: ApiSchema.StatutoryAges.GetStatutoryAgesResponseSchema,
           value: result.result,
         });
       };

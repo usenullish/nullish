@@ -2,7 +2,12 @@ import { describe, expect, test } from "bun:test";
 import { eq } from "drizzle-orm";
 import { assertNonNullish } from "@usenullish/nullish-common";
 import { ApiSchema } from "@usenullish/nullish-schema/server";
-import { CivilStatus, DbSchema, LegalSex } from "@usenullish/nullish-schema/db";
+import {
+  CivilStatus,
+  DbSchema,
+  ExemptionWaiverType,
+  LegalSex,
+} from "@usenullish/nullish-schema/db";
 import { ExemptionWaiversHandlers } from "../../../src/api/resources/_employments+exemption-waivers";
 import {
   insertEmployment,
@@ -60,7 +65,8 @@ describe("exemption waivers", () => {
       .values({
         organizationId: context.organizationId,
         employmentId,
-        year: 2026,
+        type: ExemptionWaiverType.RETIREE,
+        startYear: 2026,
       })
       .returning();
     assertNonNullish(row);
@@ -80,8 +86,8 @@ describe("exemption waivers", () => {
     childPath,
     resourceKey: "waiver",
     parent,
-    values: async () => ({ year: 2026 }),
-    invalid: { year: "2026" },
+    values: async () => ({ type: ExemptionWaiverType.RETIREE, startYear: 2026 }),
+    invalid: { type: ExemptionWaiverType.RETIREE, startYear: "2026" },
   });
 
   describe("delete", () => {

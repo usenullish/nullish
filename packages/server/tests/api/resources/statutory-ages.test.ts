@@ -1,10 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import { ApiSchema } from "@usenullish/nullish-schema/server";
-import { StatutorySettingsHandlers } from "../../../src/api/resources/_statutory-settings";
+import { LegalSex } from "@usenullish/nullish-schema/db";
+import { StatutoryAgesHandlers } from "../../../src/api/resources/_statutory-ages";
 import { ResourceTest, type TestUser } from "./_test-utils";
 
-describe("statutory settings", () => {
-  const context = ResourceTest.init({ resource: StatutorySettingsHandlers });
+describe("statutory ages", () => {
+  const context = ResourceTest.init({ resource: StatutoryAgesHandlers });
 
   const list = ({
     sort = "startOn",
@@ -14,7 +15,7 @@ describe("statutory settings", () => {
     user?: TestUser;
   }): Promise<Response> =>
     context.request({
-      path: `/payroll/statutory-settings?limit=100&offset=0&sort=${sort}&direction=asc`,
+      path: `/payroll/statutory-ages?limit=100&offset=0&sort=${sort}&direction=asc`,
       user,
     });
 
@@ -24,23 +25,25 @@ describe("statutory settings", () => {
     expect(response.status).toBe(401);
   });
 
-  test("lists the statutory settings to any user", async () => {
+  test("lists the statutory ages to any user", async () => {
     const response = await list({ user: context.outsider });
 
     expect(response.status).toBe(200);
 
-    const { data } = ApiSchema.StatutorySettings.GetStatutorySettingsResponseSchema.parse(
+    const { data } = ApiSchema.StatutoryAges.GetStatutoryAgesResponseSchema.parse(
       await response.json(),
     );
 
-    expect(data).toMatchObject([
-      {
-        startOn: new Date("2024-01-01"),
-        endOn: null,
-        retirementAge: 65,
-        contributionStartAge: 17,
-      },
-    ]);
+    expect(data).toHaveLength(6);
+    expect(data).toContainEqual(
+      expect.objectContaining({
+        legalSex: LegalSex.FEMALE,
+        startOn: new Date("2026-01-01"),
+        endOn: new Date("2026-12-31"),
+        contributionStartAgeMonths: 204,
+        retirementAgeMonths: 774,
+      }),
+    );
   });
 
   test("answers 400 for an unknown sort field", async () => {
@@ -51,7 +54,7 @@ describe("statutory settings", () => {
 
   test("answers 400 without a list query", async () => {
     const response = await context.request({
-      path: "/payroll/statutory-settings",
+      path: "/payroll/statutory-ages",
       user: context.owner,
     });
 

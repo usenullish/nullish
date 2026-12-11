@@ -150,7 +150,7 @@ const EXPECTED_TOOLS = [
   "list_exemption_waivers",
   "create_exemption_waiver",
   "delete_exemption_waiver",
-  "list_statutory_settings",
+  "list_statutory_ages",
   "list_individual_contribution_amounts",
   "get_individual_contribution_amount",
   "create_individual_contribution_amount",

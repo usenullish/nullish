@@ -428,16 +428,16 @@ interface Api {
       >;
     };
   };
-  StatutorySettings: {
+  StatutoryAges: {
     Server: {
-      GetStatutorySettingsResponse: z.input<
-        typeof ApiSchema.StatutorySettings.GetStatutorySettingsResponseSchema
+      GetStatutoryAgesResponse: z.input<
+        typeof ApiSchema.StatutoryAges.GetStatutoryAgesResponseSchema
       >;
     };
     Client: {
-      StatutorySetting: z.infer<typeof ApiSchema.StatutorySettings.StatutorySettingSchema>;
-      GetStatutorySettingsResponse: z.infer<
-        typeof ApiSchema.StatutorySettings.GetStatutorySettingsResponseSchema
+      StatutoryAge: z.infer<typeof ApiSchema.StatutoryAges.StatutoryAgeSchema>;
+      GetStatutoryAgesResponse: z.infer<
+        typeof ApiSchema.StatutoryAges.GetStatutoryAgesResponseSchema
       >;
     };
   };
