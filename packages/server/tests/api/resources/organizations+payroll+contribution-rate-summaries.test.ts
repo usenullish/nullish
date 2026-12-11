@@ -109,6 +109,7 @@ describe("organization contribution rate summaries", () => {
 
     expect(data.map(({ rate }) => rate.contribution)).toEqual([
       StatutoryContribution.SOCIAL_SECURITY,
+      StatutoryContribution.SOCIAL_SECURITY,
     ]);
   });
 
