@@ -30,6 +30,7 @@ import * as StatutoryContributionRatesSchema from "./schemas/payroll/statutory-c
 import * as BatchesSchema from "./schemas/payroll/batches";
 import * as PayslipsSchema from "./schemas/payroll/payslips";
 import * as PayslipJournalSchema from "./schemas/payroll/payslip-journal";
+import * as PayslipAggregatesSchema from "./schemas/payroll/payslip-aggregates";
 import * as VatSchema from "./schemas/core/vat";
 import * as AccountingSchema from "./schemas/core/accounting";
 import * as BankSchema from "./schemas/core/bank";
@@ -106,6 +107,7 @@ const DbSchema = {
     Batches: BatchesSchema,
     Payslips: PayslipsSchema,
     PayslipJournal: PayslipJournalSchema,
+    PayslipAggregates: PayslipAggregatesSchema,
   },
   Metering: {
     LlmUsages: LlmUsagesSchema,
