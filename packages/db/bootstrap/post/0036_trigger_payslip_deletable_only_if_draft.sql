@@ -6,7 +6,8 @@ BEGIN
   END IF;
 
   IF OLD.status != 'draft' THEN
-    RAISE EXCEPTION 'Payslip % is % and cannot be deleted', OLD.id, OLD.status;
+    RAISE EXCEPTION 'Payslip % is % and cannot be deleted', OLD.id, OLD.status
+      USING ERRCODE = 'R0001';
   END IF;
 
   RETURN OLD;
