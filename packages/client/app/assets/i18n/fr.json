@@ -206,7 +206,7 @@
     "wage_types": "Genres de salaire",
     "working_schedules": "Horaires de travail",
     "employees": "Collaborateurs",
-    "payslips": "Bulletins de salaire"
+    "payslips": "Décomptes de salaire"
   },
   "greeting": {
     "morning": "Bonjour, {name}",
@@ -2081,24 +2081,28 @@
   },
   "payslips": {
     "text": {
-      "empty": "Pas encore de bulletin de salaire pour ce mois.",
-      "batches_empty": "Pas encore de bulletin de salaire. Génère le premier mois pour commencer.",
-      "drafting": "Génération des bulletins de salaire…",
+      "empty": "Pas encore de décompte de salaire pour ce mois.",
+      "batches_empty": "Pas encore de décompte de salaire. Génère le premier mois pour commencer.",
+      "drafting": "Génération des décomptes de salaire…",
       "timeout": "Ça prend plus de temps que prévu. Réessaie dans un instant.",
-      "failed": "Les bulletins de salaire n'ont pas pu être générés",
-      "generated": "C'est fait, les bulletins de salaire sont prêts",
+      "failed": "Les décomptes de salaire n'ont pas pu être générés",
+      "generated": "C'est fait, les décomptes de salaire sont prêts",
       "month_title": "Quel mois paies-tu ?",
-      "rates_title": "Quels taux de change s'appliquent ?"
+      "rates_title": "Quels taux de change s'appliquent ?",
+      "delete_title": "Supprimer {month} ?",
+      "delete_description": "Le mois et ses décomptes de salaire en brouillon sont supprimés. Un mois avec un décompte de salaire émis ne peut pas être supprimé. Cette action est irréversible."
     },
     "action": {
-      "create": "Générer les bulletins de salaire"
+      "create": "Générer les décomptes de salaire"
     },
     "state": {
       "creating": "Génération…"
     },
     "toast": {
-      "create_error": "Les bulletins de salaire n'ont pas pu être générés.",
-      "batch_error": "Le mois n'a pas pu être créé."
+      "create_error": "Les décomptes de salaire n'ont pas pu être générés.",
+      "batch_error": "Le mois n'a pas pu être créé.",
+      "delete_success": "Le mois est supprimé.",
+      "delete_error": "Le mois n'a pas pu être supprimé."
     },
     "label": {
       "month": "Mois",
@@ -2106,7 +2110,7 @@
       "dates": "Dates",
       "to_pay": "À payer",
       "gross": "Brut",
-      "payslips": "Bulletins",
+      "payslips": "Décomptes",
       "drafts": "Brouillons",
       "year": "Année"
     },
@@ -2116,7 +2120,7 @@
       "paid": "Payé"
     },
     "wizard": {
-      "payslips": "Bulletins de salaire",
+      "payslips": "Décomptes de salaire",
       "rates": "Taux de change",
       "processing": "Génération",
       "result": "Résultat"

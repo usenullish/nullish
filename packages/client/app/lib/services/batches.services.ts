@@ -76,4 +76,10 @@ export class BatchesService extends Service {
       return await ApiBatches.create().getDraftJobState({ batchId, jobId });
     });
   };
+
+  delete = async ({ batchId }: ApiBatchesWritableArgs): Promise<Result<void>> => {
+    return await tryCatch(async () => {
+      await ApiBatches.create().delete({ batchId });
+    });
+  };
 }

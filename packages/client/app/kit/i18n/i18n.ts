@@ -1876,10 +1876,17 @@ const I18nPayslipsSchema = z.strictObject({
     generated: z.string(),
     month_title: z.string(),
     rates_title: z.string(),
+    delete_title: z.string(),
+    delete_description: z.string(),
   }),
   action: z.strictObject({ create: z.string() }),
   state: z.strictObject({ creating: z.string() }),
-  toast: z.strictObject({ create_error: z.string(), batch_error: z.string() }),
+  toast: z.strictObject({
+    create_error: z.string(),
+    batch_error: z.string(),
+    delete_success: z.string(),
+    delete_error: z.string(),
+  }),
   label: z.strictObject({
     month: z.string(),
     employee: z.string(),

@@ -95,4 +95,18 @@ export class ApiBatches extends AppApi {
 
     return ApiSchema.BatchesDrafts.DraftPayslipsJobStateResponseSchema.parse(await response.json());
   };
+
+  delete = async ({ batchId }: ApiBatchesWritableArgs): Promise<void> => {
+    const response = await fetch(`${this.apiUrl}/payroll/batches/${batchId}`, {
+      method: "DELETE",
+      credentials: "include",
+    });
+
+    if (!response.ok) {
+      return await this.throwError({
+        response,
+        message: `Cannot delete /payroll/batches/${batchId}`,
+      });
+    }
+  };
 }
