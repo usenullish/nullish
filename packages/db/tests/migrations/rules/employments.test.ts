@@ -3,7 +3,7 @@ import { SQL as BunSQL } from "bun";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { envDbUrl } from "@usenullish/nullish-env";
-import { WorkingTime } from "@usenullish/nullish-schema/db";
+import { ExemptionWaiverType, WorkingTime } from "@usenullish/nullish-schema/db";
 import {
   causeMessage,
   createEmployee,
@@ -39,6 +39,28 @@ describe("employments", () => {
   beforeEach(async () => {
     organizationId = await createOrganization(db);
     employeeId = await createEmployee(db, organizationId);
+  });
+
+  describe("statutory_contributions_exempt", () => {
+    test("owes the statutory contributions by default", async () => {
+      const employmentId = await createEmployment(db, organizationId, employeeId);
+
+      const [row] = await db.select().from(employments).where(eq(employments.id, employmentId));
+
+      expect(row?.statutoryContributionsExempt).toBeFalse();
+    });
+
+    test("accepts an employment exempt from the statutory contributions", async () => {
+      const employmentId = await createEmployment(db, organizationId, employeeId);
+
+      const [row] = await db
+        .update(employments)
+        .set({ statutoryContributionsExempt: true })
+        .where(eq(employments.id, employmentId))
+        .returning();
+
+      expect(row?.statutoryContributionsExempt).toBeTrue();
+    });
   });
 
   describe("employments_end_after_start", () => {
@@ -171,7 +193,13 @@ describe("employments", () => {
     beforeEach(async () => {
       employmentId = await createEmployment(db, organizationId, employeeId);
 
-      await db.insert(exemptionWaivers).values({ organizationId, employmentId, year: 2027 });
+      await db.insert(exemptionWaivers).values({
+        organizationId,
+        employmentId,
+        type: ExemptionWaiverType.RETIREE,
+        startYear: 2027,
+        endYear: null,
+      });
     });
 
     const updateDates = (values: Partial<typeof employments.$inferInsert>) =>
@@ -182,19 +210,25 @@ describe("employments", () => {
         .returning()
         .catch((e: unknown) => e);
 
-    test("rejects a start after the year of a waiver", async () => {
+    test("rejects a start after the start year of a waiver", async () => {
       expect(causeMessage(await updateDates({ startOn: new Date("2028-01-01") }))).toContain(
-        "cannot leave out the year of an exemption waiver",
+        "cannot leave out the start year of an exemption waiver",
       );
     });
 
-    test("rejects an end before the year of a waiver", async () => {
+    test("rejects an end before the start year of a waiver", async () => {
       expect(causeMessage(await updateDates({ endOn: new Date("2026-12-31") }))).toContain(
-        "cannot leave out the year of an exemption waiver",
+        "cannot leave out the start year of an exemption waiver",
       );
     });
 
-    test("accepts an end within the year of a waiver", async () => {
+    test("accepts an end after the start year of a waiver without end", async () => {
+      expect(await updateDates({ endOn: new Date("2029-06-30") })).toMatchObject([
+        { endOn: new Date("2029-06-30") },
+      ]);
+    });
+
+    test("accepts an end within the start year of a waiver", async () => {
       expect(await updateDates({ endOn: new Date("2027-03-31") })).toMatchObject([
         { endOn: new Date("2027-03-31") },
       ]);

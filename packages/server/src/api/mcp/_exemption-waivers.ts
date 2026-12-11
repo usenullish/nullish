@@ -41,7 +41,7 @@ export class McpToolsExemptionWaivers extends McpTools {
       title: "list_exemption_waivers",
       annotations: READ_ONLY_TOOL,
       description:
-        "Returns the years a working retiree of an employment waived the exemption of their social security contributions (the AHV exemption of CHF 1,400 a month), one per year.",
+        "Returns the exemptions of social security contributions an employee waived for an employment: the retiree exemption (AHV exemption of CHF 1,400 a month) or the small salary (contributions only owed on request up to CHF 2,500 a year). Each waiver holds from its start year until its end year, or until revoked without end year.",
       inputSchema: z.strictObject({
         employmentId: ApiSchema.Employments.GetEmploymentsRequestSchema.shape.id,
         query: CommonSchema.Query.ListQuerySchema,
@@ -73,7 +73,7 @@ export class McpToolsExemptionWaivers extends McpTools {
       title: "create_exemption_waiver",
       annotations: WRITE_TOOL,
       description:
-        "Records that a working retiree of an employment waives the exemption of their social security contributions for a year, so that the AHV is calculated on their whole salary. A year can be waived once, must be a year of the employment, and cannot be added once the employment has a payslip in that year.",
+        "Records that an employee waives an exemption of their social security contributions for an employment, from a start year until an end year or, without end year, until revoked: the retiree exemption, so that the AHV is calculated on their whole salary, or the small salary, so that the contributions are owed on a salary up to CHF 2,500 a year. An employment has at most one waiver of each exemption covering a year, the start year must be a year of the employment, and a year with a payslip cannot be waived afterwards.",
       inputSchema: z.strictObject({
         employmentId: ApiSchema.Employments.GetEmploymentsRequestSchema.shape.id,
         values: ApiSchema.ExemptionWaivers.CreateExemptionWaiverRequestSchema,
@@ -97,7 +97,7 @@ export class McpToolsExemptionWaivers extends McpTools {
       title: "delete_exemption_waiver",
       annotations: DELETE_TOOL,
       description:
-        "Removes the exemption waiver of a year from an employment. It cannot be removed once the employment has a payslip in that year.",
+        "Removes an exemption waiver from an employment. It cannot be removed once the employment has a payslip in one of its years.",
       inputSchema: z.strictObject({
         id: ApiSchema.ExemptionWaivers.GetExemptionWaiversRequestSchema.shape.id,
       }),

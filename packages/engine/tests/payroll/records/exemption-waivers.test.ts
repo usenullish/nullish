@@ -12,7 +12,12 @@ import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
 import { assertNonNullish } from "@usenullish/nullish-common";
 import { envDbUrl } from "@usenullish/nullish-env";
-import { CivilStatus, DbSchema, LegalSex } from "@usenullish/nullish-schema/db";
+import {
+  CivilStatus,
+  DbSchema,
+  ExemptionWaiverType,
+  LegalSex,
+} from "@usenullish/nullish-schema/db";
 import {
   DbCollectionExemptionWaivers,
   DbExemptionWaivers,
@@ -89,8 +94,16 @@ describe("payroll/records/exemption-waivers", () => {
   const collection = (userId = TEST_USER_ID) =>
     DbCollectionExemptionWaivers.create({ db, userId, foreignKeyId: employmentId });
 
-  const insertWaiver = async (year: number) => {
-    const result = await collection().insert({ values: { year } });
+  const insertWaiver = async ({
+    startYear,
+    endYear = null,
+  }: {
+    startYear: number;
+    endYear?: number | null;
+  }) => {
+    const result = await collection().insert({
+      values: { type: ExemptionWaiverType.RETIREE, startYear, endYear },
+    });
 
     if (result.status === "error") {
       throw result.err;
@@ -104,7 +117,7 @@ describe("payroll/records/exemption-waivers", () => {
 
   describe("list", () => {
     test("returns the waivers of the employment", async () => {
-      const { id } = await insertWaiver(2026);
+      const { id } = await insertWaiver({ startYear: 2026 });
 
       const result = await collection().list({
         pagination: { limit: 100, offset: 0 },
@@ -121,15 +134,15 @@ describe("payroll/records/exemption-waivers", () => {
 
   describe("find", () => {
     test("returns the waiver", async () => {
-      const { id } = await insertWaiver(2026);
+      const { id } = await insertWaiver({ startYear: 2026 });
 
       const result = await store().find({ pKey: id });
 
-      expect(result.status === "success" && result.result?.year).toBe(2026);
+      expect(result.status === "success" && result.result?.startYear).toBe(2026);
     });
 
     test("returns undefined to a user outside the organization", async () => {
-      const { id } = await insertWaiver(2026);
+      const { id } = await insertWaiver({ startYear: 2026 });
 
       const result = await store(TEST_OTHER_USER_ID).find({ pKey: id });
 
@@ -139,14 +152,25 @@ describe("payroll/records/exemption-waivers", () => {
 
   describe("insert", () => {
     test("adds a waiver to the employment", async () => {
-      const waiver = await insertWaiver(2026);
+      const waiver = await insertWaiver({ startYear: 2026 });
 
-      expect(waiver).toMatchObject({ organizationId: orgId, employmentId, year: 2026 });
+      expect(waiver).toMatchObject({
+        organizationId: orgId,
+        employmentId,
+        startYear: 2026,
+        endYear: null,
+      });
     });
 
-    test("adds two years", async () => {
-      await insertWaiver(2026);
-      await insertWaiver(2027);
+    test("adds a waiver ending in a year", async () => {
+      const waiver = await insertWaiver({ startYear: 2026, endYear: 2028 });
+
+      expect(waiver).toMatchObject({ startYear: 2026, endYear: 2028 });
+    });
+
+    test("adds a waiver after a revoked one", async () => {
+      await insertWaiver({ startYear: 2026, endYear: 2026 });
+      await insertWaiver({ startYear: 2028 });
 
       expect(await waiversOf()).toHaveLength(2);
     });
@@ -162,10 +186,12 @@ describe("payroll/records/exemption-waivers", () => {
         consoleErrorSpy.mockRestore();
       });
 
-      test("returns an error for the same year twice", async () => {
-        await insertWaiver(2026);
+      test("returns an error for a waiver overlapping another", async () => {
+        await insertWaiver({ startYear: 2026 });
 
-        const result = await collection().insert({ values: { year: 2026 } });
+        const result = await collection().insert({
+          values: { type: ExemptionWaiverType.RETIREE, startYear: 2027 },
+        });
 
         expect(result.status).toBe("error");
       });
@@ -174,7 +200,7 @@ describe("payroll/records/exemption-waivers", () => {
 
   describe("delete", () => {
     test("deletes the waiver", async () => {
-      const { id } = await insertWaiver(2026);
+      const { id } = await insertWaiver({ startYear: 2026 });
 
       const result = await store().delete({ pKey: id });
 

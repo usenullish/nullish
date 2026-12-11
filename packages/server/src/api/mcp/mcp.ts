@@ -36,7 +36,7 @@ import { McpToolsPositions } from "./_positions";
 import { McpToolsWages } from "./_wages";
 import { McpToolsEmploymentContributions } from "./_employment-contributions";
 import { McpToolsExemptionWaivers } from "./_exemption-waivers";
-import { McpToolsStatutorySettings } from "./_statutory-settings";
+import { McpToolsStatutoryAges } from "./_statutory-ages";
 import { McpToolsIndividualContributionAmounts } from "./_individual-contribution-amounts";
 import { McpToolsWageTypes } from "./_wage-types";
 import { McpToolsVatPeriods } from "./_vat-periods";
@@ -109,7 +109,7 @@ export class McpHandler {
       McpToolsWages.create({ server, args, readOnly }),
       McpToolsEmploymentContributions.create({ server, args, readOnly }),
       McpToolsExemptionWaivers.create({ server, args, readOnly }),
-      McpToolsStatutorySettings.create({ server, args, readOnly }),
+      McpToolsStatutoryAges.create({ server, args, readOnly }),
       McpToolsIndividualContributionAmounts.create({ server, args, readOnly }),
       McpToolsBatches.create({ server, args, readOnly }),
       McpToolsBatchesDrafts.create({ server, args: { ...args, jobs }, readOnly }),

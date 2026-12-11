@@ -64,28 +64,56 @@ describe("statutory contribution rates", () => {
   });
 
   describe("seed", () => {
-    test("seeds the social security of 5.3 % for the employee and the employer with CHF 16,800 exempt for the retirees", async () => {
+    test("seeds the social security of 5.3 % for the employee and the employer with CHF 16,800 exempt for the retirees and CHF 2,300 small salaries until 2024", async () => {
       const row = await rateOf({
         contribution: StatutoryContribution.SOCIAL_SECURITY,
         startOn: new Date("2021-01-01"),
       });
 
+      expect(row?.endOn).toEqual(new Date("2024-12-31"));
       expect(row?.payer).toBe(ContributionPayer.EMPLOYEE_AND_EMPLOYER);
       expect(row?.rate).toBe(5.3);
       expect(row?.annualMaxSalary).toBeNull();
       expect(row?.retireeAnnualExemption).toBe(1680000n);
+      expect(row?.smallSalaryAnnualLimit).toBe(230000n);
     });
 
-    test("seeds the unemployment insurance of 1.1 % up to CHF 148,200", async () => {
+    test("seeds the social security with CHF 2,500 small salaries since 2025", async () => {
+      const row = await rateOf({
+        contribution: StatutoryContribution.SOCIAL_SECURITY,
+        startOn: new Date("2025-01-01"),
+      });
+
+      expect(row?.endOn).toBeNull();
+      expect(row?.rate).toBe(5.3);
+      expect(row?.retireeAnnualExemption).toBe(1680000n);
+      expect(row?.smallSalaryAnnualLimit).toBe(250000n);
+    });
+
+    test("seeds the unemployment insurance of 1.1 % up to CHF 148,200 with CHF 2,300 small salaries until 2024", async () => {
       const row = await rateOf({
         contribution: StatutoryContribution.UNEMPLOYMENT_INSURANCE,
         startOn: new Date("2016-01-01"),
       });
 
+      expect(row?.endOn).toEqual(new Date("2024-12-31"));
       expect(row?.payer).toBe(ContributionPayer.EMPLOYEE_AND_EMPLOYER);
       expect(row?.rate).toBe(1.1);
       expect(row?.annualMaxSalary).toBe(14820000n);
       expect(row?.retireeAnnualExemption).toBeNull();
+      expect(row?.smallSalaryAnnualLimit).toBe(230000n);
+    });
+
+    test("seeds the unemployment insurance with CHF 2,500 small salaries since 2025", async () => {
+      const row = await rateOf({
+        contribution: StatutoryContribution.UNEMPLOYMENT_INSURANCE,
+        startOn: new Date("2025-01-01"),
+      });
+
+      expect(row?.endOn).toBeNull();
+      expect(row?.rate).toBe(1.1);
+      expect(row?.annualMaxSalary).toBe(14820000n);
+      expect(row?.smallSalaryAnnualLimit).toBe(250000n);
     });
   });
 
@@ -158,6 +186,18 @@ describe("statutory contribution rates", () => {
           }),
         ),
       ).toContain("statutory_contribution_rates_annual_max_salary_positive");
+    });
+
+    test("rejects a small salary limit of zero", async () => {
+      expect(
+        causeMessage(
+          await errorOf({
+            startOn: new Date("2017-01-01"),
+            endOn: new Date("2017-12-31"),
+            smallSalaryAnnualLimit: 0n,
+          }),
+        ),
+      ).toContain("statutory_contribution_rates_small_salary_annual_limit_positive");
     });
   });
 });

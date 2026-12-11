@@ -82,7 +82,7 @@ describe("payroll/_helpers/contribution-rate-summaries", () => {
 
   afterEach(async () => {
     await db.execute(
-      sql`DELETE FROM payroll.statutory_contribution_rates WHERE end_on IS NOT NULL;`,
+      sql`DELETE FROM payroll.statutory_contribution_rates WHERE end_on < '2021-01-01';`,
     );
   });
 
@@ -99,6 +99,8 @@ describe("payroll/_helpers/contribution-rate-summaries", () => {
         OrganizationContribution.FAMILY_ALLOWANCE,
         OrganizationContribution.SICKNESS_INSURANCE,
         StatutoryContribution.SOCIAL_SECURITY,
+        StatutoryContribution.SOCIAL_SECURITY,
+        StatutoryContribution.UNEMPLOYMENT_INSURANCE,
         StatutoryContribution.UNEMPLOYMENT_INSURANCE,
       ]);
     });
@@ -135,7 +137,9 @@ describe("payroll/_helpers/contribution-rate-summaries", () => {
       const result = await list({ filters: undefined, orderBy: byContribution, pagination });
 
       const summary = result.find(
-        ({ rate }) => rate.contribution === StatutoryContribution.SOCIAL_SECURITY,
+        ({ rate }) =>
+          rate.contribution === StatutoryContribution.SOCIAL_SECURITY &&
+          rate.startOn.getTime() === new Date("2025-01-01").getTime(),
       );
 
       if (summary?.type !== ContributionRateType.STATUTORY) {
@@ -146,12 +150,13 @@ describe("payroll/_helpers/contribution-rate-summaries", () => {
       expect(summary.rate).toEqual({
         id: expect.any(String),
         contribution: StatutoryContribution.SOCIAL_SECURITY,
-        startOn: new Date("2021-01-01"),
+        startOn: new Date("2025-01-01"),
         endOn: null,
         payer: ContributionPayer.EMPLOYEE_AND_EMPLOYER,
         rate: 5.3,
         annualMaxSalary: null,
         retireeAnnualExemption: 1680000n,
+        smallSalaryAnnualLimit: 250000n,
       });
     });
 
@@ -162,11 +167,13 @@ describe("payroll/_helpers/contribution-rate-summaries", () => {
         pagination,
       });
 
-      expect(contributions(result)).toEqual([
-        StatutoryContribution.UNEMPLOYMENT_INSURANCE,
-        StatutoryContribution.SOCIAL_SECURITY,
-        OrganizationContribution.FAMILY_ALLOWANCE,
-        OrganizationContribution.SICKNESS_INSURANCE,
+      expect(result.map(({ rate }) => rate.startOn)).toEqual([
+        new Date("2016-01-01"),
+        new Date("2021-01-01"),
+        new Date("2025-01-01"),
+        new Date("2025-01-01"),
+        new Date("2025-01-01"),
+        new Date("2027-01-01"),
       ]);
     });
 
@@ -184,6 +191,8 @@ describe("payroll/_helpers/contribution-rate-summaries", () => {
         [
           OrganizationContribution.SICKNESS_INSURANCE,
           StatutoryContribution.SOCIAL_SECURITY,
+          StatutoryContribution.SOCIAL_SECURITY,
+          StatutoryContribution.UNEMPLOYMENT_INSURANCE,
           StatutoryContribution.UNEMPLOYMENT_INSURANCE,
         ].toSorted(),
       );
@@ -197,6 +206,8 @@ describe("payroll/_helpers/contribution-rate-summaries", () => {
       });
 
       expect(result.map(({ type }) => type)).toEqual([
+        ContributionRateType.STATUTORY,
+        ContributionRateType.STATUTORY,
         ContributionRateType.STATUTORY,
         ContributionRateType.STATUTORY,
         ContributionRateType.ORGANIZATION,
@@ -224,7 +235,10 @@ describe("payroll/_helpers/contribution-rate-summaries", () => {
         pagination,
       });
 
-      expect(contributions(result)).toEqual([StatutoryContribution.UNEMPLOYMENT_INSURANCE]);
+      expect(contributions(result)).toEqual([
+        StatutoryContribution.UNEMPLOYMENT_INSURANCE,
+        StatutoryContribution.UNEMPLOYMENT_INSURANCE,
+      ]);
     });
 
     test("filters by a contribution of the organization", async () => {
@@ -284,10 +298,10 @@ describe("payroll/_helpers/contribution-rate-summaries", () => {
 
       expect(
         all.filter(({ rate }) => rate.contribution === StatutoryContribution.SOCIAL_SECURITY),
-      ).toHaveLength(2);
+      ).toHaveLength(3);
       expect(
         valid.filter(({ rate }) => rate.contribution === StatutoryContribution.SOCIAL_SECURITY),
-      ).toHaveLength(1);
+      ).toHaveLength(2);
     });
 
     test("combines the contribution and validFrom filters", async () => {
@@ -317,7 +331,7 @@ describe("payroll/_helpers/contribution-rate-summaries", () => {
       );
 
       expect(result.every(({ type }) => type === ContributionRateType.STATUTORY)).toBeTrue();
-      expect(result).toHaveLength(2);
+      expect(result).toHaveLength(4);
     });
   });
 });

@@ -44,7 +44,7 @@ import * as PositionsSchema from "./api/employments+positions";
 import * as WagesSchema from "./api/employments+wages";
 import * as EmploymentContributionsSchema from "./api/employments+contributions";
 import * as ExemptionWaiversSchema from "./api/employments+exemption-waivers";
-import * as StatutorySettingsSchema from "./api/statutory-settings";
+import * as StatutoryAgesSchema from "./api/statutory-ages";
 import * as IndividualContributionAmountsSchema from "./api/employments+individual-contribution-amounts";
 import * as EmploymentPositionSchema from "./api/employment-position";
 import * as EmployeeSummariesSchema from "./api/employee-summaries";
@@ -124,7 +124,7 @@ const ApiSchema = {
   Wages: WagesSchema,
   EmploymentContributions: EmploymentContributionsSchema,
   ExemptionWaivers: ExemptionWaiversSchema,
-  StatutorySettings: StatutorySettingsSchema,
+  StatutoryAges: StatutoryAgesSchema,
   IndividualContributionAmounts: IndividualContributionAmountsSchema,
   EmploymentPosition: EmploymentPositionSchema,
   EmployeeSummaries: EmployeeSummariesSchema,
