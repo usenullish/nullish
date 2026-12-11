@@ -2088,7 +2088,9 @@
       "failed": "Die Lohnabrechnungen konnten nicht erstellt werden",
       "generated": "Erledigt, die Lohnabrechnungen sind bereit",
       "month_title": "Welchen Monat zahlst du aus?",
-      "rates_title": "Welche Wechselkurse gelten?"
+      "rates_title": "Welche Wechselkurse gelten?",
+      "delete_title": "{month} löschen?",
+      "delete_description": "Der Monat und seine Lohnabrechnungen im Entwurf werden gelöscht. Ein Monat mit einer ausgestellten Lohnabrechnung kann nicht gelöscht werden. Diese Aktion ist unwiderruflich."
     },
     "action": {
       "create": "Lohnabrechnungen erstellen"
@@ -2098,7 +2100,9 @@
     },
     "toast": {
       "create_error": "Die Lohnabrechnungen konnten nicht erstellt werden.",
-      "batch_error": "Der Monat konnte nicht erstellt werden."
+      "batch_error": "Der Monat konnte nicht erstellt werden.",
+      "delete_success": "Der Monat wurde gelöscht.",
+      "delete_error": "Der Monat konnte nicht gelöscht werden."
     },
     "label": {
       "month": "Monat",

@@ -2088,7 +2088,9 @@
       "failed": "Non è stato possibile generare le buste paga",
       "generated": "Fatto, le buste paga sono pronte",
       "month_title": "Quale mese stai pagando?",
-      "rates_title": "Quali tassi di cambio si applicano?"
+      "rates_title": "Quali tassi di cambio si applicano?",
+      "delete_title": "Eliminare {month}?",
+      "delete_description": "Il mese e le sue buste paga in bozza vengono eliminati. Un mese con una busta paga emessa non può essere eliminato. Questa azione è irreversibile."
     },
     "action": {
       "create": "Genera le buste paga"
@@ -2098,7 +2100,9 @@
     },
     "toast": {
       "create_error": "Non è stato possibile generare le buste paga.",
-      "batch_error": "Non è stato possibile creare il mese."
+      "batch_error": "Non è stato possibile creare il mese.",
+      "delete_success": "Il mese è stato eliminato.",
+      "delete_error": "Non è stato possibile eliminare il mese."
     },
     "label": {
       "month": "Mese",
