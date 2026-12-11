@@ -2079,6 +2079,32 @@
       "insurance_delete_error": "Die Versicherung konnte nicht gelöscht werden."
     }
   },
+  "retirement": {
+    "text": {
+      "tab": "Pensionierung",
+      "no_employment": "Noch keine Anstellung. Erfasse zuerst eine, dann die Verzichte.",
+      "empty": "Kein Verzicht auf den Freibetrag.",
+      "delete_title": "Verzicht für {year} löschen?",
+      "delete_description": "Der AHV-Freibetrag gilt wieder für dieses Jahr.",
+      "retires_in": "{name} wird {year} pensioniert."
+    },
+    "action": {
+      "add": "Auf den Freibetrag verzichten"
+    },
+    "state": {
+      "adding": "Wird hinzugefügt…"
+    },
+    "label": {
+      "waived_exemption": "Verzicht auf den AHV-Freibetrag",
+      "year": "Jahr",
+      "choose": "Jahr auswählen"
+    },
+    "toast": {
+      "create_error": "Der Verzicht konnte nicht hinzugefügt werden.",
+      "delete_success": "Der Verzicht ist gelöscht.",
+      "delete_error": "Der Verzicht konnte nicht gelöscht werden."
+    }
+  },
   "payslips": {
     "text": {
       "empty": "Noch keine Lohnabrechnungen in diesem Monat.",

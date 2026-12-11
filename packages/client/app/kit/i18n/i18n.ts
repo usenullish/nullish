@@ -1866,6 +1866,25 @@ const I18nInsurancesSchema = z.strictObject({
   }),
 });
 
+const I18nRetirementSchema = z.strictObject({
+  text: z.strictObject({
+    tab: z.string(),
+    no_employment: z.string(),
+    empty: z.string(),
+    delete_title: z.string(),
+    delete_description: z.string(),
+    retires_in: z.string(),
+  }),
+  action: z.strictObject({ add: z.string() }),
+  state: z.strictObject({ adding: z.string() }),
+  label: z.strictObject({ waived_exemption: z.string(), year: z.string(), choose: z.string() }),
+  toast: z.strictObject({
+    create_error: z.string(),
+    delete_success: z.string(),
+    delete_error: z.string(),
+  }),
+});
+
 const I18nPayslipsSchema = z.strictObject({
   text: z.strictObject({
     empty: z.string(),
@@ -1954,6 +1973,7 @@ export const I18nSchema = z.strictObject({
   positions: I18nPositionsSchema,
   wages: I18nWagesSchema,
   insurances: I18nInsurancesSchema,
+  retirement: I18nRetirementSchema,
   payslips: I18nPayslipsSchema,
 });
 

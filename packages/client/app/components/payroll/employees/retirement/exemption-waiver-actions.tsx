@@ -1,0 +1,45 @@
+import { useState } from "react";
+import type { Api } from "@usenullish/nullish-schema/server";
+import { DropdownMenuItem } from "~/ui/components/dropdown-menu";
+import { RecordActions } from "~/components/core/record-actions";
+import { DeleteRecord } from "~/components/core/delete-record";
+import { WriteGuard } from "~/components/auth/guards/write-guard";
+import { ExemptionWaiversService } from "~/lib/services/employments+exemption-waivers.services";
+import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
+import { useI18n } from "~/kit/i18n/i18n.context";
+
+export const ExemptionWaiverActions = ({
+  waiver,
+}: {
+  waiver: Api["ExemptionWaivers"]["Client"]["ExemptionWaiver"];
+}) => {
+  const { i18n } = useI18n();
+  const [deleteOpen, setDeleteOpen] = useState(false);
+
+  return (
+    <RecordActions
+      record={waiver}
+      items={
+        <WriteGuard>
+          <DropdownMenuItem onClick={() => setDeleteOpen(true)}>
+            {i18n.core.action.delete}
+          </DropdownMenuItem>
+        </WriteGuard>
+      }
+    >
+      <DeleteRecord
+        delete={() => ExemptionWaiversService.create().delete({ id: waiver.id })}
+        texts={{
+          title: replacePlaceholders(i18n.retirement.text.delete_title, {
+            "{year}": `${waiver.year}`,
+          }),
+          description: i18n.retirement.text.delete_description,
+          success: i18n.retirement.toast.delete_success,
+          error: i18n.retirement.toast.delete_error,
+        }}
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+      />
+    </RecordActions>
+  );
+};
