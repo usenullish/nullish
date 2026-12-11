@@ -23,6 +23,10 @@ import { McpToolsVatRates } from "./_vat-rates";
 import { McpToolsContributionRateSummaries } from "./_contribution-rate-summaries";
 import { McpToolsOrganizationContributionRates } from "./_organization-contribution-rates";
 import { McpToolsWorkingSchedules } from "./_working-schedules";
+import { McpToolsBatches } from "./_batches";
+import { McpToolsBatchesDrafts } from "./_batches-drafts";
+import { McpToolsBatchSummaries } from "./_batch-summaries";
+import { McpToolsPayslipSummaries } from "./_payslip-summaries";
 import { McpToolsWageTypeSummaries } from "./_wage-type-summaries";
 import { McpToolsEmployees } from "./_employees";
 import { McpToolsEmployeeSummaries } from "./_employee-summaries";
@@ -103,6 +107,10 @@ export class McpHandler {
       McpToolsWages.create({ server, args, readOnly }),
       McpToolsEmploymentContributions.create({ server, args, readOnly }),
       McpToolsIndividualContributionAmounts.create({ server, args, readOnly }),
+      McpToolsBatches.create({ server, args, readOnly }),
+      McpToolsBatchesDrafts.create({ server, args: { ...args, jobs }, readOnly }),
+      McpToolsBatchSummaries.create({ server, args, readOnly }),
+      McpToolsPayslipSummaries.create({ server, args, readOnly }),
       McpToolsDocumentTemplates.create({ server, args, readOnly }),
       McpToolsTemplateContents.create({ server, args, readOnly }),
       McpToolsBankRelations.create({ server, args, readOnly }),

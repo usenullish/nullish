@@ -32,6 +32,10 @@ import * as VatPeriodsSchema from "./api/vat+periods";
 import * as ContributionRateSummariesSchema from "./api/contribution-rate-summaries";
 import * as OrganizationContributionRatesSchema from "./api/organization-contribution-rates";
 import * as WorkingSchedulesSchema from "./api/working-schedules";
+import * as BatchesSchema from "./api/batches";
+import * as BatchesDraftsSchema from "./api/batches+drafts";
+import * as BatchSummariesSchema from "./api/batch-summaries";
+import * as PayslipSummariesSchema from "./api/payslip-summaries";
 import * as WageTypeSummariesSchema from "./api/wage-type-summaries";
 import * as EmployeesSchema from "./api/employees";
 import * as EmployeeBankRelationsSchema from "./api/employees+bank-relations";
@@ -106,6 +110,10 @@ const ApiSchema = {
   ContributionRateSummaries: ContributionRateSummariesSchema,
   OrganizationContributionRates: OrganizationContributionRatesSchema,
   WorkingSchedules: WorkingSchedulesSchema,
+  Batches: BatchesSchema,
+  BatchesDrafts: BatchesDraftsSchema,
+  BatchSummaries: BatchSummariesSchema,
+  PayslipSummaries: PayslipSummariesSchema,
   WageTypeSummaries: WageTypeSummariesSchema,
   Employees: EmployeesSchema,
   EmployeeBankRelations: EmployeeBankRelationsSchema,

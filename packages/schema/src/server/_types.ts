@@ -1429,6 +1429,75 @@ interface Api {
       UploadBundleResponse: z.infer<typeof ApiSchema.MigrationsDatasets.UploadBundleResponseSchema>;
     };
   };
+  Batches: {
+    Server: {
+      GetBatchesResponse: z.input<typeof ApiSchema.Batches.GetBatchesResponseSchema>;
+      GetBatchResponse: z.input<typeof ApiSchema.Batches.GetBatchResponseSchema>;
+      CreateBatchRequest: typeof ApiSchema.Batches.CreateBatchRequestSchema;
+      CreateBatchResponse: z.input<typeof ApiSchema.Batches.CreateBatchResponseSchema>;
+      UpdateBatchRequest: typeof ApiSchema.Batches.UpdateBatchRequestSchema;
+      UpdateBatchResponse: z.input<typeof ApiSchema.Batches.UpdateBatchResponseSchema>;
+    };
+    Client: {
+      Batch: z.infer<typeof ApiSchema.Batches.BatchResponseSchema>;
+      GetBatchesResponse: z.infer<typeof ApiSchema.Batches.GetBatchesResponseSchema>;
+      GetBatchResponse: z.infer<typeof ApiSchema.Batches.GetBatchResponseSchema>;
+      CreateBatchBody: z.infer<typeof ApiSchema.Batches.CreateBatchRequestSchema>;
+      CreateBatchResponse: z.infer<typeof ApiSchema.Batches.CreateBatchResponseSchema>;
+      UpdateBatchBody: z.infer<typeof ApiSchema.Batches.UpdateBatchRequestSchema>;
+      UpdateBatchResponse: z.infer<typeof ApiSchema.Batches.UpdateBatchResponseSchema>;
+    };
+  };
+  BatchSummaries: {
+    Server: {
+      GetBatchSummaryResponse: z.input<
+        typeof ApiSchema.BatchSummaries.GetBatchSummaryResponseSchema
+      >;
+      GetBatchSummariesResponse: z.input<
+        typeof ApiSchema.BatchSummaries.GetBatchSummariesResponseSchema
+      >;
+    };
+    Client: {
+      GetBatchSummariesFilters: z.infer<
+        typeof ApiSchema.BatchSummaries.GetBatchSummariesFiltersQuerySchema
+      >;
+      GetBatchSummariesResponse: z.infer<
+        typeof ApiSchema.BatchSummaries.GetBatchSummariesResponseSchema
+      >;
+      BatchSummary: z.infer<typeof ApiSchema.BatchSummaries.BatchSummarySchema>;
+      GetBatchSummaryResponse: z.infer<
+        typeof ApiSchema.BatchSummaries.GetBatchSummaryResponseSchema
+      >;
+    };
+  };
+  PayslipSummaries: {
+    Server: {
+      GetPayslipSummariesResponse: z.input<
+        typeof ApiSchema.PayslipSummaries.GetPayslipSummariesResponseSchema
+      >;
+    };
+    Client: {
+      PayslipSummary: z.infer<typeof ApiSchema.PayslipSummaries.PayslipSummarySchema>;
+      GetPayslipSummariesResponse: z.infer<
+        typeof ApiSchema.PayslipSummaries.GetPayslipSummariesResponseSchema
+      >;
+    };
+  };
+  BatchesDrafts: {
+    Server: {
+      DraftPayslipsResponse: z.input<typeof ApiSchema.BatchesDrafts.DraftPayslipsResponseSchema>;
+      DraftPayslipsJobStateResponse: z.input<
+        typeof ApiSchema.BatchesDrafts.DraftPayslipsJobStateResponseSchema
+      >;
+    };
+    Client: {
+      DraftPayslipsBody: z.infer<typeof ApiSchema.BatchesDrafts.DraftPayslipsRequestSchema>;
+      DraftPayslipsResponse: z.infer<typeof ApiSchema.BatchesDrafts.DraftPayslipsResponseSchema>;
+      DraftPayslipsJobStateResponse: z.infer<
+        typeof ApiSchema.BatchesDrafts.DraftPayslipsJobStateResponseSchema
+      >;
+    };
+  };
   MigrationsRun: {
     Server: {
       RunMigrationResponse: z.input<typeof ApiSchema.MigrationsRun.RunMigrationResponseSchema>;
