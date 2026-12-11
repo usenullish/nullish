@@ -67,7 +67,8 @@
       "created_at": "Erstellt am",
       "updated_at": "Geändert am",
       "version": "Version",
-      "create_more": "Weitere erstellen"
+      "create_more": "Weitere erstellen",
+      "yes": "Ja"
     },
     "status": {
       "open": "Offen",
@@ -1978,7 +1979,8 @@
       "working_time": "Arbeitszeit",
       "working_schedule": "Arbeitszeitmodell",
       "activity_rate": "Beschäftigungsgrad (%)",
-      "weekly_hours": "Wochenstunden"
+      "weekly_hours": "Wochenstunden",
+      "statutory_contributions_exempt": "Von den gesetzlichen Beiträgen befreit"
     },
     "working_time": {
       "steady": "Regelmässig",

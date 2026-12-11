@@ -67,7 +67,8 @@
       "created_at": "Creato il",
       "updated_at": "Modificato il",
       "version": "Versione",
-      "create_more": "Creane altri"
+      "create_more": "Creane altri",
+      "yes": "Sì"
     },
     "status": {
       "open": "Aperto",
@@ -1978,7 +1979,8 @@
       "working_time": "Orario di lavoro",
       "working_schedule": "Modello di orario",
       "activity_rate": "Grado di occupazione (%)",
-      "weekly_hours": "Ore settimanali"
+      "weekly_hours": "Ore settimanali",
+      "statutory_contributions_exempt": "Esente dai contributi legali"
     },
     "working_time": {
       "steady": "Regolare",
