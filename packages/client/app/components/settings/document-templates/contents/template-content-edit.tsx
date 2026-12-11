@@ -1,6 +1,6 @@
 import { useActionState } from "react";
 import type { Api } from "@usenullish/nullish-schema/server";
-import { useLocation, useNavigate } from "react-router";
+import { useNavigateBack } from "~/kit/router/navigate-back.hooks";
 import { Button } from "~/ui/components/button";
 import { Field, FieldGroup } from "~/ui/components/field";
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
@@ -20,8 +20,7 @@ export const TemplateContentEdit = ({
 }) => {
   const { i18n } = useI18n();
   const { notifySuccess } = useNotify();
-  const navigate = useNavigate();
-  const location = useLocation();
+  const navigateBack = useNavigateBack();
 
   const editAction = buildUseTemplateContentEditAction({ id: content.id });
 
@@ -32,7 +31,7 @@ export const TemplateContentEdit = ({
       if (state.name === "ready") {
         notifySuccess({ msg: i18n.template_contents.toast.update_success });
 
-        await (location.key === "default" ? navigate(templatePath) : navigate(-1));
+        await navigateBack({ fallback: templatePath });
       }
 
       return state;

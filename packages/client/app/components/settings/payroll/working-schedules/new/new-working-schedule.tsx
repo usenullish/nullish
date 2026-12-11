@@ -1,6 +1,6 @@
 import { useActionState } from "react";
 import type { Api } from "@usenullish/nullish-schema/server";
-import { useLocation, useNavigate } from "react-router";
+import { useNavigateBack } from "~/kit/router/navigate-back.hooks";
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { WorkingScheduleForm } from "~/components/settings/payroll/working-schedules/form/working-schedule-form";
 import { buildUseNewWorkingScheduleAction } from "~/context/form/new-working-schedule.form";
@@ -14,8 +14,7 @@ export const NewWorkingSchedule = ({
   organizationId: Api["Organizations"]["Client"]["Organization"]["id"];
 }) => {
   const { i18n } = useI18n();
-  const navigate = useNavigate();
-  const location = useLocation();
+  const navigateBack = useNavigateBack();
 
   const newAction = buildUseNewWorkingScheduleAction({ organizationId });
 
@@ -24,11 +23,11 @@ export const NewWorkingSchedule = ({
       const state = await newAction(prevState, formData);
 
       if (state.name === "ready") {
-        await (location.key === "default"
-          ? navigate(
-              PayrollPath.create({ organizationId }).to({ path: "/settings/working-schedules" }),
-            )
-          : navigate(-1));
+        await navigateBack({
+          fallback: PayrollPath.create({ organizationId }).to({
+            path: "/settings/working-schedules",
+          }),
+        });
       }
 
       return state;

@@ -1,6 +1,7 @@
 import { useActionState } from "react";
 import type { Api } from "@usenullish/nullish-schema/server";
-import { useLocation, useNavigate, useRevalidator } from "react-router";
+import { useRevalidator } from "react-router";
+import { useNavigateBack } from "~/kit/router/navigate-back.hooks";
 import { Button } from "~/ui/components/button";
 import { Field, FieldGroup } from "~/ui/components/field";
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
@@ -19,9 +20,8 @@ export const EmployeeEdit = ({
   organizationId: Api["Organizations"]["Client"]["Organization"]["id"];
 }) => {
   const { i18n } = useI18n();
-  const navigate = useNavigate();
+  const navigateBack = useNavigateBack();
   const { revalidate } = useRevalidator();
-  const location = useLocation();
 
   const editAction = buildUseEmployeeEditAction({ id: employee.id });
 
@@ -32,11 +32,11 @@ export const EmployeeEdit = ({
       if (state.name === "ready") {
         await revalidate();
 
-        await (location.key === "default"
-          ? navigate(
-              PayrollPath.create({ organizationId }).to({ path: `/employees/${employee.id}` }),
-            )
-          : navigate(-1));
+        await navigateBack({
+          fallback: PayrollPath.create({ organizationId }).to({
+            path: `/employees/${employee.id}`,
+          }),
+        });
       }
 
       return state;

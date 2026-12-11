@@ -1,6 +1,7 @@
 import type { Api } from "@usenullish/nullish-schema/server";
 import { useActionState } from "react";
-import { useLocation, useNavigate, useRevalidator } from "react-router";
+import { useRevalidator } from "react-router";
+import { useNavigateBack } from "~/kit/router/navigate-back.hooks";
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { BankRelationEditForm } from "~/components/banking/edit/bank-relation-edit-form";
 import { buildUseBankRelationEditAction } from "~/context/form/bank-relation-edit.form";
@@ -18,9 +19,8 @@ export const BankRelationEdit = ({
 }) => {
   const { i18n } = useI18n();
   const { notifySuccess } = useNotify();
-  const navigate = useNavigate();
+  const navigateBack = useNavigateBack();
   const { revalidate } = useRevalidator();
-  const location = useLocation();
 
   const editAction = buildUseBankRelationEditAction({
     bankRelationId: bankRelation.id,
@@ -34,9 +34,9 @@ export const BankRelationEdit = ({
         await revalidate();
         notifySuccess({ msg: i18n.bank_relations.toast.update_success });
 
-        await (location.key === "default"
-          ? navigate(BankingPath.create({ organizationId }).to({ path: `/${bankRelation.id}` }))
-          : navigate(-1));
+        await navigateBack({
+          fallback: BankingPath.create({ organizationId }).to({ path: `/${bankRelation.id}` }),
+        });
       }
 
       return state;

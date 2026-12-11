@@ -1,6 +1,6 @@
 import { useActionState } from "react";
 import type { Api } from "@usenullish/nullish-schema/server";
-import { useLocation, useNavigate } from "react-router";
+import { useNavigateBack } from "~/kit/router/navigate-back.hooks";
 import { Button } from "~/ui/components/button";
 import { Field, FieldGroup } from "~/ui/components/field";
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
@@ -22,8 +22,7 @@ export const ContactEdit = ({
 }) => {
   const { i18n } = useI18n();
   const { notifySuccess } = useNotify();
-  const navigate = useNavigate();
-  const location = useLocation();
+  const navigateBack = useNavigateBack();
 
   const editAction = buildUseContactEditAction({ id: contact.id });
 
@@ -34,7 +33,7 @@ export const ContactEdit = ({
       if (state.name === "ready") {
         notifySuccess({ msg: i18n.contacts.toast.update_success });
 
-        await (location.key === "default" ? navigate(contactsPath) : navigate(-1));
+        await navigateBack({ fallback: contactsPath });
       }
 
       return state;
