@@ -3,7 +3,7 @@ import { SQL as BunSQL } from "bun";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { envDbUrl } from "@usenullish/nullish-env";
-import { WorkingTime } from "@usenullish/nullish-schema/db";
+import { ExemptionWaiverType, WorkingTime } from "@usenullish/nullish-schema/db";
 import {
   causeMessage,
   createEmployee,
@@ -193,9 +193,13 @@ describe("employments", () => {
     beforeEach(async () => {
       employmentId = await createEmployment(db, organizationId, employeeId);
 
-      await db
-        .insert(exemptionWaivers)
-        .values({ organizationId, employmentId, startYear: 2027, endYear: null });
+      await db.insert(exemptionWaivers).values({
+        organizationId,
+        employmentId,
+        type: ExemptionWaiverType.RETIREE,
+        startYear: 2027,
+        endYear: null,
+      });
     });
 
     const updateDates = (values: Partial<typeof employments.$inferInsert>) =>
