@@ -989,11 +989,11 @@ const I18nContributionsSchema = z.strictObject({
     unemployment_insurance: z.string(),
   }),
   organization_contribution: z.strictObject({
-    social_security_admin_costs: z.string(),
     family_allowance: z.string(),
     occupational_accident_insurance: z.string(),
     non_occupational_accident_insurance: z.string(),
     sickness_insurance: z.string(),
+    supplementary_accident_insurance: z.string(),
   }),
   payer: z.strictObject({
     employee: z.string(),
@@ -1877,7 +1877,7 @@ const I18nRetirementSchema = z.strictObject({
   }),
   action: z.strictObject({ add: z.string() }),
   state: z.strictObject({ adding: z.string() }),
-  label: z.strictObject({ waived_exemption: z.string(), year: z.string(), choose: z.string() }),
+  label: z.strictObject({ year: z.string(), choose: z.string() }),
   toast: z.strictObject({
     create_error: z.string(),
     delete_success: z.string(),

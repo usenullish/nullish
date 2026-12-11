@@ -5,8 +5,8 @@ import type { Cookie } from "~/lib/schemas/cookie";
 import { API_URL } from "~/env";
 import { assertNotEmptyString } from "@usenullish/nullish-common";
 
-export class ApiStatutorySettingsSsr extends ApiSsr {
-  static create(args: { cookie: Cookie }): ApiStatutorySettingsSsr {
+export class ApiStatutoryAgesSsr extends ApiSsr {
+  static create(args: { cookie: Cookie }): ApiStatutoryAgesSsr {
     const apiUrl = API_URL;
 
     assertNotEmptyString(apiUrl, "API_URL");
@@ -16,9 +16,9 @@ export class ApiStatutorySettingsSsr extends ApiSsr {
 
   list = async ({
     query,
-  }: ApiListArgs): Promise<Api["StatutorySettings"]["Client"]["GetStatutorySettingsResponse"]> => {
+  }: ApiListArgs): Promise<Api["StatutoryAges"]["Client"]["GetStatutoryAgesResponse"]> => {
     const response = await fetch(
-      `${this.apiUrl}/payroll/statutory-settings?${this.listSearchParams({ query })}`,
+      `${this.apiUrl}/payroll/statutory-ages?${this.listSearchParams({ query })}`,
       {
         headers: {
           ...this.cookieHeader(),
@@ -27,11 +27,9 @@ export class ApiStatutorySettingsSsr extends ApiSsr {
     );
 
     if (!response.ok) {
-      return await this.throwError({ response, message: "Cannot get /payroll/statutory-settings" });
+      return await this.throwError({ response, message: "Cannot get /payroll/statutory-ages" });
     }
 
-    return ApiSchema.StatutorySettings.GetStatutorySettingsResponseSchema.parse(
-      await response.json(),
-    );
+    return ApiSchema.StatutoryAges.GetStatutoryAgesResponseSchema.parse(await response.json());
   };
 }

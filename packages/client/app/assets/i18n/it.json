@@ -1070,11 +1070,11 @@
       "unemployment_insurance": "Assicurazione contro la disoccupazione (AD)"
     },
     "organization_contribution": {
-      "social_security_admin_costs": "Spese amministrative AVS",
       "family_allowance": "Assegni familiari (CAF)",
       "occupational_accident_insurance": "Infortuni professionali (IP)",
       "non_occupational_accident_insurance": "Infortuni non professionali (INP)",
-      "sickness_insurance": "Indennità giornaliera di malattia (IGM)"
+      "sickness_insurance": "Indennità giornaliera di malattia (IGM)",
+      "supplementary_accident_insurance": "Assicurazione complementare LAINF (LAINFC)"
     },
     "payer": {
       "employee": "Dipendente",
@@ -2084,8 +2084,8 @@
       "tab": "Pensione",
       "no_employment": "Ancora nessun impiego. Aggiungine prima uno, poi le rinunce.",
       "empty": "Nessuna rinuncia alla franchigia.",
-      "delete_title": "Eliminare la rinuncia del {year}?",
-      "delete_description": "La franchigia AVS si applica di nuovo per quest'anno.",
+      "delete_title": "Eliminare la rinuncia dal {year}?",
+      "delete_description": "La franchigia AVS si applica di nuovo per i suoi anni.",
       "retires_in": "{name} andrà in pensione nel {year}."
     },
     "action": {
@@ -2095,7 +2095,6 @@
       "adding": "Aggiunta…"
     },
     "label": {
-      "waived_exemption": "Rinuncia alla franchigia AVS",
       "year": "Anno",
       "choose": "Scegli un anno"
     },

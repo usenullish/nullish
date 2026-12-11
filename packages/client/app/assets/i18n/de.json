@@ -1070,11 +1070,11 @@
       "unemployment_insurance": "Arbeitslosenversicherung (ALV)"
     },
     "organization_contribution": {
-      "social_security_admin_costs": "AHV-Verwaltungskosten",
       "family_allowance": "Familienzulagen (FAK)",
       "occupational_accident_insurance": "Berufsunfall (BU)",
       "non_occupational_accident_insurance": "Nichtberufsunfall (NBU)",
-      "sickness_insurance": "Krankentaggeld (KTG)"
+      "sickness_insurance": "Krankentaggeld (KTG)",
+      "supplementary_accident_insurance": "UVG-Zusatzversicherung (UVGZ)"
     },
     "payer": {
       "employee": "Arbeitnehmer",
@@ -2084,8 +2084,8 @@
       "tab": "Pensionierung",
       "no_employment": "Noch keine Anstellung. Erfasse zuerst eine, dann die Verzichte.",
       "empty": "Kein Verzicht auf den Freibetrag.",
-      "delete_title": "Verzicht für {year} löschen?",
-      "delete_description": "Der AHV-Freibetrag gilt wieder für dieses Jahr.",
+      "delete_title": "Verzicht ab {year} löschen?",
+      "delete_description": "Der AHV-Freibetrag gilt wieder für seine Jahre.",
       "retires_in": "{name} wird {year} pensioniert."
     },
     "action": {
@@ -2095,7 +2095,6 @@
       "adding": "Wird hinzugefügt…"
     },
     "label": {
-      "waived_exemption": "Verzicht auf den AHV-Freibetrag",
       "year": "Jahr",
       "choose": "Jahr auswählen"
     },

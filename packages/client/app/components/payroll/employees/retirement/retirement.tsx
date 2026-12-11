@@ -15,12 +15,12 @@ import { useI18n } from "~/kit/i18n/i18n.context";
 export const Retirement = ({
   employment,
   waivers,
-  settings,
+  ages,
   currentYear,
 }: {
   employment: Option<Api["Employments"]["Client"]["GetEmploymentsResponse"]["data"][number]>;
   waivers: Api["ExemptionWaivers"]["Client"]["ExemptionWaiver"][];
-  settings: Api["StatutorySettings"]["Client"]["StatutorySetting"][];
+  ages: Api["StatutoryAges"]["Client"]["StatutoryAge"][];
   currentYear: number;
 }) => {
   const { i18n } = useI18n();
@@ -47,7 +47,7 @@ export const Retirement = ({
     );
   }
 
-  const retiresIn = retirementYear({ bornOn: employee.bornOn, settings });
+  const retiresIn = retirementYear({ employee, ages });
 
   return (
     <div className="flex flex-col gap-4">

@@ -21,7 +21,8 @@ export const ExemptionWaiversTable = ({
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>{i18n.retirement.label.waived_exemption}</TableHead>
+          <TableHead>{i18n.core.label.start}</TableHead>
+          <TableHead>{i18n.core.label.end}</TableHead>
           <TableHead className="w-px" />
         </TableRow>
       </TableHeader>
@@ -29,16 +30,17 @@ export const ExemptionWaiversTable = ({
       <TableBody>
         {waivers.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={2} className="text-muted-foreground">
+            <TableCell colSpan={3} className="text-muted-foreground">
               {i18n.retirement.text.empty}
             </TableCell>
           </TableRow>
         ) : (
           waivers
-            .toSorted((a, b) => b.year - a.year)
+            .toSorted((a, b) => b.startYear - a.startYear)
             .map((waiver) => (
               <TableRow key={waiver.id}>
-                <TableCell className="tabular-nums">{waiver.year}</TableCell>
+                <TableCell className="tabular-nums">{waiver.startYear}</TableCell>
+                <TableCell className="tabular-nums">{waiver.endYear ?? "—"}</TableCell>
                 <TableCell className="w-px">
                   <ExemptionWaiverActions waiver={waiver} />
                 </TableCell>
