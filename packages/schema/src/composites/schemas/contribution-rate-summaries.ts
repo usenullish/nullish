@@ -19,7 +19,7 @@ export const SelectContributionRateSummariesSchema = z.discriminatedUnion("type"
 ]);
 
 export const FilterContributionRateSummariesSchema = z.strictObject({
-  validFrom:
+  endsFrom:
     RecordsSchema.Payroll.ContributionRatesSchema.SelectStatutoryContributionRatesSchema.shape.startOn.optional(),
   contribution: z
     .union([

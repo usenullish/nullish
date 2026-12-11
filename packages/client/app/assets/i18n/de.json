@@ -60,7 +60,6 @@
       "from": "Von",
       "to": "Bis",
       "valid_on": "Gültig am",
-      "valid_from": "Gültig ab",
       "reference": "Referenz",
       "all": "Alle",
       "step": "Schritt {current} von {total}",
@@ -1057,7 +1056,8 @@
       "everyone": "Alle",
       "general": "Allgemein",
       "more_options": "Erweitert",
-      "select_contribution": "Beitrag auswählen"
+      "select_contribution": "Beitrag auswählen",
+      "applies_from": "Gilt ab"
     },
     "text": {
       "statutory": "Gesetzlich festgelegt",

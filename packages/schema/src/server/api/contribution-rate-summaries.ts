@@ -38,10 +38,10 @@ export const GetContributionRateSummariesResponseSchema = z.strictObject({
 
 export const GetContributionRateSummariesFiltersSchema =
   CompositesSchema.ContributionRateSummariesSchema.FilterContributionRateSummariesSchema.extend({
-    validFrom: DateCodec.optional(),
+    endsFrom: DateCodec.optional(),
   });
 
 export const GetContributionRateSummariesFiltersQuerySchema =
   CompositesSchema.ContributionRateSummariesSchema.FilterContributionRateSummariesSchema.extend({
-    validFrom: DateStringCodec.optional(),
+    endsFrom: DateStringCodec.optional(),
   });

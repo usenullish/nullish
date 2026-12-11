@@ -113,11 +113,11 @@ describe("organization contribution rate summaries", () => {
     ]);
   });
 
-  test("filters with validFrom", async () => {
+  test("filters with endsFrom", async () => {
     const response = await context.request({
       path: path({
         organizationId: context.organizationId,
-        query: `${LIST_QUERY}&validFrom=2026-01-01`,
+        query: `${LIST_QUERY}&endsFrom=2026-01-01`,
       }),
       user: context.owner,
     });
@@ -152,9 +152,9 @@ describe("organization contribution rate summaries", () => {
     expect(response.status).toBe(400);
   });
 
-  test("answers 400 for an invalid validFrom", async () => {
+  test("answers 400 for an invalid endsFrom", async () => {
     const response = await context.request({
-      path: path({ organizationId: context.organizationId, query: `${LIST_QUERY}&validFrom=nope` }),
+      path: path({ organizationId: context.organizationId, query: `${LIST_QUERY}&endsFrom=nope` }),
       user: context.owner,
     });
 

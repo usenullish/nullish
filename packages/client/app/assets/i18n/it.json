@@ -60,7 +60,6 @@
       "from": "Dal",
       "to": "Al",
       "valid_on": "Valido il",
-      "valid_from": "Valido dal",
       "reference": "Riferimento",
       "all": "Tutti",
       "step": "Passo {current} di {total}",
@@ -1057,7 +1056,8 @@
       "everyone": "Tutti",
       "general": "Generale",
       "more_options": "Avanzate",
-      "select_contribution": "Seleziona un contributo"
+      "select_contribution": "Seleziona un contributo",
+      "applies_from": "Si applica dal"
     },
     "text": {
       "statutory": "Fissati per legge",
