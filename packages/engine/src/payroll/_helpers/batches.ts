@@ -1,11 +1,18 @@
-import { assertArrayExactlyOne } from "@usenullish/nullish-common";
-import { selectMany, type Tx } from "@usenullish/nullish-db";
+import {
+  assertArrayAtMostOne,
+  assertArrayExactlyOne,
+  isNullish,
+  type Option,
+} from "@usenullish/nullish-common";
+import { type SelectManyFilterArgs, selectMany, type Tx } from "@usenullish/nullish-db";
 import { DbSchema } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
+import type { Composites } from "@usenullish/nullish-schema/composites";
 import { and, eq, gte, isNull, lte, or } from "drizzle-orm";
 
 type SelectBatch = Records["Payroll"]["Batches"]["Select"];
 type Wage = Records["Payroll"]["Wages"]["Select"];
+type FilterBatchSummaries = Composites["BatchSummaries"]["Filter"];
 
 const batchesTable = DbSchema.Payroll.Batches.BatchesSchema;
 const wagesTable = DbSchema.Payroll.Wages.WagesSchema;
@@ -26,6 +33,41 @@ export const getBatch = async ({
   const [batch] = batches;
   return batch;
 };
+
+export const findBatch = async ({
+  tx,
+  id,
+}: { tx: Tx } & Pick<SelectBatch, "id">): Promise<Option<SelectBatch>> => {
+  const batches = await selectMany({
+    tx,
+    table: batchesTable,
+    schema: RecordsSchema.Payroll.BatchesSchema.SelectBatchesSchema,
+    where: eq(batchesTable.id, id),
+  });
+
+  assertArrayAtMostOne(batches);
+
+  const [batch] = batches;
+  return batch;
+};
+
+export const listBatches = async ({
+  tx,
+  organizationId,
+  filters,
+  ...queryArgs
+}: { tx: Tx; filters: Option<FilterBatchSummaries> } & Pick<SelectBatch, "organizationId"> &
+  Required<SelectManyFilterArgs>): Promise<SelectBatch[]> =>
+  await selectMany({
+    tx,
+    table: batchesTable,
+    schema: RecordsSchema.Payroll.BatchesSchema.SelectBatchesSchema,
+    where: and(
+      eq(batchesTable.organizationId, organizationId),
+      isNullish(filters?.status) ? undefined : eq(batchesTable.status, filters.status),
+    ),
+    ...queryArgs,
+  });
 
 export const listWageCurrencies = async ({
   tx,
