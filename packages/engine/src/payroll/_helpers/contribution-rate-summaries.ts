@@ -63,9 +63,9 @@ export const listContributionRateSummaries = async ({
       rate: organizationRates.rate,
       annualMinSalary: organizationRates.annualMinSalary,
       annualMaxSalary: organizationRates.annualMaxSalary,
-      retireeAnnualExemption: sql<
-        StatutoryContributionRate["retireeAnnualExemption"]
-      >`NULL::bigint`.as("retiree_annual_exemption"),
+      retireeAnnualExemption: sql<StatutoryContributionRate["retireeAnnualExemption"]>`NULL::bigint`
+        .mapWith(statutoryRates.retireeAnnualExemption)
+        .as("retiree_annual_exemption"),
       startOn: organizationRates.startOn,
       endOn: organizationRates.endOn,
       createdAt: sql<
