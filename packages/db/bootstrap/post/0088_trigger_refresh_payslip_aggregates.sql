@@ -1,5 +1,6 @@
 -- A change to a line or a contribution recomputes the aggregates of its payslip. An update only
--- does when it changes what is summed: the amount, the payer or the payslip.
+-- does when it changes what is summed: the amount, the wage type of a line, the payer of a
+-- contribution or the payslip.
 CREATE OR REPLACE FUNCTION payroll.refresh_payslip_aggregates () RETURNS TRIGGER AS $$
 BEGIN
   IF TG_OP IN ('UPDATE', 'DELETE') THEN
@@ -21,6 +22,7 @@ EXECUTE FUNCTION payroll.refresh_payslip_aggregates ();
 CREATE TRIGGER refresh_payslip_aggregates_on_update
 AFTER UPDATE ON payroll.lines FOR EACH ROW WHEN (
   OLD.amount IS DISTINCT FROM NEW.amount
+  OR OLD.wage_type_id IS DISTINCT FROM NEW.wage_type_id
   OR OLD.payslip_id IS DISTINCT FROM NEW.payslip_id
 )
 EXECUTE FUNCTION payroll.refresh_payslip_aggregates ();
