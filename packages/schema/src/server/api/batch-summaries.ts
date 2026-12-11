@@ -6,6 +6,7 @@ import { PaginationResponseSchema } from "../common/query";
 
 const BatchTotalsSchema = z.strictObject({
   gross: BigIntCodec,
+  toPay: BigIntCodec,
 });
 
 export const BatchSummarySchema =

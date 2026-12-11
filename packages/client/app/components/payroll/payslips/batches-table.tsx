@@ -56,7 +56,9 @@ export const BatchesTable = ({
               <TableCell className="text-right tabular-nums">
                 <Amount amount={totals.gross} currencyCode={baseCurrency} />
               </TableCell>
-              <TableCell className="text-right text-muted-foreground">—</TableCell>
+              <TableCell className="text-right tabular-nums">
+                <Amount amount={totals.toPay} currencyCode={baseCurrency} />
+              </TableCell>
               <TableCell className="w-px">
                 <BatchActions batch={batch} />
               </TableCell>

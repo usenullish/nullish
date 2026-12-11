@@ -5,7 +5,14 @@ import { and, eq } from "drizzle-orm";
 import { assertNonNullish } from "@usenullish/nullish-common";
 import { envDbUrl } from "@usenullish/nullish-env";
 import type { Records } from "@usenullish/nullish-schema/records";
-import { CivilStatus, DbSchema, LegalSex, PayslipStatus } from "@usenullish/nullish-schema/db";
+import {
+  CivilStatus,
+  ContributionPayer,
+  DbSchema,
+  LegalSex,
+  PayslipStatus,
+  StatutoryContribution,
+} from "@usenullish/nullish-schema/db";
 import { loadBatchSummaries } from "../../../src/payroll/_helpers/batch-summaries";
 import {
   createOrganization,
@@ -27,6 +34,9 @@ const positions = DbSchema.Payroll.Employments.PositionsSchema;
 const payslips = DbSchema.Payroll.Payslips.PayslipsSchema;
 const lines = DbSchema.Payroll.Payslips.PayslipLinesSchema;
 const wageTypes = DbSchema.Payroll.WageTypes.WageTypesSchema;
+const statutoryContributions = DbSchema.Payroll.Payslips.PayslipStatutoryContributionsSchema;
+const statutoryContributionRates =
+  DbSchema.Payroll.StatutoryContributionRates.StatutoryContributionRatesSchema;
 
 const march = { startOn: new Date("2026-03-01"), endOn: new Date("2026-03-31") };
 const april = { startOn: new Date("2026-04-01"), endOn: new Date("2026-04-30") };
@@ -136,6 +146,31 @@ const createLine = async ({
   });
 };
 
+const createEmployeeContribution = async ({
+  organizationId,
+  payslipId,
+  base,
+}: {
+  organizationId: string;
+  payslipId: string;
+  base: bigint;
+}) => {
+  const [rate] = await db
+    .select({ id: statutoryContributionRates.id })
+    .from(statutoryContributionRates)
+    .where(eq(statutoryContributionRates.contribution, StatutoryContribution.SOCIAL_SECURITY));
+  assertNonNullish(rate);
+
+  await db.insert(statutoryContributions).values({
+    organizationId,
+    payslipId,
+    statutoryContributionRateId: rate.id,
+    payer: ContributionPayer.EMPLOYEE,
+    base,
+    amount: 0n,
+  });
+};
+
 const issuePayslip = (payslipId: string) =>
   db.update(payslips).set({ status: PayslipStatus.ISSUED }).where(eq(payslips.id, payslipId));
 
@@ -166,14 +201,14 @@ describe("payroll/_helpers/batch-summaries", () => {
     db.transaction((tx) => loadBatchSummaries({ tx, organizationId, batches: rows }));
 
   describe("loadBatchSummaries", () => {
-    test("returns the batch with no payslips and a zero gross", async () => {
+    test("returns the batch with no payslips and zero totals", async () => {
       const batchId = await insertBatch({ organizationId });
 
       const [summary] = await load([await batchOf(batchId)]);
 
       expect(summary?.batch.id).toBe(batchId);
       expect(summary?.payslips).toEqual({ count: 0, drafts: 0 });
-      expect(summary?.totals).toEqual({ gross: 0n });
+      expect(summary?.totals).toEqual({ gross: 0n, toPay: 0n });
     });
 
     test("returns the base currency of the organization", async () => {
@@ -205,7 +240,18 @@ describe("payroll/_helpers/batch-summaries", () => {
 
       const [summary] = await load([await batchOf(batchId)]);
 
-      expect(summary?.totals).toEqual({ gross: 1_050_000n });
+      expect(summary?.totals).toEqual({ gross: 1_050_000n, toPay: 1_050_000n });
+    });
+
+    test("subtracts the contributions paid by the employee from the amount to pay", async () => {
+      const batchId = await insertBatch({ organizationId });
+      const payslipId = await createPayslip({ organizationId, batchId });
+      await createLine({ organizationId, payslipId, unitPrice: 700_000n });
+      await createEmployeeContribution({ organizationId, payslipId, base: 700_000n });
+
+      const [summary] = await load([await batchOf(batchId)]);
+
+      expect(summary?.totals).toEqual({ gross: 700_000n, toPay: 662_900n });
     });
 
     test("sums the lines of issued payslips", async () => {
@@ -216,7 +262,7 @@ describe("payroll/_helpers/batch-summaries", () => {
 
       const [summary] = await load([await batchOf(batchId)]);
 
-      expect(summary?.totals).toEqual({ gross: 600_000n });
+      expect(summary?.totals).toEqual({ gross: 600_000n, toPay: 600_000n });
     });
 
     test("converts the lines of a payslip in another currency with its exchange rate", async () => {
@@ -233,10 +279,10 @@ describe("payroll/_helpers/batch-summaries", () => {
 
       const [summary] = await load([await batchOf(batchId)]);
 
-      expect(summary?.totals).toEqual({ gross: 1_065_000n });
+      expect(summary?.totals).toEqual({ gross: 1_065_000n, toPay: 1_065_000n });
     });
 
-    test("rounds each converted line to the smallest unit of the base currency", async () => {
+    test("rounds the converted amounts of a payslip to the smallest unit of the base currency", async () => {
       const batchId = await insertBatch({ organizationId });
       const payslipId = await createPayslip({
         organizationId,
@@ -248,7 +294,7 @@ describe("payroll/_helpers/batch-summaries", () => {
 
       const [summary] = await load([await batchOf(batchId)]);
 
-      expect(summary?.totals).toEqual({ gross: 310_000n });
+      expect(summary?.totals).toEqual({ gross: 310_000n, toPay: 310_000n });
     });
 
     test("returns a summary per batch, in the given order, without mixing them", async () => {
