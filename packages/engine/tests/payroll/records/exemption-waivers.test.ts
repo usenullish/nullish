@@ -12,7 +12,12 @@ import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
 import { assertNonNullish } from "@usenullish/nullish-common";
 import { envDbUrl } from "@usenullish/nullish-env";
-import { CivilStatus, DbSchema, LegalSex } from "@usenullish/nullish-schema/db";
+import {
+  CivilStatus,
+  DbSchema,
+  ExemptionWaiverType,
+  LegalSex,
+} from "@usenullish/nullish-schema/db";
 import {
   DbCollectionExemptionWaivers,
   DbExemptionWaivers,
@@ -96,7 +101,9 @@ describe("payroll/records/exemption-waivers", () => {
     startYear: number;
     endYear?: number | null;
   }) => {
-    const result = await collection().insert({ values: { startYear, endYear } });
+    const result = await collection().insert({
+      values: { type: ExemptionWaiverType.RETIREE, startYear, endYear },
+    });
 
     if (result.status === "error") {
       throw result.err;
@@ -182,7 +189,9 @@ describe("payroll/records/exemption-waivers", () => {
       test("returns an error for a waiver overlapping another", async () => {
         await insertWaiver({ startYear: 2026 });
 
-        const result = await collection().insert({ values: { startYear: 2027 } });
+        const result = await collection().insert({
+          values: { type: ExemptionWaiverType.RETIREE, startYear: 2027 },
+        });
 
         expect(result.status).toBe("error");
       });

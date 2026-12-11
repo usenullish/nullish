@@ -31,6 +31,10 @@ export const StatutoryContributionRatesSchema = PayrollSchema.table(
     // The part of the salary of a retiree not subject to the contribution, e.g. CHF 16,800 a year for
     // the AHV (AHV-Freibetrag, Swissdec ELM 6.0.1, Kap. 8.1.1, printed p. 77)
     retireeAnnualExemption: currencyValue(),
+    // The salary per employer and calendar year up to which the contribution is only owed when the
+    // employee asks for it, e.g. CHF 2,500 for the AHV and the ALV (Geringfügiger Lohn, Swissdec ELM
+    // 6.0.1, Kap. 8.1.4)
+    smallSalaryAnnualLimit: currencyValue(),
   },
   (table) => [
     ...readonlyPolicies({ tableName: "statutory_contribution_rates" }),
@@ -46,6 +50,10 @@ export const StatutoryContributionRatesSchema = PayrollSchema.table(
     pg.check(
       "statutory_contribution_rates_retiree_annual_exemption_positive",
       sql`${table.retireeAnnualExemption} > 0`,
+    ),
+    pg.check(
+      "statutory_contribution_rates_small_salary_annual_limit_positive",
+      sql`${table.smallSalaryAnnualLimit} > 0`,
     ),
   ],
 );
