@@ -74,6 +74,26 @@ describe("organization contribution rate summaries", () => {
     expect(organization.rate.createdAt).toBeInstanceOf(Date);
   });
 
+  test("decodes the retiree exemption of the statutory rates", async () => {
+    const response = await context.request({
+      path: path({ organizationId: context.organizationId }),
+      user: context.owner,
+    });
+
+    const { data } = schema.parse(await response.json());
+
+    const socialSecurity = data.find(
+      ({ rate }) => rate.contribution === StatutoryContribution.SOCIAL_SECURITY,
+    );
+
+    if (socialSecurity?.type !== ContributionRateType.STATUTORY) {
+      expect(true).toBeFalse();
+      return;
+    }
+
+    expect(socialSecurity.rate.retireeAnnualExemption).toBe(1680000n);
+  });
+
   test("filters by contribution", async () => {
     const response = await context.request({
       path: path({
