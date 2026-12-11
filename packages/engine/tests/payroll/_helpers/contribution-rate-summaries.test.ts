@@ -151,6 +151,7 @@ describe("payroll/_helpers/contribution-rate-summaries", () => {
         payer: ContributionPayer.EMPLOYEE_AND_EMPLOYER,
         rate: 5.3,
         annualMaxSalary: null,
+        retireeAnnualExemption: 1680000n,
       });
     });
 

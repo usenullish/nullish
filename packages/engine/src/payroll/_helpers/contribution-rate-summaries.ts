@@ -63,6 +63,9 @@ export const listContributionRateSummaries = async ({
       rate: organizationRates.rate,
       annualMinSalary: organizationRates.annualMinSalary,
       annualMaxSalary: organizationRates.annualMaxSalary,
+      retireeAnnualExemption: sql<
+        StatutoryContributionRate["retireeAnnualExemption"]
+      >`NULL::bigint`.as("retiree_annual_exemption"),
       startOn: organizationRates.startOn,
       endOn: organizationRates.endOn,
       createdAt: sql<
@@ -103,6 +106,7 @@ export const listContributionRateSummaries = async ({
         "annual_min_salary",
       ),
       annualMaxSalary: statutoryRates.annualMaxSalary,
+      retireeAnnualExemption: statutoryRates.retireeAnnualExemption,
       startOn: statutoryRates.startOn,
       endOn: statutoryRates.endOn,
       createdAt: sql<Nullable<OrganizationContributionRate["createdAt"]>>`NULL`.as("created_at"),
@@ -133,6 +137,7 @@ const toContributionRateSummary = ({
   code,
   legalSex,
   annualMinSalary,
+  retireeAnnualExemption,
   createdAt,
   updatedAt,
   version,
@@ -153,7 +158,7 @@ const toContributionRateSummary = ({
     ? {
         type,
         rate: RecordsSchema.Payroll.ContributionRatesSchema.SelectStatutoryContributionRatesSchema.parse(
-          rate,
+          { ...rate, retireeAnnualExemption },
         ),
       }
     : {
