@@ -1,5 +1,6 @@
 import { INVITATION_ACCEPT_PATH } from "@usenullish/nullish-schema/server";
 import {
+  Banknote,
   BookOpen,
   CreditCard,
   DatabaseArrowUp,
@@ -111,7 +112,10 @@ export const NAVIGATION: NavigationGroup[] = [
   },
   {
     label: "payroll",
-    items: [{ title: "employees", path: "/payroll/employees", icon: IdCard }],
+    items: [
+      { title: "employees", path: "/payroll/employees", icon: IdCard },
+      { title: "payslips", path: "/payroll/payslips", icon: Banknote },
+    ],
   },
   {
     label: "accounting",

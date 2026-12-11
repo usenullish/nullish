@@ -1,0 +1,95 @@
+import { Api as AppApi } from "~/lib/api/_api";
+import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
+import { assertNotEmptyString } from "@usenullish/nullish-common";
+import { API_URL } from "~/env";
+import { encodeJsonBody } from "~/lib/utils/json";
+import type { ApiOrganizationsWritableArgs } from "~/lib/api/_organizations";
+import type { ApiBatchesWritableArgs } from "~/lib/api/_batches";
+
+export class ApiBatches extends AppApi {
+  static create(): ApiBatches {
+    const apiUrl = API_URL;
+
+    assertNotEmptyString(apiUrl, "API_URL");
+
+    return new this({ apiUrl });
+  }
+
+  submit = async ({
+    body,
+    orgId,
+  }: {
+    body: Api["Batches"]["Client"]["CreateBatchBody"];
+  } & ApiOrganizationsWritableArgs): Promise<Api["Batches"]["Client"]["CreateBatchResponse"]> => {
+    const response = await fetch(`${this.apiUrl}/organizations/${orgId}/payroll/batches`, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: encodeJsonBody({
+        schema: ApiSchema.Batches.CreateBatchRequestSchema,
+        body,
+      }),
+    });
+
+    if (!response.ok) {
+      return await this.throwError({
+        response,
+        message: `Cannot post /organizations/${orgId}/payroll/batches`,
+      });
+    }
+
+    return ApiSchema.Batches.CreateBatchResponseSchema.parse(await response.json());
+  };
+
+  draft = async ({
+    batchId,
+    body,
+  }: {
+    body: Api["BatchesDrafts"]["Client"]["DraftPayslipsBody"];
+  } & ApiBatchesWritableArgs): Promise<Api["BatchesDrafts"]["Client"]["DraftPayslipsResponse"]> => {
+    const response = await fetch(`${this.apiUrl}/payroll/batches/${batchId}/drafts`, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: encodeJsonBody({
+        schema: ApiSchema.BatchesDrafts.DraftPayslipsRequestSchema,
+        body,
+      }),
+    });
+
+    if (!response.ok) {
+      return await this.throwError({
+        response,
+        message: `Cannot post /payroll/batches/${batchId}/drafts`,
+      });
+    }
+
+    return ApiSchema.BatchesDrafts.DraftPayslipsResponseSchema.parse(await response.json());
+  };
+
+  getDraftJobState = async ({
+    batchId,
+    jobId,
+  }: {
+    jobId: Api["BatchesDrafts"]["Client"]["DraftPayslipsResponse"]["jobId"];
+  } & ApiBatchesWritableArgs): Promise<
+    Api["BatchesDrafts"]["Client"]["DraftPayslipsJobStateResponse"]
+  > => {
+    const response = await fetch(`${this.apiUrl}/payroll/batches/${batchId}/drafts/jobs/${jobId}`, {
+      credentials: "include",
+    });
+
+    if (!response.ok) {
+      return await this.throwError({
+        response,
+        message: `Cannot get /payroll/batches/${batchId}/drafts/jobs/${jobId}`,
+      });
+    }
+
+    return ApiSchema.BatchesDrafts.DraftPayslipsJobStateResponseSchema.parse(await response.json());
+  };
+}

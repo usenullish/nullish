@@ -205,7 +205,8 @@
     "contributions": "Contributi",
     "wage_types": "Generi di salario",
     "working_schedules": "Modelli di orario",
-    "employees": "Collaboratori"
+    "employees": "Collaboratori",
+    "payslips": "Buste paga"
   },
   "greeting": {
     "morning": "Buongiorno, {name}",
@@ -2075,6 +2076,41 @@
       "delete_error": "L'importo LPP non è stato eliminato.",
       "insurance_delete_success": "L'assicurazione è eliminata.",
       "insurance_delete_error": "L'assicurazione non è stata eliminata."
+    }
+  },
+  "payslips": {
+    "text": {
+      "empty": "Ancora nessuna busta paga in questo mese.",
+      "batches_empty": "Ancora nessuna busta paga. Genera il primo mese per iniziare.",
+      "drafting": "Generazione delle buste paga…",
+      "timeout": "Ci vuole più del previsto. Riprova tra un attimo."
+    },
+    "action": {
+      "create": "Genera le buste paga",
+      "add_rate": "Aggiungi un tasso di cambio",
+      "remove_rate": "Rimuovi il tasso di cambio"
+    },
+    "state": {
+      "creating": "Generazione…"
+    },
+    "toast": {
+      "create_error": "Non è stato possibile generare le buste paga."
+    },
+    "label": {
+      "month": "Mese",
+      "employee": "Dipendente",
+      "dates": "Date",
+      "to_pay": "Da pagare",
+      "gross": "Lordo",
+      "payslips": "Buste paga",
+      "drafts": "Bozze",
+      "year": "Anno",
+      "general": "Generale"
+    },
+    "status": {
+      "draft": "Bozza",
+      "issued": "Emessa",
+      "paid": "Pagata"
     }
   }
 }

@@ -1,0 +1,92 @@
+import { Resource, type ResourceArgs, ResourceProvider } from "./_factories/resource";
+import { isInvalidUuid } from "@usenullish/nullish-common";
+import { ApiSchema, CommonSchema, ErrorCode } from "@usenullish/nullish-schema/server";
+import { JobsBatchService } from "@usenullish/nullish-engine/payroll";
+import { defineActionWithRequestBodyRoute } from "./_factories/action-route-config";
+import type { Response200 } from "../types/openapi";
+import { errorResponse, toApiError } from "../_errors";
+import { withRest } from "../guards/rest";
+import { withPermission } from "../guards/permission";
+
+const actionRoute = defineActionWithRequestBodyRoute({
+  path: "/payroll/batches/{parentId}/drafts",
+  spec: { tag: "Payroll" },
+  request: {
+    params: {
+      schema: CommonSchema.Params.RouteParentIdParamsSchema,
+    },
+    body: {
+      schema: ApiSchema.BatchesDrafts.DraftPayslipsRequestSchema,
+    },
+  },
+  response: {
+    body: { schema: ApiSchema.BatchesDrafts.DraftPayslipsResponseSchema },
+    description: "Drafting of the payslips of the batch queued",
+  },
+});
+
+type ActionRoute = typeof actionRoute;
+
+@ResourceProvider
+export class BatchesDraftsHandlers extends Resource {
+  private constructor(args: Omit<ResourceArgs, "paths">) {
+    super({ paths: [actionRoute.path], ...args });
+  }
+
+  static create(args: Omit<ResourceArgs, "paths">): BatchesDraftsHandlers {
+    return new this(args);
+  }
+
+  override register(): void {
+    this.registerRoute({ route: actionRoute, handler: this.#defineDraft });
+  }
+
+  #defineDraft = withRest<ActionRoute>(
+    withPermission<ActionRoute>(async ({ context, caller }) => {
+      const {
+        req,
+        var: {
+          db: { connection },
+          workers: { jobs },
+        },
+      } = context;
+
+      const parentId = context.req.param("parentId");
+
+      if (isInvalidUuid(parentId)) {
+        return errorResponse({
+          context,
+          error: "Bad Request",
+          code: ErrorCode.VALIDATION,
+          status: 400,
+        });
+      }
+
+      const { exchangeRates } = req.valid("json");
+
+      const result = await JobsBatchService.create({
+        db: connection,
+        jobs,
+        userId: caller.userId,
+        batchId: parentId,
+      }).draft({ exchangeRates });
+
+      if (result.status === "error") {
+        console.error(result.err);
+        return errorResponse({
+          context,
+          ...toApiError({
+            err: result.err,
+            fallback: "Failed to draft the payslips",
+          }),
+        });
+      }
+
+      const build = (): Response200<ActionRoute> => {
+        return { status: "queued", ...result.result };
+      };
+
+      return context.json(build(), 200);
+    }),
+  );
+}
