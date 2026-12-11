@@ -50,6 +50,7 @@ export const EmployeeWizardEmployment = ({
         workingSchedules={workingSchedules}
         redirectTo={next}
         withTitle={false}
+        advanced={false}
       />
     </EmployeeWizardStep>
   );

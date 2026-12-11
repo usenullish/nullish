@@ -29,7 +29,11 @@ export const buildUseNewEmploymentAction = ({
 }): UseActionStateFn => {
   const useNewEmploymentAction: UseActionStateFn = async (_prevState, formData) => {
     const employmentPosition = FormCreateEmploymentPositionSchema.parse({
-      employment: { ...readDatesFormFields({ formData }), employeeId },
+      employment: {
+        ...readDatesFormFields({ formData }),
+        employeeId,
+        statutoryContributionsExempt: formData.get("statutoryContributionsExempt") === "true",
+      },
       position: readPositionFormFields({ formData }),
     });
 
