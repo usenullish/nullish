@@ -2083,18 +2083,21 @@
       "empty": "Ancora nessuna busta paga in questo mese.",
       "batches_empty": "Ancora nessuna busta paga. Genera il primo mese per iniziare.",
       "drafting": "Generazione delle buste paga…",
-      "timeout": "Ci vuole più del previsto. Riprova tra un attimo."
+      "timeout": "Ci vuole più del previsto. Riprova tra un attimo.",
+      "failed": "Non è stato possibile generare le buste paga",
+      "generated": "Fatto, le buste paga sono pronte",
+      "month_title": "Quale mese stai pagando?",
+      "rates_title": "Quali tassi di cambio si applicano?"
     },
     "action": {
-      "create": "Genera le buste paga",
-      "add_rate": "Aggiungi un tasso di cambio",
-      "remove_rate": "Rimuovi il tasso di cambio"
+      "create": "Genera le buste paga"
     },
     "state": {
       "creating": "Generazione…"
     },
     "toast": {
-      "create_error": "Non è stato possibile generare le buste paga."
+      "create_error": "Non è stato possibile generare le buste paga.",
+      "batch_error": "Non è stato possibile creare il mese."
     },
     "label": {
       "month": "Mese",
@@ -2104,13 +2107,18 @@
       "gross": "Lordo",
       "payslips": "Buste paga",
       "drafts": "Bozze",
-      "year": "Anno",
-      "general": "Generale"
+      "year": "Anno"
     },
     "status": {
       "draft": "Bozza",
       "issued": "Emessa",
       "paid": "Pagata"
+    },
+    "wizard": {
+      "payslips": "Buste paga",
+      "rates": "Tassi di cambio",
+      "processing": "Generazione",
+      "result": "Risultato"
     }
   }
 }

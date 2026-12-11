@@ -2083,18 +2083,21 @@
       "empty": "Pas encore de bulletin de salaire pour ce mois.",
       "batches_empty": "Pas encore de bulletin de salaire. Génère le premier mois pour commencer.",
       "drafting": "Génération des bulletins de salaire…",
-      "timeout": "Ça prend plus de temps que prévu. Réessaie dans un instant."
+      "timeout": "Ça prend plus de temps que prévu. Réessaie dans un instant.",
+      "failed": "Les bulletins de salaire n'ont pas pu être générés",
+      "generated": "C'est fait, les bulletins de salaire sont prêts",
+      "month_title": "Quel mois paies-tu ?",
+      "rates_title": "Quels taux de change s'appliquent ?"
     },
     "action": {
-      "create": "Générer les bulletins de salaire",
-      "add_rate": "Ajouter un cours de change",
-      "remove_rate": "Retirer le cours de change"
+      "create": "Générer les bulletins de salaire"
     },
     "state": {
       "creating": "Génération…"
     },
     "toast": {
-      "create_error": "Les bulletins de salaire n'ont pas pu être générés."
+      "create_error": "Les bulletins de salaire n'ont pas pu être générés.",
+      "batch_error": "Le mois n'a pas pu être créé."
     },
     "label": {
       "month": "Mois",
@@ -2104,13 +2107,18 @@
       "gross": "Brut",
       "payslips": "Bulletins",
       "drafts": "Brouillons",
-      "year": "Année",
-      "general": "Général"
+      "year": "Année"
     },
     "status": {
       "draft": "Brouillon",
       "issued": "Émis",
       "paid": "Payé"
+    },
+    "wizard": {
+      "payslips": "Bulletins de salaire",
+      "rates": "Taux de change",
+      "processing": "Génération",
+      "result": "Résultat"
     }
   }
 }

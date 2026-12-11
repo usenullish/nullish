@@ -18,18 +18,14 @@ export const CurrencyCombobox = ({
   name,
   value,
   onValueChange,
-  exclude = [],
 }: {
   id?: string;
   name: string;
   value: Option<Currency["code"]>;
   onValueChange: (code: Nullable<Currency["code"]>) => void;
-  exclude?: Currency["code"][];
 }) => {
   const { i18n } = useI18n();
-  const { currencies: allCurrencies, matches } = useCurrenciesUi();
-
-  const currencies = allCurrencies.filter(({ currency }) => !exclude.includes(currency.code));
+  const { currencies, matches } = useCurrenciesUi();
 
   const selected = currencies.find(({ currency }) => currency.code === value) ?? null;
 

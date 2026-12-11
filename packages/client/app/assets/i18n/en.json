@@ -2083,18 +2083,21 @@
       "empty": "No payslips in this month yet.",
       "batches_empty": "No payslips yet. Generate the first month to get started.",
       "drafting": "Generating the payslips…",
-      "timeout": "This takes longer than expected. Check again in a moment."
+      "timeout": "This takes longer than expected. Check again in a moment.",
+      "failed": "The payslips could not be generated",
+      "generated": "All done, the payslips are ready",
+      "month_title": "Which month are you paying?",
+      "rates_title": "Which exchange rates apply?"
     },
     "action": {
-      "create": "Generate payslips",
-      "add_rate": "Add an exchange rate",
-      "remove_rate": "Remove the exchange rate"
+      "create": "Generate payslips"
     },
     "state": {
       "creating": "Generating…"
     },
     "toast": {
-      "create_error": "The payslips could not be generated."
+      "create_error": "The payslips could not be generated.",
+      "batch_error": "The month could not be created."
     },
     "label": {
       "month": "Month",
@@ -2104,13 +2107,18 @@
       "gross": "Gross",
       "payslips": "Payslips",
       "drafts": "Drafts",
-      "year": "Year",
-      "general": "General"
+      "year": "Year"
     },
     "status": {
       "draft": "Draft",
       "issued": "Issued",
       "paid": "Paid"
+    },
+    "wizard": {
+      "payslips": "Payslips",
+      "rates": "Exchange rates",
+      "processing": "Generation",
+      "result": "Result"
     }
   }
 }

@@ -2083,18 +2083,21 @@
       "empty": "Noch keine Lohnabrechnungen in diesem Monat.",
       "batches_empty": "Noch keine Lohnabrechnungen. Erstelle den ersten Monat, um loszulegen.",
       "drafting": "Lohnabrechnungen werden erstellt…",
-      "timeout": "Das dauert länger als erwartet. Schau gleich nochmals vorbei."
+      "timeout": "Das dauert länger als erwartet. Schau gleich nochmals vorbei.",
+      "failed": "Die Lohnabrechnungen konnten nicht erstellt werden",
+      "generated": "Erledigt, die Lohnabrechnungen sind bereit",
+      "month_title": "Welchen Monat zahlst du aus?",
+      "rates_title": "Welche Wechselkurse gelten?"
     },
     "action": {
-      "create": "Lohnabrechnungen erstellen",
-      "add_rate": "Wechselkurs hinzufügen",
-      "remove_rate": "Wechselkurs entfernen"
+      "create": "Lohnabrechnungen erstellen"
     },
     "state": {
       "creating": "Wird erstellt…"
     },
     "toast": {
-      "create_error": "Die Lohnabrechnungen konnten nicht erstellt werden."
+      "create_error": "Die Lohnabrechnungen konnten nicht erstellt werden.",
+      "batch_error": "Der Monat konnte nicht erstellt werden."
     },
     "label": {
       "month": "Monat",
@@ -2104,13 +2107,18 @@
       "gross": "Brutto",
       "payslips": "Lohnabrechnungen",
       "drafts": "Entwürfe",
-      "year": "Jahr",
-      "general": "Allgemein"
+      "year": "Jahr"
     },
     "status": {
       "draft": "Entwurf",
       "issued": "Ausgestellt",
       "paid": "Bezahlt"
+    },
+    "wizard": {
+      "payslips": "Lohnabrechnungen",
+      "rates": "Wechselkurse",
+      "processing": "Erstellung",
+      "result": "Ergebnis"
     }
   }
 }
