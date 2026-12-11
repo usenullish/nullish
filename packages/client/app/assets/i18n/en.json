@@ -2079,6 +2079,32 @@
       "insurance_delete_error": "The insurance could not be deleted."
     }
   },
+  "retirement": {
+    "text": {
+      "tab": "Retirement",
+      "no_employment": "No employment yet. Add one first, then the waived exemptions.",
+      "empty": "No waived exemption.",
+      "delete_title": "Delete the waiver of {year}?",
+      "delete_description": "The AHV exemption applies again for this year.",
+      "retires_in": "{name} retires in {year}."
+    },
+    "action": {
+      "add": "Waive the exemption"
+    },
+    "state": {
+      "adding": "Adding…"
+    },
+    "label": {
+      "waived_exemption": "AHV exemption waived",
+      "year": "Year",
+      "choose": "Choose a year"
+    },
+    "toast": {
+      "create_error": "The waiver could not be added.",
+      "delete_success": "The waiver is deleted.",
+      "delete_error": "The waiver could not be deleted."
+    }
+  },
   "payslips": {
     "text": {
       "empty": "No payslips in this month yet.",

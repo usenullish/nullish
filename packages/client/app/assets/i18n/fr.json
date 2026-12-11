@@ -2079,6 +2079,32 @@
       "insurance_delete_error": "L'assurance n'a pas pu être supprimée."
     }
   },
+  "retirement": {
+    "text": {
+      "tab": "Retraite",
+      "no_employment": "Pas encore d'emploi. Ajoute d'abord un emploi, puis les renonciations.",
+      "empty": "Aucune renonciation à la franchise.",
+      "delete_title": "Supprimer la renonciation de {year} ?",
+      "delete_description": "La franchise AVS s'applique à nouveau pour cette année.",
+      "retires_in": "{name} sera à la retraite en {year}."
+    },
+    "action": {
+      "add": "Renoncer à la franchise"
+    },
+    "state": {
+      "adding": "Ajout…"
+    },
+    "label": {
+      "waived_exemption": "Renonciation à la franchise AVS",
+      "year": "Année",
+      "choose": "Choisis une année"
+    },
+    "toast": {
+      "create_error": "La renonciation n'a pas pu être ajoutée.",
+      "delete_success": "La renonciation est supprimée.",
+      "delete_error": "La renonciation n'a pas pu être supprimée."
+    }
+  },
   "payslips": {
     "text": {
       "empty": "Pas encore de décompte de salaire pour ce mois.",

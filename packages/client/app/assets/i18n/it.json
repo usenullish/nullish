@@ -2079,6 +2079,32 @@
       "insurance_delete_error": "L'assicurazione non è stata eliminata."
     }
   },
+  "retirement": {
+    "text": {
+      "tab": "Pensione",
+      "no_employment": "Ancora nessun impiego. Aggiungine prima uno, poi le rinunce.",
+      "empty": "Nessuna rinuncia alla franchigia.",
+      "delete_title": "Eliminare la rinuncia del {year}?",
+      "delete_description": "La franchigia AVS si applica di nuovo per quest'anno.",
+      "retires_in": "{name} andrà in pensione nel {year}."
+    },
+    "action": {
+      "add": "Rinunciare alla franchigia"
+    },
+    "state": {
+      "adding": "Aggiunta…"
+    },
+    "label": {
+      "waived_exemption": "Rinuncia alla franchigia AVS",
+      "year": "Anno",
+      "choose": "Scegli un anno"
+    },
+    "toast": {
+      "create_error": "La rinuncia non è stata aggiunta.",
+      "delete_success": "La rinuncia è eliminata.",
+      "delete_error": "La rinuncia non è stata eliminata."
+    }
+  },
   "payslips": {
     "text": {
       "empty": "Ancora nessuna busta paga in questo mese.",

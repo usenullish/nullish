@@ -38,6 +38,10 @@ export interface ApiEmploymentContributionsGetByIdArgs {
   id: Api["EmploymentContributions"]["Client"]["EmploymentContribution"]["id"];
 }
 
+export interface ApiExemptionWaiversGetByIdArgs {
+  id: Api["ExemptionWaivers"]["Client"]["ExemptionWaiver"]["id"];
+}
+
 export interface ApiEmploymentsGetByIdArgs {
   id: NonNullable<Api["Employments"]["Client"]["GetEmploymentResponse"]["employment"]>["id"];
 }
