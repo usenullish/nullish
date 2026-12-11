@@ -57,6 +57,10 @@ export const Employment = ({
       label: i18n.employments.label.end_on,
       value: isNullish(employment.endOn) ? null : formatDate(employment.endOn),
     },
+    {
+      label: i18n.employments.label.statutory_contributions_exempt,
+      value: employment.statutoryContributionsExempt ? i18n.core.label.yes : null,
+    },
   ];
 
   return (

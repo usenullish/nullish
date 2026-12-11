@@ -67,7 +67,8 @@
       "created_at": "Created",
       "updated_at": "Last updated",
       "version": "Version",
-      "create_more": "Create more"
+      "create_more": "Create more",
+      "yes": "Yes"
     },
     "status": {
       "open": "Open",
@@ -1978,7 +1979,8 @@
       "working_time": "Working time",
       "working_schedule": "Working schedule",
       "activity_rate": "Activity rate (%)",
-      "weekly_hours": "Weekly hours"
+      "weekly_hours": "Weekly hours",
+      "statutory_contributions_exempt": "Exempt from statutory contributions"
     },
     "working_time": {
       "steady": "Regular",
