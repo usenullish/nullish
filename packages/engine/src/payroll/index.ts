@@ -1,5 +1,7 @@
 export * from "./composites/contribution-rate-summaries";
 export * from "./composites/employee-summaries";
+export * from "./composites/batch-summaries";
+export * from "./composites/payslip-summaries";
 export * from "./composites/employment-position";
 export * from "./records/bank-relations";
 export * from "./records/batches";

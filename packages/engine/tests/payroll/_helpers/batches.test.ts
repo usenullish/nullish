@@ -1,11 +1,16 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { assertNonNullish, type Nullable } from "@usenullish/nullish-common";
 import { envDbUrl } from "@usenullish/nullish-env";
 import { BatchStatus, CivilStatus, DbSchema, LegalSex } from "@usenullish/nullish-schema/db";
-import { getBatch, listWageCurrencies } from "../../../src/payroll/_helpers/batches";
+import {
+  findBatch,
+  getBatch,
+  listBatches,
+  listWageCurrencies,
+} from "../../../src/payroll/_helpers/batches";
 import {
   createOrganization,
   insertEmployment,
@@ -154,6 +159,126 @@ describe("payroll/_helpers/batches", () => {
 
     test("throws for a missing batch", async () => {
       await expect(db.transaction((tx) => getBatch({ tx, id: TEST_MISSING_ID }))).rejects.toThrow();
+    });
+  });
+
+  describe("findBatch", () => {
+    test("returns the batch", async () => {
+      const batchId = await insertBatch();
+
+      const batch = await db.transaction((tx) => findBatch({ tx, id: batchId }));
+
+      expect(batch).toMatchObject({
+        id: batchId,
+        organizationId,
+        status: BatchStatus.OPEN,
+        ...march,
+      });
+    });
+
+    test("returns the given batch among others", async () => {
+      await insertBatch();
+      const aprilId = await insertBatch({
+        startOn: new Date("2026-04-01"),
+        endOn: new Date("2026-04-30"),
+      });
+
+      const batch = await db.transaction((tx) => findBatch({ tx, id: aprilId }));
+
+      expect(batch?.id).toBe(aprilId);
+    });
+
+    test("resolves to undefined for a missing batch", async () => {
+      const batch = await db.transaction((tx) => findBatch({ tx, id: TEST_MISSING_ID }));
+
+      expect(batch).toBeUndefined();
+    });
+  });
+
+  describe("listBatches", () => {
+    const pagination = { limit: 100, offset: 0 };
+    const byMonth = [desc(batches.startOn), desc(batches.id)];
+
+    const list = (args: Omit<Parameters<typeof listBatches>[0], "tx" | "organizationId">) =>
+      db.transaction((tx) => listBatches({ tx, organizationId, ...args }));
+
+    const ids = (rows: Awaited<ReturnType<typeof listBatches>>): string[] =>
+      rows.map(({ id }) => id);
+
+    const april = { startOn: new Date("2026-04-01"), endOn: new Date("2026-04-30") };
+
+    test("returns nothing without batches", async () => {
+      expect(await list({ filters: undefined, orderBy: byMonth, pagination })).toEqual([]);
+    });
+
+    test("returns the batches of the organization in the given order", async () => {
+      const marchId = await insertBatch();
+      const aprilId = await insertBatch(april);
+
+      const rows = await list({ filters: undefined, orderBy: byMonth, pagination });
+
+      expect(ids(rows)).toEqual([aprilId, marchId]);
+    });
+
+    test("skips the batches of another organization", async () => {
+      const otherOrganizationId = await createOrganization(db, TEST_OTHER_USER_ID);
+      await insertBatch({ id: otherOrganizationId });
+      const marchId = await insertBatch();
+
+      const rows = await list({ filters: undefined, orderBy: byMonth, pagination });
+
+      expect(ids(rows)).toEqual([marchId]);
+    });
+
+    test("returns the open and the closed batches without a status filter", async () => {
+      const marchId = await insertBatch();
+      const aprilId = await insertBatch(april);
+      await db.update(batches).set({ status: BatchStatus.CLOSED }).where(eq(batches.id, marchId));
+
+      const rows = await list({ filters: {}, orderBy: byMonth, pagination });
+
+      expect(ids(rows)).toEqual([aprilId, marchId]);
+    });
+
+    test("filters the open batches", async () => {
+      const marchId = await insertBatch();
+      const aprilId = await insertBatch(april);
+      await db.update(batches).set({ status: BatchStatus.CLOSED }).where(eq(batches.id, marchId));
+
+      const rows = await list({
+        filters: { status: BatchStatus.OPEN },
+        orderBy: byMonth,
+        pagination,
+      });
+
+      expect(ids(rows)).toEqual([aprilId]);
+    });
+
+    test("filters the closed batches", async () => {
+      const marchId = await insertBatch();
+      await insertBatch(april);
+      await db.update(batches).set({ status: BatchStatus.CLOSED }).where(eq(batches.id, marchId));
+
+      const rows = await list({
+        filters: { status: BatchStatus.CLOSED },
+        orderBy: byMonth,
+        pagination,
+      });
+
+      expect(ids(rows)).toEqual([marchId]);
+    });
+
+    test("pages the batches", async () => {
+      const marchId = await insertBatch();
+      await insertBatch(april);
+
+      const rows = await list({
+        filters: undefined,
+        orderBy: byMonth,
+        pagination: { limit: 1, offset: 1 },
+      });
+
+      expect(ids(rows)).toEqual([marchId]);
     });
   });
 
