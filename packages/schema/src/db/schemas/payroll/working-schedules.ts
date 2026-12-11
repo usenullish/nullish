@@ -10,8 +10,6 @@ import { organizationPolicies } from "../_policies";
  * Arbeitszeitmodell (CompanyWorkingTime): the weekly hours of a full-time employment in the
  * organization, the base of the activity rate of the positions referencing it.
  *
- * Seeded by default with 42h a week.
- *
  * @see Swissdec ELM 6.0.1, Richtlinien für Lohndatenverarbeitung, Kap. 4.2.3 Arbeitszeitmodelle, Tabelle 4.12
  */
 export const WorkingSchedulesSchema = PayrollSchema.table(

@@ -263,9 +263,9 @@ export const vatRateIdByCode = async (
 
 export const workingScheduleIdOf = async (db: TestDb, organizationId: string): Promise<string> => {
   const [row] = await db
-    .select()
-    .from(workingSchedules)
-    .where(eq(workingSchedules.organizationId, organizationId));
+    .insert(workingSchedules)
+    .values({ organizationId, weeklyHours: 42 })
+    .returning();
   assertNonNullish(row);
   return row.id;
 };

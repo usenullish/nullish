@@ -1,6 +1,5 @@
 import { afterAll, beforeAll, beforeEach, expect, describe, test } from "bun:test";
 import { SQL as BunSQL } from "bun";
-import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { envDbUrl } from "@usenullish/nullish-env";
 import {
@@ -35,17 +34,6 @@ describe("working_schedules", () => {
 
   beforeEach(async () => {
     organizationId = await createOrganization(db);
-  });
-
-  test("seeds a working schedule of 42 hours without description for a new organization", async () => {
-    const rows = await db
-      .select()
-      .from(workingSchedules)
-      .where(eq(workingSchedules.organizationId, organizationId));
-
-    expect(rows.map(({ description, weeklyHours }) => ({ description, weeklyHours }))).toEqual([
-      { description: null, weeklyHours: 42 },
-    ]);
   });
 
   test("accepts the weekly hours of a company", async () => {
