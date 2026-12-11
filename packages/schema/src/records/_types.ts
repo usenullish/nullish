@@ -431,6 +431,17 @@ interface Records {
         typeof RecordsSchema.Payroll.ContributionRatesSchema.UpdateOrganizationContributionRatesSchema
       >;
     };
+    StatutoryAdminCostRates: {
+      Select: z.infer<
+        typeof RecordsSchema.Payroll.StatutoryAdminCostRatesSchema.SelectStatutoryAdminCostRatesSchema
+      >;
+      Insert: z.infer<
+        typeof RecordsSchema.Payroll.StatutoryAdminCostRatesSchema.InsertStatutoryAdminCostRatesSchema
+      >;
+      Update: z.infer<
+        typeof RecordsSchema.Payroll.StatutoryAdminCostRatesSchema.UpdateStatutoryAdminCostRatesSchema
+      >;
+    };
   };
 }
 

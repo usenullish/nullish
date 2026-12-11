@@ -264,6 +264,50 @@ interface Api {
       >;
     };
   };
+  StatutoryAdminCostRates: {
+    Server: {
+      GetStatutoryAdminCostRatesRequest: z.input<
+        typeof ApiSchema.StatutoryAdminCostRates.GetStatutoryAdminCostRatesRequestSchema
+      >;
+      GetStatutoryAdminCostRatesResponse: z.input<
+        typeof ApiSchema.StatutoryAdminCostRates.GetStatutoryAdminCostRatesResponseSchema
+      >;
+      GetStatutoryAdminCostRateResponse: z.input<
+        typeof ApiSchema.StatutoryAdminCostRates.GetStatutoryAdminCostRateResponseSchema
+      >;
+      CreateStatutoryAdminCostRateRequest: typeof ApiSchema.StatutoryAdminCostRates.CreateStatutoryAdminCostRateRequestSchema;
+      CreateStatutoryAdminCostRateResponse: z.input<
+        typeof ApiSchema.StatutoryAdminCostRates.CreateStatutoryAdminCostRateResponseSchema
+      >;
+      UpdateStatutoryAdminCostRateRequest: typeof ApiSchema.StatutoryAdminCostRates.UpdateStatutoryAdminCostRateRequestSchema;
+      UpdateStatutoryAdminCostRateResponse: z.input<
+        typeof ApiSchema.StatutoryAdminCostRates.UpdateStatutoryAdminCostRateResponseSchema
+      >;
+    };
+    Client: {
+      StatutoryAdminCostRate: z.infer<
+        typeof ApiSchema.StatutoryAdminCostRates.StatutoryAdminCostRatesResponseSchema
+      >;
+      GetStatutoryAdminCostRatesResponse: z.infer<
+        typeof ApiSchema.StatutoryAdminCostRates.GetStatutoryAdminCostRatesResponseSchema
+      >;
+      GetStatutoryAdminCostRateResponse: z.infer<
+        typeof ApiSchema.StatutoryAdminCostRates.GetStatutoryAdminCostRateResponseSchema
+      >;
+      CreateStatutoryAdminCostRateBody: z.infer<
+        typeof ApiSchema.StatutoryAdminCostRates.CreateStatutoryAdminCostRateRequestSchema
+      >;
+      CreateStatutoryAdminCostRateResponse: z.infer<
+        typeof ApiSchema.StatutoryAdminCostRates.CreateStatutoryAdminCostRateResponseSchema
+      >;
+      UpdateStatutoryAdminCostRateBody: z.infer<
+        typeof ApiSchema.StatutoryAdminCostRates.UpdateStatutoryAdminCostRateRequestSchema
+      >;
+      UpdateStatutoryAdminCostRateResponse: z.infer<
+        typeof ApiSchema.StatutoryAdminCostRates.UpdateStatutoryAdminCostRateResponseSchema
+      >;
+    };
+  };
   WorkingSchedules: {
     Server: {
       GetWorkingSchedulesRequest: z.input<

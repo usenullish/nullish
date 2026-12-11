@@ -11,6 +11,7 @@ import { ContributionRateSummariesHandlers } from "../../../src/api/resources/_o
 import { ResourceTest } from "./_test-utils";
 
 const rates = DbSchema.Payroll.OrganizationContributionRates.OrganizationContributionRatesSchema;
+const adminCostRates = DbSchema.Payroll.StatutoryAdminCostRates.StatutoryAdminCostRatesSchema;
 
 const LIST_QUERY = "limit=100&offset=0&sort=contribution&direction=asc";
 
@@ -72,6 +73,37 @@ describe("organization contribution rate summaries", () => {
     expect(organization.rate.endOn).toBeNull();
     expect(organization.rate.annualMaxSalary).toBe(14820000n);
     expect(organization.rate.createdAt).toBeInstanceOf(Date);
+  });
+
+  test("lists the admin cost rates of the organization, decoded", async () => {
+    await context.db.insert(adminCostRates).values({
+      organizationId: context.organizationId,
+      contribution: StatutoryContribution.UNEMPLOYMENT_INSURANCE,
+      startOn: new Date("2026-01-01"),
+      payer: ContributionPayer.EMPLOYER,
+      rate: 2.55,
+    });
+
+    const response = await context.request({
+      path: path({ organizationId: context.organizationId }),
+      user: context.owner,
+    });
+
+    expect(response.status).toBe(200);
+
+    const { data } = schema.parse(await response.json());
+
+    const adminCost = data.find(({ type }) => type === ContributionRateType.ADMIN_COST);
+
+    if (adminCost?.type !== ContributionRateType.ADMIN_COST) {
+      expect(true).toBeFalse();
+      return;
+    }
+
+    expect(adminCost.rate.contribution).toBe(StatutoryContribution.UNEMPLOYMENT_INSURANCE);
+    expect(adminCost.rate.startOn).toEqual(new Date("2026-01-01"));
+    expect(adminCost.rate.endOn).toBeNull();
+    expect(adminCost.rate.createdAt).toBeInstanceOf(Date);
   });
 
   test("decodes the retiree exemption of the statutory rates", async () => {

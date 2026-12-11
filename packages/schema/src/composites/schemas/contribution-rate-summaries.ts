@@ -1,10 +1,12 @@
 import * as z from "zod";
 import { RecordsSchema } from "../../records";
 
-// Which table a contribution rate comes from: the rates set by law or the organization's contracts
+// Which table a contribution rate comes from: the rates set by law, the organization's contracts or
+// the admin costs its fund charges on the rates set by law
 export enum ContributionRateType {
   STATUTORY = "statutory",
   ORGANIZATION = "organization",
+  ADMIN_COST = "admin_cost",
 }
 
 export const SelectContributionRateSummariesSchema = z.discriminatedUnion("type", [
@@ -15,6 +17,10 @@ export const SelectContributionRateSummariesSchema = z.discriminatedUnion("type"
   z.strictObject({
     type: z.literal(ContributionRateType.ORGANIZATION),
     rate: RecordsSchema.Payroll.ContributionRatesSchema.SelectOrganizationContributionRatesSchema,
+  }),
+  z.strictObject({
+    type: z.literal(ContributionRateType.ADMIN_COST),
+    rate: RecordsSchema.Payroll.StatutoryAdminCostRatesSchema.SelectStatutoryAdminCostRatesSchema,
   }),
 ]);
 

@@ -5,6 +5,7 @@ import { CompositesSchema } from "../../composites";
 import { ContributionRateType } from "../../composites/schemas/contribution-rate-summaries";
 import { withAuditFieldsCodecs } from "./_audit";
 import { PaginationResponseSchema } from "../common/query";
+import { StatutoryAdminCostRatesResponseSchema } from "./statutory-admin-cost-rates";
 
 const { SelectStatutoryContributionRatesSchema, SelectOrganizationContributionRatesSchema } =
   RecordsSchema.Payroll.ContributionRatesSchema;
@@ -28,6 +29,10 @@ export const ContributionRateSummarySchema = z.discriminatedUnion("type", [
       annualMinSalary: BigIntCodec.nullable(),
       annualMaxSalary: BigIntCodec.nullable(),
     }),
+  }),
+  z.strictObject({
+    type: z.literal(ContributionRateType.ADMIN_COST),
+    rate: StatutoryAdminCostRatesResponseSchema,
   }),
 ]);
 
