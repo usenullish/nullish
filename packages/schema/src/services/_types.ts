@@ -68,6 +68,11 @@ interface Services {
       Result: z.infer<typeof ServicesSchema.ExportsSchema.ExportStreamResultSchema>;
     };
   };
+  Payroll: {
+    DraftPayslips: {
+      Result: z.infer<typeof ServicesSchema.PayrollSchema.DraftPayslipsResultSchema>;
+    };
+  };
 }
 
 export type { Services };

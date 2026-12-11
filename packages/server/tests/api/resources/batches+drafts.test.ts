@@ -142,17 +142,16 @@ describe("batch drafts", () => {
     expect(jobs.triggered).toEqual([{ batchId, userId: context.owner.id, exchangeRates }]);
   });
 
-  test("answers 422 without the exchange rate of a wage in another currency", async () => {
+  test("rejects the drafting with the currencies missing an exchange rate", async () => {
     const batchId = await seed();
     await createWage({ currency: "EUR" });
 
     const response = await draft({ batchId, user: context.owner });
 
-    expect(response.status).toBe(422);
-    expect(await response.json()).toMatchObject({
-      error: "An exchange rate to CHF is required for EUR",
-    });
-    expect(context.consoleError).toHaveBeenCalled();
+    expect(response.status).toBe(200);
+    expect(
+      ApiSchema.BatchesDrafts.DraftPayslipsResponseSchema.parse(await response.json()),
+    ).toEqual({ status: "rejected", exchangeRates: ["EUR"] });
     expect(jobs.triggered).toEqual([]);
   });
 

@@ -1,5 +1,5 @@
-import * as z from "zod";
 import { JobsSchema } from "../../jobs";
+import { ServicesSchema } from "../../services";
 
 export const DraftPayslipsRequestSchema =
   JobsSchema.DraftPayslipsSchema.DraftPayslipsPayloadSchema.pick({
@@ -9,7 +9,4 @@ export const DraftPayslipsRequestSchema =
 export const DraftPayslipsJobStateResponseSchema =
   JobsSchema.DraftPayslipsSchema.DraftPayslipsJobStateSchema;
 
-export const DraftPayslipsResponseSchema = z.strictObject({
-  status: z.literal("queued"),
-  ...JobsSchema.CommonSchema.ScheduledJobSchema.shape,
-});
+export const DraftPayslipsResponseSchema = ServicesSchema.PayrollSchema.DraftPayslipsResultSchema;
