@@ -6,6 +6,12 @@ import { VatRatesHandlers } from "./_organizations+vat+rates";
 import { ContributionRateSummariesHandlers } from "./_organizations+payroll+contribution-rate-summaries";
 import { OrganizationContributionRatesHandlers } from "./_organizations+payroll+contribution-rates";
 import { WorkingSchedulesHandlers } from "./_organizations+payroll+working-schedules";
+import { BatchesHandlers } from "./_organizations+payroll+batches";
+import { BatchesDraftsHandlers } from "./_batches+drafts";
+import { BatchesDraftsJobsHandlers } from "./_batches+drafts+jobs";
+import { BatchSummariesHandlers } from "./_payroll+batch-summaries";
+import { OrganizationBatchSummariesHandlers } from "./_organizations+payroll+batch-summaries";
+import { PayslipSummariesHandlers } from "./_batches+payslip-summaries";
 import { WageTypeSummariesHandlers } from "./_organizations+payroll+wage-type-summaries";
 import { EmployeeSummariesHandlers } from "./_organizations+payroll+employee-summaries";
 import { EmployeeBankRelationsHandlers } from "./_employees+bank-relations";
@@ -120,6 +126,12 @@ const RESOURCES = [
   ContributionRateSummariesHandlers,
   OrganizationContributionRatesHandlers,
   WorkingSchedulesHandlers,
+  BatchesHandlers,
+  BatchesDraftsHandlers,
+  BatchesDraftsJobsHandlers,
+  BatchSummariesHandlers,
+  OrganizationBatchSummariesHandlers,
+  PayslipSummariesHandlers,
   WageTypeSummariesHandlers,
   EmployeesHandlers,
   EmployeeSummariesHandlers,
