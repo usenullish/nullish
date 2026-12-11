@@ -11,8 +11,11 @@ import {
   SelectValue,
 } from "~/ui/components/select";
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
-import { buildUseNewInsuranceAction, PENSION_INSURANCE } from "~/context/form/new-insurance.form";
-import { type Insurance, insuranceKey } from "~/lib/utils/insurances";
+import {
+  buildUseNewInsuranceAction,
+  type Insurance,
+  PENSION_INSURANCE,
+} from "~/context/form/new-insurance.form";
 import {
   IndividualContributionAmountDatesFields,
   IndividualContributionAmountFields,
@@ -53,7 +56,7 @@ export const NewInsurance = ({
 
   const options = [
     ...insurances.map((insurance) => ({
-      value: insuranceKey(insurance),
+      value: insurance.key,
       label: insuranceLabel(insurance),
     })),
     { value: PENSION_INSURANCE, label: i18n.insurances.text.pension },

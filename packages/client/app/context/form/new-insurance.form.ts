@@ -2,8 +2,13 @@ import type { UseActionStateFn } from "~/context/form/form";
 import { IndividualContribution } from "@usenullish/nullish-schema/db";
 import { EmploymentContributionsService } from "~/lib/services/employments+contributions.services";
 import { buildUseNewIndividualContributionAmountAction } from "~/context/form/new-individual-contribution-amount.form";
-import { type Insurance, insuranceKey } from "~/lib/utils/insurances";
+import type { Api } from "@usenullish/nullish-schema/server";
 import type { ApiWithEmploymentIdArgs } from "~/lib/api/_employees";
+
+export type Insurance = Pick<
+  Api["EmploymentContributions"]["Client"]["EmploymentContribution"],
+  "contribution" | "code"
+> & { key: string };
 
 export const PENSION_INSURANCE = IndividualContribution.OCCUPATIONAL_PENSION;
 
@@ -22,7 +27,7 @@ export const buildUseNewInsuranceAction = ({
       return await newAmountAction(prevState, formData);
     }
 
-    const insurance = insurances.find((insurance) => insuranceKey(insurance) === selected);
+    const insurance = insurances.find(({ key }) => key === selected);
 
     if (insurance === undefined) {
       return { name: "error" as const, err: new Error("Unknown insurance") };
