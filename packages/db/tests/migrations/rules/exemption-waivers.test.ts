@@ -27,11 +27,38 @@ describe("exemption waivers", () => {
   const insertWaiver = (values: Partial<typeof exemptionWaivers.$inferInsert>) =>
     db
       .insert(exemptionWaivers)
-      .values({ organizationId, employmentId, year: 2026, ...values })
+      .values({ organizationId, employmentId, startYear: 2026, endYear: null, ...values })
       .returning();
 
   const errorOf = (values: Partial<typeof exemptionWaivers.$inferInsert>) =>
     insertWaiver(values).catch((e: unknown) => e);
+
+  const updateWaiver = ({
+    id,
+    values,
+  }: {
+    id: string;
+    values: Partial<typeof exemptionWaivers.$inferInsert>;
+  }) =>
+    db
+      .update(exemptionWaivers)
+      .set(values)
+      .where(eq(exemptionWaivers.id, id))
+      .returning()
+      .catch((e: unknown) => e);
+
+  const deleteWaiver = (id: string) =>
+    db
+      .delete(exemptionWaivers)
+      .where(eq(exemptionWaivers.id, id))
+      .returning()
+      .catch((e: unknown) => e);
+
+  const payslipIn = (year: number) =>
+    createPayslip(db, organizationId, employmentId, {
+      startOn: new Date(`${year}-01-01`),
+      endOn: new Date(`${year}-01-31`),
+    });
 
   beforeAll(async () => {
     await resetDb(db);
@@ -49,11 +76,52 @@ describe("exemption waivers", () => {
     employmentId = await createEmployment(db, organizationId, employeeId);
   });
 
-  describe("exemption_waivers_unique", () => {
-    test("rejects the same year twice", async () => {
+  describe("exemption_waivers_end_after_start", () => {
+    test("rejects an end year before the start year", async () => {
+      expect(causeMessage(await errorOf({ startYear: 2027, endYear: 2026 }))).toContain(
+        "exemption_waivers_end_after_start",
+      );
+    });
+
+    test("accepts a single year", async () => {
+      const [row] = await insertWaiver({ startYear: 2026, endYear: 2026 });
+
+      expect(row).toMatchObject({ startYear: 2026, endYear: 2026 });
+    });
+  });
+
+  describe("exemption_waivers_no_overlap", () => {
+    test("rejects a second waiver while one runs without end", async () => {
       await insertWaiver({});
 
-      expect(causeMessage(await errorOf({}))).toContain("exemption_waivers_unique");
+      expect(causeMessage(await errorOf({ startYear: 2030 }))).toContain(
+        "exemption_waivers_no_overlap",
+      );
+    });
+
+    test("rejects a second waiver sharing a year", async () => {
+      await insertWaiver({ startYear: 2026, endYear: 2028 });
+
+      expect(causeMessage(await errorOf({ startYear: 2028, endYear: 2029 }))).toContain(
+        "exemption_waivers_no_overlap",
+      );
+    });
+
+    test("accepts a new waiver after a revoked one", async () => {
+      await insertWaiver({ startYear: 2026, endYear: 2027 });
+
+      const [row] = await insertWaiver({ startYear: 2029 });
+
+      expect(row).toMatchObject({ startYear: 2029, endYear: null });
+    });
+
+    test("accepts the same years for another employment", async () => {
+      await insertWaiver({});
+      const otherEmploymentId = await createEmployment(db, organizationId, employeeId);
+
+      const [row] = await insertWaiver({ employmentId: otherEmploymentId });
+
+      expect(row?.employmentId).toBe(otherEmploymentId);
     });
   });
 
@@ -68,81 +136,132 @@ describe("exemption waivers", () => {
   });
 
   describe("check_exemption_waivers_within_employment", () => {
-    test("rejects a year before the entry", async () => {
-      expect(causeMessage(await errorOf({ year: 2025 }))).toContain(
-        "must be for a year of its employment",
+    test("rejects a start year before the entry", async () => {
+      expect(causeMessage(await errorOf({ startYear: 2025 }))).toContain(
+        "must start in a year of its employment",
       );
     });
 
-    test("rejects a year after the exit", async () => {
+    test("rejects a start year after the exit", async () => {
       const endedEmploymentId = await createEmployment(db, organizationId, employeeId, {
         startOn: new Date("2024-01-01"),
         endOn: new Date("2025-06-30"),
       });
 
       expect(
-        causeMessage(await errorOf({ employmentId: endedEmploymentId, year: 2026 })),
-      ).toContain("must be for a year of its employment");
+        causeMessage(await errorOf({ employmentId: endedEmploymentId, startYear: 2026 })),
+      ).toContain("must start in a year of its employment");
     });
 
-    test("accepts the year of the exit", async () => {
+    test("accepts a start in the year of the exit and no end", async () => {
       const endedEmploymentId = await createEmployment(db, organizationId, employeeId, {
         startOn: new Date("2024-01-01"),
         endOn: new Date("2025-06-30"),
       });
 
-      const [row] = await insertWaiver({ employmentId: endedEmploymentId, year: 2025 });
+      const [row] = await insertWaiver({ employmentId: endedEmploymentId, startYear: 2025 });
 
-      expect(row?.year).toBe(2025);
+      expect(row).toMatchObject({ startYear: 2025, endYear: null });
     });
 
-    test("accepts any year after the entry without exit", async () => {
-      const [row] = await insertWaiver({ year: 2030 });
+    test("accepts any start year after the entry without exit", async () => {
+      const [row] = await insertWaiver({ startYear: 2030 });
 
-      expect(row?.year).toBe(2030);
+      expect(row?.startYear).toBe(2030);
     });
   });
 
   describe("check_exemption_waivers_no_payslip", () => {
-    test("rejects a waiver for a year with a payslip", async () => {
-      await createPayslip(db, organizationId, employmentId);
+    test("rejects a waiver starting in a year with a payslip", async () => {
+      await payslipIn(2026);
 
-      expect(causeMessage(await errorOf({}))).toContain("has a payslip in 2026");
+      expect(causeMessage(await errorOf({}))).toContain(
+        "cannot change the years of payslips already calculated",
+      );
     });
 
-    test("rejects deleting a waiver of a year with a payslip", async () => {
+    test("rejects a waiver starting before a year with a payslip", async () => {
+      await payslipIn(2027);
+
+      expect(causeMessage(await errorOf({ startYear: 2026 }))).toContain(
+        "cannot change the years of payslips already calculated",
+      );
+    });
+
+    test("accepts a waiver starting after the years with a payslip", async () => {
+      await payslipIn(2026);
+
+      const [row] = await insertWaiver({ startYear: 2027 });
+
+      expect(row?.startYear).toBe(2027);
+    });
+
+    test("accepts a waiver ending before the years with a payslip", async () => {
+      await payslipIn(2027);
+
+      const [row] = await insertWaiver({ startYear: 2026, endYear: 2026 });
+
+      expect(row?.endYear).toBe(2026);
+    });
+
+    test("rejects deleting a waiver covering a year with a payslip", async () => {
       const [row] = await insertWaiver({});
       assertNonNullish(row);
-      await createPayslip(db, organizationId, employmentId);
+      await payslipIn(2026);
 
-      const error = await db
-        .delete(exemptionWaivers)
-        .where(eq(exemptionWaivers.id, row.id))
-        .catch((e: unknown) => e);
-
-      expect(causeMessage(error)).toContain("has a payslip in 2026");
+      expect(causeMessage(await deleteWaiver(row.id))).toContain(
+        "cannot change the years of payslips already calculated",
+      );
     });
 
-    test("rejects moving a waiver to a year with a payslip", async () => {
-      const [row] = await insertWaiver({ year: 2027 });
+    test("accepts deleting a waiver without payslip in its years", async () => {
+      const [row] = await insertWaiver({ startYear: 2027 });
       assertNonNullish(row);
-      await createPayslip(db, organizationId, employmentId);
+      await payslipIn(2026);
 
-      const error = await db
-        .update(exemptionWaivers)
-        .set({ year: 2026 })
-        .where(eq(exemptionWaivers.id, row.id))
-        .catch((e: unknown) => e);
-
-      expect(causeMessage(error)).toContain("has a payslip in 2026");
+      expect(await deleteWaiver(row.id)).toHaveLength(1);
     });
 
-    test("accepts a waiver for a year without payslip", async () => {
-      await createPayslip(db, organizationId, employmentId);
+    test("accepts revoking a waiver after the years with a payslip", async () => {
+      const [row] = await insertWaiver({});
+      assertNonNullish(row);
+      await payslipIn(2026);
 
-      const [row] = await insertWaiver({ year: 2027 });
+      expect(await updateWaiver({ id: row.id, values: { endYear: 2026 } })).toMatchObject([
+        { startYear: 2026, endYear: 2026 },
+      ]);
+    });
 
-      expect(row?.year).toBe(2027);
+    test("rejects revoking a waiver before a year with a payslip", async () => {
+      const [row] = await insertWaiver({});
+      assertNonNullish(row);
+      await payslipIn(2027);
+
+      expect(causeMessage(await updateWaiver({ id: row.id, values: { endYear: 2026 } }))).toContain(
+        "cannot change the years of payslips already calculated",
+      );
+    });
+
+    test("rejects moving the start of a waiver over a year with a payslip", async () => {
+      const [row] = await insertWaiver({ startYear: 2027 });
+      assertNonNullish(row);
+      await payslipIn(2026);
+
+      expect(
+        causeMessage(await updateWaiver({ id: row.id, values: { startYear: 2026 } })),
+      ).toContain("cannot change the years of payslips already calculated");
+    });
+
+    test("ignores the payslips of another employment", async () => {
+      const otherEmploymentId = await createEmployment(db, organizationId, employeeId);
+      await createPayslip(db, organizationId, otherEmploymentId, {
+        startOn: new Date("2026-01-01"),
+        endOn: new Date("2026-01-31"),
+      });
+
+      const [row] = await insertWaiver({});
+
+      expect(row?.startYear).toBe(2026);
     });
   });
 

@@ -68,12 +68,16 @@ export const systemWageTypes = DbSchema.Payroll.SystemWageTypes.SystemWageTypesS
 export const wageTypeContributions = DbSchema.Payroll.WageTypes.WageTypeContributionsSchema;
 export const statutoryContributionRates =
   DbSchema.Payroll.StatutoryContributionRates.StatutoryContributionRatesSchema;
-export const statutorySettings = DbSchema.Payroll.StatutorySettings.StatutorySettingsSchema;
+export const statutoryAges = DbSchema.Payroll.StatutoryAges.StatutoryAgesSchema;
 export const organizationContributionRates =
   DbSchema.Payroll.OrganizationContributionRates.OrganizationContributionRatesSchema;
 export const employmentContributions =
   DbSchema.Payroll.EmploymentContributions.EmploymentContributionsSchema;
 export const exemptionWaivers = DbSchema.Payroll.ExemptionWaivers.ExemptionWaiversSchema;
+export const statutoryAdminCostRates =
+  DbSchema.Payroll.StatutoryAdminCostRates.StatutoryAdminCostRatesSchema;
+export const payslipStatutoryAdminCosts =
+  DbSchema.Payroll.Payslips.PayslipStatutoryAdminCostsSchema;
 export const individualContributionAmounts =
   DbSchema.Payroll.IndividualContributionAmounts.IndividualContributionAmountsSchema;
 export const batches = DbSchema.Payroll.Batches.BatchesSchema;

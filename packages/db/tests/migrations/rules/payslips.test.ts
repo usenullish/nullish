@@ -10,6 +10,7 @@ import {
   ContributionPayer,
   ContributionPeriodicity,
   IndividualContribution,
+  PayslipContributionPayer,
   PayslipStatus,
   Rounding,
   StatutoryContribution,
@@ -89,7 +90,7 @@ describe("payslips", () => {
       .values({
         organizationId,
         statutoryContributionRateId: statutoryRateId,
-        payer: ContributionPayer.EMPLOYEE,
+        payer: PayslipContributionPayer.EMPLOYEE,
         base: 700000n,
         amount: 0n,
         ...values,
@@ -106,7 +107,7 @@ describe("payslips", () => {
       .values({
         organizationId,
         organizationContributionRateId,
-        payer: ContributionPayer.EMPLOYEE,
+        payer: PayslipContributionPayer.EMPLOYEE,
         base: 700000n,
         amount: 0n,
         ...values,
@@ -123,7 +124,7 @@ describe("payslips", () => {
       .values({
         organizationId,
         individualContributionAmountId,
-        payer: ContributionPayer.EMPLOYER,
+        payer: PayslipContributionPayer.EMPLOYER,
         amountMethod: ContributionAmountMethod.CALCULATED,
         amount: 0n,
         ...values,
@@ -512,30 +513,6 @@ describe("payslips", () => {
     });
   });
 
-  describe("contributions_payer_single", () => {
-    test("rejects a statutory contribution paid by the employee and the employer", async () => {
-      const payslipId = await createPayslip(db, organizationId, employmentId);
-
-      const error = await insertStatutoryContribution({
-        payslipId,
-        payer: ContributionPayer.EMPLOYEE_AND_EMPLOYER,
-      }).catch((e: unknown) => e);
-
-      expect(causeMessage(error)).toContain("statutory_contributions_payer_single");
-    });
-
-    test("rejects an organization contribution paid by the employee and the employer", async () => {
-      const payslipId = await createPayslip(db, organizationId, employmentId);
-
-      const error = await insertOrganizationContribution({
-        payslipId,
-        payer: ContributionPayer.EMPLOYEE_AND_EMPLOYER,
-      }).catch((e: unknown) => e);
-
-      expect(causeMessage(error)).toContain("organization_contributions_payer_single");
-    });
-  });
-
   describe("employment with payslips", () => {
     test("rejects deleting an employment that has a payslip", async () => {
       await createPayslip(db, organizationId, employmentId);
@@ -898,7 +875,7 @@ describe("payslips", () => {
       await insertLine({ payslipId, unitPrice: 700000n });
       await insertStatutoryContribution({ payslipId, base: 700000n });
       await insertOrganizationContribution({ payslipId, base: 700000n });
-      await insertIndividualContribution({ payslipId, payer: ContributionPayer.EMPLOYEE });
+      await insertIndividualContribution({ payslipId, payer: PayslipContributionPayer.EMPLOYEE });
 
       expect(await aggregatesOf(payslipId)).toMatchObject({
         grossAmount: 700000n,
@@ -909,7 +886,7 @@ describe("payslips", () => {
     test("ignores the contributions paid by the employer", async () => {
       const payslipId = await createPayslip(db, organizationId, employmentId);
       await insertLine({ payslipId, unitPrice: 700000n });
-      await insertStatutoryContribution({ payslipId, payer: ContributionPayer.EMPLOYER });
+      await insertStatutoryContribution({ payslipId, payer: PayslipContributionPayer.EMPLOYER });
 
       expect(await aggregatesOf(payslipId)).toMatchObject({
         grossAmount: 700000n,
@@ -1083,7 +1060,7 @@ describe("payslips", () => {
 
       await db
         .update(payslipStatutoryContributions)
-        .set({ payer: ContributionPayer.EMPLOYER })
+        .set({ payer: PayslipContributionPayer.EMPLOYER })
         .where(eq(payslipStatutoryContributions.id, contribution.id));
 
       expect(await aggregatesOf(payslipId)).toMatchObject({ toPayAmount: 700000n });
@@ -1332,19 +1309,6 @@ describe("payslips", () => {
         }).catch((e: unknown) => e);
 
         expect(causeMessage(error)).toContain("must be one of the employment of its payslip");
-      });
-    });
-
-    describe("individual_contributions_payer_single", () => {
-      test("rejects an individual contribution paid by the employee and the employer", async () => {
-        const payslipId = await createPayslip(db, organizationId, employmentId);
-
-        const error = await insertIndividualContribution({
-          payslipId,
-          payer: ContributionPayer.EMPLOYEE_AND_EMPLOYER,
-        }).catch((e: unknown) => e);
-
-        expect(causeMessage(error)).toContain("individual_contributions_payer_single");
       });
     });
 
