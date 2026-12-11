@@ -151,7 +151,11 @@ describe("exemption waivers", () => {
 
     test("accepts the same years for another employment", async () => {
       await insertWaiver({});
-      const otherEmploymentId = await createEmployment(db, organizationId, employeeId);
+      const otherEmploymentId = await createEmployment(
+        db,
+        organizationId,
+        await createEmployee(db, organizationId),
+      );
 
       const [row] = await insertWaiver({ employmentId: otherEmploymentId });
 
@@ -287,7 +291,11 @@ describe("exemption waivers", () => {
     });
 
     test("ignores the payslips of another employment", async () => {
-      const otherEmploymentId = await createEmployment(db, organizationId, employeeId);
+      const otherEmploymentId = await createEmployment(
+        db,
+        organizationId,
+        await createEmployee(db, organizationId),
+      );
       await createPayslip(db, organizationId, otherEmploymentId, {
         startOn: new Date("2026-01-01"),
         endOn: new Date("2026-01-31"),
