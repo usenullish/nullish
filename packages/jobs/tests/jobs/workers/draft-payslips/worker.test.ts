@@ -4,13 +4,20 @@ import { SQL as BunSQL } from "bun";
 import { asc, eq } from "drizzle-orm";
 import type { Nullable } from "@usenullish/nullish-common";
 import { envDbUrl } from "@usenullish/nullish-env";
-import { DbSchema, PayslipStatus } from "@usenullish/nullish-schema/db";
+import {
+  ContributionAmountMethod,
+  ContributionPayer,
+  ContributionPeriodicity,
+  DbSchema,
+  PayslipStatus,
+} from "@usenullish/nullish-schema/db";
 import {
   changePosition,
   createBatch,
   createEmployee,
   createEmployeeBankRelation,
   createEmployment,
+  createIndividualContributionAmount,
   createOrganization,
   createWage,
   resetDb,
@@ -26,6 +33,7 @@ const db = drizzle({ client });
 
 const payslips = DbSchema.Payroll.Payslips.PayslipsSchema;
 const lines = DbSchema.Payroll.Payslips.PayslipLinesSchema;
+const individualContributions = DbSchema.Payroll.Payslips.PayslipIndividualContributionsSchema;
 const accountingSettings = DbSchema.Core.Accounting.AccountingSettingsSchema;
 
 describe("DraftPayslipsWorker", () => {
@@ -603,6 +611,188 @@ describe("DraftPayslipsWorker", () => {
 
       expect(result.status).toBe("error");
       expect(await payslipsOfBatch()).toHaveLength(0);
+    });
+  });
+
+  describe("individual contributions", () => {
+    const addAmount = ({
+      employmentId,
+      code,
+      startOn,
+      endOn,
+      payer,
+      amount,
+      periodicity,
+    }: {
+      employmentId: string;
+      code?: Nullable<string>;
+      startOn?: Date;
+      endOn?: Nullable<Date>;
+      payer?: ContributionPayer;
+      amount?: bigint;
+      periodicity?: ContributionPeriodicity;
+    }) =>
+      createIndividualContributionAmount({
+        db,
+        organizationId,
+        employmentId,
+        code,
+        startOn,
+        endOn,
+        payer,
+        amount,
+        periodicity,
+      });
+
+    const contributionsOfEmployment = async (employmentId: string) => {
+      const payslip = await payslipOfEmployment(employmentId);
+      return await db
+        .select()
+        .from(individualContributions)
+        .where(eq(individualContributions.payslipId, payslip?.id ?? ""))
+        .orderBy(asc(individualContributions.payer));
+    };
+
+    test("adds nothing without amounts", async () => {
+      const { employmentId } = await hire();
+
+      await draft();
+
+      expect(await contributionsOfEmployment(employmentId)).toEqual([]);
+    });
+
+    test("adds the monthly amount as calculated", async () => {
+      const { employmentId } = await hire();
+      const amountId = await addAmount({ employmentId, amount: 25_000n });
+
+      await draft();
+
+      const contributions = await contributionsOfEmployment(employmentId);
+      expect(contributions).toHaveLength(1);
+      const [contribution] = contributions;
+      expect(contribution?.individualContributionAmountId).toBe(amountId);
+      expect(contribution?.payer).toBe(ContributionPayer.EMPLOYEE);
+      expect(contribution?.amountMethod).toBe(ContributionAmountMethod.CALCULATED);
+      expect(contribution?.amount).toBe(25_000n);
+      expect(contribution?.organizationId).toBe(organizationId);
+    });
+
+    test("adds the yearly amount divided by 12", async () => {
+      const { employmentId } = await hire();
+      await addAmount({
+        employmentId,
+        amount: 300_000n,
+        periodicity: ContributionPeriodicity.YEARLY,
+      });
+
+      await draft();
+
+      const [contribution] = await contributionsOfEmployment(employmentId);
+      expect(contribution?.amount).toBe(25_000n);
+    });
+
+    test("adds one contribution per share for an amount paid by employee and employer", async () => {
+      const { employmentId } = await hire();
+      await addAmount({ employmentId, payer: ContributionPayer.EMPLOYEE_AND_EMPLOYER });
+
+      await draft();
+
+      const contributions = await contributionsOfEmployment(employmentId);
+      expect(contributions.map(({ payer }) => payer)).toEqual([
+        ContributionPayer.EMPLOYEE,
+        ContributionPayer.EMPLOYER,
+      ]);
+      expect(contributions.map(({ amount }) => amount)).toEqual([25_000n, 25_000n]);
+    });
+
+    test("adds the employee and the employer amounts", async () => {
+      const { employmentId } = await hire();
+      await addAmount({ employmentId, payer: ContributionPayer.EMPLOYEE, amount: 20_000n });
+      await addAmount({ employmentId, payer: ContributionPayer.EMPLOYER, amount: 30_000n });
+
+      await draft();
+
+      const contributions = await contributionsOfEmployment(employmentId);
+      expect(contributions.map(({ payer, amount }) => ({ payer, amount }))).toEqual([
+        { payer: ContributionPayer.EMPLOYEE, amount: 20_000n },
+        { payer: ContributionPayer.EMPLOYER, amount: 30_000n },
+      ]);
+    });
+
+    test("adds one contribution per code", async () => {
+      const { employmentId } = await hire();
+      await addAmount({ employmentId, code: "BVG1" });
+      await addAmount({ employmentId, code: "BVG2" });
+
+      await draft();
+
+      expect(await contributionsOfEmployment(employmentId)).toHaveLength(2);
+    });
+
+    test("adds the full monthly amount for an entry during the month", async () => {
+      const { employmentId } = await hire({ startOn: new Date("2026-03-15") });
+      await addAmount({ employmentId, startOn: new Date("2026-03-15"), amount: 25_000n });
+
+      await draft();
+
+      const [contribution] = await contributionsOfEmployment(employmentId);
+      expect(contribution?.amount).toBe(25_000n);
+    });
+
+    test("adds the amount valid at the end of the payslip when it changes during the month", async () => {
+      const { employmentId } = await hire();
+      await addAmount({
+        employmentId,
+        startOn: new Date("2026-01-01"),
+        endOn: new Date("2026-03-15"),
+        amount: 20_000n,
+      });
+      const laterId = await addAmount({
+        employmentId,
+        startOn: new Date("2026-03-16"),
+        amount: 30_000n,
+      });
+
+      await draft();
+
+      const contributions = await contributionsOfEmployment(employmentId);
+      expect(contributions).toHaveLength(1);
+      const [contribution] = contributions;
+      expect(contribution?.individualContributionAmountId).toBe(laterId);
+      expect(contribution?.amount).toBe(30_000n);
+    });
+
+    test("skips an amount ended before the payslip", async () => {
+      const { employmentId } = await hire();
+      await addAmount({
+        employmentId,
+        startOn: new Date("2026-01-01"),
+        endOn: new Date("2026-02-28"),
+      });
+
+      await draft();
+
+      expect(await contributionsOfEmployment(employmentId)).toEqual([]);
+    });
+
+    test("skips an amount starting after the payslip", async () => {
+      const { employmentId } = await hire();
+      await addAmount({ employmentId, startOn: new Date("2026-04-01") });
+
+      await draft();
+
+      expect(await contributionsOfEmployment(employmentId)).toEqual([]);
+    });
+
+    test("only adds the amounts of the employment", async () => {
+      const { employmentId } = await hire();
+      const { employmentId: otherEmploymentId } = await hire();
+      await addAmount({ employmentId: otherEmploymentId });
+
+      await draft();
+
+      expect(await contributionsOfEmployment(employmentId)).toEqual([]);
+      expect(await contributionsOfEmployment(otherEmploymentId)).toHaveLength(1);
     });
   });
 

@@ -13,6 +13,9 @@ import {
   CivilStatus,
   LegalSex,
   WorkingTime,
+  ContributionPayer,
+  ContributionPeriodicity,
+  IndividualContribution,
 } from "@usenullish/nullish-schema/db";
 
 type TestDb = ReturnType<typeof drizzle>;
@@ -41,6 +44,8 @@ const wageTypes = DbSchema.Payroll.WageTypes.WageTypesSchema;
 const wages = DbSchema.Payroll.Wages.WagesSchema;
 const batches = DbSchema.Payroll.Batches.BatchesSchema;
 const payslips = DbSchema.Payroll.Payslips.PayslipsSchema;
+const individualContributionAmounts =
+  DbSchema.Payroll.IndividualContributionAmounts.IndividualContributionAmountsSchema;
 
 export const waitFor = async <T>(
   fn: () => Promise<T>,
@@ -448,6 +453,48 @@ export const createWage = async ({
       endOn,
       quantity,
       unitPrice,
+      currency,
+    })
+    .returning();
+  assertNonNullish(row);
+  return row.id;
+};
+
+export const createIndividualContributionAmount = async ({
+  db,
+  organizationId,
+  employmentId,
+  code = null,
+  startOn = new Date("2026-01-01"),
+  endOn = null,
+  payer = ContributionPayer.EMPLOYEE,
+  amount = 25_000n,
+  periodicity = ContributionPeriodicity.MONTHLY,
+  currency = "CHF",
+}: {
+  db: TestDb;
+  organizationId: string;
+  employmentId: string;
+  code?: Nullable<string>;
+  startOn?: Date;
+  endOn?: Nullable<Date>;
+  payer?: ContributionPayer;
+  amount?: bigint;
+  periodicity?: ContributionPeriodicity;
+  currency?: string;
+}): Promise<string> => {
+  const [row] = await db
+    .insert(individualContributionAmounts)
+    .values({
+      organizationId,
+      employmentId,
+      contribution: IndividualContribution.OCCUPATIONAL_PENSION,
+      code,
+      startOn,
+      endOn,
+      payer,
+      amount,
+      periodicity,
       currency,
     })
     .returning();
