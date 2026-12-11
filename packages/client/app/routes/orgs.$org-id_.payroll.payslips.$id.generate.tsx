@@ -40,7 +40,7 @@ const GeneratePayslipsBatchPage = ({ loaderData, params }: Route.ComponentProps)
   return (
     <NonNullishOrganizationContext.Provider value={organization}>
       <AccountingSettingsContext.Provider value={loaderData.accountingSettings}>
-        <GeneratePayslipsWizard organizationId={organization.id} batch={batch} />
+        <GeneratePayslipsWizard organizationId={organization.id} batch={batch} mode="generate" />
       </AccountingSettingsContext.Provider>
     </NonNullishOrganizationContext.Provider>
   );

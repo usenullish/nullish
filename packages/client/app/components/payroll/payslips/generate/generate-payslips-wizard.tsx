@@ -5,6 +5,7 @@ import { isNullish, nonNullish, type Option } from "@usenullish/nullish-common";
 import { ApiSchema, type Api } from "@usenullish/nullish-schema/server";
 import { BatchStatus } from "@usenullish/nullish-schema/db";
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
+import { buildUseAddMissingPayslipsAction } from "~/context/form/add-missing-payslips.form";
 import { buildUseGeneratePayslipsAction } from "~/context/form/generate-payslips.form";
 import { useCanWrite } from "~/context/hooks/memberships.hooks";
 import { BatchMonthFields } from "~/components/payroll/payslips/generate/batch-month-fields";
@@ -18,6 +19,8 @@ import {
 import { Alert, AlertDescription, AlertTitle } from "~/ui/components/alert";
 import { Button } from "~/ui/components/button";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
+import { useFormatMonth } from "~/kit/format/date.hooks";
 import { useActionWithNotifyError } from "~/kit/data/form.hooks";
 import { PayrollPath } from "~/navigation";
 
@@ -28,11 +31,14 @@ type JobState = Api["BatchesDrafts"]["Client"]["DraftPayslipsJobStateResponse"];
 export const GeneratePayslipsWizard = ({
   organizationId,
   batch,
+  mode,
 }: {
   organizationId: Api["Organizations"]["Client"]["Organization"]["id"];
   batch: Batch;
+  mode: "generate" | "add-missing";
 }) => {
   const { i18n } = useI18n();
+  const formatMonth = useFormatMonth();
   const { state } = useLocation();
   const canWrite = useCanWrite({ organizationId });
 
@@ -83,12 +89,21 @@ export const GeneratePayslipsWizard = ({
     current === "rates"
       ? i18n.payslips.text.rates_title
       : current === "payslips"
-        ? i18n.payslips.text.month_title
+        ? mode === "add-missing"
+          ? replacePlaceholders(i18n.payslips.text.missing_title, {
+              "{month}": formatMonth(batch.startOn),
+            })
+          : i18n.payslips.text.month_title
         : undefined;
 
   return (
     <GeneratePayslipsStep
       organizationId={organizationId}
+      title={
+        mode === "add-missing"
+          ? i18n.payslips.action.add_missing_payslips
+          : i18n.payslips.action.create
+      }
       current={current}
       withRates={withRates}
       intro={intro}
@@ -104,13 +119,13 @@ export const GeneratePayslipsWizard = ({
       )}
 
       {current === "rates" && nonNullish(missingRates) && (
-        <GeneratePayslipsAction batch={batch} onDrafted={onDrafted}>
+        <GeneratePayslipsAction batch={batch} mode={mode} onDrafted={onDrafted}>
           <ExchangeRatesFields currencies={missingRates} />
         </GeneratePayslipsAction>
       )}
 
       {current === "payslips" && (
-        <GeneratePayslipsAction batch={batch} onDrafted={onDrafted}>
+        <GeneratePayslipsAction batch={batch} mode={mode} onDrafted={onDrafted}>
           <BatchMonthFields batch={batch} />
         </GeneratePayslipsAction>
       )}
@@ -120,17 +135,21 @@ export const GeneratePayslipsWizard = ({
 
 const GeneratePayslipsAction = ({
   batch,
+  mode,
   onDrafted,
   children,
 }: {
   batch: Batch;
+  mode: "generate" | "add-missing";
   onDrafted: (next: DraftPayslipsResponse) => void;
   children: React.ReactNode;
 }) => {
   const { i18n } = useI18n();
 
   const generateAction = useActionWithNotifyError<DraftPayslipsResponse>({
-    action: buildUseGeneratePayslipsAction({ batchId: batch.id }),
+    action: (mode === "add-missing"
+      ? buildUseAddMissingPayslipsAction
+      : buildUseGeneratePayslipsAction)({ batchId: batch.id }),
     errorMsg: i18n.payslips.toast.create_error,
   });
 
