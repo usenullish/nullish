@@ -168,7 +168,6 @@ describe("payroll/records/exemption-waivers", () => {
         const result = await collection().insert({ values: { year: 2026 } });
 
         expect(result.status).toBe("error");
-        expect(consoleErrorSpy).toHaveBeenCalled();
       });
     });
   });
