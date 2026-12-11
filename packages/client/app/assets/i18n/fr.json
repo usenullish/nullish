@@ -70,8 +70,8 @@
       "create_more": "En créer d'autres"
     },
     "status": {
-      "open": "Ouverte",
-      "closed": "Clôturée"
+      "open": "Ouvert",
+      "closed": "Clôturé"
     },
     "state": {
       "hold_tight": "Un instant…",
