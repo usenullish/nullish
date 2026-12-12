@@ -42,7 +42,7 @@ const NewExemptionWaiverPage = ({ loaderData }: Route.ComponentProps) => {
     <NewExemptionWaiver
       employment={employment}
       waivers={waivers?.data ?? []}
-      ages={ages?.data ?? []}
+      employeeAge={ages?.employeeAge}
       currentYear={currentYear}
       redirectTo={{ to: exemptionsPath }}
     />
