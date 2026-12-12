@@ -22,7 +22,6 @@ type Batch = Records["Payroll"]["Batches"]["Select"];
 type Employment = Records["Payroll"]["Employments"]["Select"];
 type Wage = Records["Payroll"]["Wages"]["Select"];
 type Payslip = Records["Payroll"]["Payslips"]["Select"];
-type IndividualContributionAmount = Records["Payroll"]["IndividualContributionAmounts"]["Select"];
 
 type BatchDates = Pick<Batch, "startOn" | "endOn">;
 
@@ -55,6 +54,17 @@ const PayslipWageSchema = z.strictObject({
 
 export type PayslipWage = z.infer<typeof PayslipWageSchema>;
 
+const PayslipIndividualContributionAmountSchema = z.strictObject({
+  payslipId: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.shape.id,
+  amount:
+    RecordsSchema.Payroll.IndividualContributionAmountsSchema
+      .SelectIndividualContributionAmountsSchema,
+});
+
+export type PayslipIndividualContributionAmount = z.infer<
+  typeof PayslipIndividualContributionAmountSchema
+>;
+
 const employmentsTable = DbSchema.Payroll.Employments.EmploymentsSchema;
 const positionsTable = DbSchema.Payroll.Employments.PositionsSchema;
 const bankRelationsTable = DbSchema.Payroll.BankRelations.EmployeeBankRelationsSchema;
@@ -72,6 +82,18 @@ const overlaps = ({
   range: { startOn: PgColumn | Date; endOn: PgColumn | Date };
 }): SQL | undefined =>
   and(lte(table.startOn, range.endOn), or(isNull(table.endOn), gte(table.endOn, range.startOn)));
+
+// The days the table's startOn/endOn shares with the range, e.g. the batch or a payslip
+const sharedDays = ({
+  table,
+  range,
+}: {
+  table: { startOn: PgColumn; endOn: PgColumn };
+  range: { startOn: PgColumn | Date; endOn: PgColumn | Date };
+}) => ({
+  startOn: sql`greatest(${table.startOn}, ${range.startOn})`.mapWith(table.startOn),
+  endOn: sql`least(${table.endOn}, ${range.endOn})`.mapWith(table.endOn),
+});
 
 // The employments without payslips for the batch (period) extended with their
 // active bank account and position id for the same period.
@@ -111,14 +133,7 @@ export const listEmploymentsToDraft = async ({
       // - works all month: 1 to 31 March
       // - starts on 15 March: 15 to 31 March
       // - leaves on 10 March: 1 to 10 March
-      payslip: {
-        startOn: sql`greatest(${employmentsTable.startOn}, ${batch.startOn})`.mapWith(
-          employmentsTable.startOn,
-        ),
-        endOn: sql`least(${employmentsTable.endOn}, ${batch.endOn})`.mapWith(
-          employmentsTable.endOn,
-        ),
-      },
+      payslip: sharedDays({ table: employmentsTable, range: batch }),
     })
     .from(employmentsTable)
     .innerJoin(
@@ -189,12 +204,7 @@ export const listPayslipWages = async ({
         quantity: wagesTable.quantity,
         unitPrice: wagesTable.unitPrice,
       },
-      days: {
-        startOn: sql`greatest(${wagesTable.startOn}, ${payslipsTable.startOn})`.mapWith(
-          payslipsTable.startOn,
-        ),
-        endOn: sql`least(${wagesTable.endOn}, ${payslipsTable.endOn})`.mapWith(payslipsTable.endOn),
-      },
+      days: sharedDays({ table: wagesTable, range: payslipsTable }),
     })
     .from(payslipsTable)
     .innerJoin(
@@ -210,23 +220,29 @@ export const listPayslipWages = async ({
   return rows.map((row) => PayslipWageSchema.parse(row));
 };
 
-export const listBatchIndividualContributionAmounts = ({
+// The amounts of the payslips, valid on at least one day of their payslip. E.g. an employee leaving
+// on 10 March gets a payslip from 1 to 10 March, an amount starting on 15 March is left out.
+export const listPayslipIndividualContributionAmounts = async ({
   tx,
-  employmentIds,
-  batch,
+  payslipIds,
 }: {
   tx: Tx;
-  employmentIds: [Employment["id"], ...Employment["id"][]];
-  batch: BatchDates;
-}): Promise<IndividualContributionAmount[]> =>
-  selectMany({
-    tx,
-    table: individualContributionAmountsTable,
-    schema:
-      RecordsSchema.Payroll.IndividualContributionAmountsSchema
-        .SelectIndividualContributionAmountsSchema,
-    where: and(
-      inArray(individualContributionAmountsTable.employmentId, employmentIds),
-      overlaps({ table: individualContributionAmountsTable, range: batch }),
-    ),
-  });
+  payslipIds: [Payslip["id"], ...Payslip["id"][]];
+}): Promise<PayslipIndividualContributionAmount[]> => {
+  const rows = await tx
+    .select({
+      payslipId: payslipsTable.id,
+      amount: getTableColumns(individualContributionAmountsTable),
+    })
+    .from(payslipsTable)
+    .innerJoin(
+      individualContributionAmountsTable,
+      and(
+        eq(individualContributionAmountsTable.employmentId, payslipsTable.employmentId),
+        overlaps({ table: individualContributionAmountsTable, range: payslipsTable }),
+      ),
+    )
+    .where(inArray(payslipsTable.id, payslipIds));
+
+  return rows.map((row) => PayslipIndividualContributionAmountSchema.parse(row));
+};
