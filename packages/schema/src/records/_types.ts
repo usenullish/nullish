@@ -373,6 +373,9 @@ interface Records {
       Insert: z.infer<
         typeof RecordsSchema.Payroll.ExemptionWaiversSchema.InsertExemptionWaiversSchema
       >;
+      Update: z.infer<
+        typeof RecordsSchema.Payroll.ExemptionWaiversSchema.UpdateExemptionWaiversSchema
+      >;
     };
     IndividualContributionAmounts: {
       Select: z.infer<

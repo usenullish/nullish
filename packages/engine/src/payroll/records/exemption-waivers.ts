@@ -7,6 +7,7 @@ import type {
   DbDeletableStore,
   DbListWithCountArgs,
   DbListResult,
+  DbStore,
   DbStoreInitArgs,
 } from "../../store";
 import { DbChildCollectionRecordsById } from "../../_records/child-collection-records-by-id";
@@ -15,6 +16,7 @@ import type { DbRecordsSortField } from "../../_records/records";
 
 type SelectExemptionWaivers = Records["Payroll"]["ExemptionWaivers"]["Select"];
 type InsertExemptionWaivers = Records["Payroll"]["ExemptionWaivers"]["Insert"];
+type UpdateExemptionWaivers = Records["Payroll"]["ExemptionWaivers"]["Update"];
 
 type ExemptionWaiversSortField = DbRecordsSortField<Db["Payroll"]["ExemptionWaivers"]>;
 
@@ -22,7 +24,9 @@ type SelectEmployments = Records["Payroll"]["Employments"]["Select"];
 
 export class DbExemptionWaivers
   extends DbRecordsById<Db["Payroll"]["ExemptionWaivers"]>
-  implements DbDeletableStore<SelectExemptionWaivers, SelectExemptionWaivers["id"]>
+  implements
+    DbStore<SelectExemptionWaivers, SelectExemptionWaivers["id"], UpdateExemptionWaivers>,
+    DbDeletableStore<SelectExemptionWaivers, SelectExemptionWaivers["id"]>
 {
   private constructor(args: DbStoreInitArgs) {
     super({
@@ -43,6 +47,20 @@ export class DbExemptionWaivers
     return this._queryOneById({
       id,
       schema: RecordsSchema.Payroll.ExemptionWaiversSchema.SelectExemptionWaiversSchema,
+    });
+  }
+
+  update({
+    values,
+    pKey: id,
+  }: {
+    values: UpdateExemptionWaivers;
+    pKey: SelectExemptionWaivers["id"];
+  }): Promise<Result<SelectExemptionWaivers>> {
+    return this._updateAndReturnOneById({
+      id,
+      values,
+      returningSchema: RecordsSchema.Payroll.ExemptionWaiversSchema.SelectExemptionWaiversSchema,
     });
   }
 
