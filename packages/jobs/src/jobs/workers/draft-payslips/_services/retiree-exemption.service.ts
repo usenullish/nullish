@@ -1,5 +1,5 @@
 import type { Tx } from "@usenullish/nullish-db";
-import { isNullish } from "@usenullish/nullish-common";
+import { isNullish, monthIndex } from "@usenullish/nullish-common";
 import type { Records } from "@usenullish/nullish-schema/records";
 import type { Views } from "@usenullish/nullish-schema/views";
 import {
@@ -25,9 +25,6 @@ type ComputeBaseArgs = {
   issuedPayslips: IssuedRetireePayslip[];
   employments: Employment[];
 };
-
-// TODO: extract to common. duplicated in thirty-days.ts
-const monthIndex = (date: Date): number => date.getUTCFullYear() * 12 + date.getUTCMonth();
 
 // The AHV/IV/EO base of a payslip of a working retiree, from the month after they retire. The salaries
 // and the exemption are cumulated over the year since the exemption started:
