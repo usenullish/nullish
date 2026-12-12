@@ -1,4 +1,4 @@
- -- The admin costs of a payslip are always computed, whatever the caller sets: the base, the
+-- The admin costs of a payslip are always computed, whatever the caller sets: the base, the
 -- statutory contributions of the payslip, × the rate (a percentage), rounded with
 -- round_payslip_amount.
 CREATE OR REPLACE FUNCTION payroll.compute_statutory_admin_costs_amount () RETURNS TRIGGER AS $$
