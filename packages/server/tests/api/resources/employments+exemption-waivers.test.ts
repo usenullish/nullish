@@ -90,6 +90,80 @@ describe("exemption waivers", () => {
     invalid: { type: ExemptionWaiverType.RETIREE, startYear: "2026" },
   });
 
+  describe("update", () => {
+    const rootPath = "/payroll/exemption-waivers";
+
+    const readWaiver = async (id: string) => {
+      const [row] = await context.db.select().from(waivers).where(eq(waivers.id, id));
+      assertNonNullish(row);
+      return row;
+    };
+
+    test("answers 401 without a session", async () => {
+      const id = await seed(await parent());
+      const { version } = await readWaiver(id);
+
+      const response = await context.request({
+        path: `${rootPath}/${id}`,
+        method: "PATCH",
+        body: { version, endYear: 2028 },
+      });
+
+      expect(response.status).toBe(401);
+      expect((await readWaiver(id)).endYear).toBeNull();
+    });
+
+    test("ends the waiver and bumps its version", async () => {
+      const id = await seed(await parent());
+      const { version } = await readWaiver(id);
+
+      const response = await context.request({
+        path: `${rootPath}/${id}`,
+        method: "PATCH",
+        user: context.owner,
+        body: { version, endYear: 2028 },
+      });
+
+      expect(response.status).toBe(200);
+
+      const { waiver } = ApiSchema.ExemptionWaivers.UpdateExemptionWaiverResponseSchema.parse(
+        await response.json(),
+      );
+
+      expect(waiver.endYear).toBe(2028);
+      expect(waiver.version).toBe(version + 1);
+    });
+
+    test("keeps the type", async () => {
+      const id = await seed(await parent());
+      const { version } = await readWaiver(id);
+
+      await context.request({
+        path: `${rootPath}/${id}`,
+        method: "PATCH",
+        user: context.owner,
+        body: { version, type: ExemptionWaiverType.SMALL_SALARY },
+      });
+
+      expect((await readWaiver(id)).type).toBe(ExemptionWaiverType.RETIREE);
+    });
+
+    test("answers 404 to a user outside the organization", async () => {
+      const id = await seed(await parent());
+      const { version } = await readWaiver(id);
+
+      const response = await context.request({
+        path: `${rootPath}/${id}`,
+        method: "PATCH",
+        user: context.outsider,
+        body: { version, endYear: 2028 },
+      });
+
+      expect(response.status).toBe(404);
+      expect((await readWaiver(id)).endYear).toBeNull();
+    });
+  });
+
   describe("delete", () => {
     const rootPath = "/payroll/exemption-waivers";
 

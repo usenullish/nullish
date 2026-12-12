@@ -154,6 +154,7 @@ const EXPECTED_TOOLS = [
   "delete_employment_contribution",
   "list_exemption_waivers",
   "create_exemption_waiver",
+  "update_exemption_waiver",
   "delete_exemption_waiver",
   "list_statutory_ages",
   "list_individual_contribution_amounts",

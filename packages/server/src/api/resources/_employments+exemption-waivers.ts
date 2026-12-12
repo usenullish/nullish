@@ -7,11 +7,13 @@ import type { Records } from "@usenullish/nullish-schema/records";
 import { encodeWithCodecs } from "@usenullish/nullish-common";
 import { defineChildListHandler } from "../handlers/child/list";
 import { defineChildCreateHandler } from "../handlers/child/create";
+import { defineUpdateHandler } from "../handlers/root/update";
 import { defineDeleteHandler } from "../handlers/root/delete";
 import { Resource, type ResourceArgs, ResourceProvider } from "./_factories/resource";
 import {
   defineDeleteRoute,
   defineListRoute,
+  definePatchRoute,
   definePostRoute,
 } from "./_factories/crud-route-config";
 
@@ -62,6 +64,19 @@ const createRoute = definePostRoute({
 
 type CreateRoute = typeof createRoute;
 
+const updateRoute = definePatchRoute({
+  ...rootRoute,
+  request: {
+    body: { schema: ApiSchema.ExemptionWaivers.UpdateExemptionWaiverRequestSchema },
+  },
+  response: {
+    body: { schema: ApiSchema.ExemptionWaivers.UpdateExemptionWaiverResponseSchema },
+    description: "Update an exemption waiver of an employment",
+  },
+});
+
+type UpdateRoute = typeof updateRoute;
+
 const deleteRoute = defineDeleteRoute({
   ...rootRoute,
   response: {
@@ -84,6 +99,7 @@ export class ExemptionWaiversHandlers extends Resource {
   override register(): void {
     this.registerRoute({ route: listRoute, handler: this.#list });
     this.registerRoute({ route: createRoute, handler: this.#create });
+    this.registerRoute({ route: updateRoute, handler: this.#update });
     this.registerRoute({ route: deleteRoute, handler: this.#delete });
   }
 
@@ -106,6 +122,22 @@ export class ExemptionWaiversHandlers extends Resource {
         value: waiver,
       }),
     }),
+  });
+
+  readonly #update = defineUpdateHandler<
+    UpdateRoute,
+    SelectExemptionWaivers,
+    SelectExemptionWaivers["id"]
+  >({
+    store: (args) => DbExemptionWaivers.create(args),
+    resourceKey: "waiver",
+    build: ({ result: waiver }) => ({
+      waiver: encodeWithCodecs({
+        schema: ApiSchema.ExemptionWaivers.ExemptionWaiverResponseSchema,
+        value: waiver,
+      }),
+    }),
+    pKeySchema: ApiSchema.ExemptionWaivers.GetExemptionWaiversRequestSchema.shape.id,
   });
 
   readonly #delete = defineDeleteHandler<

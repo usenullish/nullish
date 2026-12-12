@@ -8,7 +8,14 @@ import { ApiSchema, CommonSchema } from "@usenullish/nullish-schema/server";
 import { encodeWithCodecs, nonNullish } from "@usenullish/nullish-common";
 import * as z from "zod";
 import { toJsonSchema } from "../types/json-response";
-import { DELETE_TOOL, READ_ONLY_TOOL, WRITE_TOOL, McpTools, type McpToolsInitArgs } from "./_tools";
+import {
+  DELETE_TOOL,
+  READ_ONLY_TOOL,
+  UPDATE_TOOL,
+  WRITE_TOOL,
+  McpTools,
+  type McpToolsInitArgs,
+} from "./_tools";
 
 type SelectExemptionWaivers = Records["Payroll"]["ExemptionWaivers"]["Select"];
 
@@ -27,6 +34,7 @@ export class McpToolsExemptionWaivers extends McpTools {
 
   override registerWriteTools() {
     this.#registerCreateExemptionWaiver();
+    this.#registerUpdateExemptionWaiver();
     this.#registerDeleteExemptionWaiver();
   }
 
@@ -84,6 +92,27 @@ export class McpToolsExemptionWaivers extends McpTools {
           ...this._args,
           foreignKeyId: employmentId,
         }).insert({ values });
+
+        return this.mapResult(result, (waiver) => ({
+          waiver: this.#encodeResponse(waiver),
+        }));
+      },
+    });
+  }
+
+  #registerUpdateExemptionWaiver() {
+    this.registerTool({
+      title: "update_exemption_waiver",
+      annotations: UPDATE_TOOL,
+      description:
+        "Updates the years of an exemption waiver, e.g. sets its end year when the employee revokes it. A year with a payslip cannot be waived or stop being waived afterwards, so a waiver can only be ended in the year of its latest payslip or later. The current version must be provided for optimistic locking.",
+      inputSchema: z.strictObject({
+        id: ApiSchema.ExemptionWaivers.GetExemptionWaiversRequestSchema.shape.id,
+        values: ApiSchema.ExemptionWaivers.UpdateExemptionWaiverRequestSchema,
+      }),
+      outputSchema: toJsonSchema(ApiSchema.ExemptionWaivers.UpdateExemptionWaiverResponseSchema),
+      fn: async ({ id, values }) => {
+        const result = await DbExemptionWaivers.create(this._args).update({ values, pKey: id });
 
         return this.mapResult(result, (waiver) => ({
           waiver: this.#encodeResponse(waiver),
