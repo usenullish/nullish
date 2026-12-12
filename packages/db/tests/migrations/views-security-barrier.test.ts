@@ -29,6 +29,7 @@ describe("views filtering by the current user", () => {
     ["ledger", "balance_sheet"],
     ["ledger", "income_statement"],
     ["payroll", "employee_ages"],
+    ["payroll", "payslip_statutory_scope"],
   ])("%s.%s is a security barrier", async (schema, name) => {
     expect(await reloptions({ schema, name })).toContain("security_barrier=true");
   });
