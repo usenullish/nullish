@@ -7,6 +7,7 @@ import { envDbUrl } from "@usenullish/nullish-env";
 import {
   ContributionAmountMethod,
   ContributionPayer,
+  PayslipContributionPayer,
   ContributionPeriodicity,
   DbSchema,
   PayslipStatus,
@@ -671,7 +672,7 @@ describe("DraftPayslipsWorker", () => {
       expect(contributions).toHaveLength(1);
       const [contribution] = contributions;
       expect(contribution?.individualContributionAmountId).toBe(amountId);
-      expect(contribution?.payer).toBe(ContributionPayer.EMPLOYEE);
+      expect(contribution?.payer).toBe(PayslipContributionPayer.EMPLOYEE);
       expect(contribution?.amountMethod).toBe(ContributionAmountMethod.CALCULATED);
       expect(contribution?.amount).toBe(25_000n);
       expect(contribution?.organizationId).toBe(organizationId);
@@ -699,8 +700,8 @@ describe("DraftPayslipsWorker", () => {
 
       const contributions = await contributionsOfEmployment(employmentId);
       expect(contributions.map(({ payer }) => payer)).toEqual([
-        ContributionPayer.EMPLOYEE,
-        ContributionPayer.EMPLOYER,
+        PayslipContributionPayer.EMPLOYEE,
+        PayslipContributionPayer.EMPLOYER,
       ]);
       expect(contributions.map(({ amount }) => amount)).toEqual([25_000n, 25_000n]);
     });
@@ -714,8 +715,8 @@ describe("DraftPayslipsWorker", () => {
 
       const contributions = await contributionsOfEmployment(employmentId);
       expect(contributions.map(({ payer, amount }) => ({ payer, amount }))).toEqual([
-        { payer: ContributionPayer.EMPLOYEE, amount: 20_000n },
-        { payer: ContributionPayer.EMPLOYER, amount: 30_000n },
+        { payer: PayslipContributionPayer.EMPLOYEE, amount: 20_000n },
+        { payer: PayslipContributionPayer.EMPLOYER, amount: 30_000n },
       ]);
     });
 

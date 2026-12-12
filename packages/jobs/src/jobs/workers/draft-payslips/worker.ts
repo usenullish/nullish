@@ -12,6 +12,7 @@ import {
   ContributionAmountMethod,
   ContributionPayer,
   EXCHANGE_RATE_ONE,
+  PayslipContributionPayer,
   type PostgresDbInstance,
 } from "@usenullish/nullish-schema/db";
 import type { Jobs } from "@usenullish/nullish-schema/jobs";
@@ -39,7 +40,6 @@ type Batch = Records["Payroll"]["Batches"]["Select"];
 type Wage = Records["Payroll"]["Wages"]["Select"];
 type Payslip = Records["Payroll"]["Payslips"]["Select"];
 type IndividualContributionAmount = Records["Payroll"]["IndividualContributionAmounts"]["Select"];
-type SharePayer = Exclude<ContributionPayer, ContributionPayer.EMPLOYEE_AND_EMPLOYER>;
 
 export class DraftPayslipsWorker extends DbUserContext {
   readonly #batchId: Jobs["DraftPayslips"]["Payload"]["batchId"];
@@ -267,7 +267,7 @@ export class DraftPayslipsWorker extends DbUserContext {
     // gets a payslip from 1 to 10 March, an amount starting on 15 March is left out.
     const shares = amounts
       .filter((amount) => nonNullish(overlap({ range: payslip, other: amount })))
-      .flatMap((amount) => this.#sharePayers(amount).map((payer) => ({ amount, payer })));
+      .flatMap((amount) => this.#mapPayers(amount).map((payer) => ({ amount, payer })));
 
     // The full monthly amount, never cut by days: the BVG leaves an entry or exit during the month
     // to the regulations of each pension fund, and Swissdec only divides the yearly contribution by
@@ -294,9 +294,14 @@ export class DraftPayslipsWorker extends DbUserContext {
     }));
   }
 
-  #sharePayers({ payer }: Pick<IndividualContributionAmount, "payer">): SharePayer[] {
-    return payer === ContributionPayer.EMPLOYEE_AND_EMPLOYER
-      ? [ContributionPayer.EMPLOYEE, ContributionPayer.EMPLOYER]
-      : [payer];
+  #mapPayers({ payer }: Pick<IndividualContributionAmount, "payer">): PayslipContributionPayer[] {
+    switch (payer) {
+      case ContributionPayer.EMPLOYEE:
+        return [PayslipContributionPayer.EMPLOYEE];
+      case ContributionPayer.EMPLOYER:
+        return [PayslipContributionPayer.EMPLOYER];
+      case ContributionPayer.EMPLOYEE_AND_EMPLOYER:
+        return [PayslipContributionPayer.EMPLOYEE, PayslipContributionPayer.EMPLOYER];
+    }
   }
 }
