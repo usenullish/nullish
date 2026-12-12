@@ -1,5 +1,5 @@
 import { selectMany, type Tx } from "@usenullish/nullish-db";
-import { DbSchema } from "@usenullish/nullish-schema/db";
+import { DbSchema, WageTypeContribution, WageTypeKind } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import {
   and,
@@ -56,6 +56,18 @@ const PayslipWageSchema = z.strictObject({
 
 export type PayslipWage = z.infer<typeof PayslipWageSchema>;
 
+const PayslipStatutoryContributionSchema = z.strictObject({
+  organizationId: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.shape.organizationId,
+  payslipId: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.shape.id,
+  rate: RecordsSchema.Payroll.ContributionRatesSchema.SelectStatutoryContributionRatesSchema.pick({
+    id: true,
+    payer: true,
+  }),
+  base: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipLinesSchema.shape.amount,
+});
+
+export type PayslipStatutoryContribution = z.infer<typeof PayslipStatutoryContributionSchema>;
+
 const PayslipIndividualContributionAmountSchema = z.strictObject({
   payslipId: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.shape.id,
   amount:
@@ -74,6 +86,11 @@ const wagesTable = DbSchema.Payroll.Wages.WagesSchema;
 const payslipsTable = DbSchema.Payroll.Payslips.PayslipsSchema;
 const individualContributionAmountsTable =
   DbSchema.Payroll.IndividualContributionAmounts.IndividualContributionAmountsSchema;
+const payslipLinesTable = DbSchema.Payroll.Payslips.PayslipLinesSchema;
+const wageTypesTable = DbSchema.Payroll.WageTypes.WageTypesSchema;
+const wageTypeContributionsTable = DbSchema.Payroll.WageTypes.WageTypeContributionsSchema;
+const statutoryContributionRatesTable =
+  DbSchema.Payroll.StatutoryContributionRates.StatutoryContributionRatesSchema;
 
 // Does the table's startOn/endOn covers the range, e.g. the batch or a payslip
 const overlaps = ({
@@ -247,4 +264,57 @@ export const listPayslipIndividualContributionAmounts = async ({
     .where(inArray(payslipsTable.id, payslipIds));
 
   return rows.map((row) => PayslipIndividualContributionAmountSchema.parse(row));
+};
+
+// The statutory contributions of the payslips: one for the AHV/IV/EO and one for the ALV, each with its
+// rate on the last day of the payslip and the salary it applies to, the lines subject to the AHV minus
+// the deductions subject to the AHV. None for an employment exempt from these contributions.
+// Swissdec ELM 6.0.1, Kap. 8.1 AHV/ALV and Kap. 5.1.2 Beitragspflicht
+export const listPayslipStatutoryContributions = async ({
+  tx,
+  payslipIds,
+}: {
+  tx: Tx;
+  payslipIds: PayslipIds;
+}): Promise<PayslipStatutoryContribution[]> => {
+  const rows = await tx
+    .select({
+      organizationId: payslipsTable.organizationId,
+      payslipId: payslipsTable.id,
+      rate: {
+        id: statutoryContributionRatesTable.id,
+        payer: statutoryContributionRatesTable.payer,
+      },
+      base: sql`sum(case when ${wageTypesTable.kind} = ${WageTypeKind.DEDUCTION} then -${payslipLinesTable.amount} else ${payslipLinesTable.amount} end)`.mapWith(
+        payslipLinesTable.amount,
+      ),
+    })
+    .from(payslipsTable)
+    .innerJoin(
+      employmentsTable,
+      and(
+        eq(employmentsTable.id, payslipsTable.employmentId),
+        eq(employmentsTable.statutoryContributionsExempt, false),
+      ),
+    )
+    .innerJoin(
+      statutoryContributionRatesTable,
+      overlaps({
+        table: statutoryContributionRatesTable,
+        range: { startOn: payslipsTable.endOn, endOn: payslipsTable.endOn },
+      }),
+    )
+    .innerJoin(payslipLinesTable, eq(payslipLinesTable.payslipId, payslipsTable.id))
+    .innerJoin(wageTypesTable, eq(wageTypesTable.id, payslipLinesTable.wageTypeId))
+    .innerJoin(
+      wageTypeContributionsTable,
+      and(
+        eq(wageTypeContributionsTable.wageTypeId, wageTypesTable.id),
+        eq(wageTypeContributionsTable.contribution, WageTypeContribution.SOCIAL_SECURITY),
+      ),
+    )
+    .where(inArray(payslipsTable.id, payslipIds))
+    .groupBy(payslipsTable.id, statutoryContributionRatesTable.id);
+
+  return rows.map((row) => PayslipStatutoryContributionSchema.parse(row));
 };

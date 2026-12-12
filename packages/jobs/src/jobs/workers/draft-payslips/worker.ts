@@ -19,6 +19,7 @@ import {
   type EmploymentToDraft,
   listBatchWages,
   listPayslipIndividualContributionAmounts,
+  listPayslipStatutoryContributions,
   listPayslipWages,
   type PayslipIds,
   type PayslipWage,
@@ -27,9 +28,11 @@ import {
 import {
   getBatch,
   insertPayslipIndividualContributions,
+  insertPayslipStatutoryContributions,
   insertPayslipLines,
   insertPayslips,
   type InsertPayslipIndividualContributionValues,
+  type InsertPayslipStatutoryContributionValues,
   type InsertPayslipLineValues,
   type InsertPayslipValues,
 } from "./_helpers/payslips";
@@ -38,7 +41,6 @@ import { getBaseCurrency } from "./_helpers/organization";
 
 type Batch = Records["Payroll"]["Batches"]["Select"];
 type Wage = Records["Payroll"]["Wages"]["Select"];
-type IndividualContributionAmount = Records["Payroll"]["IndividualContributionAmounts"]["Select"];
 
 export class DraftPayslipsWorker extends DbUserContext {
   readonly #batchId: Jobs["DraftPayslips"]["Payload"]["batchId"];
@@ -121,6 +123,19 @@ export class DraftPayslipsWorker extends DbUserContext {
       await insertPayslipIndividualContributions({
         tx,
         values: individualContributions,
+      });
+    }
+
+    // 4. Generate the statutory contributions
+    const statutoryContributions = await this.#buildStatutoryContributions({
+      tx,
+      payslipIds,
+    });
+
+    if (isArrayAtLeastOne(statutoryContributions)) {
+      await insertPayslipStatutoryContributions({
+        tx,
+        values: statutoryContributions,
       });
     }
   }
@@ -294,7 +309,27 @@ export class DraftPayslipsWorker extends DbUserContext {
     }));
   }
 
-  #mapPayers({ payer }: Pick<IndividualContributionAmount, "payer">): PayslipContributionPayer[] {
+  async #buildStatutoryContributions({
+    tx,
+    payslipIds,
+  }: {
+    tx: Tx;
+    payslipIds: PayslipIds;
+  }): Promise<InsertPayslipStatutoryContributionValues[]> {
+    const contributions = await listPayslipStatutoryContributions({ tx, payslipIds });
+
+    return contributions.flatMap(({ organizationId, payslipId, rate, base }) =>
+      this.#mapPayers(rate).map((payer) => ({
+        organizationId,
+        payslipId,
+        statutoryContributionRateId: rate.id,
+        payer,
+        base,
+      })),
+    );
+  }
+
+  #mapPayers({ payer }: { payer: ContributionPayer }): PayslipContributionPayer[] {
     switch (payer) {
       case ContributionPayer.EMPLOYEE:
         return [PayslipContributionPayer.EMPLOYEE];

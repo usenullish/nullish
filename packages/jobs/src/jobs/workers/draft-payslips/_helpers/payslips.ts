@@ -21,6 +21,14 @@ export type InsertPayslipIndividualContributionValues = Omit<
   "id" | "amount" | "createdAt" | "updatedAt" | "version"
 >;
 
+const payslipStatutoryContributionsTable =
+  DbSchema.Payroll.Payslips.PayslipStatutoryContributionsSchema;
+
+export type InsertPayslipStatutoryContributionValues = Omit<
+  typeof payslipStatutoryContributionsTable.$inferInsert,
+  "id" | "amount" | "createdAt" | "updatedAt" | "version"
+>;
+
 export type InsertPayslipValues = InsertPayslip & Pick<SelectPayslip, "organizationId">;
 export type InsertPayslipLineValues = InsertPayslipLine &
   Pick<SelectPayslipLine, "organizationId" | "payslipId">;
@@ -83,4 +91,14 @@ export const insertPayslipIndividualContributions = async ({
   ];
 }): Promise<void> => {
   await tx.insert(payslipIndividualContributionsTable).values(values);
+};
+
+export const insertPayslipStatutoryContributions = async ({
+  tx,
+  values,
+}: {
+  tx: Tx;
+  values: [InsertPayslipStatutoryContributionValues, ...InsertPayslipStatutoryContributionValues[]];
+}): Promise<void> => {
+  await tx.insert(payslipStatutoryContributionsTable).values(values);
 };
