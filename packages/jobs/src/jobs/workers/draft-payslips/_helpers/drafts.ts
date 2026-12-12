@@ -15,7 +15,6 @@ import {
   gte,
   inArray,
   isNull,
-  lt,
   lte,
   ne,
   notExists,
@@ -99,7 +98,7 @@ const wageTypesTable = DbSchema.Payroll.WageTypes.WageTypesSchema;
 const wageTypeContributionsTable = DbSchema.Payroll.WageTypes.WageTypeContributionsSchema;
 const statutoryContributionRatesTable =
   DbSchema.Payroll.StatutoryContributionRates.StatutoryContributionRatesSchema;
-const employeeAgesView = DbView.Payroll.EmployeeAges.EmployeeAgesView;
+const statutoryScopeView = DbView.Payroll.PayslipStatutoryScope.PayslipStatutoryScopeView;
 
 // Does the table's startOn/endOn covers the range, e.g. the batch or a payslip
 const overlaps = ({
@@ -278,11 +277,8 @@ export const listPayslipIndividualContributionAmounts = async ({
 // The statutory contributions of the payslips:
 // - one for the AHV/IV/EO and one for the ALV, each with its rate on the last day of the payslip;
 // - on the lines subject to the AHV, minus the deductions subject to the AHV;
-// - none for an employment exempt from these contributions;
-// - none before the 1st of January after the employee turns 17;
-// - no ALV from the month after the employee retires.
-// Swissdec ELM 6.0.1, Kap. 8.1 AHV/ALV, Kap. 8.1.1 AHV-/ALV-Beitragspflicht and Kap. 5.1.2
-// Beitragspflicht
+// - only those the payslip pays, see the statutory scope.
+// Swissdec ELM 6.0.1, Kap. 8.1 AHV/ALV and Kap. 5.1.2 Beitragspflicht
 export const listPayslipStatutoryContributions = async ({
   tx,
   payslipIds,
@@ -292,10 +288,7 @@ export const listPayslipStatutoryContributions = async ({
 }): Promise<PayslipStatutoryContribution[]> => {
   const alvWhere = or(
     ne(statutoryContributionRatesTable.contribution, StatutoryContribution.UNEMPLOYMENT_INSURANCE),
-    lt(
-      payslipsTable.endOn,
-      sql`date_trunc('month', ${employeeAgesView.retiresOn}) + interval '1 month'`,
-    ),
+    eq(statutoryScopeView.paysUnemploymentInsurance, true),
   );
 
   const rows = await tx
@@ -312,10 +305,10 @@ export const listPayslipStatutoryContributions = async ({
     })
     .from(payslipsTable)
     .innerJoin(
-      employmentsTable,
+      statutoryScopeView,
       and(
-        eq(employmentsTable.id, payslipsTable.employmentId),
-        eq(employmentsTable.statutoryContributionsExempt, false),
+        eq(statutoryScopeView.payslipId, payslipsTable.id),
+        eq(statutoryScopeView.paysSocialSecurity, true),
       ),
     )
     .innerJoin(
@@ -324,13 +317,6 @@ export const listPayslipStatutoryContributions = async ({
         table: statutoryContributionRatesTable,
         range: { startOn: payslipsTable.endOn, endOn: payslipsTable.endOn },
       }),
-    )
-    .innerJoin(
-      employeeAgesView,
-      and(
-        eq(employeeAgesView.employeeId, employmentsTable.employeeId),
-        lte(employeeAgesView.contributionsStartOn, payslipsTable.endOn),
-      ),
     )
     .innerJoin(payslipLinesTable, eq(payslipLinesTable.payslipId, payslipsTable.id))
     .innerJoin(wageTypesTable, eq(wageTypesTable.id, payslipLinesTable.wageTypeId))
