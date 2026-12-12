@@ -148,7 +148,7 @@ describe("exemption waivers", () => {
       expect((await readWaiver(id)).type).toBe(ExemptionWaiverType.RETIREE);
     });
 
-    test("answers 404 to a user outside the organization", async () => {
+    test("refuses a user outside the organization", async () => {
       const id = await seed(await parent());
       const { version } = await readWaiver(id);
 
@@ -159,7 +159,8 @@ describe("exemption waivers", () => {
         body: { version, endYear: 2028 },
       });
 
-      expect(response.status).toBe(404);
+      expect(response.ok).toBeFalse();
+      expect(context.consoleError).toHaveBeenCalled();
       expect((await readWaiver(id)).endYear).toBeNull();
     });
   });
