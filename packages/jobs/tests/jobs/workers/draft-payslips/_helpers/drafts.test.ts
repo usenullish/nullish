@@ -4,7 +4,7 @@ import { SQL as BunSQL } from "bun";
 import type { Nullable } from "@usenullish/nullish-common";
 import { envDbUrl } from "@usenullish/nullish-env";
 import { ContributionPayer, DbSchema } from "@usenullish/nullish-schema/db";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import {
   changePosition,
   createBatch,
@@ -18,6 +18,7 @@ import {
   resetDb,
   seedUser,
   wageTypeIdByCode,
+  TEST_USER_ID,
 } from "../../../../_test-utils";
 import {
   listBatchWages,
@@ -1071,7 +1072,10 @@ describe("drafts helpers", () => {
 
   describe("listPayslipStatutoryContributions", () => {
     const list = ({ payslipIds }: { payslipIds: [string, ...string[]] }) =>
-      db.transaction((tx) => listPayslipStatutoryContributions({ tx, payslipIds }));
+      db.transaction(async (tx) => {
+        await tx.execute(sql`SELECT auth.set_current_user_id(${TEST_USER_ID})`);
+        return listPayslipStatutoryContributions({ tx, payslipIds });
+      });
 
     const draftPayslip = async ({
       startOn = march.startOn,
