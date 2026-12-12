@@ -114,7 +114,6 @@ const createPayslipWithLine = async ({
     wageTypeId: wageType.id,
     quantity: 1,
     unitPrice,
-    amount: 0n,
   });
 };
 

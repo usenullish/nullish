@@ -69,7 +69,7 @@ export const insertPayslipLines = async ({
   tx: Tx;
   values: [InsertPayslipLineValues, ...InsertPayslipLineValues[]];
 }): Promise<void> => {
-  await tx.insert(payslipLinesTable).values(values.map((line) => ({ ...line, amount: 0n })));
+  await tx.insert(payslipLinesTable).values(values);
 };
 
 export const insertPayslipIndividualContributions = async ({
@@ -82,7 +82,5 @@ export const insertPayslipIndividualContributions = async ({
     ...InsertPayslipIndividualContributionValues[],
   ];
 }): Promise<void> => {
-  await tx
-    .insert(payslipIndividualContributionsTable)
-    .values(values.map((contribution) => ({ ...contribution, amount: 0n })));
+  await tx.insert(payslipIndividualContributionsTable).values(values);
 };

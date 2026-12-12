@@ -66,7 +66,6 @@ describe("statutory admin costs", () => {
         organizationId,
         payer: PayslipContributionPayer.EMPLOYER,
         base: 100000n,
-        amount: 0n,
         ...values,
       })
       .returning();

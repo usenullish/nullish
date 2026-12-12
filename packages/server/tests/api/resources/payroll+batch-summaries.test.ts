@@ -101,7 +101,6 @@ describe("payroll batch summaries", () => {
       wageTypeId: await monthlySalaryId(),
       quantity: 1,
       unitPrice: 600000n,
-      amount: 0n,
     });
   };
 
