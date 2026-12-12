@@ -294,7 +294,7 @@ export const listPayslipStatutoryContributions = async ({
 
   // By law (Kap. 8.1.5), someone who keeps working after reaching the reference age pays no AHV/IV/EO on the first CHF 1,400 of their monthly salary, i.e. 16,800 a year.
   // Without this step, the payslip would charge AHV on the full salary and both the employee and the employer would pay too much. Unless the employee waives the exemption for that year.
-  const retireeExemption = sql`case when ${statutoryScopeView.hasRetireeExemption} then coalesce(${statutoryContributionRatesTable.retireeAnnualExemption}, 0) / 12 else 0 end`;
+  const retireeExemption = sql`case when ${statutoryScopeView.hasRetireeExemption} then div(coalesce(${statutoryContributionRatesTable.retireeAnnualExemption}, 0), 12) else 0 end`;
 
   const rows = await tx
     .select({
