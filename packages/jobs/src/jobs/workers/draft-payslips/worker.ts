@@ -20,6 +20,7 @@ import {
   listBatchWages,
   listPayslipIndividualContributionAmounts,
   listPayslipWages,
+  type PayslipIds,
   type PayslipWage,
   listEmploymentsToDraft,
 } from "./_helpers/drafts";
@@ -37,7 +38,6 @@ import { getBaseCurrency } from "./_helpers/organization";
 
 type Batch = Records["Payroll"]["Batches"]["Select"];
 type Wage = Records["Payroll"]["Wages"]["Select"];
-type Payslip = Records["Payroll"]["Payslips"]["Select"];
 type IndividualContributionAmount = Records["Payroll"]["IndividualContributionAmounts"]["Select"];
 
 export class DraftPayslipsWorker extends DbUserContext {
@@ -93,6 +93,47 @@ export class DraftPayslipsWorker extends DbUserContext {
     batch: Batch;
     employments: [EmploymentToDraft, ...EmploymentToDraft[]];
   }): Promise<void> {
+    // 1. Generate the payslips draft
+    const drafts = await this.#buildDrafts({ tx, batch, employments });
+
+    const payslips = await insertPayslips({ tx, values: drafts });
+
+    // 2. Generate the lines for those drafted payslips
+    const payslipIds = payslips.map(({ id }) => id);
+
+    assertArrayAtLeastOne(payslipIds);
+
+    const lines = await this.#buildLines({ tx, batch, payslipIds });
+
+    // There is no lines when none of the batch's payslips have a wage covering its dates.
+    // e.g. the employee was hired, but no salary has been set up.
+    if (isArrayAtLeastOne(lines)) {
+      await insertPayslipLines({ tx, values: lines });
+    }
+
+    // 3. Generate the individual contributions
+    const individualContributions = await this.#buildIndividualContributions({
+      tx,
+      payslipIds,
+    });
+
+    if (isArrayAtLeastOne(individualContributions)) {
+      await insertPayslipIndividualContributions({
+        tx,
+        values: individualContributions,
+      });
+    }
+  }
+
+  async #buildDrafts({
+    tx,
+    batch,
+    employments,
+  }: {
+    tx: Tx;
+    batch: Batch;
+    employments: [EmploymentToDraft, ...EmploymentToDraft[]];
+  }): Promise<[InsertPayslipValues, ...InsertPayslipValues[]]> {
     const employmentIds = employments.map(({ employment: { id } }) => id);
 
     assertArrayAtLeastOne(employmentIds);
@@ -115,19 +156,7 @@ export class DraftPayslipsWorker extends DbUserContext {
 
     assertArrayAtLeastOne(drafts);
 
-    const payslips = await insertPayslips({ tx, values: drafts });
-
-    const lines = await this.#buildLines({ tx, batch, payslips });
-
-    if (isArrayAtLeastOne(lines)) {
-      await insertPayslipLines({ tx, values: lines });
-    }
-
-    const individualContributions = await this.#buildIndividualContributions({ tx, payslips });
-
-    if (isArrayAtLeastOne(individualContributions)) {
-      await insertPayslipIndividualContributions({ tx, values: individualContributions });
-    }
+    return drafts;
   }
 
   #buildDraft({
@@ -193,16 +222,12 @@ export class DraftPayslipsWorker extends DbUserContext {
   async #buildLines({
     tx,
     batch,
-    payslips,
+    payslipIds,
   }: {
     tx: Tx;
     batch: Batch;
-    payslips: Payslip[];
+    payslipIds: PayslipIds;
   }): Promise<InsertPayslipLineValues[]> {
-    const payslipIds = payslips.map(({ id }) => id);
-
-    assertArrayAtLeastOne(payslipIds);
-
     const payslipWages = await listPayslipWages({ tx, payslipIds });
 
     const batchDays = countThirtyDays(batch);
@@ -232,15 +257,11 @@ export class DraftPayslipsWorker extends DbUserContext {
 
   async #buildIndividualContributions({
     tx,
-    payslips,
+    payslipIds,
   }: {
     tx: Tx;
-    payslips: Payslip[];
+    payslipIds: PayslipIds;
   }): Promise<InsertPayslipIndividualContributionValues[]> {
-    const payslipIds = payslips.map(({ id }) => id);
-
-    assertArrayAtLeastOne(payslipIds);
-
     const payslipAmounts = await listPayslipIndividualContributionAmounts({ tx, payslipIds });
 
     const shares = payslipAmounts.flatMap(({ payslipId, amount }) =>

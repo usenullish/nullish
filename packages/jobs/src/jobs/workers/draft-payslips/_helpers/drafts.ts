@@ -23,6 +23,8 @@ type Employment = Records["Payroll"]["Employments"]["Select"];
 type Wage = Records["Payroll"]["Wages"]["Select"];
 type Payslip = Records["Payroll"]["Payslips"]["Select"];
 
+export type PayslipIds = [Payslip["id"], ...Payslip["id"][]];
+
 type BatchDates = Pick<Batch, "startOn" | "endOn">;
 
 const EmploymentToDraftSchema = z.strictObject({
@@ -193,7 +195,7 @@ export const listPayslipWages = async ({
   payslipIds,
 }: {
   tx: Tx;
-  payslipIds: [Payslip["id"], ...Payslip["id"][]];
+  payslipIds: PayslipIds;
 }): Promise<PayslipWage[]> => {
   const rows = await tx
     .select({
@@ -227,7 +229,7 @@ export const listPayslipIndividualContributionAmounts = async ({
   payslipIds,
 }: {
   tx: Tx;
-  payslipIds: [Payslip["id"], ...Payslip["id"][]];
+  payslipIds: PayslipIds;
 }): Promise<PayslipIndividualContributionAmount[]> => {
   const rows = await tx
     .select({
