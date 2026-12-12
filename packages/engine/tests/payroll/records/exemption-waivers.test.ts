@@ -198,6 +198,44 @@ describe("payroll/records/exemption-waivers", () => {
     });
   });
 
+  describe("update", () => {
+    test("ends the waiver", async () => {
+      const { id, version } = await insertWaiver({ startYear: 2026 });
+
+      const result = await store().update({ pKey: id, values: { version, endYear: 2028 } });
+
+      expect(result.status === "success" && result.result.endYear).toBe(2028);
+    });
+
+    test("bumps the version", async () => {
+      const { id, version } = await insertWaiver({ startYear: 2026 });
+
+      const result = await store().update({ pKey: id, values: { version, startYear: 2027 } });
+
+      expect(result.status === "success" && result.result.version).toBe(version + 1);
+    });
+
+    describe("errors", () => {
+      let consoleErrorSpy: ReturnType<typeof spyOn>;
+
+      beforeEach(() => {
+        consoleErrorSpy = spyOn(console, "error").mockImplementation(() => {});
+      });
+
+      afterEach(() => {
+        consoleErrorSpy.mockRestore();
+      });
+
+      test("returns an error for an end before the start", async () => {
+        const { id, version } = await insertWaiver({ startYear: 2027 });
+
+        const result = await store().update({ pKey: id, values: { version, endYear: 2026 } });
+
+        expect(result.status).toBe("error");
+      });
+    });
+  });
+
   describe("delete", () => {
     test("deletes the waiver", async () => {
       const { id } = await insertWaiver({ startYear: 2026 });
