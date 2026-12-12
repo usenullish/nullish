@@ -279,11 +279,13 @@ export const listPayslipIndividualContributionAmounts = async ({
   return rows.map((row) => PayslipIndividualContributionAmountSchema.parse(row));
 };
 
-// The statutory contributions of the payslips:
-// - one for the AHV/IV/EO and one for the ALV, each with its rate on the last day of the payslip;
-// - on the lines subject to the AHV, minus the deductions subject to the AHV;
+// This function returns the statutory contributions of the payslips:
+// - one contribution for the AHV/IV/EO and one for the ALV per payslip, each at the rate valid on
+//   the last day of the payslip;
+// - its base is the sum of the payslip's lines subject to the AHV, minus its deductions subject to
+//   the AHV;
 // - only those the payslip pays, see the statutory scope;
-// - with whether the payslip has the retiree exemption, which the worker then takes away from the base.
+// - with a flag telling whether the payslip has the retiree exemption, which the worker deducts;
 // Swissdec ELM 6.0.1, Kap. 8.1 AHV/ALV, Kap. 8.1.5 Rentnerfreibetrag and Kap. 5.1.2 Beitragspflicht
 export const listPayslipStatutoryContributions = async ({
   tx,
