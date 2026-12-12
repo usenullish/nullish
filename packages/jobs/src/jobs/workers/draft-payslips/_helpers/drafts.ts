@@ -1,5 +1,10 @@
 import { selectMany, type Tx } from "@usenullish/nullish-db";
-import { DbSchema, WageTypeContribution, WageTypeKind } from "@usenullish/nullish-schema/db";
+import {
+  DbSchema,
+  DbView,
+  WageTypeContribution,
+  WageTypeKind,
+} from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import {
   and,
@@ -91,6 +96,7 @@ const wageTypesTable = DbSchema.Payroll.WageTypes.WageTypesSchema;
 const wageTypeContributionsTable = DbSchema.Payroll.WageTypes.WageTypeContributionsSchema;
 const statutoryContributionRatesTable =
   DbSchema.Payroll.StatutoryContributionRates.StatutoryContributionRatesSchema;
+const employeeAgesView = DbView.Payroll.EmployeeAges.EmployeeAgesView;
 
 // Does the table's startOn/endOn covers the range, e.g. the batch or a payslip
 const overlaps = ({
@@ -268,8 +274,10 @@ export const listPayslipIndividualContributionAmounts = async ({
 
 // The statutory contributions of the payslips: one for the AHV/IV/EO and one for the ALV, each with its
 // rate on the last day of the payslip and the salary it applies to, the lines subject to the AHV minus
-// the deductions subject to the AHV. None for an employment exempt from these contributions.
-// Swissdec ELM 6.0.1, Kap. 8.1 AHV/ALV and Kap. 5.1.2 Beitragspflicht
+// the deductions subject to the AHV. None for an employment exempt from these contributions, nor
+// before the employee owes them, i.e. the 1st of January after they turn 17.
+// Swissdec ELM 6.0.1, Kap. 8.1 AHV/ALV, Kap. 8.1.1 AHV-/ALV-Beitragspflicht and Kap. 5.1.2
+// Beitragspflicht
 export const listPayslipStatutoryContributions = async ({
   tx,
   payslipIds,
@@ -303,6 +311,13 @@ export const listPayslipStatutoryContributions = async ({
         table: statutoryContributionRatesTable,
         range: { startOn: payslipsTable.endOn, endOn: payslipsTable.endOn },
       }),
+    )
+    .innerJoin(
+      employeeAgesView,
+      and(
+        eq(employeeAgesView.employeeId, employmentsTable.employeeId),
+        lte(employeeAgesView.contributionsStartOn, payslipsTable.endOn),
+      ),
     )
     .innerJoin(payslipLinesTable, eq(payslipLinesTable.payslipId, payslipsTable.id))
     .innerJoin(wageTypesTable, eq(wageTypesTable.id, payslipLinesTable.wageTypeId))
