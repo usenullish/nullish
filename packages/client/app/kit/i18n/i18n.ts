@@ -1893,16 +1893,18 @@ const I18nRetirementSchema = z.strictObject({
     empty: z.string(),
     delete_title: z.string(),
     delete_description: z.string(),
-    retires_in: z.string(),
+    edit: z.string(),
   }),
   action: z.strictObject({ add: z.string() }),
   state: z.strictObject({ adding: z.string() }),
-  label: z.strictObject({ year: z.string(), choose: z.string() }),
+  label: z.strictObject({ year: z.string(), choose: z.string(), no_end: z.string() }),
   toast: z.strictObject({
     create_error: z.string(),
     delete_success: z.string(),
     delete_error: z.string(),
+    update_error: z.string(),
   }),
+  type: z.strictObject({ retiree: z.string(), small_salary: z.string() }),
 });
 
 const I18nPayslipsSchema = z.strictObject({

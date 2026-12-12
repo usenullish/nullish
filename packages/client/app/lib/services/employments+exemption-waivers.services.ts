@@ -50,6 +50,19 @@ export class ExemptionWaiversService extends Service {
     });
   };
 
+  update = async ({
+    values: body,
+    id,
+  }: {
+    values: Api["ExemptionWaivers"]["Client"]["UpdateExemptionWaiverBody"];
+  } & ApiExemptionWaiversGetByIdArgs): Promise<
+    Result<Api["ExemptionWaivers"]["Client"]["UpdateExemptionWaiverResponse"]>
+  > => {
+    return await tryCatch(async () => {
+      return await ApiExemptionWaivers.create().update({ id, body });
+    });
+  };
+
   delete = async ({ id }: ApiExemptionWaiversGetByIdArgs): Promise<Result<void>> => {
     return await tryCatch(async () => {
       await ApiExemptionWaivers.create().delete({ id });

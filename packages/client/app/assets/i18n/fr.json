@@ -2102,27 +2102,33 @@
   },
   "retirement": {
     "text": {
-      "tab": "Retraite",
+      "tab": "Exemptions",
       "no_employment": "Pas encore d'emploi. Ajoute d'abord un emploi, puis les renonciations.",
-      "empty": "Aucune renonciation à la franchise.",
+      "empty": "Aucune renonciation.",
       "delete_title": "Supprimer la renonciation dès {year} ?",
-      "delete_description": "La franchise AVS s'applique à nouveau pour ses années.",
-      "retires_in": "{name} sera à la retraite en {year}."
+      "delete_description": "La renonciation est supprimée. Cette action est irréversible.",
+      "edit": "Modifier la renonciation"
     },
     "action": {
-      "add": "Renoncer à la franchise"
+      "add": "Renoncer à une exemption"
     },
     "state": {
       "adding": "Ajout…"
     },
     "label": {
       "year": "Année",
-      "choose": "Choisis une année"
+      "choose": "Choisis une année",
+      "no_end": "Sans fin"
     },
     "toast": {
       "create_error": "La renonciation n'a pas pu être ajoutée.",
       "delete_success": "La renonciation est supprimée.",
-      "delete_error": "La renonciation n'a pas pu être supprimée."
+      "delete_error": "La renonciation n'a pas pu être supprimée.",
+      "update_error": "La renonciation n'a pas pu être enregistrée."
+    },
+    "type": {
+      "retiree": "Franchise des retraités",
+      "small_salary": "Salaire minime"
     }
   },
   "payslips": {

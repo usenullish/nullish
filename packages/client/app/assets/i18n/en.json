@@ -2102,27 +2102,33 @@
   },
   "retirement": {
     "text": {
-      "tab": "Retirement",
+      "tab": "Exemptions",
       "no_employment": "No employment yet. Add one first, then the waived exemptions.",
       "empty": "No waived exemption.",
       "delete_title": "Delete the waiver from {year}?",
-      "delete_description": "The AHV exemption applies again for its years.",
-      "retires_in": "{name} retires in {year}."
+      "delete_description": "The waiver is deleted. This action is irreversible.",
+      "edit": "Edit waiver"
     },
     "action": {
-      "add": "Waive the exemption"
+      "add": "Waive an exemption"
     },
     "state": {
       "adding": "Adding…"
     },
     "label": {
       "year": "Year",
-      "choose": "Choose a year"
+      "choose": "Choose a year",
+      "no_end": "No end"
     },
     "toast": {
       "create_error": "The waiver could not be added.",
       "delete_success": "The waiver is deleted.",
-      "delete_error": "The waiver could not be deleted."
+      "delete_error": "The waiver could not be deleted.",
+      "update_error": "The waiver could not be saved."
+    },
+    "type": {
+      "retiree": "Retiree allowance",
+      "small_salary": "Small salary"
     }
   },
   "payslips": {

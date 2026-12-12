@@ -26,8 +26,6 @@ const RetirementPage = ({ loaderData }: Route.ComponentProps) => {
         key={loaderData.employment?.id}
         employment={loaderData.employment}
         waivers={loaderData.waivers?.data ?? []}
-        ages={loaderData.ages?.data ?? []}
-        currentYear={loaderData.currentYear}
       />
     </>
   );

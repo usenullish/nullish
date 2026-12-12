@@ -2102,27 +2102,33 @@
   },
   "retirement": {
     "text": {
-      "tab": "Pensionierung",
+      "tab": "Befreiungen",
       "no_employment": "Noch keine Anstellung. Erfasse zuerst eine, dann die Verzichte.",
-      "empty": "Kein Verzicht auf den Freibetrag.",
+      "empty": "Kein Verzicht.",
       "delete_title": "Verzicht ab {year} löschen?",
-      "delete_description": "Der AHV-Freibetrag gilt wieder für seine Jahre.",
-      "retires_in": "{name} wird {year} pensioniert."
+      "delete_description": "Der Verzicht wird gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.",
+      "edit": "Verzicht bearbeiten"
     },
     "action": {
-      "add": "Auf den Freibetrag verzichten"
+      "add": "Auf eine Befreiung verzichten"
     },
     "state": {
       "adding": "Wird hinzugefügt…"
     },
     "label": {
       "year": "Jahr",
-      "choose": "Jahr auswählen"
+      "choose": "Jahr auswählen",
+      "no_end": "Ohne Ende"
     },
     "toast": {
       "create_error": "Der Verzicht konnte nicht hinzugefügt werden.",
       "delete_success": "Der Verzicht ist gelöscht.",
-      "delete_error": "Der Verzicht konnte nicht gelöscht werden."
+      "delete_error": "Der Verzicht konnte nicht gelöscht werden.",
+      "update_error": "Der Verzicht konnte nicht gespeichert werden."
+    },
+    "type": {
+      "retiree": "Rentnerfreibetrag",
+      "small_salary": "Geringfügiger Lohn"
     }
   },
   "payslips": {
