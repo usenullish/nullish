@@ -458,6 +458,10 @@ interface Api {
       CreateExemptionWaiverResponse: z.input<
         typeof ApiSchema.ExemptionWaivers.CreateExemptionWaiverResponseSchema
       >;
+      UpdateExemptionWaiverRequest: typeof ApiSchema.ExemptionWaivers.UpdateExemptionWaiverRequestSchema;
+      UpdateExemptionWaiverResponse: z.input<
+        typeof ApiSchema.ExemptionWaivers.UpdateExemptionWaiverResponseSchema
+      >;
     };
     Client: {
       ExemptionWaiver: z.infer<typeof ApiSchema.ExemptionWaivers.ExemptionWaiverResponseSchema>;
@@ -469,6 +473,12 @@ interface Api {
       >;
       CreateExemptionWaiverResponse: z.infer<
         typeof ApiSchema.ExemptionWaivers.CreateExemptionWaiverResponseSchema
+      >;
+      UpdateExemptionWaiverBody: z.infer<
+        typeof ApiSchema.ExemptionWaivers.UpdateExemptionWaiverRequestSchema
+      >;
+      UpdateExemptionWaiverResponse: z.infer<
+        typeof ApiSchema.ExemptionWaivers.UpdateExemptionWaiverResponseSchema
       >;
     };
   };

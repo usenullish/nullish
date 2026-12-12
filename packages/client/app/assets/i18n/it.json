@@ -2100,29 +2100,35 @@
       "insurance_delete_error": "L'assicurazione non è stata eliminata."
     }
   },
-  "retirement": {
+  "exemptions": {
     "text": {
-      "tab": "Pensione",
+      "tab": "Esenzioni",
       "no_employment": "Ancora nessun impiego. Aggiungine prima uno, poi le rinunce.",
-      "empty": "Nessuna rinuncia alla franchigia.",
+      "empty": "Nessuna rinuncia.",
       "delete_title": "Eliminare la rinuncia dal {year}?",
-      "delete_description": "La franchigia AVS si applica di nuovo per i suoi anni.",
-      "retires_in": "{name} andrà in pensione nel {year}."
+      "delete_description": "La rinuncia viene eliminata. Questa azione è irreversibile.",
+      "edit": "Modifica la rinuncia"
     },
     "action": {
-      "add": "Rinunciare alla franchigia"
+      "add": "Rinunciare a un'esenzione"
     },
     "state": {
       "adding": "Aggiunta…"
     },
     "label": {
       "year": "Anno",
-      "choose": "Scegli un anno"
+      "choose": "Scegli un anno",
+      "no_end": "Senza fine"
     },
     "toast": {
       "create_error": "La rinuncia non è stata aggiunta.",
       "delete_success": "La rinuncia è eliminata.",
-      "delete_error": "La rinuncia non è stata eliminata."
+      "delete_error": "La rinuncia non è stata eliminata.",
+      "update_error": "La rinuncia non è stata salvata."
+    },
+    "type": {
+      "retiree": "Franchigia per pensionati",
+      "small_salary": "Salario esiguo"
     }
   },
   "payslips": {

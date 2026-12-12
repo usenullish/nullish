@@ -49,6 +49,38 @@ export class ApiExemptionWaivers extends AppApi {
     return ApiSchema.ExemptionWaivers.CreateExemptionWaiverResponseSchema.parse(result);
   };
 
+  update = async ({
+    id,
+    body,
+  }: {
+    body: Api["ExemptionWaivers"]["Client"]["UpdateExemptionWaiverBody"];
+  } & ApiExemptionWaiversGetByIdArgs): Promise<
+    Api["ExemptionWaivers"]["Client"]["UpdateExemptionWaiverResponse"]
+  > => {
+    const response = await fetch(`${this.apiUrl}/payroll/exemption-waivers/${id}`, {
+      method: "PATCH",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: encodeJsonBody({
+        schema: ApiSchema.ExemptionWaivers.UpdateExemptionWaiverRequestSchema,
+        body,
+      }),
+    });
+
+    if (!response.ok) {
+      return await this.throwError({
+        response,
+        message: `Cannot patch /payroll/exemption-waivers/${id}`,
+      });
+    }
+
+    const result = await response.json();
+
+    return ApiSchema.ExemptionWaivers.UpdateExemptionWaiverResponseSchema.parse(result);
+  };
+
   delete = async ({ id }: ApiExemptionWaiversGetByIdArgs): Promise<void> => {
     const response = await fetch(`${this.apiUrl}/payroll/exemption-waivers/${id}`, {
       method: "DELETE",

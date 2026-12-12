@@ -38,27 +38,54 @@ export const retirementYear = ({
     .at(0)
     ?.getUTCFullYear();
 
-// The years a waiver can start, the latest first: from the retirement year, within the employment,
-// after the other waivers ended, since a waiver runs until revoked. Until the exit or, without one,
-// the retirement year or next year, whichever is later.
-export const exemptionWaiverYears = ({
-  retirementYear,
+const covers = ({
+  year,
+  waiver: { startYear, endYear },
+}: {
+  year: number;
+  waiver: ExemptionWaiver;
+}): boolean => startYear <= year && (endYear === null || year <= endYear);
+
+export const exemptionWaiverStartYears = ({
+  firstYear,
   employment,
-  waivers,
+  others,
   currentYear,
 }: {
-  retirementYear: number;
+  firstYear: number;
   employment: Employment;
-  waivers: ExemptionWaiver[];
+  others: ExemptionWaiver[];
   currentYear: number;
 }): number[] => {
-  const lastWaived = Math.max(
-    ...waivers.map(({ endYear }) => endYear ?? Number.POSITIVE_INFINITY),
-    Number.NEGATIVE_INFINITY,
-  );
+  const first = Math.max(firstYear, employment.startOn.getUTCFullYear());
+  const last = employment.endOn?.getUTCFullYear() ?? Math.max(first, currentYear + 1);
 
-  const first = Math.max(retirementYear, employment.startOn.getUTCFullYear(), lastWaived + 1);
-  const last = employment.endOn?.getUTCFullYear() ?? Math.max(retirementYear, currentYear + 1);
+  return last < first
+    ? []
+    : Array.from({ length: last - first + 1 }, (_, i) => last - i).filter(
+        (year) => !others.some((waiver) => covers({ year, waiver })),
+      );
+};
 
-  return last < first ? [] : Array.from({ length: last - first + 1 }, (_, i) => last - i);
+export const exemptionWaiverEndYears = ({
+  startYear,
+  others,
+  currentYear,
+}: {
+  startYear: number;
+  others: ExemptionWaiver[];
+  currentYear: number;
+}): { years: number[]; openEnded: boolean } => {
+  const next = others
+    .map(({ startYear: year }) => year)
+    .filter((year) => year > startYear)
+    .toSorted((a, b) => a - b)
+    .at(0);
+
+  const last = isNullish(next) ? Math.max(startYear, currentYear + 1) : next - 1;
+
+  return {
+    years: Array.from({ length: last - startYear + 1 }, (_, i) => startYear + i),
+    openEnded: isNullish(next),
+  };
 };
