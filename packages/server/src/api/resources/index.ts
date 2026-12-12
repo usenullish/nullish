@@ -23,6 +23,7 @@ import { WagesHandlers } from "./_employments+wages";
 import { EmploymentContributionsHandlers } from "./_employments+contributions";
 import { ExemptionWaiversHandlers } from "./_employments+exemption-waivers";
 import { StatutoryAgesHandlers } from "./_statutory-ages";
+import { EmployeeAgesHandlers } from "./_payroll+employee-ages";
 import { IndividualContributionAmountsHandlers } from "./_employments+individual-contribution-amounts";
 import { EmploymentPositionsHandlers } from "./_organizations+payroll+employment-positions";
 import { EmployeesHandlers } from "./_organizations+payroll+employees";
@@ -148,6 +149,7 @@ const RESOURCES = [
   EmploymentContributionsHandlers,
   ExemptionWaiversHandlers,
   StatutoryAgesHandlers,
+  EmployeeAgesHandlers,
   IndividualContributionAmountsHandlers,
   EmploymentPositionsHandlers,
   WageTypesHandlers,
