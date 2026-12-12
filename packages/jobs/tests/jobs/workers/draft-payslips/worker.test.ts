@@ -10,6 +10,7 @@ import {
   PayslipContributionPayer,
   ContributionPeriodicity,
   DbSchema,
+  ExemptionWaiverType,
   PayslipStatus,
   StatutoryContribution,
 } from "@usenullish/nullish-schema/db";
@@ -41,6 +42,7 @@ const statutoryContributionRates =
   DbSchema.Payroll.StatutoryContributionRates.StatutoryContributionRatesSchema;
 const employments = DbSchema.Payroll.Employments.EmploymentsSchema;
 const employees = DbSchema.Payroll.Employees.EmployeesSchema;
+const exemptionWaivers = DbSchema.Payroll.ExemptionWaivers.ExemptionWaiversSchema;
 const accountingSettings = DbSchema.Core.Accounting.AccountingSettingsSchema;
 
 describe("DraftPayslipsWorker", () => {
@@ -983,6 +985,46 @@ describe("DraftPayslipsWorker", () => {
           payer: PayslipContributionPayer.EMPLOYER,
         },
       ]);
+    });
+
+    const hireRetiree = async () => {
+      const { employeeId, employmentId } = await hire();
+      await db
+        .update(employees)
+        .set({ bornOn: new Date("1961-02-28") })
+        .where(eq(employees.id, employeeId));
+      await createWage({ db, organizationId, employmentId, wageTypeId: monthlySalaryId });
+      return employmentId;
+    };
+
+    test("takes 1/12 of the retiree exemption away from the AHV/IV/EO base", async () => {
+      const employmentId = await hireRetiree();
+
+      await draft();
+
+      expect(
+        (await contributionsOfEmployment(employmentId)).map(({ base, amount }) => ({
+          base,
+          amount,
+        })),
+      ).toEqual([
+        { base: 460_000n, amount: 24_380n },
+        { base: 460_000n, amount: 24_380n },
+      ]);
+    });
+
+    test("keeps the whole AHV/IV/EO base when the employee waives the retiree exemption", async () => {
+      const employmentId = await hireRetiree();
+      await db.insert(exemptionWaivers).values({
+        organizationId,
+        employmentId,
+        type: ExemptionWaiverType.RETIREE,
+        startYear: 2026,
+      });
+
+      await draft();
+
+      expect(await basesOfEmployment(employmentId)).toEqual([600_000n]);
     });
 
     test("uses the rates valid at the end of the payslip", async () => {
