@@ -21,6 +21,7 @@ import type { PgColumn } from "drizzle-orm/pg-core";
 type Batch = Records["Payroll"]["Batches"]["Select"];
 type Employment = Records["Payroll"]["Employments"]["Select"];
 type Wage = Records["Payroll"]["Wages"]["Select"];
+type Payslip = Records["Payroll"]["Payslips"]["Select"];
 type IndividualContributionAmount = Records["Payroll"]["IndividualContributionAmounts"]["Select"];
 
 type BatchDates = Pick<Batch, "startOn" | "endOn">;
@@ -38,6 +39,22 @@ const EmploymentToDraftSchema = z.strictObject({
 
 export type EmploymentToDraft = z.infer<typeof EmploymentToDraftSchema>;
 
+const PayslipWageSchema = z.strictObject({
+  payslipId: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.shape.id,
+  wage: RecordsSchema.Payroll.WagesSchema.SelectWagesSchema.pick({
+    organizationId: true,
+    wageTypeId: true,
+    quantity: true,
+    unitPrice: true,
+  }),
+  days: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.pick({
+    startOn: true,
+    endOn: true,
+  }),
+});
+
+export type PayslipWage = z.infer<typeof PayslipWageSchema>;
+
 const employmentsTable = DbSchema.Payroll.Employments.EmploymentsSchema;
 const positionsTable = DbSchema.Payroll.Employments.PositionsSchema;
 const bankRelationsTable = DbSchema.Payroll.BankRelations.EmployeeBankRelationsSchema;
@@ -46,15 +63,15 @@ const payslipsTable = DbSchema.Payroll.Payslips.PayslipsSchema;
 const individualContributionAmountsTable =
   DbSchema.Payroll.IndividualContributionAmounts.IndividualContributionAmountsSchema;
 
-// Does the table's startOn/endOn covers the batch startOn/endOn
+// Does the table's startOn/endOn covers the range, e.g. the batch or a payslip
 const overlaps = ({
   table,
-  batch,
+  range,
 }: {
   table: { startOn: PgColumn; endOn: PgColumn };
-  batch: BatchDates;
+  range: { startOn: PgColumn | Date; endOn: PgColumn | Date };
 }): SQL | undefined =>
-  and(lte(table.startOn, batch.endOn), or(isNull(table.endOn), gte(table.endOn, batch.startOn)));
+  and(lte(table.startOn, range.endOn), or(isNull(table.endOn), gte(table.endOn, range.startOn)));
 
 // The employments without payslips for the batch (period) extended with their
 // active bank account and position id for the same period.
@@ -108,7 +125,7 @@ export const listEmploymentsToDraft = async ({
       positionsTable,
       and(
         eq(positionsTable.employmentId, employmentsTable.id),
-        overlaps({ table: positionsTable, batch }),
+        overlaps({ table: positionsTable, range: batch }),
       ),
     )
     .leftJoin(
@@ -121,7 +138,7 @@ export const listEmploymentsToDraft = async ({
     .where(
       and(
         eq(employmentsTable.organizationId, organizationId),
-        overlaps({ table: employmentsTable, batch }),
+        overlaps({ table: employmentsTable, range: batch }),
         whereNoPayslips,
       ),
     )
@@ -145,9 +162,53 @@ export const listBatchWages = ({
     schema: RecordsSchema.Payroll.WagesSchema.SelectWagesSchema,
     where: and(
       inArray(wagesTable.employmentId, employmentIds),
-      overlaps({ table: wagesTable, batch }),
+      overlaps({ table: wagesTable, range: batch }),
     ),
   });
+
+// The wages of the payslips, each with the days of its payslip it is paid for. E.g. on a payslip from
+// 1 to 31 March with a raise on 20 March, the old salary is paid from 1 to 19 March and the new one
+// from 20 to 31 March. A wage outside its payslip is left out, e.g. an employee starting on 15 March
+// gets a payslip from 15 to 31 March, a wage entered from 1 to 10 March gives no line.
+//
+// Unlike the positions, the database does not require a wage to lie within its employment, because a
+// wage usually has no end and setting the exit of an employment would then have to cut its wages too.
+export const listPayslipWages = async ({
+  tx,
+  payslipIds,
+}: {
+  tx: Tx;
+  payslipIds: [Payslip["id"], ...Payslip["id"][]];
+}): Promise<PayslipWage[]> => {
+  const rows = await tx
+    .select({
+      payslipId: payslipsTable.id,
+      wage: {
+        organizationId: wagesTable.organizationId,
+        wageTypeId: wagesTable.wageTypeId,
+        quantity: wagesTable.quantity,
+        unitPrice: wagesTable.unitPrice,
+      },
+      days: {
+        startOn: sql`greatest(${wagesTable.startOn}, ${payslipsTable.startOn})`.mapWith(
+          payslipsTable.startOn,
+        ),
+        endOn: sql`least(${wagesTable.endOn}, ${payslipsTable.endOn})`.mapWith(payslipsTable.endOn),
+      },
+    })
+    .from(payslipsTable)
+    .innerJoin(
+      wagesTable,
+      and(
+        eq(wagesTable.employmentId, payslipsTable.employmentId),
+        overlaps({ table: wagesTable, range: payslipsTable }),
+      ),
+    )
+    .where(inArray(payslipsTable.id, payslipIds))
+    .orderBy(payslipsTable.id, wagesTable.startOn);
+
+  return rows.map((row) => PayslipWageSchema.parse(row));
+};
 
 export const listBatchIndividualContributionAmounts = ({
   tx,
@@ -166,6 +227,6 @@ export const listBatchIndividualContributionAmounts = ({
         .SelectIndividualContributionAmountsSchema,
     where: and(
       inArray(individualContributionAmountsTable.employmentId, employmentIds),
-      overlaps({ table: individualContributionAmountsTable, batch }),
+      overlaps({ table: individualContributionAmountsTable, range: batch }),
     ),
   });

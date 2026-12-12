@@ -20,6 +20,8 @@ import {
   type EmploymentToDraft,
   listBatchIndividualContributionAmounts,
   listBatchWages,
+  listPayslipWages,
+  type PayslipWage,
   listEmploymentsToDraft,
 } from "./_helpers/drafts";
 import {
@@ -122,13 +124,7 @@ export class DraftPayslipsWorker extends DbUserContext {
 
     const payslips = await insertPayslips({ tx, values: drafts });
 
-    const lines = payslips.flatMap((payslip) =>
-      this.#buildLines({
-        batch,
-        payslip,
-        wages: wagesByEmployment.get(payslip.employmentId) ?? [],
-      }),
-    );
+    const lines = await this.#buildLines({ tx, batch, payslips });
 
     if (isArrayAtLeastOne(lines)) {
       await insertPayslipLines({ tx, values: lines });
@@ -206,48 +202,44 @@ export class DraftPayslipsWorker extends DbUserContext {
     return exchangeRate;
   }
 
-  #buildLines({
+  async #buildLines({
+    tx,
     batch,
-    payslip,
-    wages,
+    payslips,
   }: {
+    tx: Tx;
     batch: Batch;
-    payslip: Payslip;
-    wages: Wage[];
-  }): InsertPayslipLineValues[] {
+    payslips: Payslip[];
+  }): Promise<InsertPayslipLineValues[]> {
+    const payslipIds = payslips.map(({ id }) => id);
+
+    assertArrayAtLeastOne(payslipIds);
+
+    const payslipWages = await listPayslipWages({ tx, payslipIds });
+
     const batchDays = countThirtyDays(batch);
 
-    return (
-      wages
-        // Only the wages during the payslip. E.g. an employee starting on 15 March gets a payslip from
-        // 15 to 31 March, a wage entered from 1 to 10 March is left out.
-        //
-        // Unlike the positions, the database does not require a wage to lie within its employment,
-        // because a wage usually has no end and setting the exit of an employment would then have to
-        // cut its wages too.
-        .flatMap((wage) => {
-          // The days of the payslip the wage is paid for. E.g. on a payslip from 1 to 31 March with a
-          // raise on 20 March, the old salary is paid from 1 to 19 March and the new one from 20 to
-          // 31 March. A wage outside the payslip has no days and gives no line.
-          const range = overlap({ range: payslip, other: wage });
+    return payslipWages.map((payslipWage) => this.#buildLine({ payslipWage, batchDays }));
+  }
 
-          return isNullish(range)
-            ? []
-            : [
-                {
-                  organizationId: batch.organizationId,
-                  payslipId: payslip.id,
-                  wageTypeId: wage.wageTypeId,
-                  quantity: wage.quantity,
-                  unitPrice: unitPriceProRata({
-                    unitPrice: wage.unitPrice,
-                    days: countThirtyDays(range),
-                    batchDays,
-                  }),
-                },
-              ];
-        })
-    );
+  #buildLine({
+    payslipWage: {
+      payslipId,
+      wage: { organizationId, wageTypeId, quantity, unitPrice },
+      days,
+    },
+    batchDays,
+  }: {
+    payslipWage: PayslipWage;
+    batchDays: number;
+  }): InsertPayslipLineValues {
+    return {
+      organizationId,
+      payslipId,
+      wageTypeId,
+      quantity,
+      unitPrice: unitPriceProRata({ unitPrice, days: countThirtyDays(days), batchDays }),
+    };
   }
 
   #buildIndividualContributions({
