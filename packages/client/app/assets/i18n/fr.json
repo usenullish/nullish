@@ -2100,7 +2100,7 @@
       "insurance_delete_error": "L'assurance n'a pas pu être supprimée."
     }
   },
-  "retirement": {
+  "exemptions": {
     "text": {
       "tab": "Exemptions",
       "no_employment": "Pas encore d'emploi. Ajoute d'abord un emploi, puis les renonciations.",

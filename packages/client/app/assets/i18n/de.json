@@ -2100,7 +2100,7 @@
       "insurance_delete_error": "Die Versicherung konnte nicht gelöscht werden."
     }
   },
-  "retirement": {
+  "exemptions": {
     "text": {
       "tab": "Befreiungen",
       "no_employment": "Noch keine Anstellung. Erfasse zuerst eine, dann die Verzichte.",

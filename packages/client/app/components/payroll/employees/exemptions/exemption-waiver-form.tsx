@@ -16,7 +16,7 @@ import {
   exemptionWaiverEndYears,
   exemptionWaiverStartYears,
   retirementYear,
-} from "~/components/payroll/employees/retirement/_retirement";
+} from "~/components/payroll/employees/exemptions/_exemptions";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 
@@ -72,7 +72,7 @@ export const ExemptionWaiverForm = ({
 
   const types = Object.values(ExemptionWaiverType)
     .filter((value) => value === waiver?.type || startYearsOf(value).length > 0)
-    .map((value) => ({ value, label: i18n.retirement.type[value] }));
+    .map((value) => ({ value, label: i18n.exemptions.type[value] }));
 
   const [type, setType] = useState<ExemptionWaiverType>(
     waiver?.type ?? types.at(0)?.value ?? ExemptionWaiverType.SMALL_SALARY,
@@ -89,7 +89,7 @@ export const ExemptionWaiverForm = ({
     : exemptionWaiverEndYears({ startYear, others, currentYear });
 
   const endYearOptions = [
-    ...(endYears.openEnded ? [{ value: null, label: i18n.retirement.label.no_end }] : []),
+    ...(endYears.openEnded ? [{ value: null, label: i18n.exemptions.label.no_end }] : []),
     ...toYearOptions(endYears.years),
   ];
 
@@ -145,7 +145,7 @@ export const ExemptionWaiverForm = ({
               required
             >
               <SelectTrigger id={startYearId} className="w-full">
-                <SelectValue placeholder={i18n.retirement.label.choose} />
+                <SelectValue placeholder={i18n.exemptions.label.choose} />
               </SelectTrigger>
               <SelectContent>
                 {startYears.map(({ value, label }) => (
@@ -173,7 +173,7 @@ export const ExemptionWaiverForm = ({
               required={!endYears.openEnded}
             >
               <SelectTrigger id={endYearId} className="w-full">
-                <SelectValue placeholder={i18n.retirement.label.choose} />
+                <SelectValue placeholder={i18n.exemptions.label.choose} />
               </SelectTrigger>
               <SelectContent>
                 {endYearOptions.map(({ value, label }) => (

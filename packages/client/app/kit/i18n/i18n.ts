@@ -1886,7 +1886,7 @@ const I18nInsurancesSchema = z.strictObject({
   }),
 });
 
-const I18nRetirementSchema = z.strictObject({
+const I18nExemptionsSchema = z.strictObject({
   text: z.strictObject({
     tab: z.string(),
     no_employment: z.string(),
@@ -1996,7 +1996,7 @@ export const I18nSchema = z.strictObject({
   positions: I18nPositionsSchema,
   wages: I18nWagesSchema,
   insurances: I18nInsurancesSchema,
-  retirement: I18nRetirementSchema,
+  exemptions: I18nExemptionsSchema,
   payslips: I18nPayslipsSchema,
 });
 

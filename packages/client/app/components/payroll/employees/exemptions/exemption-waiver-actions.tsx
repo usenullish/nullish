@@ -31,7 +31,7 @@ export const ExemptionWaiverActions = ({
             render={
               <Link
                 to={PayrollPath.create({ organizationId: organization.id }).to({
-                  path: `/employees/${employee.id}/retirement/${waiver.id}`,
+                  path: `/employees/${employee.id}/exemptions/${waiver.id}`,
                 })}
               />
             }
@@ -47,12 +47,12 @@ export const ExemptionWaiverActions = ({
       <DeleteRecord
         delete={() => ExemptionWaiversService.create().delete({ id: waiver.id })}
         texts={{
-          title: replacePlaceholders(i18n.retirement.text.delete_title, {
+          title: replacePlaceholders(i18n.exemptions.text.delete_title, {
             "{year}": `${waiver.startYear}`,
           }),
-          description: i18n.retirement.text.delete_description,
-          success: i18n.retirement.toast.delete_success,
-          error: i18n.retirement.toast.delete_error,
+          description: i18n.exemptions.text.delete_description,
+          success: i18n.exemptions.toast.delete_success,
+          error: i18n.exemptions.toast.delete_error,
         }}
         open={deleteOpen}
         onOpenChange={setDeleteOpen}

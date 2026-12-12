@@ -2100,7 +2100,7 @@
       "insurance_delete_error": "L'assicurazione non è stata eliminata."
     }
   },
-  "retirement": {
+  "exemptions": {
     "text": {
       "tab": "Esenzioni",
       "no_employment": "Ancora nessun impiego. Aggiungine prima uno, poi le rinunce.",

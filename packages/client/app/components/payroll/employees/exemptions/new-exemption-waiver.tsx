@@ -3,7 +3,7 @@ import { Navigate, type NavigateProps } from "react-router";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { buildUseNewExemptionWaiverAction } from "~/context/form/new-exemption-waiver.form";
-import { ExemptionWaiverForm } from "~/components/payroll/employees/retirement/exemption-waiver-form";
+import { ExemptionWaiverForm } from "~/components/payroll/employees/exemptions/exemption-waiver-form";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useActionWithNotifyError } from "~/kit/data/form.hooks";
 
@@ -24,7 +24,7 @@ export const NewExemptionWaiver = ({
 
   const createAction = useActionWithNotifyError({
     action: buildUseNewExemptionWaiverAction({ employmentId: employment.id }),
-    errorMsg: i18n.retirement.toast.create_error,
+    errorMsg: i18n.exemptions.toast.create_error,
   });
 
   const [state, onAction, pending] = useActionState<FormState, FormData>(
@@ -45,9 +45,9 @@ export const NewExemptionWaiver = ({
       onAction={onAction}
       pending={pending}
       texts={{
-        title: i18n.retirement.action.add,
-        submit: i18n.retirement.action.add,
-        submitting: i18n.retirement.state.adding,
+        title: i18n.exemptions.action.add,
+        submit: i18n.exemptions.action.add,
+        submitting: i18n.exemptions.state.adding,
       }}
     />
   );

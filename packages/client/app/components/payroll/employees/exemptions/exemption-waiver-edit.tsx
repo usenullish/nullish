@@ -3,7 +3,7 @@ import { Navigate, type NavigateProps } from "react-router";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { buildUseExemptionWaiverEditAction } from "~/context/form/exemption-waiver-edit.form";
-import { ExemptionWaiverForm } from "~/components/payroll/employees/retirement/exemption-waiver-form";
+import { ExemptionWaiverForm } from "~/components/payroll/employees/exemptions/exemption-waiver-form";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useActionWithNotifyError } from "~/kit/data/form.hooks";
 
@@ -26,7 +26,7 @@ export const ExemptionWaiverEdit = ({
 
   const editAction = useActionWithNotifyError({
     action: buildUseExemptionWaiverEditAction({ id: waiver.id }),
-    errorMsg: i18n.retirement.toast.update_error,
+    errorMsg: i18n.exemptions.toast.update_error,
   });
 
   const [state, onAction, pending] = useActionState<FormState, FormData>(
@@ -48,7 +48,7 @@ export const ExemptionWaiverEdit = ({
       onAction={onAction}
       pending={pending}
       texts={{
-        title: i18n.retirement.text.edit,
+        title: i18n.exemptions.text.edit,
         submit: i18n.core.action.save,
         submitting: i18n.core.state.saving,
       }}

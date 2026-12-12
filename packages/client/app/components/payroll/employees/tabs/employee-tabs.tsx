@@ -40,9 +40,9 @@ export const EmployeeTabs = () => {
       label: i18n.insurances.text.tab,
     },
     {
-      key: "retirement",
-      path: path.to({ path: `/employees/${employeeId}/retirement` }),
-      label: i18n.retirement.text.tab,
+      key: "exemptions",
+      path: path.to({ path: `/employees/${employeeId}/exemptions` }),
+      label: i18n.exemptions.text.tab,
     },
   ];
 
