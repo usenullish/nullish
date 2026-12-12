@@ -10,7 +10,7 @@ import { StatutoryAgesServer } from "~/context/server/statutory-ages.server";
 import { IndividualContributionAmountsServer } from "~/context/server/employments+individual-contribution-amounts.server";
 import { ContributionRateSummariesServer } from "~/context/server/contribution-rate-summaries.server";
 import { ContributionRateType } from "@usenullish/nullish-schema/composites";
-import { ExemptionWaiverType, OrganizationContribution } from "@usenullish/nullish-schema/db";
+import { OrganizationContribution } from "@usenullish/nullish-schema/db";
 import type { Insurance } from "~/context/form/new-insurance.form";
 
 type ContributionRateSummary =
@@ -122,12 +122,7 @@ export const loadEmploymentExemptionWaivers = async (args: LoaderFunctionArgs) =
 
   return {
     employment,
-    waivers: isNullish(waivers)
-      ? waivers
-      : {
-          ...waivers,
-          data: waivers.data.filter(({ type }) => type === ExemptionWaiverType.RETIREE),
-        },
+    waivers,
     ages,
     currentYear,
   };

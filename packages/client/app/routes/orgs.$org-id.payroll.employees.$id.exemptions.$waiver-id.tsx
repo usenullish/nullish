@@ -1,8 +1,8 @@
-import type { Route } from "./+types/orgs.$org-id.payroll.employees.$id.retirement.new";
+import type { Route } from "./+types/orgs.$org-id.payroll.employees.$id.exemptions.$waiver-id";
 import { loadEmploymentExemptionWaivers } from "~/context/loaders/employment.loader.server";
 import { isNullish } from "@usenullish/nullish-common";
 import { Navigate } from "react-router";
-import { NewExemptionWaiver } from "~/components/payroll/employees/retirement/new-exemption-waiver";
+import { ExemptionWaiverEdit } from "~/components/payroll/employees/exemptions/exemption-waiver-edit";
 import { useEmployee } from "~/context/contexts/employee.context";
 import { useOrganization } from "~/context/contexts/organization.context";
 import type { RouteHandle } from "~/kit/router/route-handle";
@@ -13,9 +13,9 @@ export const handle: RouteHandle = {
   breadcrumb: {
     back: ({ organizationId, params }) =>
       PayrollPath.create({ organizationId }).to({
-        path: `/employees/${params.id ?? ""}/retirement`,
+        path: `/employees/${params.id ?? ""}/exemptions`,
       }),
-    label: ({ i18n }) => i18n.retirement.action.add,
+    label: ({ i18n }) => i18n.exemptions.text.edit,
   },
 };
 
@@ -23,30 +23,33 @@ export const loader = async (args: Route.LoaderArgs) => {
   return await loadEmploymentExemptionWaivers(args);
 };
 
-// /orgs/:orgId/payroll/employees/:id/retirement/new
-const NewExemptionWaiverPage = ({ loaderData }: Route.ComponentProps) => {
+// /orgs/:orgId/payroll/employees/:id/exemptions/:waiverId
+const ExemptionWaiverPage = ({ loaderData, params }: Route.ComponentProps) => {
   const organization = useOrganization();
   const employee = useEmployee();
 
-  const retirementPath = PayrollPath.create({ organizationId: organization.id }).to({
-    path: `/employees/${employee.id}/retirement`,
+  const exemptionsPath = PayrollPath.create({ organizationId: organization.id }).to({
+    path: `/employees/${employee.id}/exemptions`,
   });
 
   const { employment, waivers, ages, currentYear } = loaderData;
 
-  if (isNullish(employment)) {
-    return <Navigate to={retirementPath} replace />;
+  const waiver = waivers?.data.find(({ id }) => id === params["waiver-id"]);
+
+  if (isNullish(employment) || isNullish(waiver)) {
+    return <Navigate to={exemptionsPath} replace />;
   }
 
   return (
-    <NewExemptionWaiver
+    <ExemptionWaiverEdit
+      waiver={waiver}
       employment={employment}
       waivers={waivers?.data ?? []}
       ages={ages?.data ?? []}
       currentYear={currentYear}
-      redirectTo={{ to: retirementPath }}
+      redirectTo={{ to: exemptionsPath }}
     />
   );
 };
 
-export default NewExemptionWaiverPage;
+export default ExemptionWaiverPage;

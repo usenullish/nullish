@@ -1,5 +1,5 @@
 import type { Api } from "@usenullish/nullish-schema/server";
-import { ExemptionWaiverActions } from "~/components/payroll/employees/retirement/exemption-waiver-actions";
+import { ExemptionWaiverActions } from "~/components/payroll/employees/exemptions/exemption-waiver-actions";
 import {
   Table,
   TableBody,
@@ -21,6 +21,7 @@ export const ExemptionWaiversTable = ({
     <Table>
       <TableHeader>
         <TableRow>
+          <TableHead>{i18n.core.label.type}</TableHead>
           <TableHead>{i18n.core.label.start}</TableHead>
           <TableHead>{i18n.core.label.end}</TableHead>
           <TableHead className="w-px" />
@@ -30,8 +31,8 @@ export const ExemptionWaiversTable = ({
       <TableBody>
         {waivers.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={3} className="text-muted-foreground">
-              {i18n.retirement.text.empty}
+            <TableCell colSpan={4} className="text-muted-foreground">
+              {i18n.exemptions.text.empty}
             </TableCell>
           </TableRow>
         ) : (
@@ -39,8 +40,9 @@ export const ExemptionWaiversTable = ({
             .toSorted((a, b) => b.startYear - a.startYear)
             .map((waiver) => (
               <TableRow key={waiver.id}>
+                <TableCell>{i18n.exemptions.type[waiver.type]}</TableCell>
                 <TableCell className="tabular-nums">{waiver.startYear}</TableCell>
-                <TableCell className="tabular-nums">{waiver.endYear ?? "—"}</TableCell>
+                <TableCell className="tabular-nums">{waiver.endYear ?? ""}</TableCell>
                 <TableCell className="w-px">
                   <ExemptionWaiverActions waiver={waiver} />
                 </TableCell>
