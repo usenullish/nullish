@@ -4,7 +4,7 @@ import { SQL as BunSQL } from "bun";
 import type { Nullable } from "@usenullish/nullish-common";
 import { envDbUrl } from "@usenullish/nullish-env";
 import { ContributionPayer, DbSchema } from "@usenullish/nullish-schema/db";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import {
   changePosition,
   createBatch,
@@ -18,6 +18,7 @@ import {
   resetDb,
   seedUser,
   wageTypeIdByCode,
+  TEST_USER_ID,
 } from "../../../../_test-utils";
 import {
   listBatchWages,
@@ -34,6 +35,7 @@ const march = { startOn: new Date("2026-03-01"), endOn: new Date("2026-03-31") }
 
 const payslipLines = DbSchema.Payroll.Payslips.PayslipLinesSchema;
 const employments = DbSchema.Payroll.Employments.EmploymentsSchema;
+const employees = DbSchema.Payroll.Employees.EmployeesSchema;
 const statutoryContributionRates =
   DbSchema.Payroll.StatutoryContributionRates.StatutoryContributionRatesSchema;
 
@@ -1070,13 +1072,18 @@ describe("drafts helpers", () => {
 
   describe("listPayslipStatutoryContributions", () => {
     const list = ({ payslipIds }: { payslipIds: [string, ...string[]] }) =>
-      db.transaction((tx) => listPayslipStatutoryContributions({ tx, payslipIds }));
+      db.transaction(async (tx) => {
+        await tx.execute(sql`SELECT auth.set_current_user_id(${TEST_USER_ID})`);
+        return listPayslipStatutoryContributions({ tx, payslipIds });
+      });
 
     const draftPayslip = async ({
       startOn = march.startOn,
       endOn = march.endOn,
     }: { startOn?: Date; endOn?: Date } = {}) => {
-      const { employmentId, positionId } = await hire({ startOn: new Date("2024-01-01") });
+      const { employeeId, employmentId, positionId } = await hire({
+        startOn: new Date("2024-01-01"),
+      });
       const payslipId = await createPayslip({
         db,
         organizationId,
@@ -1086,8 +1093,11 @@ describe("drafts helpers", () => {
         startOn,
         endOn,
       });
-      return { employmentId, payslipId };
+      return { employeeId, employmentId, payslipId };
     };
+
+    const setBornOn = ({ employeeId, bornOn }: { employeeId: string; bornOn: Date }) =>
+      db.update(employees).set({ bornOn }).where(eq(employees.id, employeeId));
 
     const addLine = async ({
       payslipId,
@@ -1201,6 +1211,33 @@ describe("drafts helpers", () => {
           ...(await rateIdsStartingOn(new Date("2016-01-01"))),
         ].toSorted(),
       );
+    });
+
+    test("returns nothing before the 1st of January after the employee turns 17", async () => {
+      const { employeeId, payslipId } = await draftPayslip();
+      await setBornOn({ employeeId, bornOn: new Date("2009-01-01") });
+      await addLine({ payslipId });
+
+      expect(await list({ payslipIds: [payslipId] })).toEqual([]);
+    });
+
+    test("returns the contributions from the 1st of January after the employee turns 17", async () => {
+      const { employeeId, payslipId } = await draftPayslip({
+        startOn: new Date("2027-01-01"),
+        endOn: new Date("2027-01-31"),
+      });
+      await setBornOn({ employeeId, bornOn: new Date("2009-12-31") });
+      await addLine({ payslipId });
+
+      expect(await basesOf({ payslipId })).toEqual([600_000n]);
+    });
+
+    test("returns the contributions of an employee who turned 17 on the last day of last year", async () => {
+      const { employeeId, payslipId } = await draftPayslip();
+      await setBornOn({ employeeId, bornOn: new Date("2008-12-31") });
+      await addLine({ payslipId });
+
+      expect(await basesOf({ payslipId })).toEqual([600_000n]);
     });
 
     test("returns the bases of every given payslip", async () => {

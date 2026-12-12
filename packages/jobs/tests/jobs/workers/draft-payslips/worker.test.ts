@@ -40,6 +40,7 @@ const statutoryContributions = DbSchema.Payroll.Payslips.PayslipStatutoryContrib
 const statutoryContributionRates =
   DbSchema.Payroll.StatutoryContributionRates.StatutoryContributionRatesSchema;
 const employments = DbSchema.Payroll.Employments.EmploymentsSchema;
+const employees = DbSchema.Payroll.Employees.EmployeesSchema;
 const accountingSettings = DbSchema.Core.Accounting.AccountingSettingsSchema;
 
 describe("DraftPayslipsWorker", () => {
@@ -938,6 +939,19 @@ describe("DraftPayslipsWorker", () => {
         .update(employments)
         .set({ statutoryContributionsExempt: true })
         .where(eq(employments.id, employmentId));
+
+      await draft();
+
+      expect(await contributionsOfEmployment(employmentId)).toEqual([]);
+    });
+
+    test("adds nothing before the 1st of January after the employee turns 17", async () => {
+      const { employeeId, employmentId } = await hire();
+      await db
+        .update(employees)
+        .set({ bornOn: new Date("2009-01-01") })
+        .where(eq(employees.id, employeeId));
+      await createWage({ db, organizationId, employmentId, wageTypeId: monthlySalaryId });
 
       await draft();
 
