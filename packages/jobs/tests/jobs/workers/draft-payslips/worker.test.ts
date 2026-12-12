@@ -958,6 +958,33 @@ describe("DraftPayslipsWorker", () => {
       expect(await contributionsOfEmployment(employmentId)).toEqual([]);
     });
 
+    test("adds no ALV from the month after the employee retires", async () => {
+      const { employeeId, employmentId } = await hire();
+      await db
+        .update(employees)
+        .set({ bornOn: new Date("1961-02-28") })
+        .where(eq(employees.id, employeeId));
+      await createWage({ db, organizationId, employmentId, wageTypeId: monthlySalaryId });
+
+      await draft();
+
+      expect(
+        (await contributionsOfEmployment(employmentId)).map(({ contribution, payer }) => ({
+          contribution,
+          payer,
+        })),
+      ).toEqual([
+        {
+          contribution: StatutoryContribution.SOCIAL_SECURITY,
+          payer: PayslipContributionPayer.EMPLOYEE,
+        },
+        {
+          contribution: StatutoryContribution.SOCIAL_SECURITY,
+          payer: PayslipContributionPayer.EMPLOYER,
+        },
+      ]);
+    });
+
     test("uses the rates valid at the end of the payslip", async () => {
       const decemberBatchId = await createBatch({
         db,

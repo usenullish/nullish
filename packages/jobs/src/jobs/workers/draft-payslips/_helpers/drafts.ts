@@ -2,6 +2,7 @@ import { selectMany, type Tx } from "@usenullish/nullish-db";
 import {
   DbSchema,
   DbView,
+  StatutoryContribution,
   WageTypeContribution,
   WageTypeKind,
 } from "@usenullish/nullish-schema/db";
@@ -14,7 +15,9 @@ import {
   gte,
   inArray,
   isNull,
+  lt,
   lte,
+  ne,
   notExists,
   or,
   type SQL,
@@ -272,10 +275,12 @@ export const listPayslipIndividualContributionAmounts = async ({
   return rows.map((row) => PayslipIndividualContributionAmountSchema.parse(row));
 };
 
-// The statutory contributions of the payslips: one for the AHV/IV/EO and one for the ALV, each with its
-// rate on the last day of the payslip and the salary it applies to, the lines subject to the AHV minus
-// the deductions subject to the AHV. None for an employment exempt from these contributions, nor
-// before the employee owes them, i.e. the 1st of January after they turn 17.
+// The statutory contributions of the payslips:
+// - one for the AHV/IV/EO and one for the ALV, each with its rate on the last day of the payslip;
+// - on the lines subject to the AHV, minus the deductions subject to the AHV;
+// - none for an employment exempt from these contributions;
+// - none before the 1st of January after the employee turns 17;
+// - no ALV from the month after the employee retires.
 // Swissdec ELM 6.0.1, Kap. 8.1 AHV/ALV, Kap. 8.1.1 AHV-/ALV-Beitragspflicht and Kap. 5.1.2
 // Beitragspflicht
 export const listPayslipStatutoryContributions = async ({
@@ -285,6 +290,14 @@ export const listPayslipStatutoryContributions = async ({
   tx: Tx;
   payslipIds: PayslipIds;
 }): Promise<PayslipStatutoryContribution[]> => {
+  const alvWhere = or(
+    ne(statutoryContributionRatesTable.contribution, StatutoryContribution.UNEMPLOYMENT_INSURANCE),
+    lt(
+      payslipsTable.endOn,
+      sql`date_trunc('month', ${employeeAgesView.retiresOn}) + interval '1 month'`,
+    ),
+  );
+
   const rows = await tx
     .select({
       organizationId: payslipsTable.organizationId,
@@ -328,7 +341,7 @@ export const listPayslipStatutoryContributions = async ({
         eq(wageTypeContributionsTable.contribution, WageTypeContribution.SOCIAL_SECURITY),
       ),
     )
-    .where(inArray(payslipsTable.id, payslipIds))
+    .where(and(inArray(payslipsTable.id, payslipIds), alvWhere))
     .groupBy(payslipsTable.id, statutoryContributionRatesTable.id);
 
   return rows.map((row) => PayslipStatutoryContributionSchema.parse(row));

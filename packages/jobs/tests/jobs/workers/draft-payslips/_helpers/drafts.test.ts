@@ -3,8 +3,8 @@ import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
 import type { Nullable } from "@usenullish/nullish-common";
 import { envDbUrl } from "@usenullish/nullish-env";
-import { ContributionPayer, DbSchema } from "@usenullish/nullish-schema/db";
-import { eq } from "drizzle-orm";
+import { ContributionPayer, DbSchema, StatutoryContribution } from "@usenullish/nullish-schema/db";
+import { eq, inArray } from "drizzle-orm";
 import {
   changePosition,
   createBatch,
@@ -1234,6 +1234,40 @@ describe("drafts helpers", () => {
       await addLine({ payslipId });
 
       expect(await basesOf({ payslipId })).toEqual([600_000n]);
+    });
+
+    const contributionsOf = async ({ payslipId }: { payslipId: string }) =>
+      (
+        await db
+          .select({ contribution: statutoryContributionRates.contribution })
+          .from(statutoryContributionRates)
+          .where(
+            inArray(
+              statutoryContributionRates.id,
+              (await list({ payslipIds: [payslipId] })).map(({ rate: { id } }) => id),
+            ),
+          )
+      )
+        .map(({ contribution }) => contribution)
+        .toSorted();
+
+    test("returns the ALV in the month the employee retires", async () => {
+      const { employeeId, payslipId } = await draftPayslip();
+      await setBornOn({ employeeId, bornOn: new Date("1961-03-10") });
+      await addLine({ payslipId });
+
+      expect(await contributionsOf({ payslipId })).toEqual([
+        StatutoryContribution.SOCIAL_SECURITY,
+        StatutoryContribution.UNEMPLOYMENT_INSURANCE,
+      ]);
+    });
+
+    test("leaves out the ALV from the month after the employee retires", async () => {
+      const { employeeId, payslipId } = await draftPayslip();
+      await setBornOn({ employeeId, bornOn: new Date("1961-02-28") });
+      await addLine({ payslipId });
+
+      expect(await contributionsOf({ payslipId })).toEqual([StatutoryContribution.SOCIAL_SECURITY]);
     });
 
     test("returns the bases of every given payslip", async () => {
