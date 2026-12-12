@@ -9,10 +9,10 @@ import {
 import { orgSubscriptionIsValid, userBelongsToOrg } from "../../schemas/_policies";
 import { EmployeeAgesView } from "./employee-ages";
 
-// For each payslip, whether the employee pays the AHV/IV/EO, the ALV, and gets the retiree allowance.
+// For each payslip, whether the employee pays the AHV/IV/EO, the ALV, and gets the retiree exemption.
 // - AHV/IV/EO: from the 1st of January after they turn 17, unless the employment is exempt;
 // - ALV: the same, until the month they retire;
-// - retiree allowance: from the month after they retire, unless they waive it for the year.
+// - retiree exemption: from the month after they retire, unless they waive it for the year.
 // Swissdec ELM 6.0.1, Kap. 8.1.1 AHV-/ALV-Beitragspflicht, Kap. 8.1.5 Rentnerfreibetrag
 //
 // Note: a view, because these rules written in the draft-payslips job make it way too hard to follow.
