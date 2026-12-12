@@ -15,8 +15,8 @@ describe("statutory ages", () => {
       .insert(statutoryAges)
       .values({
         legalSex: LegalSex.FEMALE,
-        startOn: new Date("2000-01-01"),
-        endOn: new Date("2000-12-31"),
+        startOn: new Date("1940-01-01"),
+        endOn: new Date("1940-12-31"),
         contributionStartAgeMonths: 204,
         retirementAgeMonths: 756,
         ...values,
@@ -27,7 +27,7 @@ describe("statutory ages", () => {
     insertAges(values).catch((e: unknown) => e);
 
   afterAll(async () => {
-    await db.delete(statutoryAges).where(lt(statutoryAges.startOn, new Date("2005-01-01")));
+    await db.delete(statutoryAges).where(lt(statutoryAges.startOn, new Date("1948-01-01")));
     await client.close();
   });
 
@@ -47,7 +47,7 @@ describe("statutory ages", () => {
       expect(rows).toEqual([
         {
           legalSex: LegalSex.FEMALE,
-          startOn: new Date("2005-01-01"),
+          startOn: new Date("1948-01-01"),
           endOn: new Date("2024-12-31"),
           contributionStartAgeMonths: 204,
           retirementAgeMonths: 768,
@@ -82,7 +82,7 @@ describe("statutory ages", () => {
         },
         {
           legalSex: LegalSex.MALE,
-          startOn: new Date("2005-01-01"),
+          startOn: new Date("1948-01-01"),
           endOn: null,
           contributionStartAgeMonths: 204,
           retirementAgeMonths: 780,
@@ -111,7 +111,7 @@ describe("statutory ages", () => {
     test("rejects ages ending before they start", async () => {
       expect(
         causeMessage(
-          await errorOf({ startOn: new Date("1999-01-01"), endOn: new Date("1998-12-31") }),
+          await errorOf({ startOn: new Date("1939-01-01"), endOn: new Date("1938-12-31") }),
         ),
       ).toContain("statutory_ages_end_after_start");
     });
@@ -120,8 +120,8 @@ describe("statutory ages", () => {
       expect(
         causeMessage(
           await errorOf({
-            startOn: new Date("1998-01-01"),
-            endOn: new Date("1998-12-31"),
+            startOn: new Date("1938-01-01"),
+            endOn: new Date("1938-12-31"),
             contributionStartAgeMonths: -1,
           }),
         ),
@@ -132,8 +132,8 @@ describe("statutory ages", () => {
       expect(
         causeMessage(
           await errorOf({
-            startOn: new Date("1997-01-01"),
-            endOn: new Date("1997-12-31"),
+            startOn: new Date("1937-01-01"),
+            endOn: new Date("1937-12-31"),
             contributionStartAgeMonths: 756,
           }),
         ),
@@ -142,8 +142,8 @@ describe("statutory ages", () => {
 
     test("accepts contributions owed from birth", async () => {
       const [row] = await insertAges({
-        startOn: new Date("1996-01-01"),
-        endOn: new Date("1996-12-31"),
+        startOn: new Date("1936-01-01"),
+        endOn: new Date("1936-12-31"),
         contributionStartAgeMonths: 0,
       });
 
