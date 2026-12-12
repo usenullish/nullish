@@ -6,7 +6,7 @@ import { PositionsServer } from "~/context/server/employments+positions.server";
 import { WagesServer } from "~/context/server/employments+wages.server";
 import { EmploymentContributionsServer } from "~/context/server/employments+contributions.server";
 import { ExemptionWaiversServer } from "~/context/server/employments+exemption-waivers.server";
-import { StatutoryAgesServer } from "~/context/server/statutory-ages.server";
+import { EmployeeAgesServer } from "~/context/server/employee-ages.server";
 import { IndividualContributionAmountsServer } from "~/context/server/employments+individual-contribution-amounts.server";
 import { ContributionRateSummariesServer } from "~/context/server/contribution-rate-summaries.server";
 import { ContributionRateType } from "@usenullish/nullish-schema/composites";
@@ -106,7 +106,7 @@ export const loadEmploymentInsurances = async (args: LoaderFunctionArgs) => {
 export const loadEmploymentExemptionWaivers = async (args: LoaderFunctionArgs) => {
   const [employment, ages] = await Promise.all([
     loadLatestEmployment(args),
-    StatutoryAgesServer.create().listAll(args),
+    EmployeeAgesServer.create().getEmployeeAge(args),
   ]);
 
   const currentYear = new Date().getUTCFullYear();

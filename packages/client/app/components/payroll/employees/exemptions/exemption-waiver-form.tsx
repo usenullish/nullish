@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { isNullish, type Nullable } from "@usenullish/nullish-common";
+import { isNullish, type Nullable, type Nullish } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { ExemptionWaiverType } from "@usenullish/nullish-schema/db";
 import { Button } from "~/ui/components/button";
@@ -11,11 +11,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/ui/components/select";
-import { useEmployee } from "~/context/contexts/employee.context";
 import {
   exemptionWaiverEndYears,
   exemptionWaiverStartYears,
-  retirementYear,
 } from "~/components/payroll/employees/exemptions/_exemptions";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
@@ -26,7 +24,7 @@ const toYearOptions = (years: number[]) =>
 export const ExemptionWaiverForm = ({
   employment,
   waivers,
-  ages,
+  employeeAge,
   currentYear,
   waiver,
   onAction,
@@ -35,7 +33,7 @@ export const ExemptionWaiverForm = ({
 }: {
   employment: Api["Employments"]["Client"]["GetEmploymentsResponse"]["data"][number];
   waivers: Api["ExemptionWaivers"]["Client"]["ExemptionWaiver"][];
-  ages: Api["StatutoryAges"]["Client"]["StatutoryAge"][];
+  employeeAge: Nullish<Api["EmployeeAges"]["Client"]["EmployeeAge"]>;
   currentYear: number;
   waiver?: Api["ExemptionWaivers"]["Client"]["ExemptionWaiver"];
   onAction: (payload: FormData) => void;
@@ -43,13 +41,12 @@ export const ExemptionWaiverForm = ({
   texts: { title: string; submit: string; submitting: string };
 }) => {
   const { i18n } = useI18n();
-  const employee = useEmployee();
 
   const typeId = useId();
   const startYearId = useId();
   const endYearId = useId();
 
-  const retiresIn = retirementYear({ employee, ages });
+  const retiresIn = employeeAge?.retiresOn?.getUTCFullYear();
 
   const othersOf = (otherType: ExemptionWaiverType) =>
     waivers.filter(({ id, type }) => type === otherType && id !== waiver?.id);

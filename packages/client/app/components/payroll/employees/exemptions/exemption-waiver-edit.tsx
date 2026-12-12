@@ -1,6 +1,7 @@
 import { useActionState } from "react";
 import { Navigate, type NavigateProps } from "react-router";
 import type { Api } from "@usenullish/nullish-schema/server";
+import type { Nullish } from "@usenullish/nullish-common";
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { buildUseExemptionWaiverEditAction } from "~/context/form/exemption-waiver-edit.form";
 import { ExemptionWaiverForm } from "~/components/payroll/employees/exemptions/exemption-waiver-form";
@@ -11,14 +12,14 @@ export const ExemptionWaiverEdit = ({
   waiver,
   employment,
   waivers,
-  ages,
+  employeeAge,
   currentYear,
   redirectTo,
 }: {
   waiver: Api["ExemptionWaivers"]["Client"]["ExemptionWaiver"];
   employment: Api["Employments"]["Client"]["GetEmploymentsResponse"]["data"][number];
   waivers: Api["ExemptionWaivers"]["Client"]["ExemptionWaiver"][];
-  ages: Api["StatutoryAges"]["Client"]["StatutoryAge"][];
+  employeeAge: Nullish<Api["EmployeeAges"]["Client"]["EmployeeAge"]>;
   currentYear: number;
   redirectTo: Pick<NavigateProps, "to" | "state">;
 }) => {
@@ -42,7 +43,7 @@ export const ExemptionWaiverEdit = ({
     <ExemptionWaiverForm
       employment={employment}
       waivers={waivers}
-      ages={ages}
+      employeeAge={employeeAge}
       currentYear={currentYear}
       waiver={waiver}
       onAction={onAction}
