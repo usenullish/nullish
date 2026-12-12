@@ -20,6 +20,11 @@ interface Views {
       Select: z.infer<typeof ViewsSchema.Ledger.IncomeStatementView.SelectIncomeStatementView>;
     };
   };
+  Payroll: {
+    EmployeeAges: {
+      Select: z.infer<typeof ViewsSchema.Payroll.EmployeeAgesView.SelectEmployeeAgesView>;
+    };
+  };
 }
 
 export type { Views };

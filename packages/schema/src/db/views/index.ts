@@ -5,3 +5,5 @@ export * from "./core/organization-members";
 export * from "./ledger/account-balances";
 export * from "./ledger/balance-sheet";
 export * from "./ledger/income-statement";
+
+export * from "./payroll/employee-ages";

@@ -2,6 +2,7 @@ import * as OrganizationMembersView from "./views/core/organization-members";
 import * as AccountBalancesView from "./views/ledger/account-balances";
 import * as BalanceSheetView from "./views/ledger/balance-sheet";
 import * as IncomeStatementView from "./views/ledger/income-statement";
+import * as EmployeeAgesView from "./views/payroll/employee-ages";
 
 const DbView = {
   Core: {
@@ -11,6 +12,9 @@ const DbView = {
     AccountBalances: AccountBalancesView,
     BalanceSheet: BalanceSheetView,
     IncomeStatement: IncomeStatementView,
+  },
+  Payroll: {
+    EmployeeAges: EmployeeAgesView,
   },
 };
 
