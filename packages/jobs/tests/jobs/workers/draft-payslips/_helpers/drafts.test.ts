@@ -795,11 +795,25 @@ describe("drafts helpers", () => {
     const list = ({ payslipIds }: { payslipIds: [string, ...string[]] }) =>
       db.transaction((tx) => listPayslipWages({ tx, payslipIds }));
 
+    type WageValues = { startOn?: Date; endOn?: Nullable<Date>; unitPrice?: bigint };
+
     const draftPayslip = async ({
+      wages = [],
       startOn = march.startOn,
       endOn = march.endOn,
-    }: { startOn?: Date; endOn?: Date } = {}) => {
+    }: { wages?: WageValues[]; startOn?: Date; endOn?: Date } = {}) => {
       const { employmentId, positionId } = await hire();
+      for (const wage of wages) {
+        await createWage({
+          db,
+          organizationId,
+          employmentId,
+          wageTypeId: monthlySalaryId,
+          startOn: wage.startOn ?? new Date("2025-01-01"),
+          endOn: wage.endOn ?? null,
+          unitPrice: wage.unitPrice,
+        });
+      }
       const payslipId = await createPayslip({
         db,
         organizationId,
@@ -809,29 +823,8 @@ describe("drafts helpers", () => {
         startOn,
         endOn,
       });
-      return { employmentId, payslipId };
+      return { employmentId, positionId, payslipId };
     };
-
-    const addWage = ({
-      employmentId,
-      startOn = new Date("2025-01-01"),
-      endOn = null,
-      unitPrice,
-    }: {
-      employmentId: string;
-      startOn?: Date;
-      endOn?: Nullable<Date>;
-      unitPrice?: bigint;
-    }) =>
-      createWage({
-        db,
-        organizationId,
-        employmentId,
-        wageTypeId: monthlySalaryId,
-        startOn,
-        endOn,
-        unitPrice,
-      });
 
     const daysOf = async ({ payslipId }: { payslipId: string }) =>
       (await list({ payslipIds: [payslipId] })).map(({ days }) => days);
@@ -844,7 +837,7 @@ describe("drafts helpers", () => {
 
     test("returns the wage with its values and the days of the payslip", async () => {
       const childAllowanceId = await wageTypeIdByCode({ db, organizationId, code: "3000" });
-      const { employmentId, payslipId } = await draftPayslip();
+      const { employmentId, positionId } = await hire();
       await createWage({
         db,
         organizationId,
@@ -853,6 +846,13 @@ describe("drafts helpers", () => {
         startOn: new Date("2025-06-01"),
         quantity: 2,
         unitPrice: 21_500n,
+      });
+      const payslipId = await createPayslip({
+        db,
+        organizationId,
+        batchId: await createBatch({ db, organizationId }),
+        employmentId,
+        positionId,
       });
 
       expect(await list({ payslipIds: [payslipId] })).toEqual([
@@ -865,9 +865,12 @@ describe("drafts helpers", () => {
     });
 
     test("returns both wages of a raise during the month with their days", async () => {
-      const { employmentId, payslipId } = await draftPayslip();
-      await addWage({ employmentId, endOn: new Date("2026-03-19") });
-      await addWage({ employmentId, startOn: new Date("2026-03-20"), unitPrice: 660_000n });
+      const { payslipId } = await draftPayslip({
+        wages: [
+          { endOn: new Date("2026-03-19") },
+          { startOn: new Date("2026-03-20"), unitPrice: 660_000n },
+        ],
+      });
 
       expect(await daysOf({ payslipId })).toEqual([
         { startOn: new Date("2026-03-01"), endOn: new Date("2026-03-19") },
@@ -876,8 +879,10 @@ describe("drafts helpers", () => {
     });
 
     test("starts the days on the start of a payslip during the month", async () => {
-      const { employmentId, payslipId } = await draftPayslip({ startOn: new Date("2026-03-15") });
-      await addWage({ employmentId });
+      const { payslipId } = await draftPayslip({
+        wages: [{}],
+        startOn: new Date("2026-03-15"),
+      });
 
       expect(await daysOf({ payslipId })).toEqual([
         { startOn: new Date("2026-03-15"), endOn: new Date("2026-03-31") },
@@ -885,8 +890,7 @@ describe("drafts helpers", () => {
     });
 
     test("ends the days on the end of a payslip during the month", async () => {
-      const { employmentId, payslipId } = await draftPayslip({ endOn: new Date("2026-03-10") });
-      await addWage({ employmentId });
+      const { payslipId } = await draftPayslip({ wages: [{}], endOn: new Date("2026-03-10") });
 
       expect(await daysOf({ payslipId })).toEqual([
         { startOn: new Date("2026-03-01"), endOn: new Date("2026-03-10") },
@@ -894,8 +898,7 @@ describe("drafts helpers", () => {
     });
 
     test("returns a single day for a wage starting on the last day of the payslip", async () => {
-      const { employmentId, payslipId } = await draftPayslip();
-      await addWage({ employmentId, startOn: new Date("2026-03-31") });
+      const { payslipId } = await draftPayslip({ wages: [{ startOn: new Date("2026-03-31") }] });
 
       expect(await daysOf({ payslipId })).toEqual([
         { startOn: new Date("2026-03-31"), endOn: new Date("2026-03-31") },
@@ -903,8 +906,7 @@ describe("drafts helpers", () => {
     });
 
     test("returns a single day for a wage ending on the first day of the payslip", async () => {
-      const { employmentId, payslipId } = await draftPayslip();
-      await addWage({ employmentId, endOn: new Date("2026-03-01") });
+      const { payslipId } = await draftPayslip({ wages: [{ endOn: new Date("2026-03-01") }] });
 
       expect(await daysOf({ payslipId })).toEqual([
         { startOn: new Date("2026-03-01"), endOn: new Date("2026-03-01") },
@@ -912,35 +914,29 @@ describe("drafts helpers", () => {
     });
 
     test("skips a wage outside the payslip", async () => {
-      const { employmentId, payslipId } = await draftPayslip({ startOn: new Date("2026-03-15") });
-      await addWage({
-        employmentId,
-        startOn: new Date("2026-03-01"),
-        endOn: new Date("2026-03-10"),
+      const { payslipId } = await draftPayslip({
+        wages: [{ startOn: new Date("2026-03-01"), endOn: new Date("2026-03-10") }],
+        startOn: new Date("2026-03-15"),
       });
 
       expect(await list({ payslipIds: [payslipId] })).toEqual([]);
     });
 
     test("skips a wage ending on the day before the payslip", async () => {
-      const { employmentId, payslipId } = await draftPayslip();
-      await addWage({ employmentId, endOn: new Date("2026-02-28") });
+      const { payslipId } = await draftPayslip({ wages: [{ endOn: new Date("2026-02-28") }] });
 
       expect(await list({ payslipIds: [payslipId] })).toEqual([]);
     });
 
     test("skips a wage starting on the day after the payslip", async () => {
-      const { employmentId, payslipId } = await draftPayslip();
-      await addWage({ employmentId, startOn: new Date("2026-04-01") });
+      const { payslipId } = await draftPayslip({ wages: [{ startOn: new Date("2026-04-01") }] });
 
       expect(await list({ payslipIds: [payslipId] })).toEqual([]);
     });
 
     test("returns the wages of every given payslip", async () => {
-      const first = await draftPayslip();
-      const second = await draftPayslip();
-      await addWage({ employmentId: first.employmentId });
-      await addWage({ employmentId: second.employmentId });
+      const first = await draftPayslip({ wages: [{}] });
+      const second = await draftPayslip({ wages: [{}] });
 
       const wages = await list({ payslipIds: [first.payslipId, second.payslipId] });
 
@@ -950,10 +946,8 @@ describe("drafts helpers", () => {
     });
 
     test("skips the wages of the payslips not given", async () => {
-      const first = await draftPayslip();
-      const second = await draftPayslip();
-      await addWage({ employmentId: first.employmentId });
-      await addWage({ employmentId: second.employmentId });
+      const first = await draftPayslip({ wages: [{}] });
+      await draftPayslip({ wages: [{}] });
 
       const wages = await list({ payslipIds: [first.payslipId] });
 
