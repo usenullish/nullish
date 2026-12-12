@@ -3,6 +3,8 @@ import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
 import type { Nullable } from "@usenullish/nullish-common";
 import { envDbUrl } from "@usenullish/nullish-env";
+import { ContributionPayer, DbSchema } from "@usenullish/nullish-schema/db";
+import { eq } from "drizzle-orm";
 import {
   changePosition,
   createBatch,
@@ -21,6 +23,7 @@ import {
   listBatchWages,
   listEmploymentsToDraft,
   listPayslipIndividualContributionAmounts,
+  listPayslipStatutoryContributions,
   listPayslipWages,
 } from "../../../../../src/jobs/workers/draft-payslips/_helpers/drafts";
 
@@ -28,6 +31,11 @@ const client = new BunSQL(envDbUrl());
 const db = drizzle({ client });
 
 const march = { startOn: new Date("2026-03-01"), endOn: new Date("2026-03-31") };
+
+const payslipLines = DbSchema.Payroll.Payslips.PayslipLinesSchema;
+const employments = DbSchema.Payroll.Employments.EmploymentsSchema;
+const statutoryContributionRates =
+  DbSchema.Payroll.StatutoryContributionRates.StatutoryContributionRatesSchema;
 
 describe("drafts helpers", () => {
   let organizationId: string;
@@ -1057,6 +1065,165 @@ describe("drafts helpers", () => {
       await addAmount({ employmentId: second.employmentId });
 
       expect(await listedAmountIds({ payslipIds: [first.payslipId] })).toEqual([firstId]);
+    });
+  });
+
+  describe("listPayslipStatutoryContributions", () => {
+    const list = ({ payslipIds }: { payslipIds: [string, ...string[]] }) =>
+      db.transaction((tx) => listPayslipStatutoryContributions({ tx, payslipIds }));
+
+    const draftPayslip = async ({
+      startOn = march.startOn,
+      endOn = march.endOn,
+    }: { startOn?: Date; endOn?: Date } = {}) => {
+      const { employmentId, positionId } = await hire({ startOn: new Date("2024-01-01") });
+      const payslipId = await createPayslip({
+        db,
+        organizationId,
+        batchId: await createBatch({ db, organizationId, startOn, endOn }),
+        employmentId,
+        positionId,
+        startOn,
+        endOn,
+      });
+      return { employmentId, payslipId };
+    };
+
+    const addLine = async ({
+      payslipId,
+      code = "1000",
+      unitPrice = 600_000n,
+    }: {
+      payslipId: string;
+      code?: string;
+      unitPrice?: bigint;
+    }) =>
+      db.insert(payslipLines).values({
+        organizationId,
+        payslipId,
+        wageTypeId: await wageTypeIdByCode({ db, organizationId, code }),
+        quantity: 1,
+        unitPrice,
+      });
+
+    const rateIdsStartingOn = async (startOn: Date) =>
+      (
+        await db
+          .select({ id: statutoryContributionRates.id })
+          .from(statutoryContributionRates)
+          .where(eq(statutoryContributionRates.startOn, startOn))
+      ).map(({ id }) => id);
+
+    const basesOf = async ({ payslipId }: { payslipId: string }) => [
+      ...new Set((await list({ payslipIds: [payslipId] })).map(({ base }) => base)),
+    ];
+
+    test("returns nothing without lines", async () => {
+      const { payslipId } = await draftPayslip();
+
+      expect(await list({ payslipIds: [payslipId] })).toEqual([]);
+    });
+
+    test("returns the base of the payslip for each rate", async () => {
+      const { payslipId } = await draftPayslip();
+      await addLine({ payslipId });
+
+      const contributions = await list({ payslipIds: [payslipId] });
+
+      expect(contributions).toHaveLength(2);
+      expect(contributions.map(({ rate: { id } }) => id).toSorted()).toEqual(
+        (await rateIdsStartingOn(new Date("2025-01-01"))).toSorted(),
+      );
+      for (const contribution of contributions) {
+        expect(contribution).toMatchObject({
+          organizationId,
+          payslipId,
+          rate: { payer: ContributionPayer.EMPLOYEE_AND_EMPLOYER },
+          base: 600_000n,
+        });
+      }
+    });
+
+    test("sums the lines subject to the social security", async () => {
+      const { payslipId } = await draftPayslip();
+      await addLine({ payslipId });
+      await addLine({ payslipId, unitPrice: 100_000n });
+
+      expect(await basesOf({ payslipId })).toEqual([700_000n]);
+    });
+
+    test("leaves out the lines not subject to the social security", async () => {
+      const { payslipId } = await draftPayslip();
+      await addLine({ payslipId });
+      await addLine({ payslipId, code: "3000", unitPrice: 21_500n });
+
+      expect(await basesOf({ payslipId })).toEqual([600_000n]);
+    });
+
+    test("returns nothing with only lines not subject to the social security", async () => {
+      const { payslipId } = await draftPayslip();
+      await addLine({ payslipId, code: "3000" });
+
+      expect(await list({ payslipIds: [payslipId] })).toEqual([]);
+    });
+
+    test("takes a deduction away from the base", async () => {
+      const { payslipId } = await draftPayslip();
+      await addLine({ payslipId });
+      await addLine({ payslipId, code: "2050", unitPrice: 50_000n });
+
+      expect(await basesOf({ payslipId })).toEqual([550_000n]);
+    });
+
+    test("returns nothing for an employment exempt from the statutory contributions", async () => {
+      const { employmentId, payslipId } = await draftPayslip();
+      await addLine({ payslipId });
+      await db
+        .update(employments)
+        .set({ statutoryContributionsExempt: true })
+        .where(eq(employments.id, employmentId));
+
+      expect(await list({ payslipIds: [payslipId] })).toEqual([]);
+    });
+
+    test("returns the rates valid at the end of the payslip", async () => {
+      const { payslipId } = await draftPayslip({
+        startOn: new Date("2024-12-01"),
+        endOn: new Date("2024-12-31"),
+      });
+      await addLine({ payslipId });
+
+      const contributions = await list({ payslipIds: [payslipId] });
+
+      expect(contributions.map(({ rate: { id } }) => id).toSorted()).toEqual(
+        [
+          ...(await rateIdsStartingOn(new Date("2021-01-01"))),
+          ...(await rateIdsStartingOn(new Date("2016-01-01"))),
+        ].toSorted(),
+      );
+    });
+
+    test("returns the bases of every given payslip", async () => {
+      const first = await draftPayslip();
+      const second = await draftPayslip();
+      await addLine({ payslipId: first.payslipId });
+      await addLine({ payslipId: second.payslipId, unitPrice: 700_000n });
+
+      expect(await basesOf({ payslipId: first.payslipId })).toEqual([600_000n]);
+      expect(await basesOf({ payslipId: second.payslipId })).toEqual([700_000n]);
+    });
+
+    test("skips the payslips not given", async () => {
+      const first = await draftPayslip();
+      const second = await draftPayslip();
+      await addLine({ payslipId: first.payslipId });
+      await addLine({ payslipId: second.payslipId });
+
+      const contributions = await list({ payslipIds: [first.payslipId] });
+
+      expect(new Set(contributions.map(({ payslipId }) => payslipId))).toEqual(
+        new Set([first.payslipId]),
+      );
     });
   });
 });

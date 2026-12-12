@@ -11,6 +11,7 @@ import {
   ContributionPeriodicity,
   DbSchema,
   PayslipStatus,
+  StatutoryContribution,
 } from "@usenullish/nullish-schema/db";
 import {
   changePosition,
@@ -35,6 +36,10 @@ const db = drizzle({ client });
 const payslips = DbSchema.Payroll.Payslips.PayslipsSchema;
 const lines = DbSchema.Payroll.Payslips.PayslipLinesSchema;
 const individualContributions = DbSchema.Payroll.Payslips.PayslipIndividualContributionsSchema;
+const statutoryContributions = DbSchema.Payroll.Payslips.PayslipStatutoryContributionsSchema;
+const statutoryContributionRates =
+  DbSchema.Payroll.StatutoryContributionRates.StatutoryContributionRatesSchema;
+const employments = DbSchema.Payroll.Employments.EmploymentsSchema;
 const accountingSettings = DbSchema.Core.Accounting.AccountingSettingsSchema;
 
 describe("DraftPayslipsWorker", () => {
@@ -794,6 +799,215 @@ describe("DraftPayslipsWorker", () => {
 
       expect(await contributionsOfEmployment(employmentId)).toEqual([]);
       expect(await contributionsOfEmployment(otherEmploymentId)).toHaveLength(1);
+    });
+  });
+
+  describe("statutory contributions", () => {
+    const contributionsOfEmployment = async (employmentId: string) => {
+      const payslip = await payslipOfEmployment(employmentId);
+      return await db
+        .select({
+          contribution: statutoryContributionRates.contribution,
+          rateStartOn: statutoryContributionRates.startOn,
+          payer: statutoryContributions.payer,
+          base: statutoryContributions.base,
+          amount: statutoryContributions.amount,
+        })
+        .from(statutoryContributions)
+        .innerJoin(
+          statutoryContributionRates,
+          eq(statutoryContributionRates.id, statutoryContributions.statutoryContributionRateId),
+        )
+        .where(eq(statutoryContributions.payslipId, payslip?.id ?? ""))
+        .orderBy(asc(statutoryContributionRates.contribution), asc(statutoryContributions.payer));
+    };
+
+    const basesOfEmployment = async (employmentId: string) => [
+      ...new Set((await contributionsOfEmployment(employmentId)).map(({ base }) => base)),
+    ];
+
+    test("adds nothing without wages", async () => {
+      const { employmentId } = await hire();
+
+      await draft();
+
+      expect(await contributionsOfEmployment(employmentId)).toEqual([]);
+    });
+
+    test("adds the AHV/IV/EO and the ALV of the employee and the employer on the salary", async () => {
+      const { employmentId } = await hire();
+      await createWage({ db, organizationId, employmentId, wageTypeId: monthlySalaryId });
+
+      await draft();
+
+      expect(
+        (await contributionsOfEmployment(employmentId)).map(
+          ({ contribution, payer, base, amount }) => ({ contribution, payer, base, amount }),
+        ),
+      ).toEqual([
+        {
+          contribution: StatutoryContribution.SOCIAL_SECURITY,
+          payer: PayslipContributionPayer.EMPLOYEE,
+          base: 600_000n,
+          amount: 31_800n,
+        },
+        {
+          contribution: StatutoryContribution.SOCIAL_SECURITY,
+          payer: PayslipContributionPayer.EMPLOYER,
+          base: 600_000n,
+          amount: 31_800n,
+        },
+        {
+          contribution: StatutoryContribution.UNEMPLOYMENT_INSURANCE,
+          payer: PayslipContributionPayer.EMPLOYEE,
+          base: 600_000n,
+          amount: 6_600n,
+        },
+        {
+          contribution: StatutoryContribution.UNEMPLOYMENT_INSURANCE,
+          payer: PayslipContributionPayer.EMPLOYER,
+          base: 600_000n,
+          amount: 6_600n,
+        },
+      ]);
+    });
+
+    test("leaves the wages not subject to the social security out of the base", async () => {
+      const { employmentId } = await hire();
+      const childAllowanceId = await wageTypeIdByCode({ db, organizationId, code: "3000" });
+      await createWage({ db, organizationId, employmentId, wageTypeId: monthlySalaryId });
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: childAllowanceId,
+        unitPrice: 21_500n,
+      });
+
+      await draft();
+
+      expect(await basesOfEmployment(employmentId)).toEqual([600_000n]);
+    });
+
+    test("adds nothing with only wages not subject to the social security", async () => {
+      const { employmentId } = await hire();
+      const childAllowanceId = await wageTypeIdByCode({ db, organizationId, code: "3000" });
+      await createWage({ db, organizationId, employmentId, wageTypeId: childAllowanceId });
+
+      await draft();
+
+      expect(await contributionsOfEmployment(employmentId)).toEqual([]);
+    });
+
+    test("takes a deduction subject to the social security away from the base", async () => {
+      const { employmentId } = await hire();
+      const deductionId = await wageTypeIdByCode({ db, organizationId, code: "2050" });
+      await createWage({ db, organizationId, employmentId, wageTypeId: monthlySalaryId });
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: deductionId,
+        unitPrice: 50_000n,
+      });
+
+      await draft();
+
+      expect(await basesOfEmployment(employmentId)).toEqual([550_000n]);
+    });
+
+    test("adds the salary of the days worked for an entry during the month", async () => {
+      const { employmentId } = await hire({ startOn: new Date("2026-03-16") });
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: monthlySalaryId,
+        startOn: new Date("2026-03-16"),
+      });
+
+      await draft();
+
+      expect(await basesOfEmployment(employmentId)).toEqual([300_000n]);
+    });
+
+    test("adds nothing for an employment exempt from the statutory contributions", async () => {
+      const { employmentId } = await hire();
+      await createWage({ db, organizationId, employmentId, wageTypeId: monthlySalaryId });
+      await db
+        .update(employments)
+        .set({ statutoryContributionsExempt: true })
+        .where(eq(employments.id, employmentId));
+
+      await draft();
+
+      expect(await contributionsOfEmployment(employmentId)).toEqual([]);
+    });
+
+    test("uses the rates valid at the end of the payslip", async () => {
+      const decemberBatchId = await createBatch({
+        db,
+        organizationId,
+        startOn: new Date("2024-12-01"),
+        endOn: new Date("2024-12-31"),
+      });
+      const { employmentId } = await hire({ startOn: new Date("2024-01-01") });
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: monthlySalaryId,
+        startOn: new Date("2024-01-01"),
+      });
+
+      await draft({ id: decemberBatchId });
+
+      expect(
+        (await contributionsOfEmployment(employmentId)).map(({ contribution, rateStartOn }) => ({
+          contribution,
+          rateStartOn,
+        })),
+      ).toEqual([
+        {
+          contribution: StatutoryContribution.SOCIAL_SECURITY,
+          rateStartOn: new Date("2021-01-01"),
+        },
+        {
+          contribution: StatutoryContribution.SOCIAL_SECURITY,
+          rateStartOn: new Date("2021-01-01"),
+        },
+        {
+          contribution: StatutoryContribution.UNEMPLOYMENT_INSURANCE,
+          rateStartOn: new Date("2016-01-01"),
+        },
+        {
+          contribution: StatutoryContribution.UNEMPLOYMENT_INSURANCE,
+          rateStartOn: new Date("2016-01-01"),
+        },
+      ]);
+    });
+
+    test("only adds the contributions of the employment", async () => {
+      const first = await hire();
+      const second = await hire();
+      await createWage({
+        db,
+        organizationId,
+        employmentId: first.employmentId,
+        wageTypeId: monthlySalaryId,
+      });
+      await createWage({
+        db,
+        organizationId,
+        employmentId: second.employmentId,
+        wageTypeId: monthlySalaryId,
+        unitPrice: 700_000n,
+      });
+
+      await draft();
+
+      expect(await basesOfEmployment(first.employmentId)).toEqual([600_000n]);
+      expect(await basesOfEmployment(second.employmentId)).toEqual([700_000n]);
     });
   });
 

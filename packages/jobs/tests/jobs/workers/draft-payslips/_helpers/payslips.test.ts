@@ -1,10 +1,16 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { tryCatch } from "@usenullish/nullish-common";
 import { envDbUrl } from "@usenullish/nullish-env";
-import { BatchStatus, DbSchema, PayslipStatus } from "@usenullish/nullish-schema/db";
+import {
+  BatchStatus,
+  DbSchema,
+  PayslipContributionPayer,
+  PayslipStatus,
+  StatutoryContribution,
+} from "@usenullish/nullish-schema/db";
 import {
   createBatch,
   createEmployee,
@@ -19,6 +25,7 @@ import {
 import {
   getBatch,
   insertPayslipLines,
+  insertPayslipStatutoryContributions,
   insertPayslips,
 } from "../../../../../src/jobs/workers/draft-payslips/_helpers/payslips";
 
@@ -28,6 +35,9 @@ const db = drizzle({ client });
 const batches = DbSchema.Payroll.Batches.BatchesSchema;
 const payslips = DbSchema.Payroll.Payslips.PayslipsSchema;
 const lines = DbSchema.Payroll.Payslips.PayslipLinesSchema;
+const statutoryContributions = DbSchema.Payroll.Payslips.PayslipStatutoryContributionsSchema;
+const statutoryContributionRates =
+  DbSchema.Payroll.StatutoryContributionRates.StatutoryContributionRatesSchema;
 
 describe("payslips helpers", () => {
   let organizationId: string;
@@ -378,6 +388,111 @@ describe("payslips helpers", () => {
 
       expect(result.status).toBe("error");
       expect(await linesOfPayslip(payslipId)).toHaveLength(0);
+    });
+  });
+
+  describe("insertPayslipStatutoryContributions", () => {
+    let payslipId: string;
+    let rateId: string;
+
+    beforeEach(async () => {
+      payslipId = await createPayslip({ db, organizationId, batchId, employmentId, positionId });
+      const [rate] = await db
+        .select({ id: statutoryContributionRates.id })
+        .from(statutoryContributionRates)
+        .where(
+          and(
+            eq(statutoryContributionRates.contribution, StatutoryContribution.SOCIAL_SECURITY),
+            eq(statutoryContributionRates.startOn, new Date("2025-01-01")),
+          ),
+        );
+      rateId = rate?.id ?? "";
+    });
+
+    const contributionValues = ({
+      id = payslipId,
+      payer = PayslipContributionPayer.EMPLOYEE,
+      base = 600_000n,
+    }: { id?: string; payer?: PayslipContributionPayer; base?: bigint } = {}) => ({
+      organizationId,
+      payslipId: id,
+      statutoryContributionRateId: rateId,
+      payer,
+      base,
+    });
+
+    const contributionsOfPayslip = (id: string) =>
+      db
+        .select()
+        .from(statutoryContributions)
+        .where(eq(statutoryContributions.payslipId, id))
+        .orderBy(asc(statutoryContributions.payer));
+
+    test("inserts a contribution with its amount", async () => {
+      await db.transaction((tx) =>
+        insertPayslipStatutoryContributions({ tx, values: [contributionValues()] }),
+      );
+
+      const rows = await contributionsOfPayslip(payslipId);
+      expect(
+        rows.map(({ statutoryContributionRateId, payer, base, amount }) => ({
+          statutoryContributionRateId,
+          payer,
+          base,
+          amount,
+        })),
+      ).toEqual([
+        {
+          statutoryContributionRateId: rateId,
+          payer: PayslipContributionPayer.EMPLOYEE,
+          base: 600_000n,
+          amount: 31_800n,
+        },
+      ]);
+    });
+
+    test("inserts the contributions of the employee and the employer at once", async () => {
+      await db.transaction((tx) =>
+        insertPayslipStatutoryContributions({
+          tx,
+          values: [
+            contributionValues(),
+            contributionValues({ payer: PayslipContributionPayer.EMPLOYER }),
+          ],
+        }),
+      );
+
+      const rows = await contributionsOfPayslip(payslipId);
+      expect(rows.map(({ payer }) => payer)).toEqual([
+        PayslipContributionPayer.EMPLOYEE,
+        PayslipContributionPayer.EMPLOYER,
+      ]);
+    });
+
+    test("rounds the amount in the base currency to 5 Rappen", async () => {
+      await db.transaction((tx) =>
+        insertPayslipStatutoryContributions({
+          tx,
+          values: [contributionValues({ base: 123_456n })],
+        }),
+      );
+
+      const rows = await contributionsOfPayslip(payslipId);
+      expect(rows.map(({ amount }) => amount)).toEqual([6_545n]);
+    });
+
+    test("inserts nothing when one of the contributions is rejected", async () => {
+      const result = await tryCatch(() =>
+        db.transaction((tx) =>
+          insertPayslipStatutoryContributions({
+            tx,
+            values: [contributionValues(), contributionValues({ id: crypto.randomUUID() })],
+          }),
+        ),
+      );
+
+      expect(result.status).toBe("error");
+      expect(await contributionsOfPayslip(payslipId)).toHaveLength(0);
     });
   });
 });
