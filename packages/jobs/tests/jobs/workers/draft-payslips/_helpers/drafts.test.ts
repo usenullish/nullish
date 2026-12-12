@@ -9,6 +9,7 @@ import {
   createEmployee,
   createEmployeeBankRelation,
   createEmployment,
+  createIndividualContributionAmount,
   createOrganization,
   createPayslip,
   createWage,
@@ -19,6 +20,7 @@ import {
 import {
   listBatchWages,
   listEmploymentsToDraft,
+  listPayslipIndividualContributionAmounts,
   listPayslipWages,
 } from "../../../../../src/jobs/workers/draft-payslips/_helpers/drafts";
 
@@ -952,6 +954,109 @@ describe("drafts helpers", () => {
       const wages = await list({ payslipIds: [first.payslipId] });
 
       expect(wages.map(({ payslipId }) => payslipId)).toEqual([first.payslipId]);
+    });
+  });
+
+  describe("listPayslipIndividualContributionAmounts", () => {
+    const list = ({ payslipIds }: { payslipIds: [string, ...string[]] }) =>
+      db.transaction((tx) => listPayslipIndividualContributionAmounts({ tx, payslipIds }));
+
+    const listedAmountIds = async ({ payslipIds }: { payslipIds: [string, ...string[]] }) =>
+      (await list({ payslipIds })).map(({ amount: { id } }) => id).toSorted();
+
+    const draftPayslip = async ({
+      startOn = march.startOn,
+      endOn = march.endOn,
+    }: { startOn?: Date; endOn?: Date } = {}) => {
+      const { employmentId, positionId } = await hire();
+      const payslipId = await createPayslip({
+        db,
+        organizationId,
+        batchId: await createBatch({ db, organizationId }),
+        employmentId,
+        positionId,
+        startOn,
+        endOn,
+      });
+      return { employmentId, payslipId };
+    };
+
+    const addAmount = (args: { employmentId: string; startOn?: Date; endOn?: Nullable<Date> }) =>
+      createIndividualContributionAmount({ db, organizationId, ...args });
+
+    test("returns nothing without amounts", async () => {
+      const { payslipId } = await draftPayslip();
+
+      expect(await list({ payslipIds: [payslipId] })).toEqual([]);
+    });
+
+    test("returns the amount with its payslip", async () => {
+      const { employmentId, payslipId } = await draftPayslip();
+      const amountId = await addAmount({ employmentId });
+
+      const [row, ...rest] = await list({ payslipIds: [payslipId] });
+
+      expect(rest).toHaveLength(0);
+      expect(row?.payslipId).toBe(payslipId);
+      expect(row?.amount).toMatchObject({ id: amountId, organizationId, employmentId });
+    });
+
+    test("returns both amounts of a change during the month", async () => {
+      const { employmentId, payslipId } = await draftPayslip();
+      const before = await addAmount({ employmentId, endOn: new Date("2026-03-19") });
+      const after = await addAmount({ employmentId, startOn: new Date("2026-03-20") });
+
+      expect(await listedAmountIds({ payslipIds: [payslipId] })).toEqual(
+        [before, after].toSorted(),
+      );
+    });
+
+    test("returns an amount starting on the last day of the payslip", async () => {
+      const { employmentId, payslipId } = await draftPayslip();
+      const amountId = await addAmount({ employmentId, startOn: new Date("2026-03-31") });
+
+      expect(await listedAmountIds({ payslipIds: [payslipId] })).toEqual([amountId]);
+    });
+
+    test("returns an amount ending on the first day of the payslip", async () => {
+      const { employmentId, payslipId } = await draftPayslip();
+      const amountId = await addAmount({ employmentId, endOn: new Date("2026-03-01") });
+
+      expect(await listedAmountIds({ payslipIds: [payslipId] })).toEqual([amountId]);
+    });
+
+    test("skips an amount ending on the day before the payslip", async () => {
+      const { employmentId, payslipId } = await draftPayslip();
+      await addAmount({ employmentId, endOn: new Date("2026-02-28") });
+
+      expect(await list({ payslipIds: [payslipId] })).toEqual([]);
+    });
+
+    test("skips an amount starting after a payslip ending during the month", async () => {
+      const { employmentId, payslipId } = await draftPayslip({ endOn: new Date("2026-03-10") });
+      await addAmount({ employmentId, startOn: new Date("2026-03-15") });
+
+      expect(await list({ payslipIds: [payslipId] })).toEqual([]);
+    });
+
+    test("returns the amounts of every given payslip", async () => {
+      const first = await draftPayslip();
+      const second = await draftPayslip();
+      const firstId = await addAmount({ employmentId: first.employmentId });
+      const secondId = await addAmount({ employmentId: second.employmentId });
+
+      expect(await listedAmountIds({ payslipIds: [first.payslipId, second.payslipId] })).toEqual(
+        [firstId, secondId].toSorted(),
+      );
+    });
+
+    test("skips the amounts of the payslips not given", async () => {
+      const first = await draftPayslip();
+      const second = await draftPayslip();
+      const firstId = await addAmount({ employmentId: first.employmentId });
+      await addAmount({ employmentId: second.employmentId });
+
+      expect(await listedAmountIds({ payslipIds: [first.payslipId] })).toEqual([firstId]);
     });
   });
 });

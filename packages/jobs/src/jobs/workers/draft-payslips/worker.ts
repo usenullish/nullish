@@ -3,7 +3,6 @@ import {
   assertArrayAtLeastOne,
   isArrayAtLeastOne,
   isNullish,
-  nonNullish,
   type Result,
   tryCatch,
 } from "@usenullish/nullish-common";
@@ -18,8 +17,8 @@ import type { Jobs } from "@usenullish/nullish-schema/jobs";
 import type { Records } from "@usenullish/nullish-schema/records";
 import {
   type EmploymentToDraft,
-  listBatchIndividualContributionAmounts,
   listBatchWages,
+  listPayslipIndividualContributionAmounts,
   listPayslipWages,
   type PayslipWage,
   listEmploymentsToDraft,
@@ -34,7 +33,6 @@ import {
   type InsertPayslipValues,
 } from "./_helpers/payslips";
 import { countThirtyDays, unitPriceProRata } from "./_helpers/thirty-days";
-import { overlap } from "./_helpers/ranges";
 import { getBaseCurrency } from "./_helpers/organization";
 
 type Batch = Records["Payroll"]["Batches"]["Select"];
@@ -99,17 +97,12 @@ export class DraftPayslipsWorker extends DbUserContext {
 
     assertArrayAtLeastOne(employmentIds);
 
-    const [wages, individualContributionAmounts, baseCurrency] = await Promise.all([
+    const [wages, baseCurrency] = await Promise.all([
       listBatchWages({ tx, employmentIds, batch }),
-      listBatchIndividualContributionAmounts({ tx, employmentIds, batch }),
       getBaseCurrency({ tx, organizationId: batch.organizationId }),
     ]);
 
     const wagesByEmployment = Map.groupBy(wages, ({ employmentId }) => employmentId);
-    const individualContributionAmountsByEmployment = Map.groupBy(
-      individualContributionAmounts,
-      ({ employmentId }) => employmentId,
-    );
 
     const drafts = employments.map((employment) =>
       this.#buildDraft({
@@ -130,12 +123,7 @@ export class DraftPayslipsWorker extends DbUserContext {
       await insertPayslipLines({ tx, values: lines });
     }
 
-    const individualContributions = payslips.flatMap((payslip) =>
-      this.#buildIndividualContributions({
-        payslip,
-        amounts: individualContributionAmountsByEmployment.get(payslip.employmentId) ?? [],
-      }),
-    );
+    const individualContributions = await this.#buildIndividualContributions({ tx, payslips });
 
     if (isArrayAtLeastOne(individualContributions)) {
       await insertPayslipIndividualContributions({ tx, values: individualContributions });
@@ -242,18 +230,22 @@ export class DraftPayslipsWorker extends DbUserContext {
     };
   }
 
-  #buildIndividualContributions({
-    payslip,
-    amounts,
+  async #buildIndividualContributions({
+    tx,
+    payslips,
   }: {
-    payslip: Payslip;
-    amounts: IndividualContributionAmount[];
-  }): InsertPayslipIndividualContributionValues[] {
-    // Only the amounts valid on at least one day of the payslip. E.g. an employee leaving on 10 March
-    // gets a payslip from 1 to 10 March, an amount starting on 15 March is left out.
-    const shares = amounts
-      .filter((amount) => nonNullish(overlap({ range: payslip, other: amount })))
-      .flatMap((amount) => this.#mapPayers(amount).map((payer) => ({ amount, payer })));
+    tx: Tx;
+    payslips: Payslip[];
+  }): Promise<InsertPayslipIndividualContributionValues[]> {
+    const payslipIds = payslips.map(({ id }) => id);
+
+    assertArrayAtLeastOne(payslipIds);
+
+    const payslipAmounts = await listPayslipIndividualContributionAmounts({ tx, payslipIds });
+
+    const shares = payslipAmounts.flatMap(({ payslipId, amount }) =>
+      this.#mapPayers(amount).map((payer) => ({ payslipId, amount, payer })),
+    );
 
     // The full monthly amount, never cut by days: the BVG leaves an entry or exit during the month
     // to the regulations of each pension fund, and Swissdec only divides the yearly contribution by
@@ -262,7 +254,8 @@ export class DraftPayslipsWorker extends DbUserContext {
     // Swissdec ELM 6.0.1, Kap. 8.6.6.4 BVG-Beitrag
     const latest = Map.groupBy(
       shares,
-      ({ amount: { contribution, code }, payer }) => `${contribution}:${code ?? ""}:${payer}`,
+      ({ payslipId, amount: { contribution, code }, payer }) =>
+        `${payslipId}:${contribution}:${code ?? ""}:${payer}`,
     )
       .values()
       .map((candidates) =>
@@ -271,9 +264,9 @@ export class DraftPayslipsWorker extends DbUserContext {
         ),
       );
 
-    return [...latest].map(({ amount, payer }) => ({
-      organizationId: payslip.organizationId,
-      payslipId: payslip.id,
+    return [...latest].map(({ payslipId, amount, payer }) => ({
+      organizationId: amount.organizationId,
+      payslipId,
       individualContributionAmountId: amount.id,
       payer,
       amountMethod: ContributionAmountMethod.CALCULATED,
