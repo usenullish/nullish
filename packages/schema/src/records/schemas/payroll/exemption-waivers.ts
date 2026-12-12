@@ -1,8 +1,13 @@
-import { createInsertSchema, createSelectSchema } from "drizzle-orm/zod";
+import { createInsertSchema, createSelectSchema, createUpdateSchema } from "drizzle-orm/zod";
 import * as z from "zod";
 import { ExemptionWaiversSchema } from "../../../db/schemas/payroll/exemption-waivers";
 import { ExemptionWaiverType } from "../../../db";
-import { INSERT_OMIT_FIELDS, ORGANIZATION_ID_OMIT_FIELD } from "../../../primitives";
+import {
+  INSERT_OMIT_FIELDS,
+  ORGANIZATION_ID_OMIT_FIELD,
+  UPDATE_OMIT_FIELDS,
+  UPDATE_REQUIRED_FIELDS,
+} from "../../../primitives";
 
 // Drizzle does not correctly infer the enum
 const refineExemptionWaiversEnums = {
@@ -22,3 +27,13 @@ export const InsertExemptionWaiversSchema = createInsertSchema(
   ...INSERT_OMIT_FIELDS,
   employmentId: true,
 });
+
+export const UpdateExemptionWaiversSchema = createUpdateSchema(ExemptionWaiversSchema)
+  .omit({
+    ...ORGANIZATION_ID_OMIT_FIELD,
+    ...UPDATE_OMIT_FIELDS,
+    employmentId: true,
+    type: true,
+  })
+  .partial()
+  .required(UPDATE_REQUIRED_FIELDS);
