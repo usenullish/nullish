@@ -277,8 +277,9 @@ export const listPayslipIndividualContributionAmounts = async ({
 // The statutory contributions of the payslips:
 // - one for the AHV/IV/EO and one for the ALV, each with its rate on the last day of the payslip;
 // - on the lines subject to the AHV, minus the deductions subject to the AHV;
-// - only those the payslip pays, see the statutory scope.
-// Swissdec ELM 6.0.1, Kap. 8.1 AHV/ALV and Kap. 5.1.2 Beitragspflicht
+// - only those the payslip pays, see the statutory scope;
+// - minus 1/12 of the retiree exemption when the payslip has it, but never below 0 (e.g. CHF 16,800 a year, 1,400 a month)
+// Swissdec ELM 6.0.1, Kap. 8.1 AHV/ALV, Kap. 8.1.5 Rentnerfreibetrag and Kap. 5.1.2 Beitragspflicht
 export const listPayslipStatutoryContributions = async ({
   tx,
   payslipIds,
@@ -291,6 +292,10 @@ export const listPayslipStatutoryContributions = async ({
     eq(statutoryScopeView.paysUnemploymentInsurance, true),
   );
 
+  // By law (Kap. 8.1.5), someone who keeps working after reaching the reference age pays no AHV/IV/EO on the first CHF 1,400 of their monthly salary, i.e. 16,800 a year.
+  // Without this step, the payslip would charge AHV on the full salary and both the employee and the employer would pay too much. Unless the employee waives the exemption for that year.
+  const retireeExemption = sql`case when ${statutoryScopeView.hasRetireeExemption} then div(coalesce(${statutoryContributionRatesTable.retireeAnnualExemption}, 0), 12) else 0 end`;
+
   const rows = await tx
     .select({
       organizationId: payslipsTable.organizationId,
@@ -299,7 +304,7 @@ export const listPayslipStatutoryContributions = async ({
         id: statutoryContributionRatesTable.id,
         payer: statutoryContributionRatesTable.payer,
       },
-      base: sql`sum(case when ${wageTypesTable.kind} = ${WageTypeKind.DEDUCTION} then -${payslipLinesTable.amount} else ${payslipLinesTable.amount} end)`.mapWith(
+      base: sql`greatest(sum(case when ${wageTypesTable.kind} = ${WageTypeKind.DEDUCTION} then -${payslipLinesTable.amount} else ${payslipLinesTable.amount} end) - ${retireeExemption}, 0)`.mapWith(
         payslipLinesTable.amount,
       ),
     })
@@ -328,7 +333,11 @@ export const listPayslipStatutoryContributions = async ({
       ),
     )
     .where(and(inArray(payslipsTable.id, payslipIds), alvWhere))
-    .groupBy(payslipsTable.id, statutoryContributionRatesTable.id);
+    .groupBy(
+      payslipsTable.id,
+      statutoryContributionRatesTable.id,
+      statutoryScopeView.hasRetireeExemption,
+    );
 
   return rows.map((row) => PayslipStatutoryContributionSchema.parse(row));
 };

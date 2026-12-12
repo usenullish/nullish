@@ -3,7 +3,12 @@ import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
 import type { Nullable } from "@usenullish/nullish-common";
 import { envDbUrl } from "@usenullish/nullish-env";
-import { ContributionPayer, DbSchema, StatutoryContribution } from "@usenullish/nullish-schema/db";
+import {
+  ContributionPayer,
+  DbSchema,
+  ExemptionWaiverType,
+  StatutoryContribution,
+} from "@usenullish/nullish-schema/db";
 import { eq, inArray, sql } from "drizzle-orm";
 import {
   changePosition,
@@ -36,6 +41,7 @@ const march = { startOn: new Date("2026-03-01"), endOn: new Date("2026-03-31") }
 const payslipLines = DbSchema.Payroll.Payslips.PayslipLinesSchema;
 const employments = DbSchema.Payroll.Employments.EmploymentsSchema;
 const employees = DbSchema.Payroll.Employees.EmployeesSchema;
+const exemptionWaivers = DbSchema.Payroll.ExemptionWaivers.ExemptionWaiversSchema;
 const statutoryContributionRates =
   DbSchema.Payroll.StatutoryContributionRates.StatutoryContributionRatesSchema;
 
@@ -1080,10 +1086,19 @@ describe("drafts helpers", () => {
     const draftPayslip = async ({
       startOn = march.startOn,
       endOn = march.endOn,
-    }: { startOn?: Date; endOn?: Date } = {}) => {
+      retireeWaiverStartYear,
+    }: { startOn?: Date; endOn?: Date; retireeWaiverStartYear?: number } = {}) => {
       const { employeeId, employmentId, positionId } = await hire({
         startOn: new Date("2024-01-01"),
       });
+      if (retireeWaiverStartYear !== undefined) {
+        await db.insert(exemptionWaivers).values({
+          organizationId,
+          employmentId,
+          type: ExemptionWaiverType.RETIREE,
+          startYear: retireeWaiverStartYear,
+        });
+      }
       const payslipId = await createPayslip({
         db,
         organizationId,
@@ -1272,6 +1287,38 @@ describe("drafts helpers", () => {
       await addLine({ payslipId });
 
       expect(await contributionsOf({ payslipId })).toEqual([StatutoryContribution.SOCIAL_SECURITY]);
+    });
+
+    test("takes 1/12 of the retiree exemption away from the base from the month after the employee retires", async () => {
+      const { employeeId, payslipId } = await draftPayslip();
+      await setBornOn({ employeeId, bornOn: new Date("1961-02-28") });
+      await addLine({ payslipId });
+
+      expect(await basesOf({ payslipId })).toEqual([460_000n]);
+    });
+
+    test("keeps the whole base in the month the employee retires", async () => {
+      const { employeeId, payslipId } = await draftPayslip();
+      await setBornOn({ employeeId, bornOn: new Date("1961-03-10") });
+      await addLine({ payslipId });
+
+      expect(await basesOf({ payslipId })).toEqual([600_000n]);
+    });
+
+    test("never takes the base below 0 with the retiree exemption", async () => {
+      const { employeeId, payslipId } = await draftPayslip();
+      await setBornOn({ employeeId, bornOn: new Date("1961-02-28") });
+      await addLine({ payslipId, unitPrice: 100_000n });
+
+      expect(await basesOf({ payslipId })).toEqual([0n]);
+    });
+
+    test("keeps the whole base when a retiree waiver covers the year", async () => {
+      const { employeeId, payslipId } = await draftPayslip({ retireeWaiverStartYear: 2026 });
+      await setBornOn({ employeeId, bornOn: new Date("1961-02-28") });
+      await addLine({ payslipId });
+
+      expect(await basesOf({ payslipId })).toEqual([600_000n]);
     });
 
     test("returns the bases of every given payslip", async () => {
