@@ -3,6 +3,7 @@
 --
 -- Contributions are owed from the 1st of January after the 17th birthday (204 months), for everyone.
 --
+-- The first rows start in 1948, when the AHV began, so that every employee matches one when turning 17.
 -- The men retire at 65 (780 months). The women retired at 64 (768 months) since 2005, and with the
 -- AHV 21 reform their age rises by 3 months a year until 65 in 2028, by year of birth:
 -- ┌──────┬──────────────────────────┬────────────┐
@@ -23,8 +24,8 @@ INSERT INTO
     retirement_age_months
   )
 VALUES
-  ('male', '2005-01-01', NULL, 204, 780),
-  ('female', '2005-01-01', '2024-12-31', 204, 768),
+  ('male', '1948-01-01', NULL, 204, 780),
+  ('female', '1948-01-01', '2024-12-31', 204, 768),
   ('female', '2025-01-01', '2025-12-31', 204, 771),
   ('female', '2026-01-01', '2026-12-31', 204, 774),
   ('female', '2027-01-01', '2027-12-31', 204, 777),
