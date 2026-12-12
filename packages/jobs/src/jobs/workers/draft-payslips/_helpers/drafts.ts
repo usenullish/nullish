@@ -20,6 +20,7 @@ import type { PgColumn } from "drizzle-orm/pg-core";
 type Batch = Records["Payroll"]["Batches"]["Select"];
 type Employment = Records["Payroll"]["Employments"]["Select"];
 type Wage = Records["Payroll"]["Wages"]["Select"];
+type IndividualContributionAmount = Records["Payroll"]["IndividualContributionAmounts"]["Select"];
 
 type BatchDates = Pick<Batch, "startOn" | "endOn">;
 
@@ -37,6 +38,8 @@ const positionsTable = DbSchema.Payroll.Employments.PositionsSchema;
 const bankRelationsTable = DbSchema.Payroll.BankRelations.EmployeeBankRelationsSchema;
 const wagesTable = DbSchema.Payroll.Wages.WagesSchema;
 const payslipsTable = DbSchema.Payroll.Payslips.PayslipsSchema;
+const individualContributionAmountsTable =
+  DbSchema.Payroll.IndividualContributionAmounts.IndividualContributionAmountsSchema;
 
 // Does the table's startOn/endOn covers the batch startOn/endOn
 const overlaps = ({
@@ -126,5 +129,26 @@ export const listBatchWages = ({
     where: and(
       inArray(wagesTable.employmentId, employmentIds),
       overlaps({ table: wagesTable, batch }),
+    ),
+  });
+
+export const listBatchIndividualContributionAmounts = ({
+  tx,
+  employmentIds,
+  batch,
+}: {
+  tx: Tx;
+  employmentIds: [Employment["id"], ...Employment["id"][]];
+  batch: BatchDates;
+}): Promise<IndividualContributionAmount[]> =>
+  selectMany({
+    tx,
+    table: individualContributionAmountsTable,
+    schema:
+      RecordsSchema.Payroll.IndividualContributionAmountsSchema
+        .SelectIndividualContributionAmountsSchema,
+    where: and(
+      inArray(individualContributionAmountsTable.employmentId, employmentIds),
+      overlaps({ table: individualContributionAmountsTable, batch }),
     ),
   });

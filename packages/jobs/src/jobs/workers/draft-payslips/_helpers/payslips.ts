@@ -11,6 +11,16 @@ type InsertPayslip = Records["Payroll"]["Payslips"]["Insert"];
 type SelectPayslipLine = Records["Payroll"]["PayslipLines"]["Select"];
 type InsertPayslipLine = Records["Payroll"]["PayslipLines"]["Insert"];
 
+const payslipIndividualContributionsTable =
+  DbSchema.Payroll.Payslips.PayslipIndividualContributionsSchema;
+
+// Note: the amount is computed by the database from the individual contribution amount, see
+// compute_individual_contributions_amount
+export type InsertPayslipIndividualContributionValues = Omit<
+  typeof payslipIndividualContributionsTable.$inferInsert,
+  "id" | "amount" | "createdAt" | "updatedAt" | "version"
+>;
+
 export type InsertPayslipValues = InsertPayslip & Pick<SelectPayslip, "organizationId">;
 export type InsertPayslipLineValues = InsertPayslipLine &
   Pick<SelectPayslipLine, "organizationId" | "payslipId">;
@@ -60,4 +70,19 @@ export const insertPayslipLines = async ({
   values: [InsertPayslipLineValues, ...InsertPayslipLineValues[]];
 }): Promise<void> => {
   await tx.insert(payslipLinesTable).values(values.map((line) => ({ ...line, amount: 0n })));
+};
+
+export const insertPayslipIndividualContributions = async ({
+  tx,
+  values,
+}: {
+  tx: Tx;
+  values: [
+    InsertPayslipIndividualContributionValues,
+    ...InsertPayslipIndividualContributionValues[],
+  ];
+}): Promise<void> => {
+  await tx
+    .insert(payslipIndividualContributionsTable)
+    .values(values.map((contribution) => ({ ...contribution, amount: 0n })));
 };
