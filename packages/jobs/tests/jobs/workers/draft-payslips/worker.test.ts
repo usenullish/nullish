@@ -1027,6 +1027,49 @@ describe("DraftPayslipsWorker", () => {
       expect(await basesOfEmployment(employmentId)).toEqual([600_000n]);
     });
 
+    test("carries the retiree exemption left unused by an earlier issued payslip of the year", async () => {
+      const { employeeId, employmentId } = await hire();
+      await db
+        .update(employees)
+        .set({ bornOn: new Date("1961-01-10") })
+        .where(eq(employees.id, employeeId));
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: monthlySalaryId,
+        endOn: new Date("2026-02-28"),
+        unitPrice: 100_000n,
+      });
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: monthlySalaryId,
+        startOn: new Date("2026-03-01"),
+      });
+      const februaryBatchId = await createBatch({
+        db,
+        organizationId,
+        startOn: new Date("2026-02-01"),
+        endOn: new Date("2026-02-28"),
+      });
+      await draft({ id: februaryBatchId });
+      await db
+        .update(payslips)
+        .set({ status: PayslipStatus.ISSUED })
+        .where(eq(payslips.batchId, februaryBatchId));
+
+      await draft();
+
+      const [marchPayslip] = await payslipsOfBatch();
+      const bases = await db
+        .select({ base: statutoryContributions.base })
+        .from(statutoryContributions)
+        .where(eq(statutoryContributions.payslipId, marchPayslip?.id ?? ""));
+      expect([...new Set(bases.map(({ base }) => base))]).toEqual([420_000n]);
+    });
+
     test("uses the rates valid at the end of the payslip", async () => {
       const decemberBatchId = await createBatch({
         db,

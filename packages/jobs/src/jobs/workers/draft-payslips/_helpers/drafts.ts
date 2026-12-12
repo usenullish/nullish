@@ -7,6 +7,7 @@ import {
   WageTypeKind,
 } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
+import { ViewsSchema } from "@usenullish/nullish-schema/views";
 import {
   and,
   desc,
@@ -69,8 +70,12 @@ const PayslipStatutoryContributionSchema = z.strictObject({
   rate: RecordsSchema.Payroll.ContributionRatesSchema.SelectStatutoryContributionRatesSchema.pick({
     id: true,
     payer: true,
+    retireeAnnualExemption: true,
   }),
   base: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipLinesSchema.shape.amount,
+  hasRetireeExemption:
+    ViewsSchema.Payroll.PayslipStatutoryScopeView.SelectPayslipStatutoryScopeView.shape
+      .hasRetireeExemption,
 });
 
 export type PayslipStatutoryContribution = z.infer<typeof PayslipStatutoryContributionSchema>;
@@ -278,7 +283,7 @@ export const listPayslipIndividualContributionAmounts = async ({
 // - one for the AHV/IV/EO and one for the ALV, each with its rate on the last day of the payslip;
 // - on the lines subject to the AHV, minus the deductions subject to the AHV;
 // - only those the payslip pays, see the statutory scope;
-// - minus 1/12 of the retiree exemption when the payslip has it, but never below 0 (e.g. CHF 16,800 a year, 1,400 a month)
+// - with whether the payslip has the retiree exemption, which the worker then takes away from the base.
 // Swissdec ELM 6.0.1, Kap. 8.1 AHV/ALV, Kap. 8.1.5 Rentnerfreibetrag and Kap. 5.1.2 Beitragspflicht
 export const listPayslipStatutoryContributions = async ({
   tx,
@@ -292,10 +297,6 @@ export const listPayslipStatutoryContributions = async ({
     eq(statutoryScopeView.paysUnemploymentInsurance, true),
   );
 
-  // By law (Kap. 8.1.5), someone who keeps working after reaching the reference age pays no AHV/IV/EO on the first CHF 1,400 of their monthly salary, i.e. 16,800 a year.
-  // Without this step, the payslip would charge AHV on the full salary and both the employee and the employer would pay too much. Unless the employee waives the exemption for that year.
-  const retireeExemption = sql`case when ${statutoryScopeView.hasRetireeExemption} then div(coalesce(${statutoryContributionRatesTable.retireeAnnualExemption}, 0), 12) else 0 end`;
-
   const rows = await tx
     .select({
       organizationId: payslipsTable.organizationId,
@@ -303,10 +304,12 @@ export const listPayslipStatutoryContributions = async ({
       rate: {
         id: statutoryContributionRatesTable.id,
         payer: statutoryContributionRatesTable.payer,
+        retireeAnnualExemption: statutoryContributionRatesTable.retireeAnnualExemption,
       },
-      base: sql`greatest(sum(case when ${wageTypesTable.kind} = ${WageTypeKind.DEDUCTION} then -${payslipLinesTable.amount} else ${payslipLinesTable.amount} end) - ${retireeExemption}, 0)`.mapWith(
+      base: sql`sum(case when ${wageTypesTable.kind} = ${WageTypeKind.DEDUCTION} then -${payslipLinesTable.amount} else ${payslipLinesTable.amount} end)`.mapWith(
         payslipLinesTable.amount,
       ),
+      hasRetireeExemption: statutoryScopeView.hasRetireeExemption,
     })
     .from(payslipsTable)
     .innerJoin(
