@@ -495,6 +495,15 @@ interface Api {
       >;
     };
   };
+  EmployeeAges: {
+    Server: {
+      GetEmployeeAgeResponse: z.input<typeof ApiSchema.EmployeeAges.GetEmployeeAgeResponseSchema>;
+    };
+    Client: {
+      EmployeeAge: z.infer<typeof ApiSchema.EmployeeAges.EmployeeAgeSchema>;
+      GetEmployeeAgeResponse: z.infer<typeof ApiSchema.EmployeeAges.GetEmployeeAgeResponseSchema>;
+    };
+  };
   IndividualContributionAmounts: {
     Server: {
       GetIndividualContributionAmountsRequest: z.input<
