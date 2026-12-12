@@ -38,6 +38,10 @@ const monthIndex = (date: Date): number => date.getUTCFullYear() * 12 + date.get
 // 4. base of the payslip: the cumulated base minus the bases of the earlier issued payslips. It can
 //    be negative, giving back what an earlier month charged.
 // Swissdec ELM 6.0.1, Kap. 8.1.5 AHV-Rentenbezüger, Berechnung and Beispiele 1 to 3
+//
+// Note: a month without salary gets no AHV/IV/EO contribution, so what it would give back (Beispiel 2,
+// July) comes with the next paid month. If no paid month follows in the year, the payslip has to be
+// adjusted by hand.
 export class RetireeExemptionService {
   private constructor() {}
 
