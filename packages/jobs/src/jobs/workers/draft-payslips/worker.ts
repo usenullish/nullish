@@ -1,7 +1,6 @@
 import { DbUserContext, type Tx } from "@usenullish/nullish-db";
 import {
   assertArrayAtLeastOne,
-  assertNonNullish,
   isArrayAtLeastOne,
   isNullish,
   nonNullish,
@@ -149,7 +148,12 @@ export class DraftPayslipsWorker extends DbUserContext {
 
   #buildDraft({
     batch,
-    employment: { employment, positionId, bankRelationId },
+    employment: {
+      employment,
+      positionId,
+      bankRelationId,
+      payslip: { startOn, endOn },
+    },
     wages,
     baseCurrency,
   }: {
@@ -158,16 +162,6 @@ export class DraftPayslipsWorker extends DbUserContext {
     wages: Wage[];
     baseCurrency: InsertPayslipValues["currency"];
   }): InsertPayslipValues {
-    // The payslip runs over the days of the month the employee works. E.g. for March:
-    // - works all month: 1 to 31 March
-    // - starts on 15 March: 15 to 31 March
-    // - leaves on 10 March: 1 to 10 March
-    const range = overlap({ range: batch, other: employment });
-
-    assertNonNullish(range);
-
-    const { startOn, endOn } = range;
-
     const { organizationId, id: batchId } = batch;
     const { id: employmentId } = employment;
 
