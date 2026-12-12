@@ -3,6 +3,7 @@ import * as AccountBalancesView from "./views/ledger/account-balances";
 import * as BalanceSheetView from "./views/ledger/balance-sheet";
 import * as IncomeStatementView from "./views/ledger/income-statement";
 import * as EmployeeAgesView from "./views/payroll/employee-ages";
+import * as PayslipStatutoryScopeView from "./views/payroll/payslip-statutory-scope";
 
 const DbView = {
   Core: {
@@ -15,6 +16,7 @@ const DbView = {
   },
   Payroll: {
     EmployeeAges: EmployeeAgesView,
+    PayslipStatutoryScope: PayslipStatutoryScopeView,
   },
 };
 

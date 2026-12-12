@@ -24,6 +24,11 @@ interface Views {
     EmployeeAges: {
       Select: z.infer<typeof ViewsSchema.Payroll.EmployeeAgesView.SelectEmployeeAgesView>;
     };
+    PayslipStatutoryScope: {
+      Select: z.infer<
+        typeof ViewsSchema.Payroll.PayslipStatutoryScopeView.SelectPayslipStatutoryScopeView
+      >;
+    };
   };
 }
 
