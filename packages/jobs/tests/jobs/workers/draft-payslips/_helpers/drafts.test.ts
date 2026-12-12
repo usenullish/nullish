@@ -411,6 +411,70 @@ describe("drafts helpers", () => {
       });
     });
 
+    describe("payslip dates", () => {
+      const datesOfDraft = async () => {
+        const [draft] = await list();
+        return draft?.payslip;
+      };
+
+      test("returns the whole month for an employment without end starting before", async () => {
+        await hire();
+
+        expect(await datesOfDraft()).toEqual(march);
+      });
+
+      test("starts on the entry during the month", async () => {
+        await hire({ startOn: new Date("2026-03-15") });
+
+        expect(await datesOfDraft()).toEqual({
+          startOn: new Date("2026-03-15"),
+          endOn: new Date("2026-03-31"),
+        });
+      });
+
+      test("ends on the exit during the month", async () => {
+        await hire({ endOn: new Date("2026-03-10") });
+
+        expect(await datesOfDraft()).toEqual({
+          startOn: new Date("2026-03-01"),
+          endOn: new Date("2026-03-10"),
+        });
+      });
+
+      test("starts and ends with an employment within the month", async () => {
+        await hire({ startOn: new Date("2026-03-10"), endOn: new Date("2026-03-20") });
+
+        expect(await datesOfDraft()).toEqual({
+          startOn: new Date("2026-03-10"),
+          endOn: new Date("2026-03-20"),
+        });
+      });
+
+      test("ends with the month for an employment ending after", async () => {
+        await hire({ endOn: new Date("2026-06-30") });
+
+        expect(await datesOfDraft()).toEqual(march);
+      });
+
+      test("returns a single day for an entry on the last day", async () => {
+        await hire({ startOn: new Date("2026-03-31") });
+
+        expect(await datesOfDraft()).toEqual({
+          startOn: new Date("2026-03-31"),
+          endOn: new Date("2026-03-31"),
+        });
+      });
+
+      test("returns a single day for an exit on the first day", async () => {
+        await hire({ endOn: new Date("2026-03-01") });
+
+        expect(await datesOfDraft()).toEqual({
+          startOn: new Date("2026-03-01"),
+          endOn: new Date("2026-03-01"),
+        });
+      });
+    });
+
     describe("payslips", () => {
       const marchBatch = async () => createBatch({ db, organizationId });
 

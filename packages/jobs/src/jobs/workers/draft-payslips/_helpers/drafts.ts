@@ -13,6 +13,7 @@ import {
   notExists,
   or,
   type SQL,
+  sql,
 } from "drizzle-orm";
 import * as z from "zod";
 import type { PgColumn } from "drizzle-orm/pg-core";
@@ -29,6 +30,10 @@ const EmploymentToDraftSchema = z.strictObject({
   positionId: RecordsSchema.Payroll.EmploymentsSchema.SelectPositionsSchema.shape.id,
   bankRelationId:
     RecordsSchema.Payroll.EmployeeBankRelationsSchema.SelectEmployeeBankRelationsSchema.shape.id.nullable(),
+  payslip: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.pick({
+    startOn: true,
+    endOn: true,
+  }),
 });
 
 export type EmploymentToDraft = z.infer<typeof EmploymentToDraftSchema>;
@@ -85,6 +90,18 @@ export const listEmploymentsToDraft = async ({
       employment: getTableColumns(employmentsTable),
       positionId: positionsTable.id,
       bankRelationId: bankRelationsTable.id,
+      // The payslip runs over the days of the month the employee works. E.g. for March:
+      // - works all month: 1 to 31 March
+      // - starts on 15 March: 15 to 31 March
+      // - leaves on 10 March: 1 to 10 March
+      payslip: {
+        startOn: sql`greatest(${employmentsTable.startOn}, ${batch.startOn})`.mapWith(
+          employmentsTable.startOn,
+        ),
+        endOn: sql`least(${employmentsTable.endOn}, ${batch.endOn})`.mapWith(
+          employmentsTable.endOn,
+        ),
+      },
     })
     .from(employmentsTable)
     .innerJoin(
