@@ -86,7 +86,7 @@ export const PayslipLinesSchema = PayrollSchema.table(
     unitPrice: currencyValue().notNull(),
     // Computed by a trigger, whatever the caller sets: the quantity × the unit price, rounded as the
     // payroll settings say when the payslip is in the base currency of the organization
-    amount: currencyValue().notNull(),
+    amount: currencyValue().notNull().default(0n),
     ...auditFields(),
   },
   (table) => [
@@ -107,7 +107,7 @@ const contributionFields = () => ({
   base: currencyValue().notNull(),
   // Computed by a trigger, whatever the caller sets: the base × the rate, rounded as the payroll
   // settings say when the payslip is in the base currency of the organization
-  amount: currencyValue().notNull(),
+  amount: currencyValue().notNull().default(0n),
 });
 
 /**
@@ -178,7 +178,7 @@ export const PayslipIndividualContributionsSchema = PayrollSchema.table(
     // Computed by a trigger when calculated, whatever the caller sets: the monthly amount, or the
     // yearly amount divided by 12, rounded as the payroll settings say when the payslip is in the base
     // currency of the organization. Kept as entered when manual.
-    amount: currencyValue().notNull(),
+    amount: currencyValue().notNull().default(0n),
     ...auditFields(),
   },
   (table) => [

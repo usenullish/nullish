@@ -75,7 +75,6 @@ describe("payslips", () => {
         wageTypeId: monthlySalaryId,
         quantity: 1,
         unitPrice: 700000n,
-        amount: 0n,
         ...values,
       })
       .returning();
@@ -92,7 +91,6 @@ describe("payslips", () => {
         statutoryContributionRateId: statutoryRateId,
         payer: PayslipContributionPayer.EMPLOYEE,
         base: 700000n,
-        amount: 0n,
         ...values,
       })
       .returning();
@@ -109,7 +107,6 @@ describe("payslips", () => {
         organizationContributionRateId,
         payer: PayslipContributionPayer.EMPLOYEE,
         base: 700000n,
-        amount: 0n,
         ...values,
       })
       .returning();
@@ -126,7 +123,6 @@ describe("payslips", () => {
         individualContributionAmountId,
         payer: PayslipContributionPayer.EMPLOYER,
         amountMethod: ContributionAmountMethod.CALCULATED,
-        amount: 0n,
         ...values,
       })
       .returning();
@@ -924,7 +920,6 @@ describe("payslips", () => {
         payslipId,
         wageTypeId: monthlySalaryId,
         quantity: 1,
-        amount: 0n,
       };
 
       const { promise: firstInserted, resolve: markFirstInserted } = Promise.withResolvers<void>();

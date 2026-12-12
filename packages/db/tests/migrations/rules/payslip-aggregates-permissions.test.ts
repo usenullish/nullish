@@ -85,7 +85,6 @@ describe("payslip aggregates permissions", () => {
           wageTypeId: monthlySalaryId,
           quantity: 1,
           unitPrice: 700000n,
-          amount: 0n,
         });
         return await tx
           .select()

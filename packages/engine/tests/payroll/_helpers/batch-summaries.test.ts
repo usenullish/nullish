@@ -142,7 +142,6 @@ const createLine = async ({
     wageTypeId: wageType.id,
     quantity,
     unitPrice,
-    amount: 0n,
   });
 };
 
@@ -167,7 +166,6 @@ const createEmployeeContribution = async ({
     statutoryContributionRateId: rate.id,
     payer: PayslipContributionPayer.EMPLOYEE,
     base,
-    amount: 0n,
   });
 };
 
