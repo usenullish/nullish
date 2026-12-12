@@ -104,6 +104,8 @@ const contributionFields = () => ({
   // months and the yearly declaration add up.
   // - AHV row: base = 4,500.00 (the salary), rate 5.3 %, amount = 238.50
   // - Admin costs row: base = 477.00 (the related AHV contribution both side 238.50 + 238.50), rate 2.55 %, amount = 12.16
+  // It can be negative, e.g. a retiree's AHV gives back in a month what an earlier month of the year
+  // charged above the cumulated exemption (Swissdec ELM 6.0.1, Kap. 8.1.5).
   base: currencyValue().notNull(),
   // Computed by a trigger, whatever the caller sets: the base × the rate, rounded as the payroll
   // settings say when the payslip is in the base currency of the organization
