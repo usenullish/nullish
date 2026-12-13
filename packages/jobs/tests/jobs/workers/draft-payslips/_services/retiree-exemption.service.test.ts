@@ -26,7 +26,7 @@ const baseOf = ({
 }): { base: bigint } => {
   const month = months[index];
 
-  return service.__computeBaseForTest__({
+  return service.__computeBaseForTestOnly__({
     salary: chf(month?.salary ?? 0),
     annualExemption: chf(16_800),
     retiresOn: new Date(retiresOn),
@@ -130,7 +130,7 @@ describe("RetireeExemptionService", () => {
   describe("months employed", () => {
     test("counts a month of another employment with the same employer once", () => {
       expect(
-        service.__computeBaseForTest__({
+        service.__computeBaseForTestOnly__({
           salary: chf(3_000),
           annualExemption: chf(16_800),
           retiresOn: new Date("2025-03-15"),
@@ -146,7 +146,7 @@ describe("RetireeExemptionService", () => {
 
     test("counts no month between two employments", () => {
       expect(
-        service.__computeBaseForTest__({
+        service.__computeBaseForTestOnly__({
           salary: chf(3_000),
           annualExemption: chf(16_800),
           retiresOn: new Date("2025-03-15"),

@@ -72,7 +72,7 @@ export class RetireeExemptionService {
     });
   }
 
-  __computeBaseForTest__(args: ComputeBaseArgs): { base: Amount } {
+  __computeBaseForTestOnly__(args: ComputeBaseArgs): { base: Amount } {
     return this.#computeBase(args);
   }
 
