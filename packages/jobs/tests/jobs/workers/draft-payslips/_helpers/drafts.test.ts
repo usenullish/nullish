@@ -1289,36 +1289,45 @@ describe("drafts helpers", () => {
       expect(await contributionsOf({ payslipId })).toEqual([StatutoryContribution.SOCIAL_SECURITY]);
     });
 
-    test("takes 1/12 of the retiree exemption away from the base from the month after the employee retires", async () => {
+    const retireeExemptionsOf = async ({ payslipId }: { payslipId: string }) =>
+      (await list({ payslipIds: [payslipId] })).map(
+        ({ base, hasRetireeExemption, rate: { retireeAnnualExemption } }) => ({
+          base,
+          hasRetireeExemption,
+          retireeAnnualExemption,
+        }),
+      );
+
+    test("returns the salary and the retiree exemption from the month after the employee retires", async () => {
       const { employeeId, payslipId } = await draftPayslip();
       await setBornOn({ employeeId, bornOn: new Date("1961-02-28") });
       await addLine({ payslipId });
 
-      expect(await basesOf({ payslipId })).toEqual([460_000n]);
+      expect(await retireeExemptionsOf({ payslipId })).toEqual([
+        { base: 600_000n, hasRetireeExemption: true, retireeAnnualExemption: 1_680_000n },
+      ]);
     });
 
-    test("keeps the whole base in the month the employee retires", async () => {
+    test("returns no retiree exemption in the month the employee retires", async () => {
       const { employeeId, payslipId } = await draftPayslip();
       await setBornOn({ employeeId, bornOn: new Date("1961-03-10") });
       await addLine({ payslipId });
 
-      expect(await basesOf({ payslipId })).toEqual([600_000n]);
+      expect(
+        (await retireeExemptionsOf({ payslipId })).map(
+          ({ hasRetireeExemption }) => hasRetireeExemption,
+        ),
+      ).toEqual([false, false]);
     });
 
-    test("never takes the base below 0 with the retiree exemption", async () => {
-      const { employeeId, payslipId } = await draftPayslip();
-      await setBornOn({ employeeId, bornOn: new Date("1961-02-28") });
-      await addLine({ payslipId, unitPrice: 100_000n });
-
-      expect(await basesOf({ payslipId })).toEqual([0n]);
-    });
-
-    test("keeps the whole base when a retiree waiver covers the year", async () => {
+    test("returns no retiree exemption when a retiree waiver covers the year", async () => {
       const { employeeId, payslipId } = await draftPayslip({ retireeWaiverStartYear: 2026 });
       await setBornOn({ employeeId, bornOn: new Date("1961-02-28") });
       await addLine({ payslipId });
 
-      expect(await basesOf({ payslipId })).toEqual([600_000n]);
+      expect(await retireeExemptionsOf({ payslipId })).toEqual([
+        { base: 600_000n, hasRetireeExemption: false, retireeAnnualExemption: 1_680_000n },
+      ]);
     });
 
     test("returns the bases of every given payslip", async () => {
