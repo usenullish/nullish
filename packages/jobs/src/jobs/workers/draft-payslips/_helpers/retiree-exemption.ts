@@ -105,6 +105,7 @@ export const listIssuedRetireePayslips = async ({
     .where(eq(statutoryContributionsTable.payer, PayslipContributionPayer.EMPLOYEE))
     .as("ahv_bases");
 
+
   const rows = await tx
     .select({
       base: sql`sum(case when ${wageTypesTable.kind} = ${WageTypeKind.DEDUCTION} then -${payslipLinesTable.amount} else ${payslipLinesTable.amount} end)`.mapWith(
