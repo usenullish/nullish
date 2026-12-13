@@ -1188,6 +1188,58 @@ describe("DraftPayslipsWorker", () => {
       ]);
     });
 
+    test("catches up the ALV base capped in an earlier month", async () => {
+      const { employmentId } = await hire({ startOn: new Date("2026-02-01") });
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: monthlySalaryId,
+        endOn: new Date("2026-02-28"),
+        unitPrice: 2_000_000n,
+      });
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: monthlySalaryId,
+        startOn: new Date("2026-03-01"),
+        unitPrice: 500_000n,
+      });
+      const februaryBatchId = await createBatch({
+        db,
+        organizationId,
+        startOn: new Date("2026-02-01"),
+        endOn: new Date("2026-02-28"),
+      });
+      await draft({ id: februaryBatchId });
+      await db
+        .update(payslips)
+        .set({ status: PayslipStatus.ISSUED })
+        .where(eq(payslips.batchId, februaryBatchId));
+
+      await draft();
+
+      const [marchPayslip] = await payslipsOfBatch();
+      expect(
+        await db
+          .selectDistinct({
+            contribution: statutoryContributionRates.contribution,
+            base: statutoryContributions.base,
+          })
+          .from(statutoryContributions)
+          .innerJoin(
+            statutoryContributionRates,
+            eq(statutoryContributionRates.id, statutoryContributions.statutoryContributionRateId),
+          )
+          .where(eq(statutoryContributions.payslipId, marchPayslip?.id ?? ""))
+          .orderBy(asc(statutoryContributionRates.contribution)),
+      ).toEqual([
+        { contribution: StatutoryContribution.SOCIAL_SECURITY, base: 500_000n },
+        { contribution: StatutoryContribution.UNEMPLOYMENT_INSURANCE, base: 1_235_000n },
+      ]);
+    });
+
     test("uses the rates valid at the end of the payslip", async () => {
       const decemberBatchId = await createBatch({
         db,

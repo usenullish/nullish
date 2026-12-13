@@ -1,0 +1,278 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
+import { drizzle } from "drizzle-orm/bun-sql";
+import { SQL as BunSQL } from "bun";
+import type { Nullable } from "@usenullish/nullish-common";
+import { envDbUrl } from "@usenullish/nullish-env";
+import {
+  DbSchema,
+  PayslipContributionPayer,
+  PayslipStatus,
+  StatutoryContribution,
+} from "@usenullish/nullish-schema/db";
+import { and, eq, isNull, sql } from "drizzle-orm";
+import {
+  createBatch,
+  createEmployee,
+  createEmployment,
+  createOrganization,
+  createPayslip,
+  resetDb,
+  seedUser,
+  TEST_USER_ID,
+  wageTypeIdByCode,
+} from "../../../../_test-utils";
+import { listIssuedPayslips } from "../../../../../src/jobs/workers/draft-payslips/_helpers/issued-payslips";
+
+const client = new BunSQL(envDbUrl());
+const db = drizzle({ client });
+
+const employees = DbSchema.Payroll.Employees.EmployeesSchema;
+const payslips = DbSchema.Payroll.Payslips.PayslipsSchema;
+const payslipLines = DbSchema.Payroll.Payslips.PayslipLinesSchema;
+const statutoryContributions = DbSchema.Payroll.Payslips.PayslipStatutoryContributionsSchema;
+const statutoryContributionRates =
+  DbSchema.Payroll.StatutoryContributionRates.StatutoryContributionRatesSchema;
+
+const january = { startOn: new Date("2026-01-01"), endOn: new Date("2026-01-31") };
+const february = { startOn: new Date("2026-02-01"), endOn: new Date("2026-02-28") };
+const march = { startOn: new Date("2026-03-01"), endOn: new Date("2026-03-31") };
+
+describe("issued payslips helpers", () => {
+  let organizationId: string;
+  let monthlySalaryId: string;
+
+  beforeAll(async () => {
+    await resetDb({ db });
+    await seedUser({ db });
+  });
+
+  afterAll(async () => {
+    await resetDb({ db });
+    await client.close();
+  });
+
+  beforeEach(async () => {
+    organizationId = await createOrganization({ db, withAddress: false });
+    monthlySalaryId = await wageTypeIdByCode({ db, organizationId, code: "1000" });
+  });
+
+  const hire = async ({
+    employeeId: existingEmployeeId,
+    bornOn,
+    startOn = new Date("2025-01-01"),
+    endOn = null,
+  }: { employeeId?: string; bornOn?: Date; startOn?: Date; endOn?: Nullable<Date> } = {}) => {
+    const employeeId = existingEmployeeId ?? (await createEmployee({ db, organizationId }));
+    if (bornOn !== undefined) {
+      await db.update(employees).set({ bornOn }).where(eq(employees.id, employeeId));
+    }
+    const { employmentId, positionId } = await createEmployment({
+      db,
+      organizationId,
+      employeeId,
+      startOn,
+      endOn,
+    });
+    return { employeeId, employmentId, positionId };
+  };
+
+  const currentRateId = async (contribution: StatutoryContribution) => {
+    const [rate] = await db
+      .select({ id: statutoryContributionRates.id })
+      .from(statutoryContributionRates)
+      .where(
+        and(
+          eq(statutoryContributionRates.contribution, contribution),
+          isNull(statutoryContributionRates.endOn),
+        ),
+      );
+    return rate?.id ?? "";
+  };
+
+  const addBase = async ({
+    payslipId,
+    contribution,
+    base,
+  }: {
+    payslipId: string;
+    contribution: StatutoryContribution;
+    base: bigint;
+  }) => {
+    const statutoryContributionRateId = await currentRateId(contribution);
+    await db.insert(statutoryContributions).values(
+      [PayslipContributionPayer.EMPLOYEE, PayslipContributionPayer.EMPLOYER].map((payer) => ({
+        organizationId,
+        payslipId,
+        statutoryContributionRateId,
+        payer,
+        base,
+      })),
+    );
+  };
+
+  const addPayslip = async ({
+    employmentId,
+    positionId,
+    dates,
+    salary = 100_000n,
+    base,
+    unemploymentInsuranceBase,
+    issued = true,
+  }: {
+    employmentId: string;
+    positionId: string;
+    dates: { startOn: Date; endOn: Date };
+    salary?: bigint;
+    base?: bigint;
+    unemploymentInsuranceBase?: bigint;
+    issued?: boolean;
+  }) => {
+    const payslipId = await createPayslip({
+      db,
+      organizationId,
+      batchId: await createBatch({ db, organizationId, ...dates }),
+      employmentId,
+      positionId,
+      ...dates,
+    });
+    await db.insert(payslipLines).values({
+      organizationId,
+      payslipId,
+      wageTypeId: monthlySalaryId,
+      quantity: 1,
+      unitPrice: salary,
+    });
+    if (base !== undefined) {
+      await addBase({ payslipId, contribution: StatutoryContribution.SOCIAL_SECURITY, base });
+    }
+    if (unemploymentInsuranceBase !== undefined) {
+      await addBase({
+        payslipId,
+        contribution: StatutoryContribution.UNEMPLOYMENT_INSURANCE,
+        base: unemploymentInsuranceBase,
+      });
+    }
+    if (issued) {
+      await db
+        .update(payslips)
+        .set({ status: PayslipStatus.ISSUED })
+        .where(eq(payslips.id, payslipId));
+    }
+    return payslipId;
+  };
+
+  const asUser = <T>(
+    run: (tx: Parameters<Parameters<typeof db.transaction>[0]>[0]) => Promise<T>,
+  ) =>
+    db.transaction(async (tx) => {
+      await tx.execute(sql`SELECT auth.set_current_user_id(${TEST_USER_ID})`);
+      return run(tx);
+    });
+
+  const issuedPayslipsOf = ({ employeeId }: { employeeId: string }) =>
+    asUser((tx) => listIssuedPayslips({ tx, payslip: { employeeId, ...march } }));
+
+  describe("listIssuedPayslips", () => {
+    test("returns the base of an earlier issued payslip", async () => {
+      const { employeeId, ...employment } = await hire();
+      await addPayslip({ ...employment, dates: february });
+
+      expect(await issuedPayslipsOf({ employeeId })).toEqual([
+        {
+          employmentId: employment.employmentId,
+          bases: { lines: 100_000n, socialSecurity: 0n, unemploymentInsurance: 0n },
+          paysUnemploymentInsurance: true,
+        },
+      ]);
+    });
+
+    test("returns the AHV/IV/EO base of an earlier issued payslip once", async () => {
+      const { employeeId, ...employment } = await hire();
+      await addPayslip({ ...employment, dates: february, base: 300_000n });
+
+      expect(await issuedPayslipsOf({ employeeId })).toEqual([
+        expect.objectContaining({
+          bases: { lines: 100_000n, socialSecurity: 300_000n, unemploymentInsurance: 0n },
+        }),
+      ]);
+    });
+
+    test("returns the ALV base of an earlier issued payslip once", async () => {
+      const { employeeId, ...employment } = await hire();
+      await addPayslip({ ...employment, dates: february, unemploymentInsuranceBase: 90_000n });
+
+      expect(await issuedPayslipsOf({ employeeId })).toEqual([
+        expect.objectContaining({
+          bases: { lines: 100_000n, socialSecurity: 0n, unemploymentInsurance: 90_000n },
+        }),
+      ]);
+    });
+
+    test("returns an earlier payslip without the ALV", async () => {
+      const { employeeId, ...employment } = await hire({ bornOn: new Date("1961-01-10") });
+      await addPayslip({ ...employment, dates: february });
+
+      expect(await issuedPayslipsOf({ employeeId })).toEqual([
+        expect.objectContaining({ paysUnemploymentInsurance: false }),
+      ]);
+    });
+
+    test("skips an earlier payslip without the AHV/IV/EO", async () => {
+      const { employeeId, ...employment } = await hire({ bornOn: new Date("2010-06-01") });
+      await addPayslip({ ...employment, dates: february });
+
+      expect(await issuedPayslipsOf({ employeeId })).toEqual([]);
+    });
+
+    test("skips the issued payslip of the same month", async () => {
+      const { employeeId, ...employment } = await hire();
+      await addPayslip({ ...employment, dates: march });
+
+      expect(await issuedPayslipsOf({ employeeId })).toEqual([]);
+    });
+
+    test("skips a later issued payslip", async () => {
+      const { employeeId, ...employment } = await hire();
+      await addPayslip({
+        ...employment,
+        dates: { startOn: new Date("2026-04-01"), endOn: new Date("2026-04-30") },
+      });
+
+      expect(await issuedPayslipsOf({ employeeId })).toEqual([]);
+    });
+
+    test("returns the payslips of every employment of the employee", async () => {
+      const { employeeId, ...first } = await hire({ endOn: january.endOn });
+      await addPayslip({ ...first, dates: january });
+      const { employeeId: _, ...second } = await hire({ employeeId, startOn: february.startOn });
+      await addPayslip({ ...second, dates: february });
+
+      expect(await issuedPayslipsOf({ employeeId })).toHaveLength(2);
+    });
+
+    test("skips an earlier draft", async () => {
+      const { employeeId, ...employment } = await hire();
+      await addPayslip({ ...employment, dates: february, issued: false });
+
+      expect(await issuedPayslipsOf({ employeeId })).toEqual([]);
+    });
+
+    test("skips a payslip of the previous year", async () => {
+      const { employeeId, ...employment } = await hire();
+      await addPayslip({
+        ...employment,
+        dates: { startOn: new Date("2025-12-01"), endOn: new Date("2025-12-31") },
+      });
+
+      expect(await issuedPayslipsOf({ employeeId })).toEqual([]);
+    });
+
+    test("skips the payslips of another employee", async () => {
+      const { employeeId: _, ...other } = await hire();
+      await addPayslip({ ...other, dates: february });
+      const { employeeId } = await hire();
+
+      expect(await issuedPayslipsOf({ employeeId })).toEqual([]);
+    });
+  });
+});

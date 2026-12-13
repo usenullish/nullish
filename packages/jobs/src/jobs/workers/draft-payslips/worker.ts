@@ -44,16 +44,7 @@ import {
   splitRetireeExemptionContributions,
 } from "./_helpers/retiree-exemption";
 import { RetireeExemptionService } from "./_services/retiree-exemption.service";
-import {
-  type AnnualMaxSalaryContribution,
-  splitAnnualMaxSalaryContributions,
-} from "./_helpers/annual-max-salary";
-import { AnnualMaxSalaryService } from "./_services/annual-max-salary.service";
-import {
-  type SmallSalaryContribution,
-  splitSmallSalaryContributions,
-} from "./_helpers/small-salary";
-import { SmallSalaryService } from "./_services/small-salary.service";
+import { IssuedPayslipsService } from "./_services/issued-payslips.service";
 
 type Batch = Records["Payroll"]["Batches"]["Select"];
 type Wage = Records["Payroll"]["Wages"]["Select"];
@@ -342,6 +333,8 @@ export class DraftPayslipsWorker extends DbUserContext {
     tx: Tx;
     payslipIds: PayslipIds;
   }): Promise<InsertPayslipStatutoryContributionValues[]> {
+    // TODO: rename to e.g. listStatutoryContributions because it returns one row per payslip and rate
+    // i.e. multiple times the same payslip
     const contributions = await listPayslipStatutoryContributions({
       tx,
       payslipIds,
@@ -352,17 +345,10 @@ export class DraftPayslipsWorker extends DbUserContext {
       contributions,
     });
 
-    const [withoutSmallSalaryLimit, withSmallSalaryLimit] = splitSmallSalaryContributions({
-      contributions: withoutExemption,
-    });
-
-    const overLimit = await this.#applySmallSalaryLimit({
+    // Apply small salary and ALV max salary rules
+    const computed = await this.#applyIssuedPayslips({
       tx,
-      contributions: withSmallSalaryLimit,
-    });
-
-    const [withoutMax, withMax] = splitAnnualMaxSalaryContributions({
-      contributions: [...withoutSmallSalaryLimit, ...overLimit],
+      contributions: withoutExemption,
     });
 
     const exempted = await this.#applyRetireeExemption({
@@ -370,20 +356,14 @@ export class DraftPayslipsWorker extends DbUserContext {
       contributions: withExemption,
     });
 
-    const capped = await this.#applyAnnualMaxSalary({
-      tx,
-      contributions: withMax,
-    });
-
-    return [...withoutMax, ...exempted, ...capped].flatMap(
-      ({ organizationId, payslip, rate, base }) =>
-        this.#mapPayers(rate).map((payer) => ({
-          organizationId,
-          payslipId: payslip.id,
-          statutoryContributionRateId: rate.id,
-          payer,
-          base,
-        })),
+    return [...computed, ...exempted].flatMap(({ organizationId, payslip, rate, base }) =>
+      this.#mapPayers(rate).map((payer) => ({
+        organizationId,
+        payslipId: payslip.id,
+        statutoryContributionRateId: rate.id,
+        payer,
+        base,
+      })),
     );
   }
 
@@ -418,65 +398,31 @@ export class DraftPayslipsWorker extends DbUserContext {
     return exempted;
   }
 
-  async #applySmallSalaryLimit({
+  async #applyIssuedPayslips({
     tx,
     contributions,
   }: {
     tx: Tx;
-    contributions: SmallSalaryContribution[];
+    contributions: PayslipStatutoryContribution[];
   }): Promise<PayslipStatutoryContribution[]> {
-    const service = SmallSalaryService.create();
+    // The contributions contain multiple time the same payslip for different statutory insurances (e.g. AHV and ALV)
+    const payslips = new Map(contributions.map(({ payslip }) => [payslip.id, payslip]));
 
-    const overLimit: PayslipStatutoryContribution[] = [];
+    const service = IssuedPayslipsService.create();
 
-    for (const { contribution, smallSalaryAnnualLimit } of contributions) {
-      const {
-        payslip,
-        rate: { contribution: type },
-        base,
-      } = contribution;
+    const computed: PayslipStatutoryContribution[] = [];
 
-      const result = await service.computeBaseOverLimit({
+    for (const payslip of payslips.values()) {
+      const result = await service.compute({
         tx,
         payslip,
-        contribution: type,
-        base,
-        smallSalaryAnnualLimit,
+        contributions: contributions.filter(({ payslip: { id } }) => id === payslip.id),
       });
 
-      if (result.type === "owed") {
-        overLimit.push({ ...contribution, base: result.base });
-      }
+      computed.push(...result);
     }
 
-    return overLimit;
-  }
-
-  async #applyAnnualMaxSalary({
-    tx,
-    contributions,
-  }: {
-    tx: Tx;
-    contributions: AnnualMaxSalaryContribution[];
-  }): Promise<PayslipStatutoryContribution[]> {
-    const service = AnnualMaxSalaryService.create();
-
-    const capped: PayslipStatutoryContribution[] = [];
-
-    for (const { contribution, annualMaxSalary } of contributions) {
-      const { payslip, base: salary } = contribution;
-
-      const { base } = await service.computeBaseUpToMaxSalary({
-        tx,
-        payslip,
-        salary,
-        annualMaxSalary,
-      });
-
-      capped.push({ ...contribution, base });
-    }
-
-    return capped;
+    return computed;
   }
 
   #mapPayers({ payer }: { payer: ContributionPayer }): PayslipContributionPayer[] {
