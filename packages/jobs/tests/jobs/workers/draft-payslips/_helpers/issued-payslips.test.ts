@@ -4,6 +4,7 @@ import { SQL as BunSQL } from "bun";
 import type { Nullable } from "@usenullish/nullish-common";
 import { envDbUrl } from "@usenullish/nullish-env";
 import {
+  ContributionPayer,
   DbSchema,
   PayslipContributionPayer,
   PayslipStatus,
@@ -21,7 +22,10 @@ import {
   TEST_USER_ID,
   wageTypeIdByCode,
 } from "../../../../_test-utils";
-import { listIssuedPayslips } from "../../../../../src/jobs/workers/draft-payslips/_helpers/issued-payslips";
+import {
+  listIssuedPayslips,
+  splitContributions,
+} from "../../../../../src/jobs/workers/draft-payslips/_helpers/issued-payslips";
 
 const client = new BunSQL(envDbUrl());
 const db = drizzle({ client });
@@ -273,6 +277,134 @@ describe("issued payslips helpers", () => {
       const { employeeId } = await hire();
 
       expect(await issuedPayslipsOf({ employeeId })).toEqual([]);
+    });
+  });
+
+  describe("splitContributions", () => {
+    const contribution = ({
+      base = 100_000n,
+      annualMaxSalary = null,
+      smallSalaryAnnualLimit = 250_000n,
+      hasSmallSalaryExemption = true,
+    }: {
+      base?: bigint;
+      annualMaxSalary?: Nullable<bigint>;
+      smallSalaryAnnualLimit?: Nullable<bigint>;
+      hasSmallSalaryExemption?: boolean;
+    }) => ({
+      organizationId,
+      payslip: {
+        id: crypto.randomUUID(),
+        employmentId: crypto.randomUUID(),
+        employeeId: crypto.randomUUID(),
+        ...march,
+        employmentStartOn: march.startOn,
+      },
+      rate: {
+        id: crypto.randomUUID(),
+        contribution: StatutoryContribution.SOCIAL_SECURITY,
+        payer: ContributionPayer.EMPLOYEE_AND_EMPLOYER,
+        retireeAnnualExemption: null,
+        annualMaxSalary,
+        smallSalaryAnnualLimit,
+      },
+      base,
+      hasRetireeExemption: false,
+      hasSmallSalaryExemption,
+    });
+
+    const issuedPayslip = (lines: bigint) => ({
+      employmentId: crypto.randomUUID(),
+      bases: { lines, socialSecurity: 0n, unemploymentInsurance: 0n },
+      paysUnemploymentInsurance: true,
+    });
+
+    test("returns nothing without contributions", () => {
+      expect(splitContributions({ contributions: [], issuedPayslips: [] })).toEqual([
+        [],
+        [],
+        [],
+        [],
+      ]);
+    });
+
+    test("keeps a contribution without the small salary exemption nor maximum as it is", () => {
+      const ahv = contribution({ hasSmallSalaryExemption: false });
+
+      expect(splitContributions({ contributions: [ahv], issuedPayslips: [] })).toEqual([
+        [ahv],
+        [],
+        [],
+        [],
+      ]);
+    });
+
+    test("keeps a contribution of a rate without a yearly limit as it is", () => {
+      const ahv = contribution({ smallSalaryAnnualLimit: null });
+
+      expect(splitContributions({ contributions: [ahv], issuedPayslips: [] })).toEqual([
+        [ahv],
+        [],
+        [],
+        [],
+      ]);
+    });
+
+    test("exempts a contribution while the year stays under the small salary limit", () => {
+      const ahv = contribution({});
+
+      expect(splitContributions({ contributions: [ahv], issuedPayslips: [] })).toEqual([
+        [],
+        [],
+        [],
+        [ahv],
+      ]);
+    });
+
+    test("exempts a contribution while the year stays at the small salary limit", () => {
+      const ahv = contribution({ base: 50_000n });
+
+      expect(
+        splitContributions({ contributions: [ahv], issuedPayslips: [issuedPayslip(200_000n)] }),
+      ).toEqual([[], [], [], [ahv]]);
+    });
+
+    test("puts a contribution apart once the year goes above the small salary limit", () => {
+      const ahv = contribution({});
+
+      expect(
+        splitContributions({ contributions: [ahv], issuedPayslips: [issuedPayslip(200_000n)] }),
+      ).toEqual([[], [ahv], [], []]);
+    });
+
+    test("puts a contribution of a rate with a yearly maximum salary apart with its maximum", () => {
+      const alv = contribution({ annualMaxSalary: 14_820_000n, hasSmallSalaryExemption: false });
+
+      expect(splitContributions({ contributions: [alv], issuedPayslips: [] })).toEqual([
+        [],
+        [],
+        [{ contribution: alv, annualMaxSalary: 14_820_000n }],
+        [],
+      ]);
+    });
+
+    test("puts a contribution with a maximum apart once the year goes above the small salary limit", () => {
+      const alv = contribution({ annualMaxSalary: 14_820_000n });
+
+      expect(
+        splitContributions({ contributions: [alv], issuedPayslips: [issuedPayslip(200_000n)] }),
+      ).toEqual([[], [], [{ contribution: alv, annualMaxSalary: 14_820_000n }], []]);
+    });
+
+    test("exempts a contribution with a maximum while the year stays under the small salary limit", () => {
+      const alv = contribution({ annualMaxSalary: 14_820_000n });
+
+      expect(splitContributions({ contributions: [alv], issuedPayslips: [] })).toEqual([
+        [],
+        [],
+        [],
+        [alv],
+      ]);
     });
   });
 });
