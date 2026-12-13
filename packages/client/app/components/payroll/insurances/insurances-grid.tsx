@@ -1,9 +1,16 @@
 import { useState, type KeyboardEvent } from "react";
 import { cn } from "cn";
-import { Link, useNavigate, useSearchParams } from "react-router";
+import { Link, useNavigate } from "react-router";
+import { isNullish, nonNullish } from "@usenullish/nullish-common";
+import { OrganizationContribution } from "@usenullish/nullish-schema/db";
+import type { Api } from "@usenullish/nullish-schema/server";
+import { useCurrencies } from "~/context/contexts/currencies.context";
+import { useI18n } from "~/kit/i18n/i18n.context";
+import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
+import { useFormatAmount } from "~/kit/format/amount.hooks";
 import { useOrganization } from "~/context/contexts/organization.context";
 import { PayrollPath } from "~/navigation";
-import { FilterSelect, FilterText, ListFilters } from "~/components/core/list-filters";
+import { FilterDate, FilterSelect, FilterText, ListFilters } from "~/components/core/list-filters";
 import { Pagination } from "~/components/core/pagination";
 import { CheckIcon, ChevronDown, Pencil, Plus } from "lucide-react";
 import { Button } from "~/ui/components/button";
@@ -28,12 +35,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "~/ui/components/dropdown-menu";
-import {
-  MOCK_CONTRACTS,
-  MOCK_EMPLOYEES,
-  MOCK_INSURED,
-  MOCK_PENSION_AMOUNTS,
-} from "~/components/payroll/insurances/insurances.mocks";
+import { MOCK_CONTRACTS } from "~/components/payroll/insurances/insurances.mocks";
+
+type InsuranceSummary = Api["InsuranceSummaries"]["Client"]["InsuranceSummary"];
+type IndividualContributionAmount =
+  Api["IndividualContributionAmounts"]["Client"]["IndividualContributionAmount"];
 
 type CellPosition = { row: number; col: number };
 
@@ -44,18 +50,37 @@ const LAST_COL = PENSION_COL;
 
 const cellId = ({ row, col }: CellPosition): string => `insurances-cell-${row}-${col}`;
 
-const insuredKey = ({ employeeId, contractId }: { employeeId: string; contractId: string }) =>
-  `${employeeId}:${contractId}`;
+const insuredKey = ({ employmentId, contractId }: { employmentId: string; contractId: string }) =>
+  `${employmentId}:${contractId}`;
+
+const insuredFromSummaries = (summaries: InsuranceSummary[]): Set<string> =>
+  new Set(
+    summaries.flatMap(({ employment, contributions }) =>
+      contributions
+        .map(({ contribution, code }) =>
+          MOCK_CONTRACTS.find(
+            (contract) => contract.contribution === contribution && contract.code === (code ?? ""),
+          ),
+        )
+        .filter(nonNullish)
+        .map(({ id }) => insuredKey({ employmentId: employment.id, contractId: id })),
+    ),
+  );
 
 const formatRate = (rate: number): string => `${rate}%`;
 
-const formatAmount = (amount: number): string =>
-  amount.toLocaleString("de-CH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-export const InsurancesGrid = () => {
-  const [searchParams] = useSearchParams();
-  const [savedInsured, setSavedInsured] = useState(() => new Set(MOCK_INSURED));
-  const [insured, setInsured] = useState(() => new Set(MOCK_INSURED));
+export const InsurancesGrid = ({
+  summaries,
+  validOn,
+}: {
+  summaries: InsuranceSummary[];
+  validOn: string;
+}) => {
+  const { i18n } = useI18n();
+  const currencies = useCurrencies();
+  const formatAmount = useFormatAmount();
+  const [savedInsured, setSavedInsured] = useState(() => insuredFromSummaries(summaries));
+  const [insured, setInsured] = useState(() => insuredFromSummaries(summaries));
   const [selected, setSelected] = useState(() => new Set<string>());
   const [active, setActive] = useState<CellPosition>({ row: 0, col: FIRST_CONTRACT_COL });
   const [anchorRow, setAnchorRow] = useState(0);
@@ -63,27 +88,33 @@ export const InsurancesGrid = () => {
   const organization = useOrganization();
   const navigate = useNavigate();
 
-  const pensionPath = (employeeId: string) =>
+  const pensionPath = ({ employee, amounts }: InsuranceSummary) =>
     PayrollPath.create({ organizationId: organization.id }).to({
       path:
-        MOCK_PENSION_AMOUNTS[employeeId] === undefined
-          ? `/employees/${employeeId}/insurances/new`
-          : `/employees/${employeeId}/insurances/${employeeId}/edit`,
+        amounts.length === 0
+          ? `/employees/${employee.id}/insurances/new`
+          : `/employees/${employee.id}/insurances`,
     });
+
+  const formatAmountPerPeriod = ({
+    amount,
+    currency: code,
+    periodicity,
+  }: IndividualContributionAmount) => {
+    const currency = currencies?.find((currency) => currency.code === code);
+
+    if (isNullish(currency)) {
+      return null;
+    }
+
+    return replacePlaceholders(i18n.insurances.per_periodicity[periodicity], {
+      "{amount}": formatAmount({ currency, amount }) ?? "",
+    });
+  };
   const [insureOpen, setInsureOpen] = useState(false);
   const [removeOpen, setRemoveOpen] = useState(false);
 
-  const search = (searchParams.get("search") ?? "").trim().toLowerCase();
-  const insuredIn = searchParams.get("insuredIn") ?? "";
-  const notInsuredIn = searchParams.get("notInsuredIn") ?? "";
-
-  const rows = MOCK_EMPLOYEES.filter(
-    ({ id, firstName, lastName }) =>
-      (search === "" || `${firstName} ${lastName}`.toLowerCase().includes(search)) &&
-      (insuredIn === "" || insured.has(insuredKey({ employeeId: id, contractId: insuredIn }))) &&
-      (notInsuredIn === "" ||
-        !insured.has(insuredKey({ employeeId: id, contractId: notInsuredIn }))),
-  );
+  const rows = summaries;
 
   const lastRow = rows.length - 1;
 
@@ -92,10 +123,16 @@ export const InsurancesGrid = () => {
     document.getElementById(cellId(position))?.focus();
   };
 
-  const toggleInsured = ({ employeeId, contractId }: { employeeId: string; contractId: string }) =>
+  const toggleInsured = ({
+    employmentId,
+    contractId,
+  }: {
+    employmentId: string;
+    contractId: string;
+  }) =>
     setInsured((current) => {
       const next = new Set(current);
-      const key = insuredKey({ employeeId, contractId });
+      const key = insuredKey({ employmentId, contractId });
       if (next.has(key)) {
         next.delete(key);
       } else {
@@ -104,27 +141,27 @@ export const InsurancesGrid = () => {
       return next;
     });
 
-  const toggleSelected = (employeeId: string) =>
+  const toggleSelected = (employmentId: string) =>
     setSelected((current) => {
       const next = new Set(current);
-      if (next.has(employeeId)) {
-        next.delete(employeeId);
+      if (next.has(employmentId)) {
+        next.delete(employmentId);
       } else {
-        next.add(employeeId);
+        next.add(employmentId);
       }
       return next;
     });
 
   const selectRange = ({ from, to }: { from: number; to: number }) => {
     const [start, end] = from <= to ? [from, to] : [to, from];
-    setSelected(new Set(rows.slice(start, end + 1).map(({ id }) => id)));
+    setSelected(new Set(rows.slice(start, end + 1).map(({ employment: { id } }) => id)));
   };
 
   const applyToSelection = ({ contractId, insure }: { contractId: string; insure: boolean }) =>
     setInsured((current) => {
       const next = new Set(current);
-      for (const employeeId of selected) {
-        const key = insuredKey({ employeeId, contractId });
+      for (const employmentId of selected) {
+        const key = insuredKey({ employmentId, contractId });
         if (insure) {
           next.add(key);
         } else {
@@ -135,25 +172,25 @@ export const InsurancesGrid = () => {
     });
 
   const activate = ({ row, col }: CellPosition) => {
-    const employee = rows[row];
-    if (employee === undefined) {
+    const summary = rows[row];
+    if (summary === undefined) {
       return;
     }
 
     if (col === SELECT_COL) {
-      toggleSelected(employee.id);
+      toggleSelected(summary.employment.id);
       setAnchorRow(row);
       return;
     }
 
     if (col === PENSION_COL) {
-      void navigate(pensionPath(employee.id));
+      void navigate(pensionPath(summary));
       return;
     }
 
     const contract = MOCK_CONTRACTS[col - FIRST_CONTRACT_COL];
     if (contract !== undefined) {
-      toggleInsured({ employeeId: employee.id, contractId: contract.id });
+      toggleInsured({ employmentId: summary.employment.id, contractId: contract.id });
     }
   };
 
@@ -212,7 +249,7 @@ export const InsurancesGrid = () => {
       case "a":
         if (event.metaKey || event.ctrlKey) {
           event.preventDefault();
-          setSelected(new Set(rows.map(({ id }) => id)));
+          setSelected(new Set(rows.map(({ employment: { id } }) => id)));
         }
         return;
     }
@@ -252,29 +289,21 @@ export const InsurancesGrid = () => {
     setInsured(new Set(savedInsured));
   };
 
-  const allSelected = rows.length > 0 && rows.every(({ id }) => selected.has(id));
+  const contributionOptions = Object.values(OrganizationContribution).map((value) => ({
+    value,
+    label: i18n.contributions.organization_contribution[value],
+  }));
+
+  const allSelected = rows.length > 0 && rows.every(({ employment: { id } }) => selected.has(id));
 
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <ListFilters>
-          <FilterText name="search" label="Search" />
-          <FilterSelect
-            name="insuredIn"
-            label="Insured in"
-            options={MOCK_CONTRACTS.map((contract) => ({
-              value: contract.id,
-              label: contractName(contract),
-            }))}
-          />
-          <FilterSelect
-            name="notInsuredIn"
-            label="Not insured in"
-            options={MOCK_CONTRACTS.map((contract) => ({
-              value: contract.id,
-              label: contractName(contract),
-            }))}
-          />
+          <FilterText name="search" label={i18n.core.label.search} />
+          <FilterSelect name="insuredIn" label="Insured in" options={contributionOptions} />
+          <FilterSelect name="notInsuredIn" label="Not insured in" options={contributionOptions} />
+          <FilterDate name="validOn" label={i18n.core.label.valid_on} fallback={validOn} />
         </ListFilters>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -330,7 +359,9 @@ export const InsurancesGrid = () => {
                   indeterminate={selected.size > 0 && !allSelected}
                   tabIndex={-1}
                   onCheckedChange={(checked) =>
-                    setSelected(checked ? new Set(rows.map(({ id }) => id)) : new Set())
+                    setSelected(
+                      checked ? new Set(rows.map(({ employment: { id } }) => id)) : new Set(),
+                    )
                   }
                 />
               </TableHead>
@@ -358,10 +389,7 @@ export const InsurancesGrid = () => {
               ))}
               <TableHead className="h-auto min-w-40 border-l py-2 text-center">
                 <Tooltip>
-                  <TooltipTrigger render={<div className="cursor-help" />}>
-                    <div>BVG</div>
-                    <div className="font-normal text-muted-foreground">CHF / month</div>
-                  </TooltipTrigger>
+                  <TooltipTrigger render={<div className="cursor-help" />}>BVG</TooltipTrigger>
                   <TooltipContent>Occupational pension (BVG)</TooltipContent>
                 </Tooltip>
               </TableHead>
@@ -369,12 +397,12 @@ export const InsurancesGrid = () => {
           </TableHeader>
 
           <TableBody>
-            {rows.map((employee, row) => {
-              const isSelected = selected.has(employee.id);
-              const pension = MOCK_PENSION_AMOUNTS[employee.id];
+            {rows.map((summary, row) => {
+              const { employment, employee, amounts } = summary;
+              const isSelected = selected.has(employment.id);
 
               return (
-                <TableRow key={employee.id} data-state={isSelected ? "selected" : undefined}>
+                <TableRow key={employment.id} data-state={isSelected ? "selected" : undefined}>
                   <TableCell
                     {...cellProps({ row, col: SELECT_COL })}
                     aria-selected={isSelected}
@@ -394,19 +422,18 @@ export const InsurancesGrid = () => {
                       <span className="font-medium">
                         {employee.lastName} {employee.firstName}
                       </span>
-                      <span className="text-muted-foreground">{employee.position}</span>
                     </div>
                   </TableCell>
 
                   {MOCK_CONTRACTS.map((contract, index) => {
                     const checked = insured.has(
-                      insuredKey({ employeeId: employee.id, contractId: contract.id }),
+                      insuredKey({ employmentId: employment.id, contractId: contract.id }),
                     );
                     const position = { row, col: FIRST_CONTRACT_COL + index };
                     const changed =
                       checked !==
                       savedInsured.has(
-                        insuredKey({ employeeId: employee.id, contractId: contract.id }),
+                        insuredKey({ employmentId: employment.id, contractId: contract.id }),
                       );
 
                     return (
@@ -430,35 +457,31 @@ export const InsurancesGrid = () => {
                   })}
 
                   <TableCell className="border-l text-right tabular-nums">
-                    {pension === undefined ? (
+                    {amounts.length === 0 ? (
                       <Button
                         variant="ghost"
                         size="xs"
+                        nativeButton={false}
                         tabIndex={cellProps({ row, col: PENSION_COL }).tabIndex}
                         id={cellProps({ row, col: PENSION_COL }).id}
                         onFocus={() => setActive({ row, col: PENSION_COL })}
-                        render={<Link to={pensionPath(employee.id)} />}
+                        render={<Link to={pensionPath(summary)} />}
                       >
                         <Plus />
-                        Add
+                        {i18n.core.action.add}
                       </Button>
                     ) : (
                       <span className="inline-flex items-center gap-2">
-                        <span>
-                          {formatAmount(pension.employee)}
-                          <span className="text-muted-foreground">
-                            {" "}
-                            / {formatAmount(pension.employer)}
-                          </span>
-                        </span>
+                        <span>{amounts.map(formatAmountPerPeriod).join(" / ")}</span>
                         <Button
                           variant="ghost"
                           size="icon-xs"
-                          aria-label="Edit"
+                          nativeButton={false}
+                          aria-label={i18n.core.action.edit}
                           tabIndex={cellProps({ row, col: PENSION_COL }).tabIndex}
                           id={cellProps({ row, col: PENSION_COL }).id}
                           onFocus={() => setActive({ row, col: PENSION_COL })}
-                          render={<Link to={pensionPath(employee.id)} />}
+                          render={<Link to={pensionPath(summary)} />}
                         >
                           <Pencil />
                         </Button>
