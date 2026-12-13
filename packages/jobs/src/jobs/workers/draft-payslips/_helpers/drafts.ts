@@ -82,7 +82,7 @@ export type PayslipStatutoryContribution = z.infer<typeof PayslipStatutoryContri
 
 const PayslipIndividualContributionAmountSchema = z.strictObject({
   payslipId: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.shape.id,
-  amount:
+  contributionAmount:
     RecordsSchema.Payroll.IndividualContributionAmountsSchema
       .SelectIndividualContributionAmountsSchema,
 });
@@ -252,7 +252,7 @@ export const listPayslipWages = async ({
   return rows.map((row) => PayslipWageSchema.parse(row));
 };
 
-// The amounts of the payslips, valid on at least one day of their payslip. E.g. an employee leaving
+// The contribution amounts of the payslips, valid on at least one day of their payslip. E.g. an employee leaving
 // on 10 March gets a payslip from 1 to 10 March, an amount starting on 15 March is left out.
 export const listPayslipIndividualContributionAmounts = async ({
   tx,
@@ -264,7 +264,7 @@ export const listPayslipIndividualContributionAmounts = async ({
   const rows = await tx
     .select({
       payslipId: payslipsTable.id,
-      amount: getTableColumns(individualContributionAmountsTable),
+      contributionAmount: getTableColumns(individualContributionAmountsTable),
     })
     .from(payslipsTable)
     .innerJoin(

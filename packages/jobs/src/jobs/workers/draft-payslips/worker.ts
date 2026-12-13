@@ -288,8 +288,12 @@ export class DraftPayslipsWorker extends DbUserContext {
   }): Promise<InsertPayslipIndividualContributionValues[]> {
     const payslipAmounts = await listPayslipIndividualContributionAmounts({ tx, payslipIds });
 
-    const shares = payslipAmounts.flatMap(({ payslipId, amount }) =>
-      this.#mapPayers(amount).map((payer) => ({ payslipId, amount, payer })),
+    const shares = payslipAmounts.flatMap(({ payslipId, contributionAmount }) =>
+      this.#mapPayers(contributionAmount).map((payer) => ({
+        payslipId,
+        contributionAmount,
+        payer,
+      })),
     );
 
     // The full monthly amount, never cut by days: the BVG leaves an entry or exit during the month
@@ -299,20 +303,20 @@ export class DraftPayslipsWorker extends DbUserContext {
     // Swissdec ELM 6.0.1, Kap. 8.6.6.4 BVG-Beitrag
     const latest = Map.groupBy(
       shares,
-      ({ payslipId, amount: { contribution, code }, payer }) =>
+      ({ payslipId, contributionAmount: { contribution, code }, payer }) =>
         `${payslipId}:${contribution}:${code ?? ""}:${payer}`,
     )
       .values()
       .map((candidates) =>
         candidates.reduce((last, share) =>
-          share.amount.startOn > last.amount.startOn ? share : last,
+          share.contributionAmount.startOn > last.contributionAmount.startOn ? share : last,
         ),
       );
 
-    return [...latest].map(({ payslipId, amount, payer }) => ({
-      organizationId: amount.organizationId,
+    return [...latest].map(({ payslipId, contributionAmount, payer }) => ({
+      organizationId: contributionAmount.organizationId,
       payslipId,
-      individualContributionAmountId: amount.id,
+      individualContributionAmountId: contributionAmount.id,
       payer,
       amountMethod: ContributionAmountMethod.CALCULATED,
     }));

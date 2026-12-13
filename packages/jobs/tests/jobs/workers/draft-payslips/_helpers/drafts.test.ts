@@ -978,7 +978,7 @@ describe("drafts helpers", () => {
       db.transaction((tx) => listPayslipIndividualContributionAmounts({ tx, payslipIds }));
 
     const listedAmountIds = async ({ payslipIds }: { payslipIds: [string, ...string[]] }) =>
-      (await list({ payslipIds })).map(({ amount: { id } }) => id).toSorted();
+      (await list({ payslipIds })).map(({ contributionAmount: { id } }) => id).toSorted();
 
     const draftPayslip = async ({
       startOn = march.startOn,
@@ -1014,7 +1014,7 @@ describe("drafts helpers", () => {
 
       expect(rest).toHaveLength(0);
       expect(row?.payslipId).toBe(payslipId);
-      expect(row?.amount).toMatchObject({ id: amountId, organizationId, employmentId });
+      expect(row?.contributionAmount).toMatchObject({ id: amountId, organizationId, employmentId });
     });
 
     test("returns both amounts of a change during the month", async () => {
