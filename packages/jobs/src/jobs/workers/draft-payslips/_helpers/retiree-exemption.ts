@@ -33,8 +33,8 @@ const RetireePayslipSchema = z.strictObject({
 export type RetireePayslip = z.infer<typeof RetireePayslipSchema>;
 
 const IssuedRetireePayslipSchema = z.strictObject({
-  salary: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipLinesSchema.shape.amount,
   base: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipLinesSchema.shape.amount,
+  socialSecurityBase: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipLinesSchema.shape.amount,
 });
 
 export type IssuedRetireePayslip = z.infer<typeof IssuedRetireePayslipSchema>;
@@ -77,8 +77,8 @@ export const getRetireePayslip = async ({
 };
 
 // The issued payslips of the employee with the retiree exemption earlier in the year, each with:
-// - its salary subject to the AHV: the lines subject to the AHV minus the deductions subject to the AHV;
-// - its AHV/IV/EO base, taken from the row of the employee since the employer's has the same base.
+// - its base: the lines subject to the AHV minus the deductions subject to the AHV;
+// - its stored AHV/IV/EO base, taken from the row of the employee since the employer's has the same base.
 export const listIssuedRetireePayslips = async ({
   tx,
   payslip,
@@ -86,7 +86,7 @@ export const listIssuedRetireePayslips = async ({
   tx: Tx;
   payslip: RetireePayslip;
 }): Promise<IssuedRetireePayslip[]> => {
-  const ahvBases = tx
+  const socialSecurityBases = tx
     .select({
       payslipId: statutoryContributionsTable.payslipId,
       base: statutoryContributionsTable.base,
@@ -107,11 +107,12 @@ export const listIssuedRetireePayslips = async ({
 
   const rows = await tx
     .select({
-      salary:
-        sql`sum(case when ${wageTypesTable.kind} = ${WageTypeKind.DEDUCTION} then -${payslipLinesTable.amount} else ${payslipLinesTable.amount} end)`.mapWith(
-          payslipLinesTable.amount,
-        ),
-      base: sql`coalesce(max(${ahvBases.base}), 0)`.mapWith(statutoryContributionsTable.base),
+      base: sql`sum(case when ${wageTypesTable.kind} = ${WageTypeKind.DEDUCTION} then -${payslipLinesTable.amount} else ${payslipLinesTable.amount} end)`.mapWith(
+        payslipLinesTable.amount,
+      ),
+      socialSecurityBase: sql`coalesce(max(${socialSecurityBases.base}), 0)`.mapWith(
+        statutoryContributionsTable.base,
+      ),
     })
     .from(payslipsTable)
     .innerJoin(employmentsTable, eq(employmentsTable.id, payslipsTable.employmentId))
@@ -125,7 +126,7 @@ export const listIssuedRetireePayslips = async ({
         eq(wageTypeContributionsTable.contribution, WageTypeContribution.SOCIAL_SECURITY),
       ),
     )
-    .leftJoin(ahvBases, eq(ahvBases.payslipId, payslipsTable.id))
+    .leftJoin(socialSecurityBases, eq(socialSecurityBases.payslipId, payslipsTable.id))
     .where(
       and(
         eq(employmentsTable.employeeId, payslip.employeeId),

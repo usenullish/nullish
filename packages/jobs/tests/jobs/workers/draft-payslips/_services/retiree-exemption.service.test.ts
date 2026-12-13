@@ -33,7 +33,7 @@ const baseOf = ({
     payslip: { startOn: new Date(`${month?.month}-01`), endOn: endOfMonth(month?.month ?? "") },
     issuedPayslips: months
       .slice(0, index)
-      .map(({ salary, base }) => ({ salary: chf(salary), base: chf(base) })),
+      .map(({ salary, base }) => ({ base: chf(salary), socialSecurityBase: chf(base) })),
     employments: [
       {
         startOn: new Date(employment.startOn),

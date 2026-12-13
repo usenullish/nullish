@@ -71,6 +71,7 @@ const PayslipStatutoryContributionSchema = z.strictObject({
     id: true,
     payer: true,
     retireeAnnualExemption: true,
+    annualMaxSalary: true,
   }),
   base: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipLinesSchema.shape.amount,
   hasRetireeExemption:
@@ -307,6 +308,7 @@ export const listPayslipStatutoryContributions = async ({
         id: statutoryContributionRatesTable.id,
         payer: statutoryContributionRatesTable.payer,
         retireeAnnualExemption: statutoryContributionRatesTable.retireeAnnualExemption,
+        annualMaxSalary: statutoryContributionRatesTable.annualMaxSalary,
       },
       base: sql`sum(case when ${wageTypesTable.kind} = ${WageTypeKind.DEDUCTION} then -${payslipLinesTable.amount} else ${payslipLinesTable.amount} end)`.mapWith(
         payslipLinesTable.amount,
