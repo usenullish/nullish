@@ -253,6 +253,7 @@ describe("retiree exemption helpers", () => {
     }) => ({
       organizationId,
       payslipId: crypto.randomUUID(),
+      payslip: { employmentId: crypto.randomUUID(), ...march, employmentStartOn: march.startOn },
       rate: {
         id: crypto.randomUUID(),
         payer: ContributionPayer.EMPLOYEE_AND_EMPLOYER,

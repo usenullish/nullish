@@ -416,11 +416,11 @@ export class DraftPayslipsWorker extends DbUserContext {
     const capped: PayslipStatutoryContribution[] = [];
 
     for (const { contribution, annualMaxSalary } of contributions) {
-      const { payslipId, base: salary } = contribution;
+      const { payslip, base: salary } = contribution;
 
       const { base } = await service.computeBaseUpToMaxSalary({
         tx,
-        payslipId,
+        payslip,
         salary,
         annualMaxSalary,
       });

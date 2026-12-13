@@ -67,6 +67,13 @@ export type PayslipWage = z.infer<typeof PayslipWageSchema>;
 const PayslipStatutoryContributionSchema = z.strictObject({
   organizationId: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.shape.organizationId,
   payslipId: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.shape.id,
+  payslip: z.strictObject({
+    employmentId: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.shape.employmentId,
+    startOn: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.shape.startOn,
+    endOn: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.shape.endOn,
+    employmentStartOn:
+      RecordsSchema.Payroll.EmploymentsSchema.SelectEmploymentsSchema.shape.startOn,
+  }),
   rate: RecordsSchema.Payroll.ContributionRatesSchema.SelectStatutoryContributionRatesSchema.pick({
     id: true,
     payer: true,
@@ -304,6 +311,12 @@ export const listPayslipStatutoryContributions = async ({
     .select({
       organizationId: payslipsTable.organizationId,
       payslipId: payslipsTable.id,
+      payslip: {
+        employmentId: payslipsTable.employmentId,
+        startOn: payslipsTable.startOn,
+        endOn: payslipsTable.endOn,
+        employmentStartOn: employmentsTable.startOn,
+      },
       rate: {
         id: statutoryContributionRatesTable.id,
         payer: statutoryContributionRatesTable.payer,
@@ -316,6 +329,7 @@ export const listPayslipStatutoryContributions = async ({
       hasRetireeExemption: statutoryScopeView.hasRetireeExemption,
     })
     .from(payslipsTable)
+    .innerJoin(employmentsTable, eq(employmentsTable.id, payslipsTable.employmentId))
     .innerJoin(
       statutoryScopeView,
       and(
@@ -342,6 +356,7 @@ export const listPayslipStatutoryContributions = async ({
     .where(and(inArray(payslipsTable.id, payslipIds), alvWhere))
     .groupBy(
       payslipsTable.id,
+      employmentsTable.id,
       statutoryContributionRatesTable.id,
       statutoryScopeView.hasRetireeExemption,
     );
