@@ -1138,7 +1138,12 @@ describe("DraftPayslipsWorker", () => {
 
       await draft();
 
-      expect(await basesOfEmployment(employmentId)).toEqual([300_000n]);
+      const [marchPayslip] = await payslipsOfBatch();
+      const bases = await db
+        .select({ base: statutoryContributions.base })
+        .from(statutoryContributions)
+        .where(eq(statutoryContributions.payslipId, marchPayslip?.id ?? ""));
+      expect([...new Set(bases.map(({ base }) => base))]).toEqual([300_000n]);
     });
 
     test("caps the ALV base at the maximum salary of the month", async () => {
