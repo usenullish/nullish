@@ -14,6 +14,7 @@ import * as ContributionRateSummariesSchema from "./schemas/contribution-rate-su
 import * as WageTypeSummariesSchema from "./schemas/wage-type-summaries";
 import * as EmployeeSummariesSchema from "./schemas/employee-summaries";
 import * as PayslipSummariesSchema from "./schemas/payslip-summaries";
+import * as InsuranceSummariesSchema from "./schemas/insurance-summaries";
 import * as BatchSummariesSchema from "./schemas/batch-summaries";
 import * as WageTypesSchema from "./schemas/wage-types";
 import * as EmploymentPositionSchema from "./schemas/employment-position";
@@ -35,6 +36,7 @@ const CompositesSchema = {
   WageTypeSummariesSchema,
   EmployeeSummariesSchema,
   PayslipSummariesSchema,
+  InsuranceSummariesSchema,
   BatchSummariesSchema,
   WageTypesSchema,
   EmploymentPositionSchema,
