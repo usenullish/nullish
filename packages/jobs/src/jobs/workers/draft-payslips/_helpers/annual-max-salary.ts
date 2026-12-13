@@ -7,11 +7,11 @@ import {
   PayslipStatus,
   StatutoryContribution,
   WageTypeContribution,
-  WageTypeKind,
 } from "@usenullish/nullish-schema/db";
 import { RecordsSchema } from "@usenullish/nullish-schema/records";
 import { and, eq, gte, lt, ne, sql } from "drizzle-orm";
 import * as z from "zod";
+import { sumLines } from "./lines";
 import type { PayslipStatutoryContribution } from "./drafts";
 
 export type AnnualMaxSalaryContribution = {
@@ -74,10 +74,7 @@ export const listIssuedUnemploymentInsurancePayslips = async ({
 
   const rows = await tx
     .select({
-      // TODO: maybe refactor same as in draft
-      base: sql`sum(case when ${wageTypesTable.kind} = ${WageTypeKind.DEDUCTION} then -${payslipLinesTable.amount} else ${payslipLinesTable.amount} end)`.mapWith(
-        payslipLinesTable.amount,
-      ),
+      base: sumLines(),
       unemploymentInsuranceBase: sql`coalesce(max(${unemploymentInsuranceBases.base}), 0)`.mapWith(
         statutoryContributionsTable.base,
       ),
