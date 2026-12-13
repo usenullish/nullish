@@ -19,7 +19,6 @@ import {
   type EmploymentToDraft,
   listBatchWages,
   listPayslipIndividualContributionAmounts,
-  listOrganizationContributions,
   listStatutoryAdminCosts,
   listStatutoryContributions,
   listPayslipWages,
@@ -51,6 +50,7 @@ import {
 } from "./_helpers/retiree-exemption";
 import { RetireeExemptionService } from "./_services/retiree-exemption.service";
 import { IssuedPayslipsService } from "./_services/issued-payslips.service";
+import { OrganizationContributionsService } from "./_services/organization-contributions.service";
 
 type Batch = Records["Payroll"]["Batches"]["Select"];
 type Wage = Records["Payroll"]["Wages"]["Select"];
@@ -482,12 +482,14 @@ export class DraftPayslipsWorker extends DbUserContext {
     tx: Tx;
     payslipIds: PayslipIds;
   }): Promise<InsertPayslipOrganizationContributionValues[]> {
-    const contributions = await listOrganizationContributions({ tx, payslipIds });
+    const service = OrganizationContributionsService.create();
 
-    return contributions.flatMap(({ organizationId, payslipId, rate, base }) =>
+    const contributions = await service.compute({ tx, payslipIds });
+
+    return contributions.flatMap(({ organizationId, payslip, rate, base }) =>
       this.#mapPayers(rate).map((payer) => ({
         organizationId,
-        payslipId,
+        payslipId: payslip.id,
         organizationContributionRateId: rate.id,
         payer,
         base,

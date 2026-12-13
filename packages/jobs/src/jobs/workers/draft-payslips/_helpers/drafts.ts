@@ -2,8 +2,6 @@ import { selectMany, type Tx } from "@usenullish/nullish-db";
 import {
   DbSchema,
   DbView,
-  ORGANIZATION_CONTRIBUTION_WAGE_TYPES,
-  OrganizationContribution,
   StatutoryContribution,
   WageTypeContribution,
 } from "@usenullish/nullish-schema/db";
@@ -26,6 +24,7 @@ import {
 } from "drizzle-orm";
 import * as z from "zod";
 import { sumLines } from "./lines";
+import { isOrganizationContributionWageType } from "./organization-contributions";
 import type { PgColumn } from "drizzle-orm/pg-core";
 
 type Batch = Records["Payroll"]["Batches"]["Select"];
@@ -123,9 +122,21 @@ export type PayslipStatutoryAdminCost = z.infer<typeof PayslipStatutoryAdminCost
 
 const PayslipOrganizationContributionSchema = z.strictObject({
   organizationId: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.shape.organizationId,
-  payslipId: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.shape.id,
+  payslip: PayslipStatutoryContributionSchema.shape.payslip.pick({
+    id: true,
+    startOn: true,
+    endOn: true,
+    employmentStartOn: true,
+  }),
   rate: RecordsSchema.Payroll.ContributionRatesSchema.SelectOrganizationContributionRatesSchema.pick(
-    { id: true, payer: true },
+    {
+      id: true,
+      contribution: true,
+      code: true,
+      payer: true,
+      annualMinSalary: true,
+      annualMaxSalary: true,
+    },
   ),
   base: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipLinesSchema.shape.amount,
 });
@@ -474,10 +485,19 @@ export const listOrganizationContributions = async ({
   const rows = await tx
     .select({
       organizationId: payslipsTable.organizationId,
-      payslipId: payslipsTable.id,
+      payslip: {
+        id: payslipsTable.id,
+        startOn: payslipsTable.startOn,
+        endOn: payslipsTable.endOn,
+        employmentStartOn: employmentsTable.startOn,
+      },
       rate: {
         id: organizationContributionRatesTable.id,
+        contribution: organizationContributionRatesTable.contribution,
+        code: organizationContributionRatesTable.code,
         payer: organizationContributionRatesTable.payer,
+        annualMinSalary: organizationContributionRatesTable.annualMinSalary,
+        annualMaxSalary: organizationContributionRatesTable.annualMaxSalary,
       },
       base: sumLines(),
     })
@@ -519,21 +539,11 @@ export const listOrganizationContributions = async ({
       wageTypeContributionsTable,
       and(
         eq(wageTypeContributionsTable.wageTypeId, wageTypesTable.id),
-        or(
-          ...Object.values(OrganizationContribution).map((contribution) =>
-            and(
-              eq(organizationContributionRatesTable.contribution, contribution),
-              eq(
-                wageTypeContributionsTable.contribution,
-                ORGANIZATION_CONTRIBUTION_WAGE_TYPES[contribution],
-              ),
-            ),
-          ),
-        ),
+        isOrganizationContributionWageType(),
       ),
     )
     .where(inArray(payslipsTable.id, payslipIds))
-    .groupBy(payslipsTable.id, organizationContributionRatesTable.id);
+    .groupBy(payslipsTable.id, employmentsTable.id, organizationContributionRatesTable.id);
 
   return rows.map((row) => PayslipOrganizationContributionSchema.parse(row));
 };
