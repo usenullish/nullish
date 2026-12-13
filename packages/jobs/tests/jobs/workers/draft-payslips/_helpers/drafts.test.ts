@@ -1543,10 +1543,10 @@ describe("drafts helpers", () => {
       return rate?.id ?? "";
     };
 
-    test("returns the lines subject to the AHV as base of the FAK", async () => {
+    test("returns the lines subject to the KTG as base of the sickness insurance", async () => {
       const { employmentId, payslipId } = await payslipWithLines();
-      await insure({ employmentId, contribution: OrganizationContribution.FAMILY_ALLOWANCE });
-      const rateId = await addRate({ contribution: OrganizationContribution.FAMILY_ALLOWANCE });
+      await insure({ employmentId, contribution: OrganizationContribution.SICKNESS_INSURANCE });
+      const rateId = await addRate({ contribution: OrganizationContribution.SICKNESS_INSURANCE });
 
       expect(await list({ payslipIds: [payslipId] })).toEqual([
         {
@@ -1559,7 +1559,7 @@ describe("drafts helpers", () => {
           },
           rate: {
             id: rateId,
-            contribution: OrganizationContribution.FAMILY_ALLOWANCE,
+            contribution: OrganizationContribution.SICKNESS_INSURANCE,
             code: null,
             payer: ContributionPayer.EMPLOYER,
             annualMinSalary: null,
@@ -1587,7 +1587,7 @@ describe("drafts helpers", () => {
 
     test("returns nothing for an employment not insured in the contribution", async () => {
       const { payslipId } = await payslipWithLines();
-      await addRate({ contribution: OrganizationContribution.FAMILY_ALLOWANCE });
+      await addRate({ contribution: OrganizationContribution.SICKNESS_INSURANCE });
 
       expect(await list({ payslipIds: [payslipId] })).toEqual([]);
     });
@@ -1633,9 +1633,9 @@ describe("drafts helpers", () => {
 
     test("skips a rate ended before the end of the payslip", async () => {
       const { employmentId, payslipId } = await payslipWithLines();
-      await insure({ employmentId, contribution: OrganizationContribution.FAMILY_ALLOWANCE });
+      await insure({ employmentId, contribution: OrganizationContribution.SICKNESS_INSURANCE });
       await addRate({
-        contribution: OrganizationContribution.FAMILY_ALLOWANCE,
+        contribution: OrganizationContribution.SICKNESS_INSURANCE,
         endOn: new Date("2026-03-30"),
       });
 
@@ -1647,17 +1647,117 @@ describe("drafts helpers", () => {
       const second = await payslipWithLines();
       await insure({
         employmentId: first.employmentId,
-        contribution: OrganizationContribution.FAMILY_ALLOWANCE,
+        contribution: OrganizationContribution.SICKNESS_INSURANCE,
       });
       await insure({
         employmentId: second.employmentId,
-        contribution: OrganizationContribution.FAMILY_ALLOWANCE,
+        contribution: OrganizationContribution.SICKNESS_INSURANCE,
       });
-      await addRate({ contribution: OrganizationContribution.FAMILY_ALLOWANCE });
+      await addRate({ contribution: OrganizationContribution.SICKNESS_INSURANCE });
 
       const contributions = await list({ payslipIds: [first.payslipId] });
 
       expect(contributions.map(({ payslip }) => payslip.id)).toEqual([first.payslipId]);
+    });
+  });
+
+  describe("listOrganizationContributions with a statutory base", () => {
+    const list = ({ payslipIds }: { payslipIds: [string, ...string[]] }) =>
+      db.transaction(async (tx) => {
+        await tx.execute(sql`SELECT auth.set_current_user_id(${TEST_USER_ID})`);
+        return listOrganizationContributions({ tx, payslipIds });
+      });
+
+    const insuredPayslip = async () => {
+      const { employmentId, positionId } = await hire();
+      const payslipId = await createPayslip({
+        db,
+        organizationId,
+        batchId: await createBatch({ db, organizationId, ...march }),
+        employmentId,
+        positionId,
+        ...march,
+      });
+      await db.insert(employmentContributions).values({
+        organizationId,
+        employmentId,
+        contribution: OrganizationContribution.FAMILY_ALLOWANCE,
+      });
+      const [rate] = await db
+        .insert(organizationContributionRates)
+        .values({
+          organizationId,
+          contribution: OrganizationContribution.FAMILY_ALLOWANCE,
+          startOn: new Date("2026-01-01"),
+          payer: ContributionPayer.EMPLOYER,
+          rate: 1.2,
+        })
+        .returning();
+      return { payslipId, rateId: rate?.id ?? "" };
+    };
+
+    const addStatutoryBase = async ({
+      payslipId,
+      contribution,
+      base,
+    }: {
+      payslipId: string;
+      contribution: StatutoryContribution;
+      base: bigint;
+    }) => {
+      const [rate] = await db
+        .select({ id: statutoryContributionRates.id })
+        .from(statutoryContributionRates)
+        .where(
+          and(
+            eq(statutoryContributionRates.contribution, contribution),
+            isNull(statutoryContributionRates.endOn),
+          ),
+        );
+      await db.insert(statutoryContributions).values(
+        [PayslipContributionPayer.EMPLOYEE, PayslipContributionPayer.EMPLOYER].map((payer) => ({
+          organizationId,
+          payslipId,
+          statutoryContributionRateId: rate?.id ?? "",
+          payer,
+          base,
+        })),
+      );
+    };
+
+    test("returns the AHV/IV/EO base as base of the FAK", async () => {
+      const { payslipId, rateId } = await insuredPayslip();
+      await addStatutoryBase({
+        payslipId,
+        contribution: StatutoryContribution.SOCIAL_SECURITY,
+        base: 600_000n,
+      });
+      await addStatutoryBase({
+        payslipId,
+        contribution: StatutoryContribution.UNEMPLOYMENT_INSURANCE,
+        base: 500_000n,
+      });
+
+      expect(
+        (await list({ payslipIds: [payslipId] })).map(({ rate: { id }, base }) => ({ id, base })),
+      ).toEqual([{ id: rateId, base: 600_000n }]);
+    });
+
+    test("returns nothing without the AHV/IV/EO", async () => {
+      const { payslipId } = await insuredPayslip();
+
+      expect(await list({ payslipIds: [payslipId] })).toEqual([]);
+    });
+
+    test("returns nothing with only the ALV", async () => {
+      const { payslipId } = await insuredPayslip();
+      await addStatutoryBase({
+        payslipId,
+        contribution: StatutoryContribution.UNEMPLOYMENT_INSURANCE,
+        base: 600_000n,
+      });
+
+      expect(await list({ payslipIds: [payslipId] })).toEqual([]);
     });
   });
 });

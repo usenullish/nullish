@@ -27,10 +27,7 @@ export class OrganizationContributionsService {
   }): Promise<PayslipOrganizationContribution[]> {
     // 1. List all the organization contributions that should potentially be drafted
     // for all the payslips of the batch.
-    const contributions = await listOrganizationContributions({
-      tx,
-      payslipIds,
-    });
+    const contributions = await listOrganizationContributions({ tx, payslipIds });
 
     // 2. Split the contributions with and without min/max salary rules
     const [standard, withSalaryRange] = splitContributions({ contributions });
