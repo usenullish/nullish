@@ -286,7 +286,10 @@ export class DraftPayslipsWorker extends DbUserContext {
     tx: Tx;
     payslipIds: PayslipIds;
   }): Promise<InsertPayslipIndividualContributionValues[]> {
-    const payslipAmounts = await listPayslipIndividualContributionAmounts({ tx, payslipIds });
+    const payslipAmounts = await listPayslipIndividualContributionAmounts({
+      tx,
+      payslipIds,
+    });
 
     const shares = payslipAmounts.flatMap(({ payslipId, contributionAmount }) =>
       this.#mapPayers(contributionAmount).map((payer) => ({
@@ -296,10 +299,10 @@ export class DraftPayslipsWorker extends DbUserContext {
       })),
     );
 
-    // The full monthly amount, never cut by days: the BVG leaves an entry or exit during the month
-    // to the regulations of each pension fund, and Swissdec only divides the yearly contribution by
-    // 12. A fund that prorates is followed with a manual correction (BVG-Korrektur). When the amount
-    // changes during the month, the one valid at the end of the payslip applies, like the position.
+    // A contribution amount (e.g. the BVG) is always charged in full for the month, even with an
+    // entry or exit during the month, because each pension fund handles it in its own way. If a fund
+    // charges less, the payslip has to be corrected by hand. When the amount changes during the month,
+    // the one valid on the last day of the payslip applies.
     // Swissdec ELM 6.0.1, Kap. 8.6.6.4 BVG-Beitrag
     const latest = Map.groupBy(
       shares,
