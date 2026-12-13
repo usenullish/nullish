@@ -1348,7 +1348,7 @@ describe("drafts helpers", () => {
 
       const contributions = await list({ payslipIds: [first.payslipId] });
 
-      expect(new Set(contributions.map(({ payslipId }) => payslipId))).toEqual(
+      expect(new Set(contributions.map(({ payslip: { id } }) => id))).toEqual(
         new Set([first.payslipId]),
       );
     });

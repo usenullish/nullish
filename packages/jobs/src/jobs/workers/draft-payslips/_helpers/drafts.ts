@@ -66,8 +66,8 @@ export type PayslipWage = z.infer<typeof PayslipWageSchema>;
 
 const PayslipStatutoryContributionSchema = z.strictObject({
   organizationId: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.shape.organizationId,
-  payslipId: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.shape.id,
   payslip: z.strictObject({
+    id: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.shape.id,
     employmentId: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.shape.employmentId,
     startOn: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.shape.startOn,
     endOn: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.shape.endOn,
@@ -310,8 +310,8 @@ export const listPayslipStatutoryContributions = async ({
   const rows = await tx
     .select({
       organizationId: payslipsTable.organizationId,
-      payslipId: payslipsTable.id,
       payslip: {
+        id: payslipsTable.id,
         employmentId: payslipsTable.employmentId,
         startOn: payslipsTable.startOn,
         endOn: payslipsTable.endOn,

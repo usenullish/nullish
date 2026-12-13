@@ -155,7 +155,12 @@ describe("annual max salary helpers", () => {
     asUser((tx) =>
       listIssuedUnemploymentInsurancePayslips({
         tx,
-        payslip: { employmentId, ...march, employmentStartOn: new Date("2025-01-01") },
+        payslip: {
+          id: crypto.randomUUID(),
+          employmentId,
+          ...march,
+          employmentStartOn: new Date("2025-01-01"),
+        },
       }),
     );
 
@@ -214,8 +219,12 @@ describe("annual max salary helpers", () => {
   describe("splitAnnualMaxSalaryContributions", () => {
     const contribution = ({ annualMaxSalary }: { annualMaxSalary: Nullable<bigint> }) => ({
       organizationId,
-      payslipId: crypto.randomUUID(),
-      payslip: { employmentId: crypto.randomUUID(), ...march, employmentStartOn: march.startOn },
+      payslip: {
+        id: crypto.randomUUID(),
+        employmentId: crypto.randomUUID(),
+        ...march,
+        employmentStartOn: march.startOn,
+      },
       rate: {
         id: crypto.randomUUID(),
         payer: ContributionPayer.EMPLOYEE_AND_EMPLOYER,
