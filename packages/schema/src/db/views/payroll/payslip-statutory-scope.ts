@@ -9,11 +9,15 @@ import {
 import { orgSubscriptionIsValid, userBelongsToOrg } from "../../schemas/_policies";
 import { EmployeeAgesView } from "./employee-ages";
 
-// For each payslip, whether the employee pays the AHV/IV/EO, the ALV, and gets the retiree exemption.
+// For each payslip, whether the employee pays the AHV/IV/EO, the ALV, and gets the retiree or the small
+// salary exemption.
 // - AHV/IV/EO: from the 1st of January after they turn 17, unless the employment is exempt;
 // - ALV: the same, until the month they retire;
-// - retiree exemption: from the month after they retire, unless they waive it for the year.
-// Swissdec ELM 6.0.1, Kap. 8.1.1 AHV-/ALV-Beitragspflicht, Kap. 8.1.5 Rentnerfreibetrag
+// - retiree exemption: from the month after they retire, unless they waive it for the year;
+// - small salary exemption: whenever they pay, unless they waive it for the year or get the retiree
+//   exemption, since the two do not add up (AHV/IV Merkblatt 2.04, Ziffer 2).
+// Swissdec ELM 6.0.1, Kap. 8.1.1 AHV-/ALV-Beitragspflicht, Kap. 8.1.4 AHV-/ALV-freie Personen,
+// Kap. 8.1.5 Rentnerfreibetrag
 //
 // Note: a view, because these rules written in the draft-payslips job make it way too hard to follow.
 export const PayslipStatutoryScopeView = PayrollSchema.view("payslip_statutory_scope")
@@ -25,22 +29,25 @@ export const PayslipStatutoryScopeView = PayrollSchema.view("payslip_statutory_s
 
     const payslipYear = sql`extract(year from ${PayslipsSchema.startOn})`;
 
-    const retireeExemptionWaived = exists(
-      qb
-        .select({ id: ExemptionWaiversSchema.id })
-        .from(ExemptionWaiversSchema)
-        .where(
-          and(
-            eq(ExemptionWaiversSchema.employmentId, PayslipsSchema.employmentId),
-            eq(ExemptionWaiversSchema.type, ExemptionWaiverType.RETIREE),
-            lte(ExemptionWaiversSchema.startYear, payslipYear),
-            or(
-              isNull(ExemptionWaiversSchema.endYear),
-              gte(ExemptionWaiversSchema.endYear, payslipYear),
+    const exemptionWaived = (type: ExemptionWaiverType) =>
+      exists(
+        qb
+          .select({ id: ExemptionWaiversSchema.id })
+          .from(ExemptionWaiversSchema)
+          .where(
+            and(
+              eq(ExemptionWaiversSchema.employmentId, PayslipsSchema.employmentId),
+              eq(ExemptionWaiversSchema.type, type),
+              lte(ExemptionWaiversSchema.startYear, payslipYear),
+              or(
+                isNull(ExemptionWaiversSchema.endYear),
+                gte(ExemptionWaiversSchema.endYear, payslipYear),
+              ),
             ),
           ),
-        ),
-    );
+      );
+
+    const hasRetireeExemption = sql`${paysSocialSecurity} and ${afterRetirementMonth} and not ${exemptionWaived(ExemptionWaiverType.RETIREE)}`;
 
     return qb
       .select({
@@ -53,9 +60,12 @@ export const PayslipStatutoryScopeView = PayrollSchema.view("payslip_statutory_s
           sql<boolean>`coalesce(${paysSocialSecurity} and not (${afterRetirementMonth}), false)`.as(
             "pays_unemployment_insurance",
           ),
-        hasRetireeExemption:
-          sql<boolean>`coalesce(${paysSocialSecurity} and ${afterRetirementMonth} and not ${retireeExemptionWaived}, false)`.as(
-            "has_retiree_exemption",
+        hasRetireeExemption: sql<boolean>`coalesce(${hasRetireeExemption}, false)`.as(
+          "has_retiree_exemption",
+        ),
+        hasSmallSalaryExemption:
+          sql<boolean>`coalesce(${paysSocialSecurity} and not (${hasRetireeExemption}) and not ${exemptionWaived(ExemptionWaiverType.SMALL_SALARY)}, false)`.as(
+            "has_small_salary_exemption",
           ),
       })
       .from(PayslipsSchema)
