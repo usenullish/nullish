@@ -2,7 +2,6 @@ import type { Tx } from "@usenullish/nullish-db";
 import type { Records } from "@usenullish/nullish-schema/records";
 import {
   type PayslipEmployment,
-  getPayslipEmployment,
   type IssuedUnemploymentInsurancePayslip,
   listIssuedUnemploymentInsurancePayslips,
 } from "../_helpers/annual-max-salary";
@@ -42,18 +41,15 @@ export class AnnualMaxSalaryService {
 
   async computeBaseUpToMaxSalary({
     tx,
-    payslipId,
+    payslip,
     salary,
     annualMaxSalary,
   }: {
     tx: Tx;
-    payslipId: Records["Payroll"]["Payslips"]["Select"]["id"];
+    payslip: PayslipEmployment;
     salary: Amount;
     annualMaxSalary: AnnualMaxSalary;
   }): Promise<{ base: Amount }> {
-    // TODO: try to refactor we might be able to spare reloading the payslip
-    const payslip = await getPayslipEmployment({ tx, payslipId });
-
     const issuedPayslips = await listIssuedUnemploymentInsurancePayslips({ tx, payslip });
 
     return this.#computeBase({ salary, annualMaxSalary, payslip, issuedPayslips });

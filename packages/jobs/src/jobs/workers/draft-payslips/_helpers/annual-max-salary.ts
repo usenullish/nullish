@@ -1,5 +1,5 @@
 import type { Tx } from "@usenullish/nullish-db";
-import { assertArrayExactlyOne, nonNullish } from "@usenullish/nullish-common";
+import { nonNullish } from "@usenullish/nullish-common";
 import {
   DbSchema,
   DbView,
@@ -9,26 +9,17 @@ import {
   WageTypeContribution,
   WageTypeKind,
 } from "@usenullish/nullish-schema/db";
-import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
+import { RecordsSchema } from "@usenullish/nullish-schema/records";
 import { and, eq, gte, lt, ne, sql } from "drizzle-orm";
 import * as z from "zod";
 import type { PayslipStatutoryContribution } from "./drafts";
-
-type Payslip = Records["Payroll"]["Payslips"]["Select"];
 
 export type AnnualMaxSalaryContribution = {
   contribution: PayslipStatutoryContribution;
   annualMaxSalary: NonNullable<PayslipStatutoryContribution["rate"]["annualMaxSalary"]>;
 };
 
-const PayslipEmploymentSchema = z.strictObject({
-  employmentId: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.shape.employmentId,
-  startOn: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.shape.startOn,
-  endOn: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.shape.endOn,
-  employmentStartOn: RecordsSchema.Payroll.EmploymentsSchema.SelectEmploymentsSchema.shape.startOn,
-});
-
-export type PayslipEmployment = z.infer<typeof PayslipEmploymentSchema>;
+export type PayslipEmployment = PayslipStatutoryContribution["payslip"];
 
 const IssuedUnemploymentInsurancePayslipSchema = z.strictObject({
   base: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipLinesSchema.shape.amount,
@@ -40,7 +31,6 @@ export type IssuedUnemploymentInsurancePayslip = z.infer<
   typeof IssuedUnemploymentInsurancePayslipSchema
 >;
 
-const employmentsTable = DbSchema.Payroll.Employments.EmploymentsSchema;
 const payslipsTable = DbSchema.Payroll.Payslips.PayslipsSchema;
 const payslipLinesTable = DbSchema.Payroll.Payslips.PayslipLinesSchema;
 const statutoryContributionsTable = DbSchema.Payroll.Payslips.PayslipStatutoryContributionsSchema;
@@ -49,31 +39,6 @@ const statutoryContributionRatesTable =
 const wageTypesTable = DbSchema.Payroll.WageTypes.WageTypesSchema;
 const wageTypeContributionsTable = DbSchema.Payroll.WageTypes.WageTypeContributionsSchema;
 const statutoryScopeView = DbView.Payroll.PayslipStatutoryScope.PayslipStatutoryScopeView;
-
-// The payslip with the start of its employment
-export const getPayslipEmployment = async ({
-  tx,
-  payslipId,
-}: {
-  tx: Tx;
-  payslipId: Payslip["id"];
-}): Promise<PayslipEmployment> => {
-  const rows = await tx
-    .select({
-      employmentId: payslipsTable.employmentId,
-      startOn: payslipsTable.startOn,
-      endOn: payslipsTable.endOn,
-      employmentStartOn: employmentsTable.startOn,
-    })
-    .from(payslipsTable)
-    .innerJoin(employmentsTable, eq(employmentsTable.id, payslipsTable.employmentId))
-    .where(eq(payslipsTable.id, payslipId));
-
-  assertArrayExactlyOne(rows);
-
-  const [row] = rows;
-  return PayslipEmploymentSchema.parse(row);
-};
 
 // The issued payslips of the employment paying the ALV earlier in the year, each with:
 // - its base: the lines subject to the AHV minus the deductions subject to the AHV;

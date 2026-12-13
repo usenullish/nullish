@@ -23,7 +23,6 @@ import {
   wageTypeIdByCode,
 } from "../../../../_test-utils";
 import {
-  getPayslipEmployment,
   listIssuedUnemploymentInsurancePayslips,
   splitAnnualMaxSalaryContributions,
 } from "../../../../../src/jobs/workers/draft-payslips/_helpers/annual-max-salary";
@@ -144,14 +143,6 @@ describe("annual max salary helpers", () => {
     return payslipId;
   };
 
-  const marchPayslipId = ({
-    employmentId,
-    positionId,
-  }: {
-    employmentId: string;
-    positionId: string;
-  }) => addPayslip({ employmentId, positionId, dates: march, issued: false });
-
   const asUser = <T>(
     run: (tx: Parameters<Parameters<typeof db.transaction>[0]>[0]) => Promise<T>,
   ) =>
@@ -160,34 +151,20 @@ describe("annual max salary helpers", () => {
       return run(tx);
     });
 
-  const issuedPayslipsOf = ({ payslipId }: { payslipId: string }) =>
-    asUser(async (tx) =>
+  const issuedPayslipsOf = ({ employmentId }: { employmentId: string }) =>
+    asUser((tx) =>
       listIssuedUnemploymentInsurancePayslips({
         tx,
-        payslip: await getPayslipEmployment({ tx, payslipId }),
+        payslip: { employmentId, ...march, employmentStartOn: new Date("2025-01-01") },
       }),
     );
-
-  describe("getPayslipEmployment", () => {
-    test("returns the employment, the dates and the start of the employment of the payslip", async () => {
-      const { employeeId: _, ...employment } = await hire();
-      const payslipId = await marchPayslipId(employment);
-
-      expect(await asUser((tx) => getPayslipEmployment({ tx, payslipId }))).toEqual({
-        employmentId: employment.employmentId,
-        ...march,
-        employmentStartOn: new Date("2025-01-01"),
-      });
-    });
-  });
 
   describe("listIssuedUnemploymentInsurancePayslips", () => {
     test("returns the salary of an earlier issued payslip", async () => {
       const { employeeId: _, ...employment } = await hire();
       await addPayslip({ ...employment, dates: february });
-      const payslipId = await marchPayslipId(employment);
 
-      expect(await issuedPayslipsOf({ payslipId })).toEqual([
+      expect(await issuedPayslipsOf(employment)).toEqual([
         { base: 100_000n, unemploymentInsuranceBase: 0n },
       ]);
     });
@@ -195,9 +172,8 @@ describe("annual max salary helpers", () => {
     test("returns the ALV base of an earlier issued payslip once", async () => {
       const { employeeId: _, ...employment } = await hire();
       await addPayslip({ ...employment, dates: february, base: 90_000n });
-      const payslipId = await marchPayslipId(employment);
 
-      expect(await issuedPayslipsOf({ payslipId })).toEqual([
+      expect(await issuedPayslipsOf(employment)).toEqual([
         { base: 100_000n, unemploymentInsuranceBase: 90_000n },
       ]);
     });
@@ -205,17 +181,15 @@ describe("annual max salary helpers", () => {
     test("skips an earlier draft", async () => {
       const { employeeId: _, ...employment } = await hire();
       await addPayslip({ ...employment, dates: february, issued: false });
-      const payslipId = await marchPayslipId(employment);
 
-      expect(await issuedPayslipsOf({ payslipId })).toEqual([]);
+      expect(await issuedPayslipsOf(employment)).toEqual([]);
     });
 
     test("skips an earlier payslip without the ALV", async () => {
       const { employeeId: _, ...employment } = await hire({ bornOn: new Date("1961-01-10") });
       await addPayslip({ ...employment, dates: february });
-      const payslipId = await marchPayslipId(employment);
 
-      expect(await issuedPayslipsOf({ payslipId })).toEqual([]);
+      expect(await issuedPayslipsOf(employment)).toEqual([]);
     });
 
     test("skips a payslip of the previous year", async () => {
@@ -224,18 +198,16 @@ describe("annual max salary helpers", () => {
         ...employment,
         dates: { startOn: new Date("2025-12-01"), endOn: new Date("2025-12-31") },
       });
-      const payslipId = await marchPayslipId(employment);
 
-      expect(await issuedPayslipsOf({ payslipId })).toEqual([]);
+      expect(await issuedPayslipsOf(employment)).toEqual([]);
     });
 
     test("skips the payslips of another employment of the employee", async () => {
       const { employeeId, ...other } = await hire({ endOn: february.endOn });
       await addPayslip({ ...other, dates: february });
       const { employeeId: _, ...employment } = await hire({ employeeId, startOn: march.startOn });
-      const payslipId = await marchPayslipId(employment);
 
-      expect(await issuedPayslipsOf({ payslipId })).toEqual([]);
+      expect(await issuedPayslipsOf(employment)).toEqual([]);
     });
   });
 
@@ -243,6 +215,7 @@ describe("annual max salary helpers", () => {
     const contribution = ({ annualMaxSalary }: { annualMaxSalary: Nullable<bigint> }) => ({
       organizationId,
       payslipId: crypto.randomUUID(),
+      payslip: { employmentId: crypto.randomUUID(), ...march, employmentStartOn: march.startOn },
       rate: {
         id: crypto.randomUUID(),
         payer: ContributionPayer.EMPLOYEE_AND_EMPLOYER,
