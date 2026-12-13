@@ -1,18 +1,10 @@
 import { selectMany, type Tx } from "@usenullish/nullish-db";
-import { assertArrayExactlyOne, firstDayOfYear, nonNullish } from "@usenullish/nullish-common";
-import {
-  DbSchema,
-  DbView,
-  PayslipContributionPayer,
-  PayslipStatus,
-  StatutoryContribution,
-  WageTypeContribution,
-} from "@usenullish/nullish-schema/db";
+import { assertArrayExactlyOne, nonNullish } from "@usenullish/nullish-common";
+import { DbSchema, DbView } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import { ViewsSchema } from "@usenullish/nullish-schema/views";
-import { and, eq, gte, lt, ne, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import * as z from "zod";
-import { sumLines } from "./lines";
 import type { PayslipStatutoryContribution } from "./drafts";
 
 type Payslip = Records["Payroll"]["Payslips"]["Select"];
@@ -32,23 +24,9 @@ const RetireePayslipSchema = z.strictObject({
 
 export type RetireePayslip = z.infer<typeof RetireePayslipSchema>;
 
-const IssuedRetireePayslipSchema = z.strictObject({
-  base: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipLinesSchema.shape.amount,
-  socialSecurityBase: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipLinesSchema.shape.amount,
-});
-
-export type IssuedRetireePayslip = z.infer<typeof IssuedRetireePayslipSchema>;
-
 const employmentsTable = DbSchema.Payroll.Employments.EmploymentsSchema;
 const payslipsTable = DbSchema.Payroll.Payslips.PayslipsSchema;
-const payslipLinesTable = DbSchema.Payroll.Payslips.PayslipLinesSchema;
-const statutoryContributionsTable = DbSchema.Payroll.Payslips.PayslipStatutoryContributionsSchema;
-const statutoryContributionRatesTable =
-  DbSchema.Payroll.StatutoryContributionRates.StatutoryContributionRatesSchema;
-const wageTypesTable = DbSchema.Payroll.WageTypes.WageTypesSchema;
-const wageTypeContributionsTable = DbSchema.Payroll.WageTypes.WageTypeContributionsSchema;
 const employeeAgesView = DbView.Payroll.EmployeeAges.EmployeeAgesView;
-const statutoryScopeView = DbView.Payroll.PayslipStatutoryScope.PayslipStatutoryScopeView;
 
 // The payslip with its employee and the date they retire
 export const getRetireePayslip = async ({
@@ -74,69 +52,6 @@ export const getRetireePayslip = async ({
 
   const [row] = rows;
   return RetireePayslipSchema.parse(row);
-};
-
-// The issued payslips of the employee with the retiree exemption earlier in the year, each with:
-// - its base: the lines subject to the AHV minus the deductions subject to the AHV;
-// - its stored AHV/IV/EO base, taken from the row of the employee since the employer's has the same base.
-export const listIssuedRetireePayslips = async ({
-  tx,
-  payslip,
-}: {
-  tx: Tx;
-  payslip: RetireePayslip;
-}): Promise<IssuedRetireePayslip[]> => {
-  const socialSecurityBases = tx
-    .select({
-      payslipId: statutoryContributionsTable.payslipId,
-      base: statutoryContributionsTable.base,
-    })
-    .from(statutoryContributionsTable)
-    .innerJoin(
-      statutoryContributionRatesTable,
-      and(
-        eq(
-          statutoryContributionRatesTable.id,
-          statutoryContributionsTable.statutoryContributionRateId,
-        ),
-        eq(statutoryContributionRatesTable.contribution, StatutoryContribution.SOCIAL_SECURITY),
-      ),
-    )
-    .where(eq(statutoryContributionsTable.payer, PayslipContributionPayer.EMPLOYEE))
-    .as("ahv_bases");
-
-  const rows = await tx
-    .select({
-      base: sumLines(),
-      socialSecurityBase: sql`coalesce(max(${socialSecurityBases.base}), 0)`.mapWith(
-        statutoryContributionsTable.base,
-      ),
-    })
-    .from(payslipsTable)
-    .innerJoin(employmentsTable, eq(employmentsTable.id, payslipsTable.employmentId))
-    .innerJoin(statutoryScopeView, eq(statutoryScopeView.payslipId, payslipsTable.id))
-    .innerJoin(payslipLinesTable, eq(payslipLinesTable.payslipId, payslipsTable.id))
-    .innerJoin(wageTypesTable, eq(wageTypesTable.id, payslipLinesTable.wageTypeId))
-    .innerJoin(
-      wageTypeContributionsTable,
-      and(
-        eq(wageTypeContributionsTable.wageTypeId, wageTypesTable.id),
-        eq(wageTypeContributionsTable.contribution, WageTypeContribution.SOCIAL_SECURITY),
-      ),
-    )
-    .leftJoin(socialSecurityBases, eq(socialSecurityBases.payslipId, payslipsTable.id))
-    .where(
-      and(
-        eq(employmentsTable.employeeId, payslip.employeeId),
-        ne(payslipsTable.status, PayslipStatus.DRAFT),
-        gte(payslipsTable.startOn, firstDayOfYear(payslip.startOn)),
-        lt(payslipsTable.endOn, payslip.startOn),
-        eq(statutoryScopeView.hasRetireeExemption, true),
-      ),
-    )
-    .groupBy(payslipsTable.id);
-
-  return rows.map((row) => IssuedRetireePayslipSchema.parse(row));
 };
 
 // The employments of the employee, to count the months they are employed

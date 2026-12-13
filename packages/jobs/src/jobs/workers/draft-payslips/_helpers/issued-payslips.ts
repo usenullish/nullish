@@ -27,6 +27,9 @@ const IssuedEmployeePayslipSchema = z.strictObject({
   paysUnemploymentInsurance:
     ViewsSchema.Payroll.PayslipStatutoryScopeView.SelectPayslipStatutoryScopeView.shape
       .paysUnemploymentInsurance,
+  hasRetireeExemption:
+    ViewsSchema.Payroll.PayslipStatutoryScopeView.SelectPayslipStatutoryScopeView.shape
+      .hasRetireeExemption,
 });
 
 export type IssuedEmployeePayslip = z.infer<typeof IssuedEmployeePayslipSchema>;
@@ -95,6 +98,7 @@ export const listIssuedPayslips = async ({
         ),
       },
       paysUnemploymentInsurance: statutoryScopeView.paysUnemploymentInsurance,
+      hasRetireeExemption: statutoryScopeView.hasRetireeExemption,
     })
     .from(payslipsTable)
     .innerJoin(employmentsTable, eq(employmentsTable.id, payslipsTable.employmentId))
@@ -122,7 +126,11 @@ export const listIssuedPayslips = async ({
         eq(statutoryScopeView.paysSocialSecurity, true),
       ),
     )
-    .groupBy(payslipsTable.id, statutoryScopeView.paysUnemploymentInsurance);
+    .groupBy(
+      payslipsTable.id,
+      statutoryScopeView.paysUnemploymentInsurance,
+      statutoryScopeView.hasRetireeExemption,
+    );
 
   return rows.map((row) => IssuedEmployeePayslipSchema.parse(row));
 };

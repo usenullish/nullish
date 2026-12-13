@@ -186,6 +186,7 @@ describe("issued payslips helpers", () => {
           employmentId: employment.employmentId,
           bases: { lines: 100_000n, socialSecurity: 0n, unemploymentInsurance: 0n },
           paysUnemploymentInsurance: true,
+          hasRetireeExemption: false,
         },
       ]);
     });
@@ -212,12 +213,12 @@ describe("issued payslips helpers", () => {
       ]);
     });
 
-    test("returns an earlier payslip without the ALV", async () => {
+    test("returns an earlier payslip of a retiree without the ALV and with the retiree exemption", async () => {
       const { employeeId, ...employment } = await hire({ bornOn: new Date("1961-01-10") });
       await addPayslip({ ...employment, dates: february });
 
       expect(await issuedPayslipsOf({ employeeId })).toEqual([
-        expect.objectContaining({ paysUnemploymentInsurance: false }),
+        expect.objectContaining({ paysUnemploymentInsurance: false, hasRetireeExemption: true }),
       ]);
     });
 
@@ -317,6 +318,7 @@ describe("issued payslips helpers", () => {
       employmentId: crypto.randomUUID(),
       bases: { lines, socialSecurity: 0n, unemploymentInsurance: 0n },
       paysUnemploymentInsurance: true,
+      hasRetireeExemption: false,
     });
 
     test("returns nothing without contributions", () => {

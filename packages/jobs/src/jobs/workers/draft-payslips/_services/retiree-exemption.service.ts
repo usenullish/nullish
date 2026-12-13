@@ -2,12 +2,8 @@ import type { Tx } from "@usenullish/nullish-db";
 import { firstDayOfYear, isNullish, monthIndex } from "@usenullish/nullish-common";
 import type { Records } from "@usenullish/nullish-schema/records";
 import type { Views } from "@usenullish/nullish-schema/views";
-import {
-  getRetireePayslip,
-  type IssuedRetireePayslip,
-  listEmployeeEmployments,
-  listIssuedRetireePayslips,
-} from "../_helpers/retiree-exemption";
+import { type IssuedEmployeePayslip, listIssuedPayslips } from "../_helpers/issued-payslips";
+import { getRetireePayslip, listEmployeeEmployments } from "../_helpers/retiree-exemption";
 
 type Payslip = Pick<Records["Payroll"]["Payslips"]["Select"], "startOn" | "endOn">;
 type Employment = Pick<Records["Payroll"]["Employments"]["Select"], "startOn" | "endOn">;
@@ -22,7 +18,7 @@ type ComputeBaseArgs = {
   annualExemption: AnnualExemption;
   retiresOn: RetiresOn;
   payslip: Payslip;
-  issuedPayslips: IssuedRetireePayslip[];
+  issuedPayslips: IssuedEmployeePayslip[];
   employments: Employment[];
 };
 
@@ -59,7 +55,7 @@ export class RetireeExemptionService {
   }): Promise<{ base: Amount }> {
     const payslip = await getRetireePayslip({ tx, payslipId });
 
-    const issuedPayslips = await listIssuedRetireePayslips({ tx, payslip });
+    const issuedPayslips = await listIssuedPayslips({ tx, payslip });
     const employments = await listEmployeeEmployments({ tx, employeeId: payslip.employeeId });
 
     return this.#computeBase({
@@ -86,12 +82,20 @@ export class RetireeExemptionService {
   }: ComputeBaseArgs): { base: Amount } {
     const months = this.#countMonthsEmployed({ retiresOn, payslip, employments });
 
-    const cumulatedSalary = issuedPayslips.reduce((sum, issued) => sum + issued.base, salary);
+    const retireePayslips = issuedPayslips.filter(({ hasRetireeExemption }) => hasRetireeExemption);
+
+    const cumulatedSalary = retireePayslips.reduce(
+      (sum, issued) => sum + issued.bases.lines,
+      salary,
+    );
     const cumulatedExemption = (annualExemption / 12n) * BigInt(months);
     const cumulatedBase =
       cumulatedSalary > cumulatedExemption ? cumulatedSalary - cumulatedExemption : 0n;
 
-    const issuedBase = issuedPayslips.reduce((sum, issued) => sum + issued.socialSecurityBase, 0n);
+    const issuedBase = retireePayslips.reduce(
+      (sum, issued) => sum + issued.bases.socialSecurity,
+      0n,
+    );
 
     return { base: cumulatedBase - issuedBase };
   }

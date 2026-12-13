@@ -46,6 +46,7 @@ const baseOf = ({
           unemploymentInsurance: chf(base),
         },
         paysUnemploymentInsurance,
+        hasRetireeExemption: false,
       }),
     ),
   });

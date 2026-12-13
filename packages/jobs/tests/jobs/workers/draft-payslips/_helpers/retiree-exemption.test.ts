@@ -25,7 +25,6 @@ import {
 import {
   getRetireePayslip,
   listEmployeeEmployments,
-  listIssuedRetireePayslips,
   splitRetireeExemptionContributions,
 } from "../../../../../src/jobs/workers/draft-payslips/_helpers/retiree-exemption";
 
@@ -39,8 +38,6 @@ const statutoryContributions = DbSchema.Payroll.Payslips.PayslipStatutoryContrib
 const statutoryContributionRates =
   DbSchema.Payroll.StatutoryContributionRates.StatutoryContributionRatesSchema;
 
-const january = { startOn: new Date("2026-01-01"), endOn: new Date("2026-01-31") };
-const february = { startOn: new Date("2026-02-01"), endOn: new Date("2026-02-28") };
 const march = { startOn: new Date("2026-03-01"), endOn: new Date("2026-03-31") };
 
 describe("retiree exemption helpers", () => {
@@ -154,11 +151,6 @@ describe("retiree exemption helpers", () => {
       return run(tx);
     });
 
-  const issuedPayslipsOf = ({ payslipId }: { payslipId: string }) =>
-    asUser(async (tx) =>
-      listIssuedRetireePayslips({ tx, payslip: await getRetireePayslip({ tx, payslipId }) }),
-    );
-
   describe("getRetireePayslip", () => {
     test("returns the employee, the dates and the retirement date of the payslip", async () => {
       const { employeeId, ...employment } = await hireRetiree();
@@ -169,66 +161,6 @@ describe("retiree exemption helpers", () => {
         ...march,
         retiresOn: new Date("2026-01-10"),
       });
-    });
-  });
-
-  describe("listIssuedRetireePayslips", () => {
-    test("returns the salary of an earlier issued payslip with the retiree exemption", async () => {
-      const { employeeId: _, ...employment } = await hireRetiree();
-      await addPayslip({ ...employment, dates: february });
-      const payslipId = await marchPayslipId(employment);
-
-      expect(await issuedPayslipsOf({ payslipId })).toEqual([
-        { base: 100_000n, socialSecurityBase: 0n },
-      ]);
-    });
-
-    test("returns the AHV/IV/EO base of an earlier issued payslip once", async () => {
-      const { employeeId: _, ...employment } = await hireRetiree();
-      await addPayslip({ ...employment, dates: february, base: -60_000n });
-      const payslipId = await marchPayslipId(employment);
-
-      expect(await issuedPayslipsOf({ payslipId })).toEqual([
-        { base: 100_000n, socialSecurityBase: -60_000n },
-      ]);
-    });
-
-    test("skips an earlier draft", async () => {
-      const { employeeId: _, ...employment } = await hireRetiree();
-      await addPayslip({ ...employment, dates: february, issued: false });
-      const payslipId = await marchPayslipId(employment);
-
-      expect(await issuedPayslipsOf({ payslipId })).toEqual([]);
-    });
-
-    test("skips an earlier payslip without the retiree exemption", async () => {
-      const { employeeId: _, ...employment } = await hireRetiree();
-      await addPayslip({ ...employment, dates: january });
-      const payslipId = await marchPayslipId(employment);
-
-      expect(await issuedPayslipsOf({ payslipId })).toEqual([]);
-    });
-
-    test("skips a payslip of the previous year", async () => {
-      const { employeeId: _, ...employment } = await hireRetiree({
-        bornOn: new Date("1960-06-10"),
-      });
-      await addPayslip({
-        ...employment,
-        dates: { startOn: new Date("2025-12-01"), endOn: new Date("2025-12-31") },
-      });
-      const payslipId = await marchPayslipId(employment);
-
-      expect(await issuedPayslipsOf({ payslipId })).toEqual([]);
-    });
-
-    test("skips the payslips of another employee", async () => {
-      const { employeeId: _, ...other } = await hireRetiree();
-      await addPayslip({ ...other, dates: february });
-      const { employeeId: __, ...employment } = await hireRetiree();
-      const payslipId = await marchPayslipId(employment);
-
-      expect(await issuedPayslipsOf({ payslipId })).toEqual([]);
     });
   });
 
