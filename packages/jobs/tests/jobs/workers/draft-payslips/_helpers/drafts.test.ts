@@ -1551,8 +1551,20 @@ describe("drafts helpers", () => {
       expect(await list({ payslipIds: [payslipId] })).toEqual([
         {
           organizationId,
-          payslipId,
-          rate: { id: rateId, payer: ContributionPayer.EMPLOYER },
+          payslip: {
+            id: payslipId,
+            startOn: march.startOn,
+            endOn: march.endOn,
+            employmentStartOn: new Date("2025-01-01"),
+          },
+          rate: {
+            id: rateId,
+            contribution: OrganizationContribution.FAMILY_ALLOWANCE,
+            code: null,
+            payer: ContributionPayer.EMPLOYER,
+            annualMinSalary: null,
+            annualMaxSalary: null,
+          },
           base: 700_000n,
         },
       ]);
@@ -1645,7 +1657,7 @@ describe("drafts helpers", () => {
 
       const contributions = await list({ payslipIds: [first.payslipId] });
 
-      expect(contributions.map(({ payslipId }) => payslipId)).toEqual([first.payslipId]);
+      expect(contributions.map(({ payslip }) => payslip.id)).toEqual([first.payslipId]);
     });
   });
 });

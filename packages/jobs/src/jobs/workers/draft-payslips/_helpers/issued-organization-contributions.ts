@@ -1,0 +1,122 @@
+import type { Tx } from "@usenullish/nullish-db";
+import { DbSchema, PayslipStatus } from "@usenullish/nullish-schema/db";
+import { RecordsSchema } from "@usenullish/nullish-schema/records";
+import { and, eq, gte, inArray, lt, ne, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
+import * as z from "zod";
+import type { PayslipIds, PayslipOrganizationContribution } from "./drafts";
+import { sumLines } from "./lines";
+import { isOrganizationContributionWageType } from "./organization-contributions";
+
+const IssuedOrganizationContributionSchema = z.strictObject({
+  payslipId: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.shape.id,
+  contribution:
+    RecordsSchema.Payroll.ContributionRatesSchema.SelectOrganizationContributionRatesSchema.shape
+      .contribution,
+  code: RecordsSchema.Payroll.ContributionRatesSchema.SelectOrganizationContributionRatesSchema
+    .shape.code,
+  bases: z.strictObject({
+    lines: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipLinesSchema.shape.amount,
+    contribution: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipLinesSchema.shape.amount,
+  }),
+});
+
+export type IssuedOrganizationContribution = z.infer<typeof IssuedOrganizationContributionSchema>;
+
+type Amount = PayslipOrganizationContribution["base"];
+
+const payslipsTable = DbSchema.Payroll.Payslips.PayslipsSchema;
+const draftsTable = alias(payslipsTable, "drafts");
+const payslipLinesTable = DbSchema.Payroll.Payslips.PayslipLinesSchema;
+const organizationContributionsTable =
+  DbSchema.Payroll.Payslips.PayslipOrganizationContributionsSchema;
+const organizationContributionRatesTable =
+  DbSchema.Payroll.OrganizationContributionRates.OrganizationContributionRatesSchema;
+const wageTypesTable = DbSchema.Payroll.WageTypes.WageTypesSchema;
+const wageTypeContributionsTable = DbSchema.Payroll.WageTypes.WageTypeContributionsSchema;
+
+// For each payslip and contract (contribution and code), what the issued payslips of its employment
+// earlier in the year were charged: the lines subject to the contract and the stored bases
+export const listIssuedOrganizationContributions = async ({
+  tx,
+  payslipIds,
+}: {
+  tx: Tx;
+  payslipIds: PayslipIds;
+}): Promise<IssuedOrganizationContribution[]> => {
+  // Each contribution has a row per payer with the same base, so it is read once per contribution
+  const bases = tx
+    .selectDistinct({
+      payslipId: organizationContributionsTable.payslipId,
+      rateId: organizationContributionsTable.organizationContributionRateId,
+      base: organizationContributionsTable.base,
+    })
+    .from(organizationContributionsTable)
+    .as("bases");
+
+  const issuedContributions = tx
+    .select({
+      employmentId: payslipsTable.employmentId,
+      startOn: payslipsTable.startOn,
+      endOn: payslipsTable.endOn,
+      contribution: organizationContributionRatesTable.contribution,
+      code: organizationContributionRatesTable.code,
+      lines: sumLines().as("lines"),
+      base: sql<Amount>`max(${bases.base})`.as("base"),
+    })
+    .from(payslipsTable)
+    .innerJoin(bases, eq(bases.payslipId, payslipsTable.id))
+    .innerJoin(
+      organizationContributionRatesTable,
+      eq(organizationContributionRatesTable.id, bases.rateId),
+    )
+    .innerJoin(payslipLinesTable, eq(payslipLinesTable.payslipId, payslipsTable.id))
+    .innerJoin(wageTypesTable, eq(wageTypesTable.id, payslipLinesTable.wageTypeId))
+    .innerJoin(
+      wageTypeContributionsTable,
+      and(
+        eq(wageTypeContributionsTable.wageTypeId, wageTypesTable.id),
+        isOrganizationContributionWageType(),
+      ),
+    )
+    .where(
+      and(
+        ne(payslipsTable.status, PayslipStatus.DRAFT),
+        inArray(
+          payslipsTable.employmentId,
+          tx
+            .select({ employmentId: draftsTable.employmentId })
+            .from(draftsTable)
+            .where(inArray(draftsTable.id, payslipIds)),
+        ),
+      ),
+    )
+    .groupBy(payslipsTable.id, organizationContributionRatesTable.id)
+    .as("issued_contributions");
+
+  const rows = await tx
+    .select({
+      payslipId: draftsTable.id,
+      contribution: issuedContributions.contribution,
+      code: issuedContributions.code,
+      bases: {
+        lines: sql`sum(${issuedContributions.lines})`.mapWith(payslipLinesTable.amount),
+        contribution: sql`sum(${issuedContributions.base})`.mapWith(
+          organizationContributionsTable.base,
+        ),
+      },
+    })
+    .from(draftsTable)
+    .innerJoin(
+      issuedContributions,
+      and(
+        eq(issuedContributions.employmentId, draftsTable.employmentId),
+        gte(issuedContributions.startOn, sql`date_trunc('year', ${draftsTable.startOn})`),
+        lt(issuedContributions.endOn, draftsTable.startOn),
+      ),
+    )
+    .where(inArray(draftsTable.id, payslipIds))
+    .groupBy(draftsTable.id, issuedContributions.contribution, issuedContributions.code);
+
+  return rows.map((row) => IssuedOrganizationContributionSchema.parse(row));
+};

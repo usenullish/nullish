@@ -1478,6 +1478,66 @@ describe("DraftPayslipsWorker", () => {
       ]);
     });
 
+    test("charges the salary above the yearly minimum of the rate over the year", async () => {
+      const { employmentId } = await hire({ startOn: new Date("2026-02-01") });
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: monthlySalaryId,
+        endOn: new Date("2026-02-28"),
+        unitPrice: 500_000n,
+      });
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: monthlySalaryId,
+        startOn: new Date("2026-03-01"),
+        unitPrice: 1_500_000n,
+      });
+      await db.insert(employmentContributions).values({
+        organizationId,
+        employmentId,
+        contribution: OrganizationContribution.SICKNESS_INSURANCE,
+        code: "A2",
+      });
+      await db.insert(organizationContributionRates).values({
+        organizationId,
+        contribution: OrganizationContribution.SICKNESS_INSURANCE,
+        code: "A2",
+        startOn: new Date("2026-01-01"),
+        payer: ContributionPayer.EMPLOYER,
+        rate: 1,
+        annualMinSalary: 9_900_000n,
+        annualMaxSalary: 30_000_000n,
+      });
+      const februaryBatchId = await createBatch({
+        db,
+        organizationId,
+        startOn: new Date("2026-02-01"),
+        endOn: new Date("2026-02-28"),
+      });
+      await draft({ id: februaryBatchId });
+      await db
+        .update(payslips)
+        .set({ status: PayslipStatus.ISSUED })
+        .where(eq(payslips.batchId, februaryBatchId));
+
+      await draft();
+
+      const [marchPayslip] = await payslipsOfBatch();
+      expect(
+        await db
+          .select({
+            base: organizationContributions.base,
+            amount: organizationContributions.amount,
+          })
+          .from(organizationContributions)
+          .where(eq(organizationContributions.payslipId, marchPayslip?.id ?? "")),
+      ).toEqual([{ base: 350_000n, amount: 3_500n }]);
+    });
+
     test("adds no organization contribution to an employment not insured", async () => {
       const { employmentId } = await hire();
       await createWage({
