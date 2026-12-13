@@ -49,6 +49,11 @@ import {
   splitAnnualMaxSalaryContributions,
 } from "./_helpers/annual-max-salary";
 import { AnnualMaxSalaryService } from "./_services/annual-max-salary.service";
+import {
+  type SmallSalaryContribution,
+  splitSmallSalaryContributions,
+} from "./_helpers/small-salary";
+import { SmallSalaryService } from "./_services/small-salary.service";
 
 type Batch = Records["Payroll"]["Batches"]["Select"];
 type Wage = Records["Payroll"]["Wages"]["Select"];
@@ -347,8 +352,17 @@ export class DraftPayslipsWorker extends DbUserContext {
       contributions,
     });
 
-    const [withoutMax, withMax] = splitAnnualMaxSalaryContributions({
+    const [withoutSmallSalaryLimit, withSmallSalaryLimit] = splitSmallSalaryContributions({
       contributions: withoutExemption,
+    });
+
+    const overLimit = await this.#applySmallSalaryLimit({
+      tx,
+      contributions: withSmallSalaryLimit,
+    });
+
+    const [withoutMax, withMax] = splitAnnualMaxSalaryContributions({
+      contributions: [...withoutSmallSalaryLimit, ...overLimit],
     });
 
     const exempted = await this.#applyRetireeExemption({
@@ -402,6 +416,40 @@ export class DraftPayslipsWorker extends DbUserContext {
     }
 
     return exempted;
+  }
+
+  async #applySmallSalaryLimit({
+    tx,
+    contributions,
+  }: {
+    tx: Tx;
+    contributions: SmallSalaryContribution[];
+  }): Promise<PayslipStatutoryContribution[]> {
+    const service = SmallSalaryService.create();
+
+    const overLimit: PayslipStatutoryContribution[] = [];
+
+    for (const { contribution, smallSalaryAnnualLimit } of contributions) {
+      const {
+        payslip,
+        rate: { contribution: type },
+        base,
+      } = contribution;
+
+      const result = await service.computeBaseOverLimit({
+        tx,
+        payslip,
+        contribution: type,
+        base,
+        smallSalaryAnnualLimit,
+      });
+
+      if (result.type === "owed") {
+        overLimit.push({ ...contribution, base: result.base });
+      }
+    }
+
+    return overLimit;
   }
 
   async #applyAnnualMaxSalary({

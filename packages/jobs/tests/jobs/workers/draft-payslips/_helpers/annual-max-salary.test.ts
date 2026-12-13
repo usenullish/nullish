@@ -158,6 +158,7 @@ describe("annual max salary helpers", () => {
         payslip: {
           id: crypto.randomUUID(),
           employmentId,
+          employeeId: crypto.randomUUID(),
           ...march,
           employmentStartOn: new Date("2025-01-01"),
         },
@@ -222,17 +223,21 @@ describe("annual max salary helpers", () => {
       payslip: {
         id: crypto.randomUUID(),
         employmentId: crypto.randomUUID(),
+        employeeId: crypto.randomUUID(),
         ...march,
         employmentStartOn: march.startOn,
       },
       rate: {
         id: crypto.randomUUID(),
+        contribution: StatutoryContribution.SOCIAL_SECURITY,
         payer: ContributionPayer.EMPLOYEE_AND_EMPLOYER,
         retireeAnnualExemption: null,
         annualMaxSalary,
+        smallSalaryAnnualLimit: null,
       },
       base: 600_000n,
       hasRetireeExemption: false,
+      hasSmallSalaryExemption: false,
     });
 
     test("returns nothing without contributions", () => {
