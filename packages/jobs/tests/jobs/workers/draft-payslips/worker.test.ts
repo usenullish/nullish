@@ -38,6 +38,9 @@ const payslips = DbSchema.Payroll.Payslips.PayslipsSchema;
 const lines = DbSchema.Payroll.Payslips.PayslipLinesSchema;
 const individualContributions = DbSchema.Payroll.Payslips.PayslipIndividualContributionsSchema;
 const statutoryContributions = DbSchema.Payroll.Payslips.PayslipStatutoryContributionsSchema;
+const statutoryAdminCosts = DbSchema.Payroll.Payslips.PayslipStatutoryAdminCostsSchema;
+const statutoryAdminCostRates =
+  DbSchema.Payroll.StatutoryAdminCostRates.StatutoryAdminCostRatesSchema;
 const statutoryContributionRates =
   DbSchema.Payroll.StatutoryContributionRates.StatutoryContributionRatesSchema;
 const employments = DbSchema.Payroll.Employments.EmploymentsSchema;
@@ -1351,6 +1354,78 @@ describe("DraftPayslipsWorker", () => {
 
       expect(result.status).toBe("error");
       expect(await payslipsOfBatch()).toHaveLength(0);
+    });
+  });
+
+  describe("statutory admin costs", () => {
+    const adminCostsOfEmployment = async (employmentId: string) => {
+      const payslip = await payslipOfEmployment(employmentId);
+      return await db
+        .select({
+          payer: statutoryAdminCosts.payer,
+          base: statutoryAdminCosts.base,
+          amount: statutoryAdminCosts.amount,
+        })
+        .from(statutoryAdminCosts)
+        .where(eq(statutoryAdminCosts.payslipId, payslip?.id ?? ""));
+    };
+
+    const addAdminCostRate = () =>
+      db.insert(statutoryAdminCostRates).values({
+        organizationId,
+        contribution: StatutoryContribution.SOCIAL_SECURITY,
+        startOn: new Date("2026-01-01"),
+        payer: ContributionPayer.EMPLOYER,
+        rate: 2.55,
+      });
+
+    test("adds the admin costs of the AHV/IV/EO for the employer", async () => {
+      const { employmentId } = await hire();
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: monthlySalaryId,
+        unitPrice: 600_000n,
+      });
+      await addAdminCostRate();
+
+      await draft();
+
+      expect(await adminCostsOfEmployment(employmentId)).toEqual([
+        { payer: PayslipContributionPayer.EMPLOYER, base: 63_600n, amount: 1_620n },
+      ]);
+    });
+
+    test("adds no admin costs without an admin cost rate", async () => {
+      const { employmentId } = await hire();
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: monthlySalaryId,
+        unitPrice: 600_000n,
+      });
+
+      await draft();
+
+      expect(await adminCostsOfEmployment(employmentId)).toEqual([]);
+    });
+
+    test("adds no admin costs on a salary of the year under the small salary limit", async () => {
+      const { employmentId } = await hire();
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: monthlySalaryId,
+        unitPrice: 100_000n,
+      });
+      await addAdminCostRate();
+
+      await draft();
+
+      expect(await adminCostsOfEmployment(employmentId)).toEqual([]);
     });
   });
 });

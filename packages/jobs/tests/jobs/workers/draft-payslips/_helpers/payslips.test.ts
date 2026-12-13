@@ -6,6 +6,7 @@ import { tryCatch } from "@usenullish/nullish-common";
 import { envDbUrl } from "@usenullish/nullish-env";
 import {
   BatchStatus,
+  ContributionPayer,
   DbSchema,
   PayslipContributionPayer,
   PayslipStatus,
@@ -25,6 +26,7 @@ import {
 import {
   getBatch,
   insertPayslipLines,
+  insertPayslipStatutoryAdminCosts,
   insertPayslipStatutoryContributions,
   insertPayslips,
 } from "../../../../../src/jobs/workers/draft-payslips/_helpers/payslips";
@@ -38,6 +40,9 @@ const lines = DbSchema.Payroll.Payslips.PayslipLinesSchema;
 const statutoryContributions = DbSchema.Payroll.Payslips.PayslipStatutoryContributionsSchema;
 const statutoryContributionRates =
   DbSchema.Payroll.StatutoryContributionRates.StatutoryContributionRatesSchema;
+const statutoryAdminCosts = DbSchema.Payroll.Payslips.PayslipStatutoryAdminCostsSchema;
+const statutoryAdminCostRates =
+  DbSchema.Payroll.StatutoryAdminCostRates.StatutoryAdminCostRatesSchema;
 
 describe("payslips helpers", () => {
   let organizationId: string;
@@ -493,6 +498,74 @@ describe("payslips helpers", () => {
 
       expect(result.status).toBe("error");
       expect(await contributionsOfPayslip(payslipId)).toHaveLength(0);
+    });
+  });
+
+  describe("insertPayslipStatutoryAdminCosts", () => {
+    let payslipId: string;
+    let rateId: string;
+
+    beforeEach(async () => {
+      payslipId = await createPayslip({ db, organizationId, batchId, employmentId, positionId });
+      const [rate] = await db
+        .insert(statutoryAdminCostRates)
+        .values({
+          organizationId,
+          contribution: StatutoryContribution.SOCIAL_SECURITY,
+          startOn: new Date("2026-01-01"),
+          payer: ContributionPayer.EMPLOYER,
+          rate: 2.55,
+        })
+        .returning();
+      rateId = rate?.id ?? "";
+    });
+
+    const adminCostValues = ({ id = payslipId }: { id?: string } = {}) => ({
+      organizationId,
+      payslipId: id,
+      statutoryAdminCostRateId: rateId,
+      payer: PayslipContributionPayer.EMPLOYER,
+      base: 63_600n,
+    });
+
+    const adminCostsOfPayslip = (id: string) =>
+      db.select().from(statutoryAdminCosts).where(eq(statutoryAdminCosts.payslipId, id));
+
+    test("inserts an admin cost with its amount rounded to 5 Rappen", async () => {
+      await db.transaction((tx) =>
+        insertPayslipStatutoryAdminCosts({ tx, values: [adminCostValues()] }),
+      );
+
+      const rows = await adminCostsOfPayslip(payslipId);
+      expect(
+        rows.map(({ statutoryAdminCostRateId, payer, base, amount }) => ({
+          statutoryAdminCostRateId,
+          payer,
+          base,
+          amount,
+        })),
+      ).toEqual([
+        {
+          statutoryAdminCostRateId: rateId,
+          payer: PayslipContributionPayer.EMPLOYER,
+          base: 63_600n,
+          amount: 1_620n,
+        },
+      ]);
+    });
+
+    test("inserts nothing when one of the admin costs is rejected", async () => {
+      const result = await tryCatch(() =>
+        db.transaction((tx) =>
+          insertPayslipStatutoryAdminCosts({
+            tx,
+            values: [adminCostValues(), adminCostValues({ id: crypto.randomUUID() })],
+          }),
+        ),
+      );
+
+      expect(result.status).toBe("error");
+      expect(await adminCostsOfPayslip(payslipId)).toHaveLength(0);
     });
   });
 });

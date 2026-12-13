@@ -7,9 +7,10 @@ import {
   ContributionPayer,
   DbSchema,
   ExemptionWaiverType,
+  PayslipContributionPayer,
   StatutoryContribution,
 } from "@usenullish/nullish-schema/db";
-import { eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import {
   changePosition,
   createBatch,
@@ -29,6 +30,7 @@ import {
   listBatchWages,
   listEmploymentsToDraft,
   listPayslipIndividualContributionAmounts,
+  listStatutoryAdminCosts,
   listStatutoryContributions,
   listPayslipWages,
 } from "../../../../../src/jobs/workers/draft-payslips/_helpers/drafts";
@@ -44,6 +46,9 @@ const employees = DbSchema.Payroll.Employees.EmployeesSchema;
 const exemptionWaivers = DbSchema.Payroll.ExemptionWaivers.ExemptionWaiversSchema;
 const statutoryContributionRates =
   DbSchema.Payroll.StatutoryContributionRates.StatutoryContributionRatesSchema;
+const statutoryContributions = DbSchema.Payroll.Payslips.PayslipStatutoryContributionsSchema;
+const statutoryAdminCostRates =
+  DbSchema.Payroll.StatutoryAdminCostRates.StatutoryAdminCostRatesSchema;
 
 describe("drafts helpers", () => {
   let organizationId: string;
@@ -1351,6 +1356,107 @@ describe("drafts helpers", () => {
       expect(new Set(contributions.map(({ payslip: { id } }) => id))).toEqual(
         new Set([first.payslipId]),
       );
+    });
+  });
+
+  describe("listStatutoryAdminCosts", () => {
+    const list = ({ payslipIds }: { payslipIds: [string, ...string[]] }) =>
+      db.transaction(async (tx) => {
+        await tx.execute(sql`SELECT auth.set_current_user_id(${TEST_USER_ID})`);
+        return listStatutoryAdminCosts({ tx, payslipIds });
+      });
+
+    const payslipWithSocialSecurity = async () => {
+      const { employmentId, positionId } = await hire();
+      const payslipId = await createPayslip({
+        db,
+        organizationId,
+        batchId: await createBatch({ db, organizationId, ...march }),
+        employmentId,
+        positionId,
+        ...march,
+      });
+      const [rate] = await db
+        .select({ id: statutoryContributionRates.id })
+        .from(statutoryContributionRates)
+        .where(
+          and(
+            eq(statutoryContributionRates.contribution, StatutoryContribution.SOCIAL_SECURITY),
+            isNull(statutoryContributionRates.endOn),
+          ),
+        );
+      await db.insert(statutoryContributions).values(
+        [PayslipContributionPayer.EMPLOYEE, PayslipContributionPayer.EMPLOYER].map((payer) => ({
+          organizationId,
+          payslipId,
+          statutoryContributionRateId: rate?.id ?? "",
+          payer,
+          base: 600_000n,
+        })),
+      );
+      return payslipId;
+    };
+
+    const addAdminCostRate = async ({
+      contribution = StatutoryContribution.SOCIAL_SECURITY,
+      endOn = null,
+    }: { contribution?: StatutoryContribution; endOn?: Nullable<Date> } = {}) => {
+      const [rate] = await db
+        .insert(statutoryAdminCostRates)
+        .values({
+          organizationId,
+          contribution,
+          startOn: new Date("2026-01-01"),
+          endOn,
+          payer: ContributionPayer.EMPLOYER,
+          rate: 2.55,
+        })
+        .returning();
+      return rate?.id ?? "";
+    };
+
+    test("returns the statutory contributions of the employee and the employer as base", async () => {
+      const payslipId = await payslipWithSocialSecurity();
+      const rateId = await addAdminCostRate();
+
+      expect(await list({ payslipIds: [payslipId] })).toEqual([
+        {
+          organizationId,
+          payslipId,
+          rate: { id: rateId, payer: ContributionPayer.EMPLOYER },
+          base: 63_600n,
+        },
+      ]);
+    });
+
+    test("returns nothing without an admin cost rate", async () => {
+      const payslipId = await payslipWithSocialSecurity();
+
+      expect(await list({ payslipIds: [payslipId] })).toEqual([]);
+    });
+
+    test("skips an admin cost rate ended before the end of the payslip", async () => {
+      const payslipId = await payslipWithSocialSecurity();
+      await addAdminCostRate({ endOn: new Date("2026-03-30") });
+
+      expect(await list({ payslipIds: [payslipId] })).toEqual([]);
+    });
+
+    test("skips an admin cost rate of another contribution", async () => {
+      const payslipId = await payslipWithSocialSecurity();
+      await addAdminCostRate({ contribution: StatutoryContribution.UNEMPLOYMENT_INSURANCE });
+
+      expect(await list({ payslipIds: [payslipId] })).toEqual([]);
+    });
+
+    test("skips the payslips not given", async () => {
+      const first = await payslipWithSocialSecurity();
+      await payslipWithSocialSecurity();
+      await addAdminCostRate();
+
+      const adminCosts = await list({ payslipIds: [first] });
+
+      expect(adminCosts.map(({ payslipId }) => payslipId)).toEqual([first]);
     });
   });
 });
