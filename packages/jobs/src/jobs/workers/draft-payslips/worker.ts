@@ -22,6 +22,7 @@ import {
   listPayslipStatutoryContributions,
   listPayslipWages,
   type PayslipIds,
+  type PayslipStatutoryContribution,
   type PayslipWage,
   listEmploymentsToDraft,
 } from "./_helpers/drafts";
@@ -38,6 +39,11 @@ import {
 } from "./_helpers/payslips";
 import { countThirtyDays, unitPriceProRata } from "./_helpers/thirty-days";
 import { getBaseCurrency } from "./_helpers/organization";
+import {
+  type RetireeExemptionContribution,
+  splitRetireeExemptionContributions,
+} from "./_helpers/retiree-exemption";
+import { RetireeExemptionService } from "./_services/retiree-exemption.service";
 
 type Batch = Records["Payroll"]["Batches"]["Select"];
 type Wage = Records["Payroll"]["Wages"]["Select"];
@@ -321,7 +327,13 @@ export class DraftPayslipsWorker extends DbUserContext {
   }): Promise<InsertPayslipStatutoryContributionValues[]> {
     const contributions = await listPayslipStatutoryContributions({ tx, payslipIds });
 
-    return contributions.flatMap(({ organizationId, payslipId, rate, base }) =>
+    const [withoutExemption, withExemption] = splitRetireeExemptionContributions({
+      contributions,
+    });
+
+    const exempted = await this.#applyRetireeExemption({ tx, contributions: withExemption });
+
+    return [...withoutExemption, ...exempted].flatMap(({ organizationId, payslipId, rate, base }) =>
       this.#mapPayers(rate).map((payer) => ({
         organizationId,
         payslipId,
@@ -330,6 +342,37 @@ export class DraftPayslipsWorker extends DbUserContext {
         base,
       })),
     );
+  }
+
+  // By law (Kap. 8.1.5), someone who keeps working after reaching the reference age pays no AHV/IV/EO
+  // on the first CHF 1,400 of their monthly salary, i.e. 16,800 a year. Without this step, the payslip
+  // would charge AHV on the full salary and both the employee and the employer would pay too much.
+  // Unless the employee waives the exemption for that year.
+  async #applyRetireeExemption({
+    tx,
+    contributions,
+  }: {
+    tx: Tx;
+    contributions: RetireeExemptionContribution[];
+  }): Promise<PayslipStatutoryContribution[]> {
+    const service = RetireeExemptionService.create();
+
+    const exempted: PayslipStatutoryContribution[] = [];
+
+    for (const { contribution, annualExemption } of contributions) {
+      const { payslipId, base: salary } = contribution;
+
+      const { base } = await service.computeBaseAfterExemption({
+        tx,
+        payslipId,
+        salary,
+        annualExemption,
+      });
+
+      exempted.push({ ...contribution, base });
+    }
+
+    return exempted;
   }
 
   #mapPayers({ payer }: { payer: ContributionPayer }): PayslipContributionPayer[] {
