@@ -60,6 +60,9 @@ export const splitSmallSalaryContributions = ({
 //
 // Note: a payslip bringing the year back under the limit, e.g. with a correction, gives nothing back.
 // It has to be adjusted by hand.
+//
+// Note: the ALV catches up only the months of the same employment. With a second employment in the
+// year, the months of the first one stay without ALV and have to be adjusted by hand.
 // AHV/IV Merkblatt 2.04 Beiträge auf geringfügigen Löhnen and Swissdec ELM 6.0.1, Kap. 8.1.4
 // AHV-/ALV-freie Personen
 export const computeBaseOverLimit = ({
