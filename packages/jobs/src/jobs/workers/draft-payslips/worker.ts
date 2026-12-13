@@ -362,10 +362,10 @@ export class DraftPayslipsWorker extends DbUserContext {
     });
 
     return [...withoutMax, ...exempted, ...capped].flatMap(
-      ({ organizationId, payslipId, rate, base }) =>
+      ({ organizationId, payslip, rate, base }) =>
         this.#mapPayers(rate).map((payer) => ({
           organizationId,
-          payslipId,
+          payslipId: payslip.id,
           statutoryContributionRateId: rate.id,
           payer,
           base,
@@ -389,11 +389,11 @@ export class DraftPayslipsWorker extends DbUserContext {
     const exempted: PayslipStatutoryContribution[] = [];
 
     for (const { contribution, annualExemption } of contributions) {
-      const { payslipId, base: salary } = contribution;
+      const { payslip, base: salary } = contribution;
 
       const { base } = await service.computeBaseAfterExemption({
         tx,
-        payslipId,
+        payslipId: payslip.id,
         salary,
         annualExemption,
       });

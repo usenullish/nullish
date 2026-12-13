@@ -1162,7 +1162,7 @@ describe("drafts helpers", () => {
       for (const contribution of contributions) {
         expect(contribution).toMatchObject({
           organizationId,
-          payslipId,
+          payslip: { id: payslipId },
           rate: { payer: ContributionPayer.EMPLOYEE_AND_EMPLOYER },
           base: 600_000n,
         });
@@ -1348,7 +1348,7 @@ describe("drafts helpers", () => {
 
       const contributions = await list({ payslipIds: [first.payslipId] });
 
-      expect(new Set(contributions.map(({ payslipId }) => payslipId))).toEqual(
+      expect(new Set(contributions.map(({ payslip: { id } }) => id))).toEqual(
         new Set([first.payslipId]),
       );
     });
