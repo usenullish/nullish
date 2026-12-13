@@ -157,7 +157,9 @@ export const loadInsuranceSummaries = async ({
   return employments.map((employment) =>
     CompositesSchema.InsuranceSummariesSchema.SelectInsuranceSummariesSchema.parse({
       ...employment,
-      contributions: contributions.filter(({ employmentId }) => employmentId === employment.employment.id),
+      contributions: contributions.filter(
+        ({ employmentId }) => employmentId === employment.employment.id,
+      ),
       amounts: amounts.filter(({ employmentId }) => employmentId === employment.employment.id),
     }),
   );
