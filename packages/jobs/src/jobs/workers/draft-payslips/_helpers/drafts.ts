@@ -105,6 +105,20 @@ export type PayslipIndividualContributionAmount = z.infer<
   typeof PayslipIndividualContributionAmountSchema
 >;
 
+const PayslipStatutoryAdminCostSchema = z.strictObject({
+  organizationId: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.shape.organizationId,
+  payslipId: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.shape.id,
+  rate: RecordsSchema.Payroll.StatutoryAdminCostRatesSchema.SelectStatutoryAdminCostRatesSchema.pick(
+    {
+      id: true,
+      payer: true,
+    },
+  ),
+  base: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipLinesSchema.shape.amount,
+});
+
+export type PayslipStatutoryAdminCost = z.infer<typeof PayslipStatutoryAdminCostSchema>;
+
 const employmentsTable = DbSchema.Payroll.Employments.EmploymentsSchema;
 const positionsTable = DbSchema.Payroll.Employments.PositionsSchema;
 const bankRelationsTable = DbSchema.Payroll.BankRelations.EmployeeBankRelationsSchema;
@@ -118,6 +132,10 @@ const wageTypeContributionsTable = DbSchema.Payroll.WageTypes.WageTypeContributi
 const statutoryContributionRatesTable =
   DbSchema.Payroll.StatutoryContributionRates.StatutoryContributionRatesSchema;
 const statutoryScopeView = DbView.Payroll.PayslipStatutoryScope.PayslipStatutoryScopeView;
+const payslipStatutoryContributionsTable =
+  DbSchema.Payroll.Payslips.PayslipStatutoryContributionsSchema;
+const statutoryAdminCostRatesTable =
+  DbSchema.Payroll.StatutoryAdminCostRates.StatutoryAdminCostRatesSchema;
 
 // Does the table's startOn/endOn covers the range, e.g. the batch or a payslip
 const overlaps = ({
@@ -372,4 +390,56 @@ export const listStatutoryContributions = async ({
     );
 
   return rows.map((row) => PayslipStatutoryContributionSchema.parse(row));
+};
+
+// For each payslip, the contributions of the employee and the employer added up (e.g. the AHV/IV/EO),
+// with the admin cost rate of the organization for that contribution.
+//
+// Note: the trigger that calculates the amount runs before each contribution row is written.
+export const listStatutoryAdminCosts = async ({
+  tx,
+  payslipIds,
+}: {
+  tx: Tx;
+  payslipIds: PayslipIds;
+}): Promise<PayslipStatutoryAdminCost[]> => {
+  const rows = await tx
+    .select({
+      organizationId: payslipsTable.organizationId,
+      payslipId: payslipsTable.id,
+      rate: {
+        id: statutoryAdminCostRatesTable.id,
+        payer: statutoryAdminCostRatesTable.payer,
+      },
+      base: sql`sum(${payslipStatutoryContributionsTable.amount})`.mapWith(
+        payslipStatutoryContributionsTable.amount,
+      ),
+    })
+    .from(payslipsTable)
+    .innerJoin(
+      payslipStatutoryContributionsTable,
+      eq(payslipStatutoryContributionsTable.payslipId, payslipsTable.id),
+    )
+    .innerJoin(
+      statutoryContributionRatesTable,
+      eq(
+        statutoryContributionRatesTable.id,
+        payslipStatutoryContributionsTable.statutoryContributionRateId,
+      ),
+    )
+    .innerJoin(
+      statutoryAdminCostRatesTable,
+      and(
+        eq(statutoryAdminCostRatesTable.organizationId, payslipsTable.organizationId),
+        eq(statutoryAdminCostRatesTable.contribution, statutoryContributionRatesTable.contribution),
+        overlaps({
+          table: statutoryAdminCostRatesTable,
+          range: { startOn: payslipsTable.endOn, endOn: payslipsTable.endOn },
+        }),
+      ),
+    )
+    .where(inArray(payslipsTable.id, payslipIds))
+    .groupBy(payslipsTable.id, statutoryAdminCostRatesTable.id);
+
+  return rows.map((row) => PayslipStatutoryAdminCostSchema.parse(row));
 };

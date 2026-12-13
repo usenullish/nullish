@@ -19,6 +19,7 @@ import {
   type EmploymentToDraft,
   listBatchWages,
   listPayslipIndividualContributionAmounts,
+  listStatutoryAdminCosts,
   listStatutoryContributions,
   listPayslipWages,
   type PayslipIds,
@@ -29,10 +30,12 @@ import {
 import {
   getBatch,
   insertPayslipIndividualContributions,
+  insertPayslipStatutoryAdminCosts,
   insertPayslipStatutoryContributions,
   insertPayslipLines,
   insertPayslips,
   type InsertPayslipIndividualContributionValues,
+  type InsertPayslipStatutoryAdminCostValues,
   type InsertPayslipStatutoryContributionValues,
   type InsertPayslipLineValues,
   type InsertPayslipValues,
@@ -143,6 +146,19 @@ export class DraftPayslipsWorker extends DbUserContext {
       await insertPayslipStatutoryContributions({
         tx,
         values: statutoryContributions,
+      });
+    }
+
+    // 5. Generate the admin costs of the statutory contributions
+    const statutoryAdminCosts = await this.#buildStatutoryAdminCosts({
+      tx,
+      payslipIds,
+    });
+
+    if (isArrayAtLeastOne(statutoryAdminCosts)) {
+      await insertPayslipStatutoryAdminCosts({
+        tx,
+        values: statutoryAdminCosts,
       });
     }
   }
@@ -421,6 +437,26 @@ export class DraftPayslipsWorker extends DbUserContext {
     }
 
     return computed;
+  }
+
+  async #buildStatutoryAdminCosts({
+    tx,
+    payslipIds,
+  }: {
+    tx: Tx;
+    payslipIds: PayslipIds;
+  }): Promise<InsertPayslipStatutoryAdminCostValues[]> {
+    const adminCosts = await listStatutoryAdminCosts({ tx, payslipIds });
+
+    return adminCosts.flatMap(({ organizationId, payslipId, rate, base }) =>
+      this.#mapPayers(rate).map((payer) => ({
+        organizationId,
+        payslipId,
+        statutoryAdminCostRateId: rate.id,
+        payer,
+        base,
+      })),
+    );
   }
 
   #mapPayers({ payer }: { payer: ContributionPayer }): PayslipContributionPayer[] {
