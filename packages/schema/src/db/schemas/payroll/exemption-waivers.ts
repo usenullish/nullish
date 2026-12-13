@@ -15,7 +15,9 @@ export const exemptionWaiverType = PayrollSchema.enum("exemption_waiver_type", E
  * contributions still raise their pension:
  * - a working retiree, the retiree exemption, e.g. the CHF 1,400 a month of the AHV. The choice
  *   carries over to the following years until it is revoked, which ends it.
- * - a small salary, e.g. up to CHF 2,500 a year per employer, only owed on request.
+ * - a small salary, e.g. up to CHF 2,500 a year per employer, only owed on request. Also used by the
+ *   employers that owe the contributions on every salary, e.g. dance and theatre producers,
+ *   orchestras, media, design companies or museums (AHV/IV Merkblatt 2.04).
  *
  * The choice holds for whole calendar years, from its start year.
  * @see Swissdec ELM 6.0.1, Richtlinien für Lohndatenverarbeitung, Kap. 8.1.1 AHV-/ALV-Beitragspflicht
