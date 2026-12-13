@@ -243,6 +243,9 @@ export class DraftPayslipsWorker extends DbUserContext {
     batch: Batch;
     payslipIds: PayslipIds;
   }): Promise<InsertPayslipLineValues[]> {
+    // Technically we could avoid the query and reuse the wages loaded to build the payslips
+    // at the previous steps but, this would require rewritting (duplicating) some shared logic
+    // of the queries (overlaps, sharedDays, the ordering).
     const payslipWages = await listPayslipWages({ tx, payslipIds });
 
     const batchDays = countThirtyDays(batch);
