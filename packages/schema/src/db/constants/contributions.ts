@@ -1,3 +1,5 @@
+import { WageTypeContribution } from "./wage-types";
+
 /**
  * The contributions whose rates are set by law, the same for every organization and employee.
  *
@@ -26,6 +28,25 @@ export enum OrganizationContribution {
   SICKNESS_INSURANCE = "sickness_insurance", // KTG
   SUPPLEMENTARY_ACCIDENT_INSURANCE = "supplementary_accident_insurance", // UVGZ
 }
+
+/**
+ * The lines an organization contribution is charged on, by the contribution their wage type is
+ * subject to, e.g. the FAK on the lines subject to the AHV.
+ * @see Swissdec ELM 6.0.1, Richtlinien für Lohndatenverarbeitung, Kap. 5.1.2 Beitragspflicht
+ */
+export const ORGANIZATION_CONTRIBUTION_WAGE_TYPES: Record<
+  OrganizationContribution,
+  WageTypeContribution
+> = {
+  [OrganizationContribution.FAMILY_ALLOWANCE]: WageTypeContribution.SOCIAL_SECURITY,
+  [OrganizationContribution.OCCUPATIONAL_ACCIDENT_INSURANCE]:
+    WageTypeContribution.ACCIDENT_INSURANCE,
+  [OrganizationContribution.NON_OCCUPATIONAL_ACCIDENT_INSURANCE]:
+    WageTypeContribution.ACCIDENT_INSURANCE,
+  [OrganizationContribution.SICKNESS_INSURANCE]: WageTypeContribution.SICKNESS_INSURANCE,
+  [OrganizationContribution.SUPPLEMENTARY_ACCIDENT_INSURANCE]:
+    WageTypeContribution.ACCIDENT_INSURANCE,
+};
 
 /**
  * The contributions whose amounts are set per person, e.g. the BVG contributions the pension fund

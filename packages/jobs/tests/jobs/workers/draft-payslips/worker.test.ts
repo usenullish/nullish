@@ -11,6 +11,7 @@ import {
   ContributionPeriodicity,
   DbSchema,
   ExemptionWaiverType,
+  OrganizationContribution,
   PayslipStatus,
   StatutoryContribution,
 } from "@usenullish/nullish-schema/db";
@@ -39,6 +40,11 @@ const lines = DbSchema.Payroll.Payslips.PayslipLinesSchema;
 const individualContributions = DbSchema.Payroll.Payslips.PayslipIndividualContributionsSchema;
 const statutoryContributions = DbSchema.Payroll.Payslips.PayslipStatutoryContributionsSchema;
 const statutoryAdminCosts = DbSchema.Payroll.Payslips.PayslipStatutoryAdminCostsSchema;
+const organizationContributions = DbSchema.Payroll.Payslips.PayslipOrganizationContributionsSchema;
+const organizationContributionRates =
+  DbSchema.Payroll.OrganizationContributionRates.OrganizationContributionRatesSchema;
+const employmentContributions =
+  DbSchema.Payroll.EmploymentContributions.EmploymentContributionsSchema;
 const statutoryAdminCostRates =
   DbSchema.Payroll.StatutoryAdminCostRates.StatutoryAdminCostRatesSchema;
 const statutoryContributionRates =
@@ -1426,6 +1432,72 @@ describe("DraftPayslipsWorker", () => {
       await draft();
 
       expect(await adminCostsOfEmployment(employmentId)).toEqual([]);
+    });
+  });
+
+  describe("organization contributions", () => {
+    const organizationContributionsOfEmployment = async (employmentId: string) => {
+      const payslip = await payslipOfEmployment(employmentId);
+      return await db
+        .select({
+          payer: organizationContributions.payer,
+          base: organizationContributions.base,
+          amount: organizationContributions.amount,
+        })
+        .from(organizationContributions)
+        .where(eq(organizationContributions.payslipId, payslip?.id ?? ""))
+        .orderBy(asc(organizationContributions.payer));
+    };
+
+    test("adds the FAK of the employer on the salary", async () => {
+      const { employmentId } = await hire();
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: monthlySalaryId,
+        unitPrice: 600_000n,
+      });
+      await db.insert(employmentContributions).values({
+        organizationId,
+        employmentId,
+        contribution: OrganizationContribution.FAMILY_ALLOWANCE,
+      });
+      await db.insert(organizationContributionRates).values({
+        organizationId,
+        contribution: OrganizationContribution.FAMILY_ALLOWANCE,
+        startOn: new Date("2026-01-01"),
+        payer: ContributionPayer.EMPLOYER,
+        rate: 1.2,
+      });
+
+      await draft();
+
+      expect(await organizationContributionsOfEmployment(employmentId)).toEqual([
+        { payer: PayslipContributionPayer.EMPLOYER, base: 600_000n, amount: 7_200n },
+      ]);
+    });
+
+    test("adds no organization contribution to an employment not insured", async () => {
+      const { employmentId } = await hire();
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: monthlySalaryId,
+        unitPrice: 600_000n,
+      });
+      await db.insert(organizationContributionRates).values({
+        organizationId,
+        contribution: OrganizationContribution.FAMILY_ALLOWANCE,
+        startOn: new Date("2026-01-01"),
+        payer: ContributionPayer.EMPLOYER,
+        rate: 1.2,
+      });
+
+      await draft();
+
+      expect(await organizationContributionsOfEmployment(employmentId)).toEqual([]);
     });
   });
 });

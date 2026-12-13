@@ -7,6 +7,8 @@ import {
   ContributionPayer,
   DbSchema,
   ExemptionWaiverType,
+  LegalSex,
+  OrganizationContribution,
   PayslipContributionPayer,
   StatutoryContribution,
 } from "@usenullish/nullish-schema/db";
@@ -29,6 +31,7 @@ import {
 import {
   listBatchWages,
   listEmploymentsToDraft,
+  listOrganizationContributions,
   listPayslipIndividualContributionAmounts,
   listStatutoryAdminCosts,
   listStatutoryContributions,
@@ -49,6 +52,10 @@ const statutoryContributionRates =
 const statutoryContributions = DbSchema.Payroll.Payslips.PayslipStatutoryContributionsSchema;
 const statutoryAdminCostRates =
   DbSchema.Payroll.StatutoryAdminCostRates.StatutoryAdminCostRatesSchema;
+const employmentContributions =
+  DbSchema.Payroll.EmploymentContributions.EmploymentContributionsSchema;
+const organizationContributionRates =
+  DbSchema.Payroll.OrganizationContributionRates.OrganizationContributionRatesSchema;
 
 describe("drafts helpers", () => {
   let organizationId: string;
@@ -1457,6 +1464,188 @@ describe("drafts helpers", () => {
       const adminCosts = await list({ payslipIds: [first] });
 
       expect(adminCosts.map(({ payslipId }) => payslipId)).toEqual([first]);
+    });
+  });
+
+  describe("listOrganizationContributions", () => {
+    const list = ({ payslipIds }: { payslipIds: [string, ...string[]] }) =>
+      db.transaction(async (tx) => {
+        await tx.execute(sql`SELECT auth.set_current_user_id(${TEST_USER_ID})`);
+        return listOrganizationContributions({ tx, payslipIds });
+      });
+
+    const payslipWithLines = async () => {
+      const { employeeId, employmentId, positionId } = await hire();
+      const payslipId = await createPayslip({
+        db,
+        organizationId,
+        batchId: await createBatch({ db, organizationId, ...march }),
+        employmentId,
+        positionId,
+        ...march,
+      });
+      await db.insert(payslipLines).values([
+        {
+          organizationId,
+          payslipId,
+          wageTypeId: await wageTypeIdByCode({ db, organizationId, code: "1000" }),
+          quantity: 1,
+          unitPrice: 600_000n,
+        },
+        {
+          organizationId,
+          payslipId,
+          wageTypeId: await wageTypeIdByCode({ db, organizationId, code: "2000" }),
+          quantity: 1,
+          unitPrice: 100_000n,
+        },
+      ]);
+      return { employeeId, employmentId, payslipId };
+    };
+
+    const insure = ({
+      employmentId,
+      contribution,
+      code = null,
+    }: {
+      employmentId: string;
+      contribution: OrganizationContribution;
+      code?: Nullable<string>;
+    }) =>
+      db
+        .insert(employmentContributions)
+        .values({ organizationId, employmentId, contribution, code });
+
+    const addRate = async ({
+      contribution,
+      code = null,
+      legalSex = null,
+      endOn = null,
+    }: {
+      contribution: OrganizationContribution;
+      code?: Nullable<string>;
+      legalSex?: Nullable<LegalSex>;
+      endOn?: Nullable<Date>;
+    }) => {
+      const [rate] = await db
+        .insert(organizationContributionRates)
+        .values({
+          organizationId,
+          contribution,
+          code,
+          legalSex,
+          startOn: new Date("2026-01-01"),
+          endOn,
+          payer: ContributionPayer.EMPLOYER,
+          rate: 1,
+        })
+        .returning();
+      return rate?.id ?? "";
+    };
+
+    test("returns the lines subject to the AHV as base of the FAK", async () => {
+      const { employmentId, payslipId } = await payslipWithLines();
+      await insure({ employmentId, contribution: OrganizationContribution.FAMILY_ALLOWANCE });
+      const rateId = await addRate({ contribution: OrganizationContribution.FAMILY_ALLOWANCE });
+
+      expect(await list({ payslipIds: [payslipId] })).toEqual([
+        {
+          organizationId,
+          payslipId,
+          rate: { id: rateId, payer: ContributionPayer.EMPLOYER },
+          base: 700_000n,
+        },
+      ]);
+    });
+
+    test("returns the lines subject to the UVG as base of the accident insurance", async () => {
+      const { employmentId, payslipId } = await payslipWithLines();
+      await insure({
+        employmentId,
+        contribution: OrganizationContribution.OCCUPATIONAL_ACCIDENT_INSURANCE,
+        code: "A1",
+      });
+      await addRate({
+        contribution: OrganizationContribution.OCCUPATIONAL_ACCIDENT_INSURANCE,
+        code: "A1",
+      });
+
+      expect((await list({ payslipIds: [payslipId] })).map(({ base }) => base)).toEqual([600_000n]);
+    });
+
+    test("returns nothing for an employment not insured in the contribution", async () => {
+      const { payslipId } = await payslipWithLines();
+      await addRate({ contribution: OrganizationContribution.FAMILY_ALLOWANCE });
+
+      expect(await list({ payslipIds: [payslipId] })).toEqual([]);
+    });
+
+    test("skips a rate of another code", async () => {
+      const { employmentId, payslipId } = await payslipWithLines();
+      await insure({
+        employmentId,
+        contribution: OrganizationContribution.SICKNESS_INSURANCE,
+        code: "A1",
+      });
+      await addRate({ contribution: OrganizationContribution.SICKNESS_INSURANCE, code: "B1" });
+
+      expect(await list({ payslipIds: [payslipId] })).toEqual([]);
+    });
+
+    test("returns the rate of the legal sex of the employee", async () => {
+      const { employeeId, employmentId, payslipId } = await payslipWithLines();
+      await db
+        .update(employees)
+        .set({ legalSex: LegalSex.FEMALE })
+        .where(eq(employees.id, employeeId));
+      await insure({
+        employmentId,
+        contribution: OrganizationContribution.SICKNESS_INSURANCE,
+        code: "A1",
+      });
+      await addRate({
+        contribution: OrganizationContribution.SICKNESS_INSURANCE,
+        code: "A1",
+        legalSex: LegalSex.MALE,
+      });
+      const rateId = await addRate({
+        contribution: OrganizationContribution.SICKNESS_INSURANCE,
+        code: "A1",
+        legalSex: LegalSex.FEMALE,
+      });
+
+      expect((await list({ payslipIds: [payslipId] })).map(({ rate: { id } }) => id)).toEqual([
+        rateId,
+      ]);
+    });
+
+    test("skips a rate ended before the end of the payslip", async () => {
+      const { employmentId, payslipId } = await payslipWithLines();
+      await insure({ employmentId, contribution: OrganizationContribution.FAMILY_ALLOWANCE });
+      await addRate({
+        contribution: OrganizationContribution.FAMILY_ALLOWANCE,
+        endOn: new Date("2026-03-30"),
+      });
+
+      expect(await list({ payslipIds: [payslipId] })).toEqual([]);
+    });
+
+    test("skips the payslips not given", async () => {
+      const first = await payslipWithLines();
+      const second = await payslipWithLines();
+      await insure({
+        employmentId: first.employmentId,
+        contribution: OrganizationContribution.FAMILY_ALLOWANCE,
+      });
+      await insure({
+        employmentId: second.employmentId,
+        contribution: OrganizationContribution.FAMILY_ALLOWANCE,
+      });
+      await addRate({ contribution: OrganizationContribution.FAMILY_ALLOWANCE });
+
+      const contributions = await list({ payslipIds: [first.payslipId] });
+
+      expect(contributions.map(({ payslipId }) => payslipId)).toEqual([first.payslipId]);
     });
   });
 });

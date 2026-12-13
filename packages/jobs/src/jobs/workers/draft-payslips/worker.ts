@@ -19,6 +19,7 @@ import {
   type EmploymentToDraft,
   listBatchWages,
   listPayslipIndividualContributionAmounts,
+  listOrganizationContributions,
   listStatutoryAdminCosts,
   listStatutoryContributions,
   listPayslipWages,
@@ -30,11 +31,13 @@ import {
 import {
   getBatch,
   insertPayslipIndividualContributions,
+  insertPayslipOrganizationContributions,
   insertPayslipStatutoryAdminCosts,
   insertPayslipStatutoryContributions,
   insertPayslipLines,
   insertPayslips,
   type InsertPayslipIndividualContributionValues,
+  type InsertPayslipOrganizationContributionValues,
   type InsertPayslipStatutoryAdminCostValues,
   type InsertPayslipStatutoryContributionValues,
   type InsertPayslipLineValues,
@@ -159,6 +162,19 @@ export class DraftPayslipsWorker extends DbUserContext {
       await insertPayslipStatutoryAdminCosts({
         tx,
         values: statutoryAdminCosts,
+      });
+    }
+
+    // 6. Generate the organization contributions
+    const organizationContributions = await this.#buildOrganizationContributions({
+      tx,
+      payslipIds,
+    });
+
+    if (isArrayAtLeastOne(organizationContributions)) {
+      await insertPayslipOrganizationContributions({
+        tx,
+        values: organizationContributions,
       });
     }
   }
@@ -453,6 +469,26 @@ export class DraftPayslipsWorker extends DbUserContext {
         organizationId,
         payslipId,
         statutoryAdminCostRateId: rate.id,
+        payer,
+        base,
+      })),
+    );
+  }
+
+  async #buildOrganizationContributions({
+    tx,
+    payslipIds,
+  }: {
+    tx: Tx;
+    payslipIds: PayslipIds;
+  }): Promise<InsertPayslipOrganizationContributionValues[]> {
+    const contributions = await listOrganizationContributions({ tx, payslipIds });
+
+    return contributions.flatMap(({ organizationId, payslipId, rate, base }) =>
+      this.#mapPayers(rate).map((payer) => ({
+        organizationId,
+        payslipId,
+        organizationContributionRateId: rate.id,
         payer,
         base,
       })),
