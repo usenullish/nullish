@@ -50,6 +50,7 @@ import * as EmployeeAgesSchema from "./api/employee-ages";
 import * as IndividualContributionAmountsSchema from "./api/employments+individual-contribution-amounts";
 import * as EmploymentPositionSchema from "./api/employment-position";
 import * as EmployeeSummariesSchema from "./api/employee-summaries";
+import * as InsuranceSummariesSchema from "./api/insurance-summaries";
 import * as WageTypesSchema from "./api/wage-types";
 import * as AccountingSettingsSchema from "./api/accounting+settings";
 import * as BillingSettingsSchema from "./api/billing+settings";
@@ -132,6 +133,7 @@ const ApiSchema = {
   IndividualContributionAmounts: IndividualContributionAmountsSchema,
   EmploymentPosition: EmploymentPositionSchema,
   EmployeeSummaries: EmployeeSummariesSchema,
+  InsuranceSummaries: InsuranceSummariesSchema,
   WageTypes: WageTypesSchema,
   Accounts: AccountsSchema,
   SystemAccounts: SystemAccountsSchema,

@@ -643,6 +643,22 @@ interface Api {
       >;
     };
   };
+  InsuranceSummaries: {
+    Server: {
+      GetInsuranceSummariesResponse: z.input<
+        typeof ApiSchema.InsuranceSummaries.GetInsuranceSummariesResponseSchema
+      >;
+    };
+    Client: {
+      GetInsuranceSummariesFilters: z.infer<
+        typeof ApiSchema.InsuranceSummaries.GetInsuranceSummariesFiltersQuerySchema
+      >;
+      InsuranceSummary: z.infer<typeof ApiSchema.InsuranceSummaries.InsuranceSummarySchema>;
+      GetInsuranceSummariesResponse: z.infer<
+        typeof ApiSchema.InsuranceSummaries.GetInsuranceSummariesResponseSchema
+      >;
+    };
+  };
   Employees: {
     Server: {
       GetEmployeesResponse: z.input<typeof ApiSchema.Employees.GetEmployeesResponseSchema>;
