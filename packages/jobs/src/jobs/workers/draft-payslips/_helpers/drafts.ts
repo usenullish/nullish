@@ -2,6 +2,8 @@ import { selectMany, type Tx } from "@usenullish/nullish-db";
 import {
   DbSchema,
   DbView,
+  ORGANIZATION_CONTRIBUTION_WAGE_TYPES,
+  OrganizationContribution,
   StatutoryContribution,
   WageTypeContribution,
 } from "@usenullish/nullish-schema/db";
@@ -119,6 +121,17 @@ const PayslipStatutoryAdminCostSchema = z.strictObject({
 
 export type PayslipStatutoryAdminCost = z.infer<typeof PayslipStatutoryAdminCostSchema>;
 
+const PayslipOrganizationContributionSchema = z.strictObject({
+  organizationId: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.shape.organizationId,
+  payslipId: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.shape.id,
+  rate: RecordsSchema.Payroll.ContributionRatesSchema.SelectOrganizationContributionRatesSchema.pick(
+    { id: true, payer: true },
+  ),
+  base: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipLinesSchema.shape.amount,
+});
+
+export type PayslipOrganizationContribution = z.infer<typeof PayslipOrganizationContributionSchema>;
+
 const employmentsTable = DbSchema.Payroll.Employments.EmploymentsSchema;
 const positionsTable = DbSchema.Payroll.Employments.PositionsSchema;
 const bankRelationsTable = DbSchema.Payroll.BankRelations.EmployeeBankRelationsSchema;
@@ -136,6 +149,11 @@ const payslipStatutoryContributionsTable =
   DbSchema.Payroll.Payslips.PayslipStatutoryContributionsSchema;
 const statutoryAdminCostRatesTable =
   DbSchema.Payroll.StatutoryAdminCostRates.StatutoryAdminCostRatesSchema;
+const employeesTable = DbSchema.Payroll.Employees.EmployeesSchema;
+const employmentContributionsTable =
+  DbSchema.Payroll.EmploymentContributions.EmploymentContributionsSchema;
+const organizationContributionRatesTable =
+  DbSchema.Payroll.OrganizationContributionRates.OrganizationContributionRatesSchema;
 
 // Does the table's startOn/endOn covers the range, e.g. the batch or a payslip
 const overlaps = ({
@@ -442,4 +460,80 @@ export const listStatutoryAdminCosts = async ({
     .groupBy(payslipsTable.id, statutoryAdminCostRatesTable.id);
 
   return rows.map((row) => PayslipStatutoryAdminCostSchema.parse(row));
+};
+
+// For each payslip, the rates of the organization the employment is insured in, same contribution
+// and code, for its legal sex, with as base the lines subject to that contribution
+export const listOrganizationContributions = async ({
+  tx,
+  payslipIds,
+}: {
+  tx: Tx;
+  payslipIds: PayslipIds;
+}): Promise<PayslipOrganizationContribution[]> => {
+  const rows = await tx
+    .select({
+      organizationId: payslipsTable.organizationId,
+      payslipId: payslipsTable.id,
+      rate: {
+        id: organizationContributionRatesTable.id,
+        payer: organizationContributionRatesTable.payer,
+      },
+      base: sumLines(),
+    })
+    .from(payslipsTable)
+    .innerJoin(employmentsTable, eq(employmentsTable.id, payslipsTable.employmentId))
+    .innerJoin(employeesTable, eq(employeesTable.id, employmentsTable.employeeId))
+    .innerJoin(
+      employmentContributionsTable,
+      eq(employmentContributionsTable.employmentId, employmentsTable.id),
+    )
+    .innerJoin(
+      organizationContributionRatesTable,
+      and(
+        eq(organizationContributionRatesTable.organizationId, payslipsTable.organizationId),
+        eq(
+          organizationContributionRatesTable.contribution,
+          employmentContributionsTable.contribution,
+        ),
+        or(
+          and(
+            isNull(organizationContributionRatesTable.code),
+            isNull(employmentContributionsTable.code),
+          ),
+          eq(organizationContributionRatesTable.code, employmentContributionsTable.code),
+        ),
+        or(
+          isNull(organizationContributionRatesTable.legalSex),
+          eq(organizationContributionRatesTable.legalSex, employeesTable.legalSex),
+        ),
+        overlaps({
+          table: organizationContributionRatesTable,
+          range: { startOn: payslipsTable.endOn, endOn: payslipsTable.endOn },
+        }),
+      ),
+    )
+    .innerJoin(payslipLinesTable, eq(payslipLinesTable.payslipId, payslipsTable.id))
+    .innerJoin(wageTypesTable, eq(wageTypesTable.id, payslipLinesTable.wageTypeId))
+    .innerJoin(
+      wageTypeContributionsTable,
+      and(
+        eq(wageTypeContributionsTable.wageTypeId, wageTypesTable.id),
+        or(
+          ...Object.values(OrganizationContribution).map((contribution) =>
+            and(
+              eq(organizationContributionRatesTable.contribution, contribution),
+              eq(
+                wageTypeContributionsTable.contribution,
+                ORGANIZATION_CONTRIBUTION_WAGE_TYPES[contribution],
+              ),
+            ),
+          ),
+        ),
+      ),
+    )
+    .where(inArray(payslipsTable.id, payslipIds))
+    .groupBy(payslipsTable.id, organizationContributionRatesTable.id);
+
+  return rows.map((row) => PayslipOrganizationContributionSchema.parse(row));
 };
