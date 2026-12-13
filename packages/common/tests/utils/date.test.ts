@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { monthIndex } from "../../src/utils/date";
+import { firstDayOfYear, monthIndex } from "../../src/utils/date";
 
 describe("monthIndex", () => {
   test("numbers a month from the year and the month", () => {
@@ -20,5 +20,19 @@ describe("monthIndex", () => {
 
   test("uses the month in UTC", () => {
     expect(monthIndex(new Date("2026-03-31T23:30:00Z"))).toBe(2026 * 12 + 2);
+  });
+});
+
+describe("firstDayOfYear", () => {
+  test("returns the 1st of January of the year", () => {
+    expect(firstDayOfYear(new Date("2026-03-15"))).toEqual(new Date("2026-01-01"));
+  });
+
+  test("keeps the 1st of January as it is", () => {
+    expect(firstDayOfYear(new Date("2026-01-01"))).toEqual(new Date("2026-01-01"));
+  });
+
+  test("uses the year in UTC", () => {
+    expect(firstDayOfYear(new Date("2026-12-31T23:30:00Z"))).toEqual(new Date("2026-01-01"));
   });
 });

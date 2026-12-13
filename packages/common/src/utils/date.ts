@@ -18,3 +18,10 @@ export const toLocalDateString = (date: Date): string =>
  * @example monthIndex(new Date("2026-03-15")) // 2026 * 12 + 2 = 24314
  */
 export const monthIndex = (date: Date): number => date.getUTCFullYear() * 12 + date.getUTCMonth();
+
+/**
+ * The 1st of January of the year of a date (in UTC).
+ *
+ * @example firstDayOfYear(new Date("2026-03-15")) // 2026-01-01
+ */
+export const firstDayOfYear = (date: Date): Date => new Date(Date.UTC(date.getUTCFullYear(), 0, 1));

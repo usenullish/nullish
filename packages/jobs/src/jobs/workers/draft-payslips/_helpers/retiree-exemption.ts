@@ -1,5 +1,5 @@
 import { selectMany, type Tx } from "@usenullish/nullish-db";
-import { assertArrayExactlyOne, nonNullish } from "@usenullish/nullish-common";
+import { assertArrayExactlyOne, firstDayOfYear, nonNullish } from "@usenullish/nullish-common";
 import {
   DbSchema,
   DbView,
@@ -129,7 +129,7 @@ export const listIssuedRetireePayslips = async ({
       and(
         eq(employmentsTable.employeeId, payslip.employeeId),
         ne(payslipsTable.status, PayslipStatus.DRAFT),
-        gte(payslipsTable.startOn, new Date(Date.UTC(payslip.startOn.getUTCFullYear(), 0, 1))),
+        gte(payslipsTable.startOn, firstDayOfYear(payslip.startOn)),
         lt(payslipsTable.endOn, payslip.startOn),
         eq(statutoryScopeView.hasRetireeExemption, true),
       ),
