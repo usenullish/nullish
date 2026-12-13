@@ -19,7 +19,7 @@ import {
   type EmploymentToDraft,
   listBatchWages,
   listPayslipIndividualContributionAmounts,
-  listPayslipStatutoryContributions,
+  listStatutoryContributions,
   listPayslipWages,
   type PayslipIds,
   type PayslipStatutoryContribution,
@@ -333,9 +333,7 @@ export class DraftPayslipsWorker extends DbUserContext {
     tx: Tx;
     payslipIds: PayslipIds;
   }): Promise<InsertPayslipStatutoryContributionValues[]> {
-    // TODO: rename to e.g. listStatutoryContributions because it returns one row per payslip and rate
-    // i.e. multiple times the same payslip
-    const contributions = await listPayslipStatutoryContributions({
+    const contributions = await listStatutoryContributions({
       tx,
       payslipIds,
     });

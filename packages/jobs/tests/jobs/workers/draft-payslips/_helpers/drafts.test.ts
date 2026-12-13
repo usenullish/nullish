@@ -29,7 +29,7 @@ import {
   listBatchWages,
   listEmploymentsToDraft,
   listPayslipIndividualContributionAmounts,
-  listPayslipStatutoryContributions,
+  listStatutoryContributions,
   listPayslipWages,
 } from "../../../../../src/jobs/workers/draft-payslips/_helpers/drafts";
 
@@ -1076,11 +1076,11 @@ describe("drafts helpers", () => {
     });
   });
 
-  describe("listPayslipStatutoryContributions", () => {
+  describe("listStatutoryContributions", () => {
     const list = ({ payslipIds }: { payslipIds: [string, ...string[]] }) =>
       db.transaction(async (tx) => {
         await tx.execute(sql`SELECT auth.set_current_user_id(${TEST_USER_ID})`);
-        return listPayslipStatutoryContributions({ tx, payslipIds });
+        return listStatutoryContributions({ tx, payslipIds });
       });
 
     const draftPayslip = async ({
