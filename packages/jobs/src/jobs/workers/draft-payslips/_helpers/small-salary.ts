@@ -1,106 +1,28 @@
-import type { Tx } from "@usenullish/nullish-db";
 import { nonNullish } from "@usenullish/nullish-common";
-import {
-  DbSchema,
-  DbView,
-  PayslipContributionPayer,
-  PayslipStatus,
-  StatutoryContribution,
-  WageTypeContribution,
-} from "@usenullish/nullish-schema/db";
-import { RecordsSchema } from "@usenullish/nullish-schema/records";
-import { and, eq, gte, lt, ne, sql } from "drizzle-orm";
-import * as z from "zod";
+import { StatutoryContribution } from "@usenullish/nullish-schema/db";
+import type { Records } from "@usenullish/nullish-schema/records";
 import type { PayslipStatutoryContribution } from "./drafts";
-import { sumLines } from "./lines";
+import type { IssuedEmployeePayslip } from "./issued-payslips";
+
+type Amount = Records["Payroll"]["PayslipLines"]["Select"]["amount"];
+type SmallSalaryAnnualLimit = NonNullable<
+  Records["Payroll"]["StatutoryContributionRates"]["Select"]["smallSalaryAnnualLimit"]
+>;
+
+export type SmallSalaryResult = { type: "owed"; base: Amount } | { type: "exempted" };
+
+type ComputeBaseArgs = {
+  contribution: PayslipStatutoryContribution["rate"]["contribution"];
+  base: Amount;
+  smallSalaryAnnualLimit: SmallSalaryAnnualLimit;
+  issuedPayslips: IssuedEmployeePayslip[];
+};
 
 export type SmallSalaryContribution = {
   contribution: PayslipStatutoryContribution;
   smallSalaryAnnualLimit: NonNullable<
     PayslipStatutoryContribution["rate"]["smallSalaryAnnualLimit"]
   >;
-};
-
-const IssuedEmployeePayslipSchema = z.strictObject({
-  base: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipLinesSchema.shape.amount,
-  socialSecurityBase: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipLinesSchema.shape.amount,
-});
-
-export type IssuedEmployeePayslip = z.infer<typeof IssuedEmployeePayslipSchema>;
-
-const employmentsTable = DbSchema.Payroll.Employments.EmploymentsSchema;
-const payslipsTable = DbSchema.Payroll.Payslips.PayslipsSchema;
-const payslipLinesTable = DbSchema.Payroll.Payslips.PayslipLinesSchema;
-const statutoryContributionsTable = DbSchema.Payroll.Payslips.PayslipStatutoryContributionsSchema;
-const statutoryContributionRatesTable =
-  DbSchema.Payroll.StatutoryContributionRates.StatutoryContributionRatesSchema;
-const wageTypesTable = DbSchema.Payroll.WageTypes.WageTypesSchema;
-const wageTypeContributionsTable = DbSchema.Payroll.WageTypes.WageTypeContributionsSchema;
-const statutoryScopeView = DbView.Payroll.PayslipStatutoryScope.PayslipStatutoryScopeView;
-
-// The issued payslips of the employee paying the AHV/IV/EO earlier in the year, all their employments
-// in the organization together, each with:
-// - its base: the lines subject to the AHV minus the deductions subject to the AHV;
-// - its stored AHV/IV/EO base, taken from the row of the employee since the employer's has the same base.
-export const listIssuedEmployeePayslips = async ({
-  tx,
-  payslip,
-}: {
-  tx: Tx;
-  payslip: Pick<PayslipStatutoryContribution["payslip"], "employeeId" | "startOn">;
-}): Promise<IssuedEmployeePayslip[]> => {
-  const socialSecurityBases = tx
-    .select({
-      payslipId: statutoryContributionsTable.payslipId,
-      base: statutoryContributionsTable.base,
-    })
-    .from(statutoryContributionsTable)
-    .innerJoin(
-      statutoryContributionRatesTable,
-      and(
-        eq(
-          statutoryContributionRatesTable.id,
-          statutoryContributionsTable.statutoryContributionRateId,
-        ),
-        eq(statutoryContributionRatesTable.contribution, StatutoryContribution.SOCIAL_SECURITY),
-      ),
-    )
-    .where(eq(statutoryContributionsTable.payer, PayslipContributionPayer.EMPLOYEE))
-    .as("social_security_bases");
-
-  const rows = await tx
-    .select({
-      base: sumLines(),
-      socialSecurityBase: sql`coalesce(max(${socialSecurityBases.base}), 0)`.mapWith(
-        statutoryContributionsTable.base,
-      ),
-    })
-    .from(payslipsTable)
-    .innerJoin(employmentsTable, eq(employmentsTable.id, payslipsTable.employmentId))
-    .innerJoin(statutoryScopeView, eq(statutoryScopeView.payslipId, payslipsTable.id))
-    .innerJoin(payslipLinesTable, eq(payslipLinesTable.payslipId, payslipsTable.id))
-    .innerJoin(wageTypesTable, eq(wageTypesTable.id, payslipLinesTable.wageTypeId))
-    .innerJoin(
-      wageTypeContributionsTable,
-      and(
-        eq(wageTypeContributionsTable.wageTypeId, wageTypesTable.id),
-        eq(wageTypeContributionsTable.contribution, WageTypeContribution.SOCIAL_SECURITY),
-      ),
-    )
-    .leftJoin(socialSecurityBases, eq(socialSecurityBases.payslipId, payslipsTable.id))
-    .where(
-      and(
-        eq(employmentsTable.employeeId, payslip.employeeId),
-        ne(payslipsTable.status, PayslipStatus.DRAFT),
-        // TODO: extract first of year
-        gte(payslipsTable.startOn, new Date(Date.UTC(payslip.startOn.getUTCFullYear(), 0, 1))),
-        lt(payslipsTable.endOn, payslip.startOn),
-        eq(statutoryScopeView.paysSocialSecurity, true),
-      ),
-    )
-    .groupBy(payslipsTable.id);
-
-  return rows.map((row) => IssuedEmployeePayslipSchema.parse(row));
 };
 
 // The contributions as they are, and those of a payslip with the small salary exemption with the
@@ -126,3 +48,41 @@ export const splitSmallSalaryContributions = ({
     },
     [[], []],
   );
+
+// Up to a yearly limit per employer (e.g. CHF 2,500), a salary pays no AHV/IV/EO and no ALV. Above it,
+// both are owed on the whole salary, not only on the part above (AHV/IV Merkblatt 2.04, Ziffer 1).
+//
+// Whether the year ends above the limit is only known at its end, so the payslips charge nothing
+// while the salary of the year so far, all the employments in the organization together, stays at or
+// under the limit. The payslip that goes above it catches up the earlier months:
+// - the AHV/IV/EO base is the salary of the year so far minus what earlier payslips already charged;
+// - the ALV keeps its base, since the yearly maximum salary already catches up the earlier months.
+//
+// Note: a payslip bringing the year back under the limit, e.g. with a correction, gives nothing back.
+// It has to be adjusted by hand.
+// AHV/IV Merkblatt 2.04 Beiträge auf geringfügigen Löhnen and Swissdec ELM 6.0.1, Kap. 8.1.4
+// AHV-/ALV-freie Personen
+export const computeBaseOverLimit = ({
+  contribution,
+  base,
+  smallSalaryAnnualLimit,
+  issuedPayslips,
+}: ComputeBaseArgs): SmallSalaryResult => {
+  const cumulatedBase = issuedPayslips.reduce((sum, issued) => sum + issued.bases.lines, base);
+
+  if (cumulatedBase <= smallSalaryAnnualLimit) {
+    return { type: "exempted" };
+  }
+
+  // TODO: this should not find place here we are mixing concerns
+  if (contribution !== StatutoryContribution.SOCIAL_SECURITY) {
+    return { type: "owed", base };
+  }
+
+  const issuedSocialSecurityBase = issuedPayslips.reduce(
+    (sum, issued) => sum + issued.bases.socialSecurity,
+    0n,
+  );
+
+  return { type: "owed", base: cumulatedBase - issuedSocialSecurityBase };
+};

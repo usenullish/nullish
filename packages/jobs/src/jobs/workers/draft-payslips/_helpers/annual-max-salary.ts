@@ -1,18 +1,8 @@
-import type { Tx } from "@usenullish/nullish-db";
 import { nonNullish } from "@usenullish/nullish-common";
-import {
-  DbSchema,
-  DbView,
-  PayslipContributionPayer,
-  PayslipStatus,
-  StatutoryContribution,
-  WageTypeContribution,
-} from "@usenullish/nullish-schema/db";
-import { RecordsSchema } from "@usenullish/nullish-schema/records";
-import { and, eq, gte, lt, ne, sql } from "drizzle-orm";
-import * as z from "zod";
-import { sumLines } from "./lines";
+import type { Records } from "@usenullish/nullish-schema/records";
 import type { PayslipStatutoryContribution } from "./drafts";
+import type { IssuedEmployeePayslip } from "./issued-payslips";
+import { countThirtyDays } from "./thirty-days";
 
 export type AnnualMaxSalaryContribution = {
   contribution: PayslipStatutoryContribution;
@@ -21,91 +11,16 @@ export type AnnualMaxSalaryContribution = {
 
 export type PayslipEmployment = PayslipStatutoryContribution["payslip"];
 
-const IssuedUnemploymentInsurancePayslipSchema = z.strictObject({
-  base: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipLinesSchema.shape.amount,
-  unemploymentInsuranceBase:
-    RecordsSchema.Payroll.PayslipsSchema.SelectPayslipLinesSchema.shape.amount,
-});
-
-export type IssuedUnemploymentInsurancePayslip = z.infer<
-  typeof IssuedUnemploymentInsurancePayslipSchema
+type Amount = Records["Payroll"]["PayslipLines"]["Select"]["amount"];
+type AnnualMaxSalary = NonNullable<
+  Records["Payroll"]["StatutoryContributionRates"]["Select"]["annualMaxSalary"]
 >;
 
-const payslipsTable = DbSchema.Payroll.Payslips.PayslipsSchema;
-const payslipLinesTable = DbSchema.Payroll.Payslips.PayslipLinesSchema;
-const statutoryContributionsTable = DbSchema.Payroll.Payslips.PayslipStatutoryContributionsSchema;
-const statutoryContributionRatesTable =
-  DbSchema.Payroll.StatutoryContributionRates.StatutoryContributionRatesSchema;
-const wageTypesTable = DbSchema.Payroll.WageTypes.WageTypesSchema;
-const wageTypeContributionsTable = DbSchema.Payroll.WageTypes.WageTypeContributionsSchema;
-const statutoryScopeView = DbView.Payroll.PayslipStatutoryScope.PayslipStatutoryScopeView;
-
-// The issued payslips of the employment paying the ALV earlier in the year, each with:
-// - its base: the lines subject to the AHV minus the deductions subject to the AHV;
-// - its stored ALV base, taken from the row of the employee since the employer's has the same base.
-export const listIssuedUnemploymentInsurancePayslips = async ({
-  tx,
-  payslip,
-}: {
-  tx: Tx;
-  payslip: PayslipEmployment;
-}): Promise<IssuedUnemploymentInsurancePayslip[]> => {
-  const unemploymentInsuranceBases = tx
-    .select({
-      payslipId: statutoryContributionsTable.payslipId,
-      base: statutoryContributionsTable.base,
-    })
-    .from(statutoryContributionsTable)
-    .innerJoin(
-      statutoryContributionRatesTable,
-      and(
-        eq(
-          statutoryContributionRatesTable.id,
-          statutoryContributionsTable.statutoryContributionRateId,
-        ),
-        eq(
-          statutoryContributionRatesTable.contribution,
-          StatutoryContribution.UNEMPLOYMENT_INSURANCE,
-        ),
-      ),
-    )
-    .where(eq(statutoryContributionsTable.payer, PayslipContributionPayer.EMPLOYEE))
-    .as("alv_bases");
-
-  const rows = await tx
-    .select({
-      base: sumLines(),
-      unemploymentInsuranceBase: sql`coalesce(max(${unemploymentInsuranceBases.base}), 0)`.mapWith(
-        statutoryContributionsTable.base,
-      ),
-    })
-    .from(payslipsTable)
-    .innerJoin(statutoryScopeView, eq(statutoryScopeView.payslipId, payslipsTable.id))
-    .innerJoin(payslipLinesTable, eq(payslipLinesTable.payslipId, payslipsTable.id))
-    .innerJoin(wageTypesTable, eq(wageTypesTable.id, payslipLinesTable.wageTypeId))
-    .innerJoin(
-      wageTypeContributionsTable,
-      and(
-        eq(wageTypeContributionsTable.wageTypeId, wageTypesTable.id),
-        eq(wageTypeContributionsTable.contribution, WageTypeContribution.SOCIAL_SECURITY),
-      ),
-    )
-    .leftJoin(
-      unemploymentInsuranceBases,
-      eq(unemploymentInsuranceBases.payslipId, payslipsTable.id),
-    )
-    .where(
-      and(
-        eq(payslipsTable.employmentId, payslip.employmentId),
-        ne(payslipsTable.status, PayslipStatus.DRAFT),
-        gte(payslipsTable.startOn, new Date(Date.UTC(payslip.startOn.getUTCFullYear(), 0, 1))),
-        lt(payslipsTable.endOn, payslip.startOn),
-        eq(statutoryScopeView.paysUnemploymentInsurance, true),
-      ),
-    )
-    .groupBy(payslipsTable.id);
-
-  return rows.map((row) => IssuedUnemploymentInsurancePayslipSchema.parse(row));
+type ComputeBaseArgs = {
+  salary: Amount;
+  annualMaxSalary: AnnualMaxSalary;
+  payslip: Pick<PayslipEmployment, "employmentId" | "startOn" | "endOn" | "employmentStartOn">;
+  issuedPayslips: IssuedEmployeePayslip[];
 };
 
 // The contributions as they are, and those whose rate has a yearly maximum salary with that maximum,
@@ -127,3 +42,56 @@ export const splitAnnualMaxSalaryContributions = ({
     },
     [[], []],
   );
+
+// The ALV is only charged on the salary up to a yearly maximum (e.g. CHF 148,200). It is checked over
+// the year, not month by month, so a bonus above the maximum in one month can still be charged when
+// the other months are lower.
+//
+// For each payslip, we work out what may be charged so far this year and subtract what earlier
+// payslips already charged:
+// - what may be charged so far is the salary so far this year, at most the maximum so far;
+// - the maximum so far is the yearly maximum ÷ 360 × the days employed this year, counted from
+//   1 January or from the start of the employment (Merkblatt 2.08, Ziffer 3);
+// - only the payslips of this employment count: the maximum applies to each employment on its own
+//   (Merkblatt 2.08, Ziffer 1).
+// AHV/IV Merkblatt 2.08 Beiträge an die Arbeitslosenversicherung, Ziffer 1, 3, 5 and 6, and Swissdec
+// ELM 6.0.1, Kap. 8.7.3.3 Berechnung der Versicherungsbeiträge
+export const computeBaseUpToMaxSalary = ({
+  salary,
+  annualMaxSalary,
+  payslip,
+  issuedPayslips,
+}: ComputeBaseArgs): {
+  base: Amount;
+} => {
+  const yearStartOn = new Date(Date.UTC(payslip.startOn.getUTCFullYear(), 0, 1));
+  const startOn = payslip.employmentStartOn > yearStartOn ? payslip.employmentStartOn : yearStartOn;
+
+  // - Employed since before the year, March payslip: 1 January to 31 March = 90 days.
+  // - Hired on 15 March, March payslip: 15 to 31 March = 16 days.
+  // - Hired on 15 March, April payslip: 15 March to 30 April = 46 days.
+  const days = BigInt(countThirtyDays({ startOn, endOn: payslip.endOn }));
+
+  const employmentPayslips = issuedPayslips.filter(
+    ({ employmentId, paysUnemploymentInsurance }) =>
+      employmentId === payslip.employmentId && paysUnemploymentInsurance,
+  );
+
+  const cumulatedSalary = employmentPayslips.reduce(
+    (sum, issued) => sum + issued.bases.lines,
+    salary,
+  );
+
+  // ALV max 148,200 × days / 360, so the cap up to now. e.g. 148,200 × 60 days / 360 = 24,700.
+  const cumulatedMax = (annualMaxSalary * days * 2n + 360n) / 720n;
+
+  const cumulatedBase = cumulatedSalary < cumulatedMax ? cumulatedSalary : cumulatedMax;
+
+  // What the earlier payslips were actually charged on
+  const issuedBase = employmentPayslips.reduce(
+    (sum, issued) => sum + issued.bases.unemploymentInsurance,
+    0n,
+  );
+
+  return { base: cumulatedBase - issuedBase };
+};
