@@ -7,12 +7,12 @@ import {
   PayslipStatus,
   StatutoryContribution,
   WageTypeContribution,
-  WageTypeKind,
 } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import { ViewsSchema } from "@usenullish/nullish-schema/views";
 import { and, eq, gte, lt, ne, sql } from "drizzle-orm";
 import * as z from "zod";
+import { sumLines } from "./lines";
 import type { PayslipStatutoryContribution } from "./drafts";
 
 type Payslip = Records["Payroll"]["Payslips"]["Select"];
@@ -107,9 +107,7 @@ export const listIssuedRetireePayslips = async ({
 
   const rows = await tx
     .select({
-      base: sql`sum(case when ${wageTypesTable.kind} = ${WageTypeKind.DEDUCTION} then -${payslipLinesTable.amount} else ${payslipLinesTable.amount} end)`.mapWith(
-        payslipLinesTable.amount,
-      ),
+      base: sumLines(),
       socialSecurityBase: sql`coalesce(max(${socialSecurityBases.base}), 0)`.mapWith(
         statutoryContributionsTable.base,
       ),

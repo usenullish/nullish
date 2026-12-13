@@ -4,7 +4,6 @@ import {
   DbView,
   StatutoryContribution,
   WageTypeContribution,
-  WageTypeKind,
 } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import { ViewsSchema } from "@usenullish/nullish-schema/views";
@@ -24,6 +23,7 @@ import {
   sql,
 } from "drizzle-orm";
 import * as z from "zod";
+import { sumLines } from "./lines";
 import type { PgColumn } from "drizzle-orm/pg-core";
 
 type Batch = Records["Payroll"]["Batches"]["Select"];
@@ -323,9 +323,7 @@ export const listPayslipStatutoryContributions = async ({
         retireeAnnualExemption: statutoryContributionRatesTable.retireeAnnualExemption,
         annualMaxSalary: statutoryContributionRatesTable.annualMaxSalary,
       },
-      base: sql`sum(case when ${wageTypesTable.kind} = ${WageTypeKind.DEDUCTION} then -${payslipLinesTable.amount} else ${payslipLinesTable.amount} end)`.mapWith(
-        payslipLinesTable.amount,
-      ),
+      base: sumLines(),
       hasRetireeExemption: statutoryScopeView.hasRetireeExemption,
     })
     .from(payslipsTable)
