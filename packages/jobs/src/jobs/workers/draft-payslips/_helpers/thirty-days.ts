@@ -16,6 +16,8 @@ const dayIndex = (date: Date): number => {
 export const countThirtyDays = ({ startOn, endOn }: { startOn: Date; endOn: Date }): number =>
   (monthIndex(endOn) - monthIndex(startOn)) * 30 + dayIndex(endOn) - dayIndex(startOn) + 1;
 
+// For example, with a monthly salary of 6,000 and an entry on the 15th,
+// the employee works 16 of 30 days, so 6,000 × 16 / 30 = 3,200.
 export const unitPriceProRata = ({
   unitPrice,
   days,
