@@ -1,3 +1,4 @@
+import { firstDayOfYear } from "@usenullish/nullish-common";
 import type { Records } from "@usenullish/nullish-schema/records";
 import type { PayslipStatutoryContribution } from "./drafts";
 import type { IssuedEmployeePayslip } from "./issued-payslips";
@@ -43,7 +44,7 @@ export const computeBaseUpToMaxSalary = ({
 }: ComputeBaseArgs): {
   base: Amount;
 } => {
-  const yearStartOn = new Date(Date.UTC(payslip.startOn.getUTCFullYear(), 0, 1));
+  const yearStartOn = firstDayOfYear(payslip.startOn);
   const startOn = payslip.employmentStartOn > yearStartOn ? payslip.employmentStartOn : yearStartOn;
 
   // - Employed since before the year, March payslip: 1 January to 31 March = 90 days.

@@ -1,5 +1,5 @@
 import type { Tx } from "@usenullish/nullish-db";
-import { nonNullish } from "@usenullish/nullish-common";
+import { firstDayOfYear, nonNullish } from "@usenullish/nullish-common";
 import {
   DbSchema,
   DbView,
@@ -117,8 +117,7 @@ export const listIssuedPayslips = async ({
       and(
         eq(employmentsTable.employeeId, payslip.employeeId),
         ne(payslipsTable.status, PayslipStatus.DRAFT),
-        // TODO: extract first of year
-        gte(payslipsTable.startOn, new Date(Date.UTC(payslip.startOn.getUTCFullYear(), 0, 1))),
+        gte(payslipsTable.startOn, firstDayOfYear(payslip.startOn)),
         lt(payslipsTable.endOn, payslip.startOn),
         eq(statutoryScopeView.paysSocialSecurity, true),
       ),

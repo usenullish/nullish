@@ -1,5 +1,5 @@
 import type { Tx } from "@usenullish/nullish-db";
-import { isNullish, monthIndex } from "@usenullish/nullish-common";
+import { firstDayOfYear, isNullish, monthIndex } from "@usenullish/nullish-common";
 import type { Records } from "@usenullish/nullish-schema/records";
 import type { Views } from "@usenullish/nullish-schema/views";
 import {
@@ -109,7 +109,7 @@ export class RetireeExemptionService {
   }): number {
     const lastMonth = monthIndex(payslip.endOn);
     const firstMonth = Math.max(
-      monthIndex(new Date(Date.UTC(payslip.startOn.getUTCFullYear(), 0, 1))),
+      monthIndex(firstDayOfYear(payslip.startOn)),
       monthIndex(retiresOn) + 1,
     );
 
