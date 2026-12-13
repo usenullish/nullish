@@ -1,13 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { Nullable } from "@usenullish/nullish-common";
-import { ContributionPayer, StatutoryContribution } from "@usenullish/nullish-schema/db";
-import {
-  computeBaseUpToMaxSalary,
-  splitAnnualMaxSalaryContributions,
-} from "../../../../../src/jobs/workers/draft-payslips/_helpers/annual-max-salary";
-
-const march = { startOn: new Date("2026-03-01"), endOn: new Date("2026-03-31") };
-const organizationId = crypto.randomUUID();
+import { computeBaseUpToMaxSalary } from "../../../../../src/jobs/workers/draft-payslips/_helpers/annual-max-salary";
 
 const chf = (amount: number): bigint => BigInt(amount) * 100n;
 
@@ -59,59 +51,6 @@ const baseOf = ({
   });
 
 describe("annual max salary helpers", () => {
-  describe("splitAnnualMaxSalaryContributions", () => {
-    const contribution = ({ annualMaxSalary }: { annualMaxSalary: Nullable<bigint> }) => ({
-      organizationId,
-      payslip: {
-        id: crypto.randomUUID(),
-        employmentId: crypto.randomUUID(),
-        employeeId: crypto.randomUUID(),
-        ...march,
-        employmentStartOn: march.startOn,
-      },
-      rate: {
-        id: crypto.randomUUID(),
-        contribution: StatutoryContribution.SOCIAL_SECURITY,
-        payer: ContributionPayer.EMPLOYEE_AND_EMPLOYER,
-        retireeAnnualExemption: null,
-        annualMaxSalary,
-        smallSalaryAnnualLimit: null,
-      },
-      base: 600_000n,
-      hasRetireeExemption: false,
-      hasSmallSalaryExemption: false,
-    });
-
-    test("returns nothing without contributions", () => {
-      expect(splitAnnualMaxSalaryContributions({ contributions: [] })).toEqual([[], []]);
-    });
-
-    test("keeps a contribution of a rate without a yearly maximum salary as it is", () => {
-      const ahv = contribution({ annualMaxSalary: null });
-
-      expect(splitAnnualMaxSalaryContributions({ contributions: [ahv] })).toEqual([[ahv], []]);
-    });
-
-    test("puts a contribution of a rate with a yearly maximum salary apart with its maximum", () => {
-      const alv = contribution({ annualMaxSalary: 14_820_000n });
-
-      expect(splitAnnualMaxSalaryContributions({ contributions: [alv] })).toEqual([
-        [],
-        [{ contribution: alv, annualMaxSalary: 14_820_000n }],
-      ]);
-    });
-
-    test("splits the contributions of a payslip", () => {
-      const ahv = contribution({ annualMaxSalary: null });
-      const alv = contribution({ annualMaxSalary: 14_820_000n });
-
-      expect(splitAnnualMaxSalaryContributions({ contributions: [ahv, alv] })).toEqual([
-        [ahv],
-        [{ contribution: alv, annualMaxSalary: 14_820_000n }],
-      ]);
-    });
-  });
-
   describe("computeBaseUpToMaxSalary", () => {
     test("keeps a salary under the maximum", () => {
       expect(baseOf({ salary: 10_000, startOn: "2026-01-01", endOn: "2026-01-31" })).toEqual({

@@ -1,4 +1,3 @@
-import { nonNullish } from "@usenullish/nullish-common";
 import type { Records } from "@usenullish/nullish-schema/records";
 import type { PayslipStatutoryContribution } from "./drafts";
 import type { IssuedEmployeePayslip } from "./issued-payslips";
@@ -22,26 +21,6 @@ type ComputeBaseArgs = {
   payslip: Pick<PayslipEmployment, "employmentId" | "startOn" | "endOn" | "employmentStartOn">;
   issuedPayslips: IssuedEmployeePayslip[];
 };
-
-// The contributions as they are, and those whose rate has a yearly maximum salary with that maximum,
-// up to which the worker caps the base
-export const splitAnnualMaxSalaryContributions = ({
-  contributions,
-}: {
-  contributions: PayslipStatutoryContribution[];
-}): [PayslipStatutoryContribution[], AnnualMaxSalaryContribution[]] =>
-  contributions.reduce<[PayslipStatutoryContribution[], AnnualMaxSalaryContribution[]]>(
-    ([withoutMax, withMax], contribution) => {
-      const {
-        rate: { annualMaxSalary },
-      } = contribution;
-
-      return nonNullish(annualMaxSalary)
-        ? [withoutMax, [...withMax, { contribution, annualMaxSalary }]]
-        : [[...withoutMax, contribution], withMax];
-    },
-    [[], []],
-  );
 
 // The ALV is only charged on the salary up to a yearly maximum (e.g. CHF 148,200). It is checked over
 // the year, not month by month, so a bonus above the maximum in one month can still be charged when

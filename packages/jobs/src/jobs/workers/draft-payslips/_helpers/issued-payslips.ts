@@ -1,4 +1,5 @@
 import type { Tx } from "@usenullish/nullish-db";
+import { nonNullish } from "@usenullish/nullish-common";
 import {
   DbSchema,
   DbView,
@@ -11,6 +12,7 @@ import { RecordsSchema } from "@usenullish/nullish-schema/records";
 import { ViewsSchema } from "@usenullish/nullish-schema/views";
 import { and, eq, gte, lt, ne, sql } from "drizzle-orm";
 import * as z from "zod";
+import type { AnnualMaxSalaryContribution } from "./annual-max-salary";
 import type { PayslipStatutoryContribution } from "./drafts";
 import { sumLines } from "./lines";
 
@@ -124,4 +126,62 @@ export const listIssuedPayslips = async ({
     .groupBy(payslipsTable.id, statutoryScopeView.paysUnemploymentInsurance);
 
   return rows.map((row) => IssuedEmployeePayslipSchema.parse(row));
+};
+
+// The contributions to keep as they are, those over the small salary limit and those whose rate has a
+// yearly maximum salary with that maximum. A contribution with the small salary exemption is dropped
+// while the year stays at or under the limit.
+export const splitContributions = ({
+  contributions,
+  issuedPayslips,
+}: {
+  contributions: PayslipStatutoryContribution[];
+  issuedPayslips: IssuedEmployeePayslip[];
+}): [
+  PayslipStatutoryContribution[],
+  PayslipStatutoryContribution[],
+  AnnualMaxSalaryContribution[],
+  PayslipStatutoryContribution[],
+] => {
+  // Cumulate the base of the issued payslips + the draft
+  const cumulatedBase = (base: PayslipStatutoryContribution["base"]) =>
+    issuedPayslips.reduce((sum, issued) => sum + issued.bases.lines, base);
+
+  return contributions.reduce<
+    [
+      PayslipStatutoryContribution[],
+      PayslipStatutoryContribution[],
+      AnnualMaxSalaryContribution[],
+      PayslipStatutoryContribution[],
+    ]
+  >(
+    ([asIs, overLimit, withMax, exempted], contribution) => {
+      const {
+        hasSmallSalaryExemption,
+        base,
+        rate: { smallSalaryAnnualLimit, annualMaxSalary },
+      } = contribution;
+
+      const hasSmallSalaryLimit = hasSmallSalaryExemption && nonNullish(smallSalaryAnnualLimit);
+
+      // If the cumulated base is at or under the small salary limit (2'500 CHF) then no contribution to draft
+      if (hasSmallSalaryLimit && cumulatedBase(base) <= smallSalaryAnnualLimit) {
+        return [asIs, overLimit, withMax, [...exempted, contribution]];
+      }
+
+      // If there is an annual max salary the contributions are capped up to it (only unemployment insurance, ALV)
+      if (nonNullish(annualMaxSalary)) {
+        return [asIs, overLimit, [...withMax, { contribution, annualMaxSalary }], exempted];
+      }
+
+      // It's subject to small salary but, is paid above that limit (> 2'500 CHF)
+      if (hasSmallSalaryLimit) {
+        return [asIs, [...overLimit, contribution], withMax, exempted];
+      }
+
+      // No small salary limit and no max rules
+      return [[...asIs, contribution], overLimit, withMax, exempted];
+    },
+    [[], [], [], []],
+  );
 };
