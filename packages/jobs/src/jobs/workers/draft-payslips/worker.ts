@@ -44,6 +44,11 @@ import {
   splitRetireeExemptionContributions,
 } from "./_helpers/retiree-exemption";
 import { RetireeExemptionService } from "./_services/retiree-exemption.service";
+import {
+  type AnnualMaxSalaryContribution,
+  splitAnnualMaxSalaryContributions,
+} from "./_helpers/annual-max-salary";
+import { AnnualMaxSalaryService } from "./_services/annual-max-salary.service";
 
 type Batch = Records["Payroll"]["Batches"]["Select"];
 type Wage = Records["Payroll"]["Wages"]["Select"];
@@ -332,22 +337,39 @@ export class DraftPayslipsWorker extends DbUserContext {
     tx: Tx;
     payslipIds: PayslipIds;
   }): Promise<InsertPayslipStatutoryContributionValues[]> {
-    const contributions = await listPayslipStatutoryContributions({ tx, payslipIds });
+    const contributions = await listPayslipStatutoryContributions({
+      tx,
+      payslipIds,
+    });
 
+    // Note: a retiree with a waiver pays contributions, therefore included in withoutExemption as well
     const [withoutExemption, withExemption] = splitRetireeExemptionContributions({
       contributions,
     });
 
-    const exempted = await this.#applyRetireeExemption({ tx, contributions: withExemption });
+    const [withoutMax, withMax] = splitAnnualMaxSalaryContributions({
+      contributions: withoutExemption,
+    });
 
-    return [...withoutExemption, ...exempted].flatMap(({ organizationId, payslipId, rate, base }) =>
-      this.#mapPayers(rate).map((payer) => ({
-        organizationId,
-        payslipId,
-        statutoryContributionRateId: rate.id,
-        payer,
-        base,
-      })),
+    const exempted = await this.#applyRetireeExemption({
+      tx,
+      contributions: withExemption,
+    });
+
+    const capped = await this.#applyAnnualMaxSalary({
+      tx,
+      contributions: withMax,
+    });
+
+    return [...withoutMax, ...exempted, ...capped].flatMap(
+      ({ organizationId, payslipId, rate, base }) =>
+        this.#mapPayers(rate).map((payer) => ({
+          organizationId,
+          payslipId,
+          statutoryContributionRateId: rate.id,
+          payer,
+          base,
+        })),
     );
   }
 
@@ -380,6 +402,33 @@ export class DraftPayslipsWorker extends DbUserContext {
     }
 
     return exempted;
+  }
+
+  async #applyAnnualMaxSalary({
+    tx,
+    contributions,
+  }: {
+    tx: Tx;
+    contributions: AnnualMaxSalaryContribution[];
+  }): Promise<PayslipStatutoryContribution[]> {
+    const service = AnnualMaxSalaryService.create();
+
+    const capped: PayslipStatutoryContribution[] = [];
+
+    for (const { contribution, annualMaxSalary } of contributions) {
+      const { payslipId, base: salary } = contribution;
+
+      const { base } = await service.computeBaseUpToMaxSalary({
+        tx,
+        payslipId,
+        salary,
+        annualMaxSalary,
+      });
+
+      capped.push({ ...contribution, base });
+    }
+
+    return capped;
   }
 
   #mapPayers({ payer }: { payer: ContributionPayer }): PayslipContributionPayer[] {

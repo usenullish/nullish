@@ -178,7 +178,9 @@ describe("retiree exemption helpers", () => {
       await addPayslip({ ...employment, dates: february });
       const payslipId = await marchPayslipId(employment);
 
-      expect(await issuedPayslipsOf({ payslipId })).toEqual([{ salary: 100_000n, base: 0n }]);
+      expect(await issuedPayslipsOf({ payslipId })).toEqual([
+        { base: 100_000n, socialSecurityBase: 0n },
+      ]);
     });
 
     test("returns the AHV/IV/EO base of an earlier issued payslip once", async () => {
@@ -186,7 +188,9 @@ describe("retiree exemption helpers", () => {
       await addPayslip({ ...employment, dates: february, base: -60_000n });
       const payslipId = await marchPayslipId(employment);
 
-      expect(await issuedPayslipsOf({ payslipId })).toEqual([{ salary: 100_000n, base: -60_000n }]);
+      expect(await issuedPayslipsOf({ payslipId })).toEqual([
+        { base: 100_000n, socialSecurityBase: -60_000n },
+      ]);
     });
 
     test("skips an earlier draft", async () => {
@@ -253,6 +257,7 @@ describe("retiree exemption helpers", () => {
         id: crypto.randomUUID(),
         payer: ContributionPayer.EMPLOYEE_AND_EMPLOYER,
         retireeAnnualExemption,
+        annualMaxSalary: null,
       },
       base: 600_000n,
       hasRetireeExemption,

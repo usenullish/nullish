@@ -1070,6 +1070,48 @@ describe("DraftPayslipsWorker", () => {
       expect([...new Set(bases.map(({ base }) => base))]).toEqual([420_000n]);
     });
 
+    test("caps the ALV base at the maximum salary of the month", async () => {
+      const { employmentId } = await hire({ startOn: new Date("2026-03-01") });
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: monthlySalaryId,
+        unitPrice: 2_000_000n,
+      });
+
+      await draft();
+
+      expect(
+        (await contributionsOfEmployment(employmentId)).map(({ contribution, payer, base }) => ({
+          contribution,
+          payer,
+          base,
+        })),
+      ).toEqual([
+        {
+          contribution: StatutoryContribution.SOCIAL_SECURITY,
+          payer: PayslipContributionPayer.EMPLOYEE,
+          base: 2_000_000n,
+        },
+        {
+          contribution: StatutoryContribution.SOCIAL_SECURITY,
+          payer: PayslipContributionPayer.EMPLOYER,
+          base: 2_000_000n,
+        },
+        {
+          contribution: StatutoryContribution.UNEMPLOYMENT_INSURANCE,
+          payer: PayslipContributionPayer.EMPLOYEE,
+          base: 1_235_000n,
+        },
+        {
+          contribution: StatutoryContribution.UNEMPLOYMENT_INSURANCE,
+          payer: PayslipContributionPayer.EMPLOYER,
+          base: 1_235_000n,
+        },
+      ]);
+    });
+
     test("uses the rates valid at the end of the payslip", async () => {
       const decemberBatchId = await createBatch({
         db,

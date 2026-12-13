@@ -86,12 +86,12 @@ export class RetireeExemptionService {
   }: ComputeBaseArgs): { base: Amount } {
     const months = this.#countMonthsEmployed({ retiresOn, payslip, employments });
 
-    const cumulatedSalary = issuedPayslips.reduce((sum, issued) => sum + issued.salary, salary);
+    const cumulatedSalary = issuedPayslips.reduce((sum, issued) => sum + issued.base, salary);
     const cumulatedExemption = (annualExemption / 12n) * BigInt(months);
     const cumulatedBase =
       cumulatedSalary > cumulatedExemption ? cumulatedSalary - cumulatedExemption : 0n;
 
-    const issuedBase = issuedPayslips.reduce((sum, issued) => sum + issued.base, 0n);
+    const issuedBase = issuedPayslips.reduce((sum, issued) => sum + issued.socialSecurityBase, 0n);
 
     return { base: cumulatedBase - issuedBase };
   }
