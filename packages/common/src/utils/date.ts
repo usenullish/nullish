@@ -10,3 +10,11 @@
  */
 export const toLocalDateString = (date: Date): string =>
   new Intl.DateTimeFormat("en-CA").format(date);
+
+/**
+ * Numbers the month of a date (in UTC) so that months can be compared and counted, e.g. the months
+ * from January to March are `monthIndex(march) - monthIndex(january) + 1`.
+ *
+ * @example monthIndex(new Date("2026-03-15")) // 2026 * 12 + 2 = 24314
+ */
+export const monthIndex = (date: Date): number => date.getUTCFullYear() * 12 + date.getUTCMonth();
