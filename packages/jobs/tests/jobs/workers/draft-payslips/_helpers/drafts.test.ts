@@ -1162,7 +1162,7 @@ describe("drafts helpers", () => {
       for (const contribution of contributions) {
         expect(contribution).toMatchObject({
           organizationId,
-          payslipId,
+          payslip: { id: payslipId },
           rate: { payer: ContributionPayer.EMPLOYEE_AND_EMPLOYER },
           base: 600_000n,
         });
