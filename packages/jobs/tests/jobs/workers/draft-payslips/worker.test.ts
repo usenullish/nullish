@@ -1070,6 +1070,82 @@ describe("DraftPayslipsWorker", () => {
       expect([...new Set(bases.map(({ base }) => base))]).toEqual([420_000n]);
     });
 
+    test("charges nothing on a salary of the year under the small salary limit", async () => {
+      const { employmentId } = await hire();
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: monthlySalaryId,
+        unitPrice: 100_000n,
+      });
+
+      await draft();
+
+      expect(await contributionsOfEmployment(employmentId)).toEqual([]);
+    });
+
+    test("charges a salary under the small salary limit with a small salary waiver", async () => {
+      const { employmentId } = await hire();
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: monthlySalaryId,
+        unitPrice: 100_000n,
+      });
+      await db.insert(exemptionWaivers).values({
+        organizationId,
+        employmentId,
+        type: ExemptionWaiverType.SMALL_SALARY,
+        startYear: 2026,
+      });
+
+      await draft();
+
+      expect(await basesOfEmployment(employmentId)).toEqual([100_000n]);
+    });
+
+    test("catches up the year in the month the salary goes above the small salary limit", async () => {
+      const { employmentId } = await hire();
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: monthlySalaryId,
+        endOn: new Date("2026-02-28"),
+        unitPrice: 200_000n,
+      });
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: monthlySalaryId,
+        startOn: new Date("2026-03-01"),
+        unitPrice: 100_000n,
+      });
+      const februaryBatchId = await createBatch({
+        db,
+        organizationId,
+        startOn: new Date("2026-02-01"),
+        endOn: new Date("2026-02-28"),
+      });
+      await draft({ id: februaryBatchId });
+      await db
+        .update(payslips)
+        .set({ status: PayslipStatus.ISSUED })
+        .where(eq(payslips.batchId, februaryBatchId));
+
+      await draft();
+
+      const [marchPayslip] = await payslipsOfBatch();
+      const bases = await db
+        .select({ base: statutoryContributions.base })
+        .from(statutoryContributions)
+        .where(eq(statutoryContributions.payslipId, marchPayslip?.id ?? ""));
+      expect([...new Set(bases.map(({ base }) => base))]).toEqual([300_000n]);
+    });
+
     test("caps the ALV base at the maximum salary of the month", async () => {
       const { employmentId } = await hire({ startOn: new Date("2026-03-01") });
       await createWage({

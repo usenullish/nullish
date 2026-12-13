@@ -69,6 +69,7 @@ const PayslipStatutoryContributionSchema = z.strictObject({
   payslip: z.strictObject({
     id: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.shape.id,
     employmentId: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.shape.employmentId,
+    employeeId: RecordsSchema.Payroll.EmploymentsSchema.SelectEmploymentsSchema.shape.employeeId,
     startOn: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.shape.startOn,
     endOn: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.shape.endOn,
     employmentStartOn:
@@ -76,14 +77,19 @@ const PayslipStatutoryContributionSchema = z.strictObject({
   }),
   rate: RecordsSchema.Payroll.ContributionRatesSchema.SelectStatutoryContributionRatesSchema.pick({
     id: true,
+    contribution: true,
     payer: true,
     retireeAnnualExemption: true,
     annualMaxSalary: true,
+    smallSalaryAnnualLimit: true,
   }),
   base: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipLinesSchema.shape.amount,
   hasRetireeExemption:
     ViewsSchema.Payroll.PayslipStatutoryScopeView.SelectPayslipStatutoryScopeView.shape
       .hasRetireeExemption,
+  hasSmallSalaryExemption:
+    ViewsSchema.Payroll.PayslipStatutoryScopeView.SelectPayslipStatutoryScopeView.shape
+      .hasSmallSalaryExemption,
 });
 
 export type PayslipStatutoryContribution = z.infer<typeof PayslipStatutoryContributionSchema>;
@@ -294,6 +300,7 @@ export const listPayslipIndividualContributionAmounts = async ({
 //   the AHV;
 // - only those the payslip pays, see the statutory scope;
 // - with a flag telling whether the payslip has the retiree exemption, which the worker deducts;
+// - with a flag telling whether the payslip has the small salary exemption, which the worker applies;
 // Swissdec ELM 6.0.1, Kap. 8.1 AHV/ALV, Kap. 8.1.5 Rentnerfreibetrag and Kap. 5.1.2 Beitragspflicht
 export const listPayslipStatutoryContributions = async ({
   tx,
@@ -313,18 +320,22 @@ export const listPayslipStatutoryContributions = async ({
       payslip: {
         id: payslipsTable.id,
         employmentId: payslipsTable.employmentId,
+        employeeId: employmentsTable.employeeId,
         startOn: payslipsTable.startOn,
         endOn: payslipsTable.endOn,
         employmentStartOn: employmentsTable.startOn,
       },
       rate: {
         id: statutoryContributionRatesTable.id,
+        contribution: statutoryContributionRatesTable.contribution,
         payer: statutoryContributionRatesTable.payer,
         retireeAnnualExemption: statutoryContributionRatesTable.retireeAnnualExemption,
         annualMaxSalary: statutoryContributionRatesTable.annualMaxSalary,
+        smallSalaryAnnualLimit: statutoryContributionRatesTable.smallSalaryAnnualLimit,
       },
       base: sumLines(),
       hasRetireeExemption: statutoryScopeView.hasRetireeExemption,
+      hasSmallSalaryExemption: statutoryScopeView.hasSmallSalaryExemption,
     })
     .from(payslipsTable)
     .innerJoin(employmentsTable, eq(employmentsTable.id, payslipsTable.employmentId))
@@ -357,6 +368,7 @@ export const listPayslipStatutoryContributions = async ({
       employmentsTable.id,
       statutoryContributionRatesTable.id,
       statutoryScopeView.hasRetireeExemption,
+      statutoryScopeView.hasSmallSalaryExemption,
     );
 
   return rows.map((row) => PayslipStatutoryContributionSchema.parse(row));

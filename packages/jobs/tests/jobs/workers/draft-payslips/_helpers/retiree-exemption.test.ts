@@ -255,17 +255,21 @@ describe("retiree exemption helpers", () => {
       payslip: {
         id: crypto.randomUUID(),
         employmentId: crypto.randomUUID(),
+        employeeId: crypto.randomUUID(),
         ...march,
         employmentStartOn: march.startOn,
       },
       rate: {
         id: crypto.randomUUID(),
+        contribution: StatutoryContribution.SOCIAL_SECURITY,
         payer: ContributionPayer.EMPLOYEE_AND_EMPLOYER,
         retireeAnnualExemption,
         annualMaxSalary: null,
+        smallSalaryAnnualLimit: null,
       },
       base: 600_000n,
       hasRetireeExemption,
+      hasSmallSalaryExemption: false,
     });
 
     test("returns nothing without contributions", () => {
