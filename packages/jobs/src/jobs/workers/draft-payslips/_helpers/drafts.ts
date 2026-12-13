@@ -2,6 +2,7 @@ import { selectMany, type Tx } from "@usenullish/nullish-db";
 import {
   DbSchema,
   DbView,
+  PayslipContributionPayer,
   StatutoryContribution,
   WageTypeContribution,
 } from "@usenullish/nullish-schema/db";
@@ -24,7 +25,10 @@ import {
 } from "drizzle-orm";
 import * as z from "zod";
 import { sumLines } from "./lines";
-import { isOrganizationContributionWageType } from "./organization-contributions";
+import {
+  isOrganizationContributionStatutoryBase,
+  isOrganizationContributionWageType,
+} from "./organization-contributions";
 import type { PgColumn } from "drizzle-orm/pg-core";
 
 type Batch = Records["Payroll"]["Batches"]["Select"];
@@ -473,9 +477,34 @@ export const listStatutoryAdminCosts = async ({
   return rows.map((row) => PayslipStatutoryAdminCostSchema.parse(row));
 };
 
-// For each payslip, the rates of the organization the employment is insured in, same contribution
-// and code, for its legal sex, with as base the lines subject to that contribution
-export const listOrganizationContributions = async ({
+// Matches the organization's rate with each contribution of the employment:
+// - same contribution (e.g. KTG) and same code (e.g. "A1");
+// - the rate for the employee's legal sex, or the rate for everyone;
+// - the rate valid on the last day of the payslip.
+const isEmploymentContributionRate = () =>
+  and(
+    eq(organizationContributionRatesTable.organizationId, payslipsTable.organizationId),
+    eq(organizationContributionRatesTable.contribution, employmentContributionsTable.contribution),
+    or(
+      and(
+        isNull(organizationContributionRatesTable.code),
+        isNull(employmentContributionsTable.code),
+      ),
+      eq(organizationContributionRatesTable.code, employmentContributionsTable.code),
+    ),
+    or(
+      isNull(organizationContributionRatesTable.legalSex),
+      eq(organizationContributionRatesTable.legalSex, employeesTable.legalSex),
+    ),
+    overlaps({
+      table: organizationContributionRatesTable,
+      range: { startOn: payslipsTable.endOn, endOn: payslipsTable.endOn },
+    }),
+  );
+
+// For each payslip, the rates of the organization the employment is insured in, with as base the
+// lines subject to that contribution
+const listOrganizationContributionsForWageTypes = async ({
   tx,
   payslipIds,
 }: {
@@ -508,31 +537,7 @@ export const listOrganizationContributions = async ({
       employmentContributionsTable,
       eq(employmentContributionsTable.employmentId, employmentsTable.id),
     )
-    .innerJoin(
-      organizationContributionRatesTable,
-      and(
-        eq(organizationContributionRatesTable.organizationId, payslipsTable.organizationId),
-        eq(
-          organizationContributionRatesTable.contribution,
-          employmentContributionsTable.contribution,
-        ),
-        or(
-          and(
-            isNull(organizationContributionRatesTable.code),
-            isNull(employmentContributionsTable.code),
-          ),
-          eq(organizationContributionRatesTable.code, employmentContributionsTable.code),
-        ),
-        or(
-          isNull(organizationContributionRatesTable.legalSex),
-          eq(organizationContributionRatesTable.legalSex, employeesTable.legalSex),
-        ),
-        overlaps({
-          table: organizationContributionRatesTable,
-          range: { startOn: payslipsTable.endOn, endOn: payslipsTable.endOn },
-        }),
-      ),
-    )
+    .innerJoin(organizationContributionRatesTable, isEmploymentContributionRate())
     .innerJoin(payslipLinesTable, eq(payslipLinesTable.payslipId, payslipsTable.id))
     .innerJoin(wageTypesTable, eq(wageTypesTable.id, payslipLinesTable.wageTypeId))
     .innerJoin(
@@ -546,4 +551,83 @@ export const listOrganizationContributions = async ({
     .groupBy(payslipsTable.id, employmentsTable.id, organizationContributionRatesTable.id);
 
   return rows.map((row) => PayslipOrganizationContributionSchema.parse(row));
+};
+
+// For each payslip, the rates of the organization the employment is insured in whose base is the base
+// of a statutory contribution, e.g. the FAK on the AHV salary, taken from the row of the employee since
+// the employer's has the same base. Without that statutory contribution, e.g. a salary under the small
+// salary limit, there is nothing to charge.
+const listOrganizationContributionsForStatutory = async ({
+  tx,
+  payslipIds,
+}: {
+  tx: Tx;
+  payslipIds: PayslipIds;
+}): Promise<PayslipOrganizationContribution[]> => {
+  const rows = await tx
+    .select({
+      organizationId: payslipsTable.organizationId,
+      payslip: {
+        id: payslipsTable.id,
+        startOn: payslipsTable.startOn,
+        endOn: payslipsTable.endOn,
+        employmentStartOn: employmentsTable.startOn,
+      },
+      rate: {
+        id: organizationContributionRatesTable.id,
+        contribution: organizationContributionRatesTable.contribution,
+        code: organizationContributionRatesTable.code,
+        payer: organizationContributionRatesTable.payer,
+        annualMinSalary: organizationContributionRatesTable.annualMinSalary,
+        annualMaxSalary: organizationContributionRatesTable.annualMaxSalary,
+      },
+      base: payslipStatutoryContributionsTable.base,
+    })
+    .from(payslipsTable)
+    .innerJoin(employmentsTable, eq(employmentsTable.id, payslipsTable.employmentId))
+    .innerJoin(employeesTable, eq(employeesTable.id, employmentsTable.employeeId))
+    .innerJoin(
+      employmentContributionsTable,
+      eq(employmentContributionsTable.employmentId, employmentsTable.id),
+    )
+    .innerJoin(organizationContributionRatesTable, isEmploymentContributionRate())
+    .innerJoin(
+      payslipStatutoryContributionsTable,
+      and(
+        eq(payslipStatutoryContributionsTable.payslipId, payslipsTable.id),
+        eq(payslipStatutoryContributionsTable.payer, PayslipContributionPayer.EMPLOYEE),
+      ),
+    )
+    .innerJoin(
+      statutoryContributionRatesTable,
+      and(
+        eq(
+          statutoryContributionRatesTable.id,
+          payslipStatutoryContributionsTable.statutoryContributionRateId,
+        ),
+        isOrganizationContributionStatutoryBase(),
+      ),
+    )
+    .where(inArray(payslipsTable.id, payslipIds));
+
+  return rows.map((row) => PayslipOrganizationContributionSchema.parse(row));
+};
+
+export const listOrganizationContributions = async ({
+  tx,
+  payslipIds,
+}: {
+  tx: Tx;
+  payslipIds: PayslipIds;
+}): Promise<PayslipOrganizationContribution[]> => {
+  const contributionsWageTypes = await listOrganizationContributionsForWageTypes({
+    tx,
+    payslipIds,
+  });
+  const contributionsStatutory = await listOrganizationContributionsForStatutory({
+    tx,
+    payslipIds,
+  });
+
+  return [...contributionsWageTypes, ...contributionsStatutory];
 };

@@ -1538,6 +1538,33 @@ describe("DraftPayslipsWorker", () => {
       ).toEqual([{ base: 350_000n, amount: 3_500n }]);
     });
 
+    test("adds no FAK on a salary of the year under the small salary limit", async () => {
+      const { employmentId } = await hire();
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: monthlySalaryId,
+        unitPrice: 100_000n,
+      });
+      await db.insert(employmentContributions).values({
+        organizationId,
+        employmentId,
+        contribution: OrganizationContribution.FAMILY_ALLOWANCE,
+      });
+      await db.insert(organizationContributionRates).values({
+        organizationId,
+        contribution: OrganizationContribution.FAMILY_ALLOWANCE,
+        startOn: new Date("2026-01-01"),
+        payer: ContributionPayer.EMPLOYER,
+        rate: 1.2,
+      });
+
+      await draft();
+
+      expect(await organizationContributionsOfEmployment(employmentId)).toEqual([]);
+    });
+
     test("adds no organization contribution to an employment not insured", async () => {
       const { employmentId } = await hire();
       await createWage({

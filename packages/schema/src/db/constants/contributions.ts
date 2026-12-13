@@ -30,22 +30,30 @@ export enum OrganizationContribution {
 }
 
 /**
- * The lines an organization contribution is charged on, by the contribution their wage type is
- * subject to, e.g. the FAK on the lines subject to the AHV.
- * @see Swissdec ELM 6.0.1, Richtlinien für Lohndatenverarbeitung, Kap. 5.1.2 Beitragspflicht
+ * Where each organization contribution takes its base from:
+ * - the lines whose wage type is subject to a given contribution, e.g. the KTG on the lines subject
+ *   to the KTG;
+ * - the base of a statutory contribution, e.g. the FAK on the AHV base.
+ * @see Swissdec ELM 6.0.1, Richtlinien für Lohndatenverarbeitung, Kap. 5.1.2 Beitragspflicht and
+ * Kap. 8.2 Familienzulagen
  */
-export const ORGANIZATION_CONTRIBUTION_WAGE_TYPES: Record<
+export const ORGANIZATION_CONTRIBUTION_BASES: Record<
   OrganizationContribution,
-  WageTypeContribution
+  { wageType: WageTypeContribution } | { statutory: StatutoryContribution }
 > = {
-  [OrganizationContribution.FAMILY_ALLOWANCE]: WageTypeContribution.SOCIAL_SECURITY,
-  [OrganizationContribution.OCCUPATIONAL_ACCIDENT_INSURANCE]:
-    WageTypeContribution.ACCIDENT_INSURANCE,
-  [OrganizationContribution.NON_OCCUPATIONAL_ACCIDENT_INSURANCE]:
-    WageTypeContribution.ACCIDENT_INSURANCE,
-  [OrganizationContribution.SICKNESS_INSURANCE]: WageTypeContribution.SICKNESS_INSURANCE,
-  [OrganizationContribution.SUPPLEMENTARY_ACCIDENT_INSURANCE]:
-    WageTypeContribution.ACCIDENT_INSURANCE,
+  [OrganizationContribution.FAMILY_ALLOWANCE]: { statutory: StatutoryContribution.SOCIAL_SECURITY },
+  [OrganizationContribution.OCCUPATIONAL_ACCIDENT_INSURANCE]: {
+    wageType: WageTypeContribution.ACCIDENT_INSURANCE,
+  },
+  [OrganizationContribution.NON_OCCUPATIONAL_ACCIDENT_INSURANCE]: {
+    wageType: WageTypeContribution.ACCIDENT_INSURANCE,
+  },
+  [OrganizationContribution.SICKNESS_INSURANCE]: {
+    wageType: WageTypeContribution.SICKNESS_INSURANCE,
+  },
+  [OrganizationContribution.SUPPLEMENTARY_ACCIDENT_INSURANCE]: {
+    wageType: WageTypeContribution.ACCIDENT_INSURANCE,
+  },
 };
 
 /**
