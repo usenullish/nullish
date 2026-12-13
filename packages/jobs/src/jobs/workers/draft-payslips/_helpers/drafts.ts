@@ -302,7 +302,7 @@ export const listPayslipIndividualContributionAmounts = async ({
 // - with a flag telling whether the payslip has the retiree exemption, which the worker deducts;
 // - with a flag telling whether the payslip has the small salary exemption, which the worker applies;
 // Swissdec ELM 6.0.1, Kap. 8.1 AHV/ALV, Kap. 8.1.5 Rentnerfreibetrag and Kap. 5.1.2 Beitragspflicht
-export const listPayslipStatutoryContributions = async ({
+export const listStatutoryContributions = async ({
   tx,
   payslipIds,
 }: {
