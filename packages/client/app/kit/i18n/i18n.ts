@@ -194,6 +194,7 @@ const I18nNavigationSchema = z.strictObject({
   wage_types: z.string(),
   working_schedules: z.string(),
   employees: z.string(),
+  insurances: z.string(),
   payslips: z.string(),
 });
 
