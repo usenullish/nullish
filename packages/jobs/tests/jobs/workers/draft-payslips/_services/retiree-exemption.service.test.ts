@@ -31,9 +31,12 @@ const baseOf = ({
     annualExemption: chf(16_800),
     retiresOn: new Date(retiresOn),
     payslip: { startOn: new Date(`${month?.month}-01`), endOn: endOfMonth(month?.month ?? "") },
-    issuedPayslips: months
-      .slice(0, index)
-      .map(({ salary, base }) => ({ base: chf(salary), socialSecurityBase: chf(base) })),
+    issuedPayslips: months.slice(0, index).map(({ salary, base }) => ({
+      employmentId: crypto.randomUUID(),
+      bases: { lines: chf(salary), socialSecurity: chf(base), unemploymentInsurance: 0n },
+      paysUnemploymentInsurance: false,
+      hasRetireeExemption: true,
+    })),
     employments: [
       {
         startOn: new Date(employment.startOn),
@@ -156,6 +159,26 @@ describe("RetireeExemptionService", () => {
             { startOn: new Date("2025-01-01"), endOn: new Date("2026-01-31") },
             { startOn: new Date("2026-03-01"), endOn: null },
           ],
+        }),
+      ).toEqual({ base: chf(200) });
+    });
+
+    test("skips the earlier payslips without the retiree exemption", () => {
+      expect(
+        service.__computeBaseForTestOnly__({
+          salary: chf(3_000),
+          annualExemption: chf(16_800),
+          retiresOn: new Date("2025-03-15"),
+          payslip: { startOn: new Date("2026-02-01"), endOn: new Date("2026-02-28") },
+          issuedPayslips: [
+            {
+              employmentId: crypto.randomUUID(),
+              bases: { lines: chf(5_000), socialSecurity: chf(5_000), unemploymentInsurance: 0n },
+              paysUnemploymentInsurance: true,
+              hasRetireeExemption: false,
+            },
+          ],
+          employments: [{ startOn: new Date("2025-01-01"), endOn: null }],
         }),
       ).toEqual({ base: chf(200) });
     });

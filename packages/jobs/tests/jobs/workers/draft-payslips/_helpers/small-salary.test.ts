@@ -20,6 +20,7 @@ const baseOf = ({
         unemploymentInsurance: 0n,
       },
       paysUnemploymentInsurance: true,
+      hasRetireeExemption: false,
     })),
   });
 
