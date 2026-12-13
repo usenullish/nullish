@@ -543,7 +543,7 @@ export const listOrganizationContributions = async ({
       ),
     )
     .where(inArray(payslipsTable.id, payslipIds))
-    .groupBy(payslipsTable.id, organizationContributionRatesTable.id);
+    .groupBy(payslipsTable.id, employmentsTable.id, organizationContributionRatesTable.id);
 
   return rows.map((row) => PayslipOrganizationContributionSchema.parse(row));
 };
