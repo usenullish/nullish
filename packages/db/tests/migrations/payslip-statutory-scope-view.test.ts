@@ -91,6 +91,7 @@ describe("payroll.payslip_statutory_scope", () => {
       paysSocialSecurity: true,
       paysUnemploymentInsurance: true,
       hasRetireeExemption: false,
+      hasSmallSalaryExemption: true,
     });
   });
 
@@ -100,6 +101,7 @@ describe("payroll.payslip_statutory_scope", () => {
         paysSocialSecurity: false,
         paysUnemploymentInsurance: false,
         hasRetireeExemption: false,
+        hasSmallSalaryExemption: false,
       });
     });
 
@@ -124,6 +126,7 @@ describe("payroll.payslip_statutory_scope", () => {
         paysSocialSecurity: false,
         paysUnemploymentInsurance: false,
         hasRetireeExemption: false,
+        hasSmallSalaryExemption: false,
       });
     });
   });
@@ -157,6 +160,20 @@ describe("payroll.payslip_statutory_scope", () => {
       return await owedOn({ payslipId });
     };
 
+    test("gives no small salary exemption with the retiree exemption", async () => {
+      expect(await owed({ bornOn: "1961-01-10", dates: february })).toMatchObject({
+        hasRetireeExemption: true,
+        hasSmallSalaryExemption: false,
+      });
+    });
+
+    test("gives the small salary exemption when a retiree waiver covers the year", async () => {
+      expect(await owedWithWaiver({ startYear: 2026 })).toMatchObject({
+        hasRetireeExemption: false,
+        hasSmallSalaryExemption: true,
+      });
+    });
+
     test("gives no allowance when a retiree waiver covers the year", async () => {
       expect(await owedWithWaiver({ startYear: 2026 })).toMatchObject({
         paysSocialSecurity: true,
@@ -168,6 +185,34 @@ describe("payroll.payslip_statutory_scope", () => {
     test("gives the allowance when the retiree waiver starts the year after", async () => {
       expect(await owedWithWaiver({ startYear: 2027 })).toMatchObject({
         hasRetireeExemption: true,
+      });
+    });
+  });
+
+  describe("small salary", () => {
+    const owedWithWaiver = async ({ startYear }: { startYear: number }) => {
+      const employmentId = await hire({ bornOn: "1990-05-15" });
+      await db.insert(exemptionWaivers).values({
+        organizationId,
+        employmentId,
+        type: ExemptionWaiverType.SMALL_SALARY,
+        startYear,
+      });
+      const payslipId = await createPayslip(db, organizationId, employmentId);
+      return await owedOn({ payslipId });
+    };
+
+    test("gives no small salary exemption when a small salary waiver covers the year", async () => {
+      expect(await owedWithWaiver({ startYear: 2026 })).toMatchObject({
+        paysSocialSecurity: true,
+        paysUnemploymentInsurance: true,
+        hasSmallSalaryExemption: false,
+      });
+    });
+
+    test("gives the small salary exemption when the small salary waiver starts the year after", async () => {
+      expect(await owedWithWaiver({ startYear: 2027 })).toMatchObject({
+        hasSmallSalaryExemption: true,
       });
     });
   });

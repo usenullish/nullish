@@ -9,5 +9,6 @@ export const SelectPayslipStatutoryScopeView = createSelectSchema(PayslipStatuto
     paysSocialSecurity: z.boolean(),
     paysUnemploymentInsurance: z.boolean(),
     hasRetireeExemption: z.boolean(),
+    hasSmallSalaryExemption: z.boolean(),
   },
 );
