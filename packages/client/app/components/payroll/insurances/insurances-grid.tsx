@@ -1,7 +1,7 @@
 import { startTransition, useState, type KeyboardEvent } from "react";
 import { cn } from "cn";
 import { Link, useNavigate, useRevalidator } from "react-router";
-import { isArrayAtLeastOne, isNullish, nonNullish } from "@usenullish/nullish-common";
+import { isArrayAtLeastOne, isNullish } from "@usenullish/nullish-common";
 import { OrganizationContribution } from "@usenullish/nullish-schema/db";
 import { InsuranceAction } from "@usenullish/nullish-schema/services";
 import type { Api } from "@usenullish/nullish-schema/server";
@@ -24,7 +24,10 @@ import {
   type ContributionRateSummary,
 } from "~/context/loaders/contracts";
 import { InsurancesService } from "~/lib/services/insurances+update.services";
-import { buildUseUpdateInsurancesAction } from "~/context/form/update-insurances.form";
+import {
+  buildUseInsureSelectionAction,
+  buildUseRemoveSelectionAction,
+} from "~/context/form/update-insurances.form";
 import { useNotify } from "~/kit/notifications/notify.hook";
 import { InsureSelection } from "~/components/payroll/insurances/insure-selection";
 import { RemoveSelection } from "~/components/payroll/insurances/remove-selection";
@@ -329,31 +332,11 @@ export const InsurancesGrid = ({
     return true;
   };
 
-  const insureAction = buildUseUpdateInsurancesAction({
-    contracts,
-    insurancesFor: (contract) =>
-      [...selected]
-        .filter(
-          (employmentId) => !saved.has(insuredKey({ employmentId, contractId: contract.key })),
-        )
-        .map((employmentId) => ({
-          action: InsuranceAction.INSURE as const,
-          employmentId,
-          organizationContributionRateId: contract.rateId,
-        })),
-  });
+  const selectedSummaries = rows.filter(({ employment }) => selected.has(employment.id));
 
-  const removeAction = buildUseUpdateInsurancesAction({
-    contracts,
-    insurancesFor: (contract) =>
-      [...selected]
-        .map((employmentId) => saved.get(insuredKey({ employmentId, contractId: contract.key })))
-        .filter(nonNullish)
-        .map((employmentContributionId) => ({
-          action: InsuranceAction.REMOVE as const,
-          employmentContributionId,
-        })),
-  });
+  const insureAction = buildUseInsureSelectionAction({ contracts, summaries: selectedSummaries });
+
+  const removeAction = buildUseRemoveSelectionAction({ summaries: selectedSummaries });
 
   const onSelectionUpdated = async (contractKey: string) => {
     forgetSelectionEdits(contractKey);
