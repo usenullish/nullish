@@ -21,3 +21,7 @@ export const SelectPayslipLinesContributionsView = createSelectSchema(
   base: SelectPayslipContributionsView.shape.base,
   amount: refineCurrencyValue,
 });
+
+export const FilterPayslipLinesContributionsView = z.strictObject({
+  type: SelectPayslipLinesContributionsView.shape.type.optional(),
+});

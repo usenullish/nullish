@@ -38,6 +38,9 @@ interface Views {
       Select: z.infer<
         typeof ViewsSchema.Payroll.PayslipLinesContributionsView.SelectPayslipLinesContributionsView
       >;
+      Filter: z.infer<
+        typeof ViewsSchema.Payroll.PayslipLinesContributionsView.FilterPayslipLinesContributionsView
+      >;
     };
   };
 }

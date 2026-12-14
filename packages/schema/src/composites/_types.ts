@@ -73,6 +73,14 @@ interface Composites {
     Select: z.infer<typeof CompositesSchema.BatchSummariesSchema.SelectBatchSummariesSchema>;
     Filter: z.infer<typeof CompositesSchema.BatchSummariesSchema.FilterBatchSummariesSchema>;
   };
+  PayslipLineContributionSummaries: {
+    Select: z.infer<
+      typeof CompositesSchema.PayslipLineContributionSummariesSchema.SelectPayslipLineContributionSummariesSchema
+    >;
+    Filter: z.infer<
+      typeof CompositesSchema.PayslipLineContributionSummariesSchema.FilterPayslipLineContributionSummariesSchema
+    >;
+  };
   WageTypeSummaries: {
     Select: z.infer<typeof CompositesSchema.WageTypeSummariesSchema.SelectWageTypeSummariesSchema>;
     Filter: z.infer<typeof CompositesSchema.WageTypeSummariesSchema.FilterWageTypeSummariesSchema>;
