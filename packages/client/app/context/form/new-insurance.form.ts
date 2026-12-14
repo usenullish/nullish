@@ -12,6 +12,8 @@ export type Insurance = Pick<
 
 export const PENSION_INSURANCE = IndividualContribution.OCCUPATIONAL_PENSION;
 
+export const INSURANCE_PARAM = "insurance";
+
 export const buildUseNewInsuranceAction = ({
   employmentId,
   insurances,
@@ -21,7 +23,7 @@ export const buildUseNewInsuranceAction = ({
   const newAmountAction = buildUseNewIndividualContributionAmountAction({ employmentId });
 
   const useNewInsuranceAction: UseActionStateFn = async (prevState, formData) => {
-    const selected = formData.get("insurance")?.toString();
+    const selected = formData.get(INSURANCE_PARAM)?.toString();
 
     if (selected === PENSION_INSURANCE) {
       return await newAmountAction(prevState, formData);
