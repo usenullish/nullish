@@ -58,6 +58,7 @@ interface Db {
     IndividualContributionAmounts: typeof DbSchema.Payroll.IndividualContributionAmounts.IndividualContributionAmountsSchema;
     OrganizationContributionRates: typeof DbSchema.Payroll.OrganizationContributionRates.OrganizationContributionRatesSchema;
     Batches: typeof DbSchema.Payroll.Batches.BatchesSchema;
+    PayslipLines: typeof DbSchema.Payroll.Payslips.PayslipLinesSchema;
     EmployeeAges: typeof DbView.Payroll.EmployeeAges.EmployeeAgesView;
     PayslipStatutoryScope: typeof DbView.Payroll.PayslipStatutoryScope.PayslipStatutoryScopeView;
   };
