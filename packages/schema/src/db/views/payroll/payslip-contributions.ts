@@ -22,8 +22,9 @@ const contributionType = (type: PayslipContributionType) =>
 const contribution = (column: AnyPgColumn) => castText(column).as("contribution");
 
 const amountMethod = (column: AnyPgColumn) =>
-  castText<ContributionAmountMethod>(column).as("amount_method");
-const noAmountMethod = () => castText<ContributionAmountMethod>(sql`NULL`).as("amount_method");
+  castText<Nullable<ContributionAmountMethod>>(column).as("amount_method");
+const noAmountMethod = () =>
+  castText<Nullable<ContributionAmountMethod>>(sql`NULL`).as("amount_method");
 
 type Rate = (typeof StatutoryContributionRatesSchema.$inferSelect)["rate"];
 type Base = (typeof PayslipStatutoryContributionsSchema.$inferSelect)["base"];
@@ -149,6 +150,7 @@ const adminCostSelect = (qb: QueryBuilder) =>
     )
     .where(userBelongsToValidOrg(PayslipStatutoryAdminCostsSchema.organizationId));
 
+// The contributions of each payslip from the four tables, with their contribution and rate
 export const PayslipContributionsView = PayrollSchema.view("payslip_contributions")
   .with({ securityBarrier: true })
   .as((qb) =>
