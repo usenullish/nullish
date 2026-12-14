@@ -22,6 +22,7 @@ Anything about the business (organizations, invoices, accounts, …) and anythin
 - `app/lib/api`: API wrappers, one per resource (`*.ssr.api.ts` for server-side calls with the cookie, `*.api.ts` for client-side submits). List calls encode the query and the filters with `listSearchParams({ query, filters })`.
 - `app/lib/services`: one class per resource (`XService extends Service`), returning `Result`. Methods mirror the API (`list`, `listAll`, `getById`, `submit`, `update`, and the actions such as `open`, `pay`, `void`).
 - `app/context/server`: loaders (`XServer extends ServerLoader`) holding a `#service = XService.create()`.
+- `app/context/loaders`: route loaders combining `XServer` calls. They return the data as loaded. Grouping, filtering or sorting it for a page happens in the components, with helpers next to them (e.g. `components/payroll/employees/insurances/_insurances.ts`).
 - `app/context/form`: form actions, calling `XService.create().method(…)`.
 
 Services and API wrappers declare their methods as arrow properties (`list = async (…) => …`) because loaders pass them as references (`loaderFn: this.#service.list`) and a regular method would lose `this`.
@@ -29,6 +30,7 @@ Services and API wrappers declare their methods as arrow properties (`list = asy
 ## Navigation
 
 - Links are built with the path classes of `app/navigation.ts`, never by hand: `OrganizationPath` for core pages, `BillingPath`, `BankingPath` and `AccountingPath` for the modules (one class per module, which only sets its prefix), e.g. ``BillingPath.create({ organizationId }).to({ path: `/invoices/${id}` })``. Settings pages use `toSettings`, e.g. `AccountingPath.create({ organizationId }).toSettings({ path: "/periods" })`.
+- `PayrollPath.toEmployee({ employeeId, path })` builds the links of an employee's pages, e.g. `toEmployee({ employeeId, path: "/insurances" })`. Never write `/employees/${id}` by hand.
 - `OrganizationRootPath` adds the conversation links and the active sidebar item, which only make sense without a module prefix.
 - The breadcrumb `back` of a route handle returns the full path built with the same classes.
 - `NAVIGATION` and the tab constants hold paths relative to the organization, compared with the URL to find the active item and tab.
@@ -38,9 +40,14 @@ Services and API wrappers declare their methods as arrow properties (`list = asy
 - `_loadListNested` / `_loadListWithId` read the list query (`limit`, `offset`, `sort`, `direction`) and, when given a `filtersSchema`, the filters from the page URL. Empty values are not filters, invalid filters answer 400.
 - The page URL is the state of a list: `SortableHeader`, `Pagination` and `ListFilters` all read and write the search params. Filtering and sorting drop the `offset` so that the result restarts from the first page.
 - Filter controls: `ListFilters` with `FilterSelect` (options from the schema enums), `FilterDate` and `FilterText` (`components/core/list-filters.tsx`).
+- `FilterSelect` shows "Label: All" when nothing is picked. Word the label and the options so that it reads naturally, e.g. "Employees: All" and "Employees: Without FAK", not "Not insured in: All".
+- A page that needs settings first (a working schedule, contribution rates, …) wraps its content in a guard showing a short text and a button to the settings page instead (`WorkingScheduleGuard`, `ContributionRatesGuard`).
 
 ## Forms
 
+- Every submit, dialogs included, goes through a form action: `buildUseXAction` in `app/context/form` takes plain data (ids, lists), never callbacks, reads the fields from the `FormData` and returns a `FormState`. The component wraps it in `useActionWithNotifyError`, passes it to `useActionState` and submits with `onSubmit={buildFormSubmit({ onAction })}`. No hand-written async `onSubmit`.
+- While pending, the submit button is disabled and swaps its label, e.g. `{pending ? i18n.core.state.saving : i18n.core.action.save}`.
+- After a successful create or edit, the form returns with `useNavigateBack({ fallback })`, so that the user lands where they came from.
 - Number inputs (`type="number"`) never show the up and down arrows: add `className={NO_SPIN_BUTTON_CLASS}` (`kit/utils/input.utils.ts`).
 
 ## i18n

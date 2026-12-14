@@ -11,6 +11,8 @@ Data access and business logic: stores, services and reports.
 
 ## Services
 
+- Services never run statements themselves (`selectMany`, `insertMany`, `deleteMany`, …): they call plain functions of `_helpers` taking the `tx`, e.g. `insertEmploymentContributions({ tx, values })`.
+- Services do not check the organization of the records they receive when not needed. Row-level security and the database triggers (e.g. `check_employment_contributions_organization`) refuse what the user cannot see or what crosses organizations.
 - Invoice lifecycle services (`OpenInvoiceService`, `PayInvoiceService`, `VoidInvoiceService`, `UncollectibleInvoiceService`) assert the invoice status, book the journal entries and record the invoice-journal links.
 - `CreateJournalService` / `UpdateJournalService` save a journal entry and generate the VAT postings of its input tax, acquisition tax, sales tax and net rate tax postings, linked in `ledger.posting_manual_vat_postings`. The journal stores stay plain CRUD.
 - `JobsInvoiceService` triggers the PDF generation job and reads its state. `StorageInvoiceService` streams the generated document.
