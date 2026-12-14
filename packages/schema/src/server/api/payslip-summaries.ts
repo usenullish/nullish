@@ -27,6 +27,10 @@ export const PayslipSummarySchema = z.strictObject({
   aggregates: PayslipAggregatesResponseSchema,
 });
 
+export const GetPayslipSummaryResponseSchema = z.strictObject({
+  payslipSummary: PayslipSummarySchema.nullish(),
+});
+
 export const GetPayslipSummariesResponseSchema = z.strictObject({
   data: z.array(PayslipSummarySchema),
   pagination: PaginationResponseSchema.optional(),

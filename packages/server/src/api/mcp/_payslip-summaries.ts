@@ -1,6 +1,9 @@
-import { DbCollectionPayslipSummaries } from "@usenullish/nullish-engine/payroll";
+import {
+  DbCollectionPayslipSummaries,
+  DbPayslipSummaries,
+} from "@usenullish/nullish-engine/payroll";
 import { ApiSchema, CommonSchema } from "@usenullish/nullish-schema/server";
-import { encodeWithCodecs } from "@usenullish/nullish-common";
+import { encodeWithCodecs, nonNullish } from "@usenullish/nullish-common";
 import * as z from "zod";
 import { toJsonSchema } from "../types/json-response";
 import { READ_ONLY_TOOL, McpTools, type McpToolsInitArgs } from "./_tools";
@@ -16,6 +19,7 @@ export class McpToolsPayslipSummaries extends McpTools {
 
   override registerReadOnlyTools() {
     this.#registerListPayslipSummaries();
+    this.#registerGetPayslipSummary();
   }
 
   override registerWriteTools() {}
@@ -43,6 +47,31 @@ export class McpToolsPayslipSummaries extends McpTools {
             value,
           }),
         );
+      },
+    });
+  }
+
+  #registerGetPayslipSummary() {
+    this.registerTool({
+      title: "get_payslip_summary",
+      annotations: READ_ONLY_TOOL,
+      description:
+        "Returns a payslip by its ID with its employee, its gross and the amount to pay: the dates the payslip covers, its currency, exchange rate and status (draft, issued or paid).",
+      inputSchema: z.strictObject({
+        id: ApiSchema.PayslipSummaries.PayslipResponseSchema.shape.id,
+      }),
+      outputSchema: toJsonSchema(ApiSchema.PayslipSummaries.GetPayslipSummaryResponseSchema),
+      fn: async ({ id }) => {
+        const result = await DbPayslipSummaries.create(this._args).find({ pKey: id });
+
+        return this.mapResult(result, (payslipSummary) => ({
+          payslipSummary: nonNullish(payslipSummary)
+            ? encodeWithCodecs({
+                schema: ApiSchema.PayslipSummaries.PayslipSummarySchema,
+                value: payslipSummary,
+              })
+            : payslipSummary,
+        }));
       },
     });
   }

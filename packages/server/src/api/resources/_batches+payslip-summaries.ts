@@ -1,16 +1,33 @@
-import { DbCollectionPayslipSummaries } from "@usenullish/nullish-engine/payroll";
+import {
+  DbCollectionPayslipSummaries,
+  DbPayslipSummaries,
+} from "@usenullish/nullish-engine/payroll";
 import { ApiSchema, CommonSchema } from "@usenullish/nullish-schema/server";
 import type { Composites } from "@usenullish/nullish-schema/composites";
-import { encodeWithCodecs, isInvalidUuid } from "@usenullish/nullish-common";
+import { encodeWithCodecs, isInvalidUuid, nonNullish } from "@usenullish/nullish-common";
 import { Resource, type ResourceArgs, ResourceProvider } from "./_factories/resource";
-import { defineListRoute } from "./_factories/crud-route-config";
+import { defineGetByIdRoute, defineListRoute } from "./_factories/crud-route-config";
 import { _defineListHandler } from "../handlers/_list";
+import { _defineGetByIdHandler } from "../handlers/_get-by-id";
 
 type SelectPayslipSummaries = Composites["PayslipSummaries"]["Select"];
 
-const listRoute = defineListRoute({
+const route = {
   spec: { tag: "Payroll" },
+} as const;
+
+const childRoute = {
+  ...route,
   path: "/payroll/batches/{parentId}/payslip-summaries",
+} as const;
+
+const rootRoute = {
+  ...route,
+  path: "/payroll/payslip-summaries",
+} as const;
+
+const listRoute = defineListRoute({
+  ...childRoute,
   request: {
     params: {
       schema: CommonSchema.Params.RouteParentIdParamsSchema,
@@ -24,10 +41,20 @@ const listRoute = defineListRoute({
 
 type ListRoute = typeof listRoute;
 
+const getByIdRoute = defineGetByIdRoute({
+  ...rootRoute,
+  response: {
+    body: { schema: ApiSchema.PayslipSummaries.GetPayslipSummaryResponseSchema },
+    description: "Get a payslip with its employee and its amounts",
+  },
+});
+
+type GetByIdRoute = typeof getByIdRoute;
+
 @ResourceProvider
 export class PayslipSummariesHandlers extends Resource {
   private constructor(args: Omit<ResourceArgs, "paths">) {
-    super({ paths: [listRoute.path], ...args });
+    super({ paths: [rootRoute.path, childRoute.path], ...args });
   }
 
   static create(args: Omit<ResourceArgs, "paths">): PayslipSummariesHandlers {
@@ -36,6 +63,7 @@ export class PayslipSummariesHandlers extends Resource {
 
   override register(): void {
     this.registerRoute({ route: listRoute, handler: this.#list });
+    this.registerRoute({ route: getByIdRoute, handler: this.#getById });
   }
 
   readonly #list = _defineListHandler<ListRoute, SelectPayslipSummaries>({
@@ -58,5 +86,19 @@ export class PayslipSummariesHandlers extends Resource {
         schema: ApiSchema.PayslipSummaries.GetPayslipSummariesResponseSchema,
         value: result,
       }),
+  });
+
+  readonly #getById = _defineGetByIdHandler<GetByIdRoute, SelectPayslipSummaries>({
+    query: async ({ db, userId, id }) =>
+      await DbPayslipSummaries.create({ db, userId }).find({ pKey: id }),
+    resourceKey: "payslipSummary",
+    build: ({ result: payslipSummary }) => ({
+      payslipSummary: nonNullish(payslipSummary)
+        ? encodeWithCodecs({
+            schema: ApiSchema.PayslipSummaries.PayslipSummarySchema,
+            value: payslipSummary,
+          })
+        : payslipSummary,
+    }),
   });
 }
