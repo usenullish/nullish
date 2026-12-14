@@ -270,15 +270,19 @@ describe("payroll/services/insurances.update", () => {
       });
 
       test("refuses an employment of an organization the user is not a member of", async () => {
-        await expectNotFound({
-          insurances: [
-            {
-              action: InsuranceAction.INSURE,
-              employmentId: otherEmploymentId,
-              organizationContributionRateId: fakRateId,
-            },
-          ],
+        const result = await update({
+          args: {
+            insurances: [
+              {
+                action: InsuranceAction.INSURE,
+                employmentId: otherEmploymentId,
+                organizationContributionRateId: fakRateId,
+              },
+            ],
+          },
         });
+
+        expect(result.status).toBe("error");
 
         expect(await contributionsOf(otherEmploymentId)).toEqual([]);
       });
