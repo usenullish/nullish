@@ -5,18 +5,18 @@ import type { WageTypeSummary } from "~/components/payroll/employees/wages/wage-
 
 export const Payslip = ({
   payslipSummary,
-  lines,
+  lineContributionSummaries,
   wageTypes,
 }: {
   payslipSummary: Api["PayslipSummaries"]["Client"]["PayslipSummary"];
-  lines: Api["PayslipLines"]["Client"]["PayslipLine"][];
+  lineContributionSummaries: Api["PayslipLineContributionSummaries"]["Client"]["PayslipLineContributionSummary"][];
   wageTypes: WageTypeSummary[];
 }) => (
   <div className="flex flex-col gap-8">
     <PayslipDetails payslipSummary={payslipSummary} />
 
     <PayslipLinesTable
-      lines={lines}
+      lineContributionSummaries={lineContributionSummaries}
       currency={payslipSummary.payslip.currency}
       wageTypes={wageTypes}
     />

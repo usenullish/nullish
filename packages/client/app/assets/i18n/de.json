@@ -1055,6 +1055,7 @@
       "min_salary": "Min. Jahreslohn",
       "max_salary": "Max. Jahreslohn",
       "rate_percent": "Satz (%)",
+      "base": "Basis",
       "legal_sex": "Gilt für",
       "everyone": "Alle",
       "general": "Allgemein",
