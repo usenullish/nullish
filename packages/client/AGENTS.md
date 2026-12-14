@@ -22,7 +22,7 @@ Anything about the business (organizations, invoices, accounts, …) and anythin
 - `app/lib/api`: API wrappers, one per resource (`*.ssr.api.ts` for server-side calls with the cookie, `*.api.ts` for client-side submits). List calls encode the query and the filters with `listSearchParams({ query, filters })`.
 - `app/lib/services`: one class per resource (`XService extends Service`), returning `Result`. Methods mirror the API (`list`, `listAll`, `getById`, `submit`, `update`, and the actions such as `open`, `pay`, `void`).
 - `app/context/server`: loaders (`XServer extends ServerLoader`) holding a `#service = XService.create()`.
-- `app/context/loaders`: route loaders combining `XServer` calls. They return the data as loaded. Grouping, filtering or sorting it for a page happens in the components, with helpers next to them (e.g. `components/payroll/employees/insurances/_insurances.ts`).
+- `app/context/loaders`: route loaders combining `XServer` calls. They return the data as loaded. Grouping, filtering or sorting it for a page happens in the components, with helpers next to them (e.g. `components/payroll/insurances/_insurances.ts`).
 - `app/context/form`: form actions, calling `XService.create().method(…)`.
 
 Services and API wrappers declare their methods as arrow properties (`list = async (…) => …`) because loaders pass them as references (`loaderFn: this.#service.list`) and a regular method would lose `this`.
