@@ -1,4 +1,3 @@
-import type { Api } from "@usenullish/nullish-schema/server";
 import { type LoaderFunctionArgs } from "react-router";
 import { isNullish } from "@usenullish/nullish-common";
 import { EmploymentsServer } from "~/context/server/employees+employments.server";
@@ -9,35 +8,6 @@ import { ExemptionWaiversServer } from "~/context/server/employments+exemption-w
 import { EmployeeAgesServer } from "~/context/server/employee-ages.server";
 import { IndividualContributionAmountsServer } from "~/context/server/employments+individual-contribution-amounts.server";
 import { ContributionRateSummariesServer } from "~/context/server/contribution-rate-summaries.server";
-import { ContributionRateType } from "@usenullish/nullish-schema/composites";
-import { OrganizationContribution } from "@usenullish/nullish-schema/db";
-import type { Insurance } from "~/context/form/new-insurance.form";
-
-type ContributionRateSummary =
-  Api["ContributionRateSummaries"]["Client"]["ContributionRateSummary"];
-
-const CONTRIBUTIONS_ORDER = Object.values(OrganizationContribution);
-
-const insuranceKey = ({ contribution, code }: Pick<Insurance, "contribution" | "code">): string =>
-  `${contribution}:${code ?? ""}`;
-
-const insurancesFromRates = (rates: ContributionRateSummary[]): Insurance[] =>
-  rates
-    .flatMap((summary) =>
-      summary.type === ContributionRateType.ORGANIZATION
-        ? [{ contribution: summary.rate.contribution, code: summary.rate.code }]
-        : [],
-    )
-    .map((insurance) => ({ ...insurance, key: insuranceKey(insurance) }))
-    .filter(
-      (insurance, index, insurances) =>
-        insurances.findIndex(({ key }) => key === insurance.key) === index,
-    )
-    .toSorted(
-      (a, b) =>
-        CONTRIBUTIONS_ORDER.indexOf(a.contribution) - CONTRIBUTIONS_ORDER.indexOf(b.contribution) ||
-        (a.code ?? "").localeCompare(b.code ?? ""),
-    );
 
 export const loadLatestEmployment = async (args: LoaderFunctionArgs) => {
   const latest = await EmploymentsServer.create().getLatestEmployment(args);
@@ -83,10 +53,8 @@ export const loadEmploymentInsurances = async (args: LoaderFunctionArgs) => {
     ContributionRateSummariesServer.create().listAll(args),
   ]);
 
-  const insurances = insurancesFromRates(rates?.data ?? []);
-
   if (isNullish(employment)) {
-    return { employment, insurances, contributions: undefined, amounts: undefined };
+    return { employment, rates, contributions: undefined, amounts: undefined };
   }
 
   const [contributions, amounts] = await Promise.all([
@@ -100,7 +68,7 @@ export const loadEmploymentInsurances = async (args: LoaderFunctionArgs) => {
     }),
   ]);
 
-  return { employment, insurances, contributions, amounts };
+  return { employment, rates, contributions, amounts };
 };
 
 export const loadEmploymentExemptionWaivers = async (args: LoaderFunctionArgs) => {
@@ -135,7 +103,7 @@ export const loadAvailableInsurances = async (args: LoaderFunctionArgs) => {
   ]);
 
   if (isNullish(employment)) {
-    return { employment, insurances: [] };
+    return { employment, rates, contributions: undefined };
   }
 
   const contributions = await EmploymentContributionsServer.create().listAllByEmploymentId({
@@ -143,12 +111,5 @@ export const loadAvailableInsurances = async (args: LoaderFunctionArgs) => {
     employmentId: employment.id,
   });
 
-  // TODO: this should be moved to the UI
-  const taken = (contributions?.data ?? []).map(insuranceKey);
-
-  const insurances = insurancesFromRates(rates?.data ?? []).filter(
-    ({ key }) => !taken.includes(key),
-  );
-
-  return { employment, insurances };
+  return { employment, rates, contributions };
 };
