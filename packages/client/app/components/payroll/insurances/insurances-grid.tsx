@@ -27,6 +27,7 @@ import {
 } from "~/context/form/update-insurances.form";
 import { useNotify } from "~/kit/notifications/notify.hook";
 import { InsureSelection } from "~/components/payroll/insurances/insure-selection";
+import { INSURANCE_PARAM, PENSION_INSURANCE } from "~/context/form/new-insurance.form";
 import { insurancesFromRates } from "~/components/payroll/insurances/_insurances";
 import { RemoveSelection } from "~/components/payroll/insurances/remove-selection";
 import {
@@ -119,13 +120,18 @@ export const InsurancesGrid = ({
   const organization = useOrganization();
   const navigate = useNavigate();
 
-  const pensionPath = ({ employee, amounts }: InsuranceSummary) =>
-    PayrollPath.create({ organizationId: organization.id }).to({
-      path:
-        amounts.length === 0
-          ? `/employees/${employee.id}/insurances/new`
+  const pensionPath = ({ employee, amounts }: InsuranceSummary) => {
+    const [amount, ...others] = amounts;
+
+    // TODO: hardcoded path
+    return PayrollPath.create({ organizationId: organization.id }).to({
+      path: isNullish(amount)
+        ? `/employees/${employee.id}/insurances/new?${INSURANCE_PARAM}=${PENSION_INSURANCE}`
+        : others.length === 0
+          ? `/employees/${employee.id}/insurances/${amount.id}/edit`
           : `/employees/${employee.id}/insurances`,
     });
+  };
 
   const formatAmountPerPeriod = ({
     amount,

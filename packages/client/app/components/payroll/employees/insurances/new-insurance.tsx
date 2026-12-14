@@ -1,5 +1,6 @@
 import { useActionState, useId, useState } from "react";
-import { Navigate, type NavigateProps } from "react-router";
+import type { To } from "react-router";
+import { useNavigateBack } from "~/kit/router/navigate-back.hooks";
 import type { Nullable } from "@usenullish/nullish-common";
 import { Button } from "~/ui/components/button";
 import { Field, FieldGroup, FieldLabel } from "~/ui/components/field";
@@ -13,6 +14,7 @@ import {
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import {
   buildUseNewInsuranceAction,
+  INSURANCE_PARAM,
   type Insurance,
   PENSION_INSURANCE,
 } from "~/context/form/new-insurance.form";
@@ -29,30 +31,17 @@ import { buildFormSubmit } from "~/kit/utils/form.utils";
 export const NewInsurance = ({
   employmentId,
   insurances,
-  redirectTo,
+  preselected,
+  fallback,
 }: ApiWithEmploymentIdArgs & {
   insurances: Insurance[];
-  redirectTo: Pick<NavigateProps, "to" | "state">;
+  preselected: Nullable<string>;
+  fallback: To;
 }) => {
   const { i18n } = useI18n();
   const insuranceLabel = useInsuranceLabel();
+  const navigateBack = useNavigateBack();
   const id = useId();
-
-  const [selected, setSelected] = useState<Nullable<string>>(null);
-
-  const createAction = useActionWithNotifyError({
-    action: buildUseNewInsuranceAction({ employmentId, insurances }),
-    errorMsg: i18n.insurances.toast.create_error,
-  });
-
-  const [state, onAction, pending] = useActionState<FormState, FormData>(
-    createAction,
-    INIT_FORM_STATE,
-  );
-
-  if (state.name === "ready") {
-    return <Navigate {...redirectTo} />;
-  }
 
   const options = [
     ...insurances.map((insurance) => ({
@@ -61,6 +50,27 @@ export const NewInsurance = ({
     })),
     { value: PENSION_INSURANCE, label: i18n.insurances.text.pension },
   ];
+
+  const [selected, setSelected] = useState<Nullable<string>>(() =>
+    options.some(({ value }) => value === preselected) ? preselected : null,
+  );
+
+  const newAction = buildUseNewInsuranceAction({ employmentId, insurances });
+
+  const createAction = useActionWithNotifyError({
+    action: async (prevState, formData) => {
+      const state = await newAction(prevState, formData);
+
+      if (state.name === "ready") {
+        await navigateBack({ fallback });
+      }
+
+      return state;
+    },
+    errorMsg: i18n.insurances.toast.create_error,
+  });
+
+  const [, onAction, pending] = useActionState<FormState, FormData>(createAction, INIT_FORM_STATE);
 
   return (
     <form onSubmit={buildFormSubmit({ onAction })} className="mx-auto w-full max-w-2xl py-10">
@@ -73,7 +83,7 @@ export const NewInsurance = ({
           </FieldLabel>
           <Select
             items={options}
-            name="insurance"
+            name={INSURANCE_PARAM}
             value={selected}
             onValueChange={(value: Nullable<string>) => setSelected(value)}
             required
