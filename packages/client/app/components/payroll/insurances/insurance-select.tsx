@@ -27,7 +27,7 @@ export const InsuranceSelect = ({
   }));
 
   return (
-    <Select items={items} value={value} onValueChange={onValueChange} required>
+    <Select items={items} name="insurance" value={value} onValueChange={onValueChange} required>
       <SelectTrigger id={id} className="w-full">
         <SelectValue />
       </SelectTrigger>

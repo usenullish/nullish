@@ -24,6 +24,7 @@ import {
   type ContributionRateSummary,
 } from "~/context/loaders/contracts";
 import { InsurancesService } from "~/lib/services/insurances+update.services";
+import { buildUseUpdateInsurancesAction } from "~/context/form/update-insurances.form";
 import { useNotify } from "~/kit/notifications/notify.hook";
 import { InsureSelection } from "~/components/payroll/insurances/insure-selection";
 import { RemoveSelection } from "~/components/payroll/insurances/remove-selection";
@@ -328,48 +329,35 @@ export const InsurancesGrid = ({
     return true;
   };
 
-  const updateSelection = async ({
-    contractKey,
-    insure,
-  }: {
-    contractKey: string;
-    insure: boolean;
-  }): Promise<boolean> => {
-    const contract = contracts.find(({ key }) => key === contractKey);
+  const insureAction = buildUseUpdateInsurancesAction({
+    contracts,
+    insurancesFor: (contract) =>
+      [...selected]
+        .filter(
+          (employmentId) => !saved.has(insuredKey({ employmentId, contractId: contract.key })),
+        )
+        .map((employmentId) => ({
+          action: InsuranceAction.INSURE as const,
+          employmentId,
+          organizationContributionRateId: contract.rateId,
+        })),
+  });
 
-    if (isNullish(contract)) {
-      return false;
-    }
+  const removeAction = buildUseUpdateInsurancesAction({
+    contracts,
+    insurancesFor: (contract) =>
+      [...selected]
+        .map((employmentId) => saved.get(insuredKey({ employmentId, contractId: contract.key })))
+        .filter(nonNullish)
+        .map((employmentContributionId) => ({
+          action: InsuranceAction.REMOVE as const,
+          employmentContributionId,
+        })),
+  });
 
-    const employmentIds = [...selected];
-
-    const insurances: UpdateInsurancesBody["insurances"] = insure
-      ? employmentIds
-          .filter(
-            (employmentId) => !saved.has(insuredKey({ employmentId, contractId: contract.key })),
-          )
-          .map((employmentId) => ({
-            action: InsuranceAction.INSURE as const,
-            employmentId,
-            organizationContributionRateId: contract.rateId,
-          }))
-      : employmentIds
-          .map((employmentId) => saved.get(insuredKey({ employmentId, contractId: contract.key })))
-          .filter(nonNullish)
-          .map((employmentContributionId) => ({
-            action: InsuranceAction.REMOVE as const,
-            employmentContributionId,
-          }));
-
-    if (!(await update(insurances))) {
-      return false;
-    }
-
-    forgetSelectionEdits(contract.key);
-
+  const onSelectionUpdated = async (contractKey: string) => {
+    forgetSelectionEdits(contractKey);
     await revalidate();
-
-    return true;
   };
 
   const discard = () => {
@@ -432,7 +420,8 @@ export const InsurancesGrid = ({
             open={insureOpen}
             onOpenChange={setInsureOpen}
             contracts={contracts}
-            onConfirm={(contractKey) => updateSelection({ contractKey, insure: true })}
+            action={insureAction}
+            onReady={onSelectionUpdated}
           />
 
           <RemoveSelection
@@ -440,7 +429,8 @@ export const InsurancesGrid = ({
             open={removeOpen}
             onOpenChange={setRemoveOpen}
             contracts={contracts}
-            onConfirm={(contractKey) => updateSelection({ contractKey, insure: false })}
+            action={removeAction}
+            onReady={onSelectionUpdated}
           />
         </div>
       </div>

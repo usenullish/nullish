@@ -1,4 +1,4 @@
-import { startTransition, useId, useState, type FormEvent } from "react";
+import { useActionState, useId, useState } from "react";
 import { Button } from "~/ui/components/button";
 import {
   Dialog,
@@ -13,47 +13,49 @@ import { Field, FieldGroup, FieldLabel } from "~/ui/components/field";
 import { InsuranceSelect } from "~/components/payroll/insurances/insurance-select";
 import type { Contract } from "~/context/loaders/contracts";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { type FormState, INIT_FORM_STATE, type UseActionStateFn } from "~/context/form/form";
+import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { buildFormSubmit } from "~/kit/utils/form.utils";
 
 export const RemoveSelection = ({
   empty,
   contracts,
   open,
   onOpenChange,
-  onConfirm,
+  action,
+  onReady,
 }: {
   empty: boolean;
   contracts: Contract[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onConfirm: (contractKey: string) => Promise<boolean>;
+  action: UseActionStateFn;
+  onReady: (contractKey: string) => Promise<void>;
 }) => {
   const { i18n } = useI18n();
   const insuranceId = useId();
   const [contractKey, setContractKey] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
 
-  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const updateAction = useActionWithNotifyError({
+    action,
+    errorMsg: i18n.insurances.toast.save_error,
+  });
 
-    if (contractKey === null) {
-      return;
-    }
+  const [, onAction, pending] = useActionState<FormState, FormData>(async (prevState, formData) => {
+    const state = await updateAction(prevState, formData);
 
-    startTransition(() => setPending(true));
-
-    const confirmed = await onConfirm(contractKey);
-
-    startTransition(() => setPending(false));
-
-    if (confirmed) {
+    if (state.name === "ready" && contractKey !== null) {
+      await onReady(contractKey);
       onOpenChange(false);
     }
-  };
+
+    return state;
+  }, INIT_FORM_STATE);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
-        <form onSubmit={(event) => void onSubmit(event)}>
+        <form onSubmit={buildFormSubmit({ onAction })}>
           <FieldGroup>
             <DialogHeader>
               <DialogTitle>{i18n.insurances.text.remove_title}</DialogTitle>
