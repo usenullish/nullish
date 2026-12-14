@@ -2162,7 +2162,8 @@
       "missing_title": "Manca qualcuno a {month}?",
       "rates_title": "Quali tassi di cambio si applicano?",
       "delete_title": "Eliminare {month}?",
-      "delete_description": "Il mese e le sue buste paga in bozza vengono eliminati. Un mese con una busta paga emessa non può essere eliminato. Questa azione è irreversibile."
+      "delete_description": "Il mese e le sue buste paga in bozza vengono eliminati. Un mese con una busta paga emessa non può essere eliminato. Questa azione è irreversibile.",
+      "details": "Dettagli della busta paga"
     },
     "action": {
       "create": "Genera le buste paga",

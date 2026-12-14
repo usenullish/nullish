@@ -1940,6 +1940,7 @@ const I18nPayslipsSchema = z.strictObject({
     rates_title: z.string(),
     delete_title: z.string(),
     delete_description: z.string(),
+    details: z.string(),
   }),
   action: z.strictObject({
     create: z.string(),

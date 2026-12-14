@@ -11,6 +11,7 @@ import {
 import { Badge } from "~/ui/components/badge";
 import { Amount } from "~/components/core/amount";
 import { SortableHeader } from "~/components/core/sortable-header";
+import { PayslipActions } from "~/components/payroll/payslips/payslip-actions";
 import { useFormatDate } from "~/kit/format/date.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
 
@@ -32,13 +33,14 @@ export const PayslipsTable = ({
           <TableHead className="text-right">{i18n.payslips.label.gross}</TableHead>
           <TableHead className="text-right">{i18n.payslips.label.to_pay}</TableHead>
           <SortableHeader field="status" label={i18n.core.label.status} />
+          <TableHead className="w-px" />
         </TableRow>
       </TableHeader>
 
       <TableBody>
         {payslipSummaries.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={6} className="text-muted-foreground">
+            <TableCell colSpan={7} className="text-muted-foreground">
               {i18n.payslips.text.empty}
             </TableCell>
           </TableRow>
@@ -62,6 +64,9 @@ export const PayslipsTable = ({
                 <Badge variant={payslip.status === PayslipStatus.DRAFT ? "outline" : "secondary"}>
                   {i18n.payslips.status[payslip.status]}
                 </Badge>
+              </TableCell>
+              <TableCell className="w-px">
+                <PayslipActions payslip={payslip} />
               </TableCell>
             </TableRow>
           ))

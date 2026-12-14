@@ -2162,7 +2162,8 @@
       "missing_title": "Quelqu'un a été oublié en {month} ?",
       "rates_title": "Quels taux de change s'appliquent ?",
       "delete_title": "Supprimer {month} ?",
-      "delete_description": "Le mois et ses décomptes de salaire en brouillon sont supprimés. Un mois avec un décompte de salaire émis ne peut pas être supprimé. Cette action est irréversible."
+      "delete_description": "Le mois et ses décomptes de salaire en brouillon sont supprimés. Un mois avec un décompte de salaire émis ne peut pas être supprimé. Cette action est irréversible.",
+      "details": "Détails du décompte de salaire"
     },
     "action": {
       "create": "Générer les décomptes de salaire",

@@ -5,6 +5,7 @@ import type { Cookie } from "~/lib/schemas/cookie";
 import { API_URL } from "~/env";
 import { assertNotEmptyString } from "@usenullish/nullish-common";
 import type { ApiBatchesGetByIdArgs } from "~/lib/api/_batches";
+import type { ApiPayslipsGetByIdArgs } from "~/lib/api/_payslips";
 
 export class ApiBatchesPayslipSummariesSsr extends ApiSsr {
   static create(args: { cookie: Cookie }): ApiBatchesPayslipSummariesSsr {
@@ -40,5 +41,26 @@ export class ApiBatchesPayslipSummariesSsr extends ApiSsr {
     return ApiSchema.PayslipSummaries.GetPayslipSummariesResponseSchema.parse(
       await response.json(),
     );
+  };
+
+  getById = async ({
+    id,
+  }: ApiPayslipsGetByIdArgs): Promise<
+    Api["PayslipSummaries"]["Client"]["GetPayslipSummaryResponse"]
+  > => {
+    const response = await fetch(`${this.apiUrl}/payroll/payslip-summaries/${id}`, {
+      headers: {
+        ...this.cookieHeader(),
+      },
+    });
+
+    if (!response.ok) {
+      return await this.throwError({
+        response,
+        message: `Cannot get /payroll/payslip-summaries/${id}`,
+      });
+    }
+
+    return ApiSchema.PayslipSummaries.GetPayslipSummaryResponseSchema.parse(await response.json());
   };
 }

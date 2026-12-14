@@ -2162,7 +2162,8 @@
       "missing_title": "Anyone left out in {month}?",
       "rates_title": "Which exchange rates apply?",
       "delete_title": "Delete {month}?",
-      "delete_description": "The month and its draft payslips are deleted. A month with an issued payslip cannot be deleted. This action is irreversible."
+      "delete_description": "The month and its draft payslips are deleted. A month with an issued payslip cannot be deleted. This action is irreversible.",
+      "details": "Payslip details"
     },
     "action": {
       "create": "Generate payslips",
