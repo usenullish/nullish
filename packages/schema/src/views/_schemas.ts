@@ -5,6 +5,7 @@ import * as IncomeStatementView from "./schemas/ledger/income-statement";
 import * as EmployeeAgesView from "./schemas/payroll/employee-ages";
 import * as PayslipStatutoryScopeView from "./schemas/payroll/payslip-statutory-scope";
 import * as PayslipContributionsView from "./schemas/payroll/payslip-contributions";
+import * as PayslipLinesContributionsView from "./schemas/payroll/payslip-lines-contributions";
 
 const ViewsSchema = {
   Core: {
@@ -19,6 +20,7 @@ const ViewsSchema = {
     EmployeeAgesView,
     PayslipStatutoryScopeView,
     PayslipContributionsView,
+    PayslipLinesContributionsView,
   },
 };
 

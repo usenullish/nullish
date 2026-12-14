@@ -1,7 +1,6 @@
-import type { Nullable } from "@usenullish/nullish-common";
-import { and, eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import type { AnyPgColumn, QueryBuilder } from "drizzle-orm/pg-core";
-import { ContributionAmountMethod, PayslipContributionType } from "../../constants/contributions";
+import { PayslipContributionType } from "../../constants/contributions";
 import {
   IndividualContributionAmountsSchema,
   OrganizationContributionRatesSchema,
@@ -13,34 +12,21 @@ import {
   StatutoryAdminCostRatesSchema,
   StatutoryContributionRatesSchema,
 } from "../../schemas";
-import { orgSubscriptionIsValid, userBelongsToOrg } from "../../schemas/_policies";
 import { castText } from "../../_sql";
+import {
+  amountMethod,
+  base,
+  noAmountMethod,
+  noBase,
+  noRate,
+  rate,
+  userBelongsToValidOrg,
+} from "./_payslip";
 
 const contributionType = (type: PayslipContributionType) =>
   castText<PayslipContributionType>(type).as("type");
 
 const contribution = (column: AnyPgColumn) => castText(column).as("contribution");
-
-const amountMethod = (column: AnyPgColumn) =>
-  castText<Nullable<ContributionAmountMethod>>(column).as("amount_method");
-const noAmountMethod = () =>
-  castText<Nullable<ContributionAmountMethod>>(sql`NULL`).as("amount_method");
-
-type Rate = (typeof StatutoryContributionRatesSchema.$inferSelect)["rate"];
-type Base = (typeof PayslipStatutoryContributionsSchema.$inferSelect)["base"];
-
-const rate = (column: AnyPgColumn) =>
-  sql<Nullable<Rate>>`${column}`.mapWith(StatutoryContributionRatesSchema.rate).as("rate");
-const noRate = () =>
-  sql<Nullable<Rate>>`NULL::numeric`.mapWith(StatutoryContributionRatesSchema.rate).as("rate");
-
-const base = (column: AnyPgColumn) =>
-  sql<Nullable<Base>>`${column}`.mapWith(PayslipStatutoryContributionsSchema.base).as("base");
-const noBase = () =>
-  sql<Nullable<Base>>`NULL::numeric`.mapWith(PayslipStatutoryContributionsSchema.base).as("base");
-
-const userBelongsToValidOrg = (organizationId: AnyPgColumn) =>
-  and(userBelongsToOrg({ organizationId }), orgSubscriptionIsValid({ organizationId }));
 
 const statutorySelect = (qb: QueryBuilder) =>
   qb

@@ -5,6 +5,7 @@ import * as IncomeStatementView from "./views/ledger/income-statement";
 import * as EmployeeAgesView from "./views/payroll/employee-ages";
 import * as PayslipStatutoryScopeView from "./views/payroll/payslip-statutory-scope";
 import * as PayslipContributionsView from "./views/payroll/payslip-contributions";
+import * as PayslipLinesContributionsView from "./views/payroll/payslip-lines-contributions";
 
 const DbView = {
   Core: {
@@ -19,6 +20,7 @@ const DbView = {
     EmployeeAges: EmployeeAgesView,
     PayslipStatutoryScope: PayslipStatutoryScopeView,
     PayslipContributions: PayslipContributionsView,
+    PayslipLinesContributions: PayslipLinesContributionsView,
   },
 };
 

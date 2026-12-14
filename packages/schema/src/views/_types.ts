@@ -34,6 +34,11 @@ interface Views {
         typeof ViewsSchema.Payroll.PayslipContributionsView.SelectPayslipContributionsView
       >;
     };
+    PayslipLinesContributions: {
+      Select: z.infer<
+        typeof ViewsSchema.Payroll.PayslipLinesContributionsView.SelectPayslipLinesContributionsView
+      >;
+    };
   };
 }
 
