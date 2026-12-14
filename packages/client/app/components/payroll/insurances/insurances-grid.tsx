@@ -18,15 +18,12 @@ import { Button } from "~/ui/components/button";
 import { Checkbox } from "~/ui/components/checkbox";
 import { EmployeeAvatar } from "~/components/payroll/employees/employee-avatar";
 import { useInsuranceLabel } from "~/components/payroll/employees/insurances/_insurance-label.hooks";
-import {
-  contractKey,
-  contractsFromRates,
-  type ContributionRateSummary,
-} from "~/context/loaders/contracts";
 import { InsurancesService } from "~/lib/services/insurances+update.services";
 import {
   buildUseInsureSelectionAction,
   buildUseRemoveSelectionAction,
+  type InsuranceWithRates,
+  isContributionOf,
 } from "~/context/form/update-insurances.form";
 import { useNotify } from "~/kit/notifications/notify.hook";
 import { InsureSelection } from "~/components/payroll/insurances/insure-selection";
@@ -55,24 +52,37 @@ type IndividualContributionAmount =
 type CellPosition = { row: number; col: number };
 
 const SELECT_COL = 0;
-const FIRST_CONTRACT_COL = 1;
+const FIRST_INSURANCE_COL = 1;
 
 const cellId = ({ row, col }: CellPosition): string => `insurances-cell-${row}-${col}`;
 
-const insuredKey = ({ employmentId, contractId }: { employmentId: string; contractId: string }) =>
-  `${employmentId}|${contractId}`;
+const insuredKey = ({
+  employmentId,
+  insuranceKey,
+}: {
+  employmentId: string;
+  insuranceKey: string;
+}) => `${employmentId}|${insuranceKey}`;
 
-const employmentContributionIdsFromSummaries = (
-  summaries: InsuranceSummary[],
-): Map<string, InsuranceSummary["contributions"][number]["id"]> =>
+const employmentContributionIdsFromSummaries = ({
+  summaries,
+  insurances,
+}: {
+  summaries: InsuranceSummary[];
+  insurances: InsuranceWithRates[];
+}): Map<string, InsuranceSummary["contributions"][number]["id"]> =>
   new Map(
     summaries.flatMap(({ employment, contributions }) =>
-      contributions.map(
-        (contribution) =>
-          [
-            insuredKey({ employmentId: employment.id, contractId: contractKey(contribution) }),
-            contribution.id,
-          ] as const,
+      insurances.flatMap((insurance) =>
+        contributions
+          .filter((contribution) => isContributionOf({ contribution, insurance }))
+          .map(
+            ({ id }) =>
+              [
+                insuredKey({ employmentId: employment.id, insuranceKey: insurance.key }),
+                id,
+              ] as const,
+          ),
       ),
     ),
   );
@@ -81,11 +91,11 @@ const formatRate = (rate: number): string => `${rate}%`;
 
 export const InsurancesGrid = ({
   summaries,
-  rates,
+  insurances,
   validOn,
 }: {
   summaries: InsuranceSummary[];
-  rates: ContributionRateSummary[];
+  insurances: InsuranceWithRates[];
   validOn: string;
 }) => {
   const { i18n } = useI18n();
@@ -94,12 +104,11 @@ export const InsurancesGrid = ({
   const currencies = useCurrencies();
   const formatAmount = useFormatAmount();
   const insuranceLabel = useInsuranceLabel();
-  const contracts = contractsFromRates({ rates, validOn: new Date(validOn) });
-  const saved = employmentContributionIdsFromSummaries(summaries);
+  const saved = employmentContributionIdsFromSummaries({ summaries, insurances });
   const [edits, setEdits] = useState(() => new Map<string, boolean>());
   const [pending, setPending] = useState(false);
   const [selected, setSelected] = useState(() => new Set<string>());
-  const [active, setActive] = useState<CellPosition>({ row: 0, col: FIRST_CONTRACT_COL });
+  const [active, setActive] = useState<CellPosition>({ row: 0, col: FIRST_INSURANCE_COL });
   const [anchorRow, setAnchorRow] = useState(0);
   const organization = useOrganization();
   const navigate = useNavigate();
@@ -132,7 +141,7 @@ export const InsurancesGrid = ({
 
   const rows = summaries;
 
-  const PENSION_COL = FIRST_CONTRACT_COL + contracts.length;
+  const PENSION_COL = FIRST_INSURANCE_COL + insurances.length;
   const LAST_COL = PENSION_COL;
 
   const lastRow = rows.length - 1;
@@ -144,13 +153,13 @@ export const InsurancesGrid = ({
 
   const toggleInsured = ({
     employmentId,
-    contractId,
+    insuranceKey,
   }: {
     employmentId: string;
-    contractId: string;
+    insuranceKey: string;
   }) =>
     setEdits((current) => {
-      const key = insuredKey({ employmentId, contractId });
+      const key = insuredKey({ employmentId, insuranceKey });
       return new Map(current).set(key, !(current.get(key) ?? saved.has(key)));
     });
 
@@ -170,11 +179,11 @@ export const InsurancesGrid = ({
     setSelected(new Set(rows.slice(start, end + 1).map(({ employment: { id } }) => id)));
   };
 
-  const forgetSelectionEdits = (contractId: string) =>
+  const forgetSelectionEdits = (insuranceKey: string) =>
     setEdits((current) => {
       const next = new Map(current);
       for (const employmentId of selected) {
-        next.delete(insuredKey({ employmentId, contractId }));
+        next.delete(insuredKey({ employmentId, insuranceKey }));
       }
       return next;
     });
@@ -196,9 +205,9 @@ export const InsurancesGrid = ({
       return;
     }
 
-    const contract = contracts[col - FIRST_CONTRACT_COL];
-    if (contract !== undefined) {
-      toggleInsured({ employmentId: summary.employment.id, contractId: contract.key });
+    const insurance = insurances[col - FIRST_INSURANCE_COL];
+    if (insurance !== undefined) {
+      toggleInsured({ employmentId: summary.employment.id, insuranceKey: insurance.key });
     }
   };
 
@@ -290,11 +299,11 @@ export const InsurancesGrid = ({
   const changes = toInsure.length + toRemove.length;
 
   const save = async () => {
-    const insurances: UpdateInsurancesBody["insurances"] = [
+    const values: UpdateInsurancesBody["insurances"] = [
       ...rows.flatMap(({ employment }) =>
-        contracts
+        insurances
           .filter(({ key }) =>
-            toInsure.includes(insuredKey({ employmentId: employment.id, contractId: key })),
+            toInsure.includes(insuredKey({ employmentId: employment.id, insuranceKey: key })),
           )
           .map(({ rateId }) => ({
             action: InsuranceAction.INSURE as const,
@@ -310,7 +319,7 @@ export const InsurancesGrid = ({
 
     startTransition(() => setPending(true));
 
-    if (await update(insurances)) {
+    if (await update(values)) {
       await revalidate();
     }
 
@@ -334,12 +343,12 @@ export const InsurancesGrid = ({
 
   const selectedSummaries = rows.filter(({ employment }) => selected.has(employment.id));
 
-  const insureAction = buildUseInsureSelectionAction({ contracts, summaries: selectedSummaries });
+  const insureAction = buildUseInsureSelectionAction({ insurances, summaries: selectedSummaries });
 
-  const removeAction = buildUseRemoveSelectionAction({ summaries: selectedSummaries });
+  const removeAction = buildUseRemoveSelectionAction({ insurances, summaries: selectedSummaries });
 
-  const onSelectionUpdated = async (contractKey: string) => {
-    forgetSelectionEdits(contractKey);
+  const onSelectionUpdated = async (insuranceKey: string) => {
+    forgetSelectionEdits(insuranceKey);
     await revalidate();
   };
 
@@ -402,7 +411,7 @@ export const InsurancesGrid = ({
             empty={selected.size === 0}
             open={insureOpen}
             onOpenChange={setInsureOpen}
-            contracts={contracts}
+            insurances={insurances}
             action={insureAction}
             onReady={onSelectionUpdated}
           />
@@ -411,7 +420,7 @@ export const InsurancesGrid = ({
             empty={selected.size === 0}
             open={removeOpen}
             onOpenChange={setRemoveOpen}
-            contracts={contracts}
+            insurances={insurances}
             action={removeAction}
             onReady={onSelectionUpdated}
           />
@@ -437,14 +446,14 @@ export const InsurancesGrid = ({
               <TableHead className="sticky left-10 z-20 min-w-44 bg-background">
                 {i18n.insurances.label.employee}
               </TableHead>
-              {contracts.map((contract) => (
+              {insurances.map((insurance) => (
                 <TableHead
-                  key={contract.key}
+                  key={insurance.key}
                   className="h-auto min-w-28 border-l py-2 text-center whitespace-normal"
                 >
-                  <div>{insuranceLabel(contract)}</div>
+                  <div>{insuranceLabel(insurance)}</div>
                   <div className="font-normal text-muted-foreground">
-                    {contract.rates.map(({ rate }) => formatRate(rate)).join(" / ")}
+                    {insurance.rates.map(({ rate }) => formatRate(rate)).join(" / ")}
                   </div>
                 </TableHead>
               ))}
@@ -483,18 +492,18 @@ export const InsurancesGrid = ({
                     </div>
                   </TableCell>
 
-                  {contracts.map((contract, index) => {
+                  {insurances.map((insurance, index) => {
                     const key = insuredKey({
                       employmentId: employment.id,
-                      contractId: contract.key,
+                      insuranceKey: insurance.key,
                     });
                     const checked = edits.get(key) ?? saved.has(key);
-                    const position = { row, col: FIRST_CONTRACT_COL + index };
+                    const position = { row, col: FIRST_INSURANCE_COL + index };
                     const changed = checked !== saved.has(key);
 
                     return (
                       <TableCell
-                        key={contract.key}
+                        key={insurance.key}
                         {...cellProps(position)}
                         aria-checked={checked}
                         className={cn(

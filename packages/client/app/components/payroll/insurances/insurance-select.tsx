@@ -5,25 +5,25 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/ui/components/select";
-import type { Contract } from "~/context/loaders/contracts";
+import type { InsuranceWithRates } from "~/context/form/update-insurances.form";
 import { useInsuranceLabel } from "~/components/payroll/employees/insurances/_insurance-label.hooks";
 
 export const InsuranceSelect = ({
   id,
-  contracts,
+  insurances,
   value,
   onValueChange,
 }: {
   id: string;
-  contracts: Contract[];
+  insurances: InsuranceWithRates[];
   value: string | null;
   onValueChange: (value: string | null) => void;
 }) => {
   const insuranceLabel = useInsuranceLabel();
 
-  const items = contracts.map((contract) => ({
-    value: contract.key,
-    label: insuranceLabel(contract),
+  const items = insurances.map((insurance) => ({
+    value: insurance.key,
+    label: insuranceLabel(insurance),
   }));
 
   return (

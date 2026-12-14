@@ -18,8 +18,10 @@ type ContributionRateSummary =
 
 const CONTRIBUTIONS_ORDER = Object.values(OrganizationContribution);
 
-const insuranceKey = ({ contribution, code }: Pick<Insurance, "contribution" | "code">): string =>
-  `${contribution}:${code ?? ""}`;
+export const insuranceKey = ({
+  contribution,
+  code,
+}: Pick<Insurance, "contribution" | "code">): string => `${contribution}:${code ?? ""}`;
 
 const insurancesFromRates = (rates: ContributionRateSummary[]): Insurance[] =>
   rates

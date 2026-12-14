@@ -11,7 +11,7 @@ import {
 } from "~/ui/components/dialog";
 import { Field, FieldGroup, FieldLabel } from "~/ui/components/field";
 import { InsuranceSelect } from "~/components/payroll/insurances/insurance-select";
-import type { Contract } from "~/context/loaders/contracts";
+import type { InsuranceWithRates } from "~/context/form/update-insurances.form";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { type FormState, INIT_FORM_STATE, type UseActionStateFn } from "~/context/form/form";
 import { useActionWithNotifyError } from "~/kit/data/form.hooks";
@@ -19,22 +19,22 @@ import { buildFormSubmit } from "~/kit/utils/form.utils";
 
 export const RemoveSelection = ({
   empty,
-  contracts,
+  insurances,
   open,
   onOpenChange,
   action,
   onReady,
 }: {
   empty: boolean;
-  contracts: Contract[];
+  insurances: InsuranceWithRates[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
   action: UseActionStateFn;
-  onReady: (contractKey: string) => Promise<void>;
+  onReady: (insuranceKey: string) => Promise<void>;
 }) => {
   const { i18n } = useI18n();
   const insuranceId = useId();
-  const [contractKey, setContractKey] = useState<string | null>(null);
+  const [insuranceKey, setInsuranceKey] = useState<string | null>(null);
 
   const updateAction = useActionWithNotifyError({
     action,
@@ -44,8 +44,8 @@ export const RemoveSelection = ({
   const [, onAction, pending] = useActionState<FormState, FormData>(async (prevState, formData) => {
     const state = await updateAction(prevState, formData);
 
-    if (state.name === "ready" && contractKey !== null) {
-      await onReady(contractKey);
+    if (state.name === "ready" && insuranceKey !== null) {
+      await onReady(insuranceKey);
       onOpenChange(false);
     }
 
@@ -73,9 +73,9 @@ export const RemoveSelection = ({
                 </FieldLabel>
                 <InsuranceSelect
                   id={insuranceId}
-                  contracts={contracts}
-                  value={contractKey}
-                  onValueChange={setContractKey}
+                  insurances={insurances}
+                  value={insuranceKey}
+                  onValueChange={setInsuranceKey}
                 />
               </Field>
             )}
