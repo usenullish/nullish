@@ -1626,6 +1626,24 @@ interface Api {
       GetPayslipLinesResponse: z.infer<typeof ApiSchema.PayslipLines.GetPayslipLinesResponseSchema>;
     };
   };
+  PayslipLineContributionSummaries: {
+    Server: {
+      GetPayslipLineContributionSummariesResponse: z.input<
+        typeof ApiSchema.PayslipLineContributionSummaries.GetPayslipLineContributionSummariesResponseSchema
+      >;
+    };
+    Client: {
+      GetPayslipLineContributionSummariesFilters: z.infer<
+        typeof ApiSchema.PayslipLineContributionSummaries.GetPayslipLineContributionSummariesFiltersQuerySchema
+      >;
+      PayslipLineContributionSummary: z.infer<
+        typeof ApiSchema.PayslipLineContributionSummaries.PayslipLineContributionSummarySchema
+      >;
+      GetPayslipLineContributionSummariesResponse: z.infer<
+        typeof ApiSchema.PayslipLineContributionSummaries.GetPayslipLineContributionSummariesResponseSchema
+      >;
+    };
+  };
   BatchesDrafts: {
     Server: {
       DraftPayslipsResponse: z.input<typeof ApiSchema.BatchesDrafts.DraftPayslipsResponseSchema>;
