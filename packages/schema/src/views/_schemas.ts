@@ -4,6 +4,7 @@ import * as BalanceSheetView from "./schemas/ledger/balance-sheet";
 import * as IncomeStatementView from "./schemas/ledger/income-statement";
 import * as EmployeeAgesView from "./schemas/payroll/employee-ages";
 import * as PayslipStatutoryScopeView from "./schemas/payroll/payslip-statutory-scope";
+import * as PayslipContributionsView from "./schemas/payroll/payslip-contributions";
 
 const ViewsSchema = {
   Core: {
@@ -17,6 +18,7 @@ const ViewsSchema = {
   Payroll: {
     EmployeeAgesView,
     PayslipStatutoryScopeView,
+    PayslipContributionsView,
   },
 };
 
