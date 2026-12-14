@@ -50,8 +50,9 @@ export const NewEmployeeBankRelation = ({
     return (
       <Navigate
         {...(redirectTo ?? {
-          to: PayrollPath.create({ organizationId }).to({
-            path: `/employees/${employeeId}/bank-relations`,
+          to: PayrollPath.create({ organizationId }).toEmployee({
+            employeeId: employeeId,
+            path: `/bank-relations`,
           }),
         })}
       />

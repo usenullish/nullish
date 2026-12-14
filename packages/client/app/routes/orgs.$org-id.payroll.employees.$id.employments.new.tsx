@@ -10,8 +10,9 @@ export const handle: RouteHandle = {
   permission: { write: true },
   breadcrumb: {
     back: ({ organizationId, params }) =>
-      PayrollPath.create({ organizationId }).to({
-        path: `/employees/${params.id ?? ""}/employments`,
+      PayrollPath.create({ organizationId }).toEmployee({
+        employeeId: params.id ?? "",
+        path: `/employments`,
       }),
     label: ({ i18n }) => i18n.employments.action.add,
   },

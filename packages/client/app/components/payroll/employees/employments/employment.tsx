@@ -30,8 +30,9 @@ export const Employment = ({
   const [deleteOpen, setDeleteOpen] = useState(false);
 
   const employeePath = (path: `/${string}`) =>
-    PayrollPath.create({ organizationId: organization.id }).to({
-      path: `/employees/${employee.id}${path}`,
+    PayrollPath.create({ organizationId: organization.id }).toEmployee({
+      employeeId: employee.id,
+      path,
     });
 
   const newButton = (

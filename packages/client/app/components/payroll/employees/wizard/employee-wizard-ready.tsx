@@ -35,7 +35,6 @@ export const EmployeeWizardReady = ({
   const { i18n } = useI18n();
 
   const payrollPath = PayrollPath.create({ organizationId });
-  const employeePath = `/employees/${employee.id}` as const;
 
   const withName = (text: string): string =>
     replacePlaceholders(text, { "{name}": employee.firstName });
@@ -44,21 +43,21 @@ export const EmployeeWizardReady = ({
     key: "employment",
     icon: Briefcase,
     label: i18n.employees.wizard.ready_employment_title,
-    to: payrollPath.to({ path: `${employeePath}/employments/new` }),
+    to: payrollPath.toEmployee({ employeeId: employee.id, path: "/employments/new" }),
   };
 
   const wages: ReadyAction = {
     key: "wages",
     icon: Banknote,
     label: i18n.employees.wizard.ready_wages_title,
-    to: payrollPath.to({ path: `${employeePath}/wages/new` }),
+    to: payrollPath.toEmployee({ employeeId: employee.id, path: "/wages/new" }),
   };
 
   const insurances: ReadyAction = {
     key: "insurances",
     icon: ShieldCheck,
     label: i18n.employees.wizard.ready_insurances_title,
-    to: payrollPath.to({ path: `${employeePath}/insurances` }),
+    to: payrollPath.toEmployee({ employeeId: employee.id, path: "/insurances" }),
   };
 
   const todos: ReadyAction[] = !hasEmployment
@@ -73,7 +72,7 @@ export const EmployeeWizardReady = ({
       key: "open",
       icon: User,
       label: withName(i18n.employees.wizard.open),
-      to: payrollPath.to({ path: employeePath }),
+      to: payrollPath.toEmployee({ employeeId: employee.id }),
     },
     {
       key: "add_another",

@@ -24,6 +24,7 @@ import type { I18n } from "~/kit/i18n/i18n";
 
 type OrganizationId = Api["Organizations"]["Client"]["Organization"]["id"];
 type ConversationId = Api["Conversations"]["Client"]["Conversation"]["id"];
+type EmployeeId = Api["Employees"]["Client"]["Employee"]["id"];
 
 export type RelativePath = "" | `/${string}`;
 
@@ -250,6 +251,14 @@ export class AccountingPath extends OrganizationPath {
 export class PayrollPath extends OrganizationPath {
   protected constructor({ organizationId }: { organizationId: OrganizationId }) {
     super({ organizationId, subPath: "/payroll" });
+  }
+
+  static override create(args: { organizationId: OrganizationId }): PayrollPath {
+    return new this(args);
+  }
+
+  toEmployee({ employeeId, path = "" }: { employeeId: EmployeeId; path?: RelativePath }): string {
+    return this.to({ path: `/employees/${employeeId}${path}` });
   }
 }
 
