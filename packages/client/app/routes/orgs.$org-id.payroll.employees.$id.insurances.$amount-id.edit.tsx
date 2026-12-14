@@ -12,8 +12,9 @@ export const handle: RouteHandle = {
   permission: { write: true },
   breadcrumb: {
     back: ({ organizationId, params }) =>
-      PayrollPath.create({ organizationId }).to({
-        path: `/employees/${params.id ?? ""}/insurances`,
+      PayrollPath.create({ organizationId }).toEmployee({
+        employeeId: params.id ?? "",
+        path: `/insurances`,
       }),
     label: ({ i18n }) => i18n.insurances.text.edit_title,
   },
@@ -31,8 +32,9 @@ const IndividualContributionAmountEditPage = ({ loaderData }: Route.ComponentPro
   const organization = useOrganization();
   const employee = useEmployee();
 
-  const insurancesPath = PayrollPath.create({ organizationId: organization.id }).to({
-    path: `/employees/${employee.id}/insurances`,
+  const insurancesPath = PayrollPath.create({ organizationId: organization.id }).toEmployee({
+    employeeId: employee.id,
+    path: `/insurances`,
   });
 
   const amount = loaderData.amount?.amount;

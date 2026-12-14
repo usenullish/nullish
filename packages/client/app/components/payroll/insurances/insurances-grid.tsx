@@ -123,13 +123,13 @@ export const InsurancesGrid = ({
   const pensionPath = ({ employee, amounts }: InsuranceSummary) => {
     const [amount, ...others] = amounts;
 
-    // TODO: hardcoded path
-    return PayrollPath.create({ organizationId: organization.id }).to({
+    return PayrollPath.create({ organizationId: organization.id }).toEmployee({
+      employeeId: employee.id,
       path: isNullish(amount)
-        ? `/employees/${employee.id}/insurances/new?${INSURANCE_PARAM}=${PENSION_INSURANCE}`
+        ? `/insurances/new?${INSURANCE_PARAM}=${PENSION_INSURANCE}`
         : others.length === 0
-          ? `/employees/${employee.id}/insurances/${amount.id}/edit`
-          : `/employees/${employee.id}/insurances`,
+          ? `/insurances/${amount.id}/edit`
+          : "/insurances",
     });
   };
 

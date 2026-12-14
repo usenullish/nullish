@@ -13,8 +13,9 @@ export const handle: RouteHandle = {
   permission: { write: true },
   breadcrumb: {
     back: ({ organizationId, params }) =>
-      PayrollPath.create({ organizationId }).to({
-        path: `/employees/${params.id ?? ""}/insurances`,
+      PayrollPath.create({ organizationId }).toEmployee({
+        employeeId: params.id ?? "",
+        path: `/insurances`,
       }),
     label: ({ i18n }) => i18n.insurances.action.add,
   },
@@ -30,8 +31,9 @@ const NewInsurancePage = ({ loaderData }: Route.ComponentProps) => {
   const employee = useEmployee();
   const [searchParams] = useSearchParams();
 
-  const insurancesPath = PayrollPath.create({ organizationId: organization.id }).to({
-    path: `/employees/${employee.id}/insurances`,
+  const insurancesPath = PayrollPath.create({ organizationId: organization.id }).toEmployee({
+    employeeId: employee.id,
+    path: `/insurances`,
   });
 
   const { employment, insurances } = loaderData;

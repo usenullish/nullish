@@ -33,9 +33,7 @@ export const EmployeeEdit = ({
         await revalidate();
 
         await navigateBack({
-          fallback: PayrollPath.create({ organizationId }).to({
-            path: `/employees/${employee.id}`,
-          }),
+          fallback: PayrollPath.create({ organizationId }).toEmployee({ employeeId: employee.id }),
         });
       }
 

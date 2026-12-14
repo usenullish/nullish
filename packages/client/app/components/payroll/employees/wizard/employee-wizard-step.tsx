@@ -22,7 +22,10 @@ export const employeeWizardPath = ({
   employeeId: NonNullable<Api["Employees"]["Client"]["GetEmployeeResponse"]["employee"]>["id"];
   step: Exclude<EmployeeWizardStepKey, "employee"> | "ready";
 }): string =>
-  PayrollPath.create({ organizationId }).to({ path: `/employees/${employeeId}/setup/${step}` });
+  PayrollPath.create({ organizationId }).toEmployee({
+    employeeId: employeeId,
+    path: `/setup/${step}`,
+  });
 
 export const employeesPath = ({ organizationId }: { organizationId: OrganizationId }): string =>
   PayrollPath.create({ organizationId }).to({ path: "/employees" });

@@ -22,8 +22,9 @@ export const Exemptions = ({
   const employee = useEmployee();
 
   const employeePath = (path: `/${string}`) =>
-    PayrollPath.create({ organizationId: organization.id }).to({
-      path: `/employees/${employee.id}${path}`,
+    PayrollPath.create({ organizationId: organization.id }).toEmployee({
+      employeeId: employee.id,
+      path,
     });
 
   if (isNullish(employment)) {

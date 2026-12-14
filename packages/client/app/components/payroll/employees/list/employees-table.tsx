@@ -24,7 +24,7 @@ export const EmployeesTable = ({
   const organization = useOrganization();
 
   const employeePath = (id: string) =>
-    PayrollPath.create({ organizationId: organization.id }).to({ path: `/employees/${id}` });
+    PayrollPath.create({ organizationId: organization.id }).toEmployee({ employeeId: id });
 
   return (
     <Table>

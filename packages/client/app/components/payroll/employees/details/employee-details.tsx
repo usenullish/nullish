@@ -86,7 +86,9 @@ export const EmployeeDetails = ({
             <Button
               variant="outline"
               nativeButton={false}
-              render={<Link to={payrollPath.to({ path: `/employees/${employee.id}/edit` })} />}
+              render={
+                <Link to={payrollPath.toEmployee({ employeeId: employee.id, path: `/edit` })} />
+              }
             >
               {i18n.core.action.edit}
             </Button>

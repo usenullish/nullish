@@ -30,8 +30,9 @@ export const ExemptionWaiverActions = ({
           <DropdownMenuItem
             render={
               <Link
-                to={PayrollPath.create({ organizationId: organization.id }).to({
-                  path: `/employees/${employee.id}/exemptions/${waiver.id}`,
+                to={PayrollPath.create({ organizationId: organization.id }).toEmployee({
+                  employeeId: employee.id,
+                  path: `/exemptions/${waiver.id}`,
                 })}
               />
             }
