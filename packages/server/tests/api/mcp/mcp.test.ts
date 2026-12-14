@@ -125,6 +125,7 @@ const EXPECTED_TOOLS = [
   "get_employee",
   "list_employee_summaries",
   "list_insurance_summaries",
+  "update_insurances",
   "create_employee",
   "update_employee",
   "delete_employee",

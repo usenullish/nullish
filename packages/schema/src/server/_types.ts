@@ -659,6 +659,16 @@ interface Api {
       >;
     };
   };
+  InsurancesUpdate: {
+    Client: {
+      UpdateInsurancesBody: z.infer<
+        typeof ApiSchema.InsurancesUpdate.UpdateInsurancesRequestSchema
+      >;
+      UpdateInsurancesResponse: z.infer<
+        typeof ApiSchema.InsurancesUpdate.UpdateInsurancesResponseSchema
+      >;
+    };
+  };
   Employees: {
     Server: {
       GetEmployeesResponse: z.input<typeof ApiSchema.Employees.GetEmployeesResponseSchema>;
