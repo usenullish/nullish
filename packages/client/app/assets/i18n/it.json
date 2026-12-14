@@ -207,6 +207,7 @@
     "wage_types": "Generi di salario",
     "working_schedules": "Modelli di orario",
     "employees": "Collaboratori",
+    "insurances": "Assicurazioni",
     "payslips": "Buste paga"
   },
   "greeting": {
@@ -2063,13 +2064,25 @@
       "delete_title": "Eliminare questo importo LPP?",
       "delete_description": "L'importo LPP viene eliminato. Un importo coperto da un conteggio in bozza non può essere eliminato. Questa azione è irreversibile.",
       "insurance_delete_title": "Eliminare {name}?",
-      "insurance_delete_description": "L'assicurazione non si applica più a questa persona."
+      "insurance_delete_description": "L'assicurazione non si applica più a questa persona.",
+      "pension_short": "LPP",
+      "insure_description": "L'assicurazione si applica alle persone selezionate.",
+      "remove_title": "Rimuovi un'assicurazione",
+      "remove_description": "L'assicurazione non si applica più alle persone selezionate.",
+      "no_selection": "Nessun dipendente selezionato."
     },
     "action": {
-      "add": "Aggiungi un'assicurazione"
+      "add": "Aggiungi un'assicurazione",
+      "discard": "Scarta",
+      "actions": "Azioni",
+      "insure_in": "Assicura in…",
+      "remove_from": "Rimuovi da…",
+      "clear_selection": "Annulla selezione",
+      "remove": "Rimuovi"
     },
     "state": {
-      "adding": "Aggiunta…"
+      "adding": "Aggiunta…",
+      "removing": "Rimozione…"
     },
     "label": {
       "code": "Codice",
@@ -2080,7 +2093,10 @@
       "insurance": "Assicurazione",
       "choose": "Scegli un'assicurazione",
       "status": "Stato",
-      "active": "Attivo"
+      "active": "Attivo",
+      "employee": "Dipendente",
+      "employees": "Dipendenti",
+      "without": "Senza {name}"
     },
     "periodicity": {
       "monthly": "Al mese",
@@ -2097,7 +2113,8 @@
       "delete_success": "L'importo LPP è eliminato.",
       "delete_error": "L'importo LPP non è stato eliminato.",
       "insurance_delete_success": "L'assicurazione è eliminata.",
-      "insurance_delete_error": "L'assicurazione non è stata eliminata."
+      "insurance_delete_error": "L'assicurazione non è stata eliminata.",
+      "save_error": "Non è stato possibile salvare le assicurazioni."
     }
   },
   "exemptions": {

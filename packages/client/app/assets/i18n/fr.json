@@ -207,6 +207,7 @@
     "wage_types": "Genres de salaire",
     "working_schedules": "Horaires de travail",
     "employees": "Collaborateurs",
+    "insurances": "Assurances",
     "payslips": "Décomptes de salaire"
   },
   "greeting": {
@@ -2063,13 +2064,25 @@
       "delete_title": "Supprimer ce montant LPP ?",
       "delete_description": "Le montant LPP est supprimé. Un montant couvert par un décompte en brouillon ne peut pas être supprimé. Cette action est irréversible.",
       "insurance_delete_title": "Supprimer {name} ?",
-      "insurance_delete_description": "L'assurance ne s'applique plus à cette personne."
+      "insurance_delete_description": "L'assurance ne s'applique plus à cette personne.",
+      "pension_short": "LPP",
+      "insure_description": "L'assurance s'applique aux personnes sélectionnées.",
+      "remove_title": "Retirer une assurance",
+      "remove_description": "L'assurance ne s'applique plus aux personnes sélectionnées.",
+      "no_selection": "Aucun·e employé·e sélectionné·e."
     },
     "action": {
-      "add": "Ajouter une assurance"
+      "add": "Ajouter une assurance",
+      "discard": "Annuler les changements",
+      "actions": "Actions",
+      "insure_in": "Assurer dans…",
+      "remove_from": "Retirer de…",
+      "clear_selection": "Vider la sélection",
+      "remove": "Retirer"
     },
     "state": {
-      "adding": "Ajout…"
+      "adding": "Ajout…",
+      "removing": "Retrait…"
     },
     "label": {
       "code": "Code",
@@ -2080,7 +2093,10 @@
       "insurance": "Assurance",
       "choose": "Choisis une assurance",
       "status": "Statut",
-      "active": "Actif"
+      "active": "Actif",
+      "employee": "Employé·e",
+      "employees": "Employé·es",
+      "without": "Sans {name}"
     },
     "periodicity": {
       "monthly": "Par mois",
@@ -2097,7 +2113,8 @@
       "delete_success": "Le montant LPP est supprimé.",
       "delete_error": "Le montant LPP n'a pas pu être supprimé.",
       "insurance_delete_success": "L'assurance est supprimée.",
-      "insurance_delete_error": "L'assurance n'a pas pu être supprimée."
+      "insurance_delete_error": "L'assurance n'a pas pu être supprimée.",
+      "save_error": "Les assurances n'ont pas pu être enregistrées."
     }
   },
   "exemptions": {

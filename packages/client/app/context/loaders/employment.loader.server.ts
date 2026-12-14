@@ -143,6 +143,7 @@ export const loadAvailableInsurances = async (args: LoaderFunctionArgs) => {
     employmentId: employment.id,
   });
 
+  // TODO: this should be moved to the UI
   const taken = (contributions?.data ?? []).map(insuranceKey);
 
   const insurances = insurancesFromRates(rates?.data ?? []).filter(

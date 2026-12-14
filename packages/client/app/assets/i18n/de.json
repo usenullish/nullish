@@ -207,6 +207,7 @@
     "wage_types": "Lohnarten",
     "working_schedules": "Arbeitszeitmodelle",
     "employees": "Mitarbeitende",
+    "insurances": "Versicherungen",
     "payslips": "Lohnabrechnungen"
   },
   "greeting": {
@@ -2063,13 +2064,25 @@
       "delete_title": "Diesen BVG-Betrag löschen?",
       "delete_description": "Der BVG-Betrag wird gelöscht. Ein Betrag, den eine Entwurfsabrechnung abdeckt, kann nicht gelöscht werden. Diese Aktion ist unwiderruflich.",
       "insurance_delete_title": "{name} löschen?",
-      "insurance_delete_description": "Die Versicherung gilt nicht mehr für diese Person."
+      "insurance_delete_description": "Die Versicherung gilt nicht mehr für diese Person.",
+      "pension_short": "BVG",
+      "insure_description": "Die Versicherung gilt für die ausgewählten Personen.",
+      "remove_title": "Versicherung entfernen",
+      "remove_description": "Die Versicherung gilt nicht mehr für die ausgewählten Personen.",
+      "no_selection": "Keine Mitarbeitenden ausgewählt."
     },
     "action": {
-      "add": "Versicherung hinzufügen"
+      "add": "Versicherung hinzufügen",
+      "discard": "Verwerfen",
+      "actions": "Aktionen",
+      "insure_in": "Versichern in…",
+      "remove_from": "Entfernen aus…",
+      "clear_selection": "Auswahl aufheben",
+      "remove": "Entfernen"
     },
     "state": {
-      "adding": "Wird hinzugefügt…"
+      "adding": "Wird hinzugefügt…",
+      "removing": "Wird entfernt…"
     },
     "label": {
       "code": "Code",
@@ -2080,7 +2093,10 @@
       "insurance": "Versicherung",
       "choose": "Versicherung auswählen",
       "status": "Status",
-      "active": "Aktiv"
+      "active": "Aktiv",
+      "employee": "Mitarbeitende",
+      "employees": "Mitarbeitende",
+      "without": "Ohne {name}"
     },
     "periodicity": {
       "monthly": "Pro Monat",
@@ -2097,7 +2113,8 @@
       "delete_success": "Der BVG-Betrag ist gelöscht.",
       "delete_error": "Der BVG-Betrag konnte nicht gelöscht werden.",
       "insurance_delete_success": "Die Versicherung ist gelöscht.",
-      "insurance_delete_error": "Die Versicherung konnte nicht gelöscht werden."
+      "insurance_delete_error": "Die Versicherung konnte nicht gelöscht werden.",
+      "save_error": "Die Versicherungen konnten nicht gespeichert werden."
     }
   },
   "exemptions": {

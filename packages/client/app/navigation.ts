@@ -12,6 +12,7 @@ import {
   Scale,
   ScrollText,
   Settings,
+  ShieldCheck,
   Sparkles,
   TrendingUp,
   Users,
@@ -114,6 +115,7 @@ export const NAVIGATION: NavigationGroup[] = [
     label: "payroll",
     items: [
       { title: "employees", path: "/payroll/employees", icon: IdCard },
+      { title: "insurances", path: "/payroll/insurances", icon: ShieldCheck },
       { title: "payslips", path: "/payroll/payslips", icon: Banknote },
     ],
   },
