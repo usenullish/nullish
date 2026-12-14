@@ -1,4 +1,3 @@
-import { useI18n } from "~/kit/i18n/i18n.context";
 import {
   Select,
   SelectContent,
@@ -6,34 +5,25 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/ui/components/select";
-import {
-  MOCK_CONTRACTS,
-  type MockContract,
-} from "~/components/payroll/insurances/insurances.mocks";
-
-export const useContractName = () => {
-  const { i18n } = useI18n();
-
-  return ({ contribution, code }: MockContract): string => {
-    const name = i18n.contributions.organization_contribution[contribution];
-    return code === "" ? name : `${name} ${code}`;
-  };
-};
+import type { Contract } from "~/context/loaders/contracts";
+import { useInsuranceLabel } from "~/components/payroll/employees/insurances/_insurance-label.hooks";
 
 export const InsuranceSelect = ({
   id,
+  contracts,
   value,
   onValueChange,
 }: {
   id: string;
+  contracts: Contract[];
   value: string | null;
   onValueChange: (value: string | null) => void;
 }) => {
-  const contractName = useContractName();
+  const insuranceLabel = useInsuranceLabel();
 
-  const items = MOCK_CONTRACTS.map((contract) => ({
-    value: contract.id,
-    label: contractName(contract),
+  const items = contracts.map((contract) => ({
+    value: contract.key,
+    label: insuranceLabel(contract),
   }));
 
   return (

@@ -2064,13 +2064,25 @@
       "delete_title": "Delete this BVG amount?",
       "delete_description": "The BVG amount is deleted. An amount covered by a draft payslip cannot be deleted. This action is irreversible.",
       "insurance_delete_title": "Delete {name}?",
-      "insurance_delete_description": "The insurance no longer applies to this employee."
+      "insurance_delete_description": "The insurance no longer applies to this employee.",
+      "pension_short": "BVG",
+      "insure_description": "The insurance applies to the selected people.",
+      "remove_title": "Remove an insurance",
+      "remove_description": "The insurance no longer applies to the selected people.",
+      "no_selection": "No employee selected."
     },
     "action": {
-      "add": "Add an insurance"
+      "add": "Add an insurance",
+      "discard": "Discard",
+      "actions": "Actions",
+      "insure_in": "Insure in…",
+      "remove_from": "Remove from…",
+      "clear_selection": "Clear selection",
+      "remove": "Remove"
     },
     "state": {
-      "adding": "Adding…"
+      "adding": "Adding…",
+      "removing": "Removing…"
     },
     "label": {
       "code": "Code",
@@ -2081,7 +2093,10 @@
       "insurance": "Insurance",
       "choose": "Choose an insurance",
       "status": "Status",
-      "active": "Active"
+      "active": "Active",
+      "employee": "Employee",
+      "employees": "Employees",
+      "without": "Without {name}"
     },
     "periodicity": {
       "monthly": "Per month",
@@ -2098,7 +2113,8 @@
       "delete_success": "The BVG amount is deleted.",
       "delete_error": "The BVG amount could not be deleted.",
       "insurance_delete_success": "The insurance is deleted.",
-      "insurance_delete_error": "The insurance could not be deleted."
+      "insurance_delete_error": "The insurance could not be deleted.",
+      "save_error": "The insurances could not be saved."
     }
   },
   "exemptions": {

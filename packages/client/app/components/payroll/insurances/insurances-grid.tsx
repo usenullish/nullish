@@ -1,8 +1,9 @@
-import { useState, type KeyboardEvent } from "react";
+import { startTransition, useState, type KeyboardEvent } from "react";
 import { cn } from "cn";
-import { Link, useNavigate } from "react-router";
-import { isNullish, nonNullish } from "@usenullish/nullish-common";
+import { Link, useNavigate, useRevalidator } from "react-router";
+import { isArrayAtLeastOne, isNullish, nonNullish } from "@usenullish/nullish-common";
 import { OrganizationContribution } from "@usenullish/nullish-schema/db";
+import { InsuranceAction } from "@usenullish/nullish-schema/services";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { useCurrencies } from "~/context/contexts/currencies.context";
 import { useI18n } from "~/kit/i18n/i18n.context";
@@ -12,12 +13,18 @@ import { useOrganization } from "~/context/contexts/organization.context";
 import { PayrollPath } from "~/navigation";
 import { FilterDate, FilterSelect, FilterText, ListFilters } from "~/components/core/list-filters";
 import { Pagination } from "~/components/core/pagination";
-import { CheckIcon, ChevronDown, Pencil, Plus } from "lucide-react";
+import { CheckIcon, ChevronDown, LoaderCircle, Pencil, Plus, Save } from "lucide-react";
 import { Button } from "~/ui/components/button";
 import { Checkbox } from "~/ui/components/checkbox";
 import { EmployeeAvatar } from "~/components/payroll/employees/employee-avatar";
-import { useContractName } from "~/components/payroll/insurances/insurance-select";
-import { Tooltip, TooltipContent, TooltipTrigger } from "~/ui/components/tooltip";
+import { useInsuranceLabel } from "~/components/payroll/employees/insurances/_insurance-label.hooks";
+import {
+  contractKey,
+  contractsFromRates,
+  type ContributionRateSummary,
+} from "~/context/loaders/contracts";
+import { InsurancesService } from "~/lib/services/insurances+update.services";
+import { useNotify } from "~/kit/notifications/notify.hook";
 import { InsureSelection } from "~/components/payroll/insurances/insure-selection";
 import { RemoveSelection } from "~/components/payroll/insurances/remove-selection";
 import {
@@ -35,9 +42,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "~/ui/components/dropdown-menu";
-import { MOCK_CONTRACTS } from "~/components/payroll/insurances/insurances.mocks";
 
 type InsuranceSummary = Api["InsuranceSummaries"]["Client"]["InsuranceSummary"];
+type UpdateInsurancesBody = Api["InsurancesUpdate"]["Client"]["UpdateInsurancesBody"];
 type IndividualContributionAmount =
   Api["IndividualContributionAmounts"]["Client"]["IndividualContributionAmount"];
 
@@ -45,25 +52,24 @@ type CellPosition = { row: number; col: number };
 
 const SELECT_COL = 0;
 const FIRST_CONTRACT_COL = 1;
-const PENSION_COL = FIRST_CONTRACT_COL + MOCK_CONTRACTS.length;
-const LAST_COL = PENSION_COL;
 
 const cellId = ({ row, col }: CellPosition): string => `insurances-cell-${row}-${col}`;
 
 const insuredKey = ({ employmentId, contractId }: { employmentId: string; contractId: string }) =>
-  `${employmentId}:${contractId}`;
+  `${employmentId}|${contractId}`;
 
-const insuredFromSummaries = (summaries: InsuranceSummary[]): Set<string> =>
-  new Set(
+const employmentContributionIdsFromSummaries = (
+  summaries: InsuranceSummary[],
+): Map<string, InsuranceSummary["contributions"][number]["id"]> =>
+  new Map(
     summaries.flatMap(({ employment, contributions }) =>
-      contributions
-        .map(({ contribution, code }) =>
-          MOCK_CONTRACTS.find(
-            (contract) => contract.contribution === contribution && contract.code === (code ?? ""),
-          ),
-        )
-        .filter(nonNullish)
-        .map(({ id }) => insuredKey({ employmentId: employment.id, contractId: id })),
+      contributions.map(
+        (contribution) =>
+          [
+            insuredKey({ employmentId: employment.id, contractId: contractKey(contribution) }),
+            contribution.id,
+          ] as const,
+      ),
     ),
   );
 
@@ -71,20 +77,26 @@ const formatRate = (rate: number): string => `${rate}%`;
 
 export const InsurancesGrid = ({
   summaries,
+  rates,
   validOn,
 }: {
   summaries: InsuranceSummary[];
+  rates: ContributionRateSummary[];
   validOn: string;
 }) => {
   const { i18n } = useI18n();
+  const { notifyError } = useNotify();
+  const { revalidate } = useRevalidator();
   const currencies = useCurrencies();
   const formatAmount = useFormatAmount();
-  const [savedInsured, setSavedInsured] = useState(() => insuredFromSummaries(summaries));
-  const [insured, setInsured] = useState(() => insuredFromSummaries(summaries));
+  const insuranceLabel = useInsuranceLabel();
+  const contracts = contractsFromRates({ rates, validOn: new Date(validOn) });
+  const saved = employmentContributionIdsFromSummaries(summaries);
+  const [edits, setEdits] = useState(() => new Map<string, boolean>());
+  const [pending, setPending] = useState(false);
   const [selected, setSelected] = useState(() => new Set<string>());
   const [active, setActive] = useState<CellPosition>({ row: 0, col: FIRST_CONTRACT_COL });
   const [anchorRow, setAnchorRow] = useState(0);
-  const contractName = useContractName();
   const organization = useOrganization();
   const navigate = useNavigate();
 
@@ -116,6 +128,9 @@ export const InsurancesGrid = ({
 
   const rows = summaries;
 
+  const PENSION_COL = FIRST_CONTRACT_COL + contracts.length;
+  const LAST_COL = PENSION_COL;
+
   const lastRow = rows.length - 1;
 
   const focusCell = (position: CellPosition) => {
@@ -130,15 +145,9 @@ export const InsurancesGrid = ({
     employmentId: string;
     contractId: string;
   }) =>
-    setInsured((current) => {
-      const next = new Set(current);
+    setEdits((current) => {
       const key = insuredKey({ employmentId, contractId });
-      if (next.has(key)) {
-        next.delete(key);
-      } else {
-        next.add(key);
-      }
-      return next;
+      return new Map(current).set(key, !(current.get(key) ?? saved.has(key)));
     });
 
   const toggleSelected = (employmentId: string) =>
@@ -157,16 +166,11 @@ export const InsurancesGrid = ({
     setSelected(new Set(rows.slice(start, end + 1).map(({ employment: { id } }) => id)));
   };
 
-  const applyToSelection = ({ contractId, insure }: { contractId: string; insure: boolean }) =>
-    setInsured((current) => {
-      const next = new Set(current);
+  const forgetSelectionEdits = (contractId: string) =>
+    setEdits((current) => {
+      const next = new Map(current);
       for (const employmentId of selected) {
-        const key = insuredKey({ employmentId, contractId });
-        if (insure) {
-          next.add(key);
-        } else {
-          next.delete(key);
-        }
+        next.delete(insuredKey({ employmentId, contractId }));
       }
       return next;
     });
@@ -188,9 +192,9 @@ export const InsurancesGrid = ({
       return;
     }
 
-    const contract = MOCK_CONTRACTS[col - FIRST_CONTRACT_COL];
+    const contract = contracts[col - FIRST_CONTRACT_COL];
     if (contract !== undefined) {
-      toggleInsured({ employmentId: summary.employment.id, contractId: contract.id });
+      toggleInsured({ employmentId: summary.employment.id, contractId: contract.key });
     }
   };
 
@@ -274,77 +278,169 @@ export const InsurancesGrid = ({
       "cursor-pointer text-center outline-none select-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
   });
 
-  const changedInsured = [
-    ...[...insured].filter((key) => !savedInsured.has(key)),
-    ...[...savedInsured].filter((key) => !insured.has(key)),
-  ];
+  const toInsure = [...edits]
+    .filter(([key, checked]) => checked && !saved.has(key))
+    .map(([key]) => key);
+  const toRemove = [...saved.entries()].filter(([key]) => edits.get(key) === false);
 
-  const changes = changedInsured.length;
+  const changes = toInsure.length + toRemove.length;
 
-  const save = () => {
-    setSavedInsured(new Set(insured));
+  const save = async () => {
+    const insurances: UpdateInsurancesBody["insurances"] = [
+      ...rows.flatMap(({ employment }) =>
+        contracts
+          .filter(({ key }) =>
+            toInsure.includes(insuredKey({ employmentId: employment.id, contractId: key })),
+          )
+          .map(({ rateId }) => ({
+            action: InsuranceAction.INSURE as const,
+            employmentId: employment.id,
+            organizationContributionRateId: rateId,
+          })),
+      ),
+      ...toRemove.map(([, employmentContributionId]) => ({
+        action: InsuranceAction.REMOVE as const,
+        employmentContributionId,
+      })),
+    ];
+
+    startTransition(() => setPending(true));
+
+    if (await update(insurances)) {
+      await revalidate();
+    }
+
+    startTransition(() => setPending(false));
+  };
+
+  const update = async (insurances: UpdateInsurancesBody["insurances"]): Promise<boolean> => {
+    if (!isArrayAtLeastOne(insurances)) {
+      return true;
+    }
+
+    const result = await InsurancesService.create().update({ values: { insurances } });
+
+    if (result.status === "error") {
+      notifyError({ msg: i18n.insurances.toast.save_error, detail: result.err });
+      return false;
+    }
+
+    return true;
+  };
+
+  const updateSelection = async ({
+    contractKey,
+    insure,
+  }: {
+    contractKey: string;
+    insure: boolean;
+  }): Promise<boolean> => {
+    const contract = contracts.find(({ key }) => key === contractKey);
+
+    if (isNullish(contract)) {
+      return false;
+    }
+
+    const employmentIds = [...selected];
+
+    const insurances: UpdateInsurancesBody["insurances"] = insure
+      ? employmentIds
+          .filter(
+            (employmentId) => !saved.has(insuredKey({ employmentId, contractId: contract.key })),
+          )
+          .map((employmentId) => ({
+            action: InsuranceAction.INSURE as const,
+            employmentId,
+            organizationContributionRateId: contract.rateId,
+          }))
+      : employmentIds
+          .map((employmentId) => saved.get(insuredKey({ employmentId, contractId: contract.key })))
+          .filter(nonNullish)
+          .map((employmentContributionId) => ({
+            action: InsuranceAction.REMOVE as const,
+            employmentContributionId,
+          }));
+
+    if (!(await update(insurances))) {
+      return false;
+    }
+
+    forgetSelectionEdits(contract.key);
+
+    await revalidate();
+
+    return true;
   };
 
   const discard = () => {
-    setInsured(new Set(savedInsured));
+    setEdits(new Map());
   };
 
   const contributionOptions = Object.values(OrganizationContribution).map((value) => ({
     value,
-    label: i18n.contributions.organization_contribution[value],
+    label: replacePlaceholders(i18n.insurances.label.without, {
+      "{name}": i18n.contributions.organization_contribution[value],
+    }),
   }));
 
   const allSelected = rows.length > 0 && rows.every(({ employment: { id } }) => selected.has(id));
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <ListFilters>
           <FilterText name="search" label={i18n.core.label.search} />
-          <FilterSelect name="insuredIn" label="Insured in" options={contributionOptions} />
-          <FilterSelect name="notInsuredIn" label="Not insured in" options={contributionOptions} />
+          <FilterSelect
+            name="notInsuredIn"
+            label={i18n.insurances.label.employees}
+            options={contributionOptions}
+          />
           <FilterDate name="validOn" label={i18n.core.label.valid_on} fallback={validOn} />
         </ListFilters>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Button disabled={changes === 0} onClick={save}>
-            Save
+          <Button disabled={changes === 0 || pending} onClick={() => void save()}>
+            {pending ? <LoaderCircle className="animate-spin" /> : <Save />}
+            {pending ? i18n.core.state.saving : i18n.core.action.save}
           </Button>
 
-          <Button variant="outline" disabled={changes === 0} onClick={discard}>
-            Discard
+          <Button variant="outline" disabled={changes === 0 || pending} onClick={discard}>
+            {i18n.insurances.action.discard}
           </Button>
 
           <DropdownMenu>
-            <DropdownMenuTrigger
-              disabled={selected.size === 0}
-              render={<Button variant="outline" />}
-            >
-              Actions
+            <DropdownMenuTrigger render={<Button variant="outline" />}>
+              {i18n.insurances.action.actions}
               <ChevronDown />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-44">
-              <DropdownMenuItem onClick={() => setInsureOpen(true)}>Insure in…</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setRemoveOpen(true)}>Remove from…</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setInsureOpen(true)}>
+                {i18n.insurances.action.insure_in}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setRemoveOpen(true)}>
+                {i18n.insurances.action.remove_from}
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => setSelected(new Set())}>
-                Clear selection
+                {i18n.insurances.action.clear_selection}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
 
           <InsureSelection
-            count={selected.size}
+            empty={selected.size === 0}
             open={insureOpen}
             onOpenChange={setInsureOpen}
-            onConfirm={(contractId) => applyToSelection({ contractId, insure: true })}
+            contracts={contracts}
+            onConfirm={(contractKey) => updateSelection({ contractKey, insure: true })}
           />
 
           <RemoveSelection
-            count={selected.size}
+            empty={selected.size === 0}
             open={removeOpen}
             onOpenChange={setRemoveOpen}
-            onConfirm={(contractId) => applyToSelection({ contractId, insure: false })}
+            contracts={contracts}
+            onConfirm={(contractKey) => updateSelection({ contractKey, insure: false })}
           />
         </div>
       </div>
@@ -365,33 +461,22 @@ export const InsurancesGrid = ({
                   }
                 />
               </TableHead>
-              <TableHead className="sticky left-10 z-20 min-w-44 bg-background">Employee</TableHead>
-              {MOCK_CONTRACTS.map((contract) => (
-                <TableHead key={contract.id} className="h-auto min-w-28 border-l py-2 text-center">
-                  <Tooltip>
-                    <TooltipTrigger render={<div className="cursor-help" />}>
-                      <div>
-                        {contract.insurance}
-                        {contract.code !== "" && (
-                          <span className="font-normal text-muted-foreground">
-                            {" "}
-                            {contract.code}
-                          </span>
-                        )}
-                      </div>
-                      <div className="font-normal text-muted-foreground">
-                        {formatRate(contract.employeeRate)} / {formatRate(contract.employerRate)}
-                      </div>
-                    </TooltipTrigger>
-                    <TooltipContent>{contractName(contract)}</TooltipContent>
-                  </Tooltip>
+              <TableHead className="sticky left-10 z-20 min-w-44 bg-background">
+                {i18n.insurances.label.employee}
+              </TableHead>
+              {contracts.map((contract) => (
+                <TableHead
+                  key={contract.key}
+                  className="h-auto min-w-28 border-l py-2 text-center whitespace-normal"
+                >
+                  <div>{insuranceLabel(contract)}</div>
+                  <div className="font-normal text-muted-foreground">
+                    {contract.rates.map(({ rate }) => formatRate(rate)).join(" / ")}
+                  </div>
                 </TableHead>
               ))}
               <TableHead className="h-auto min-w-40 border-l py-2 text-center">
-                <Tooltip>
-                  <TooltipTrigger render={<div className="cursor-help" />}>BVG</TooltipTrigger>
-                  <TooltipContent>Occupational pension (BVG)</TooltipContent>
-                </Tooltip>
+                {i18n.insurances.text.pension_short}
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -425,20 +510,18 @@ export const InsurancesGrid = ({
                     </div>
                   </TableCell>
 
-                  {MOCK_CONTRACTS.map((contract, index) => {
-                    const checked = insured.has(
-                      insuredKey({ employmentId: employment.id, contractId: contract.id }),
-                    );
+                  {contracts.map((contract, index) => {
+                    const key = insuredKey({
+                      employmentId: employment.id,
+                      contractId: contract.key,
+                    });
+                    const checked = edits.get(key) ?? saved.has(key);
                     const position = { row, col: FIRST_CONTRACT_COL + index };
-                    const changed =
-                      checked !==
-                      savedInsured.has(
-                        insuredKey({ employmentId: employment.id, contractId: contract.id }),
-                      );
+                    const changed = checked !== saved.has(key);
 
                     return (
                       <TableCell
-                        key={contract.id}
+                        key={contract.key}
                         {...cellProps(position)}
                         aria-checked={checked}
                         className={cn(

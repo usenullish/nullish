@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent } from "react";
+import { startTransition, useId, useState, type FormEvent } from "react";
 import { Button } from "~/ui/components/button";
 import {
   Dialog,
@@ -11,56 +11,80 @@ import {
 } from "~/ui/components/dialog";
 import { Field, FieldGroup, FieldLabel } from "~/ui/components/field";
 import { InsuranceSelect } from "~/components/payroll/insurances/insurance-select";
+import type { Contract } from "~/context/loaders/contracts";
+import { useI18n } from "~/kit/i18n/i18n.context";
 
 export const InsureSelection = ({
-  count,
+  empty,
+  contracts,
   open,
   onOpenChange,
   onConfirm,
 }: {
-  count: number;
+  empty: boolean;
+  contracts: Contract[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onConfirm: (contractId: string) => void;
+  onConfirm: (contractKey: string) => Promise<boolean>;
 }) => {
+  const { i18n } = useI18n();
   const insuranceId = useId();
-  const [contractId, setContractId] = useState<string | null>(null);
+  const [contractKey, setContractKey] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
 
-  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (contractId === null) {
+    if (contractKey === null) {
       return;
     }
 
-    onConfirm(contractId);
-    onOpenChange(false);
+    startTransition(() => setPending(true));
+
+    const confirmed = await onConfirm(contractKey);
+
+    startTransition(() => setPending(false));
+
+    if (confirmed) {
+      onOpenChange(false);
+    }
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
-        <form onSubmit={onSubmit}>
+        <form onSubmit={(event) => void onSubmit(event)}>
           <FieldGroup>
             <DialogHeader>
-              <DialogTitle>Insure in</DialogTitle>
+              <DialogTitle>{i18n.insurances.action.add}</DialogTitle>
               <DialogDescription>
-                {count === 1
-                  ? "The selected employee is insured in the chosen insurance."
-                  : `The ${count} selected employees are insured in the chosen insurance.`}
+                {empty
+                  ? i18n.insurances.text.no_selection
+                  : i18n.insurances.text.insure_description}
               </DialogDescription>
             </DialogHeader>
 
-            <Field>
-              <FieldLabel htmlFor={insuranceId}>
-                Insurance <span aria-hidden="true">*</span>
-              </FieldLabel>
-              <InsuranceSelect id={insuranceId} value={contractId} onValueChange={setContractId} />
-            </Field>
+            {!empty && (
+              <Field>
+                <FieldLabel htmlFor={insuranceId}>
+                  {i18n.insurances.label.insurance} <span aria-hidden="true">*</span>
+                </FieldLabel>
+                <InsuranceSelect
+                  id={insuranceId}
+                  contracts={contracts}
+                  value={contractKey}
+                  onValueChange={setContractKey}
+                />
+              </Field>
+            )}
 
             <DialogFooter>
-              <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
-              <Button type="submit">Insure</Button>
+              <DialogClose render={<Button variant="outline" disabled={pending} />}>
+                {i18n.core.action.cancel}
+              </DialogClose>
+              <Button type="submit" disabled={empty || pending}>
+                {pending ? i18n.insurances.state.adding : i18n.core.action.add}
+              </Button>
             </DialogFooter>
           </FieldGroup>
         </form>
