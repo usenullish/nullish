@@ -23,7 +23,7 @@ import {
   buildUseInsureSelectionAction,
   buildUseRemoveSelectionAction,
   type InsuranceWithRates,
-  isContributionOf,
+  isSameInsurance,
 } from "~/context/form/update-insurances.form";
 import { useNotify } from "~/kit/notifications/notify.hook";
 import { InsureSelection } from "~/components/payroll/insurances/insure-selection";
@@ -75,7 +75,7 @@ const employmentContributionIdsFromSummaries = ({
     summaries.flatMap(({ employment, contributions }) =>
       insurances.flatMap((insurance) =>
         contributions
-          .filter((contribution) => isContributionOf({ contribution, insurance }))
+          .filter((contribution) => isSameInsurance({ contribution, insurance }))
           .map(
             ({ id }) =>
               [

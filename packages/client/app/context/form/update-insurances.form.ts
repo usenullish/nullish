@@ -19,7 +19,7 @@ export type InsuranceWithRates = Insurance & {
   rates: OrganizationContributionRate[];
 };
 
-export const isContributionOf = ({
+export const isSameInsurance = ({
   contribution,
   insurance,
 }: {
@@ -61,7 +61,7 @@ export const buildUseInsureSelectionAction = ({
     return await submit(
       summaries
         .filter(({ contributions }) =>
-          contributions.every((contribution) => !isContributionOf({ contribution, insurance })),
+          contributions.every((contribution) => !isSameInsurance({ contribution, insurance })),
         )
         .map(({ employment }) => ({
           action: InsuranceAction.INSURE,
@@ -93,7 +93,7 @@ export const buildUseRemoveSelectionAction = ({
     return await submit(
       summaries
         .flatMap(({ contributions }) => contributions)
-        .filter((contribution) => isContributionOf({ contribution, insurance }))
+        .filter((contribution) => isSameInsurance({ contribution, insurance }))
         .map(({ id }) => ({
           action: InsuranceAction.REMOVE,
           employmentContributionId: id,
