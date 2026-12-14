@@ -27,6 +27,7 @@ import {
 } from "~/context/form/update-insurances.form";
 import { useNotify } from "~/kit/notifications/notify.hook";
 import { InsureSelection } from "~/components/payroll/insurances/insure-selection";
+import { insurancesFromRates } from "~/components/payroll/insurances/_insurances";
 import { RemoveSelection } from "~/components/payroll/insurances/remove-selection";
 import {
   Table,
@@ -45,6 +46,8 @@ import {
 } from "~/ui/components/dropdown-menu";
 
 type InsuranceSummary = Api["InsuranceSummaries"]["Client"]["InsuranceSummary"];
+type ContributionRateSummary =
+  Api["ContributionRateSummaries"]["Client"]["ContributionRateSummary"];
 type UpdateInsurancesBody = Api["InsurancesUpdate"]["Client"]["UpdateInsurancesBody"];
 type IndividualContributionAmount =
   Api["IndividualContributionAmounts"]["Client"]["IndividualContributionAmount"];
@@ -91,11 +94,11 @@ const formatRate = (rate: number): string => `${rate}%`;
 
 export const InsurancesGrid = ({
   summaries,
-  insurances,
+  rates,
   validOn,
 }: {
   summaries: InsuranceSummary[];
-  insurances: InsuranceWithRates[];
+  rates: ContributionRateSummary[];
   validOn: string;
 }) => {
   const { i18n } = useI18n();
@@ -104,6 +107,9 @@ export const InsurancesGrid = ({
   const currencies = useCurrencies();
   const formatAmount = useFormatAmount();
   const insuranceLabel = useInsuranceLabel();
+
+  const insurances = insurancesFromRates({ rates, validOn: new Date(validOn) });
+
   const saved = employmentContributionIdsFromSummaries({ summaries, insurances });
   const [edits, setEdits] = useState(() => new Map<string, boolean>());
   const [pending, setPending] = useState(false);

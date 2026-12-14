@@ -14,7 +14,7 @@ const PayrollInsurancesPage = ({ loaderData }: Route.ComponentProps) => {
     <InsurancesGrid
       key={search}
       summaries={loaderData.summaries?.data ?? []}
-      insurances={loaderData.insurances}
+      rates={loaderData.rates?.data ?? []}
       validOn={loaderData.validOn}
     />
   );
