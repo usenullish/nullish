@@ -21,6 +21,7 @@ export * from "./records/working-schedules";
 export * from "./services/position.change";
 export * from "./services/wage.change";
 export * from "./services/batch.jobs";
+export * from "./services/insurances.update";
 export * from "./services/individual-contribution-amount.change";
 export * from "./composites/wage-type-summaries";
 export * from "./composites/wage-types";

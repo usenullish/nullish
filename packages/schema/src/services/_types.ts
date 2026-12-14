@@ -72,6 +72,10 @@ interface Services {
     DraftPayslips: {
       Result: z.infer<typeof ServicesSchema.PayrollSchema.DraftPayslipsResultSchema>;
     };
+    UpdateInsurances: {
+      Args: z.infer<typeof ServicesSchema.PayrollSchema.UpdateInsurancesArgsSchema>;
+      Result: z.infer<typeof ServicesSchema.PayrollSchema.UpdateInsurancesResultSchema>;
+    };
   };
 }
 

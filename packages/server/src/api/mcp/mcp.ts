@@ -32,6 +32,7 @@ import { McpToolsWageTypeSummaries } from "./_wage-type-summaries";
 import { McpToolsEmployees } from "./_employees";
 import { McpToolsEmployeeSummaries } from "./_employee-summaries";
 import { McpToolsInsuranceSummaries } from "./_insurance-summaries";
+import { McpToolsInsurances } from "./_insurances";
 import { McpToolsEmployeeBankRelations } from "./_employee-bank-relations";
 import { McpToolsEmployments } from "./_employments";
 import { McpToolsPositions } from "./_positions";
@@ -107,6 +108,7 @@ export class McpHandler {
       McpToolsEmployees.create({ server, args, readOnly }),
       McpToolsEmployeeSummaries.create({ server, args, readOnly }),
       McpToolsInsuranceSummaries.create({ server, args, readOnly }),
+      McpToolsInsurances.create({ server, args, readOnly }),
       McpToolsEmployeeBankRelations.create({ server, args, readOnly }),
       McpToolsEmployments.create({ server, args, readOnly }),
       McpToolsPositions.create({ server, args, readOnly }),
