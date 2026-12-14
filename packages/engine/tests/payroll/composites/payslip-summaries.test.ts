@@ -6,12 +6,16 @@ import * as z from "zod";
 import { assertNonNullish } from "@usenullish/nullish-common";
 import { envDbUrl } from "@usenullish/nullish-env";
 import { CivilStatus, DbSchema, LegalSex } from "@usenullish/nullish-schema/db";
-import { DbCollectionPayslipSummaries } from "../../../src/payroll/composites/payslip-summaries";
+import {
+  DbCollectionPayslipSummaries,
+  DbPayslipSummaries,
+} from "../../../src/payroll/composites/payslip-summaries";
 import {
   createOrganization,
   insertEmployment,
   resetDb,
   seedUsers,
+  TEST_MISSING_ID,
   TEST_OTHER_USER_ID,
   TEST_USER_ID,
   workingScheduleIdOf,
@@ -160,6 +164,38 @@ describe("payroll/composites/payslip-summaries", () => {
 
     return result.result.data;
   };
+
+  describe("find", () => {
+    const find = ({ userId = TEST_USER_ID, id }: { userId?: string; id: string }) =>
+      DbPayslipSummaries.create({ db, userId }).find({ pKey: id });
+
+    test("returns the payslip with its employee and its aggregates", async () => {
+      const result = await find({ id: musterId });
+
+      if (result.status === "error") {
+        expect(true).toBeFalse();
+        return;
+      }
+
+      expect(result.result?.payslip.id).toBe(musterId);
+      expect(result.result?.employee.lastName).toBe("Muster");
+      expect(result.result?.aggregates).toEqual({ grossAmount: 0n, toPayAmount: 0n });
+    });
+
+    test("resolves to undefined for a user outside the organization", async () => {
+      expect(await find({ userId: TEST_OTHER_USER_ID, id: musterId })).toEqual({
+        status: "success",
+        result: undefined,
+      });
+    });
+
+    test("resolves to undefined when nothing matches", async () => {
+      expect(await find({ id: TEST_MISSING_ID })).toEqual({
+        status: "success",
+        result: undefined,
+      });
+    });
+  });
 
   describe("list", () => {
     test("returns the payslips of the batch with their employee", async () => {
