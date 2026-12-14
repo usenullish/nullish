@@ -34,6 +34,7 @@ import { AccountsHandlers } from "./_organizations+accounts";
 import { PeriodsHandlers } from "./_organizations+periods";
 import { PeriodsCloseHandlers } from "./_periods+close";
 import { PositionsChangeHandlers } from "./_positions+change";
+import { InsurancesUpdateHandlers } from "./_insurances+update";
 import { WagesChangeHandlers } from "./_wages+change";
 import { IndividualContributionAmountsChangeHandlers } from "./_individual-contribution-amounts+change";
 import { ClientsHandlers } from "./_organizations+clients";
@@ -177,6 +178,7 @@ const RESOURCES = [
   PeriodsHandlers,
   PeriodsCloseHandlers,
   PositionsChangeHandlers,
+  InsurancesUpdateHandlers,
   WagesChangeHandlers,
   IndividualContributionAmountsChangeHandlers,
   ClientsHandlers,
