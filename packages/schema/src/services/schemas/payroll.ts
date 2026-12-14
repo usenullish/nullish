@@ -12,3 +12,41 @@ export const DraftPayslipsResultSchema = z.discriminatedUnion("status", [
     exchangeRates: z.array(RecordsSchema.Payroll.WagesSchema.SelectWagesSchema.shape.currency),
   }),
 ]);
+
+export enum InsuranceAction {
+  INSURE = "insure",
+  REMOVE = "remove",
+}
+
+export const UpdateInsurancesArgsSchema = z.strictObject({
+  insurances: z
+    .array(
+      z.discriminatedUnion("action", [
+        z.strictObject({
+          action: z.literal(InsuranceAction.INSURE),
+          employmentId:
+            RecordsSchema.Payroll.EmploymentContributionsSchema.SelectEmploymentContributionsSchema
+              .shape.employmentId,
+          organizationContributionRateId:
+            RecordsSchema.Payroll.ContributionRatesSchema.SelectOrganizationContributionRatesSchema
+              .shape.id,
+        }),
+        z.strictObject({
+          action: z.literal(InsuranceAction.REMOVE),
+          employmentContributionId:
+            RecordsSchema.Payroll.EmploymentContributionsSchema.SelectEmploymentContributionsSchema
+              .shape.id,
+        }),
+      ]),
+    )
+    .min(1),
+});
+
+export const UpdateInsurancesResultSchema = z.strictObject({
+  insured: z.array(
+    RecordsSchema.Payroll.EmploymentContributionsSchema.SelectEmploymentContributionsSchema,
+  ),
+  removed: z.array(
+    RecordsSchema.Payroll.EmploymentContributionsSchema.SelectEmploymentContributionsSchema,
+  ),
+});
