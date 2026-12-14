@@ -1,8 +1,8 @@
 import type { Route } from "./+types/orgs.$org-id.payroll.payslips.$id_.$payslip-id";
 import { isNullish } from "@usenullish/nullish-common";
 import { Navigate } from "react-router";
-import { PayslipSummariesServer } from "~/context/server/batches+payslip-summaries.server";
-import { PayslipDetails } from "~/components/payroll/payslips/payslip-details";
+import { loadPayslip } from "~/context/loaders/payslip.loader.server";
+import { Payslip } from "~/components/payroll/payslips/payslip";
 import { useOrganization } from "~/context/contexts/organization.context";
 import { PayrollPath } from "~/navigation";
 import type { BreadcrumbHandle } from "~/kit/router/route-handle";
@@ -16,14 +16,16 @@ export const handle: BreadcrumbHandle = {
 };
 
 export const loader = async (args: Route.LoaderArgs) => {
-  return await PayslipSummariesServer.create().getPayslipSummary(args);
+  return await loadPayslip(args);
 };
 
 // /orgs/:orgId/payroll/payslips/:id/:payslipId
 const PayslipPage = ({ loaderData, params }: Route.ComponentProps) => {
   const organization = useOrganization();
 
-  const payslipSummary = loaderData?.payslipSummary;
+  const payslipSummary = loaderData.payslipSummary?.payslipSummary;
+  const lines = loaderData.lines?.data ?? [];
+  const wageTypes = loaderData.wageTypes?.data ?? [];
 
   if (isNullish(payslipSummary)) {
     return (
@@ -36,7 +38,7 @@ const PayslipPage = ({ loaderData, params }: Route.ComponentProps) => {
     );
   }
 
-  return <PayslipDetails payslipSummary={payslipSummary} />;
+  return <Payslip payslipSummary={payslipSummary} lines={lines} wageTypes={wageTypes} />;
 };
 
 export default PayslipPage;
