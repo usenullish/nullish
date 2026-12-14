@@ -1600,12 +1600,18 @@ interface Api {
   };
   PayslipSummaries: {
     Server: {
+      GetPayslipSummaryResponse: z.input<
+        typeof ApiSchema.PayslipSummaries.GetPayslipSummaryResponseSchema
+      >;
       GetPayslipSummariesResponse: z.input<
         typeof ApiSchema.PayslipSummaries.GetPayslipSummariesResponseSchema
       >;
     };
     Client: {
       PayslipSummary: z.infer<typeof ApiSchema.PayslipSummaries.PayslipSummarySchema>;
+      GetPayslipSummaryResponse: z.infer<
+        typeof ApiSchema.PayslipSummaries.GetPayslipSummaryResponseSchema
+      >;
       GetPayslipSummariesResponse: z.infer<
         typeof ApiSchema.PayslipSummaries.GetPayslipSummariesResponseSchema
       >;

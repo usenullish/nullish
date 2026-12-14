@@ -171,4 +171,58 @@ describe("batch payslip summaries", () => {
 
     expect(response.status).toBe(400);
   });
+
+  describe("get by id", () => {
+    const getPath = (payslipId: string): string => `/payroll/payslip-summaries/${payslipId}`;
+
+    const { GetPayslipSummaryResponseSchema: getSchema } = ApiSchema.PayslipSummaries;
+
+    test("answers 401 without a session", async () => {
+      const response = await context.request({
+        path: getPath(await createPayslip(await createBatch())),
+      });
+
+      expect(response.status).toBe(401);
+    });
+
+    test("returns the payslip with its employee and its aggregates, decoded", async () => {
+      const payslipId = await createPayslip(await createBatch());
+
+      const response = await context.request({ path: getPath(payslipId), user: context.owner });
+
+      expect(response.status).toBe(200);
+
+      const { payslipSummary } = getSchema.parse(await response.json());
+
+      expect(payslipSummary?.payslip.id).toBe(payslipId);
+      expect(payslipSummary?.payslip.status).toBe(PayslipStatus.DRAFT);
+      expect(payslipSummary?.payslip.startOn).toBeInstanceOf(Date);
+      expect(payslipSummary?.employee.lastName).toBe("Muster");
+      expect(payslipSummary?.aggregates).toEqual({ grossAmount: 0n, toPayAmount: 0n });
+    });
+
+    test("answers 404 to a user outside the organization", async () => {
+      const response = await context.request({
+        path: getPath(await createPayslip(await createBatch())),
+        user: context.outsider,
+      });
+
+      expect(response.status).toBe(404);
+    });
+
+    test("answers 404 for a payslip that does not exist", async () => {
+      const response = await context.request({
+        path: getPath(crypto.randomUUID()),
+        user: context.owner,
+      });
+
+      expect(response.status).toBe(404);
+    });
+
+    test("answers 400 for an invalid id", async () => {
+      const response = await context.request({ path: getPath("not-a-uuid"), user: context.owner });
+
+      expect(response.status).toBe(400);
+    });
+  });
 });
