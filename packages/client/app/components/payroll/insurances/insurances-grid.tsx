@@ -1,7 +1,7 @@
 import { startTransition, useState, type KeyboardEvent } from "react";
 import { cn } from "cn";
 import { Link, useNavigate, useRevalidator } from "react-router";
-import { isArrayAtLeastOne, isNullish } from "@usenullish/nullish-common";
+import { isArrayAtLeastOne, isNullish, toLocalDateString } from "@usenullish/nullish-common";
 import { OrganizationContribution } from "@usenullish/nullish-schema/db";
 import { InsuranceAction } from "@usenullish/nullish-schema/services";
 import type { Api } from "@usenullish/nullish-schema/server";
@@ -100,7 +100,7 @@ export const InsurancesGrid = ({
 }: {
   summaries: InsuranceSummary[];
   rates: ContributionRateSummary[];
-  validOn: string;
+  validOn: Date;
 }) => {
   const { i18n } = useI18n();
   const { notifyError } = useNotify();
@@ -109,7 +109,7 @@ export const InsurancesGrid = ({
   const formatAmount = useFormatAmount();
   const insuranceLabel = useInsuranceLabel();
 
-  const insurances = insurancesWithRatesFromRates({ rates, validOn: new Date(validOn) });
+  const insurances = insurancesWithRatesFromRates({ rates, validOn });
 
   const saved = employmentContributionIdsFromSummaries({ summaries, insurances });
   const [edits, setEdits] = useState(() => new Map<string, boolean>());
@@ -387,7 +387,11 @@ export const InsurancesGrid = ({
             label={i18n.insurances.label.employees}
             options={contributionOptions}
           />
-          <FilterDate name="validOn" label={i18n.core.label.valid_on} fallback={validOn} />
+          <FilterDate
+            name="validOn"
+            label={i18n.core.label.valid_on}
+            fallback={toLocalDateString(validOn)}
+          />
         </ListFilters>
 
         <div className="flex flex-wrap items-center gap-2">

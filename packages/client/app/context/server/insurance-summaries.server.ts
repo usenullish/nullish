@@ -15,15 +15,22 @@ export class InsuranceSummariesServer extends ServerLoader {
     return new InsuranceSummariesServer({ context: "insurance-summaries" });
   }
 
-  async listInsuranceSummaries(
-    args: LoaderFunctionArgs,
-  ): Promise<Option<Api["InsuranceSummaries"]["Client"]["GetInsuranceSummariesResponse"]>> {
+  async listInsuranceSummaries({
+    args,
+    validOn,
+  }: {
+    args: LoaderFunctionArgs;
+    validOn: NonNullable<
+      Api["InsuranceSummaries"]["Client"]["GetInsuranceSummariesFilters"]["validOn"]
+    >;
+  }): Promise<Option<Api["InsuranceSummaries"]["Client"]["GetInsuranceSummariesResponse"]>> {
     return await this._loadListNested({
       args,
       errorFallbackMsg: "Unexpected error while loading the insurances",
       defaultSort: { field: "lastName", direction: "asc" },
       filtersSchema: ApiSchema.InsuranceSummaries.GetInsuranceSummariesFiltersQuerySchema,
-      loaderWithOrgIdFn: this.#service.list,
+      loaderWithOrgIdFn: (params) =>
+        this.#service.list({ ...params, filters: { ...params.filters, validOn } }),
     });
   }
 }
