@@ -2069,7 +2069,8 @@
       "insure_description": "L'assicurazione si applica alle persone selezionate.",
       "remove_title": "Rimuovi un'assicurazione",
       "remove_description": "L'assicurazione non si applica più alle persone selezionate.",
-      "no_selection": "Nessun dipendente selezionato."
+      "no_selection": "Nessun dipendente selezionato.",
+      "no_contribution_rate": "Prima di assicurare qualcuno: quali assicurazioni hai stipulato?"
     },
     "action": {
       "add": "Aggiungi un'assicurazione",
@@ -2078,7 +2079,8 @@
       "insure_in": "Assicura in…",
       "remove_from": "Rimuovi da…",
       "clear_selection": "Annulla selezione",
-      "remove": "Rimuovi"
+      "remove": "Rimuovi",
+      "set_up_contributions": "Configura i contributi"
     },
     "state": {
       "adding": "Aggiunta…",

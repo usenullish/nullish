@@ -2069,7 +2069,8 @@
       "insure_description": "Die Versicherung gilt für die ausgewählten Personen.",
       "remove_title": "Versicherung entfernen",
       "remove_description": "Die Versicherung gilt nicht mehr für die ausgewählten Personen.",
-      "no_selection": "Keine Mitarbeitenden ausgewählt."
+      "no_selection": "Keine Mitarbeitenden ausgewählt.",
+      "no_contribution_rate": "Bevor jemand versichert wird: Welche Versicherungen hast du abgeschlossen?"
     },
     "action": {
       "add": "Versicherung hinzufügen",
@@ -2078,7 +2079,8 @@
       "insure_in": "Versichern in…",
       "remove_from": "Entfernen aus…",
       "clear_selection": "Auswahl aufheben",
-      "remove": "Entfernen"
+      "remove": "Entfernen",
+      "set_up_contributions": "Beiträge einrichten"
     },
     "state": {
       "adding": "Wird hinzugefügt…",
