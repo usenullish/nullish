@@ -28,6 +28,7 @@ import { McpToolsBatches } from "./_batches";
 import { McpToolsBatchesDrafts } from "./_batches-drafts";
 import { McpToolsBatchSummaries } from "./_batch-summaries";
 import { McpToolsPayslipSummaries } from "./_payslip-summaries";
+import { McpToolsPayslipLines } from "./_payslip-lines";
 import { McpToolsWageTypeSummaries } from "./_wage-type-summaries";
 import { McpToolsEmployees } from "./_employees";
 import { McpToolsEmployeeSummaries } from "./_employee-summaries";
@@ -121,6 +122,7 @@ export class McpHandler {
       McpToolsBatchesDrafts.create({ server, args: { ...args, jobs }, readOnly }),
       McpToolsBatchSummaries.create({ server, args, readOnly }),
       McpToolsPayslipSummaries.create({ server, args, readOnly }),
+      McpToolsPayslipLines.create({ server, args, readOnly }),
       McpToolsDocumentTemplates.create({ server, args, readOnly }),
       McpToolsTemplateContents.create({ server, args, readOnly }),
       McpToolsBankRelations.create({ server, args, readOnly }),

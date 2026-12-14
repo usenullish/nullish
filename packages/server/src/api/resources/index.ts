@@ -14,6 +14,7 @@ import { BatchesDraftsJobsHandlers } from "./_batches+drafts+jobs";
 import { BatchSummariesHandlers } from "./_payroll+batch-summaries";
 import { OrganizationBatchSummariesHandlers } from "./_organizations+payroll+batch-summaries";
 import { PayslipSummariesHandlers } from "./_batches+payslip-summaries";
+import { PayslipLinesHandlers } from "./_payslips+lines";
 import { WageTypeSummariesHandlers } from "./_organizations+payroll+wage-type-summaries";
 import { EmployeeSummariesHandlers } from "./_organizations+payroll+employee-summaries";
 import { InsuranceSummariesHandlers } from "./_organizations+payroll+insurance-summaries";
@@ -141,6 +142,7 @@ const RESOURCES = [
   BatchSummariesHandlers,
   OrganizationBatchSummariesHandlers,
   PayslipSummariesHandlers,
+  PayslipLinesHandlers,
   WageTypeSummariesHandlers,
   EmployeesHandlers,
   EmployeeSummariesHandlers,

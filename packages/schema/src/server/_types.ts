@@ -1617,6 +1617,15 @@ interface Api {
       >;
     };
   };
+  PayslipLines: {
+    Server: {
+      GetPayslipLinesResponse: z.input<typeof ApiSchema.PayslipLines.GetPayslipLinesResponseSchema>;
+    };
+    Client: {
+      PayslipLine: z.infer<typeof ApiSchema.PayslipLines.PayslipLineResponseSchema>;
+      GetPayslipLinesResponse: z.infer<typeof ApiSchema.PayslipLines.GetPayslipLinesResponseSchema>;
+    };
+  };
   BatchesDrafts: {
     Server: {
       DraftPayslipsResponse: z.input<typeof ApiSchema.BatchesDrafts.DraftPayslipsResponseSchema>;

@@ -177,6 +177,7 @@ const EXPECTED_TOOLS = [
   "get_batch_summary",
   "list_payslip_summaries",
   "get_payslip_summary",
+  "list_payslip_lines",
   "list_document_templates",
   "get_document_template",
   "create_document_template",
