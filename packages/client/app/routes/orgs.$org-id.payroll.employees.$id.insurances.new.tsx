@@ -8,6 +8,10 @@ import { useOrganization } from "~/context/contexts/organization.context";
 import type { RouteHandle } from "~/kit/router/route-handle";
 import { PayrollPath } from "~/navigation";
 import { INSURANCE_PARAM } from "~/context/form/new-insurance.form";
+import {
+  insuranceKey,
+  insurancesFromRates,
+} from "~/components/payroll/employees/insurances/_insurances";
 
 export const handle: RouteHandle = {
   permission: { write: true },
@@ -15,7 +19,7 @@ export const handle: RouteHandle = {
     back: ({ organizationId, params }) =>
       PayrollPath.create({ organizationId }).toEmployee({
         employeeId: params.id ?? "",
-        path: `/insurances`,
+        path: "/insurances",
       }),
     label: ({ i18n }) => i18n.insurances.action.add,
   },
@@ -33,14 +37,20 @@ const NewInsurancePage = ({ loaderData }: Route.ComponentProps) => {
 
   const insurancesPath = PayrollPath.create({ organizationId: organization.id }).toEmployee({
     employeeId: employee.id,
-    path: `/insurances`,
+    path: "/insurances",
   });
 
-  const { employment, insurances } = loaderData;
+  const { employment, rates, contributions } = loaderData;
 
   if (isNullish(employment)) {
     return <Navigate to={insurancesPath} replace />;
   }
+
+  const taken = (contributions?.data ?? []).map(insuranceKey);
+
+  const insurances = insurancesFromRates(rates?.data ?? []).filter(
+    ({ key }) => !taken.includes(key),
+  );
 
   return (
     <NewInsurance

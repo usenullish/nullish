@@ -28,7 +28,7 @@ import {
 import { useNotify } from "~/kit/notifications/notify.hook";
 import { InsureSelection } from "~/components/payroll/insurances/insure-selection";
 import { INSURANCE_PARAM, PENSION_INSURANCE } from "~/context/form/new-insurance.form";
-import { insurancesFromRates } from "~/components/payroll/insurances/_insurances";
+import { insurancesWithRatesFromRates } from "~/components/payroll/insurances/_insurances";
 import { RemoveSelection } from "~/components/payroll/insurances/remove-selection";
 import {
   Table,
@@ -109,7 +109,7 @@ export const InsurancesGrid = ({
   const formatAmount = useFormatAmount();
   const insuranceLabel = useInsuranceLabel();
 
-  const insurances = insurancesFromRates({ rates, validOn: new Date(validOn) });
+  const insurances = insurancesWithRatesFromRates({ rates, validOn: new Date(validOn) });
 
   const saved = employmentContributionIdsFromSummaries({ summaries, insurances });
   const [edits, setEdits] = useState(() => new Map<string, boolean>());

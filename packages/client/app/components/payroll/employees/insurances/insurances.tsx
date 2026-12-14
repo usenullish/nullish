@@ -8,25 +8,27 @@ import { WriteGuard } from "~/components/auth/guards/write-guard";
 import { FilterSelect, ListFilters } from "~/components/core/list-filters";
 import { NoInsurances } from "~/components/payroll/employees/insurances/no-insurances";
 import { InsurancesTable } from "~/components/payroll/employees/insurances/insurances-table";
-import type { Insurance } from "~/context/form/new-insurance.form";
+import { insurancesFromRates } from "~/components/payroll/employees/insurances/_insurances";
 import { Button } from "~/ui/components/button";
 import { PayrollPath } from "~/navigation";
 import { useI18n } from "~/kit/i18n/i18n.context";
 
 export const Insurances = ({
   employment,
-  insurances,
+  rates,
   contributions,
   amounts,
 }: {
   employment: Option<Api["Employments"]["Client"]["GetEmploymentsResponse"]["data"][number]>;
-  insurances: Insurance[];
+  rates: Api["ContributionRateSummaries"]["Client"]["ContributionRateSummary"][];
   contributions: Api["EmploymentContributions"]["Client"]["EmploymentContribution"][];
   amounts: Api["IndividualContributionAmounts"]["Client"]["IndividualContributionAmount"][];
 }) => {
   const { i18n } = useI18n();
   const organization = useOrganization();
   const employee = useEmployee();
+
+  const insurances = insurancesFromRates(rates);
 
   const employeePath = (path: `/${string}`) =>
     PayrollPath.create({ organizationId: organization.id }).toEmployee({

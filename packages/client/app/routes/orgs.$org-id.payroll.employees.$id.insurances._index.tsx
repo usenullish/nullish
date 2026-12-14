@@ -25,7 +25,7 @@ const InsurancesPage = ({ loaderData }: Route.ComponentProps) => {
       <Insurances
         key={loaderData.employment?.id}
         employment={loaderData.employment}
-        insurances={loaderData.insurances}
+        rates={loaderData.rates?.data ?? []}
         contributions={loaderData.contributions?.data ?? []}
         amounts={loaderData.amounts?.data ?? []}
       />
