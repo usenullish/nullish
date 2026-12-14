@@ -1,17 +1,17 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
-import { asc, eq } from "drizzle-orm";
-import { assertNonNullish } from "@usenullish/nullish-common";
+import { asc, desc, eq, type SQL } from "drizzle-orm";
+import { assertArrayAtLeastOne, assertNonNullish } from "@usenullish/nullish-common";
 import { envDbUrl } from "@usenullish/nullish-env";
 import { CivilStatus, DbSchema, LegalSex, PayslipStatus } from "@usenullish/nullish-schema/db";
-import { listPayslipSummaries } from "../../../src/payroll/_helpers/payslip-summaries";
+import { loadPayslipSummaries } from "../../../src/payroll/_helpers/payslip-summaries";
+import { listPayslips } from "../../../src/payroll/_helpers/payslips";
 import {
   createOrganization,
   insertEmployment,
   resetDb,
   seedUsers,
-  TEST_MISSING_ID,
   TEST_USER_ID,
   workingScheduleIdOf,
 } from "../../_test-utils";
@@ -106,11 +106,16 @@ describe("payroll/_helpers/payslip-summaries", () => {
   const pagination = { limit: 100, offset: 0 };
   const byCreation = [asc(payslips.createdAt), asc(payslips.id)];
 
-  const list = (args: Omit<Parameters<typeof listPayslipSummaries>[0], "tx">) =>
-    db.transaction((tx) => listPayslipSummaries({ tx, ...args }));
+  const load = ({ orderBy }: { orderBy: SQL[] }) =>
+    db.transaction(async (tx) => {
+      const records = await listPayslips({ tx, batchId, orderBy, pagination });
+
+      assertArrayAtLeastOne(records);
+
+      return await loadPayslipSummaries({ tx, payslips: records });
+    });
 
   let batchId: string;
-  let emptyBatchId: string;
   let muster: { payslipId: string; employeeId: string };
   let keller: { payslipId: string; employeeId: string };
 
@@ -121,7 +126,6 @@ describe("payroll/_helpers/payslip-summaries", () => {
     const organizationId = await createOrganization(db, TEST_USER_ID);
 
     batchId = await insertBatch({ organizationId });
-    emptyBatchId = await insertBatch({ organizationId });
     const aprilBatchId = await insertBatch({ organizationId, ...april });
 
     muster = await createPayslip({ organizationId, batchId, lastName: "Muster" });
@@ -139,9 +143,9 @@ describe("payroll/_helpers/payslip-summaries", () => {
     await client.close();
   });
 
-  describe("listPayslipSummaries", () => {
-    test("returns the payslips of the batch with their employee", async () => {
-      const summaries = await list({ batchId, orderBy: byCreation, pagination });
+  describe("loadPayslipSummaries", () => {
+    test("returns the payslips with their employee", async () => {
+      const summaries = await load({ orderBy: byCreation });
 
       expect(
         summaries.map(({ payslip, employee }) => ({
@@ -151,8 +155,14 @@ describe("payroll/_helpers/payslip-summaries", () => {
       ).toEqual([muster, keller]);
     });
 
+    test("keeps the order of the payslips", async () => {
+      const summaries = await load({ orderBy: [desc(payslips.createdAt), desc(payslips.id)] });
+
+      expect(summaries.map(({ employee: { lastName } }) => lastName)).toEqual(["Keller", "Muster"]);
+    });
+
     test("returns the payslip and the employee records", async () => {
-      const [summary] = await list({ batchId, orderBy: byCreation, pagination });
+      const [summary] = await load({ orderBy: byCreation });
 
       expect(summary?.payslip).toMatchObject({
         id: muster.payslipId,
@@ -165,37 +175,9 @@ describe("payroll/_helpers/payslip-summaries", () => {
     });
 
     test("returns the aggregates of the payslip", async () => {
-      const [summary] = await list({ batchId, orderBy: byCreation, pagination });
+      const [summary] = await load({ orderBy: byCreation });
 
       expect(summary?.aggregates).toEqual({ grossAmount: 0n, toPayAmount: 0n });
-    });
-
-    test("returns the payslips in the given order", async () => {
-      const summaries = await list({
-        batchId,
-        orderBy: [asc(employees.lastName)],
-        pagination,
-      });
-
-      expect(summaries.map(({ employee: { lastName } }) => lastName)).toEqual(["Keller", "Muster"]);
-    });
-
-    test("pages the payslips", async () => {
-      const summaries = await list({
-        batchId,
-        orderBy: byCreation,
-        pagination: { limit: 1, offset: 1 },
-      });
-
-      expect(summaries.map(({ payslip: { id } }) => id)).toEqual([keller.payslipId]);
-    });
-
-    test("returns nothing for a batch without payslips", async () => {
-      expect(await list({ batchId: emptyBatchId, orderBy: byCreation, pagination })).toEqual([]);
-    });
-
-    test("returns nothing for a missing batch", async () => {
-      expect(await list({ batchId: TEST_MISSING_ID, orderBy: byCreation, pagination })).toEqual([]);
     });
   });
 });
