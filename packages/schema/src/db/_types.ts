@@ -61,6 +61,7 @@ interface Db {
     PayslipLines: typeof DbSchema.Payroll.Payslips.PayslipLinesSchema;
     EmployeeAges: typeof DbView.Payroll.EmployeeAges.EmployeeAgesView;
     PayslipStatutoryScope: typeof DbView.Payroll.PayslipStatutoryScope.PayslipStatutoryScopeView;
+    PayslipContributions: typeof DbView.Payroll.PayslipContributions.PayslipContributionsView;
   };
   Metering: {
     LlmUsages: typeof DbSchema.Metering.LlmUsages.LlmUsagesSchema;

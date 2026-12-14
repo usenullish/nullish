@@ -110,6 +110,13 @@ export enum PayslipContributionPayer {
   EMPLOYER = "employer",
 }
 
+export enum PayslipContributionType {
+  STATUTORY = "statutory",
+  ORGANIZATION = "organization",
+  INDIVIDUAL = "individual",
+  ADMIN_COST = "admin_cost",
+}
+
 /**
  * The exemption an employee gives up to pay the contributions anyway: the retiree exemption, e.g.
  * CHF 1,400 a month of the AHV, or the small salary, e.g. up to CHF 2,500 a year per employer.

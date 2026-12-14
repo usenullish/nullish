@@ -8,3 +8,4 @@ export * from "./ledger/income-statement";
 
 export * from "./payroll/employee-ages";
 export * from "./payroll/payslip-statutory-scope";
+export * from "./payroll/payslip-contributions";
