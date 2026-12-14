@@ -2069,7 +2069,8 @@
       "insure_description": "The insurance applies to the selected people.",
       "remove_title": "Remove an insurance",
       "remove_description": "The insurance no longer applies to the selected people.",
-      "no_selection": "No employee selected."
+      "no_selection": "No employee selected.",
+      "no_contribution_rate": "Before anyone gets insured: which insurances did you take out?"
     },
     "action": {
       "add": "Add an insurance",
@@ -2078,7 +2079,8 @@
       "insure_in": "Insure in…",
       "remove_from": "Remove from…",
       "clear_selection": "Clear selection",
-      "remove": "Remove"
+      "remove": "Remove",
+      "set_up_contributions": "Set up contributions"
     },
     "state": {
       "adding": "Adding…",

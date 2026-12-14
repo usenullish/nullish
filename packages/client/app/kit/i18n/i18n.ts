@@ -1865,6 +1865,7 @@ const I18nInsurancesSchema = z.strictObject({
     remove_title: z.string(),
     remove_description: z.string(),
     no_selection: z.string(),
+    no_contribution_rate: z.string(),
   }),
   action: z.strictObject({
     add: z.string(),
@@ -1874,6 +1875,7 @@ const I18nInsurancesSchema = z.strictObject({
     remove_from: z.string(),
     clear_selection: z.string(),
     remove: z.string(),
+    set_up_contributions: z.string(),
   }),
   state: z.strictObject({ adding: z.string(), removing: z.string() }),
   label: z.strictObject({
