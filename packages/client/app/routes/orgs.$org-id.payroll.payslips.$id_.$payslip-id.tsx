@@ -24,7 +24,7 @@ const PayslipPage = ({ loaderData, params }: Route.ComponentProps) => {
   const organization = useOrganization();
 
   const payslipSummary = loaderData.payslipSummary?.payslipSummary;
-  const lines = loaderData.lines?.data ?? [];
+  const lineContributionSummaries = loaderData.lineContributionSummaries?.data ?? [];
   const wageTypes = loaderData.wageTypes?.data ?? [];
 
   if (isNullish(payslipSummary)) {
@@ -38,7 +38,13 @@ const PayslipPage = ({ loaderData, params }: Route.ComponentProps) => {
     );
   }
 
-  return <Payslip payslipSummary={payslipSummary} lines={lines} wageTypes={wageTypes} />;
+  return (
+    <Payslip
+      payslipSummary={payslipSummary}
+      lineContributionSummaries={lineContributionSummaries}
+      wageTypes={wageTypes}
+    />
+  );
 };
 
 export default PayslipPage;

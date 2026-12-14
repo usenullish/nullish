@@ -1,6 +1,8 @@
 import { nonNullish } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
+import { PayslipLineContributionType } from "@usenullish/nullish-schema/db";
 import { Amount } from "~/components/core/amount";
+import { FilterSelect, ListFilters } from "~/components/core/list-filters";
 import { Pagination } from "~/components/core/pagination";
 import { SortableHeader } from "~/components/core/sortable-header";
 import type { WageTypeSummary } from "~/components/payroll/employees/wages/wage-fields";
@@ -13,31 +15,50 @@ import {
   TableRow,
 } from "~/ui/components/table";
 import { useI18n } from "~/kit/i18n/i18n.context";
-import { useWageTypeLabel } from "~/kit/data/wage-types.hooks";
+import { usePayslipLineContributionLabel } from "~/components/payroll/payslips/_payslip-line-contribution-label.hooks";
+import { useFormatNumber } from "~/kit/format/number.hooks";
 
-type PayslipLine = Api["PayslipLines"]["Client"]["PayslipLine"];
+type PayslipLineContributionSummary =
+  Api["PayslipLineContributionSummaries"]["Client"]["PayslipLineContributionSummary"];
 
 export const PayslipLinesTable = ({
-  lines,
+  lineContributionSummaries,
   currency,
   wageTypes,
 }: {
-  lines: PayslipLine[];
+  lineContributionSummaries: PayslipLineContributionSummary[];
   currency: Api["PayslipSummaries"]["Client"]["PayslipSummary"]["payslip"]["currency"];
   wageTypes: WageTypeSummary[];
 }) => {
   const { i18n } = useI18n();
-  const wageTypeLabel = useWageTypeLabel();
+  const label = usePayslipLineContributionLabel({ wageTypes });
+  const formatNumber = useFormatNumber();
 
-  const wageTypeOf = ({ wageTypeId }: PayslipLine): string => {
-    const summary = wageTypes.find(({ wageType: { id } }) => id === wageTypeId);
+  const signedEmployeeAmount = ({
+    type,
+    employee: { amount },
+  }: PayslipLineContributionSummary): PayslipLineContributionSummary["employee"]["amount"] =>
+    nonNullish(amount) && type === PayslipLineContributionType.CONTRIBUTION ? -amount : amount;
 
-    return nonNullish(summary) ? wageTypeLabel(summary.wageType) : "";
+  const typeLabels: Record<PayslipLineContributionType, string> = {
+    [PayslipLineContributionType.LINE]: i18n.lines.text.title,
+    [PayslipLineContributionType.CONTRIBUTION]: i18n.navigation.contributions,
   };
 
   return (
     <div className="flex flex-col gap-4">
       <h2 className="text-xs font-medium">{i18n.lines.text.title}</h2>
+
+      <ListFilters>
+        <FilterSelect
+          name="type"
+          label={i18n.core.label.type}
+          options={Object.values(PayslipLineContributionType).map((value) => ({
+            value,
+            label: typeLabels[value],
+          }))}
+        />
+      </ListFilters>
 
       <Table>
         <TableHeader>
@@ -45,35 +66,60 @@ export const PayslipLinesTable = ({
             <TableHead>{i18n.wages.label.wage_type}</TableHead>
             <SortableHeader field="quantity" label={i18n.lines.label.quantity} />
             <SortableHeader field="unitPrice" label={i18n.lines.label.unit_price} />
-            <TableHead className="text-right">{i18n.lines.label.amount}</TableHead>
+            <SortableHeader field="base" label={i18n.contributions.label.base} />
+            <SortableHeader field="rate" label={i18n.core.label.rate} />
+            <TableHead className="text-right">{i18n.contributions.payer.employee}</TableHead>
+            <TableHead className="text-right">{i18n.contributions.payer.employer}</TableHead>
           </TableRow>
         </TableHeader>
 
         <TableBody>
-          {lines.length === 0 ? (
+          {lineContributionSummaries.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={4} className="text-muted-foreground">
+              <TableCell colSpan={7} className="text-muted-foreground">
                 {i18n.lines.text.empty}
               </TableCell>
             </TableRow>
           ) : (
-            lines.map((line) => (
-              <TableRow key={line.id}>
-                <TableCell>{wageTypeOf(line)}</TableCell>
-                <TableCell className="tabular-nums">{line.quantity}</TableCell>
-                <TableCell className="tabular-nums">
-                  <Amount amount={line.unitPrice} currencyCode={currency} />
-                </TableCell>
-                <TableCell className="text-right tabular-nums">
-                  <Amount amount={line.amount} currencyCode={currency} />
-                </TableCell>
-              </TableRow>
-            ))
+            lineContributionSummaries.map((summary) => {
+              const employeeAmount = signedEmployeeAmount(summary);
+
+              return (
+                <TableRow key={summary.employee.id ?? summary.employer.id}>
+                  <TableCell>{label(summary)}</TableCell>
+                  <TableCell className="tabular-nums">{summary.quantity}</TableCell>
+                  <TableCell className="tabular-nums">
+                    {nonNullish(summary.unitPrice) && (
+                      <Amount amount={summary.unitPrice} currencyCode={currency} />
+                    )}
+                  </TableCell>
+                  <TableCell className="tabular-nums">
+                    {nonNullish(summary.base) && (
+                      <Amount amount={summary.base} currencyCode={currency} />
+                    )}
+                  </TableCell>
+                  <TableCell className="tabular-nums">
+                    {nonNullish(summary.rate) &&
+                      `${formatNumber({ value: summary.rate, maximumFractionDigits: 4 })} %`}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {nonNullish(employeeAmount) && (
+                      <Amount amount={employeeAmount} currencyCode={currency} />
+                    )}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {nonNullish(summary.employer.amount) && (
+                      <Amount amount={summary.employer.amount} currencyCode={currency} />
+                    )}
+                  </TableCell>
+                </TableRow>
+              );
+            })
           )}
         </TableBody>
       </Table>
 
-      <Pagination count={lines.length} />
+      <Pagination count={lineContributionSummaries.length} />
     </div>
   );
 };

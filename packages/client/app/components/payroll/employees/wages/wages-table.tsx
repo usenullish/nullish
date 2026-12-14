@@ -16,7 +16,7 @@ import { useCurrencies } from "~/context/contexts/currencies.context";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useFormatDate } from "~/kit/format/date.hooks";
 import { useFormatAmount } from "~/kit/format/amount.hooks";
-import { useWageTypeLabel } from "~/kit/data/wage-types.hooks";
+import { useWageTypeName } from "~/kit/data/wage-types.hooks";
 
 type Wage = Api["Wages"]["Client"]["Wage"];
 
@@ -32,13 +32,13 @@ export const WagesTable = ({
   const { i18n } = useI18n();
   const formatDate = useFormatDate();
   const formatAmount = useFormatAmount();
-  const wageTypeLabel = useWageTypeLabel();
+  const wageTypeName = useWageTypeName();
   const currencies = useCurrencies();
 
   const wageTypeOf = ({ wageTypeId }: Wage): string => {
     const summary = wageTypes.find(({ wageType: { id } }) => id === wageTypeId);
 
-    return nonNullish(summary) ? wageTypeLabel(summary.wageType) : "";
+    return nonNullish(summary) ? wageTypeName(summary.wageType) : "";
   };
 
   const unitPriceOf = ({ unitPrice, currency: code }: Wage): string => {

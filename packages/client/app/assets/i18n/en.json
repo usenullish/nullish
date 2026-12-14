@@ -1055,6 +1055,7 @@
       "min_salary": "Min. annual salary",
       "max_salary": "Max. annual salary",
       "rate_percent": "Rate (%)",
+      "base": "Base",
       "legal_sex": "Applies to",
       "everyone": "Everyone",
       "general": "General",

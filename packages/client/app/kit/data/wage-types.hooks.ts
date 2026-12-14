@@ -34,3 +34,13 @@ export const useWageTypeLabel = (): ((
     [names],
   );
 };
+
+export const useWageTypeName = (): ((
+  wageType: Pick<Api["WageTypes"]["Client"]["WageType"], "code" | "name">,
+) => string) => {
+  const { i18n } = useI18n();
+
+  const names = useMemo(() => new Map(Object.entries(i18n.wage_types.names)), [i18n]);
+
+  return useCallback(({ code, name }) => name ?? names.get(code) ?? code, [names]);
+};

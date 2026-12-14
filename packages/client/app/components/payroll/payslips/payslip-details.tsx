@@ -20,13 +20,14 @@ export const PayslipDetails = ({
       label: i18n.payslips.label.dates,
       value: `${formatDate(payslip.startOn)} – ${formatDate(payslip.endOn)}`,
     },
-    {
-      label: i18n.core.label.currency,
-      value:
-        payslip.currency === accountingSettings?.baseCurrency
-          ? payslip.currency
-          : `${payslip.currency} × ${payslip.exchangeRate}`,
-    },
+    ...(payslip.currency === accountingSettings?.baseCurrency
+      ? []
+      : [
+          {
+            label: i18n.core.label.currency,
+            value: `${payslip.currency} × ${payslip.exchangeRate}`,
+          },
+        ]),
     {
       label: i18n.payslips.label.gross,
       value: <Amount amount={aggregates.grossAmount} currencyCode={payslip.currency} />,

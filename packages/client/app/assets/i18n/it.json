@@ -1055,6 +1055,7 @@
       "min_salary": "Salario annuo min.",
       "max_salary": "Salario annuo max.",
       "rate_percent": "Aliquota (%)",
+      "base": "Base",
       "legal_sex": "Si applica a",
       "everyone": "Tutti",
       "general": "Generale",

@@ -974,6 +974,7 @@ const I18nContributionsSchema = z.strictObject({
     min_salary: z.string(),
     max_salary: z.string(),
     rate_percent: z.string(),
+    base: z.string(),
     legal_sex: z.string(),
     everyone: z.string(),
     general: z.string(),
