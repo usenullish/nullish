@@ -1,7 +1,7 @@
 import type { LoaderFunctionArgs } from "react-router";
 import { ServerLoader } from "~/context/server/_server";
 import type { Api } from "@usenullish/nullish-schema/server";
-import type { Option } from "@usenullish/nullish-common";
+import { isEmptyString, type Option } from "@usenullish/nullish-common";
 import { PayslipSummariesService } from "~/lib/services/batches+payslip-summaries.services";
 
 export class PayslipSummariesServer extends ServerLoader {
@@ -26,6 +26,22 @@ export class PayslipSummariesServer extends ServerLoader {
       },
       defaultSort: { field: "createdAt", direction: "asc" },
       loaderWithIdFn: this.#service.list,
+    });
+  }
+
+  async getPayslipSummary(
+    args: LoaderFunctionArgs,
+  ): Promise<Option<Api["PayslipSummaries"]["Client"]["GetPayslipSummaryResponse"]>> {
+    const payslipId = args.params["payslip-id"];
+
+    if (isEmptyString(payslipId)) {
+      return undefined;
+    }
+
+    return await this._load({
+      args,
+      errorFallbackMsg: "Unexpected error while loading the payslip",
+      loaderFn: async ({ cookie }) => await this.#service.getById({ cookie, id: payslipId }),
     });
   }
 }
