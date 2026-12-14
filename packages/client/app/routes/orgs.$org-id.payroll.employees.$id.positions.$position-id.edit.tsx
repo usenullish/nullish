@@ -15,7 +15,7 @@ export const handle: RouteHandle = {
     back: ({ organizationId, params }) =>
       PayrollPath.create({ organizationId }).toEmployee({
         employeeId: params.id ?? "",
-        path: `/employments`,
+        path: "/employments",
       }),
     label: ({ i18n }) => i18n.positions.text.edit_title,
   },
@@ -37,7 +37,7 @@ const PositionEditPage = ({ loaderData }: Route.ComponentProps) => {
 
   const employmentsPath = PayrollPath.create({ organizationId: organization.id }).toEmployee({
     employeeId: employee.id,
-    path: `/employments`,
+    path: "/employments",
   });
 
   const position = loaderData.position?.position;

@@ -34,7 +34,7 @@ export const EmployeeBankRelations = ({
 
   const bankRelationsPath = PayrollPath.create({ organizationId: organization.id }).toEmployee({
     employeeId: employee.id,
-    path: `/bank-relations`,
+    path: "/bank-relations",
   });
 
   const hasActive = bankRelations.some(({ disabledAt }) => isNullish(disabledAt));

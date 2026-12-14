@@ -12,7 +12,7 @@ export const handle: RouteHandle = {
     back: ({ organizationId, params }) =>
       PayrollPath.create({ organizationId }).toEmployee({
         employeeId: params.id ?? "",
-        path: `/employments`,
+        path: "/employments",
       }),
     label: ({ i18n }) => i18n.employments.action.add,
   },

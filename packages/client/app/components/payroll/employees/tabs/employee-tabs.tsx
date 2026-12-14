@@ -16,32 +16,32 @@ export const EmployeeTabs = () => {
   const tabs = [
     {
       key: "details",
-      path: path.toEmployee({ employeeId: employeeId }),
+      path: path.toEmployee({ employeeId }),
       label: i18n.employees.text.details,
     },
     {
       key: "bank-relations",
-      path: path.toEmployee({ employeeId: employeeId, path: `/bank-relations` }),
+      path: path.toEmployee({ employeeId, path: "/bank-relations" }),
       label: i18n.navigation.bank,
     },
     {
       key: "employments",
-      path: path.toEmployee({ employeeId: employeeId, path: `/employments` }),
+      path: path.toEmployee({ employeeId, path: "/employments" }),
       label: i18n.employees.label.employment,
     },
     {
       key: "wages",
-      path: path.toEmployee({ employeeId: employeeId, path: `/wages` }),
+      path: path.toEmployee({ employeeId, path: "/wages" }),
       label: i18n.wages.text.tab,
     },
     {
       key: "insurances",
-      path: path.toEmployee({ employeeId: employeeId, path: `/insurances` }),
+      path: path.toEmployee({ employeeId, path: "/insurances" }),
       label: i18n.insurances.text.tab,
     },
     {
       key: "exemptions",
-      path: path.toEmployee({ employeeId: employeeId, path: `/exemptions` }),
+      path: path.toEmployee({ employeeId, path: "/exemptions" }),
       label: i18n.exemptions.text.tab,
     },
   ];

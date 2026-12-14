@@ -15,7 +15,7 @@ export const handle: RouteHandle = {
     back: ({ organizationId, params }) =>
       PayrollPath.create({ organizationId }).toEmployee({
         employeeId: params.id ?? "",
-        path: `/wages`,
+        path: "/wages",
       }),
     label: ({ i18n }) => i18n.wages.text.edit_title,
   },
@@ -37,7 +37,7 @@ const WageEditPage = ({ loaderData }: Route.ComponentProps) => {
 
   const wagesPath = PayrollPath.create({ organizationId: organization.id }).toEmployee({
     employeeId: employee.id,
-    path: `/wages`,
+    path: "/wages",
   });
 
   const wage = loaderData.wage?.wage;

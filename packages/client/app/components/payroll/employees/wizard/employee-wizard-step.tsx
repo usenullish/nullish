@@ -23,7 +23,7 @@ export const employeeWizardPath = ({
   step: Exclude<EmployeeWizardStepKey, "employee"> | "ready";
 }): string =>
   PayrollPath.create({ organizationId }).toEmployee({
-    employeeId: employeeId,
+    employeeId,
     path: `/setup/${step}`,
   });
 

@@ -61,8 +61,8 @@ export const NewEmployment = ({
       <Navigate
         {...(redirectTo ?? {
           to: PayrollPath.create({ organizationId }).toEmployee({
-            employeeId: employeeId,
-            path: `/employments`,
+            employeeId,
+            path: "/employments",
           }),
         })}
       />
