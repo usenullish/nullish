@@ -31,7 +31,7 @@ export const getJournalBalanceInBaseCurrency = async ({
       balance: castCurrencyValue(
         sql`COALESCE(${sum(
           convertToBaseCurrency({
-            amount: sql`${postingsTable.debit} - ${postingsTable.credit}`,
+            amount: sql`(${postingsTable.debit} - ${postingsTable.credit})`,
             exchangeRate: postingsTable.exchangeRate,
             decimalsShift: sql`${baseCurrenciesTable.decimals} - ${currenciesTable.decimals}`,
           }),
