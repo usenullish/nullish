@@ -14,6 +14,7 @@ import {
   OrganizationContribution,
   PayslipStatus,
   StatutoryContribution,
+  WageRecurrence,
 } from "@usenullish/nullish-schema/db";
 import {
   changePosition,
@@ -390,6 +391,28 @@ describe("DraftPayslipsWorker", () => {
       const payslip = await payslipOfEmployment(employmentId);
       const rows = await linesOfPayslip(payslip?.id ?? "");
       expect(rows.map(({ unitPrice }) => unitPrice)).toEqual([242_000n, 380_000n]);
+    });
+
+    test("pays a one-time wage in full on the payslip of its day", async () => {
+      const { employmentId } = await hire();
+      const bonusId = await wageTypeIdByCode({ db, organizationId, code: "1210" });
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: bonusId,
+        startOn: new Date("2026-03-20"),
+        endOn: new Date("2026-03-20"),
+        unitPrice: 100_000n,
+        recurrence: WageRecurrence.ONE_TIME,
+      });
+
+      await draft();
+
+      const payslip = await payslipOfEmployment(employmentId);
+      const [line] = await linesOfPayslip(payslip?.id ?? "");
+      expect(line?.unitPrice).toBe(100_000n);
+      expect(line?.amount).toBe(100_000n);
     });
 
     test("leaves out the wages of other months", async () => {

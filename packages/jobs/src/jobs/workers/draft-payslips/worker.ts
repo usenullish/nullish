@@ -12,6 +12,7 @@ import {
   EXCHANGE_RATE_ONE,
   PayslipContributionPayer,
   type PostgresDbInstance,
+  WageRecurrence,
 } from "@usenullish/nullish-schema/db";
 import type { Jobs } from "@usenullish/nullish-schema/jobs";
 import type { Records } from "@usenullish/nullish-schema/records";
@@ -309,7 +310,7 @@ export class DraftPayslipsWorker extends DbUserContext {
   #buildLine({
     payslipWage: {
       payslipId,
-      wage: { organizationId, wageTypeId, quantity, unitPrice },
+      wage: { organizationId, wageTypeId, quantity, unitPrice, recurrence },
       days,
     },
     batchDays,
@@ -322,7 +323,10 @@ export class DraftPayslipsWorker extends DbUserContext {
       payslipId,
       wageTypeId,
       quantity,
-      unitPrice: unitPriceProRata({ unitPrice, days: countThirtyDays(days), batchDays }),
+      unitPrice:
+        recurrence === WageRecurrence.ONE_TIME
+          ? unitPrice
+          : unitPriceProRata({ unitPrice, days: countThirtyDays(days), batchDays }),
     };
   }
 

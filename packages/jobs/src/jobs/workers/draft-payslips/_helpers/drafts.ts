@@ -60,6 +60,7 @@ const PayslipWageSchema = z.strictObject({
     wageTypeId: true,
     quantity: true,
     unitPrice: true,
+    recurrence: true,
   }),
   days: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.pick({
     startOn: true,
@@ -300,6 +301,7 @@ export const listPayslipWages = async ({
         wageTypeId: wagesTable.wageTypeId,
         quantity: wagesTable.quantity,
         unitPrice: wagesTable.unitPrice,
+        recurrence: wagesTable.recurrence,
       },
       days: sharedDays({ table: wagesTable, range: payslipsTable }),
     })
