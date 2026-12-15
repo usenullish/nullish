@@ -2151,6 +2151,19 @@
       "small_salary": "Salario esiguo"
     }
   },
+  "payslip_contributions": {
+    "text": {
+      "edit_title": "Modifica il contributo",
+      "delete_title": "Eliminare questo contributo?",
+      "delete_description": "Il contributo viene rimosso da questa busta paga. Questa azione è irreversibile."
+    },
+    "toast": {
+      "update_success": "Il contributo è stato salvato.",
+      "update_error": "Impossibile salvare il contributo.",
+      "delete_success": "Il contributo è stato eliminato.",
+      "delete_error": "Impossibile eliminare il contributo."
+    }
+  },
   "payslips": {
     "text": {
       "empty": "Ancora nessuna busta paga in questo mese.",
