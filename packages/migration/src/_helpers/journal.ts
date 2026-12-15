@@ -1,5 +1,6 @@
 import type { Tx } from "@usenullish/nullish-db";
-import { isNullish, type Result, tryCatch } from "@usenullish/nullish-common";
+import { type Result, tryCatch } from "@usenullish/nullish-common";
+import { insertJournal } from "@usenullish/nullish-queries";
 import { AccountType, DbSchema } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import { eq, sql } from "drizzle-orm";
@@ -12,8 +13,6 @@ export type OpeningPosting = Pick<
   Posting,
   "accountId" | "description" | "debit" | "credit" | "currency" | "exchangeRate" | "vatRateId"
 >;
-
-export class CreateJournalError extends Error {}
 
 export const createJournal = async ({
   tx,
@@ -28,20 +27,10 @@ export const createJournal = async ({
 } & Pick<JournalEntry, "organizationId" | "validOn" | "reference"> &
   Partial<Pick<JournalEntry, "migrated">>): Promise<Result<void>> => {
   return tryCatch(async () => {
-    const [entry] = await tx
-      .insert(DbSchema.Ledger.Journal.JournalEntriesSchema)
-      .values({ organizationId, validOn, reference, migrated })
-      .returning({ id: DbSchema.Ledger.Journal.JournalEntriesSchema.id });
-
-    if (isNullish(entry)) {
-      throw new CreateJournalError("The journal entry could not be inserted.");
-    }
-
-    await tx
-      .insert(DbSchema.Ledger.Journal.PostingsSchema)
-      .values(
-        postings.map((posting) => ({ ...posting, organizationId, journalEntryId: entry.id })),
-      );
+    await insertJournal({
+      tx,
+      values: { entry: { organizationId, validOn, reference, migrated }, postings },
+    });
   });
 };
 
