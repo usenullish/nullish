@@ -1,5 +1,6 @@
+import { baseCurrencySql } from "@usenullish/nullish-queries";
 import type { Tx } from "@usenullish/nullish-db";
-import { baseCurrencySql, castCurrencyValue, DbSchema } from "@usenullish/nullish-schema/db";
+import { castCurrencyValue, DbSchema } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import { and, eq, gte, lte } from "drizzle-orm";
 import * as z from "zod";

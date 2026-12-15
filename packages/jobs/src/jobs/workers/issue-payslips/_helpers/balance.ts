@@ -1,6 +1,7 @@
+import { baseCurrencySql } from "@usenullish/nullish-queries";
 import { assertNonNullish } from "@usenullish/nullish-common";
 import type { Tx } from "@usenullish/nullish-db";
-import { baseCurrencySql, castCurrencyValue, DbSchema } from "@usenullish/nullish-schema/db";
+import { castCurrencyValue, DbSchema } from "@usenullish/nullish-schema/db";
 import type { Records } from "@usenullish/nullish-schema/records";
 import { eq, sql } from "drizzle-orm";
 

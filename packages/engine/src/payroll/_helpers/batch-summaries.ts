@@ -1,10 +1,6 @@
+import { baseCurrencySql } from "@usenullish/nullish-queries";
 import type { Tx } from "@usenullish/nullish-db";
-import {
-  baseCurrencySql,
-  convertToBaseCurrency,
-  DbSchema,
-  PayslipStatus,
-} from "@usenullish/nullish-schema/db";
+import { convertToBaseCurrency, DbSchema, PayslipStatus } from "@usenullish/nullish-schema/db";
 import type { Records } from "@usenullish/nullish-schema/records";
 import { type Composites, CompositesSchema } from "@usenullish/nullish-schema/composites";
 import { count, eq, inArray, type SQLWrapper, sum } from "drizzle-orm";
