@@ -28,6 +28,7 @@ import { McpToolsBatches } from "./_batches";
 import { McpToolsBatchesDrafts } from "./_batches-drafts";
 import { McpToolsBatchSummaries } from "./_batch-summaries";
 import { McpToolsPayslipSummaries } from "./_payslip-summaries";
+import { McpToolsPayslips } from "./_payslips";
 import { McpToolsPayslipLines } from "./_payslip-lines";
 import { McpToolsPayslipLineContributionSummaries } from "./_payslip-line-contribution-summaries";
 import { McpToolsPayslipStatutoryContributions } from "./_payslip-statutory-contributions";
@@ -127,6 +128,7 @@ export class McpHandler {
       McpToolsBatchesDrafts.create({ server, args: { ...args, jobs }, readOnly }),
       McpToolsBatchSummaries.create({ server, args, readOnly }),
       McpToolsPayslipSummaries.create({ server, args, readOnly }),
+      McpToolsPayslips.create({ server, args, readOnly }),
       McpToolsPayslipLines.create({ server, args, readOnly }),
       McpToolsPayslipLineContributionSummaries.create({ server, args, readOnly }),
       McpToolsPayslipStatutoryContributions.create({ server, args, readOnly }),
