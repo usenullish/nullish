@@ -3,6 +3,7 @@ import { CreateWageRequestSchema, CreateWageResponseSchema } from "./employments
 export const ChangeWageRequestSchema = CreateWageRequestSchema.omit({
   endOn: true,
   wageTypeId: true,
+  recurrence: true,
 });
 
 export const ChangeWageResponseSchema = CreateWageResponseSchema;

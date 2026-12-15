@@ -12,7 +12,7 @@ import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
 import { assertNonNullish } from "@usenullish/nullish-common";
 import { envDbUrl } from "@usenullish/nullish-env";
-import { CivilStatus, DbSchema, LegalSex } from "@usenullish/nullish-schema/db";
+import { CivilStatus, DbSchema, LegalSex, WageRecurrence } from "@usenullish/nullish-schema/db";
 import { DbCollectionWages, DbWages } from "../../../src/payroll/records/wages";
 import { and, asc, eq } from "drizzle-orm";
 import {
@@ -109,6 +109,7 @@ describe("payroll/records/wages", () => {
     quantity: 1,
     unitPrice: 600000n,
     currency: "CHF",
+    recurrence: WageRecurrence.RECURRING,
   };
 
   const raise = {
