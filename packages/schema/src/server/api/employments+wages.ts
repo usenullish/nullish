@@ -33,7 +33,7 @@ export const CreateWageRequestSchema = InsertWagesSchema.extend({
 });
 export const GetWagesFiltersSchema = FilterWagesSchema;
 export const GetWagesFiltersQuerySchema = GetWagesFiltersSchema.extend({
-  includeEnded: z.stringbool().optional(),
+  year: z.coerce.number().int().optional(),
 });
 
 export const UpdateWageRequestSchema = UpdateWagesSchema.extend({

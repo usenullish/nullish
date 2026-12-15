@@ -51,7 +51,7 @@ const PayrollContributionsPage = ({ loaderData }: Route.ComponentProps) => {
           <FilterDate
             name={ENDS_FROM_KEY}
             label={i18n.contributions.label.applies_from}
-            fallback={loaderData.endsFrom}
+            defaultValue={loaderData.endsFrom}
           />
         </ListFilters>
 

@@ -2043,8 +2043,7 @@
       "end_on": "Bis",
       "recurrence": "Ausbezahlt",
       "on": "Am",
-      "status": "Status",
-      "active": "Aktiv"
+      "year": "Jahr"
     },
     "recurrence": {
       "recurring": "Regelmässig",

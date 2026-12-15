@@ -1837,8 +1837,7 @@ const I18nWagesSchema = z.strictObject({
     end_on: z.string(),
     recurrence: z.string(),
     on: z.string(),
-    status: z.string(),
-    active: z.string(),
+    year: z.string(),
   }),
   recurrence: z.strictObject({ recurring: z.string(), one_time: z.string() }),
   toast: z.strictObject({

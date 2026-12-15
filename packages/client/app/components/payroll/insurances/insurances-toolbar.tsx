@@ -72,7 +72,7 @@ export const InsurancesToolbar = ({
         <FilterDate
           name="validOn"
           label={i18n.core.label.valid_on}
-          fallback={toLocalDateString(validOn)}
+          defaultValue={toLocalDateString(validOn)}
         />
       </ListFilters>
 

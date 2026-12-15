@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router";
 import { Plus } from "lucide-react";
 import { isNullish, type Option } from "@usenullish/nullish-common";
@@ -24,6 +25,7 @@ export const Wages = ({
   const { i18n } = useI18n();
   const organization = useOrganization();
   const employee = useEmployee();
+  const [today] = useState(() => new Date());
 
   const employeePath = (path: `/${string}`) =>
     PayrollPath.create({ organizationId: organization.id }).toEmployee({
@@ -46,15 +48,24 @@ export const Wages = ({
     );
   }
 
+  const currentYear = today.getFullYear();
+
+  const years = Array.from(
+    { length: currentYear + 2 - employment.startOn.getUTCFullYear() },
+    (_, index) => `${employment.startOn.getUTCFullYear() + index}`,
+  )
+    .reverse()
+    .map((year) => ({ value: year, label: year }));
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <ListFilters>
           <FilterSelect
-            name="includeEnded"
-            label={i18n.wages.label.status}
-            emptyLabel={i18n.wages.label.active}
-            options={[{ value: "true", label: i18n.core.label.all }]}
+            name="year"
+            label={i18n.wages.label.year}
+            defaultValue={`${currentYear}`}
+            options={years}
           />
         </ListFilters>
 

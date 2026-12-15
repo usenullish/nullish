@@ -48,7 +48,7 @@ export class McpToolsWages extends McpTools {
       title: "list_wages",
       annotations: READ_ONLY_TOOL,
       description:
-        "Returns the wages of an employment (its recurring salary): each a wage type, a quantity and a unit price in a currency, valid from a date, e.g. the monthly salary 1 × CHF 6,000 or the child allowance 2 × CHF 215. A raise is a new wage. Returns the active wages: a wage is active while it has no end or its end is today or later. Include the ended ones with includeEnded.",
+        "Returns the wages of an employment (its recurring salary): each a wage type, a quantity and a unit price in a currency, valid from a date, e.g. the monthly salary 1 × CHF 6,000 or the child allowance 2 × CHF 215. A raise is a new wage. Returns the wages covering any day of a year, the current year by default, e.g. year 2025.",
       inputSchema: z.strictObject({
         employmentId: ApiSchema.Employments.GetEmploymentsRequestSchema.shape.id,
         query: CommonSchema.Query.ListQuerySchema,
