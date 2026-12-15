@@ -1,4 +1,5 @@
-import { nonNullish } from "@usenullish/nullish-common";
+import { isNullish, nonNullish } from "@usenullish/nullish-common";
+import { WageRecurrence } from "@usenullish/nullish-schema/db";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { Pagination } from "~/components/core/pagination";
 import { SortableHeader } from "~/components/core/sortable-header";
@@ -14,6 +15,7 @@ import {
 } from "~/ui/components/table";
 import { useCurrencies } from "~/context/contexts/currencies.context";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import { useFormatDate } from "~/kit/format/date.hooks";
 import { useFormatAmount } from "~/kit/format/amount.hooks";
 import { useWageTypeName } from "~/kit/data/wage-types.hooks";
@@ -47,6 +49,16 @@ export const WagesTable = ({
     return nonNullish(currency) ? (formatAmount({ currency, amount: unitPrice }) ?? "") : "";
   };
 
+  const paidOf = ({ recurrence, startOn, endOn }: Wage): string =>
+    recurrence === WageRecurrence.ONE_TIME
+      ? replacePlaceholders(i18n.wages.text.paid_once_on, { "{date}": formatDate(startOn) })
+      : isNullish(endOn)
+        ? replacePlaceholders(i18n.wages.text.paid_from, { "{date}": formatDate(startOn) })
+        : replacePlaceholders(i18n.wages.text.paid_between, {
+            "{startOn}": formatDate(startOn),
+            "{endOn}": formatDate(endOn),
+          });
+
   return (
     <>
       <Table>
@@ -55,8 +67,7 @@ export const WagesTable = ({
             <TableHead>{i18n.wages.label.wage_type}</TableHead>
             <TableHead className="text-right">{i18n.wages.label.quantity}</TableHead>
             <TableHead className="text-right">{i18n.wages.label.unit_price}</TableHead>
-            <SortableHeader field="startOn" label={i18n.wages.label.start_on} />
-            <TableHead>{i18n.wages.label.end_on}</TableHead>
+            <SortableHeader field="startOn" label={i18n.wages.label.recurrence} />
             <TableHead className="w-px" />
           </TableRow>
         </TableHeader>
@@ -64,7 +75,7 @@ export const WagesTable = ({
         <TableBody>
           {wages.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={6} className="text-muted-foreground">
+              <TableCell colSpan={5} className="text-muted-foreground">
                 {i18n.wages.text.empty}
               </TableCell>
             </TableRow>
@@ -74,8 +85,7 @@ export const WagesTable = ({
                 <TableCell>{wageTypeOf(wage)}</TableCell>
                 <TableCell className="text-right tabular-nums">{wage.quantity}</TableCell>
                 <TableCell className="text-right tabular-nums">{unitPriceOf(wage)}</TableCell>
-                <TableCell>{formatDate(wage.startOn)}</TableCell>
-                <TableCell>{nonNullish(wage.endOn) ? formatDate(wage.endOn) : null}</TableCell>
+                <TableCell>{paidOf(wage)}</TableCell>
                 <TableCell className="w-px">
                   <WageActions wage={wage} wagePath={`${wagesPath}/${wage.id}`} />
                 </TableCell>
