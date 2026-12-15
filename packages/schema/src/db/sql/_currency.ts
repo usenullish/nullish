@@ -1,4 +1,6 @@
 import { type SQL, sql, type SQLWrapper } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
+import { CurrenciesSchema } from "../schemas/core/currencies";
 
 // We store an exchange rate as it is quoted: 1 ETH = 3000 CHF is stored as 3000 and 1 EUR = 0.93 CHF as 0.93.
 // An amount, however, is stored in the smallest unit of its currency (wei, cents), which is why converting it
@@ -26,3 +28,10 @@ export const convertToBaseCurrency = ({
   exchangeRate: SQLWrapper;
   decimalsShift: SQLWrapper;
 }): SQL => sql`ROUND(${amount} * ${exchangeRate} * power(10::numeric, ${decimalsShift}))`;
+
+const baseCurrenciesTable = alias(CurrenciesSchema, "base_currencies");
+
+export const baseCurrencySql = {
+  table: baseCurrenciesTable,
+  decimalsShift: (): SQL => sql`${baseCurrenciesTable.decimals} - ${CurrenciesSchema.decimals}`,
+};

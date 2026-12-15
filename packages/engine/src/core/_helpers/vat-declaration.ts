@@ -5,6 +5,7 @@ import {
   DbSchema,
   InvoiceJournalEntryType,
   SystemAccountPurpose,
+  baseCurrencySql,
   convertToBaseCurrency,
   VatRemunerationMethod,
   VatType,
@@ -21,7 +22,7 @@ import {
   type SQL,
   type SQLWrapper,
 } from "drizzle-orm";
-import { alias, type PgAsyncSelect } from "drizzle-orm/pg-core";
+import type { PgAsyncSelect } from "drizzle-orm/pg-core";
 import * as z from "zod";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 
@@ -40,15 +41,11 @@ const PostingsByVatResultSchema = z.strictObject({
 
 const PostingsByVatResultsSchema = z.array(PostingsByVatResultSchema);
 
-const BaseCurrenciesSchema = alias(DbSchema.Core.Currencies.CurrenciesSchema, "base_currencies");
-
-const decimalsShiftSql = sql`${BaseCurrenciesSchema.decimals} - ${DbSchema.Core.Currencies.CurrenciesSchema.decimals}`;
-
 const baseCurrencyAmountSql = (amount: SQLWrapper): SQL =>
   convertToBaseCurrency({
     amount,
     exchangeRate: DbSchema.Ledger.Journal.PostingsSchema.exchangeRate,
-    decimalsShift: decimalsShiftSql,
+    decimalsShift: baseCurrencySql.decimalsShift(),
   });
 
 // TODO: function COALESCE(SUM(ROUND... duplicate account balance
@@ -96,8 +93,11 @@ const createSelect = ({ tx, totals }: { tx: Tx; totals: SelectTotalColumns }) =>
       ),
     )
     .innerJoin(
-      BaseCurrenciesSchema,
-      eq(BaseCurrenciesSchema.code, DbSchema.Core.Accounting.AccountingSettingsSchema.baseCurrency),
+      baseCurrencySql.table,
+      eq(
+        baseCurrencySql.table.code,
+        DbSchema.Core.Accounting.AccountingSettingsSchema.baseCurrency,
+      ),
     );
 
 type PostingsByVatSelect = ReturnType<typeof createSelect>;
