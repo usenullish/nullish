@@ -1956,6 +1956,8 @@ const I18nPayslipsSchema = z.strictObject({
     delete_title: z.string(),
     delete_description: z.string(),
     details: z.string(),
+    delete_payslip_title: z.string(),
+    delete_payslip_description: z.string(),
   }),
   action: z.strictObject({
     create: z.string(),
@@ -1968,6 +1970,8 @@ const I18nPayslipsSchema = z.strictObject({
     batch_error: z.string(),
     delete_success: z.string(),
     delete_error: z.string(),
+    delete_payslip_success: z.string(),
+    delete_payslip_error: z.string(),
   }),
   label: z.strictObject({
     month: z.string(),

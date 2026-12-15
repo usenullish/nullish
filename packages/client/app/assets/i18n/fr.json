@@ -2177,7 +2177,9 @@
       "rates_title": "Quels taux de change s'appliquent ?",
       "delete_title": "Supprimer {month} ?",
       "delete_description": "Le mois et ses décomptes de salaire en brouillon sont supprimés. Un mois avec un décompte de salaire émis ne peut pas être supprimé. Cette action est irréversible.",
-      "details": "Détails du décompte de salaire"
+      "details": "Détails du décompte de salaire",
+      "delete_payslip_title": "Supprimer ce décompte de salaire ?",
+      "delete_payslip_description": "Le décompte de salaire est supprimé. Cette action est irréversible."
     },
     "action": {
       "create": "Générer les décomptes de salaire",
@@ -2191,7 +2193,9 @@
       "create_error": "Les décomptes de salaire n'ont pas pu être générés.",
       "batch_error": "Le mois n'a pas pu être créé.",
       "delete_success": "Le mois est supprimé.",
-      "delete_error": "Le mois n'a pas pu être supprimé."
+      "delete_error": "Le mois n'a pas pu être supprimé.",
+      "delete_payslip_success": "Le décompte de salaire est supprimé.",
+      "delete_payslip_error": "Le décompte de salaire n'a pas pu être supprimé."
     },
     "label": {
       "month": "Mois",

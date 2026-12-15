@@ -2177,7 +2177,9 @@
       "rates_title": "Welche Wechselkurse gelten?",
       "delete_title": "{month} löschen?",
       "delete_description": "Der Monat und seine Lohnabrechnungen im Entwurf werden gelöscht. Ein Monat mit einer ausgestellten Lohnabrechnung kann nicht gelöscht werden. Diese Aktion ist unwiderruflich.",
-      "details": "Details der Lohnabrechnung"
+      "details": "Details der Lohnabrechnung",
+      "delete_payslip_title": "Diese Lohnabrechnung löschen?",
+      "delete_payslip_description": "Die Lohnabrechnung wird gelöscht. Diese Aktion ist unwiderruflich."
     },
     "action": {
       "create": "Lohnabrechnungen erstellen",
@@ -2191,7 +2193,9 @@
       "create_error": "Die Lohnabrechnungen konnten nicht erstellt werden.",
       "batch_error": "Der Monat konnte nicht erstellt werden.",
       "delete_success": "Der Monat wurde gelöscht.",
-      "delete_error": "Der Monat konnte nicht gelöscht werden."
+      "delete_error": "Der Monat konnte nicht gelöscht werden.",
+      "delete_payslip_success": "Die Lohnabrechnung wurde gelöscht.",
+      "delete_payslip_error": "Die Lohnabrechnung konnte nicht gelöscht werden."
     },
     "label": {
       "month": "Monat",
