@@ -7,7 +7,7 @@ import { StartEndService } from "./_start-end";
 type Wage = Records["Payroll"]["Wages"]["Select"];
 type InsertWage = Records["Payroll"]["Wages"]["Insert"];
 
-type ChangeWageValues = Omit<InsertWage, "endOn" | "wageTypeId">;
+type ChangeWageValues = Omit<InsertWage, "endOn" | "wageTypeId" | "recurrence">;
 
 export type ChangeWageServiceArgs = DbUserContextArgs & { wageId: Wage["id"] };
 
@@ -52,6 +52,7 @@ export class ChangeWageService extends StartEndService<Wage, ChangeWageValues> {
         organizationId: current.organizationId,
         employmentId: current.employmentId,
         wageTypeId: current.wageTypeId,
+        recurrence: current.recurrence,
       },
     });
   }

@@ -23,6 +23,7 @@ import {
   LegalSex,
   Rounding,
   WorkingTime,
+  WageRecurrence,
 } from "@usenullish/nullish-schema/db";
 
 type TestDb = ReturnType<typeof drizzle>;
@@ -714,6 +715,7 @@ export const createWage = async (
       quantity: 1,
       unitPrice: 700000n,
       currency: "CHF",
+      recurrence: WageRecurrence.RECURRING,
     })
     .returning();
   assertNonNullish(row);

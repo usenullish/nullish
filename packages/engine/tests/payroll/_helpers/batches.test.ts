@@ -4,7 +4,13 @@ import { SQL as BunSQL } from "bun";
 import { and, desc, eq } from "drizzle-orm";
 import { assertNonNullish, type Nullable } from "@usenullish/nullish-common";
 import { envDbUrl } from "@usenullish/nullish-env";
-import { BatchStatus, CivilStatus, DbSchema, LegalSex } from "@usenullish/nullish-schema/db";
+import {
+  BatchStatus,
+  CivilStatus,
+  DbSchema,
+  LegalSex,
+  WageRecurrence,
+} from "@usenullish/nullish-schema/db";
 import {
   findBatch,
   getBatch,
@@ -108,6 +114,7 @@ describe("payroll/_helpers/batches", () => {
       quantity: 1,
       unitPrice: 600_000n,
       currency,
+      recurrence: WageRecurrence.RECURRING,
     });
   };
 
