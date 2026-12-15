@@ -4,8 +4,8 @@ import {
   isNullish,
   type Option,
 } from "@usenullish/nullish-common";
-import { type SelectManyFilterArgs, selectMany, type Tx } from "@usenullish/nullish-db";
-import { DbSchema } from "@usenullish/nullish-schema/db";
+import { countMany, type SelectManyFilterArgs, selectMany, type Tx } from "@usenullish/nullish-db";
+import { DbSchema, PayslipStatus } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import type { Composites } from "@usenullish/nullish-schema/composites";
 import { and, eq, gte, isNull, lte, or } from "drizzle-orm";
@@ -120,3 +120,16 @@ export const listBatchExchangeRates = async ({
     }).parse(row),
   );
 };
+
+export const countDraftPayslips = ({
+  tx,
+  batchId,
+}: {
+  tx: Tx;
+  batchId: SelectBatch["id"];
+}): Promise<number> =>
+  countMany({
+    tx,
+    table: payslipsTable,
+    where: and(eq(payslipsTable.batchId, batchId), eq(payslipsTable.status, PayslipStatus.DRAFT)),
+  });
