@@ -134,8 +134,22 @@ describe("payroll/_helpers/payslip-line-contribution-summaries", () => {
     const [monthlySalary, bonus] = await db
       .insert(lines)
       .values([
-        { organizationId, payslipId, wageTypeId: wageType.id, quantity: 1, unitPrice: 600000n },
-        { organizationId, payslipId, wageTypeId: wageType.id, quantity: 2, unitPrice: 50000n },
+        {
+          organizationId,
+          payslipId,
+          wageTypeId: wageType.id,
+          quantity: 1,
+          unitPrice: 600000n,
+          createdAt: new Date("2026-03-31T10:00:00.001Z"),
+        },
+        {
+          organizationId,
+          payslipId,
+          wageTypeId: wageType.id,
+          quantity: 2,
+          unitPrice: 50000n,
+          createdAt: new Date("2026-03-31T10:00:00.000Z"),
+        },
       ])
       .returning();
     assertNonNullish(monthlySalary);
@@ -350,6 +364,15 @@ describe("payroll/_helpers/payslip-line-contribution-summaries", () => {
         PayslipLineContributionType.LINE,
         PayslipLineContributionType.CONTRIBUTION,
         PayslipLineContributionType.CONTRIBUTION,
+      ]);
+    });
+
+    test("orders the rows of the same type by creation", async () => {
+      const rows = await list({ sort: { field: "type", direction: "desc" } });
+
+      expect(rows.slice(0, 2).map(({ employee }) => employee.id)).toEqual([
+        bonusId,
+        monthlySalaryId,
       ]);
     });
   });

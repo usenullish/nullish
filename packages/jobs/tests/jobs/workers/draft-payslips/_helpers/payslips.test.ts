@@ -283,7 +283,9 @@ describe("payslips helpers", () => {
     });
 
     test("inserts a line with its amount", async () => {
-      await db.transaction((tx) => insertPayslipLines({ tx, values: [lineValues()] }));
+      await db.transaction((tx) =>
+        insertPayslipLines({ tx, createdAt: new Date(), values: [lineValues()] }),
+      );
 
       const rows = await linesOfPayslip(payslipId);
       expect(
@@ -302,6 +304,7 @@ describe("payslips helpers", () => {
       await db.transaction((tx) =>
         insertPayslipLines({
           tx,
+          createdAt: new Date(),
           values: [
             lineValues({ unitPrice: 320_000n }),
             lineValues({ quantity: 2, unitPrice: 21_500n }),
@@ -313,9 +316,35 @@ describe("payslips helpers", () => {
       expect(rows.map(({ amount }) => amount)).toEqual([43_000n, 320_000n]);
     });
 
+    test("creates the lines one millisecond apart in their order", async () => {
+      const createdAt = new Date("2026-03-31T10:00:00.000Z");
+
+      await db.transaction((tx) =>
+        insertPayslipLines({
+          tx,
+          createdAt,
+          values: [lineValues({ unitPrice: 320_000n }), lineValues({ unitPrice: 21_500n })],
+        }),
+      );
+
+      const rows = await db
+        .select()
+        .from(lines)
+        .where(eq(lines.payslipId, payslipId))
+        .orderBy(asc(lines.createdAt));
+      expect(rows.map(({ unitPrice, createdAt }) => ({ unitPrice, createdAt }))).toEqual([
+        { unitPrice: 320_000n, createdAt: new Date("2026-03-31T10:00:00.000Z") },
+        { unitPrice: 21_500n, createdAt: new Date("2026-03-31T10:00:00.001Z") },
+      ]);
+    });
+
     test("computes the amount from the quantity and the unit price", async () => {
       await db.transaction((tx) =>
-        insertPayslipLines({ tx, values: [lineValues({ quantity: 8.5, unitPrice: 4_000n })] }),
+        insertPayslipLines({
+          tx,
+          createdAt: new Date(),
+          values: [lineValues({ quantity: 8.5, unitPrice: 4_000n })],
+        }),
       );
 
       const [line] = await linesOfPayslip(payslipId);
@@ -324,7 +353,11 @@ describe("payslips helpers", () => {
 
     test("rounds the amount in the base currency to 5 Rappen", async () => {
       await db.transaction((tx) =>
-        insertPayslipLines({ tx, values: [lineValues({ unitPrice: 325_333n })] }),
+        insertPayslipLines({
+          tx,
+          createdAt: new Date(),
+          values: [lineValues({ unitPrice: 325_333n })],
+        }),
       );
 
       const [line] = await linesOfPayslip(payslipId);
@@ -351,6 +384,7 @@ describe("payslips helpers", () => {
       await db.transaction((tx) =>
         insertPayslipLines({
           tx,
+          createdAt: new Date(),
           values: [lineValues({ id: euroPayslipId, quantity: 1.5, unitPrice: 100_003n })],
         }),
       );
@@ -376,6 +410,7 @@ describe("payslips helpers", () => {
       await db.transaction((tx) =>
         insertPayslipLines({
           tx,
+          createdAt: new Date(),
           values: [lineValues(), lineValues({ id: secondPayslipId, unitPrice: 700_000n })],
         }),
       );
@@ -391,6 +426,7 @@ describe("payslips helpers", () => {
         db.transaction((tx) =>
           insertPayslipLines({
             tx,
+            createdAt: new Date(),
             values: [lineValues(), lineValues({ id: crypto.randomUUID() })],
           }),
         ),
@@ -440,7 +476,11 @@ describe("payslips helpers", () => {
 
     test("inserts a contribution with its amount", async () => {
       await db.transaction((tx) =>
-        insertPayslipStatutoryContributions({ tx, values: [contributionValues()] }),
+        insertPayslipStatutoryContributions({
+          tx,
+          createdAt: new Date(),
+          values: [contributionValues()],
+        }),
       );
 
       const rows = await contributionsOfPayslip(payslipId);
@@ -465,6 +505,7 @@ describe("payslips helpers", () => {
       await db.transaction((tx) =>
         insertPayslipStatutoryContributions({
           tx,
+          createdAt: new Date(),
           values: [
             contributionValues(),
             contributionValues({ payer: PayslipContributionPayer.EMPLOYER }),
@@ -483,6 +524,7 @@ describe("payslips helpers", () => {
       await db.transaction((tx) =>
         insertPayslipStatutoryContributions({
           tx,
+          createdAt: new Date(),
           values: [contributionValues({ base: 123_456n })],
         }),
       );
@@ -496,6 +538,7 @@ describe("payslips helpers", () => {
         db.transaction((tx) =>
           insertPayslipStatutoryContributions({
             tx,
+            createdAt: new Date(),
             values: [contributionValues(), contributionValues({ id: crypto.randomUUID() })],
           }),
         ),
@@ -538,7 +581,11 @@ describe("payslips helpers", () => {
 
     test("inserts an admin cost with its amount rounded to 5 Rappen", async () => {
       await db.transaction((tx) =>
-        insertPayslipStatutoryAdminCosts({ tx, values: [adminCostValues()] }),
+        insertPayslipStatutoryAdminCosts({
+          tx,
+          createdAt: new Date(),
+          values: [adminCostValues()],
+        }),
       );
 
       const rows = await adminCostsOfPayslip(payslipId);
@@ -564,6 +611,7 @@ describe("payslips helpers", () => {
         db.transaction((tx) =>
           insertPayslipStatutoryAdminCosts({
             tx,
+            createdAt: new Date(),
             values: [adminCostValues(), adminCostValues({ id: crypto.randomUUID() })],
           }),
         ),
@@ -609,7 +657,11 @@ describe("payslips helpers", () => {
 
     test("inserts a contribution with its amount", async () => {
       await db.transaction((tx) =>
-        insertPayslipOrganizationContributions({ tx, values: [contributionValues()] }),
+        insertPayslipOrganizationContributions({
+          tx,
+          createdAt: new Date(),
+          values: [contributionValues()],
+        }),
       );
 
       const rows = await contributionsOfPayslip(payslipId);
@@ -635,6 +687,7 @@ describe("payslips helpers", () => {
         db.transaction((tx) =>
           insertPayslipOrganizationContributions({
             tx,
+            createdAt: new Date(),
             values: [contributionValues(), contributionValues({ id: crypto.randomUUID() })],
           }),
         ),

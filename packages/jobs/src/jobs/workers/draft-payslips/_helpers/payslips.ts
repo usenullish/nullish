@@ -85,58 +85,78 @@ export const insertPayslips = async ({
   );
 };
 
+// The lines, then each kind of contribution, are created one after the other so that a payslip
+// lists them in the order they are generated.
+const withCreatedAt = <T>({ values, createdAt }: { values: T[]; createdAt: Date }) =>
+  values.map((value, index) => ({
+    ...value,
+    createdAt: new Date(createdAt.getTime() + index),
+  }));
+
 export const insertPayslipLines = async ({
   tx,
   values,
+  createdAt,
 }: {
   tx: Tx;
   values: [InsertPayslipLineValues, ...InsertPayslipLineValues[]];
+  createdAt: Date;
 }): Promise<void> => {
-  await tx.insert(payslipLinesTable).values(values);
+  await tx.insert(payslipLinesTable).values(withCreatedAt({ values, createdAt }));
 };
 
 export const insertPayslipIndividualContributions = async ({
   tx,
   values,
+  createdAt,
 }: {
   tx: Tx;
   values: [
     InsertPayslipIndividualContributionValues,
     ...InsertPayslipIndividualContributionValues[],
   ];
+  createdAt: Date;
 }): Promise<void> => {
-  await tx.insert(payslipIndividualContributionsTable).values(values);
+  await tx.insert(payslipIndividualContributionsTable).values(withCreatedAt({ values, createdAt }));
 };
 
 export const insertPayslipStatutoryContributions = async ({
   tx,
   values,
+  createdAt,
 }: {
   tx: Tx;
   values: [InsertPayslipStatutoryContributionValues, ...InsertPayslipStatutoryContributionValues[]];
+  createdAt: Date;
 }): Promise<void> => {
-  await tx.insert(payslipStatutoryContributionsTable).values(values);
+  await tx.insert(payslipStatutoryContributionsTable).values(withCreatedAt({ values, createdAt }));
 };
 
 export const insertPayslipStatutoryAdminCosts = async ({
   tx,
   values,
+  createdAt,
 }: {
   tx: Tx;
   values: [InsertPayslipStatutoryAdminCostValues, ...InsertPayslipStatutoryAdminCostValues[]];
+  createdAt: Date;
 }): Promise<void> => {
-  await tx.insert(payslipStatutoryAdminCostsTable).values(values);
+  await tx.insert(payslipStatutoryAdminCostsTable).values(withCreatedAt({ values, createdAt }));
 };
 
 export const insertPayslipOrganizationContributions = async ({
   tx,
   values,
+  createdAt,
 }: {
   tx: Tx;
   values: [
     InsertPayslipOrganizationContributionValues,
     ...InsertPayslipOrganizationContributionValues[],
   ];
+  createdAt: Date;
 }): Promise<void> => {
-  await tx.insert(payslipOrganizationContributionsTable).values(values);
+  await tx
+    .insert(payslipOrganizationContributionsTable)
+    .values(withCreatedAt({ values, createdAt }));
 };
