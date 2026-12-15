@@ -345,6 +345,7 @@ interface Records {
     Payslips: {
       Select: z.infer<typeof RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema>;
       Insert: z.infer<typeof RecordsSchema.Payroll.PayslipsSchema.InsertPayslipsSchema>;
+      Update: z.infer<typeof RecordsSchema.Payroll.PayslipsSchema.UpdatePayslipsSchema>;
     };
     PayslipAggregates: {
       Select: z.infer<

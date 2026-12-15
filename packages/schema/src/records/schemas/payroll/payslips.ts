@@ -34,6 +34,11 @@ export const InsertPayslipsSchema = createInsertSchema(PayslipsSchema, {
   status: true,
 });
 
+export const UpdatePayslipsSchema = createUpdateSchema(PayslipsSchema, refinePayslips)
+  .omit({ ...ORGANIZATION_ID_OMIT_FIELD, ...UPDATE_OMIT_FIELDS })
+  .partial()
+  .required(UPDATE_REQUIRED_FIELDS);
+
 const refinePayslipLinesAmounts = {
   unitPrice: refineCurrencyValue,
   amount: refineCurrencyValue,
