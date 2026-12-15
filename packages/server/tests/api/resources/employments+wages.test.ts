@@ -1,7 +1,7 @@
 import { describe } from "bun:test";
 import { assertNonNullish } from "@usenullish/nullish-common";
 import { ApiSchema } from "@usenullish/nullish-schema/server";
-import { CivilStatus, DbSchema, LegalSex } from "@usenullish/nullish-schema/db";
+import { CivilStatus, DbSchema, LegalSex, WageRecurrence } from "@usenullish/nullish-schema/db";
 import { and, eq } from "drizzle-orm";
 import { WagesHandlers } from "../../../src/api/resources/_employments+wages";
 import {
@@ -77,6 +77,7 @@ describe("wages", () => {
         quantity: 1,
         unitPrice: 600000n,
         currency: "CHF",
+        recurrence: WageRecurrence.RECURRING,
       })
       .returning();
     assertNonNullish(row);
@@ -110,6 +111,7 @@ describe("wages", () => {
       quantity: 1,
       unitPrice: { __bigint__: "600000" },
       currency: "CHF",
+      recurrence: WageRecurrence.RECURRING,
     }),
     invalid: { quantity: "many" },
   });
