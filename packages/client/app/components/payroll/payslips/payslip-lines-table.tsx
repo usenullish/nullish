@@ -119,10 +119,11 @@ export const PayslipLinesTable = ({
                     )}
                   </TableCell>
                   <TableCell className="w-px">
-                    {editable && nonNullish(summary.contributionType) && (
+                    {nonNullish(summary.contributionType) && (
                       <PayslipContributionActions
                         summary={summary}
                         contributionType={summary.contributionType}
+                        editable={editable}
                         payslipPath={payslipPath}
                       />
                     )}

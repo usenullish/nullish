@@ -9,6 +9,7 @@ import {
 import type { Records } from "@usenullish/nullish-schema/records";
 import { type Composites, CompositesSchema } from "@usenullish/nullish-schema/composites";
 import { and, asc, count, desc, eq, type SQL, sql } from "drizzle-orm";
+import type { AnyPgColumn } from "drizzle-orm/pg-core";
 
 type Payslip = Records["Payroll"]["Payslips"]["Select"];
 type PayslipLineContributionSummary = Composites["PayslipLineContributionSummaries"]["Select"];
@@ -29,9 +30,17 @@ export const payslipLineContributionSummariesSortFields = {
   base: view.base,
 };
 
-const payerId = ({ payer, alias }: { payer: SQL; alias: string }) =>
-  sql<Nullable<NonNullable<Payer["id"]>>>`(ARRAY_AGG(${view.id}) FILTER (WHERE ${payer}))[1]`
-    .mapWith(view.id)
+const payerValue = <T>({
+  payer,
+  column,
+  alias,
+}: {
+  payer: SQL;
+  column: AnyPgColumn;
+  alias: string;
+}) =>
+  sql<Nullable<T>>`(ARRAY_AGG(${column} ORDER BY ${view.id}) FILTER (WHERE ${payer}))[1]`
+    .mapWith(column)
     .as(alias);
 
 const payerAmount = ({ payer, alias }: { payer: SQL; alias: string }) =>
@@ -42,15 +51,29 @@ const payerAmount = ({ payer, alias }: { payer: SQL; alias: string }) =>
 const employee = sql`${view.payer} IS DISTINCT FROM ${PayslipContributionPayer.EMPLOYER}`;
 const employer = sql`${view.payer} = ${PayslipContributionPayer.EMPLOYER}`;
 
+const payerFields = ({ payer, prefix }: { payer: SQL; prefix: string }) => ({
+  id: payerValue<NonNullable<Payer["id"]>>({ payer, column: view.id, alias: `${prefix}_id` }),
+  amount: payerAmount({ payer, alias: `${prefix}_amount` }),
+  createdAt: payerValue<NonNullable<Payer["createdAt"]>>({
+    payer,
+    column: view.createdAt,
+    alias: `${prefix}_created_at`,
+  }),
+  updatedAt: payerValue<NonNullable<Payer["updatedAt"]>>({
+    payer,
+    column: view.updatedAt,
+    alias: `${prefix}_updated_at`,
+  }),
+  version: payerValue<NonNullable<Payer["version"]>>({
+    payer,
+    column: view.version,
+    alias: `${prefix}_version`,
+  }),
+});
+
 const payers = {
-  employee: {
-    id: payerId({ payer: employee, alias: "employee_id" }),
-    amount: payerAmount({ payer: employee, alias: "employee_amount" }),
-  },
-  employer: {
-    id: payerId({ payer: employer, alias: "employer_id" }),
-    amount: payerAmount({ payer: employer, alias: "employer_amount" }),
-  },
+  employee: payerFields({ payer: employee, prefix: "employee" }),
+  employer: payerFields({ payer: employer, prefix: "employer" }),
 };
 
 type Field = keyof typeof payslipLineContributionSummariesSortFields;
