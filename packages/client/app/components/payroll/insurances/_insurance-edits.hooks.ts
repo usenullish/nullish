@@ -94,20 +94,14 @@ export const useInsuranceEdits = ({
 
   const changes = toInsure.length + toRemove.length;
 
-  // TODO: review pattern
-  const update = async (values: UpdateInsurancesBody["insurances"]): Promise<boolean> => {
-    if (!isArrayAtLeastOne(values)) {
-      return true;
-    }
-
+  const update = async (values: UpdateInsurancesBody["insurances"]) => {
     const result = await InsurancesService.create().update({ values: { insurances: values } });
 
     if (result.status === "error") {
       notifyError({ msg: i18n.insurances.toast.save_error, detail: result.err });
-      return false;
     }
 
-    return true;
+    return result;
   };
 
   const save = async () => {
@@ -129,9 +123,15 @@ export const useInsuranceEdits = ({
       })),
     ];
 
+    if (!isArrayAtLeastOne(values)) {
+      return;
+    }
+
     startTransition(() => setPending(true));
 
-    if (await update(values)) {
+    const result = await update(values);
+
+    if (result.status === "success") {
       await revalidate();
     }
 
