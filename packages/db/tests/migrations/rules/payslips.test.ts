@@ -15,6 +15,7 @@ import {
   Rounding,
   StatutoryContribution,
   WageTypeKind,
+  WageRecurrence,
 } from "@usenullish/nullish-schema/db";
 import {
   accountingSettings,
@@ -1171,6 +1172,7 @@ describe("payslips", () => {
           quantity: 1,
           unitPrice: 700000n,
           currency: "EUR",
+          recurrence: WageRecurrence.RECURRING,
         })
         .catch((e: unknown) => e);
 

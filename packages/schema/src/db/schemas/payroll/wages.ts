@@ -11,6 +11,9 @@ import { currencyCodeReference } from "../core/currencies";
 import { wageTypeIdReference } from "./wage-types";
 import { employmentIdCascadeReference } from "./employments";
 import { QUANTITY_DECIMALS } from "../../constants/invoices";
+import { WageRecurrence } from "../../constants/wages";
+
+export const wageRecurrence = PayrollSchema.enum("wage_recurrence", WageRecurrence);
 
 /**
  * Grundlohndaten: the recurring salary of an employment, e.g. the monthly salary or the child
@@ -27,6 +30,7 @@ export const WagesSchema = PayrollSchema.table(
     wageTypeId: wageTypeIdReference(),
     startOn: date().notNull(),
     endOn: date(),
+    recurrence: wageRecurrence().notNull(),
     // e.g. 1 (the monthly salary), 2 (the children of the child allowance) or 160 (the hours of work)
     quantity: numeric({ precision: 10, scale: QUANTITY_DECIMALS }).notNull(),
     // e.g. CHF 3,400 (the monthly salary), CHF 215 (per child) or CHF 35 (the hourly rate)
@@ -44,6 +48,10 @@ export const WagesSchema = PayrollSchema.table(
     }),
     pg.index("wages_employment_idx").on(table.employmentId),
     pg.check("wages_end_after_start", sql`${table.endOn} >= ${table.startOn}`),
+    pg.check(
+      "wages_one_time_single_day",
+      sql`${table.recurrence} != 'one_time' OR (${table.endOn} IS NOT NULL AND ${table.endOn} = ${table.startOn})`,
+    ),
     pg.check("wages_quantity_non_negative", sql`${table.quantity} >= 0`),
     pg.check("wages_unit_price_non_negative", sql`${table.unitPrice} >= 0`),
   ],

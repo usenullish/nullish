@@ -13,6 +13,7 @@ export * from "./constants/payslips";
 export * from "./constants/payslip-journal";
 export * from "./constants/wage-types";
 export * from "./constants/wage-types-system";
+export * from "./constants/wages";
 export * from "./constants/documents";
 export * from "./constants/periods";
 export * from "./constants/period-journal";

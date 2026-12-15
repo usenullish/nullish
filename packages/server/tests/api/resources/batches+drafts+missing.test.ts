@@ -1,7 +1,13 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { assertNonNullish } from "@usenullish/nullish-common";
 import { ApiSchema } from "@usenullish/nullish-schema/server";
-import { BatchStatus, CivilStatus, DbSchema, LegalSex } from "@usenullish/nullish-schema/db";
+import {
+  BatchStatus,
+  CivilStatus,
+  DbSchema,
+  LegalSex,
+  WageRecurrence,
+} from "@usenullish/nullish-schema/db";
 import { and, eq } from "drizzle-orm";
 import { BatchesDraftsMissingHandlers } from "../../../src/api/resources/_batches+drafts+missing";
 import { insertEmployment, ResourceTest, type TestUser, workingScheduleIdOf } from "./_test-utils";
@@ -85,6 +91,7 @@ describe("batch missing drafts", () => {
       quantity: 1,
       unitPrice: 600000n,
       currency,
+      recurrence: WageRecurrence.RECURRING,
     });
 
     return employmentId;

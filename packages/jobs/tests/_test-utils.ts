@@ -433,7 +433,6 @@ export const createWage = async ({
   quantity = 1,
   unitPrice = 600_000n,
   currency = "CHF",
-  recurrence = WageRecurrence.RECURRING,
 }: {
   db: TestDb;
   organizationId: string;
@@ -444,7 +443,6 @@ export const createWage = async ({
   quantity?: number;
   unitPrice?: bigint;
   currency?: string;
-  recurrence?: WageRecurrence;
 }): Promise<string> => {
   const [row] = await db
     .insert(wages)
@@ -457,7 +455,7 @@ export const createWage = async ({
       quantity,
       unitPrice,
       currency,
-      recurrence,
+      recurrence: WageRecurrence.RECURRING,
     })
     .returning();
   assertNonNullish(row);

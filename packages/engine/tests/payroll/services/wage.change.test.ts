@@ -3,7 +3,7 @@ import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
 import { assertNonNullish } from "@usenullish/nullish-common";
 import { envDbUrl } from "@usenullish/nullish-env";
-import { CivilStatus, DbSchema, LegalSex } from "@usenullish/nullish-schema/db";
+import { CivilStatus, DbSchema, LegalSex, WageRecurrence } from "@usenullish/nullish-schema/db";
 import { ChangeWageService } from "../../../src/payroll/services/wage.change";
 import { and, asc, eq } from "drizzle-orm";
 import {
@@ -90,6 +90,7 @@ describe("payroll/services/wages/wage.change", () => {
         quantity: 1,
         unitPrice: 600000n,
         currency: "CHF",
+        recurrence: WageRecurrence.RECURRING,
       })
       .returning();
     assertNonNullish(wage);
