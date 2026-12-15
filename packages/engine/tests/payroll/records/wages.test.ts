@@ -207,10 +207,10 @@ describe("payroll/records/wages", () => {
         expect(await list({ year: 2025 })).toEqual([]);
       });
 
-      test("returns the wages of the current year by default", async () => {
-        await endedAndActive();
+      test("returns all the wages without a year", async () => {
+        const { endedId, activeId } = await endedAndActive();
 
-        expect(await list()).toEqual(await list({ year: new Date().getFullYear() }));
+        expect(await list()).toEqual([endedId, activeId]);
       });
 
       test("returns a one-time wage in the year of its day", async () => {

@@ -33,7 +33,11 @@ export class WagesServer extends ServerLoader {
       defaultSort: { field: "startOn", direction: "desc" },
       filtersSchema: ApiSchema.Wages.GetWagesFiltersQuerySchema,
       loaderWithIdFn: async ({ id: _employeeId, ...params }) =>
-        await this.#service.list({ ...params, employmentId }),
+        await this.#service.list({
+          ...params,
+          employmentId,
+          filters: { ...params.filters, year: params.filters?.year ?? new Date().getFullYear() },
+        }),
     });
   }
 

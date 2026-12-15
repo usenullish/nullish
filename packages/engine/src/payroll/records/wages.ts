@@ -1,5 +1,5 @@
-import { isNullish, type Option, type Result } from "@usenullish/nullish-common";
-import { and, gte, isNull, lte, or, sql } from "drizzle-orm";
+import { nonNullish, type Option, type Result } from "@usenullish/nullish-common";
+import { and, gte, isNull, lte, or } from "drizzle-orm";
 import { type Db, DbSchema } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import type {
@@ -97,19 +97,16 @@ export class DbCollectionWages
       filters: {
         values: filters ?? {},
         schema: RecordsSchema.Payroll.WagesSchema.FilterWagesSchema,
-        where: ({ year }) => {
-          const filterYear = isNullish(year)
-            ? sql`extract(year from current_date)::int`
-            : sql`${year}::int`;
-
-          return and(
-            lte(this._table.startOn, sql`make_date(${filterYear}, 12, 31)`),
-            or(
-              isNull(this._table.endOn),
-              gte(this._table.endOn, sql`make_date(${filterYear}, 1, 1)`),
-            ),
-          );
-        },
+        where: ({ year }) =>
+          nonNullish(year)
+            ? and(
+                lte(this._table.startOn, new Date(Date.UTC(year, 11, 31))),
+                or(
+                  isNull(this._table.endOn),
+                  gte(this._table.endOn, new Date(Date.UTC(year, 0, 1))),
+                ),
+              )
+            : undefined,
       },
     });
   }
