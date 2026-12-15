@@ -1,6 +1,6 @@
 import { Resource, type ResourceArgs, ResourceProvider } from "./_factories/resource";
 import { ApiSchema, CommonSchema } from "@usenullish/nullish-schema/server";
-import { JobsBatchService } from "@usenullish/nullish-engine/payroll";
+import { JobsBatchDraftService } from "@usenullish/nullish-engine/payroll";
 import { defineGetByIdRoute } from "./_factories/crud-route-config";
 import { defineJobStateHandler } from "../handlers/jobs/state";
 
@@ -42,7 +42,7 @@ export class BatchesDraftsJobsHandlers extends Resource {
 
   readonly #getJobStatus = defineJobStateHandler<GetByIdRoute>({
     jobState: ({ db, userId, jobs, parentId, jobId }) =>
-      JobsBatchService.create({ db, jobs, userId, batchId: parentId }).jobState({ jobId }),
+      JobsBatchDraftService.create({ db, jobs, userId, batchId: parentId }).jobState({ jobId }),
     resourceKey: "batch drafts job",
   });
 }

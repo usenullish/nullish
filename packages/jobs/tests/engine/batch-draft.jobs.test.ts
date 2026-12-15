@@ -4,7 +4,7 @@ import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
 import { BatchStatus, DbSchema } from "@usenullish/nullish-schema/db";
 import { EngineError } from "@usenullish/nullish-engine";
-import { JobsBatchService } from "@usenullish/nullish-engine/payroll";
+import { JobsBatchDraftService } from "@usenullish/nullish-engine/payroll";
 import { envDbUrl } from "@usenullish/nullish-env";
 import { type StartedJobs, startJobs } from "../../src/start";
 import type { TriggeredJobs } from "../../src/jobs.triggered";
@@ -29,7 +29,7 @@ const accountingSettings = DbSchema.Core.Accounting.AccountingSettingsSchema;
 const client = new BunSQL(envDbUrl());
 const db = drizzle({ client });
 
-describe("JobsBatchService", () => {
+describe("JobsBatchDraftService", () => {
   let jobs: TriggeredJobs;
   let closeJobs: StartedJobs["close"];
   let organizationId: string;
@@ -62,7 +62,7 @@ describe("JobsBatchService", () => {
   });
 
   const service = ({ id = batchId }: { id?: string } = {}) =>
-    JobsBatchService.create({ db, userId: TEST_USER_ID, batchId: id, jobs });
+    JobsBatchDraftService.create({ db, userId: TEST_USER_ID, batchId: id, jobs });
 
   const hireWithSalary = async ({
     currency = "CHF",

@@ -1,4 +1,4 @@
-import { JobsBatchService } from "@usenullish/nullish-engine/payroll";
+import { JobsBatchDraftService } from "@usenullish/nullish-engine/payroll";
 import type { DbStoreInitArgs } from "@usenullish/nullish-engine";
 import type { TriggerJobs } from "@usenullish/nullish-schema/jobs";
 import { ApiSchema, CommonSchema } from "@usenullish/nullish-schema/server";
@@ -38,7 +38,7 @@ export class McpToolsBatchesDrafts extends McpTools<BatchesDraftsArgs> {
       }),
       outputSchema: toJsonSchema(ApiSchema.BatchesDrafts.DraftPayslipsResponseSchema),
       fn: async ({ batchId, values }) => {
-        return await JobsBatchService.create({ ...this._args, batchId }).draft(values);
+        return await JobsBatchDraftService.create({ ...this._args, batchId }).draft(values);
       },
     });
   }
@@ -55,7 +55,7 @@ export class McpToolsBatchesDrafts extends McpTools<BatchesDraftsArgs> {
       }),
       outputSchema: toJsonSchema(ApiSchema.BatchesDrafts.DraftPayslipsResponseSchema),
       fn: async ({ batchId, values }) => {
-        return await JobsBatchService.create({ ...this._args, batchId }).addMissing(values);
+        return await JobsBatchDraftService.create({ ...this._args, batchId }).addMissing(values);
       },
     });
   }
@@ -71,7 +71,7 @@ export class McpToolsBatchesDrafts extends McpTools<BatchesDraftsArgs> {
       }),
       outputSchema: toJsonSchema(ApiSchema.BatchesDrafts.DraftPayslipsJobStateResponseSchema),
       fn: async ({ batchId, jobId }) => {
-        return await JobsBatchService.create({ ...this._args, batchId }).jobState({ jobId });
+        return await JobsBatchDraftService.create({ ...this._args, batchId }).jobState({ jobId });
       },
     });
   }

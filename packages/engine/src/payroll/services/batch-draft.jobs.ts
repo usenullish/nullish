@@ -1,46 +1,23 @@
-import type { DbUserContextArgs, Tx } from "@usenullish/nullish-db";
+import type { Tx } from "@usenullish/nullish-db";
 import { type Result, tryCatch } from "@usenullish/nullish-common";
-import { BatchStatus } from "@usenullish/nullish-schema/db";
-import {
-  type Jobs as JobsType,
-  type TriggerJobs,
-  TriggeredJobKey,
-} from "@usenullish/nullish-schema/jobs";
+import { type Jobs as JobsType, TriggeredJobKey } from "@usenullish/nullish-schema/jobs";
 import type { Records } from "@usenullish/nullish-schema/records";
 import type { Services } from "@usenullish/nullish-schema/services";
-import { EngineError } from "../../errors";
-import { ServiceContext } from "../../_service/service";
+import { JobsBatchService, type JobsBatchServiceArgs } from "./_batch.jobs";
 import { getAccountingSetting } from "../../core/_helpers/accounting-settings";
-import { getBatch, listBatchExchangeRates, listWageCurrencies } from "../_helpers/batches";
+import { listBatchExchangeRates, listWageCurrencies } from "../_helpers/batches";
 
 type Batch = Records["Payroll"]["Batches"]["Select"];
 type Wage = Records["Payroll"]["Wages"]["Select"];
-type UserId = Records["Auth"]["Users"]["Select"]["id"];
 type ExchangeRates = JobsType["DraftPayslips"]["Payload"]["exchangeRates"];
 type DraftPayslipsResult = Services["Payroll"]["DraftPayslips"]["Result"];
 
-export type JobsBatchServiceArgs = DbUserContextArgs & {
-  batchId: Batch["id"];
-  jobs: TriggerJobs;
-};
-
-class BatchClosedError extends EngineError {}
-
-// TODO: refactor to rename and create a _batch.jobs
-export class JobsBatchService extends ServiceContext {
-  readonly #batchId: Batch["id"];
-  readonly #jobs: TriggerJobs;
-  readonly #userId: UserId;
-
-  private constructor({ batchId, jobs, userId, ...rest }: JobsBatchServiceArgs) {
-    super({ userId, ...rest });
-
-    this.#batchId = batchId;
-    this.#jobs = jobs;
-    this.#userId = userId;
+export class JobsBatchDraftService extends JobsBatchService {
+  private constructor(args: JobsBatchServiceArgs) {
+    super(args);
   }
 
-  static create(args: JobsBatchServiceArgs): JobsBatchService {
+  static create(args: JobsBatchServiceArgs): JobsBatchDraftService {
     return new this(args);
   }
 
@@ -48,9 +25,7 @@ export class JobsBatchService extends ServiceContext {
     return tryCatch(async () => {
       return await this._withAuth(async (tx): Promise<DraftPayslipsResult> => {
         // 1. Ensure the user has access to the batch and that it takes payslips
-        const batch = await getBatch({ tx, id: this.#batchId });
-
-        this.#assertOpen({ batch });
+        const batch = await this._loadOpenBatch({ tx });
 
         // 2. Queue the job with the given rates
         return await this.#queue({ tx, batch, exchangeRates });
@@ -66,9 +41,7 @@ export class JobsBatchService extends ServiceContext {
     return tryCatch(async () => {
       return await this._withAuth(async (tx): Promise<DraftPayslipsResult> => {
         // 1. Ensure the user has access to the batch and that it takes payslips
-        const batch = await getBatch({ tx, id: this.#batchId });
-
-        this.#assertOpen({ batch });
+        const batch = await this._loadOpenBatch({ tx });
 
         // 2. Reuse the rates of the payslips already in the batch, so that a currency keeps one rate
         // within the month, e.g. EUR at 0.93 for every payslip in EUR. The given rates only cover
@@ -90,28 +63,7 @@ export class JobsBatchService extends ServiceContext {
   }: Pick<JobsType["Common"]["ScheduledJobs"], "jobId">): Promise<
     Result<JobsType["DraftPayslips"]["State"]>
   > {
-    return tryCatch(async () => {
-      return await this._withAuth(async (tx) => {
-        // 1. Ensure the user has access to the batch
-        const batch = await getBatch({ tx, id: this.#batchId });
-
-        // 2. Ensure the job is the one of the batch
-        const { batchId } = await this.#jobs.getPayload<JobsType["DraftPayslips"]["Payload"]>({
-          key: TriggeredJobKey.DraftPayslips,
-          jobId,
-        });
-
-        if (batchId !== batch.id) {
-          throw new Error(`Job ${jobId} does not exist`);
-        }
-
-        // 3. Retrieve the job state
-        return await this.#jobs.getState<JobsType["DraftPayslips"]["State"]>({
-          key: TriggeredJobKey.DraftPayslips,
-          jobId,
-        });
-      });
-    });
+    return this._jobState({ key: TriggeredJobKey.DraftPayslips, jobId });
   }
 
   async #queue({
@@ -134,22 +86,13 @@ export class JobsBatchService extends ServiceContext {
       return { status: "rejected", exchangeRates: missing };
     }
 
-    const job = await this.#jobs.trigger({
+    const job = await this._trigger<JobsType["DraftPayslips"]["Payload"]>({
       key: TriggeredJobKey.DraftPayslips,
-      payload: {
-        batchId: batch.id,
-        userId: this.#userId,
-        exchangeRates,
-      },
+      batch,
+      payload: { exchangeRates },
     });
 
     return { status: "queued", ...job };
-  }
-
-  #assertOpen({ batch: { id, status } }: { batch: Batch }) {
-    if (status === BatchStatus.CLOSED) {
-      throw new BatchClosedError(`Batch ${id} is closed and takes no new payslip`);
-    }
   }
 
   async #listMissingExchangeRates({

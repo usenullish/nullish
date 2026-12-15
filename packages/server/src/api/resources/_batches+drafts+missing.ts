@@ -1,7 +1,7 @@
 import { Resource, type ResourceArgs, ResourceProvider } from "./_factories/resource";
 import { isInvalidUuid } from "@usenullish/nullish-common";
 import { ApiSchema, CommonSchema, ErrorCode } from "@usenullish/nullish-schema/server";
-import { JobsBatchService } from "@usenullish/nullish-engine/payroll";
+import { JobsBatchDraftService } from "@usenullish/nullish-engine/payroll";
 import { defineActionWithRequestBodyRoute } from "./_factories/action-route-config";
 import type { Response200 } from "../types/openapi";
 import { errorResponse, toApiError } from "../_errors";
@@ -65,7 +65,7 @@ export class BatchesDraftsMissingHandlers extends Resource {
 
       const { exchangeRates } = req.valid("json");
 
-      const result = await JobsBatchService.create({
+      const result = await JobsBatchDraftService.create({
         db: connection,
         jobs,
         userId: caller.userId,
