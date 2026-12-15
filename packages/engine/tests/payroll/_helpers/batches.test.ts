@@ -139,14 +139,12 @@ describe("payroll/_helpers/batches", () => {
     endOn = march.endOn,
     currency = "CHF",
     exchangeRate = 1,
-    status = PayslipStatus.DRAFT,
   }: {
     batchId: string;
     startOn?: Date;
     endOn?: Date;
     currency?: string;
     exchangeRate?: number;
-    status?: PayslipStatus;
   }) => {
     const employmentId = await createEmployment();
 
@@ -156,17 +154,21 @@ describe("payroll/_helpers/batches", () => {
       .where(eq(positions.employmentId, employmentId));
     assertNonNullish(position);
 
-    await db.insert(payslips).values({
-      organizationId,
-      batchId,
-      employmentId,
-      positionId: position.id,
-      startOn,
-      endOn,
-      currency,
-      exchangeRate,
-      status,
-    });
+    const [row] = await db
+      .insert(payslips)
+      .values({
+        organizationId,
+        batchId,
+        employmentId,
+        positionId: position.id,
+        startOn,
+        endOn,
+        currency,
+        exchangeRate,
+      })
+      .returning();
+    assertNonNullish(row);
+    return row.id;
   };
 
   describe("getBatch", () => {
@@ -464,7 +466,11 @@ describe("payroll/_helpers/batches", () => {
     test("skips the issued payslips", async () => {
       const batchId = await insertBatch();
       await insertPayslip({ batchId });
-      await insertPayslip({ batchId, status: PayslipStatus.ISSUED });
+      const issuedId = await insertPayslip({ batchId });
+      await db
+        .update(payslips)
+        .set({ status: PayslipStatus.ISSUED })
+        .where(eq(payslips.id, issuedId));
 
       expect(await count(batchId)).toBe(1);
     });
