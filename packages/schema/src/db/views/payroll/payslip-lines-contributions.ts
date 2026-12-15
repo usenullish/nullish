@@ -7,7 +7,7 @@ import {
   PayslipLineContributionType,
 } from "../../constants/contributions";
 import { PayrollSchema, PayslipLinesSchema } from "../../schemas";
-import { castText } from "../../_sql";
+import { castText } from "../../sql";
 import { noAmountMethod, noBase, noRate, userBelongsToValidOrg } from "./_payslip";
 import { PayslipContributionsView } from "./payslip-contributions";
 
