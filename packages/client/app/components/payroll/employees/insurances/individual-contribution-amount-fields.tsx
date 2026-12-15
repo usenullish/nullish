@@ -70,7 +70,7 @@ export const IndividualContributionAmountFields = ({
           <Select
             items={payers}
             name="payer"
-            defaultValue={amount?.payer ?? ContributionPayer.EMPLOYEE}
+            defaultValue={amount?.payer ?? ContributionPayer.EMPLOYEE_AND_EMPLOYER}
             disabled={payerAndCodeDisabled}
             required
           >
