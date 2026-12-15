@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import type { Tx } from "@usenullish/nullish-db";
 import { DbSchema, EXCHANGE_RATE_ONE, VatType } from "@usenullish/nullish-schema/db";
 import { assertNonNullish, InvalidArrayLengthError } from "@usenullish/nullish-common";
@@ -154,6 +154,64 @@ describe("journal helpers", () => {
 
       expect(entries.length).toBe(1);
       expect(entries[0]!.migrated).toBeFalse();
+    });
+
+    test("creates the postings in their order", async () => {
+      const bank = await accountByCode(db, orgId, "1020");
+      const debtor = await accountByCode(db, orgId, "1100");
+
+      const posting = ({
+        description,
+        accountId,
+        debit,
+        credit,
+      }: {
+        description: string;
+        accountId: string;
+        debit: bigint;
+        credit: bigint;
+      }) => ({
+        accountId,
+        description,
+        debit,
+        credit,
+        currency: "CHF",
+        exchangeRate: EXCHANGE_RATE_ONE,
+        vatRateId: null,
+      });
+
+      const result = await withUser(db, TEST_USER_ID, (tx) =>
+        createJournal({
+          tx,
+          organizationId: orgId,
+          validOn: new Date(Date.UTC(2026, 5, 1)),
+          reference: "REF-ORDER",
+          postings: [
+            posting({ description: "Debtor C", accountId: debtor.id, debit: 0n, credit: 3000n }),
+            posting({ description: "Bank", accountId: bank.id, debit: 10000n, credit: 0n }),
+            posting({ description: "Debtor A", accountId: debtor.id, debit: 0n, credit: 5000n }),
+            posting({ description: "Debtor B", accountId: debtor.id, debit: 0n, credit: 2000n }),
+          ],
+        }),
+      );
+
+      expect(result.status).toBe("success");
+
+      const entry = await journalEntryByReference(db, orgId, "REF-ORDER");
+      assertNonNullish(entry);
+
+      const postings = await db
+        .select({ description: DbSchema.Ledger.Journal.PostingsSchema.description })
+        .from(DbSchema.Ledger.Journal.PostingsSchema)
+        .where(eq(DbSchema.Ledger.Journal.PostingsSchema.journalEntryId, entry.id))
+        .orderBy(asc(DbSchema.Ledger.Journal.PostingsSchema.createdAt));
+
+      expect(postings.map(({ description }) => description)).toEqual([
+        "Debtor C",
+        "Bank",
+        "Debtor A",
+        "Debtor B",
+      ]);
     });
 
     test("returns an InvalidArrayLengthError when the journal entry is not returned", async () => {
