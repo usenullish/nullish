@@ -462,10 +462,11 @@ export const InsurancesGrid = ({
               <TableHead className="sticky left-10 z-20 min-w-44 bg-background">
                 {i18n.insurances.label.employee}
               </TableHead>
+              <TableHead className="w-full" />
               {insurances.map((insurance) => (
                 <TableHead
                   key={insurance.key}
-                  className="h-auto min-w-28 border-l py-2 text-center whitespace-normal"
+                  className="h-auto min-w-32 border-l py-2 text-center whitespace-normal"
                 >
                   <div>{insuranceLabel(insurance)}</div>
                   <div className="font-normal text-muted-foreground">
@@ -507,6 +508,7 @@ export const InsurancesGrid = ({
                       </span>
                     </div>
                   </TableCell>
+                  <TableCell className="w-full" />
 
                   {insurances.map((insurance, index) => {
                     const key = insuredKey({
