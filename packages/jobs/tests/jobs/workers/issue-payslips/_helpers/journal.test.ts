@@ -4,6 +4,7 @@ import { SQL as BunSQL } from "bun";
 import { and, asc, eq } from "drizzle-orm";
 import { assertNonNullish } from "@usenullish/nullish-common";
 import type { Tx } from "@usenullish/nullish-db";
+import { insertJournal } from "@usenullish/nullish-queries";
 import { envDbUrl } from "@usenullish/nullish-env";
 import {
   BatchJournalEntryType,
@@ -13,7 +14,6 @@ import {
 import { createBatch, createOrganization, resetDb, seedUser } from "../../../../_test-utils";
 import { getBatch } from "../../../../../src/jobs/workers/draft-payslips/_helpers/payslips";
 import {
-  insertJournal,
   insertRoundingDifferencePosting,
   type JournalInsertPosting,
   linkIssueJournal,
@@ -103,7 +103,13 @@ describe("journal helpers", () => {
   }) =>
     db.transaction(async (tx: Tx) => {
       const batch = await getBatch({ tx, id: batchId });
-      const entry = await insertJournal({ tx, batch, postings: journalPostings });
+      const { entry } = await insertJournal({
+        tx,
+        values: {
+          entry: { organizationId: batch.organizationId, validOn: batch.endOn, reference: null },
+          postings: journalPostings,
+        },
+      });
 
       if (balance !== undefined) {
         const systemAccounts = await listSystemAccounts({ tx, organizationId });

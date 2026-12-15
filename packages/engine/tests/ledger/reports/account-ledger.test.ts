@@ -5,7 +5,7 @@ import { assertNonNullish } from "@usenullish/nullish-common";
 import { envDbUrl } from "@usenullish/nullish-env";
 import { AccountType, DbSchema, EXCHANGE_RATE_ONE } from "@usenullish/nullish-schema/db";
 import { AccountLedgerReport } from "../../../src/ledger/reports/account-ledger";
-import { insertJournal } from "../../../src/ledger/_helpers/journal";
+import { insertJournal } from "@usenullish/nullish-queries";
 import {
   createOrganization,
   leafAccountId,

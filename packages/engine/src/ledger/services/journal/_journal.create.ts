@@ -1,7 +1,7 @@
+import { insertJournal } from "@usenullish/nullish-queries";
 import { type Tx } from "@usenullish/nullish-db";
 import { type Composites } from "@usenullish/nullish-schema/composites";
 import { type Records } from "@usenullish/nullish-schema/records";
-import { insertJournal } from "../../_helpers/journal";
 import { JournalOperation } from "./_journal";
 
 type Organization = Records["Core"]["Organizations"]["Select"];

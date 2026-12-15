@@ -11,7 +11,7 @@ import {
   EXCHANGE_RATE_ONE,
 } from "@usenullish/nullish-schema/db";
 import { DbCollectionMovementJournal } from "../../../src/banking/records/movement-journal";
-import { insertJournal } from "../../../src/ledger/_helpers/journal";
+import { insertJournal } from "@usenullish/nullish-queries";
 import { EngineError } from "../../../src/errors";
 import {
   createBankRelation,

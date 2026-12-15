@@ -23,7 +23,7 @@ import {
 } from "../../../src/core/reports/vat-declaration";
 import { DbCollectionJournal } from "../../../src/ledger/composites/journal";
 import { CreateJournalService } from "../../../src/ledger/services/journal/journal.create";
-import { insertJournal } from "../../../src/ledger/_helpers/journal";
+import { insertJournal } from "@usenullish/nullish-queries";
 import type { DbCollectionStoreInitArgs } from "../../../src/store";
 import { envDbUrl } from "@usenullish/nullish-env";
 import {

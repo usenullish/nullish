@@ -11,7 +11,7 @@ import {
   PeriodJournalEntryType,
 } from "@usenullish/nullish-schema/db";
 import type { Composites } from "@usenullish/nullish-schema/composites";
-import { insertJournal } from "../../../src/ledger/_helpers/journal";
+import { insertJournal } from "@usenullish/nullish-queries";
 import { loadJournalSummaries } from "../../../src/ledger/_helpers/journal-summaries";
 import { envDbUrl } from "@usenullish/nullish-env";
 import {

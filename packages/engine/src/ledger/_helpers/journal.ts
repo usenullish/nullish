@@ -12,16 +12,14 @@ import {
 import { type Composites, CompositesSchema } from "@usenullish/nullish-schema/composites";
 import type { SelectManyFilterArgs, Tx } from "@usenullish/nullish-db";
 import { DbSchema } from "@usenullish/nullish-schema/db";
-import { selectMany, withOrderedInsert, withOrderedValue } from "@usenullish/nullish-db";
+import { selectMany, withOrderedValue } from "@usenullish/nullish-db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import { and, asc, desc, eq, gte, inArray, lte, notInArray, sql, type SQL } from "drizzle-orm";
-import { EngineError } from "../../errors";
 import { ilikeContains } from "../../_query/helpers";
 
 type SelectRecordJournal = Records["Ledger"]["JournalEntries"]["Select"];
 
 type SelectCompositesJournal = Composites["Journal"]["Select"];
-type InsertCompositesJournal = Composites["Journal"]["Insert"];
 type UpdateCompositesJournal = Composites["Journal"]["Update"];
 type FilterCompositesJournal = Composites["Journal"]["Filter"];
 type UpdateCompositesJournalPosting = UpdateCompositesJournal["postings"][number];
@@ -30,10 +28,6 @@ type NewCompositesJournalPosting = Exclude<UpdateCompositesJournalPosting, { id:
 
 type SelectRecordPosting = Records["Ledger"]["Postings"]["Select"];
 type SelectRecordPostings = SelectRecordPosting[];
-
-class InsertJournalError extends EngineError {}
-class InsertJournalEntryError extends InsertJournalError {}
-class InsertPostingError extends InsertJournalError {}
 
 const buildJournalWhere = ({
   number: journalNumber,
@@ -123,57 +117,6 @@ export const listJournals = async ({
       postings: postings.filter(({ journalEntryId }) => journalEntryId === entry.id),
     }),
   );
-};
-
-export const insertJournal = async ({
-  tx,
-  values: { postings, entry },
-}: {
-  tx: Tx;
-  values: {
-    entry: InsertCompositesJournal["entry"] & {
-      organizationId: SelectCompositesJournal["entry"]["organizationId"];
-    };
-    postings: Omit<Records["Ledger"]["Postings"]["Insert"], "journalEntryId">[];
-  };
-}): Promise<SelectCompositesJournal> => {
-  const [txEntry] = await tx
-    .insert(DbSchema.Ledger.Journal.JournalEntriesSchema)
-    .values(entry)
-    .returning();
-
-  if (isNullish(txEntry)) {
-    tx.rollback();
-    // TypeScript does not infer rollback returns never
-    throw new InsertJournalEntryError();
-  }
-
-  const txPostings = await tx
-    .insert(DbSchema.Ledger.Journal.PostingsSchema)
-    .values(
-      // The postings are listed by creation date, which would be the same for all those of a transaction.
-      // Similar approach as for invoices lines.
-      withOrderedInsert({
-        values: postings.map((posting) => ({
-          ...posting,
-          organizationId: txEntry.organizationId,
-          journalEntryId: txEntry.id,
-        })),
-        createdAt: txEntry.createdAt,
-      }),
-    )
-    .returning();
-
-  if (isNullish(txPostings)) {
-    tx.rollback();
-    // TypeScript does not infer rollback returns never
-    throw new InsertPostingError();
-  }
-
-  return CompositesSchema.JournalSchema.SelectJournalSchema.parse({
-    entry: txEntry,
-    postings: txPostings,
-  });
 };
 
 export const updateJournal = async ({

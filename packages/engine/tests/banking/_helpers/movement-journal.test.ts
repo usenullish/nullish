@@ -10,7 +10,7 @@ import {
   EXCHANGE_RATE_ONE,
 } from "@usenullish/nullish-schema/db";
 import { insertMovementJournalEntry } from "../../../src/banking/_helpers/movement-journal";
-import { insertJournal } from "../../../src/ledger/_helpers/journal";
+import { insertJournal } from "@usenullish/nullish-queries";
 import { envDbUrl } from "@usenullish/nullish-env";
 import {
   TEST_USER_ID,

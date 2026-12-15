@@ -9,12 +9,12 @@ import {
   deleteJournal,
   findJournalById,
   getJournalEntry,
-  insertJournal,
   listJournals,
   listPostings,
   updateJournal,
 } from "../../../src/ledger/_helpers/journal";
 import { envDbUrl } from "@usenullish/nullish-env";
+import { insertJournal } from "@usenullish/nullish-queries";
 import {
   createOrganization,
   leafAccountId,

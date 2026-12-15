@@ -1,3 +1,4 @@
+import { insertJournal } from "@usenullish/nullish-queries";
 import { isNullish, type Option, type Result, tryCatch } from "@usenullish/nullish-common";
 import { DbMaterializedView, DbSchema } from "@usenullish/nullish-schema/db";
 import type { Records } from "@usenullish/nullish-schema/records";
@@ -13,13 +14,7 @@ import type {
   DbListResult,
 } from "../../store";
 import { DbUserContext } from "@usenullish/nullish-db";
-import {
-  deleteJournal,
-  findJournalById,
-  insertJournal,
-  listJournals,
-  updateJournal,
-} from "../_helpers/journal";
+import { deleteJournal, findJournalById, listJournals, updateJournal } from "../_helpers/journal";
 import type { DbRecordsSortField } from "../../_records/records";
 import { queryArgsSchema } from "@usenullish/nullish-schema/db";
 import { parseQueryArgs } from "../../_query/helpers";
