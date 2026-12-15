@@ -16,7 +16,8 @@ import {
   sumStatutoryAdminCosts,
   sumStatutoryContributions,
   sumToPay,
-} from "./_helpers/totals";
+  issuePayslips,
+} from "./_helpers/payslips";
 import {
   type JournalInsertPosting,
   type SystemAccounts,
@@ -26,7 +27,7 @@ import {
   listSystemAccounts,
 } from "./_helpers/journal";
 import { getJournalBalanceInBaseCurrency } from "./_helpers/balance";
-import { closeBatch, issuePayslips } from "./_helpers/batch";
+import { closeBatch } from "./_helpers/batch";
 import { buildPayrollClearingPostings } from "./_helpers/pay-postings";
 import { buildLinePostings } from "./_helpers/line-postings";
 import { buildContributionPostings } from "./_helpers/contribution-postings";

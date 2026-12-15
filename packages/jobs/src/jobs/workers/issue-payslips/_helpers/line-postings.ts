@@ -1,6 +1,6 @@
 import { WageTypeKind } from "@usenullish/nullish-schema/db";
 import type { JournalInsertPosting } from "./journal";
-import type { sumLines } from "./totals";
+import type { sumLines } from "./payslips";
 import { buildPosting } from "./_postings";
 
 type LineSum = Awaited<ReturnType<typeof sumLines>>[number];

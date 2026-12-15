@@ -1,6 +1,7 @@
-import type { Tx } from "@usenullish/nullish-db";
+import { assertNonNullish } from "@usenullish/nullish-common";
+import { type Tx, updateMany } from "@usenullish/nullish-db";
 import { castCurrencyValue, DbSchema, PayslipStatus } from "@usenullish/nullish-schema/db";
-import type { Records } from "@usenullish/nullish-schema/records";
+import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import { and, eq, sum } from "drizzle-orm";
 
 type Batch = Records["Payroll"]["Batches"]["Select"];
@@ -156,3 +157,23 @@ export const sumToPay = ({ tx, batchId }: { tx: Tx; batchId: Batch["id"] }) =>
     .innerJoin(payslipsTable, eq(payslipsTable.id, payslipAggregatesTable.payslipId))
     .where(draftsOfBatch({ batchId }))
     .groupBy(payslipsTable.currency, payslipsTable.exchangeRate);
+
+export const issuePayslips = async ({
+  tx,
+  batchId,
+}: {
+  tx: Tx;
+  batchId: Batch["id"];
+}): Promise<void> => {
+  const where = draftsOfBatch({ batchId });
+
+  assertNonNullish(where);
+
+  await updateMany({
+    tx,
+    table: payslipsTable,
+    values: { status: PayslipStatus.ISSUED },
+    returningSchema: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema,
+    where,
+  });
+};

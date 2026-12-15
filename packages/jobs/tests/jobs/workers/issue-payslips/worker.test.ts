@@ -22,6 +22,7 @@ import {
   createWage,
   resetDb,
   seedUser,
+  TEST_OTHER_USER_ID,
   TEST_USER_ID,
   wageTypeIdByCode,
 } from "../../../_test-utils";
@@ -54,6 +55,7 @@ describe("IssuePayslipsWorker", () => {
   beforeAll(async () => {
     await resetDb({ db });
     await seedUser({ db });
+    await seedUser({ db, userId: TEST_OTHER_USER_ID });
   });
 
   afterAll(async () => {
@@ -72,7 +74,13 @@ describe("IssuePayslipsWorker", () => {
     batchId = await createBatch({ db, organizationId });
   });
 
-  const hire = async ({ unitPrice }: { unitPrice: bigint }) => {
+  const hire = async ({
+    unitPrice,
+    currency = "CHF",
+  }: {
+    unitPrice?: bigint;
+    currency?: string;
+  }) => {
     const employeeId = await createEmployee({ db, organizationId });
     const { employmentId } = await createEmployment({
       db,
@@ -80,18 +88,31 @@ describe("IssuePayslipsWorker", () => {
       employeeId,
       startOn: new Date("2025-01-01"),
     });
-    await createWage({ db, organizationId, employmentId, wageTypeId: monthlySalaryId, unitPrice });
+    if (unitPrice !== undefined) {
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: monthlySalaryId,
+        unitPrice,
+        currency,
+      });
+    }
     return { employmentId };
   };
 
   const draft = () =>
     DraftPayslipsWorker.create({
       db,
-      payload: { userId: TEST_USER_ID, batchId, exchangeRates: [] },
+      payload: {
+        userId: TEST_USER_ID,
+        batchId,
+        exchangeRates: [{ currency: "EUR", exchangeRate: 0.9302 }],
+      },
     }).draft();
 
-  const issue = (id: string = batchId) =>
-    IssuePayslipsWorker.create({ db, payload: { userId: TEST_USER_ID, batchId: id } }).issue();
+  const issue = ({ userId = TEST_USER_ID }: { userId?: string } = {}) =>
+    IssuePayslipsWorker.create({ db, payload: { userId, batchId } }).issue();
 
   const accountIdByCode = async (code: string): Promise<string> => {
     const [row] = await db
@@ -109,6 +130,23 @@ describe("IssuePayslipsWorker", () => {
     const accountId = await accountIdByCode(code);
     return await db
       .select({ debit: postings.debit, credit: postings.credit })
+      .from(postings)
+      .innerJoin(
+        batchJournalEntries,
+        eq(batchJournalEntries.journalEntryId, postings.journalEntryId),
+      )
+      .where(and(eq(batchJournalEntries.batchId, batchId), eq(postings.accountId, accountId)));
+  };
+
+  const postingsInCurrencyOfAccount = async (code: string) => {
+    const accountId = await accountIdByCode(code);
+    return await db
+      .select({
+        currency: postings.currency,
+        exchangeRate: postings.exchangeRate,
+        debit: postings.debit,
+        credit: postings.credit,
+      })
       .from(postings)
       .innerJoin(
         batchJournalEntries,
@@ -299,5 +337,131 @@ describe("IssuePayslipsWorker", () => {
       .from(batches)
       .where(eq(batches.id, batchId));
     expect(batch?.status).toBe(BatchStatus.CLOSED);
+  });
+
+  const payslipStatuses = () =>
+    db.select({ status: payslips.status }).from(payslips).where(eq(payslips.batchId, batchId));
+
+  const batchStatus = async () => {
+    const [batch] = await db
+      .select({ status: batches.status })
+      .from(batches)
+      .where(eq(batches.id, batchId));
+    return batch?.status;
+  };
+
+  describe("currencies", () => {
+    test("books the payslips in another currency in their currency at their rate", async () => {
+      await hire({ unitPrice: 600_000n, currency: "EUR" });
+      await draft();
+
+      await issue();
+
+      expect(await postingsInCurrencyOfAccount("5000")).toEqual([
+        { currency: "EUR", exchangeRate: 0.9302, debit: 600_000n, credit: 0n },
+      ]);
+      expect(await postingsInCurrencyOfAccount("1091")).toEqual([
+        { currency: "EUR", exchangeRate: 0.9302, debit: 0n, credit: 561_600n },
+      ]);
+    });
+
+    test("books the payslips of each currency apart", async () => {
+      await hire({ unitPrice: 600_000n });
+      await hire({ unitPrice: 600_000n, currency: "EUR" });
+      await draft();
+
+      await issue();
+
+      const clearing = await postingsInCurrencyOfAccount("1091");
+      expect(clearing).toHaveLength(2);
+      expect(clearing).toEqual(
+        expect.arrayContaining([
+          { currency: "CHF", exchangeRate: 1, debit: 0n, credit: 561_600n },
+          { currency: "EUR", exchangeRate: 0.9302, debit: 0n, credit: 561_600n },
+        ]),
+      );
+    });
+
+    test("credits the conversion difference to the rounding differences in the base currency", async () => {
+      await hire({ unitPrice: 600_000n, currency: "EUR" });
+      await draft();
+
+      await issue();
+
+      expect(await postingsInCurrencyOfAccount("6945")).toEqual([
+        { currency: "CHF", exchangeRate: 1, debit: 0n, credit: 1n },
+      ]);
+    });
+
+    test("books no rounding difference for payslips in the base currency", async () => {
+      await hire({ unitPrice: 600_000n });
+      await hire({ unitPrice: 400_000n });
+      await draft();
+
+      await issue();
+
+      expect(await postingsOfAccount("6945")).toEqual([]);
+    });
+  });
+
+  describe("nothing to book", () => {
+    test("issues the payslips and closes the batch without an entry", async () => {
+      await hire({});
+      await draft();
+
+      const result = await issue();
+
+      expect(result.status).toBe("success");
+      expect(await issueLinks()).toEqual([]);
+      expect(await payslipStatuses()).toEqual([{ status: PayslipStatus.ISSUED }]);
+      expect(await batchStatus()).toBe(BatchStatus.CLOSED);
+    });
+
+    test("closes a batch without payslip", async () => {
+      const result = await issue();
+
+      expect(result.status).toBe("success");
+      expect(await issueLinks()).toEqual([]);
+      expect(await batchStatus()).toBe(BatchStatus.CLOSED);
+    });
+  });
+
+  describe("failures", () => {
+    test("books nothing and keeps the drafts without an open period", async () => {
+      await db.delete(periods).where(eq(periods.organizationId, organizationId));
+      await hire({ unitPrice: 600_000n });
+      await draft();
+
+      const result = await issue();
+
+      expect(result.status).toBe("error");
+      expect(await issueLinks()).toEqual([]);
+      expect(await payslipStatuses()).toEqual([{ status: PayslipStatus.DRAFT }]);
+      expect(await batchStatus()).toBe(BatchStatus.OPEN);
+    });
+
+    test("books nothing for a user who is not a member of the organization", async () => {
+      await hire({ unitPrice: 600_000n });
+      await draft();
+
+      const result = await issue({ userId: TEST_OTHER_USER_ID });
+
+      expect(result.status).toBe("error");
+      expect(await issueLinks()).toEqual([]);
+      expect(await payslipStatuses()).toEqual([{ status: PayslipStatus.DRAFT }]);
+      expect(await batchStatus()).toBe(BatchStatus.OPEN);
+    });
+
+    test("books nothing for a batch already closed", async () => {
+      await hire({ unitPrice: 600_000n });
+      await draft();
+      await issue();
+      const links = await issueLinks();
+
+      const result = await issue();
+
+      expect(result.status).toBe("success");
+      expect(await issueLinks()).toEqual(links);
+    });
   });
 });

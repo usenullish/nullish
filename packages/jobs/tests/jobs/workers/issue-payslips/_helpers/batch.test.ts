@@ -3,7 +3,7 @@ import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
 import { eq } from "drizzle-orm";
 import { envDbUrl } from "@usenullish/nullish-env";
-import { BatchStatus, DbSchema, PayslipStatus } from "@usenullish/nullish-schema/db";
+import { BatchStatus, DbSchema } from "@usenullish/nullish-schema/db";
 import {
   createBatch,
   createEmployee,
@@ -13,16 +13,13 @@ import {
   resetDb,
   seedUser,
 } from "../../../../_test-utils";
-import {
-  closeBatch,
-  issuePayslips,
-} from "../../../../../src/jobs/workers/issue-payslips/_helpers/batch";
+import { closeBatch } from "../../../../../src/jobs/workers/issue-payslips/_helpers/batch";
+import { issuePayslips } from "../../../../../src/jobs/workers/issue-payslips/_helpers/payslips";
 
 const client = new BunSQL(envDbUrl());
 const db = drizzle({ client });
 
 const batches = DbSchema.Payroll.Batches.BatchesSchema;
-const payslips = DbSchema.Payroll.Payslips.PayslipsSchema;
 
 describe("batch helpers", () => {
   let organizationId: string;
@@ -65,14 +62,6 @@ describe("batch helpers", () => {
     });
   };
 
-  const statusOfPayslip = async (id: string) => {
-    const [row] = await db
-      .select({ status: payslips.status })
-      .from(payslips)
-      .where(eq(payslips.id, id));
-    return row?.status;
-  };
-
   const statusOfBatch = async (id: string) => {
     const [row] = await db
       .select({ status: batches.status })
@@ -80,51 +69,6 @@ describe("batch helpers", () => {
       .where(eq(batches.id, id));
     return row?.status;
   };
-
-  describe("issuePayslips", () => {
-    test("issues the draft payslips of the batch", async () => {
-      const firstId = await draftPayslip();
-      const secondId = await draftPayslip();
-
-      await db.transaction((tx) => issuePayslips({ tx, batchId }));
-
-      expect(await statusOfPayslip(firstId)).toBe(PayslipStatus.ISSUED);
-      expect(await statusOfPayslip(secondId)).toBe(PayslipStatus.ISSUED);
-    });
-
-    test("leaves the draft payslips of another batch", async () => {
-      const otherBatchId = await createBatch({
-        db,
-        organizationId,
-        startOn: new Date("2026-04-01"),
-        endOn: new Date("2026-04-30"),
-      });
-      const otherId = await draftPayslip({
-        id: otherBatchId,
-        startOn: new Date("2026-04-01"),
-        endOn: new Date("2026-04-30"),
-      });
-
-      await db.transaction((tx) => issuePayslips({ tx, batchId }));
-
-      expect(await statusOfPayslip(otherId)).toBe(PayslipStatus.DRAFT);
-    });
-
-    test("leaves the payslips already issued", async () => {
-      const issuedId = await draftPayslip();
-      await db.transaction((tx) => issuePayslips({ tx, batchId }));
-      const draftId = await draftPayslip();
-
-      await db.transaction((tx) => issuePayslips({ tx, batchId }));
-
-      expect(await statusOfPayslip(issuedId)).toBe(PayslipStatus.ISSUED);
-      expect(await statusOfPayslip(draftId)).toBe(PayslipStatus.ISSUED);
-    });
-
-    test("does nothing for a batch without payslip", async () => {
-      await expect(db.transaction((tx) => issuePayslips({ tx, batchId }))).resolves.toBeUndefined();
-    });
-  });
 
   describe("closeBatch", () => {
     test("closes the batch once its payslips are issued", async () => {

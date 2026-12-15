@@ -11,7 +11,7 @@ import type {
   sumOrganizationContributions,
   sumStatutoryAdminCosts,
   sumStatutoryContributions,
-} from "./totals";
+} from "./payslips";
 import { buildPosting } from "./_postings";
 
 type StatutoryContributionSum = Awaited<ReturnType<typeof sumStatutoryContributions>>[number];
