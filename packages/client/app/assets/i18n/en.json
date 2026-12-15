@@ -2041,8 +2041,14 @@
       "unit_price": "Amount",
       "start_on": "From",
       "end_on": "Until",
+      "recurrence": "Paid",
+      "on": "On",
       "status": "Status",
       "active": "Active"
+    },
+    "recurrence": {
+      "recurring": "Regularly",
+      "one_time": "Once"
     },
     "toast": {
       "create_success": "The pay is added.",

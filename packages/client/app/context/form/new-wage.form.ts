@@ -1,8 +1,12 @@
 import type { UseActionStateFn } from "~/context/form/form";
 import { ApiSchema } from "@usenullish/nullish-schema/server";
 import { WagesService } from "~/lib/services/employments+wages.services";
-import { FormDatesFieldsSchema, readDatesFormFields } from "~/context/form/_employment.form";
-import { FormWageFieldsSchema, readWageFormFields } from "~/context/form/_wage.form";
+import { FormDatesFieldsSchema } from "~/context/form/_employment.form";
+import {
+  FormWageFieldsSchema,
+  readWageDatesFormFields,
+  readWageFormFields,
+} from "~/context/form/_wage.form";
 import type { ApiWithEmploymentIdArgs } from "~/lib/api/_employees";
 
 const FormCreateWageSchema = ApiSchema.Wages.CreateWageRequestSchema.extend({
@@ -16,7 +20,8 @@ export const buildUseNewWageAction = ({
   const useNewWageAction: UseActionStateFn = async (_prevState, formData) => {
     const values = FormCreateWageSchema.parse({
       wageTypeId: formData.get("wageTypeId"),
-      ...readDatesFormFields({ formData }),
+      recurrence: formData.get("recurrence"),
+      ...readWageDatesFormFields({ formData }),
       ...readWageFormFields({ formData }),
     });
 

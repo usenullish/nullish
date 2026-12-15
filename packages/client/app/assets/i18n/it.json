@@ -2041,8 +2041,14 @@
       "unit_price": "Importo",
       "start_on": "Dal",
       "end_on": "Al",
+      "recurrence": "Pagato",
+      "on": "Il",
       "status": "Stato",
       "active": "Attivo"
+    },
+    "recurrence": {
+      "recurring": "Regolarmente",
+      "one_time": "Una volta"
     },
     "toast": {
       "create_success": "Il salario è aggiunto.",

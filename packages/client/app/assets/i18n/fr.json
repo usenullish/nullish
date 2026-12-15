@@ -2041,8 +2041,14 @@
       "unit_price": "Montant",
       "start_on": "Dès le",
       "end_on": "Jusqu'au",
+      "recurrence": "Versé",
+      "on": "Le",
       "status": "Statut",
       "active": "Actif"
+    },
+    "recurrence": {
+      "recurring": "Régulièrement",
+      "one_time": "Une fois"
     },
     "toast": {
       "create_success": "Le salaire est ajouté.",

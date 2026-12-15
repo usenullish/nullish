@@ -2041,8 +2041,14 @@
       "unit_price": "Betrag",
       "start_on": "Ab",
       "end_on": "Bis",
+      "recurrence": "Ausbezahlt",
+      "on": "Am",
       "status": "Status",
       "active": "Aktiv"
+    },
+    "recurrence": {
+      "recurring": "Regelmässig",
+      "one_time": "Einmalig"
     },
     "toast": {
       "create_success": "Der Lohn ist hinzugefügt.",

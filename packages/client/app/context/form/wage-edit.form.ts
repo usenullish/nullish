@@ -1,9 +1,14 @@
 import type { UseActionStateFn } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import * as z from "zod";
+import { WageRecurrence } from "@usenullish/nullish-schema/db";
 import { WagesService } from "~/lib/services/employments+wages.services";
-import { FormDatesFieldsSchema, readDatesFormFields } from "~/context/form/_employment.form";
-import { FormWageFieldsSchema, readWageFormFields } from "~/context/form/_wage.form";
+import { FormDatesFieldsSchema } from "~/context/form/_employment.form";
+import {
+  FormWageFieldsSchema,
+  readWageDatesFormFields,
+  readWageFormFields,
+} from "~/context/form/_wage.form";
 
 const FormWageEditSchema = ApiSchema.Wages.UpdateWageRequestSchema.extend({
   ...FormDatesFieldsSchema.shape,
@@ -26,11 +31,15 @@ export const buildUseWageEditAction = ({
       startOn: formData.get("startOn"),
     });
 
+    const { recurrence } = ApiSchema.Wages.CreateWageRequestSchema.pick({
+      recurrence: true,
+    }).parse({ recurrence: formData.get("recurrence") });
+
     const service = WagesService.create();
 
     // TODO: extract date comparison
     const result =
-      newStartOn.getTime() > startOn.getTime()
+      recurrence === WageRecurrence.RECURRING && newStartOn.getTime() > startOn.getTime()
         ? await service.change({
             id,
             values: FormChangeWageSchema.parse({
@@ -42,7 +51,8 @@ export const buildUseWageEditAction = ({
             id,
             values: FormWageEditSchema.parse({
               wageTypeId: formData.get("wageTypeId"),
-              ...readDatesFormFields({ formData }),
+              recurrence,
+              ...readWageDatesFormFields({ formData }),
               ...readWageFormFields({ formData }),
               version: formData.get("version"),
             }),
