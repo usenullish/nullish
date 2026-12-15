@@ -2151,6 +2151,19 @@
       "small_salary": "Geringfügiger Lohn"
     }
   },
+  "payslip_contributions": {
+    "text": {
+      "edit_title": "Beitrag bearbeiten",
+      "delete_title": "Diesen Beitrag löschen?",
+      "delete_description": "Der Beitrag wird aus dieser Lohnabrechnung entfernt. Diese Aktion ist unwiderruflich."
+    },
+    "toast": {
+      "update_success": "Der Beitrag wurde gespeichert.",
+      "update_error": "Der Beitrag konnte nicht gespeichert werden.",
+      "delete_success": "Der Beitrag wurde gelöscht.",
+      "delete_error": "Der Beitrag konnte nicht gelöscht werden."
+    }
+  },
   "payslips": {
     "text": {
       "empty": "Noch keine Lohnabrechnungen in diesem Monat.",

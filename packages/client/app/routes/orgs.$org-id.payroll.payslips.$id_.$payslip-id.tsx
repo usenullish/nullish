@@ -43,6 +43,9 @@ const PayslipPage = ({ loaderData, params }: Route.ComponentProps) => {
       payslipSummary={payslipSummary}
       lineContributionSummaries={lineContributionSummaries}
       wageTypes={wageTypes}
+      payslipPath={PayrollPath.create({ organizationId: organization.id }).to({
+        path: `/payslips/${params.id}/${params["payslip-id"]}`,
+      })}
     />
   );
 };

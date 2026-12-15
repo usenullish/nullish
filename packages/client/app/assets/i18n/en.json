@@ -2151,6 +2151,19 @@
       "small_salary": "Small salary"
     }
   },
+  "payslip_contributions": {
+    "text": {
+      "edit_title": "Edit the contribution",
+      "delete_title": "Delete this contribution?",
+      "delete_description": "The contribution is removed from this payslip. This action is irreversible."
+    },
+    "toast": {
+      "update_success": "The contribution is saved.",
+      "update_error": "The contribution could not be saved.",
+      "delete_success": "The contribution is deleted.",
+      "delete_error": "The contribution could not be deleted."
+    }
+  },
   "payslips": {
     "text": {
       "empty": "No payslips in this month yet.",

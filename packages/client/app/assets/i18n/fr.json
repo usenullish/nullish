@@ -2151,6 +2151,19 @@
       "small_salary": "Salaire minime"
     }
   },
+  "payslip_contributions": {
+    "text": {
+      "edit_title": "Modifier la cotisation",
+      "delete_title": "Supprimer cette cotisation ?",
+      "delete_description": "La cotisation est retirée de ce décompte de salaire. Cette action est irréversible."
+    },
+    "toast": {
+      "update_success": "La cotisation est enregistrée.",
+      "update_error": "La cotisation n'a pas pu être enregistrée.",
+      "delete_success": "La cotisation est supprimée.",
+      "delete_error": "La cotisation n'a pas pu être supprimée."
+    }
+  },
   "payslips": {
     "text": {
       "empty": "Pas encore de décompte de salaire pour ce mois.",
