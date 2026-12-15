@@ -559,6 +559,121 @@ describe("payslips", () => {
       expect(causeMessage(error)).toContain("A draft payslip covers the wage");
     });
 
+    test("accepts ending a wage after the days of the draft", async () => {
+      const wageId = await createWage(db, organizationId, employmentId, monthlySalaryId);
+      await createPayslip(db, organizationId, employmentId);
+
+      const [row] = await db
+        .update(wages)
+        .set({ endOn: new Date("2026-01-31") })
+        .where(eq(wages.id, wageId))
+        .returning();
+
+      expect(row?.endOn).toEqual(new Date("2026-01-31"));
+    });
+
+    test("rejects ending a wage during the draft", async () => {
+      const wageId = await createWage(db, organizationId, employmentId, monthlySalaryId);
+      await createPayslip(db, organizationId, employmentId);
+
+      const error = await db
+        .update(wages)
+        .set({ endOn: new Date("2026-01-15") })
+        .where(eq(wages.id, wageId))
+        .catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("A draft payslip covers the wage");
+    });
+
+    test("rejects moving the start of a wage into the draft", async () => {
+      const wageId = await createWage(db, organizationId, employmentId, monthlySalaryId);
+      await createPayslip(db, organizationId, employmentId);
+
+      const error = await db
+        .update(wages)
+        .set({ startOn: new Date("2026-01-15") })
+        .where(eq(wages.id, wageId))
+        .catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("A draft payslip covers the wage");
+    });
+
+    test("accepts removing the end of a wage after the days of the draft", async () => {
+      const wageId = await createWage(db, organizationId, employmentId, monthlySalaryId, {
+        endOn: new Date("2026-01-31"),
+      });
+      await createPayslip(db, organizationId, employmentId);
+
+      const [row] = await db
+        .update(wages)
+        .set({ endOn: null })
+        .where(eq(wages.id, wageId))
+        .returning();
+
+      expect(row?.endOn).toBeNull();
+    });
+
+    test("rejects moving the start of a wage after the draft into the draft", async () => {
+      const wageId = await createWage(db, organizationId, employmentId, monthlySalaryId, {
+        startOn: new Date("2026-02-01"),
+      });
+      await createPayslip(db, organizationId, employmentId);
+
+      const error = await db
+        .update(wages)
+        .set({ startOn: new Date("2026-01-01") })
+        .where(eq(wages.id, wageId))
+        .catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("A draft payslip covers the wage");
+    });
+
+    test("rejects changing the amount and the end of a wage covered by a draft", async () => {
+      const wageId = await createWage(db, organizationId, employmentId, monthlySalaryId);
+      await createPayslip(db, organizationId, employmentId);
+
+      const error = await db
+        .update(wages)
+        .set({ unitPrice: 750000n, endOn: new Date("2026-01-31") })
+        .where(eq(wages.id, wageId))
+        .catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("A draft payslip covers the wage");
+    });
+
+    test("accepts changing the amount of a wage after the draft", async () => {
+      const wageId = await createWage(db, organizationId, employmentId, monthlySalaryId, {
+        startOn: new Date("2026-02-01"),
+      });
+      await createPayslip(db, organizationId, employmentId);
+
+      const [row] = await db
+        .update(wages)
+        .set({ unitPrice: 750000n })
+        .where(eq(wages.id, wageId))
+        .returning();
+
+      expect(row?.unitPrice).toBe(750000n);
+    });
+
+    test("rejects moving a wage to an employment with a draft", async () => {
+      const wageId = await createWage(db, organizationId, employmentId, monthlySalaryId);
+      const otherEmploymentId = await createEmployment(
+        db,
+        organizationId,
+        await createEmployee(db, organizationId),
+      );
+      await createPayslip(db, organizationId, otherEmploymentId);
+
+      const error = await db
+        .update(wages)
+        .set({ employmentId: otherEmploymentId })
+        .where(eq(wages.id, wageId))
+        .catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("A draft payslip covers the dates of the wage");
+    });
+
     test("accepts a raise starting after the draft", async () => {
       await createWage(db, organizationId, employmentId, monthlySalaryId, {
         endOn: new Date("2026-01-31"),
