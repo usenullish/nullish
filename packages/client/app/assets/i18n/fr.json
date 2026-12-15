@@ -2043,8 +2043,7 @@
       "end_on": "Jusqu'au",
       "recurrence": "Versé",
       "on": "Le",
-      "status": "Statut",
-      "active": "Actif"
+      "year": "Année"
     },
     "recurrence": {
       "recurring": "Régulièrement",

@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { Search, X } from "lucide-react";
-import { isEmptyString, type Nullable, type Option } from "@usenullish/nullish-common";
+import { isEmptyString, isNullish, type Nullable, type Option } from "@usenullish/nullish-common";
 import { CommonSchema } from "@usenullish/nullish-schema/server";
 import { Button } from "~/ui/components/button";
 import {
@@ -152,15 +152,15 @@ export const FilterText = ({
 export const FilterDate = ({
   name,
   label,
-  fallback = "",
+  defaultValue = "",
 }: {
   name: string;
   label: string;
-  fallback?: string;
+  defaultValue?: string;
 }) => {
   const [param, setParam] = useFilterParam({ name });
 
-  const value = isEmptyString(param) ? fallback : param;
+  const value = isEmptyString(param) ? defaultValue : param;
 
   return (
     <InputGroup className="w-fit">
@@ -187,21 +187,25 @@ export const FilterSelect = ({
   label,
   options,
   emptyLabel,
+  defaultValue,
 }: {
   name: string;
   label: string;
   options: readonly FilterOption[];
   emptyLabel?: string;
+  defaultValue?: string;
 }) => {
   const { i18n } = useI18n();
   const [param, setParam] = useFilterParam({ name });
 
-  const items = [{ value: null, label: emptyLabel ?? i18n.core.label.all }, ...options];
+  const items = isNullish(defaultValue)
+    ? [{ value: null, label: emptyLabel ?? i18n.core.label.all }, ...options]
+    : options;
 
   return (
     <Select
       items={items}
-      value={param === "" ? null : param}
+      value={param === "" ? (defaultValue ?? null) : param}
       onValueChange={(value: Nullable<string>) => setParam(value ?? "")}
     >
       <SelectTrigger aria-label={label}>

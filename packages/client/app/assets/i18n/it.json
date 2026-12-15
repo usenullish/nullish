@@ -2043,8 +2043,7 @@
       "end_on": "Al",
       "recurrence": "Pagato",
       "on": "Il",
-      "status": "Stato",
-      "active": "Attivo"
+      "year": "Anno"
     },
     "recurrence": {
       "recurring": "Regolarmente",

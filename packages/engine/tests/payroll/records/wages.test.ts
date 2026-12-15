@@ -165,7 +165,7 @@ describe("payroll/records/wages", () => {
     });
 
     describe("filters", () => {
-      const list = async (filters?: { includeEnded: boolean }) => {
+      const list = async (filters?: { year: number }) => {
         const result = await collection().list({
           pagination: { limit: 100, offset: 0 },
           sort: { field: "startOn", direction: "asc" },
@@ -189,22 +189,47 @@ describe("payroll/records/wages", () => {
         return { endedId: ended.id, activeId };
       };
 
-      test("returns only the active wages by default", async () => {
-        const { activeId } = await endedAndActive();
-
-        expect(await list()).toEqual([activeId]);
-      });
-
-      test("returns only the active wages when ended are not included", async () => {
-        const { activeId } = await endedAndActive();
-
-        expect(await list({ includeEnded: false })).toEqual([activeId]);
-      });
-
-      test("returns all the wages when ended are included", async () => {
+      test("returns the wages covering a day of the year", async () => {
         const { endedId, activeId } = await endedAndActive();
 
-        expect(await list({ includeEnded: true })).toEqual([endedId, activeId]);
+        expect(await list({ year: 2026 })).toEqual([endedId, activeId]);
+      });
+
+      test("returns a wage without end in the following years", async () => {
+        const { activeId } = await endedAndActive();
+
+        expect(await list({ year: 2027 })).toEqual([activeId]);
+      });
+
+      test("returns nothing for a year before the wages", async () => {
+        await endedAndActive();
+
+        expect(await list({ year: 2025 })).toEqual([]);
+      });
+
+      test("returns all the wages without a year", async () => {
+        const { endedId, activeId } = await endedAndActive();
+
+        expect(await list()).toEqual([endedId, activeId]);
+      });
+
+      test("returns a one-time wage in the year of its day", async () => {
+        const result = await collection().insert({
+          values: {
+            ...salary,
+            wageTypeId: monthlySalaryId,
+            startOn: new Date("2025-12-20"),
+            endOn: new Date("2025-12-20"),
+            recurrence: WageRecurrence.ONE_TIME,
+          },
+        });
+
+        if (result.status === "error") {
+          throw result.err;
+        }
+
+        expect(await list({ year: 2025 })).toEqual([result.result.id]);
+        expect(await list({ year: 2026 })).toEqual([]);
       });
     });
   });

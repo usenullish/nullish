@@ -1,4 +1,5 @@
 import { createInsertSchema, createSelectSchema, createUpdateSchema } from "drizzle-orm/zod";
+import * as z from "zod";
 import { WagesSchema } from "../../../db/schemas/payroll/wages";
 import { refineCurrencyValue } from "../../../db/_refine";
 import {
@@ -7,7 +8,6 @@ import {
   UPDATE_OMIT_FIELDS,
   UPDATE_REQUIRED_FIELDS,
 } from "../../../primitives";
-import { FilterEmploymentsSchema } from "./employments";
 
 const refineWagesAmounts = {
   unitPrice: refineCurrencyValue,
@@ -15,7 +15,9 @@ const refineWagesAmounts = {
 
 export const SelectWagesSchema = createSelectSchema(WagesSchema, refineWagesAmounts);
 
-export const FilterWagesSchema = FilterEmploymentsSchema;
+export const FilterWagesSchema = z.strictObject({
+  year: z.number().int().optional(),
+});
 
 export const InsertWagesSchema = createInsertSchema(WagesSchema, refineWagesAmounts).omit({
   ...ORGANIZATION_ID_OMIT_FIELD,

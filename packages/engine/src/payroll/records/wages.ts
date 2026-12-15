@@ -1,5 +1,5 @@
-import { type Option, type Result } from "@usenullish/nullish-common";
-import { gte, isNull, or, sql } from "drizzle-orm";
+import { nonNullish, type Option, type Result } from "@usenullish/nullish-common";
+import { and, gte, isNull, lte, or } from "drizzle-orm";
 import { type Db, DbSchema } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import type {
@@ -97,11 +97,16 @@ export class DbCollectionWages
       filters: {
         values: filters ?? {},
         schema: RecordsSchema.Payroll.WagesSchema.FilterWagesSchema,
-        where: ({ includeEnded }) =>
-          includeEnded === true
-            ? undefined
-            : // TODO: extract duplicated code
-              or(isNull(this._table.endOn), gte(this._table.endOn, sql`current_date`)),
+        where: ({ year }) =>
+          nonNullish(year)
+            ? and(
+                lte(this._table.startOn, new Date(Date.UTC(year, 11, 31))),
+                or(
+                  isNull(this._table.endOn),
+                  gte(this._table.endOn, new Date(Date.UTC(year, 0, 1))),
+                ),
+              )
+            : undefined,
       },
     });
   }
