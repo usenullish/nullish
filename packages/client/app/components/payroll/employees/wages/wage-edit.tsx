@@ -84,7 +84,7 @@ export const WageEdit = ({
           endOnDisabled={newPeriod}
         />
 
-        <WagePaid {...wageValues} />
+        <WagePaid {...wageValues} recurrence={recurrence} />
 
         <Field>
           <Button type="submit" disabled={pending}>

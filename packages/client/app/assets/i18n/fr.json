@@ -2026,8 +2026,8 @@
       "delete_title": "Supprimer ce salaire ?",
       "delete_description": "Le salaire est supprimé. Un salaire couvert par un décompte en brouillon ne peut pas être supprimé. Cette action est irréversible.",
       "no_wage_type": "Aucun genre de salaire trouvé.",
-      "paid": "Le montant versé est de {total}.",
-      "paid_quantity": "Le montant versé est de {total} ({quantity} × {amount})."
+      "paid_once": "Le montant versé une fois est de {total}.",
+      "paid_every_month": "Le montant versé chaque mois est de {total}."
     },
     "action": {
       "add": "Ajouter un salaire"

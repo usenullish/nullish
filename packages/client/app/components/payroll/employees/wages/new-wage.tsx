@@ -81,7 +81,7 @@ export const NewWage = ({
           recurrence={recurrence}
         />
 
-        <WagePaid {...wageValues} />
+        <WagePaid {...wageValues} recurrence={recurrence} />
 
         <Field>
           <Button type="submit" disabled={pending}>

@@ -14,7 +14,6 @@ import { amountStep } from "~/kit/utils/amount.utils";
 import { NO_SPIN_BUTTON_CLASS } from "~/kit/utils/input.utils";
 import { useCurrencies } from "~/context/contexts/currencies.context";
 import { useFormatAmount } from "~/kit/format/amount.hooks";
-import { useLocale } from "~/kit/locale/locale.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import type { useWageValues } from "~/components/payroll/employees/wages/_wage-values.hooks";
@@ -227,11 +226,11 @@ export const WagePaid = ({
   currency: code,
   decimals,
   values: { quantity, unitPrice },
-}: ReturnType<typeof useWageValues>) => {
+  recurrence,
+}: ReturnType<typeof useWageValues> & { recurrence: WageRecurrence }) => {
   const { i18n } = useI18n();
   const currencies = useCurrencies();
   const formatAmount = useFormatAmount();
-  const locale = useLocale();
 
   const currency = currencies?.find((currency) => currency.code === code);
 
@@ -249,24 +248,19 @@ export const WagePaid = ({
   const amount = (BigInt(scaledQuantity) * ulps + QUANTITY_SCALE / 2n) / QUANTITY_SCALE;
 
   const total = formatAmount({ currency, amount });
-  const perUnit = formatAmount({ currency, amount: ulps });
 
-  if (isNullish(total) || isNullish(perUnit)) {
+  if (isNullish(total)) {
     return null;
   }
 
   return (
-    <p
-      key={Number(quantity) === 1 ? "single" : "quantity"}
-      className="text-xs animate-in duration-300 fade-in slide-in-from-top-1"
-    >
-      {Number(quantity) === 1
-        ? replacePlaceholders(i18n.wages.text.paid, { "{total}": total })
-        : replacePlaceholders(i18n.wages.text.paid_quantity, {
-            "{quantity}": new Intl.NumberFormat(locale).format(Number(quantity)),
-            "{amount}": perUnit,
-            "{total}": total,
-          })}
+    <p key={recurrence} className="text-xs animate-in duration-300 fade-in slide-in-from-top-1">
+      {replacePlaceholders(
+        recurrence === WageRecurrence.ONE_TIME
+          ? i18n.wages.text.paid_once
+          : i18n.wages.text.paid_every_month,
+        { "{total}": total },
+      )}
     </p>
   );
 };
