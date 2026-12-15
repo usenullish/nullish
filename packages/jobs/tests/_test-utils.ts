@@ -102,7 +102,12 @@ export const createOrganization = async ({
         name: `Org ${crypto.randomUUID()}`,
         legalForm: LegalForm.LLC,
         ...(withAddress
-          ? { address: "Bahnhofstrasse 1", postalCode: "8001", city: "Zürich", country: "CH" }
+          ? {
+              address: "Bahnhofstrasse 1",
+              postalCode: "8001",
+              city: "Zürich",
+              country: "CH",
+            }
           : {}),
       })
       .returning();
@@ -250,7 +255,11 @@ export const createBankRelation = async ({
   organizationId: string;
 }): Promise<string> => {
   const rows = await db
-    .select({ id: accounts.id, parentId: accounts.parentId, type: accounts.type })
+    .select({
+      id: accounts.id,
+      parentId: accounts.parentId,
+      type: accounts.type,
+    })
     .from(accounts)
     .where(eq(accounts.organizationId, organizationId));
   const parentIds = new Set(rows.map(({ parentId }) => parentId));
@@ -433,6 +442,7 @@ export const createWage = async ({
   quantity = 1,
   unitPrice = 600_000n,
   currency = "CHF",
+  recurrence = WageRecurrence.RECURRING,
 }: {
   db: TestDb;
   organizationId: string;
@@ -443,6 +453,7 @@ export const createWage = async ({
   quantity?: number;
   unitPrice?: bigint;
   currency?: string;
+  recurrence?: WageRecurrence;
 }): Promise<string> => {
   const [row] = await db
     .insert(wages)
@@ -455,7 +466,7 @@ export const createWage = async ({
       quantity,
       unitPrice,
       currency,
-      recurrence: WageRecurrence.RECURRING,
+      recurrence,
     })
     .returning();
   assertNonNullish(row);

@@ -11,6 +11,7 @@ import {
   OrganizationContribution,
   PayslipContributionPayer,
   StatutoryContribution,
+  WageRecurrence,
 } from "@usenullish/nullish-schema/db";
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import {
@@ -888,7 +889,13 @@ describe("drafts helpers", () => {
       expect(await list({ payslipIds: [payslipId] })).toEqual([
         {
           payslipId,
-          wage: { organizationId, wageTypeId: childAllowanceId, quantity: 2, unitPrice: 21_500n },
+          wage: {
+            organizationId,
+            wageTypeId: childAllowanceId,
+            quantity: 2,
+            unitPrice: 21_500n,
+            recurrence: WageRecurrence.RECURRING,
+          },
           days: march,
         },
       ]);
