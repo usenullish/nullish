@@ -12,7 +12,7 @@ import {
   StatutoryAdminCostRatesSchema,
   StatutoryContributionRatesSchema,
 } from "../../schemas";
-import { castText } from "../../_sql";
+import { castText } from "../../sql";
 import {
   amountMethod,
   base,
