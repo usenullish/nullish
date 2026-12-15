@@ -1,9 +1,13 @@
 import type { Tx } from "@usenullish/nullish-db";
-import { convertToBaseCurrency, DbSchema, PayslipStatus } from "@usenullish/nullish-schema/db";
+import {
+  baseCurrencySql,
+  convertToBaseCurrency,
+  DbSchema,
+  PayslipStatus,
+} from "@usenullish/nullish-schema/db";
 import type { Records } from "@usenullish/nullish-schema/records";
 import { type Composites, CompositesSchema } from "@usenullish/nullish-schema/composites";
-import { count, eq, inArray, type SQLWrapper, sql, sum } from "drizzle-orm";
-import { alias } from "drizzle-orm/pg-core";
+import { count, eq, inArray, type SQLWrapper, sum } from "drizzle-orm";
 import { getAccountingSetting } from "../../core/_helpers/accounting-settings";
 
 type Batch = Records["Payroll"]["Batches"]["Select"];
@@ -13,14 +17,13 @@ const PayslipsSchema = DbSchema.Payroll.Payslips.PayslipsSchema;
 const PayslipAggregatesSchema = DbSchema.Payroll.PayslipAggregates.PayslipAggregatesSchema;
 const AccountingSettingsSchema = DbSchema.Core.Accounting.AccountingSettingsSchema;
 const CurrenciesSchema = DbSchema.Core.Currencies.CurrenciesSchema;
-const BaseCurrenciesSchema = alias(DbSchema.Core.Currencies.CurrenciesSchema, "base_currencies");
 
 const sumInBaseCurrency = (amount: SQLWrapper) =>
   sum(
     convertToBaseCurrency({
       amount,
       exchangeRate: PayslipsSchema.exchangeRate,
-      decimalsShift: sql`${BaseCurrenciesSchema.decimals} - ${CurrenciesSchema.decimals}`,
+      decimalsShift: baseCurrencySql.decimalsShift(),
     }),
   );
 
@@ -41,8 +44,8 @@ const aggregatePayslipsByStatus = ({ tx, batchIds }: { tx: Tx; batchIds: Batch["
       eq(AccountingSettingsSchema.organizationId, PayslipsSchema.organizationId),
     )
     .innerJoin(
-      BaseCurrenciesSchema,
-      eq(BaseCurrenciesSchema.code, AccountingSettingsSchema.baseCurrency),
+      baseCurrencySql.table,
+      eq(baseCurrencySql.table.code, AccountingSettingsSchema.baseCurrency),
     )
     .where(inArray(PayslipsSchema.batchId, batchIds))
     .groupBy(PayslipsSchema.batchId, PayslipsSchema.status);

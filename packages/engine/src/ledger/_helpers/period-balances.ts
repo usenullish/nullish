@@ -1,8 +1,12 @@
 import type { Tx } from "@usenullish/nullish-db";
-import { castCurrencyValue, convertToBaseCurrency, DbSchema } from "@usenullish/nullish-schema/db";
+import {
+  baseCurrencySql,
+  castCurrencyValue,
+  convertToBaseCurrency,
+  DbSchema,
+} from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import { and, eq, gte, lte, sql, type SQL, type SQLWrapper } from "drizzle-orm";
-import { alias } from "drizzle-orm/pg-core";
 import * as z from "zod";
 
 type SelectPeriod = Records["Ledger"]["Periods"]["Select"];
@@ -18,13 +22,11 @@ const PeriodBalancesSchema = z.array(PeriodBalanceSchema);
 
 export type PeriodBalance = z.infer<typeof PeriodBalanceSchema>;
 
-const BaseCurrenciesSchema = alias(DbSchema.Core.Currencies.CurrenciesSchema, "base_currencies");
-
 const baseCurrencyTotalSql = (amount: SQLWrapper): SQL =>
   sql`COALESCE(SUM(${convertToBaseCurrency({
     amount,
     exchangeRate: DbSchema.Ledger.Journal.PostingsSchema.exchangeRate,
-    decimalsShift: sql`${BaseCurrenciesSchema.decimals} - ${DbSchema.Core.Currencies.CurrenciesSchema.decimals}`,
+    decimalsShift: baseCurrencySql.decimalsShift(),
   })}), 0)`;
 
 // TODO: refactor to share code with materialized view?
@@ -77,8 +79,11 @@ export const listPeriodBalances = async ({
       ),
     )
     .innerJoin(
-      BaseCurrenciesSchema,
-      eq(BaseCurrenciesSchema.code, DbSchema.Core.Accounting.AccountingSettingsSchema.baseCurrency),
+      baseCurrencySql.table,
+      eq(
+        baseCurrencySql.table.code,
+        DbSchema.Core.Accounting.AccountingSettingsSchema.baseCurrency,
+      ),
     )
     .where(
       and(

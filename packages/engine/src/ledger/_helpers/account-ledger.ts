@@ -3,6 +3,7 @@ import { isNullish, nonNullish, notEmptyString, type Option } from "@usenullish/
 import {
   AccountType,
   castCurrencyValue,
+  baseCurrencySql,
   convertToBaseCurrency,
   DbSchema,
   type QueryArgs,
@@ -22,7 +23,6 @@ import {
   type SQL,
   type SQLWrapper,
 } from "drizzle-orm";
-import { alias } from "drizzle-orm/pg-core";
 import { ilikeContains } from "../../_query/helpers";
 
 type OrganizationId = Records["Core"]["Organizations"]["Select"]["id"];
@@ -41,13 +41,11 @@ const periodPostingsJoin = and(
   ),
 );
 
-const BaseCurrenciesSchema = alias(DbSchema.Core.Currencies.CurrenciesSchema, "base_currencies");
-
 const baseCurrencyAmountSql = (amount: SQLWrapper): SQL =>
   convertToBaseCurrency({
     amount,
     exchangeRate: DbSchema.Ledger.Journal.PostingsSchema.exchangeRate,
-    decimalsShift: sql`${BaseCurrenciesSchema.decimals} - ${DbSchema.Core.Currencies.CurrenciesSchema.decimals}`,
+    decimalsShift: baseCurrencySql.decimalsShift(),
   });
 
 const baseDebitSql = baseCurrencyAmountSql(DbSchema.Ledger.Journal.PostingsSchema.debit);
@@ -122,8 +120,11 @@ const accountLedgerSubquery = ({ tx, organizationId, periodId, accountId }: Acco
       ),
     )
     .innerJoin(
-      BaseCurrenciesSchema,
-      eq(BaseCurrenciesSchema.code, DbSchema.Core.Accounting.AccountingSettingsSchema.baseCurrency),
+      baseCurrencySql.table,
+      eq(
+        baseCurrencySql.table.code,
+        DbSchema.Core.Accounting.AccountingSettingsSchema.baseCurrency,
+      ),
     )
     .innerJoin(DbSchema.Ledger.Periods.PeriodsSchema, periodPostingsJoin)
     .where(
