@@ -211,6 +211,15 @@
         "stripe": "^23.1.0",
       },
     },
+    "packages/queries": {
+      "name": "@usenullish/nullish-queries",
+      "dependencies": {
+        "@usenullish/nullish-common": "workspace:*",
+        "@usenullish/nullish-db": "workspace:*",
+        "@usenullish/nullish-schema": "workspace:*",
+        "zod": "^4.6",
+      },
+    },
     "packages/schema": {
       "name": "@usenullish/nullish-schema",
       "dependencies": {
@@ -828,6 +837,8 @@
     "@usenullish/nullish-migration": ["@usenullish/nullish-migration@workspace:packages/migration"],
 
     "@usenullish/nullish-payments": ["@usenullish/nullish-payments@workspace:packages/payments"],
+
+    "@usenullish/nullish-queries": ["@usenullish/nullish-queries@workspace:packages/queries"],
 
     "@usenullish/nullish-schema": ["@usenullish/nullish-schema@workspace:packages/schema"],
 

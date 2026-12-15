@@ -9,6 +9,7 @@ RUN mkdir -p /temp/dev
 COPY package.json bun.lock /temp/dev/
 COPY packages/common/package.json /temp/dev/packages/common/
 COPY packages/schema/package.json /temp/dev/packages/schema/
+COPY packages/queries/package.json /temp/dev/packages/queries/
 COPY packages/env/package.json /temp/dev/packages/env/
 COPY packages/db/package.json /temp/dev/packages/db/
 COPY packages/engine/package.json /temp/dev/packages/engine/
@@ -25,6 +26,7 @@ RUN mkdir -p /temp/prod
 COPY package.json bun.lock /temp/prod/
 COPY packages/common/package.json /temp/prod/packages/common/
 COPY packages/schema/package.json /temp/prod/packages/schema/
+COPY packages/queries/package.json /temp/prod/packages/queries/
 COPY packages/env/package.json /temp/prod/packages/env/
 COPY packages/db/package.json /temp/prod/packages/db/
 COPY packages/engine/package.json /temp/prod/packages/engine/
