@@ -3,6 +3,7 @@ import { SQL as BunSQL } from "bun";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { envDbUrl } from "@usenullish/nullish-env";
+import { WageRecurrence } from "@usenullish/nullish-schema/db";
 import {
   causeMessage,
   createEmployee,
@@ -35,6 +36,7 @@ describe("wages", () => {
         quantity: 1,
         unitPrice: 700000n,
         currency: "CHF",
+        recurrence: WageRecurrence.RECURRING,
         ...values,
       })
       .returning();
@@ -84,6 +86,38 @@ describe("wages", () => {
       expect(causeMessage(await errorOf({ unitPrice: -1n }))).toContain(
         "wages_unit_price_non_negative",
       );
+    });
+  });
+
+  describe("wages_one_time_single_day", () => {
+    test("accepts a one-time wage on a single day", async () => {
+      const [row] = await insertWage({
+        startOn: new Date("2026-03-20"),
+        endOn: new Date("2026-03-20"),
+        recurrence: WageRecurrence.ONE_TIME,
+      });
+
+      expect(row?.recurrence).toBe(WageRecurrence.ONE_TIME);
+    });
+
+    test("rejects a one-time wage over several days", async () => {
+      expect(
+        causeMessage(
+          await errorOf({
+            startOn: new Date("2026-03-20"),
+            endOn: new Date("2026-03-21"),
+            recurrence: WageRecurrence.ONE_TIME,
+          }),
+        ),
+      ).toContain("wages_one_time_single_day");
+    });
+
+    test("rejects a one-time wage without an end", async () => {
+      expect(
+        causeMessage(
+          await errorOf({ startOn: new Date("2026-03-20"), recurrence: WageRecurrence.ONE_TIME }),
+        ),
+      ).toContain("wages_one_time_single_day");
     });
   });
 
