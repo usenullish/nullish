@@ -1,5 +1,5 @@
 import { assertArrayExactlyOne } from "@usenullish/nullish-common";
-import { selectMany, type Tx } from "@usenullish/nullish-db";
+import { selectMany, type Tx, withOrderedInsert } from "@usenullish/nullish-db";
 import { DbSchema } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import { eq } from "drizzle-orm";
@@ -87,11 +87,7 @@ export const insertPayslips = async ({
 
 // The lines, then each kind of contribution, are created one after the other so that a payslip
 // lists them in the order they are generated.
-const withCreatedAt = <T>({ values, createdAt }: { values: T[]; createdAt: Date }) =>
-  values.map((value, index) => ({
-    ...value,
-    createdAt: new Date(createdAt.getTime() + index),
-  }));
+const withCreatedAt = withOrderedInsert;
 
 export const insertPayslipLines = async ({
   tx,

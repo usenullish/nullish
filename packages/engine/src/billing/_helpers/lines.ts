@@ -1,6 +1,6 @@
 import type { SelectManyFilterArgs, Tx } from "@usenullish/nullish-db";
 import { isNullish, type Option } from "@usenullish/nullish-common";
-import { insertMany, selectAll, selectMany } from "@usenullish/nullish-db";
+import { insertMany, selectAll, selectMany, withOrderedInsert } from "@usenullish/nullish-db";
 import { DbSchema } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import { and, asc, eq } from "drizzle-orm";
@@ -83,11 +83,9 @@ export const insertLines = async ({
     tx,
     table: DbSchema.Billing.Invoices.LinesSchema,
     // The lines are listed by creation date, which would be the same for all those of a transaction.
-    values: values.map((line, index) => ({
-      ...line,
-      organizationId,
-      invoiceId,
-      createdAt: new Date(createdAt.getTime() + index),
-    })),
+    values: withOrderedInsert({
+      values: values.map((line) => ({ ...line, organizationId, invoiceId })),
+      createdAt,
+    }),
     returningSchema: RecordsSchema.Billing.InvoicesSchema.SelectLinesSchema,
   });

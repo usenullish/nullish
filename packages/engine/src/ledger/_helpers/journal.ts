@@ -12,7 +12,7 @@ import {
 import { type Composites, CompositesSchema } from "@usenullish/nullish-schema/composites";
 import type { SelectManyFilterArgs, Tx } from "@usenullish/nullish-db";
 import { DbSchema } from "@usenullish/nullish-schema/db";
-import { selectMany } from "@usenullish/nullish-db";
+import { selectMany, withOrderedInsert, withOrderedValue } from "@usenullish/nullish-db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import { and, asc, desc, eq, gte, inArray, lte, notInArray, sql, type SQL } from "drizzle-orm";
 import { EngineError } from "../../errors";
@@ -151,14 +151,16 @@ export const insertJournal = async ({
   const txPostings = await tx
     .insert(DbSchema.Ledger.Journal.PostingsSchema)
     .values(
-      postings.map((posting, index) => ({
-        ...posting,
-        organizationId: txEntry.organizationId,
-        journalEntryId: txEntry.id,
-        // The postings are listed by creation date, which would be the same for all those of a transaction.
-        // Similar approach as for invoices lines.
-        createdAt: new Date(txEntry.createdAt.getTime() + index),
-      })),
+      // The postings are listed by creation date, which would be the same for all those of a transaction.
+      // Similar approach as for invoices lines.
+      withOrderedInsert({
+        values: postings.map((posting) => ({
+          ...posting,
+          organizationId: txEntry.organizationId,
+          journalEntryId: txEntry.id,
+        })),
+        createdAt: txEntry.createdAt,
+      }),
     )
     .returning();
 
@@ -238,13 +240,14 @@ export const updateJournal = async ({
   }) => {
     const results = await tx
       .insert(DbSchema.Ledger.Journal.PostingsSchema)
-      .values({
-        ...posting,
-        organizationId: txEntry.organizationId,
-        journalEntryId: journalId,
+      .values(
         // After the existing postings, by the update time, and in the order of the form.
-        createdAt: new Date(txEntry.updatedAt.getTime() + index),
-      })
+        withOrderedValue({
+          value: { ...posting, organizationId: txEntry.organizationId, journalEntryId: journalId },
+          createdAt: txEntry.updatedAt,
+          index,
+        }),
+      )
       .returning();
 
     assertArrayExactlyOne(results);

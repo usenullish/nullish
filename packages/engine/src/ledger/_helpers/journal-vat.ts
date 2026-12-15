@@ -1,6 +1,6 @@
 import { assertArrayExactlyOne } from "@usenullish/nullish-common";
 import type { Tx } from "@usenullish/nullish-db";
-import { deleteMany, insertMany, selectMany } from "@usenullish/nullish-db";
+import { deleteMany, insertMany, selectMany, withOrderedValue } from "@usenullish/nullish-db";
 import { DbSchema, VAT_TYPES_WITH_GENERATED_POSTINGS } from "@usenullish/nullish-schema/db";
 import { type Composites } from "@usenullish/nullish-schema/composites";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
@@ -71,14 +71,13 @@ export const insertVatPostings = async ({
       const inserted = await insertMany({
         tx,
         table: DbSchema.Ledger.Journal.PostingsSchema,
-        values: {
-          ...vatPosting,
-          organizationId: entry.organizationId,
-          journalEntryId: entry.id,
-          // After the postings of the user, which are listed by creation date.
-          // Similar approach as for the postings of an inserted journal or invoice lines.
-          createdAt: new Date(entry.updatedAt.getTime() + postings.length + index),
-        },
+        // After the postings of the user, which are listed by creation date.
+        // Similar approach as for the postings of an inserted journal or invoice lines.
+        values: withOrderedValue({
+          value: { ...vatPosting, organizationId: entry.organizationId, journalEntryId: entry.id },
+          createdAt: entry.updatedAt,
+          index: postings.length + index,
+        }),
         returningSchema: RecordsSchema.Ledger.PostingsSchema.SelectPostingsSchema,
       });
 
