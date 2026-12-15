@@ -257,6 +257,54 @@ describe("statutory admin costs", () => {
     });
   });
 
+  describe("check_payslip_row_editable", () => {
+    const issue = (payslipId: string) =>
+      db.update(payslips).set({ status: PayslipStatus.ISSUED }).where(eq(payslips.id, payslipId));
+
+    test("rejects admin costs on an issued payslip", async () => {
+      const statutoryAdminCostRateId = await insertRateId();
+      const payslipId = await createPayslip(db, organizationId, employmentId);
+      await issue(payslipId);
+
+      const error = await insertAdminCosts({ payslipId, statutoryAdminCostRateId }).catch(
+        (e: unknown) => e,
+      );
+
+      expect(causeMessage(error)).toContain("is issued and its rows cannot be modified");
+    });
+
+    test("rejects changing the admin costs of an issued payslip", async () => {
+      const statutoryAdminCostRateId = await insertRateId();
+      const payslipId = await createPayslip(db, organizationId, employmentId);
+      const [row] = await insertAdminCosts({ payslipId, statutoryAdminCostRateId });
+      assertNonNullish(row);
+      await issue(payslipId);
+
+      const error = await db
+        .update(payslipStatutoryAdminCosts)
+        .set({ base: 200000n })
+        .where(eq(payslipStatutoryAdminCosts.id, row.id))
+        .catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("is issued and its rows cannot be modified");
+    });
+
+    test("rejects deleting the admin costs of an issued payslip", async () => {
+      const statutoryAdminCostRateId = await insertRateId();
+      const payslipId = await createPayslip(db, organizationId, employmentId);
+      const [row] = await insertAdminCosts({ payslipId, statutoryAdminCostRateId });
+      assertNonNullish(row);
+      await issue(payslipId);
+
+      const error = await db
+        .delete(payslipStatutoryAdminCosts)
+        .where(eq(payslipStatutoryAdminCosts.id, row.id))
+        .catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("is issued and its rows cannot be modified");
+    });
+  });
+
   test("deletes the admin costs with their payslip", async () => {
     const statutoryAdminCostRateId = await insertRateId();
     const payslipId = await createPayslip(db, organizationId, employmentId);

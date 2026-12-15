@@ -40,3 +40,7 @@ EXECUTE FUNCTION payroll.check_payslip_row_editable ();
 CREATE TRIGGER enforce_payslip_row_editable
 BEFORE INSERT OR UPDATE OR DELETE ON payroll.individual_contributions FOR EACH ROW
 EXECUTE FUNCTION payroll.check_payslip_row_editable ();
+
+CREATE TRIGGER enforce_payslip_row_editable
+BEFORE INSERT OR UPDATE OR DELETE ON payroll.statutory_admin_costs FOR EACH ROW
+EXECUTE FUNCTION payroll.check_payslip_row_editable ();
