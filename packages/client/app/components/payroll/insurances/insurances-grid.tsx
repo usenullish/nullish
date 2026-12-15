@@ -108,7 +108,7 @@ export const InsurancesGrid = ({
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent">
-              <TableHead className="sticky left-0 z-20 w-10 bg-background">
+              <TableHead className="sticky left-0 z-20 min-w-8 bg-background">
                 <Checkbox
                   checked={selection.allSelected}
                   indeterminate={selection.size > 0 && !selection.allSelected}
