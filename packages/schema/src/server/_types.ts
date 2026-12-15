@@ -1644,6 +1644,106 @@ interface Api {
       >;
     };
   };
+  PayslipStatutoryContributions: {
+    Server: {
+      GetPayslipStatutoryContributionResponse: z.input<
+        typeof ApiSchema.PayslipStatutoryContributions.GetPayslipStatutoryContributionResponseSchema
+      >;
+      UpdatePayslipStatutoryContributionRequest: typeof ApiSchema.PayslipStatutoryContributions.UpdatePayslipStatutoryContributionRequestSchema;
+      UpdatePayslipStatutoryContributionResponse: z.input<
+        typeof ApiSchema.PayslipStatutoryContributions.UpdatePayslipStatutoryContributionResponseSchema
+      >;
+    };
+    Client: {
+      PayslipStatutoryContribution: z.infer<
+        typeof ApiSchema.PayslipStatutoryContributions.PayslipStatutoryContributionResponseSchema
+      >;
+      GetPayslipStatutoryContributionResponse: z.infer<
+        typeof ApiSchema.PayslipStatutoryContributions.GetPayslipStatutoryContributionResponseSchema
+      >;
+      UpdatePayslipStatutoryContributionBody: z.infer<
+        typeof ApiSchema.PayslipStatutoryContributions.UpdatePayslipStatutoryContributionRequestSchema
+      >;
+      UpdatePayslipStatutoryContributionResponse: z.infer<
+        typeof ApiSchema.PayslipStatutoryContributions.UpdatePayslipStatutoryContributionResponseSchema
+      >;
+    };
+  };
+  PayslipOrganizationContributions: {
+    Server: {
+      GetPayslipOrganizationContributionResponse: z.input<
+        typeof ApiSchema.PayslipOrganizationContributions.GetPayslipOrganizationContributionResponseSchema
+      >;
+      UpdatePayslipOrganizationContributionRequest: typeof ApiSchema.PayslipOrganizationContributions.UpdatePayslipOrganizationContributionRequestSchema;
+      UpdatePayslipOrganizationContributionResponse: z.input<
+        typeof ApiSchema.PayslipOrganizationContributions.UpdatePayslipOrganizationContributionResponseSchema
+      >;
+    };
+    Client: {
+      PayslipOrganizationContribution: z.infer<
+        typeof ApiSchema.PayslipOrganizationContributions.PayslipOrganizationContributionResponseSchema
+      >;
+      GetPayslipOrganizationContributionResponse: z.infer<
+        typeof ApiSchema.PayslipOrganizationContributions.GetPayslipOrganizationContributionResponseSchema
+      >;
+      UpdatePayslipOrganizationContributionBody: z.infer<
+        typeof ApiSchema.PayslipOrganizationContributions.UpdatePayslipOrganizationContributionRequestSchema
+      >;
+      UpdatePayslipOrganizationContributionResponse: z.infer<
+        typeof ApiSchema.PayslipOrganizationContributions.UpdatePayslipOrganizationContributionResponseSchema
+      >;
+    };
+  };
+  PayslipIndividualContributions: {
+    Server: {
+      GetPayslipIndividualContributionResponse: z.input<
+        typeof ApiSchema.PayslipIndividualContributions.GetPayslipIndividualContributionResponseSchema
+      >;
+      UpdatePayslipIndividualContributionRequest: typeof ApiSchema.PayslipIndividualContributions.UpdatePayslipIndividualContributionRequestSchema;
+      UpdatePayslipIndividualContributionResponse: z.input<
+        typeof ApiSchema.PayslipIndividualContributions.UpdatePayslipIndividualContributionResponseSchema
+      >;
+    };
+    Client: {
+      PayslipIndividualContribution: z.infer<
+        typeof ApiSchema.PayslipIndividualContributions.PayslipIndividualContributionResponseSchema
+      >;
+      GetPayslipIndividualContributionResponse: z.infer<
+        typeof ApiSchema.PayslipIndividualContributions.GetPayslipIndividualContributionResponseSchema
+      >;
+      UpdatePayslipIndividualContributionBody: z.infer<
+        typeof ApiSchema.PayslipIndividualContributions.UpdatePayslipIndividualContributionRequestSchema
+      >;
+      UpdatePayslipIndividualContributionResponse: z.infer<
+        typeof ApiSchema.PayslipIndividualContributions.UpdatePayslipIndividualContributionResponseSchema
+      >;
+    };
+  };
+  PayslipStatutoryAdminCosts: {
+    Server: {
+      GetPayslipStatutoryAdminCostResponse: z.input<
+        typeof ApiSchema.PayslipStatutoryAdminCosts.GetPayslipStatutoryAdminCostResponseSchema
+      >;
+      UpdatePayslipStatutoryAdminCostRequest: typeof ApiSchema.PayslipStatutoryAdminCosts.UpdatePayslipStatutoryAdminCostRequestSchema;
+      UpdatePayslipStatutoryAdminCostResponse: z.input<
+        typeof ApiSchema.PayslipStatutoryAdminCosts.UpdatePayslipStatutoryAdminCostResponseSchema
+      >;
+    };
+    Client: {
+      PayslipStatutoryAdminCost: z.infer<
+        typeof ApiSchema.PayslipStatutoryAdminCosts.PayslipStatutoryAdminCostResponseSchema
+      >;
+      GetPayslipStatutoryAdminCostResponse: z.infer<
+        typeof ApiSchema.PayslipStatutoryAdminCosts.GetPayslipStatutoryAdminCostResponseSchema
+      >;
+      UpdatePayslipStatutoryAdminCostBody: z.infer<
+        typeof ApiSchema.PayslipStatutoryAdminCosts.UpdatePayslipStatutoryAdminCostRequestSchema
+      >;
+      UpdatePayslipStatutoryAdminCostResponse: z.infer<
+        typeof ApiSchema.PayslipStatutoryAdminCosts.UpdatePayslipStatutoryAdminCostResponseSchema
+      >;
+    };
+  };
   BatchesDrafts: {
     Server: {
       DraftPayslipsResponse: z.input<typeof ApiSchema.BatchesDrafts.DraftPayslipsResponseSchema>;

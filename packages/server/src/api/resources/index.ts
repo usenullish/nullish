@@ -16,6 +16,11 @@ import { OrganizationBatchSummariesHandlers } from "./_organizations+payroll+bat
 import { PayslipSummariesHandlers } from "./_batches+payslip-summaries";
 import { PayslipLinesHandlers } from "./_payslips+lines";
 import { PayslipLineContributionSummariesHandlers } from "./_payslips+line-contribution-summaries";
+import { PayslipStatutoryContributionsHandlers } from "./_payslip-statutory-contributions";
+import { PayslipOrganizationContributionsHandlers } from "./_payslip-organization-contributions";
+import { PayslipIndividualContributionsHandlers } from "./_payslip-individual-contributions";
+import { PayslipIndividualContributionsUpdateAmountHandlers } from "./_payslip-individual-contributions+update-amount";
+import { PayslipStatutoryAdminCostsHandlers } from "./_payslip-statutory-admin-costs";
 import { WageTypeSummariesHandlers } from "./_organizations+payroll+wage-type-summaries";
 import { EmployeeSummariesHandlers } from "./_organizations+payroll+employee-summaries";
 import { InsuranceSummariesHandlers } from "./_organizations+payroll+insurance-summaries";
@@ -145,6 +150,11 @@ const RESOURCES = [
   PayslipSummariesHandlers,
   PayslipLinesHandlers,
   PayslipLineContributionSummariesHandlers,
+  PayslipStatutoryContributionsHandlers,
+  PayslipOrganizationContributionsHandlers,
+  PayslipIndividualContributionsHandlers,
+  PayslipIndividualContributionsUpdateAmountHandlers,
+  PayslipStatutoryAdminCostsHandlers,
   WageTypeSummariesHandlers,
   EmployeesHandlers,
   EmployeeSummariesHandlers,

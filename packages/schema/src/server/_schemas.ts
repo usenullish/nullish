@@ -39,6 +39,10 @@ import * as BatchSummariesSchema from "./api/batch-summaries";
 import * as PayslipSummariesSchema from "./api/payslip-summaries";
 import * as PayslipLinesSchema from "./api/payslips+lines";
 import * as PayslipLineContributionSummariesSchema from "./api/payslips+line-contribution-summaries";
+import * as PayslipStatutoryContributionsSchema from "./api/payslip-statutory-contributions";
+import * as PayslipOrganizationContributionsSchema from "./api/payslip-organization-contributions";
+import * as PayslipIndividualContributionsSchema from "./api/payslip-individual-contributions";
+import * as PayslipStatutoryAdminCostsSchema from "./api/payslip-statutory-admin-costs";
 import * as WageTypeSummariesSchema from "./api/wage-type-summaries";
 import * as EmployeesSchema from "./api/employees";
 import * as EmployeeBankRelationsSchema from "./api/employees+bank-relations";
@@ -125,6 +129,10 @@ const ApiSchema = {
   PayslipSummaries: PayslipSummariesSchema,
   PayslipLines: PayslipLinesSchema,
   PayslipLineContributionSummaries: PayslipLineContributionSummariesSchema,
+  PayslipStatutoryContributions: PayslipStatutoryContributionsSchema,
+  PayslipOrganizationContributions: PayslipOrganizationContributionsSchema,
+  PayslipIndividualContributions: PayslipIndividualContributionsSchema,
+  PayslipStatutoryAdminCosts: PayslipStatutoryAdminCostsSchema,
   WageTypeSummaries: WageTypeSummariesSchema,
   Employees: EmployeesSchema,
   EmployeeBankRelations: EmployeeBankRelationsSchema,
