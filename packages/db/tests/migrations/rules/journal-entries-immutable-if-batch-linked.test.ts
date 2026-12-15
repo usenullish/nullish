@@ -5,10 +5,8 @@ import { drizzle } from "drizzle-orm/bun-sql";
 import { envDbUrl } from "@usenullish/nullish-env";
 import {
   causeMessage,
-  createEmployee,
-  createEmployment,
-  createPayslip,
-  createPayslipJournalEntry,
+  createBatch,
+  createBatchJournalEntry,
   createJournalEntry,
   createOrganization,
   createPeriod,
@@ -20,7 +18,7 @@ import {
 const client = new BunSQL(envDbUrl());
 const db = drizzle({ client });
 
-describe("check_journal_entry_immutable_if_payslip_linked", () => {
+describe("check_journal_entry_immutable_if_batch_linked", () => {
   let organizationId: string;
   let journalEntryId: string;
 
@@ -39,16 +37,12 @@ describe("check_journal_entry_immutable_if_payslip_linked", () => {
     journalEntryId = await createJournalEntry(db, organizationId, new Date("2026-01-15"));
   });
 
-  const linkToPayslip = async (): Promise<void> => {
-    const payslipId = await createPayslip(
-      db,
-      organizationId,
-      await createEmployment(db, organizationId, await createEmployee(db, organizationId)),
-    );
-    await createPayslipJournalEntry(db, payslipId, journalEntryId);
+  const linkToBatch = async (): Promise<void> => {
+    const batchId = await createBatch(db, organizationId);
+    await createBatchJournalEntry(db, batchId, journalEntryId);
   };
 
-  test("allows updating a journal entry that is not linked to a payslip", async () => {
+  test("allows updating a journal entry that is not linked to a batch", async () => {
     const [row] = await db
       .update(journalEntries)
       .set({ reference: "Manual entry" })
@@ -58,7 +52,7 @@ describe("check_journal_entry_immutable_if_payslip_linked", () => {
     expect(row?.reference).toBe("Manual entry");
   });
 
-  test("allows deleting a journal entry that is not linked to a payslip", async () => {
+  test("allows deleting a journal entry that is not linked to a batch", async () => {
     await db.delete(journalEntries).where(eq(journalEntries.id, journalEntryId));
 
     const rows = await db
@@ -69,8 +63,8 @@ describe("check_journal_entry_immutable_if_payslip_linked", () => {
     expect(rows).toHaveLength(0);
   });
 
-  test("rejects updating a journal entry linked to a payslip", async () => {
-    await linkToPayslip();
+  test("rejects updating a journal entry linked to a batch", async () => {
+    await linkToBatch();
 
     const error = await db
       .update(journalEntries)
@@ -78,17 +72,17 @@ describe("check_journal_entry_immutable_if_payslip_linked", () => {
       .where(eq(journalEntries.id, journalEntryId))
       .catch((e: unknown) => e);
 
-    expect(causeMessage(error)).toContain("is linked to a payslip and cannot be modified");
+    expect(causeMessage(error)).toContain("is linked to a batch and cannot be modified");
   });
 
-  test("rejects deleting a journal entry linked to a payslip", async () => {
-    await linkToPayslip();
+  test("rejects deleting a journal entry linked to a batch", async () => {
+    await linkToBatch();
 
     const error = await db
       .delete(journalEntries)
       .where(eq(journalEntries.id, journalEntryId))
       .catch((e: unknown) => e);
 
-    expect(causeMessage(error)).toContain("is linked to a payslip and cannot be modified");
+    expect(causeMessage(error)).toContain("is linked to a batch and cannot be modified");
   });
 });

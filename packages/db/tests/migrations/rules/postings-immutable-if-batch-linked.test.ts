@@ -7,10 +7,8 @@ import { AccountType, EXCHANGE_RATE_ONE } from "@usenullish/nullish-schema/db";
 import { envDbUrl } from "@usenullish/nullish-env";
 import {
   causeMessage,
-  createEmployee,
-  createEmployment,
-  createPayslip,
-  createPayslipJournalEntry,
+  createBatch,
+  createBatchJournalEntry,
   createJournalEntry,
   createOrganization,
   createPeriod,
@@ -23,7 +21,7 @@ import {
 const client = new BunSQL(envDbUrl());
 const db = drizzle({ client });
 
-describe("check_posting_immutable_if_payslip_linked", () => {
+describe("check_posting_immutable_if_batch_linked", () => {
   let organizationId: string;
   let journalEntryId: string;
   let debitPostingId: string;
@@ -77,16 +75,12 @@ describe("check_posting_immutable_if_payslip_linked", () => {
     debitPostingId = debitPosting.id;
   });
 
-  const linkToPayslip = async (): Promise<void> => {
-    const payslipId = await createPayslip(
-      db,
-      organizationId,
-      await createEmployment(db, organizationId, await createEmployee(db, organizationId)),
-    );
-    await createPayslipJournalEntry(db, payslipId, journalEntryId);
+  const linkToBatch = async (): Promise<void> => {
+    const batchId = await createBatch(db, organizationId);
+    await createBatchJournalEntry(db, batchId, journalEntryId);
   };
 
-  test("allows updating a posting whose journal entry is not linked to a payslip", async () => {
+  test("allows updating a posting whose journal entry is not linked to a batch", async () => {
     const [row] = await db
       .update(postings)
       .set({ description: "manual debit leg" })
@@ -96,7 +90,7 @@ describe("check_posting_immutable_if_payslip_linked", () => {
     expect(row?.description).toBe("manual debit leg");
   });
 
-  test("allows deleting the postings of a journal entry that is not linked to a payslip", async () => {
+  test("allows deleting the postings of a journal entry that is not linked to a batch", async () => {
     await db.delete(postings).where(eq(postings.journalEntryId, journalEntryId));
 
     const rows = await db
@@ -107,8 +101,8 @@ describe("check_posting_immutable_if_payslip_linked", () => {
     expect(rows).toHaveLength(0);
   });
 
-  test("rejects updating a posting whose journal entry is linked to a payslip", async () => {
-    await linkToPayslip();
+  test("rejects updating a posting whose journal entry is linked to a batch", async () => {
+    await linkToBatch();
 
     const error = await db
       .update(postings)
@@ -116,21 +110,21 @@ describe("check_posting_immutable_if_payslip_linked", () => {
       .where(eq(postings.id, debitPostingId))
       .catch((e: unknown) => e);
 
-    expect(causeMessage(error)).toContain("belongs to a payslip-linked journal entry");
+    expect(causeMessage(error)).toContain("belongs to a batch-linked journal entry");
   });
 
-  test("rejects deleting a posting whose journal entry is linked to a payslip", async () => {
-    await linkToPayslip();
+  test("rejects deleting a posting whose journal entry is linked to a batch", async () => {
+    await linkToBatch();
 
     const error = await db
       .delete(postings)
       .where(eq(postings.id, debitPostingId))
       .catch((e: unknown) => e);
 
-    expect(causeMessage(error)).toContain("belongs to a payslip-linked journal entry");
+    expect(causeMessage(error)).toContain("belongs to a batch-linked journal entry");
   });
 
-  test("allows inserting postings into a journal entry that is not linked to a payslip", async () => {
+  test("allows inserting postings into a journal entry that is not linked to a batch", async () => {
     await db.transaction(async (tx) =>
       tx.insert(postings).values([
         {
@@ -162,8 +156,8 @@ describe("check_posting_immutable_if_payslip_linked", () => {
     expect(rows).toHaveLength(4);
   });
 
-  test("rejects inserting postings into a journal entry linked to a payslip", async () => {
-    await linkToPayslip();
+  test("rejects inserting postings into a journal entry linked to a batch", async () => {
+    await linkToBatch();
 
     const error = await db
       .transaction(async (tx) =>
@@ -190,6 +184,6 @@ describe("check_posting_immutable_if_payslip_linked", () => {
       )
       .catch((e: unknown) => e);
 
-    expect(causeMessage(error)).toContain("belongs to a payslip-linked journal entry");
+    expect(causeMessage(error)).toContain("belongs to a batch-linked journal entry");
   });
 });
