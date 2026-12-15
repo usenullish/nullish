@@ -1,9 +1,9 @@
+import { baseCurrencySql } from "@usenullish/nullish-queries";
 import type { Tx } from "@usenullish/nullish-db";
 import { isNullish, nonNullish, notEmptyString, type Option } from "@usenullish/nullish-common";
 import {
   AccountType,
   castCurrencyValue,
-  baseCurrencySql,
   convertToBaseCurrency,
   DbSchema,
   type QueryArgs,

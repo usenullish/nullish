@@ -23,6 +23,7 @@
     "@usenullish/nullish-db": "workspace:*",
     "@usenullish/nullish-env": "workspace:*",
     "@usenullish/nullish-migration": "workspace:*",
+    "@usenullish/nullish-queries": "workspace:*",
     "@usenullish/nullish-schema": "workspace:*",
     "@usenullish/nullish-storage": "workspace:*",
     "zod": "^4.6"

@@ -17,6 +17,7 @@
     "@usenullish/nullish-env": "workspace:*",
     "@usenullish/nullish-mail": "workspace:*",
     "@usenullish/nullish-migration": "workspace:*",
+    "@usenullish/nullish-queries": "workspace:*",
     "@usenullish/nullish-schema": "workspace:*",
     "@usenullish/nullish-storage": "workspace:*",
     "@usenullish/nullish-templates": "workspace:*",

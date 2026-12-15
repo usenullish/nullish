@@ -1,3 +1,4 @@
+import { baseCurrencySql } from "@usenullish/nullish-queries";
 import type { Tx } from "@usenullish/nullish-db";
 import {
   AccountType,
@@ -5,7 +6,6 @@ import {
   DbSchema,
   InvoiceJournalEntryType,
   SystemAccountPurpose,
-  baseCurrencySql,
   VatRemunerationMethod,
   VatType,
 } from "@usenullish/nullish-schema/db";
