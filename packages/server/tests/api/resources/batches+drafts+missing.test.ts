@@ -207,7 +207,7 @@ describe("batch missing drafts", () => {
 
     expect(response.status).toBe(422);
     expect(await response.json()).toMatchObject({
-      error: `Batch ${batchId} is closed and takes no new payslip`,
+      error: `Batch ${batchId} is closed`,
     });
     expect(context.consoleError).toHaveBeenCalled();
     expect(jobs.triggered).toEqual([]);
