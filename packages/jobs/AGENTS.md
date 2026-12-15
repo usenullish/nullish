@@ -1,3 +1,4 @@
+
 # jobs
 
 Background jobs: the generation of the invoice PDFs, the migrations and the emails, triggered by callers, and the cleanup of the generated PDFs, run on a schedule.
