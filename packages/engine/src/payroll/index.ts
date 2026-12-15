@@ -29,6 +29,7 @@ export * from "./records/working-schedules";
 export * from "./services/position.change";
 export * from "./services/wage.change";
 export * from "./services/batch.jobs";
+export * from "./services/batch-issue.jobs";
 export * from "./services/insurances.update";
 export * from "./services/individual-contribution-amount.change";
 export * from "./services/payslip-individual-contribution.update";
