@@ -7,6 +7,9 @@ const { SelectPayslipLinesContributionsView, FilterPayslipLinesContributionsView
 const PayerSchema = z.strictObject({
   id: SelectPayslipLinesContributionsView.shape.id.nullable(),
   amount: SelectPayslipLinesContributionsView.shape.amount.nullable(),
+  createdAt: SelectPayslipLinesContributionsView.shape.createdAt.nullable(),
+  updatedAt: SelectPayslipLinesContributionsView.shape.updatedAt.nullable(),
+  version: SelectPayslipLinesContributionsView.shape.version.nullable(),
 });
 
 export const SelectPayslipLineContributionSummariesSchema =

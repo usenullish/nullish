@@ -1,5 +1,5 @@
 import * as z from "zod";
-import { BigIntCodec } from "@usenullish/nullish-common";
+import { BigIntCodec, TimestampCodec } from "@usenullish/nullish-common";
 import { CompositesSchema } from "../../composites";
 import { PaginationResponseSchema } from "../common/query";
 
@@ -10,6 +10,8 @@ const {
 
 const PayerResponseSchema = SelectPayslipLineContributionSummariesSchema.shape.employee.extend({
   amount: BigIntCodec.nullable(),
+  createdAt: TimestampCodec.nullable(),
+  updatedAt: TimestampCodec.nullable(),
 });
 
 export const PayslipLineContributionSummarySchema =

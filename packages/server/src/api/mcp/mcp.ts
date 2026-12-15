@@ -28,8 +28,13 @@ import { McpToolsBatches } from "./_batches";
 import { McpToolsBatchesDrafts } from "./_batches-drafts";
 import { McpToolsBatchSummaries } from "./_batch-summaries";
 import { McpToolsPayslipSummaries } from "./_payslip-summaries";
+import { McpToolsPayslips } from "./_payslips";
 import { McpToolsPayslipLines } from "./_payslip-lines";
 import { McpToolsPayslipLineContributionSummaries } from "./_payslip-line-contribution-summaries";
+import { McpToolsPayslipStatutoryContributions } from "./_payslip-statutory-contributions";
+import { McpToolsPayslipOrganizationContributions } from "./_payslip-organization-contributions";
+import { McpToolsPayslipIndividualContributions } from "./_payslip-individual-contributions";
+import { McpToolsPayslipStatutoryAdminCosts } from "./_payslip-statutory-admin-costs";
 import { McpToolsWageTypeSummaries } from "./_wage-type-summaries";
 import { McpToolsEmployees } from "./_employees";
 import { McpToolsEmployeeSummaries } from "./_employee-summaries";
@@ -123,8 +128,13 @@ export class McpHandler {
       McpToolsBatchesDrafts.create({ server, args: { ...args, jobs }, readOnly }),
       McpToolsBatchSummaries.create({ server, args, readOnly }),
       McpToolsPayslipSummaries.create({ server, args, readOnly }),
+      McpToolsPayslips.create({ server, args, readOnly }),
       McpToolsPayslipLines.create({ server, args, readOnly }),
       McpToolsPayslipLineContributionSummaries.create({ server, args, readOnly }),
+      McpToolsPayslipStatutoryContributions.create({ server, args, readOnly }),
+      McpToolsPayslipOrganizationContributions.create({ server, args, readOnly }),
+      McpToolsPayslipIndividualContributions.create({ server, args, readOnly }),
+      McpToolsPayslipStatutoryAdminCosts.create({ server, args, readOnly }),
       McpToolsDocumentTemplates.create({ server, args, readOnly }),
       McpToolsTemplateContents.create({ server, args, readOnly }),
       McpToolsBankRelations.create({ server, args, readOnly }),

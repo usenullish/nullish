@@ -2151,6 +2151,19 @@
       "small_salary": "Small salary"
     }
   },
+  "payslip_contributions": {
+    "text": {
+      "edit_title": "Edit the contribution",
+      "delete_title": "Delete this contribution?",
+      "delete_description": "The contribution is removed from this payslip. This action is irreversible."
+    },
+    "toast": {
+      "update_success": "The contribution is saved.",
+      "update_error": "The contribution could not be saved.",
+      "delete_success": "The contribution is deleted.",
+      "delete_error": "The contribution could not be deleted."
+    }
+  },
   "payslips": {
     "text": {
       "empty": "No payslips in this month yet.",
@@ -2164,7 +2177,9 @@
       "rates_title": "Which exchange rates apply?",
       "delete_title": "Delete {month}?",
       "delete_description": "The month and its draft payslips are deleted. A month with an issued payslip cannot be deleted. This action is irreversible.",
-      "details": "Payslip details"
+      "details": "Payslip details",
+      "delete_payslip_title": "Delete this payslip?",
+      "delete_payslip_description": "The payslip is deleted. This action is irreversible."
     },
     "action": {
       "create": "Generate payslips",
@@ -2178,7 +2193,9 @@
       "create_error": "The payslips could not be generated.",
       "batch_error": "The month could not be created.",
       "delete_success": "The month is deleted.",
-      "delete_error": "The month could not be deleted."
+      "delete_error": "The month could not be deleted.",
+      "delete_payslip_success": "The payslip is deleted.",
+      "delete_payslip_error": "The payslip could not be deleted."
     },
     "label": {
       "month": "Month",

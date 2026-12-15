@@ -1928,6 +1928,20 @@ const I18nExemptionsSchema = z.strictObject({
   type: z.strictObject({ retiree: z.string(), small_salary: z.string() }),
 });
 
+const I18nPayslip_contributionsSchema = z.strictObject({
+  text: z.strictObject({
+    edit_title: z.string(),
+    delete_title: z.string(),
+    delete_description: z.string(),
+  }),
+  toast: z.strictObject({
+    update_success: z.string(),
+    update_error: z.string(),
+    delete_success: z.string(),
+    delete_error: z.string(),
+  }),
+});
+
 const I18nPayslipsSchema = z.strictObject({
   text: z.strictObject({
     empty: z.string(),
@@ -1942,6 +1956,8 @@ const I18nPayslipsSchema = z.strictObject({
     delete_title: z.string(),
     delete_description: z.string(),
     details: z.string(),
+    delete_payslip_title: z.string(),
+    delete_payslip_description: z.string(),
   }),
   action: z.strictObject({
     create: z.string(),
@@ -1954,6 +1970,8 @@ const I18nPayslipsSchema = z.strictObject({
     batch_error: z.string(),
     delete_success: z.string(),
     delete_error: z.string(),
+    delete_payslip_success: z.string(),
+    delete_payslip_error: z.string(),
   }),
   label: z.strictObject({
     month: z.string(),
@@ -2019,6 +2037,7 @@ export const I18nSchema = z.strictObject({
   wages: I18nWagesSchema,
   insurances: I18nInsurancesSchema,
   exemptions: I18nExemptionsSchema,
+  payslip_contributions: I18nPayslip_contributionsSchema,
   payslips: I18nPayslipsSchema,
 });
 

@@ -17,6 +17,7 @@ import {
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { usePayslipLineContributionLabel } from "~/components/payroll/payslips/_payslip-line-contribution-label.hooks";
 import { useFormatNumber } from "~/kit/format/number.hooks";
+import { PayslipContributionActions } from "~/components/payroll/payslips/payslip-contribution-actions";
 
 type PayslipLineContributionSummary =
   Api["PayslipLineContributionSummaries"]["Client"]["PayslipLineContributionSummary"];
@@ -25,10 +26,14 @@ export const PayslipLinesTable = ({
   lineContributionSummaries,
   currency,
   wageTypes,
+  editable,
+  payslipPath,
 }: {
   lineContributionSummaries: PayslipLineContributionSummary[];
   currency: Api["PayslipSummaries"]["Client"]["PayslipSummary"]["payslip"]["currency"];
   wageTypes: WageTypeSummary[];
+  editable: boolean;
+  payslipPath: string;
 }) => {
   const { i18n } = useI18n();
   const label = usePayslipLineContributionLabel({ wageTypes });
@@ -70,13 +75,14 @@ export const PayslipLinesTable = ({
             <SortableHeader field="rate" label={i18n.core.label.rate} />
             <TableHead className="text-right">{i18n.contributions.payer.employee}</TableHead>
             <TableHead className="text-right">{i18n.contributions.payer.employer}</TableHead>
+            <TableHead className="w-px" />
           </TableRow>
         </TableHeader>
 
         <TableBody>
           {lineContributionSummaries.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={7} className="text-muted-foreground">
+              <TableCell colSpan={8} className="text-muted-foreground">
                 {i18n.lines.text.empty}
               </TableCell>
             </TableRow>
@@ -110,6 +116,16 @@ export const PayslipLinesTable = ({
                   <TableCell className="text-right tabular-nums">
                     {nonNullish(summary.employer.amount) && (
                       <Amount amount={summary.employer.amount} currencyCode={currency} />
+                    )}
+                  </TableCell>
+                  <TableCell className="w-px">
+                    {nonNullish(summary.contributionType) && (
+                      <PayslipContributionActions
+                        summary={summary}
+                        contributionType={summary.contributionType}
+                        editable={editable}
+                        payslipPath={payslipPath}
+                      />
                     )}
                   </TableCell>
                 </TableRow>

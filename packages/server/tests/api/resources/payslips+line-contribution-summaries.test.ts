@@ -164,8 +164,17 @@ describe("payslip line contribution summaries", () => {
 
     const [line, contribution] = data;
 
-    expect(line?.employee).toEqual({ id: lineId, amount: 600000n });
-    expect(line?.employer).toEqual({ id: null, amount: null });
+    expect(line?.employee.id).toBe(lineId);
+    expect(line?.employee.amount).toBe(600000n);
+    expect(line?.employee.createdAt).toBeInstanceOf(Date);
+    expect(line?.employee.version).toBe(1);
+    expect(line?.employer).toEqual({
+      id: null,
+      amount: null,
+      createdAt: null,
+      updatedAt: null,
+      version: null,
+    });
     expect(contribution?.employee.id).toBe(employeeId ?? null);
     expect(contribution?.employer.id).toBe(employerId ?? null);
     expect(contribution?.employee.amount).toBeGreaterThan(0n);
