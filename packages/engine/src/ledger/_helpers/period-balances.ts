@@ -1,12 +1,7 @@
 import type { Tx } from "@usenullish/nullish-db";
-import {
-  baseCurrencySql,
-  castCurrencyValue,
-  convertToBaseCurrency,
-  DbSchema,
-} from "@usenullish/nullish-schema/db";
+import { baseCurrencySql, castCurrencyValue, DbSchema } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
-import { and, eq, gte, lte, sql, type SQL, type SQLWrapper } from "drizzle-orm";
+import { and, eq, gte, lte } from "drizzle-orm";
 import * as z from "zod";
 
 type SelectPeriod = Records["Ledger"]["Periods"]["Select"];
@@ -22,13 +17,6 @@ const PeriodBalancesSchema = z.array(PeriodBalanceSchema);
 
 export type PeriodBalance = z.infer<typeof PeriodBalanceSchema>;
 
-const baseCurrencyTotalSql = (amount: SQLWrapper): SQL =>
-  sql`COALESCE(SUM(${convertToBaseCurrency({
-    amount,
-    exchangeRate: DbSchema.Ledger.Journal.PostingsSchema.exchangeRate,
-    decimalsShift: baseCurrencySql.decimalsShift(),
-  })}), 0)`;
-
 // TODO: refactor to share code with materialized view?
 export const listPeriodBalances = async ({
   tx,
@@ -43,10 +31,16 @@ export const listPeriodBalances = async ({
       accountId: DbSchema.Ledger.Accounts.AccountsSchema.id,
       type: DbSchema.Ledger.Accounts.AccountsSchema.type,
       debit: castCurrencyValue(
-        baseCurrencyTotalSql(DbSchema.Ledger.Journal.PostingsSchema.debit),
+        baseCurrencySql.sum({
+          amount: DbSchema.Ledger.Journal.PostingsSchema.debit,
+          exchangeRate: DbSchema.Ledger.Journal.PostingsSchema.exchangeRate,
+        }),
       ).as("debit"),
       credit: castCurrencyValue(
-        baseCurrencyTotalSql(DbSchema.Ledger.Journal.PostingsSchema.credit),
+        baseCurrencySql.sum({
+          amount: DbSchema.Ledger.Journal.PostingsSchema.credit,
+          exchangeRate: DbSchema.Ledger.Journal.PostingsSchema.exchangeRate,
+        }),
       ).as("credit"),
     })
     .from(DbSchema.Ledger.Journal.PostingsSchema)

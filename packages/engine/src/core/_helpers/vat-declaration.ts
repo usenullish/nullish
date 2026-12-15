@@ -6,22 +6,10 @@ import {
   InvoiceJournalEntryType,
   SystemAccountPurpose,
   baseCurrencySql,
-  convertToBaseCurrency,
   VatRemunerationMethod,
   VatType,
 } from "@usenullish/nullish-schema/db";
-import {
-  eq,
-  sql,
-  and,
-  exists,
-  gte,
-  inArray,
-  lte,
-  not,
-  type SQL,
-  type SQLWrapper,
-} from "drizzle-orm";
+import { eq, and, exists, gte, inArray, lte, not, type SQL } from "drizzle-orm";
 import type { PgAsyncSelect } from "drizzle-orm/pg-core";
 import * as z from "zod";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
@@ -41,16 +29,14 @@ const PostingsByVatResultSchema = z.strictObject({
 
 const PostingsByVatResultsSchema = z.array(PostingsByVatResultSchema);
 
-const baseCurrencyAmountSql = (amount: SQLWrapper): SQL =>
-  convertToBaseCurrency({
-    amount,
-    exchangeRate: DbSchema.Ledger.Journal.PostingsSchema.exchangeRate,
-    decimalsShift: baseCurrencySql.decimalsShift(),
-  });
-
-// TODO: function COALESCE(SUM(ROUND... duplicate account balance
-const baseCurrencyDebitSql = sql`COALESCE(SUM(${baseCurrencyAmountSql(DbSchema.Ledger.Journal.PostingsSchema.debit)}), 0)`;
-const baseCurrencyCreditSql = sql`COALESCE(SUM(${baseCurrencyAmountSql(DbSchema.Ledger.Journal.PostingsSchema.credit)}), 0)`;
+const baseCurrencyDebitSql = baseCurrencySql.sum({
+  amount: DbSchema.Ledger.Journal.PostingsSchema.debit,
+  exchangeRate: DbSchema.Ledger.Journal.PostingsSchema.exchangeRate,
+});
+const baseCurrencyCreditSql = baseCurrencySql.sum({
+  amount: DbSchema.Ledger.Journal.PostingsSchema.credit,
+  exchangeRate: DbSchema.Ledger.Journal.PostingsSchema.exchangeRate,
+});
 
 interface SelectTotalColumns {
   debit: SQL;
