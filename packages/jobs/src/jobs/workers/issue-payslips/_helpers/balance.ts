@@ -1,13 +1,8 @@
 import { assertNonNullish } from "@usenullish/nullish-common";
 import type { Tx } from "@usenullish/nullish-db";
-import {
-  baseCurrencySql,
-  castCurrencyValue,
-  convertToBaseCurrency,
-  DbSchema,
-} from "@usenullish/nullish-schema/db";
+import { baseCurrencySql, castCurrencyValue, DbSchema } from "@usenullish/nullish-schema/db";
 import type { Records } from "@usenullish/nullish-schema/records";
-import { eq, sql, sum } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 type JournalEntry = Records["Ledger"]["JournalEntries"]["Select"];
 type AccountingSettings = Records["Core"]["AccountingSettings"]["Select"];
@@ -27,13 +22,10 @@ export const getJournalBalanceInBaseCurrency = async ({
     .select({
       baseCurrency: accountingSettingsTable.baseCurrency,
       balance: castCurrencyValue(
-        sql`COALESCE(${sum(
-          convertToBaseCurrency({
-            amount: sql`(${postingsTable.debit} - ${postingsTable.credit})`,
-            exchangeRate: postingsTable.exchangeRate,
-            decimalsShift: baseCurrencySql.decimalsShift(),
-          }),
-        )}, 0)`,
+        baseCurrencySql.sum({
+          amount: sql`(${postingsTable.debit} - ${postingsTable.credit})`,
+          exchangeRate: postingsTable.exchangeRate,
+        }),
       ),
     })
     .from(postingsTable)

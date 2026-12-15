@@ -1,4 +1,4 @@
-import { type SQL, sql, type SQLWrapper } from "drizzle-orm";
+import { type SQL, sql, type SQLWrapper, sum } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { CurrenciesSchema } from "../schemas/core/currencies";
 
@@ -31,7 +31,12 @@ export const convertToBaseCurrency = ({
 
 const baseCurrenciesTable = alias(CurrenciesSchema, "base_currencies");
 
+const decimalsShift = (): SQL =>
+  sql`${baseCurrenciesTable.decimals} - ${CurrenciesSchema.decimals}`;
+
 export const baseCurrencySql = {
   table: baseCurrenciesTable,
-  decimalsShift: (): SQL => sql`${baseCurrenciesTable.decimals} - ${CurrenciesSchema.decimals}`,
+  decimalsShift,
+  sum: (args: { amount: SQLWrapper; exchangeRate: SQLWrapper }): SQL =>
+    sql`COALESCE(${sum(convertToBaseCurrency({ ...args, decimalsShift: decimalsShift() }))}, 0)`,
 };
