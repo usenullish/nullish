@@ -4,6 +4,7 @@ export enum TriggeredJobKey {
   Mail = "mail",
   Export = "export",
   DraftPayslips = "draft-payslips",
+  IssuePayslips = "issue-payslips",
 }
 
 export enum MailJobType {
