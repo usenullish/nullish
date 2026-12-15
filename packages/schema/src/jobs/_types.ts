@@ -19,6 +19,11 @@ interface Jobs {
     Result: z.infer<typeof JobsSchema.DraftPayslipsSchema.DraftPayslipsResultSchema>;
     State: z.infer<typeof JobsSchema.DraftPayslipsSchema.DraftPayslipsJobStateSchema>;
   };
+  IssuePayslips: {
+    Payload: z.infer<typeof JobsSchema.IssuePayslipsSchema.IssuePayslipsPayloadSchema>;
+    Result: z.infer<typeof JobsSchema.IssuePayslipsSchema.IssuePayslipsResultSchema>;
+    State: z.infer<typeof JobsSchema.IssuePayslipsSchema.IssuePayslipsJobStateSchema>;
+  };
   PdfCleanup: {
     Payload: z.infer<typeof JobsSchema.PdfCleanupSchema.PdfCleanupPayloadSchema>;
     Result: z.infer<typeof JobsSchema.PdfCleanupSchema.PdfCleanupResultSchema>;
