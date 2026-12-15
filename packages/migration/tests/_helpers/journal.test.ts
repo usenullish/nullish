@@ -2,12 +2,8 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { and, eq, isNull } from "drizzle-orm";
 import type { Tx } from "@usenullish/nullish-db";
 import { DbSchema, EXCHANGE_RATE_ONE, VatType } from "@usenullish/nullish-schema/db";
-import { assertNonNullish } from "@usenullish/nullish-common";
-import {
-  createJournal,
-  CreateJournalError,
-  listJournalEntriesWithVatRatesByOrgId,
-} from "../../src/_helpers/journal";
+import { assertNonNullish, InvalidArrayLengthError } from "@usenullish/nullish-common";
+import { createJournal, listJournalEntriesWithVatRatesByOrgId } from "../../src/_helpers/journal";
 import {
   accountByCode,
   createOrganization,
@@ -160,7 +156,7 @@ describe("journal helpers", () => {
       expect(entries[0]!.migrated).toBeFalse();
     });
 
-    test("returns a CreateJournalError when the journal entry is not returned", async () => {
+    test("returns an InvalidArrayLengthError when the journal entry is not returned", async () => {
       const tx = {
         insert: () => ({ values: () => ({ returning: async () => [] }) }),
       } as unknown as Tx;
@@ -188,7 +184,7 @@ describe("journal helpers", () => {
         return;
       }
 
-      expect(result.err).toBeInstanceOf(CreateJournalError);
+      expect(result.err).toBeInstanceOf(InvalidArrayLengthError);
     });
   });
 

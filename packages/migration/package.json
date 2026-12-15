@@ -13,6 +13,7 @@
   "dependencies": {
     "@usenullish/nullish-common": "workspace:*",
     "@usenullish/nullish-db": "workspace:*",
+    "@usenullish/nullish-queries": "workspace:*",
     "@usenullish/nullish-schema": "workspace:*",
     "papaparse": "^5.7.0",
     "read-excel-file": "^9.3.14",
