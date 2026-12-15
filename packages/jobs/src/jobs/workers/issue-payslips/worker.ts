@@ -1,3 +1,4 @@
+import { insertJournal } from "@usenullish/nullish-queries";
 import { DbUserContext, type Tx } from "@usenullish/nullish-db";
 import {
   assertArrayEmpty,
@@ -21,7 +22,6 @@ import {
 import {
   type JournalInsertPosting,
   type SystemAccounts,
-  insertJournal,
   insertRoundingDifferencePosting,
   linkIssueJournal,
   listSystemAccounts,
@@ -142,7 +142,13 @@ export class IssuePayslipsWorker extends DbUserContext {
     this.#assertBalancedPerCurrency({ postings });
 
     // 2. Create the journal and the postings
-    const entry = await insertJournal({ tx, batch, postings });
+    const { entry } = await insertJournal({
+      tx,
+      values: {
+        entry: { organizationId: batch.organizationId, validOn: batch.endOn, reference: null },
+        postings,
+      },
+    });
 
     // 3. Converting the payslips in another currency to the base currency can leave a
     // difference of a few cents, booked as a rounding difference.

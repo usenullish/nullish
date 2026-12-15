@@ -1,3 +1,4 @@
+import { insertJournal } from "@usenullish/nullish-queries";
 import { type DbUserContextArgs, type Tx } from "@usenullish/nullish-db";
 import { type Records } from "@usenullish/nullish-schema/records";
 import {
@@ -13,7 +14,7 @@ import {
   type Nullish,
   type Option,
 } from "@usenullish/nullish-common";
-import { getJournalEntry, insertJournal, listPostings } from "../../../ledger/_helpers/journal";
+import { getJournalEntry, listPostings } from "../../../ledger/_helpers/journal";
 import { type Composites } from "@usenullish/nullish-schema/composites";
 import { getInvoice, updateInvoice } from "../../_helpers/invoices";
 import { getSystemAccounts } from "../../../ledger/_helpers/accounts-system";

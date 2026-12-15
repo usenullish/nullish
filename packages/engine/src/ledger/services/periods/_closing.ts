@@ -1,3 +1,4 @@
+import { insertJournal } from "@usenullish/nullish-queries";
 import type { Tx } from "@usenullish/nullish-db";
 import {
   BALANCE_SHEET_ACCOUNT_TYPES,
@@ -17,7 +18,6 @@ import {
 import { EngineError } from "../../../errors";
 import { getAccountingSetting } from "../../../core/_helpers/accounting-settings";
 import { getSystemAccounts } from "../../_helpers/accounts-system";
-import { insertJournal } from "../../_helpers/journal";
 import { listPeriodBalances, type PeriodBalance } from "../../_helpers/period-balances";
 import { insertPeriodJournalEntry } from "../../_helpers/period-journal";
 

@@ -1,5 +1,5 @@
 import { assertArrayExactlyOne, assertNonNullish } from "@usenullish/nullish-common";
-import { insertMany, type Tx, withOrderedInsert, withOrderedValue } from "@usenullish/nullish-db";
+import { insertMany, type Tx, withOrderedValue } from "@usenullish/nullish-db";
 import {
   BatchJournalEntryType,
   DbSchema,
@@ -18,7 +18,6 @@ export type JournalInsertPosting = Required<
   Pick<InsertPosting, "accountId" | "currency" | "exchangeRate" | "debit" | "credit">
 >;
 
-const journalEntriesTable = DbSchema.Ledger.Journal.JournalEntriesSchema;
 const postingsTable = DbSchema.Ledger.Journal.PostingsSchema;
 const systemAccountsTable = DbSchema.Ledger.SystemAccounts.SystemAccountsSchema;
 const batchJournalEntriesTable = DbSchema.Payroll.BatchJournal.BatchJournalEntriesSchema;
@@ -49,43 +48,6 @@ export const systemAccountId = ({
   assertNonNullish(account, `The organization has no ${purpose} system account`);
 
   return account.accountId;
-};
-
-// TODO: should we refactor similar logic in migration/src/_helpers/journal.ts
-// or the composite engine/src/ledger/composites/journal-summaries.ts
-export const insertJournal = async ({
-  tx,
-  batch: { organizationId, endOn },
-  postings,
-}: {
-  tx: Tx;
-  batch: Batch;
-  postings: [JournalInsertPosting, ...JournalInsertPosting[]];
-}): Promise<JournalEntry> => {
-  const entries = await insertMany({
-    tx,
-    table: journalEntriesTable,
-    values: { organizationId, validOn: endOn, reference: null },
-    returningSchema: RecordsSchema.Ledger.JournalEntriesSchema.SelectJournalEntriesSchema,
-  });
-
-  assertArrayExactlyOne(entries);
-
-  const [entry] = entries;
-
-  await tx.insert(postingsTable).values(
-    withOrderedInsert({
-      values: postings.map((posting) => ({
-        ...posting,
-        organizationId,
-        journalEntryId: entry.id,
-        description: null,
-      })),
-      createdAt: entry.createdAt,
-    }),
-  );
-
-  return entry;
 };
 
 export const insertPosting = async ({
