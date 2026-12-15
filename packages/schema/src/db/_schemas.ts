@@ -32,7 +32,7 @@ import * as StatutoryAgesSchema from "./schemas/payroll/statutory-ages";
 import * as StatutoryAdminCostRatesSchema from "./schemas/payroll/statutory-admin-cost-rates";
 import * as BatchesSchema from "./schemas/payroll/batches";
 import * as PayslipsSchema from "./schemas/payroll/payslips";
-import * as PayslipJournalSchema from "./schemas/payroll/payslip-journal";
+import * as BatchJournalSchema from "./schemas/payroll/batch-journal";
 import * as PayslipAggregatesSchema from "./schemas/payroll/payslip-aggregates";
 import * as VatSchema from "./schemas/core/vat";
 import * as AccountingSchema from "./schemas/core/accounting";
@@ -112,7 +112,7 @@ const DbSchema = {
     StatutoryAdminCostRates: StatutoryAdminCostRatesSchema,
     Batches: BatchesSchema,
     Payslips: PayslipsSchema,
-    PayslipJournal: PayslipJournalSchema,
+    BatchJournal: BatchJournalSchema,
     PayslipAggregates: PayslipAggregatesSchema,
   },
   Metering: {

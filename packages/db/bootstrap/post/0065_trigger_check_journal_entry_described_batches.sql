@@ -1,6 +1,6 @@
 -- Replaces ledger.check_journal_entry_described (20261105163318_trigger_check_journal_entry_described)
--- to exempt the entries linked to a payslip as well, like the invoices: the payslips document them.
--- Also checks the entry again when its link to a payslip is deleted.
+-- to exempt the entries linked to a batch as well, like the invoices: the payslips document them.
+-- Also checks the entry again when its link to a batch is deleted.
 CREATE OR REPLACE FUNCTION ledger.check_journal_entry_described () RETURNS TRIGGER AS $$
 DECLARE
   affected_entry_id uuid;
@@ -56,7 +56,7 @@ BEGIN
   END IF;
 
   IF EXISTS (
-    SELECT 1 FROM payroll.payslip_journal_entries
+    SELECT 1 FROM payroll.batch_journal_entries
     WHERE journal_entry_id = affected_entry_id
   ) THEN
     RETURN NULL;
@@ -76,7 +76,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
-CREATE CONSTRAINT TRIGGER enforce_journal_entry_described_on_payslip_unlink
-AFTER DELETE ON payroll.payslip_journal_entries
+CREATE CONSTRAINT TRIGGER enforce_journal_entry_described_on_batch_unlink
+AFTER DELETE ON payroll.batch_journal_entries
 DEFERRABLE INITIALLY DEFERRED FOR EACH ROW
 EXECUTE FUNCTION ledger.check_journal_entry_described ();

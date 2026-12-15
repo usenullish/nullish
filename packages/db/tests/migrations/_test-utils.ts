@@ -10,7 +10,7 @@ import {
   MigrationDatasetType,
   MigrationProvider,
   PeriodJournalEntryType,
-  PayslipJournalEntryType,
+  BatchJournalEntryType,
   PeriodStatus,
   SystemAccountPurpose,
   VatDeclarationBox,
@@ -83,7 +83,7 @@ export const individualContributionAmounts =
   DbSchema.Payroll.IndividualContributionAmounts.IndividualContributionAmountsSchema;
 export const batches = DbSchema.Payroll.Batches.BatchesSchema;
 export const payslips = DbSchema.Payroll.Payslips.PayslipsSchema;
-export const payslipJournalEntries = DbSchema.Payroll.PayslipJournal.PayslipJournalEntriesSchema;
+export const batchJournalEntries = DbSchema.Payroll.BatchJournal.BatchJournalEntriesSchema;
 export const payslipLines = DbSchema.Payroll.Payslips.PayslipLinesSchema;
 export const payslipAggregates = DbSchema.Payroll.PayslipAggregates.PayslipAggregatesSchema;
 export const payslipStatutoryContributions =
@@ -777,17 +777,17 @@ export const createPayslip = async (
   return row.id;
 };
 
-export const createPayslipJournalEntry = async (
+export const createBatchJournalEntry = async (
   db: TestDb,
-  payslipId: string,
+  batchId: string,
   journalEntryId: string,
-  type: PayslipJournalEntryType = PayslipJournalEntryType.ISSUE,
+  type: BatchJournalEntryType = BatchJournalEntryType.ISSUE,
 ): Promise<string> => {
   const [row] = await db
-    .insert(payslipJournalEntries)
+    .insert(batchJournalEntries)
     .values({
-      organizationId: sql`(SELECT organization_id FROM payroll.payslips WHERE id = ${payslipId})`,
-      payslipId,
+      organizationId: sql`(SELECT organization_id FROM payroll.batches WHERE id = ${batchId})`,
+      batchId,
       journalEntryId,
       type,
     })
