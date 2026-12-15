@@ -1,9 +1,21 @@
-import { createInsertSchema, createSelectSchema } from "drizzle-orm/zod";
+import { createInsertSchema, createSelectSchema, createUpdateSchema } from "drizzle-orm/zod";
 import * as z from "zod";
-import { PayslipLinesSchema, PayslipsSchema } from "../../../db/schemas/payroll/payslips";
-import { PayslipStatus } from "../../../db";
+import {
+  PayslipIndividualContributionsSchema,
+  PayslipLinesSchema,
+  PayslipOrganizationContributionsSchema,
+  PayslipStatutoryAdminCostsSchema,
+  PayslipStatutoryContributionsSchema,
+  PayslipsSchema,
+} from "../../../db/schemas/payroll/payslips";
+import { ContributionAmountMethod, PayslipContributionPayer, PayslipStatus } from "../../../db";
 import { refineCurrencyValue, refineExchangeRate } from "../../../db/_refine";
-import { INSERT_OMIT_FIELDS, ORGANIZATION_ID_OMIT_FIELD } from "../../../primitives";
+import {
+  INSERT_OMIT_FIELDS,
+  ORGANIZATION_ID_OMIT_FIELD,
+  UPDATE_OMIT_FIELDS,
+  UPDATE_REQUIRED_FIELDS,
+} from "../../../primitives";
 
 // Drizzle does not correctly infer the enum
 const refinePayslips = {
@@ -41,3 +53,81 @@ export const InsertPayslipLinesSchema = createInsertSchema(
   payslipId: true,
   amount: true,
 });
+
+const refinePayslipContributions = {
+  payer: z.enum(PayslipContributionPayer),
+  base: refineCurrencyValue,
+  amount: refineCurrencyValue,
+};
+
+const UPDATE_PAYSLIP_CONTRIBUTIONS_OMIT_FIELDS = {
+  ...ORGANIZATION_ID_OMIT_FIELD,
+  ...UPDATE_OMIT_FIELDS,
+  payslipId: true,
+  payer: true,
+  amount: true,
+} as const;
+
+export const SelectPayslipStatutoryContributionsSchema = createSelectSchema(
+  PayslipStatutoryContributionsSchema,
+  refinePayslipContributions,
+);
+
+export const UpdatePayslipStatutoryContributionsSchema = createUpdateSchema(
+  PayslipStatutoryContributionsSchema,
+  refinePayslipContributions,
+)
+  .omit({ ...UPDATE_PAYSLIP_CONTRIBUTIONS_OMIT_FIELDS, statutoryContributionRateId: true })
+  .partial()
+  .required(UPDATE_REQUIRED_FIELDS);
+
+export const SelectPayslipOrganizationContributionsSchema = createSelectSchema(
+  PayslipOrganizationContributionsSchema,
+  refinePayslipContributions,
+);
+
+export const UpdatePayslipOrganizationContributionsSchema = createUpdateSchema(
+  PayslipOrganizationContributionsSchema,
+  refinePayslipContributions,
+)
+  .omit({ ...UPDATE_PAYSLIP_CONTRIBUTIONS_OMIT_FIELDS, organizationContributionRateId: true })
+  .partial()
+  .required(UPDATE_REQUIRED_FIELDS);
+
+export const SelectPayslipStatutoryAdminCostsSchema = createSelectSchema(
+  PayslipStatutoryAdminCostsSchema,
+  refinePayslipContributions,
+);
+
+export const UpdatePayslipStatutoryAdminCostsSchema = createUpdateSchema(
+  PayslipStatutoryAdminCostsSchema,
+  refinePayslipContributions,
+)
+  .omit({ ...UPDATE_PAYSLIP_CONTRIBUTIONS_OMIT_FIELDS, statutoryAdminCostRateId: true })
+  .partial()
+  .required(UPDATE_REQUIRED_FIELDS);
+
+const refinePayslipIndividualContributions = {
+  payer: z.enum(PayslipContributionPayer),
+  amountMethod: z.enum(ContributionAmountMethod),
+  amount: refineCurrencyValue,
+};
+
+export const SelectPayslipIndividualContributionsSchema = createSelectSchema(
+  PayslipIndividualContributionsSchema,
+  refinePayslipIndividualContributions,
+);
+
+export const UpdatePayslipIndividualContributionsSchema = createUpdateSchema(
+  PayslipIndividualContributionsSchema,
+  refinePayslipIndividualContributions,
+)
+  .omit({
+    ...ORGANIZATION_ID_OMIT_FIELD,
+    ...UPDATE_OMIT_FIELDS,
+    payslipId: true,
+    individualContributionAmountId: true,
+    payer: true,
+  })
+  .partial()
+  .required(UPDATE_REQUIRED_FIELDS);
