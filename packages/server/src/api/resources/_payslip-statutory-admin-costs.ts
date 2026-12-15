@@ -73,17 +73,17 @@ export class PayslipStatutoryAdminCostsHandlers extends Resource {
     this.registerRoute({ route: deleteRoute, handler: this.#delete });
   }
 
-  readonly #encode = (adminCost: SelectPayslipStatutoryAdminCosts) =>
+  readonly #encode = (contribution: SelectPayslipStatutoryAdminCosts) =>
     encodeWithCodecs({
       schema: ApiSchema.PayslipStatutoryAdminCosts.PayslipStatutoryAdminCostResponseSchema,
-      value: adminCost,
+      value: contribution,
     });
 
   readonly #getById = defineGetByIdHandler<GetByIdRoute, SelectPayslipStatutoryAdminCosts>({
     store: (args) => DbPayslipStatutoryAdminCosts.create(args),
-    resourceKey: "adminCost",
-    build: ({ result: adminCost }) => ({
-      adminCost: nonNullish(adminCost) ? this.#encode(adminCost) : adminCost,
+    resourceKey: "contribution",
+    build: ({ result: contribution }) => ({
+      contribution: nonNullish(contribution) ? this.#encode(contribution) : contribution,
     }),
   });
 
@@ -93,9 +93,9 @@ export class PayslipStatutoryAdminCostsHandlers extends Resource {
     SelectPayslipStatutoryAdminCosts["id"]
   >({
     store: (args) => DbPayslipStatutoryAdminCosts.create(args),
-    resourceKey: "adminCost",
-    build: ({ result: adminCost }) => ({
-      adminCost: this.#encode(adminCost),
+    resourceKey: "contribution",
+    build: ({ result: contribution }) => ({
+      contribution: this.#encode(contribution),
     }),
     pKeySchema:
       ApiSchema.PayslipStatutoryAdminCosts.GetPayslipStatutoryAdminCostsRequestSchema.shape.id,
@@ -107,7 +107,7 @@ export class PayslipStatutoryAdminCostsHandlers extends Resource {
     SelectPayslipStatutoryAdminCosts["id"]
   >({
     store: (args) => DbPayslipStatutoryAdminCosts.create(args),
-    resourceKey: "adminCost",
+    resourceKey: "contribution",
     pKeySchema:
       ApiSchema.PayslipStatutoryAdminCosts.GetPayslipStatutoryAdminCostsRequestSchema.shape.id,
   });

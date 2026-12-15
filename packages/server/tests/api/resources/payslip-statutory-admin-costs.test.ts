@@ -136,13 +136,13 @@ describe("payslip admin costs", () => {
 
       expect(response.status).toBe(200);
 
-      const { adminCost } =
+      const { contribution } =
         ApiSchema.PayslipStatutoryAdminCosts.GetPayslipStatutoryAdminCostResponseSchema.parse(
           await response.json(),
         );
 
-      expect(adminCost?.id).toBe(id);
-      expect(adminCost?.base).toBe(100000n);
+      expect(contribution?.id).toBe(id);
+      expect(contribution?.base).toBe(100000n);
     });
 
     test("answers 404 to a user outside the organization", async () => {
@@ -196,14 +196,14 @@ describe("payslip admin costs", () => {
 
       expect(response.status).toBe(200);
 
-      const { adminCost } =
+      const { contribution } =
         ApiSchema.PayslipStatutoryAdminCosts.UpdatePayslipStatutoryAdminCostResponseSchema.parse(
           await response.json(),
         );
 
-      expect(adminCost.base).toBe(200000n);
-      expect(adminCost.amount).toBe(5100n);
-      expect(adminCost.version).toBe(row.version + 1);
+      expect(contribution.base).toBe(200000n);
+      expect(contribution.amount).toBe(5100n);
+      expect(contribution.version).toBe(row.version + 1);
     });
 
     test("refuses a user outside the organization", async () => {

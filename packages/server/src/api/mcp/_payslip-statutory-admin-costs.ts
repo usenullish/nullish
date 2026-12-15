@@ -24,10 +24,10 @@ export class McpToolsPayslipStatutoryAdminCosts extends McpTools {
     this.#registerDeletePayslipAdminCost();
   }
 
-  #encodeResponse = (adminCost: SelectPayslipStatutoryAdminCosts) =>
+  #encodeResponse = (contribution: SelectPayslipStatutoryAdminCosts) =>
     encodeWithCodecs({
       schema: ApiSchema.PayslipStatutoryAdminCosts.PayslipStatutoryAdminCostResponseSchema,
-      value: adminCost,
+      value: contribution,
     });
 
   #registerUpdatePayslipAdminCost() {
@@ -50,8 +50,8 @@ export class McpToolsPayslipStatutoryAdminCosts extends McpTools {
           pKey: id,
         });
 
-        return this.mapResult(result, (adminCost) => ({
-          adminCost: this.#encodeResponse(adminCost),
+        return this.mapResult(result, (contribution) => ({
+          contribution: this.#encodeResponse(contribution),
         }));
       },
     });
@@ -69,15 +69,17 @@ export class McpToolsPayslipStatutoryAdminCosts extends McpTools {
       }),
       outputSchema: toJsonSchema(
         z.strictObject({
-          adminCost:
+          contribution:
             ApiSchema.PayslipStatutoryAdminCosts.PayslipStatutoryAdminCostResponseSchema.nullish(),
         }),
       ),
       fn: async ({ id }) => {
         const result = await DbPayslipStatutoryAdminCosts.create(this._args).delete({ pKey: id });
 
-        return this.mapResult(result, (adminCost) => ({
-          adminCost: nonNullish(adminCost) ? this.#encodeResponse(adminCost) : adminCost,
+        return this.mapResult(result, (contribution) => ({
+          contribution: nonNullish(contribution)
+            ? this.#encodeResponse(contribution)
+            : contribution,
         }));
       },
     });

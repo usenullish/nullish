@@ -14,11 +14,11 @@ export const PayslipStatutoryAdminCostResponseSchema = withAuditFieldsCodecs(
 });
 
 export const GetPayslipStatutoryAdminCostResponseSchema = z.strictObject({
-  adminCost: PayslipStatutoryAdminCostResponseSchema.nullish(),
+  contribution: PayslipStatutoryAdminCostResponseSchema.nullish(),
 });
 
 export const UpdatePayslipStatutoryAdminCostResponseSchema = z.strictObject({
-  adminCost: PayslipStatutoryAdminCostResponseSchema,
+  contribution: PayslipStatutoryAdminCostResponseSchema,
 });
 
 export const GetPayslipStatutoryAdminCostsRequestSchema = SelectPayslipStatutoryAdminCostsSchema;
