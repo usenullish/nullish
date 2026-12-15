@@ -26,6 +26,7 @@ export type JobsBatchServiceArgs = DbUserContextArgs & {
 
 class BatchClosedError extends EngineError {}
 
+// TODO: refactor to rename and create a _batch.jobs
 export class JobsBatchService extends ServiceContext {
   readonly #batchId: Batch["id"];
   readonly #jobs: TriggerJobs;
