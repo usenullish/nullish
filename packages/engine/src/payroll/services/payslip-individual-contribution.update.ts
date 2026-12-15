@@ -7,9 +7,8 @@ import { updatePayslipIndividualContribution } from "../_helpers/payslip-individ
 
 type SelectPayslipIndividualContribution =
   Records["Payroll"]["PayslipIndividualContributions"]["Select"];
-type UpdatePayslipIndividualContribution = Omit<
-  Records["Payroll"]["PayslipIndividualContributions"]["Update"],
-  "amountMethod"
+type UpdatePayslipIndividualContribution = Required<
+  Pick<Records["Payroll"]["PayslipIndividualContributions"]["Update"], "amount" | "version">
 >;
 
 export type UpdatePayslipIndividualContributionServiceArgs = DbUserContextArgs & {
@@ -34,8 +33,8 @@ export class UpdatePayslipIndividualContributionService extends ServiceContext {
     return new this(args);
   }
 
-  update({
-    values,
+  updateAmount({
+    values: { amount, version },
   }: {
     values: UpdatePayslipIndividualContribution;
   }): Promise<Result<SelectPayslipIndividualContribution>> {
@@ -45,7 +44,7 @@ export class UpdatePayslipIndividualContributionService extends ServiceContext {
           await updatePayslipIndividualContribution({
             tx,
             id: this.#payslipIndividualContributionId,
-            values: { ...values, amountMethod: ContributionAmountMethod.MANUAL },
+            values: { amount, version, amountMethod: ContributionAmountMethod.MANUAL },
           }),
       );
     });

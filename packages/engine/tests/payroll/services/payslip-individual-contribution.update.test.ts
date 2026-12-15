@@ -175,7 +175,7 @@ describe("payroll/services/payslip-individual-contribution.update", () => {
   test("keeps the amount entered by hand", async () => {
     const { id, version } = await insertContribution();
 
-    const result = await service({ payslipIndividualContributionId: id }).update({
+    const result = await service({ payslipIndividualContributionId: id }).updateAmount({
       values: { version, amount: 16000n },
     });
 
@@ -185,7 +185,7 @@ describe("payroll/services/payslip-individual-contribution.update", () => {
   test("switches the contribution to a manual amount", async () => {
     const { id, version } = await insertContribution();
 
-    const result = await service({ payslipIndividualContributionId: id }).update({
+    const result = await service({ payslipIndividualContributionId: id }).updateAmount({
       values: { version, amount: 16000n },
     });
 
@@ -194,10 +194,22 @@ describe("payroll/services/payslip-individual-contribution.update", () => {
     );
   });
 
+  test("updates no other field than the amount", async () => {
+    const { id, version } = await insertContribution();
+
+    const values = { version, amount: 16000n, payer: PayslipContributionPayer.EMPLOYER };
+
+    const result = await service({ payslipIndividualContributionId: id }).updateAmount({ values });
+
+    expect(result.status === "success" && result.result.payer).toBe(
+      PayslipContributionPayer.EMPLOYEE,
+    );
+  });
+
   test("bumps the version", async () => {
     const { id, version } = await insertContribution();
 
-    const result = await service({ payslipIndividualContributionId: id }).update({
+    const result = await service({ payslipIndividualContributionId: id }).updateAmount({
       values: { version, amount: 16000n },
     });
 
@@ -219,7 +231,7 @@ describe("payroll/services/payslip-individual-contribution.update", () => {
       const { id, version } = await insertContribution();
       await issue();
 
-      const result = await service({ payslipIndividualContributionId: id }).update({
+      const result = await service({ payslipIndividualContributionId: id }).updateAmount({
         values: { version, amount: 16000n },
       });
 
@@ -229,7 +241,7 @@ describe("payroll/services/payslip-individual-contribution.update", () => {
     test("returns an error for an outdated version", async () => {
       const { id, version } = await insertContribution();
 
-      const result = await service({ payslipIndividualContributionId: id }).update({
+      const result = await service({ payslipIndividualContributionId: id }).updateAmount({
         values: { version: version + 1, amount: 16000n },
       });
 
@@ -242,7 +254,7 @@ describe("payroll/services/payslip-individual-contribution.update", () => {
       const result = await service({
         payslipIndividualContributionId: id,
         userId: TEST_OTHER_USER_ID,
-      }).update({ values: { version, amount: 16000n } });
+      }).updateAmount({ values: { version, amount: 16000n } });
 
       expect(result.status).toBe("error");
     });
