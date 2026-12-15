@@ -8,7 +8,7 @@ import {
 } from "@usenullish/nullish-schema/db";
 import type { Records } from "@usenullish/nullish-schema/records";
 import { type Composites, CompositesSchema } from "@usenullish/nullish-schema/composites";
-import { and, asc, count, desc, eq, type SQL, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, min, type SQL, sql } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 
 type Payslip = Records["Payroll"]["Payslips"]["Select"];
@@ -118,11 +118,7 @@ export const listPayslipLineContributionSummaries = async ({
     .from(view)
     .where(where(args))
     .groupBy(...groupBy)
-    .orderBy(
-      order(payslipLineContributionSummariesSortFields[field]),
-      desc(payers.employee.id),
-      desc(payers.employer.id),
-    )
+    .orderBy(order(payslipLineContributionSummariesSortFields[field]), asc(min(view.createdAt)))
     .limit(limit)
     .offset(offset);
 

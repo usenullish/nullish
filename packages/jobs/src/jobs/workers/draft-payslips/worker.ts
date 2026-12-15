@@ -118,13 +118,17 @@ export class DraftPayslipsWorker extends DbUserContext {
 
     assertArrayAtLeastOne(payslipIds);
 
+    let createdAt = new Date();
+
     const lines = await this.#buildLines({ tx, batch, payslipIds });
 
     // There is no lines when none of the batch's payslips have a wage covering its dates.
     // e.g. the employee was hired, but no salary has been set up.
     if (isArrayAtLeastOne(lines)) {
-      await insertPayslipLines({ tx, values: lines });
+      await insertPayslipLines({ tx, values: lines, createdAt });
     }
+
+    createdAt = new Date(createdAt.getTime() + lines.length);
 
     // 3. Generate the individual contributions
     const individualContributions = await this.#buildIndividualContributions({
@@ -136,8 +140,11 @@ export class DraftPayslipsWorker extends DbUserContext {
       await insertPayslipIndividualContributions({
         tx,
         values: individualContributions,
+        createdAt,
       });
     }
+
+    createdAt = new Date(createdAt.getTime() + individualContributions.length);
 
     // 4. Generate the statutory contributions
     const statutoryContributions = await this.#buildStatutoryContributions({
@@ -149,8 +156,11 @@ export class DraftPayslipsWorker extends DbUserContext {
       await insertPayslipStatutoryContributions({
         tx,
         values: statutoryContributions,
+        createdAt,
       });
     }
+
+    createdAt = new Date(createdAt.getTime() + statutoryContributions.length);
 
     // 5. Generate the admin costs of the statutory contributions
     const statutoryAdminCosts = await this.#buildStatutoryAdminCosts({
@@ -162,8 +172,11 @@ export class DraftPayslipsWorker extends DbUserContext {
       await insertPayslipStatutoryAdminCosts({
         tx,
         values: statutoryAdminCosts,
+        createdAt,
       });
     }
+
+    createdAt = new Date(createdAt.getTime() + statutoryAdminCosts.length);
 
     // 6. Generate the organization contributions
     const organizationContributions = await this.#buildOrganizationContributions({
@@ -175,6 +188,7 @@ export class DraftPayslipsWorker extends DbUserContext {
       await insertPayslipOrganizationContributions({
         tx,
         values: organizationContributions,
+        createdAt,
       });
     }
   }
