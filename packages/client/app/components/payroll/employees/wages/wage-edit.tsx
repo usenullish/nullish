@@ -1,6 +1,7 @@
 import { useActionState, useState } from "react";
 import { toLocalDateString } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
+import { WageRecurrence } from "@usenullish/nullish-schema/db";
 import { useNavigateBack } from "~/kit/router/navigate-back.hooks";
 import { Button } from "~/ui/components/button";
 import { Field, FieldGroup } from "~/ui/components/field";
@@ -10,6 +11,7 @@ import {
   WageDatesFields,
   WageFields,
   WagePaid,
+  WageRecurrenceField,
   WageTypeField,
   type WageTypeSummary,
 } from "~/components/payroll/employees/wages/wage-fields";
@@ -37,7 +39,10 @@ export const WageEdit = ({
 
   const [startOn, setStartOn] = useState(toLocalDateString(wage.startOn));
 
-  const newPeriod = startOn > toLocalDateString(wage.startOn);
+  const [recurrence, setRecurrence] = useState(wage.recurrence);
+
+  const newPeriod =
+    recurrence === WageRecurrence.RECURRING && startOn > toLocalDateString(wage.startOn);
 
   const editWithToastAction = useActionWithNotifyError({
     action: async (prevState, formData) => {
@@ -70,9 +75,16 @@ export const WageEdit = ({
 
         <WageFields {...wageValues} />
 
-        <WageDatesFields wage={wage} onStartOnChange={setStartOn} endOnDisabled={newPeriod} />
+        <WageRecurrenceField recurrence={recurrence} onRecurrenceChange={setRecurrence} />
 
-        <WagePaid {...wageValues} />
+        <WageDatesFields
+          wage={wage}
+          recurrence={recurrence}
+          onStartOnChange={setStartOn}
+          endOnDisabled={newPeriod}
+        />
+
+        <WagePaid {...wageValues} recurrence={recurrence} />
 
         <Field>
           <Button type="submit" disabled={pending}>

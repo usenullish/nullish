@@ -25,12 +25,14 @@ export const WageTypeCombobox = ({
   wageTypes,
   defaultWageTypeId,
   disabled = false,
+  onWageTypeIdChange,
 }: {
   id?: string;
   name: string;
   wageTypes: WageTypeSummary[];
   defaultWageTypeId: Option<WageTypeSummary["wageType"]["id"]>;
   disabled?: boolean;
+  onWageTypeIdChange?: (wageTypeId: Option<WageTypeSummary["wageType"]["id"]>) => void;
 }) => {
   const { i18n } = useI18n();
   const wageTypeLabel = useWageTypeLabel();
@@ -52,7 +54,10 @@ export const WageTypeCombobox = ({
       name={name}
       disabled={disabled}
       value={selected}
-      onValueChange={(wageType: Nullable<WageTypeUi>) => setSelected(wageType)}
+      onValueChange={(wageType: Nullable<WageTypeUi>) => {
+        setSelected(wageType);
+        onWageTypeIdChange?.(wageType?.id);
+      }}
       itemToStringLabel={({ label }: WageTypeUi) => label}
       itemToStringValue={({ id }: WageTypeUi) => id}
       isItemEqualToValue={(item: WageTypeUi, value: WageTypeUi) => item.id === value.id}

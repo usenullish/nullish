@@ -1,5 +1,11 @@
 import { useId } from "react";
-import { convertStringToUlps, isNullish, toLocalDateString } from "@usenullish/nullish-common";
+import {
+  convertStringToUlps,
+  isNullish,
+  type Option,
+  toLocalDateString,
+} from "@usenullish/nullish-common";
+import { SalaryCertificateBox, WageRecurrence } from "@usenullish/nullish-schema/db";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { Field, FieldGroup, FieldLabel } from "~/ui/components/field";
 import { Input } from "~/ui/components/input";
@@ -8,11 +14,17 @@ import { amountStep } from "~/kit/utils/amount.utils";
 import { NO_SPIN_BUTTON_CLASS } from "~/kit/utils/input.utils";
 import { useCurrencies } from "~/context/contexts/currencies.context";
 import { useFormatAmount } from "~/kit/format/amount.hooks";
-import { useLocale } from "~/kit/locale/locale.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import type { useWageValues } from "~/components/payroll/employees/wages/_wage-values.hooks";
 import { InputDate } from "~/components/core/input-date";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "~/ui/components/select";
 
 type Wage = Api["Wages"]["Client"]["Wage"];
 
@@ -20,14 +32,23 @@ export type WageTypeSummary = Api["WageTypeSummaries"]["Client"]["WageTypeSummar
 
 const DEFAULT_WAGE_TYPE_CODE = "1000";
 
+export const recurrenceFromWageType = (
+  wageType: Option<WageTypeSummary["wageType"]>,
+): WageRecurrence =>
+  wageType?.salaryCertificateBox === SalaryCertificateBox.BOX_3
+    ? WageRecurrence.ONE_TIME
+    : WageRecurrence.RECURRING;
+
 export const WageTypeField = ({
   wage,
   wageTypes,
   disabled = false,
+  onWageTypeChange,
 }: {
   wage?: Pick<Wage, "wageTypeId">;
   wageTypes: WageTypeSummary[];
   disabled?: boolean;
+  onWageTypeChange?: (wageType: Option<WageTypeSummary["wageType"]>) => void;
 }) => {
   const { i18n } = useI18n();
   const id = useId();
@@ -42,6 +63,9 @@ export const WageTypeField = ({
         name="wageTypeId"
         wageTypes={wageTypes}
         disabled={disabled}
+        onWageTypeIdChange={(wageTypeId) =>
+          onWageTypeChange?.(wageTypes.find(({ wageType: { id } }) => id === wageTypeId)?.wageType)
+        }
         defaultWageTypeId={
           wage?.wageTypeId ??
           wageTypes.find(({ wageType: { code } }) => code === DEFAULT_WAGE_TYPE_CODE)?.wageType.id
@@ -51,12 +75,56 @@ export const WageTypeField = ({
   );
 };
 
+export const WageRecurrenceField = ({
+  recurrence,
+  onRecurrenceChange,
+}: {
+  recurrence: WageRecurrence;
+  onRecurrenceChange: (recurrence: WageRecurrence) => void;
+}) => {
+  const { i18n } = useI18n();
+  const id = useId();
+
+  const recurrences = Object.values(WageRecurrence).map((value) => ({
+    value,
+    label: i18n.wages.recurrence[value],
+  }));
+
+  return (
+    <Field>
+      <FieldLabel htmlFor={id}>
+        {i18n.wages.label.recurrence} <span aria-hidden="true">*</span>
+      </FieldLabel>
+      <Select
+        items={recurrences}
+        name="recurrence"
+        value={recurrence}
+        onValueChange={(value) => onRecurrenceChange(value as WageRecurrence)}
+        required
+      >
+        <SelectTrigger id={id} className="w-full">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {recurrences.map(({ value, label }) => (
+            <SelectItem key={value} value={value}>
+              {label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </Field>
+  );
+};
+
 export const WageDatesFields = ({
   wage,
+  recurrence,
   onStartOnChange,
   endOnDisabled = false,
 }: {
   wage?: Pick<Wage, "startOn" | "endOn">;
+  recurrence: WageRecurrence;
   onStartOnChange?: (startOn: string) => void;
   endOnDisabled?: boolean;
 }) => {
@@ -69,7 +137,8 @@ export const WageDatesFields = ({
     <div className="grid grid-cols-2 gap-4">
       <Field>
         <FieldLabel htmlFor={fieldId("startOn")}>
-          {i18n.wages.label.start_on} <span aria-hidden="true">*</span>
+          {recurrence === WageRecurrence.ONE_TIME ? i18n.wages.label.on : i18n.wages.label.start_on}{" "}
+          <span aria-hidden="true">*</span>
         </FieldLabel>
         <InputDate
           id={fieldId("startOn")}
@@ -80,16 +149,18 @@ export const WageDatesFields = ({
         />
       </Field>
 
-      <Field>
-        <FieldLabel htmlFor={fieldId("endOn")}>{i18n.wages.label.end_on}</FieldLabel>
-        <Input
-          id={fieldId("endOn")}
-          name="endOn"
-          type="date"
-          defaultValue={isNullish(wage?.endOn) ? undefined : toLocalDateString(wage.endOn)}
-          disabled={endOnDisabled}
-        />
-      </Field>
+      {recurrence === WageRecurrence.RECURRING && (
+        <Field>
+          <FieldLabel htmlFor={fieldId("endOn")}>{i18n.wages.label.end_on}</FieldLabel>
+          <Input
+            id={fieldId("endOn")}
+            name="endOn"
+            type="date"
+            defaultValue={isNullish(wage?.endOn) ? undefined : toLocalDateString(wage.endOn)}
+            disabled={endOnDisabled}
+          />
+        </Field>
+      )}
     </div>
   );
 };
@@ -155,11 +226,11 @@ export const WagePaid = ({
   currency: code,
   decimals,
   values: { quantity, unitPrice },
-}: ReturnType<typeof useWageValues>) => {
+  recurrence,
+}: ReturnType<typeof useWageValues> & { recurrence: WageRecurrence }) => {
   const { i18n } = useI18n();
   const currencies = useCurrencies();
   const formatAmount = useFormatAmount();
-  const locale = useLocale();
 
   const currency = currencies?.find((currency) => currency.code === code);
 
@@ -177,24 +248,19 @@ export const WagePaid = ({
   const amount = (BigInt(scaledQuantity) * ulps + QUANTITY_SCALE / 2n) / QUANTITY_SCALE;
 
   const total = formatAmount({ currency, amount });
-  const perUnit = formatAmount({ currency, amount: ulps });
 
-  if (isNullish(total) || isNullish(perUnit)) {
+  if (isNullish(total)) {
     return null;
   }
 
   return (
-    <p
-      key={Number(quantity) === 1 ? "single" : "quantity"}
-      className="text-xs animate-in duration-300 fade-in slide-in-from-top-1"
-    >
-      {Number(quantity) === 1
-        ? replacePlaceholders(i18n.wages.text.paid, { "{total}": total })
-        : replacePlaceholders(i18n.wages.text.paid_quantity, {
-            "{quantity}": new Intl.NumberFormat(locale).format(Number(quantity)),
-            "{amount}": perUnit,
-            "{total}": total,
-          })}
+    <p key={recurrence} className="text-xs animate-in duration-300 fade-in slide-in-from-top-1">
+      {replacePlaceholders(
+        recurrence === WageRecurrence.ONE_TIME
+          ? i18n.wages.text.paid_once
+          : i18n.wages.text.paid_every_month,
+        { "{total}": total },
+      )}
     </p>
   );
 };

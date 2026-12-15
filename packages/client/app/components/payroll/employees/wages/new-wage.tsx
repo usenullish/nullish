@@ -1,4 +1,5 @@
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
+import { WageRecurrence } from "@usenullish/nullish-schema/db";
 import { Navigate, type NavigateProps } from "react-router";
 import { Button } from "~/ui/components/button";
 import { Field, FieldGroup } from "~/ui/components/field";
@@ -8,8 +9,10 @@ import {
   WageDatesFields,
   WageFields,
   WagePaid,
+  WageRecurrenceField,
   WageTypeField,
   type WageTypeSummary,
+  recurrenceFromWageType,
 } from "~/components/payroll/employees/wages/wage-fields";
 import { useWageValues } from "~/components/payroll/employees/wages/_wage-values.hooks";
 import type { ApiWithEmploymentIdArgs } from "~/lib/api/_employees";
@@ -33,6 +36,7 @@ export const NewWage = ({
   const { i18n } = useI18n();
   const { notifySuccess } = useNotify();
   const wageValues = useWageValues({});
+  const [recurrence, setRecurrence] = useState(WageRecurrence.RECURRING);
 
   const createAction = buildUseNewWageAction({ employmentId });
 
@@ -63,13 +67,21 @@ export const NewWage = ({
       <FieldGroup>
         {withTitle && <h1 className="text-xs font-medium">{i18n.wages.action.add}</h1>}
 
-        <WageTypeField wageTypes={wageTypes} />
+        <WageTypeField
+          wageTypes={wageTypes}
+          onWageTypeChange={(wageType) => setRecurrence(recurrenceFromWageType(wageType))}
+        />
 
         <WageFields {...wageValues} />
 
-        <WageDatesFields wage={startOn === undefined ? undefined : { startOn, endOn: null }} />
+        <WageRecurrenceField recurrence={recurrence} onRecurrenceChange={setRecurrence} />
 
-        <WagePaid {...wageValues} />
+        <WageDatesFields
+          wage={startOn === undefined ? undefined : { startOn, endOn: null }}
+          recurrence={recurrence}
+        />
+
+        <WagePaid {...wageValues} recurrence={recurrence} />
 
         <Field>
           <Button type="submit" disabled={pending}>

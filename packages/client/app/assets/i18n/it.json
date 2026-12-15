@@ -2026,8 +2026,8 @@
       "delete_title": "Eliminare questo salario?",
       "delete_description": "Il salario viene eliminato. Un salario coperto da un conteggio in bozza non può essere eliminato. Questa azione è irreversibile.",
       "no_wage_type": "Nessun genere di salario trovato.",
-      "paid": "L'importo versato è di {total}.",
-      "paid_quantity": "L'importo versato è di {total} ({quantity} × {amount})."
+      "paid_once": "L'importo versato una volta è di {total}.",
+      "paid_every_month": "L'importo versato ogni mese è di {total}."
     },
     "action": {
       "add": "Aggiungi un salario"
@@ -2041,8 +2041,14 @@
       "unit_price": "Importo",
       "start_on": "Dal",
       "end_on": "Al",
+      "recurrence": "Pagato",
+      "on": "Il",
       "status": "Stato",
       "active": "Attivo"
+    },
+    "recurrence": {
+      "recurring": "Regolarmente",
+      "one_time": "Una volta"
     },
     "toast": {
       "create_success": "Il salario è aggiunto.",

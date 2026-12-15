@@ -2026,8 +2026,8 @@
       "delete_title": "Diesen Lohn löschen?",
       "delete_description": "Der Lohn wird gelöscht. Ein Lohn, den eine Entwurfsabrechnung abdeckt, kann nicht gelöscht werden. Diese Aktion ist unwiderruflich.",
       "no_wage_type": "Keine Lohnart gefunden.",
-      "paid": "Der ausbezahlte Betrag ist {total}.",
-      "paid_quantity": "Der ausbezahlte Betrag ist {total} ({quantity} × {amount})."
+      "paid_once": "Der einmalig ausbezahlte Betrag ist {total}.",
+      "paid_every_month": "Der monatlich ausbezahlte Betrag ist {total}."
     },
     "action": {
       "add": "Lohn hinzufügen"
@@ -2041,8 +2041,14 @@
       "unit_price": "Betrag",
       "start_on": "Ab",
       "end_on": "Bis",
+      "recurrence": "Ausbezahlt",
+      "on": "Am",
       "status": "Status",
       "active": "Aktiv"
+    },
+    "recurrence": {
+      "recurring": "Regelmässig",
+      "one_time": "Einmalig"
     },
     "toast": {
       "create_success": "Der Lohn ist hinzugefügt.",

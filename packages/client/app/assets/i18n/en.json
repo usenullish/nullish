@@ -2026,8 +2026,8 @@
       "delete_title": "Delete this pay?",
       "delete_description": "The pay is deleted. A pay covered by a draft payslip cannot be deleted. This action is irreversible.",
       "no_wage_type": "No wage type found.",
-      "paid": "The amount paid is {total}.",
-      "paid_quantity": "The amount paid is {total} ({quantity} × {amount})."
+      "paid_once": "The amount paid once is {total}.",
+      "paid_every_month": "The amount paid every month is {total}."
     },
     "action": {
       "add": "Add a pay"
@@ -2041,8 +2041,14 @@
       "unit_price": "Amount",
       "start_on": "From",
       "end_on": "Until",
+      "recurrence": "Paid",
+      "on": "On",
       "status": "Status",
       "active": "Active"
+    },
+    "recurrence": {
+      "recurring": "Regularly",
+      "one_time": "Once"
     },
     "toast": {
       "create_success": "The pay is added.",
