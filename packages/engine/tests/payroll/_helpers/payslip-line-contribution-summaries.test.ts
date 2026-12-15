@@ -244,8 +244,8 @@ describe("payroll/_helpers/payslip-line-contribution-summaries", () => {
             quantity: Number(quantity),
             unitPrice,
             contributionType,
-            employee,
-            employer,
+            employee: { id: employee.id, amount: employee.amount },
+            employer: { id: employer.id, amount: employer.amount },
           }))
           .toSorted((a, b) => a.quantity - b.quantity),
       ).toEqual([
@@ -284,6 +284,21 @@ describe("payroll/_helpers/payslip-line-contribution-summaries", () => {
       expect(socialSecurity?.employer.amount).toBe(socialSecurity?.employee.amount ?? null);
     });
 
+    test("returns the audit fields of each payer", async () => {
+      const rows = await list({ filters: { type: PayslipLineContributionType.CONTRIBUTION } });
+
+      const socialSecurity = rows.find(
+        ({ contribution }) => contribution === StatutoryContribution.SOCIAL_SECURITY,
+      );
+
+      expect(socialSecurity?.employee.createdAt).toBeInstanceOf(Date);
+      expect(socialSecurity?.employee.updatedAt).toBeInstanceOf(Date);
+      expect(socialSecurity?.employee.version).toBe(1);
+      expect(socialSecurity?.employer.createdAt).toBeInstanceOf(Date);
+      expect(socialSecurity?.employer.updatedAt).toBeInstanceOf(Date);
+      expect(socialSecurity?.employer.version).toBe(1);
+    });
+
     test("returns a contribution paid by the employer only without an employee share", async () => {
       const rows = await list({ filters: { type: PayslipLineContributionType.CONTRIBUTION } });
 
@@ -291,7 +306,13 @@ describe("payroll/_helpers/payslip-line-contribution-summaries", () => {
         ({ contribution }) => contribution === OrganizationContribution.FAMILY_ALLOWANCE,
       );
 
-      expect(familyAllowance?.employee).toEqual({ id: null, amount: null });
+      expect(familyAllowance?.employee).toEqual({
+        id: null,
+        amount: null,
+        createdAt: null,
+        updatedAt: null,
+        version: null,
+      });
       expect(familyAllowance?.employer.id).toBe(familyAllowanceId);
       expect(familyAllowance?.employer.amount).toBeGreaterThan(0n);
     });

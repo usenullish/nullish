@@ -19,34 +19,51 @@ import {
 } from "~/ui/components/dropdown-menu";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
 import { DeleteRecord } from "~/components/core/delete-record";
+import { type AuditedRecord, RecordDetails } from "~/components/core/record-details";
 import { payslipContributionRecords } from "~/components/payroll/payslips/_payslip-contribution-records";
 import { useI18n } from "~/kit/i18n/i18n.context";
 
 type PayslipLineContributionSummary =
   Api["PayslipLineContributionSummaries"]["Client"]["PayslipLineContributionSummary"];
 
+type Payer = PayslipLineContributionSummary["employee"];
+
+const toAuditedRecord = ({ id, createdAt, updatedAt, version }: Payer): AuditedRecord[] =>
+  isNullish(id) || isNullish(createdAt) || isNullish(updatedAt) || isNullish(version)
+    ? []
+    : [{ id, createdAt, updatedAt, version }];
+
 export const PayslipContributionActions = ({
   summary: { employee, employer },
   contributionType,
+  editable,
   payslipPath,
 }: {
   summary: Pick<PayslipLineContributionSummary, "employee" | "employer">;
   contributionType: PayslipContributionType;
+  editable: boolean;
   payslipPath: string;
 }) => {
   const { i18n } = useI18n();
 
   const [deleteId, setDeleteId] = useState<Nullable<string>>(null);
+  const [details, setDetails] = useState<Nullable<AuditedRecord>>(null);
 
   const records = payslipContributionRecords[contributionType];
 
   const shares = [
-    { payer: PayslipContributionPayer.EMPLOYEE, id: employee.id },
-    { payer: PayslipContributionPayer.EMPLOYER, id: employer.id },
-  ].flatMap(({ payer, id }) => (isNullish(id) ? [] : [{ payer, id }]));
+    ...toAuditedRecord(employee).map((record) => ({
+      payer: PayslipContributionPayer.EMPLOYEE,
+      record,
+    })),
+    ...toAuditedRecord(employer).map((record) => ({
+      payer: PayslipContributionPayer.EMPLOYER,
+      record,
+    })),
+  ];
 
   return (
-    <WriteGuard>
+    <>
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
@@ -57,25 +74,40 @@ export const PayslipContributionActions = ({
         </DropdownMenuTrigger>
 
         <DropdownMenuContent align="end">
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger>{i18n.core.action.edit}</DropdownMenuSubTrigger>
-            <DropdownMenuSubContent>
-              {shares.map(({ payer, id }) => (
-                <DropdownMenuItem
-                  key={id}
-                  render={<Link to={`${payslipPath}/${records.segment}/${id}/edit`} />}
-                >
-                  {i18n.contributions.payer[payer]}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuSubContent>
-          </DropdownMenuSub>
+          {editable && (
+            <WriteGuard>
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger>{i18n.core.action.edit}</DropdownMenuSubTrigger>
+                <DropdownMenuSubContent>
+                  {shares.map(({ payer, record: { id } }) => (
+                    <DropdownMenuItem
+                      key={id}
+                      render={<Link to={`${payslipPath}/${records.segment}/${id}/edit`} />}
+                    >
+                      {i18n.contributions.payer[payer]}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger>{i18n.core.action.delete}</DropdownMenuSubTrigger>
+                <DropdownMenuSubContent>
+                  {shares.map(({ payer, record: { id } }) => (
+                    <DropdownMenuItem key={id} onClick={() => setDeleteId(id)}>
+                      {i18n.contributions.payer[payer]}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+            </WriteGuard>
+          )}
 
           <DropdownMenuSub>
-            <DropdownMenuSubTrigger>{i18n.core.action.delete}</DropdownMenuSubTrigger>
+            <DropdownMenuSubTrigger>{i18n.core.action.details}</DropdownMenuSubTrigger>
             <DropdownMenuSubContent>
-              {shares.map(({ payer, id }) => (
-                <DropdownMenuItem key={id} onClick={() => setDeleteId(id)}>
+              {shares.map(({ payer, record }) => (
+                <DropdownMenuItem key={record.id} onClick={() => setDetails(record)}>
                   {i18n.contributions.payer[payer]}
                 </DropdownMenuItem>
               ))}
@@ -101,6 +133,18 @@ export const PayslipContributionActions = ({
           }}
         />
       )}
-    </WriteGuard>
+
+      {nonNullish(details) && (
+        <RecordDetails
+          open
+          onOpenChange={(open) => {
+            if (!open) {
+              setDetails(null);
+            }
+          }}
+          record={details}
+        />
+      )}
+    </>
   );
 };
