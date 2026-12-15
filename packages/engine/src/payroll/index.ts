@@ -13,6 +13,7 @@ export * from "./records/organization-contribution-rates";
 export * from "./records/statutory-admin-cost-rates";
 export * from "./records/positions";
 export * from "./records/wages";
+export * from "./records/payslips";
 export * from "./records/payslip-lines";
 export * from "./records/payslip-lines-contributions";
 export * from "./records/payslip-statutory-contributions";
