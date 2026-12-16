@@ -1,11 +1,17 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { OpenAPIHono } from "@hono/zod-openapi";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { type DbInstance, openDb } from "@usenullish/nullish-db";
 import { createAuth } from "@usenullish/nullish-auth/server";
 import { OpenInvoiceService } from "@usenullish/nullish-engine/billing";
 import { ApiSchema } from "@usenullish/nullish-schema/server";
-import { DbSchema, type PostgresDbInstance } from "@usenullish/nullish-schema/db";
+import {
+  CivilStatus,
+  DbSchema,
+  LegalSex,
+  PayslipStatus,
+  type PostgresDbInstance,
+} from "@usenullish/nullish-schema/db";
 import { assertNonNullish, nonNullish } from "@usenullish/nullish-common";
 import type { ApiEnv } from "../../../src/api/types/api";
 import { loadDbMiddleware } from "../../../src/api/middlewares/db";
@@ -19,14 +25,23 @@ import {
   createDraftInvoice,
   createLine,
   createOrganization,
+  insertEmployment,
   randomDedupeHash,
   resetDb,
+  workingScheduleIdOf,
 } from "../../../../engine/tests/_test-utils";
 import { envAuthSecret, envAuthUrl } from "@usenullish/nullish-env";
 
 const periods = DbSchema.Ledger.Periods.PeriodsSchema;
 const invoices = DbSchema.Billing.Invoices.InvoicesSchema;
 const movements = DbSchema.Banking.Movements.MovementsSchema;
+const batches = DbSchema.Payroll.Batches.BatchesSchema;
+const employees = DbSchema.Payroll.Employees.EmployeesSchema;
+const employeeBankRelations = DbSchema.Payroll.BankRelations.EmployeeBankRelationsSchema;
+const positions = DbSchema.Payroll.Employments.PositionsSchema;
+const payslips = DbSchema.Payroll.Payslips.PayslipsSchema;
+const lines = DbSchema.Payroll.Payslips.PayslipLinesSchema;
+const wageTypes = DbSchema.Payroll.WageTypes.WageTypesSchema;
 
 describe("bank relation movement summaries", () => {
   let instance: DbInstance;
@@ -86,9 +101,11 @@ describe("bank relation movement summaries", () => {
   const createMovement = async ({
     amount = 1000n,
     creditorReference = null,
+    counterpartyIban = null,
   }: {
     amount?: bigint;
     creditorReference?: string | null;
+    counterpartyIban?: string | null;
   }): Promise<string> => {
     const [row] = await db
       .insert(movements)
@@ -102,6 +119,7 @@ describe("bank relation movement summaries", () => {
         amount,
         currency: "CHF",
         creditorReference,
+        counterpartyIban,
       })
       .returning();
     assertNonNullish(row);
@@ -121,6 +139,89 @@ describe("bank relation movement summaries", () => {
     assertNonNullish(row?.paymentReference);
 
     return { id, paymentReference: row.paymentReference };
+  };
+
+  const createIssuedPayslip = async ({ iban }: { iban: string }): Promise<string> => {
+    const march = { startOn: new Date("2026-03-01"), endOn: new Date("2026-03-31") };
+
+    const [batch] = await db
+      .insert(batches)
+      .values({ organizationId, ...march })
+      .returning();
+    assertNonNullish(batch);
+
+    const [employee] = await db
+      .insert(employees)
+      .values({
+        organizationId,
+        lastName: "Muster",
+        firstName: "Anne",
+        legalSex: LegalSex.FEMALE,
+        bornOn: new Date("1990-01-01"),
+        nationality: "CH",
+        civilStatus: CivilStatus.SINGLE,
+        postalCode: "3000",
+        city: "Bern",
+        country: "CH",
+        language: "de",
+      })
+      .returning();
+    assertNonNullish(employee);
+
+    const [employeeBankRelation] = await db
+      .insert(employeeBankRelations)
+      .values({ organizationId, employeeId: employee.id, name: "Salary", iban })
+      .returning();
+    assertNonNullish(employeeBankRelation);
+
+    const employmentId = await insertEmployment({
+      db,
+      organizationId,
+      employeeId: employee.id,
+      startOn: new Date("2024-01-01"),
+      workingScheduleId: await workingScheduleIdOf(db, organizationId),
+    });
+
+    const [position] = await db
+      .select()
+      .from(positions)
+      .where(eq(positions.employmentId, employmentId));
+    assertNonNullish(position);
+
+    const [payslip] = await db
+      .insert(payslips)
+      .values({
+        organizationId,
+        batchId: batch.id,
+        employmentId,
+        positionId: position.id,
+        bankRelationId: employeeBankRelation.id,
+        ...march,
+        currency: "CHF",
+      })
+      .returning();
+    assertNonNullish(payslip);
+
+    const [wageType] = await db
+      .select({ id: wageTypes.id })
+      .from(wageTypes)
+      .where(and(eq(wageTypes.organizationId, organizationId), eq(wageTypes.code, "1000")));
+    assertNonNullish(wageType);
+
+    await db.insert(lines).values({
+      organizationId,
+      payslipId: payslip.id,
+      wageTypeId: wageType.id,
+      quantity: 1,
+      unitPrice: 600000n,
+    });
+
+    await db
+      .update(payslips)
+      .set({ status: PayslipStatus.ISSUED })
+      .where(eq(payslips.id, payslip.id));
+
+    return payslip.id;
   };
 
   beforeAll(async () => {
@@ -203,8 +304,27 @@ describe("bank relation movement summaries", () => {
         await response.json(),
       );
     expect(
-      bankMovementSummaries.find(({ movement }) => movement.id === movementId)?.suggestion
-        ?.invoiceSummary.invoice.id,
-    ).toBe(invoiceId);
+      bankMovementSummaries.find(({ movement }) => movement.id === movementId)?.suggestion,
+    ).toMatchObject({ type: "invoice", invoiceSummary: { invoice: { id: invoiceId } } });
+  });
+
+  test("lists a movement with the issued payslip its IBAN and amount suggest", async () => {
+    const iban = "CH5604835012345678009";
+    const payslipId = await createIssuedPayslip({ iban });
+    const movementId = await createMovement({ amount: -600000n, counterpartyIban: iban });
+
+    const response = await list({ cookie });
+
+    expect(response.status).toBe(200);
+    const { data: bankMovementSummaries } =
+      ApiSchema.BankMovementSummaries.GetBankMovementSummariesResponseSchema.parse(
+        await response.json(),
+      );
+    expect(
+      bankMovementSummaries.find(({ movement }) => movement.id === movementId)?.suggestion,
+    ).toMatchObject({
+      type: "payslip",
+      payslipSummary: { payslip: { id: payslipId }, aggregates: { toPayAmount: 600000n } },
+    });
   });
 });

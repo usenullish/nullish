@@ -6,11 +6,16 @@ import {
   GetBankMovementsFiltersSchema,
 } from "./bank-movements";
 import { InvoiceSummarySchema } from "./invoice-summaries";
+import { PayslipSummarySchema } from "./payslip-summaries";
 
 export const BankMovementSuggestionSchema = z.discriminatedUnion("type", [
   z.strictObject({
     type: z.literal("invoice"),
     invoiceSummary: InvoiceSummarySchema,
+  }),
+  z.strictObject({
+    type: z.literal("payslip"),
+    payslipSummary: PayslipSummarySchema,
   }),
 ]);
 
