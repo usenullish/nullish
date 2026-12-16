@@ -2002,7 +2002,7 @@ const I18nPayslipsSchema = z.strictObject({
     drafts: z.string(),
     year: z.string(),
     bank_relation: z.string(),
-    no_bank_relation: z.string(),
+    default_bank_relation: z.string(),
   }),
   status: z.strictObject({ draft: z.string(), issued: z.string(), paid: z.string() }),
   wizard: z.strictObject({

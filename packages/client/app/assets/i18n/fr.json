@@ -2231,7 +2231,7 @@
       "drafts": "Brouillons",
       "year": "Année",
       "bank_relation": "Compte bancaire",
-      "no_bank_relation": "Aucun compte bancaire"
+      "default_bank_relation": "Compte bancaire par défaut"
     },
     "status": {
       "draft": "Brouillon",

@@ -2231,7 +2231,7 @@
       "drafts": "Bozze",
       "year": "Anno",
       "bank_relation": "Conto bancario",
-      "no_bank_relation": "Nessun conto bancario"
+      "default_bank_relation": "Conto bancario predefinito"
     },
     "status": {
       "draft": "Bozza",

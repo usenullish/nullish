@@ -2231,7 +2231,7 @@
       "drafts": "Entwürfe",
       "year": "Jahr",
       "bank_relation": "Bankkonto",
-      "no_bank_relation": "Kein Bankkonto"
+      "default_bank_relation": "Standard-Bankkonto"
     },
     "status": {
       "draft": "Entwurf",

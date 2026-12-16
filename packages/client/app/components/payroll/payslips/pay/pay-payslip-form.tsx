@@ -34,7 +34,7 @@ export const PayPayslipForm = ({
   const [today] = useState(() => toLocalDateString(new Date()));
 
   const bankRelationItems = [
-    { value: null, label: i18n.payslips.label.no_bank_relation },
+    { value: null, label: i18n.payslips.label.default_bank_relation },
     ...bankRelations.map(({ id, name }) => ({ value: id, label: name })),
   ];
 

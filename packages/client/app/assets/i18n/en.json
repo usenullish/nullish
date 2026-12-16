@@ -2231,7 +2231,7 @@
       "drafts": "Drafts",
       "year": "Year",
       "bank_relation": "Bank account",
-      "no_bank_relation": "No bank account"
+      "default_bank_relation": "Default bank account"
     },
     "status": {
       "draft": "Draft",
