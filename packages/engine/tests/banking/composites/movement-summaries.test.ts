@@ -106,9 +106,9 @@ describe("DbCollectionMovementSummaries", () => {
     if (result.status !== "success") return new Map();
 
     return new Map(
-      result.result.data.map(({ movement, suggestedInvoice }) => [
+      result.result.data.map(({ movement, suggestion }) => [
         movement.id,
-        suggestedInvoice?.invoice.id ?? null,
+        suggestion?.invoiceSummary.invoice.id ?? null,
       ]),
     );
   };
@@ -160,7 +160,7 @@ describe("DbCollectionMovementSummaries", () => {
     expect(result.status).toBe("success");
     if (result.status !== "success") return;
     const summary = result.result.data.find(({ movement }) => movement.id === movementId);
-    expect(summary?.suggestedInvoice?.amounts.balance.remaining).toBe(1000n);
+    expect(summary?.suggestion?.invoiceSummary.amounts.balance.remaining).toBe(1000n);
   });
 
   test("suggests no invoice for money in without a reference", async () => {

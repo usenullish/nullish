@@ -176,7 +176,7 @@ describe("bank relation movement summaries", () => {
     expect(response.status).toBe(401);
   });
 
-  test("lists a movement without a reference with no suggested invoice", async () => {
+  test("lists a movement without a reference with no suggestion", async () => {
     const movementId = await createMovement({});
 
     const response = await list({ cookie });
@@ -187,7 +187,7 @@ describe("bank relation movement summaries", () => {
         await response.json(),
       );
     expect(
-      bankMovementSummaries.find(({ movement }) => movement.id === movementId)?.suggestedInvoice,
+      bankMovementSummaries.find(({ movement }) => movement.id === movementId)?.suggestion,
     ).toBeNull();
   });
 
@@ -203,8 +203,8 @@ describe("bank relation movement summaries", () => {
         await response.json(),
       );
     expect(
-      bankMovementSummaries.find(({ movement }) => movement.id === movementId)?.suggestedInvoice
-        ?.invoice.id,
+      bankMovementSummaries.find(({ movement }) => movement.id === movementId)?.suggestion
+        ?.invoiceSummary.invoice.id,
     ).toBe(invoiceId);
   });
 });
