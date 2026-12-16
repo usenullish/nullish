@@ -5,7 +5,13 @@ import { asc, desc, eq } from "drizzle-orm";
 import { assertNonNullish } from "@usenullish/nullish-common";
 import { envDbUrl } from "@usenullish/nullish-env";
 import { CivilStatus, DbSchema, LegalSex, PayslipStatus } from "@usenullish/nullish-schema/db";
-import { findPayslip, listPayslips } from "../../../src/payroll/_helpers/payslips";
+import {
+  findPayslip,
+  getPayslip,
+  getPayslipAggregates,
+  listPayslips,
+  updatePayslip,
+} from "../../../src/payroll/_helpers/payslips";
 import {
   createOrganization,
   insertEmployment,
@@ -112,6 +118,16 @@ describe("payroll/_helpers/payslips", () => {
   const find = (args: Omit<Parameters<typeof findPayslip>[0], "tx">) =>
     db.transaction((tx) => findPayslip({ tx, ...args }));
 
+  const get = (args: Omit<Parameters<typeof getPayslip>[0], "tx">) =>
+    db.transaction((tx) => getPayslip({ tx, ...args }));
+
+  const getAggregates = (args: Omit<Parameters<typeof getPayslipAggregates>[0], "tx">) =>
+    db.transaction((tx) => getPayslipAggregates({ tx, ...args }));
+
+  const update = (args: Omit<Parameters<typeof updatePayslip>[0], "tx">) =>
+    db.transaction((tx) => updatePayslip({ tx, ...args }));
+
+  let organizationId: string;
   let batchId: string;
   let emptyBatchId: string;
   let musterId: string;
@@ -121,7 +137,7 @@ describe("payroll/_helpers/payslips", () => {
     await resetDb(db);
     await seedUsers(db);
 
-    const organizationId = await createOrganization(db, TEST_USER_ID);
+    organizationId = await createOrganization(db, TEST_USER_ID);
 
     batchId = await insertBatch({ organizationId });
     emptyBatchId = await insertBatch({ organizationId });
@@ -155,6 +171,63 @@ describe("payroll/_helpers/payslips", () => {
 
     test("resolves to undefined when nothing matches", async () => {
       expect(await find({ id: TEST_MISSING_ID })).toBeUndefined();
+    });
+  });
+
+  describe("getPayslip", () => {
+    test("returns the payslip", async () => {
+      expect(await get({ id: kellerId })).toMatchObject({
+        id: kellerId,
+        batchId,
+        status: PayslipStatus.ISSUED,
+        currency: "CHF",
+        ...march,
+      });
+    });
+
+    test("returns the payslip with a lock", async () => {
+      expect(await get({ id: musterId, lock: "no key update" })).toMatchObject({ id: musterId });
+    });
+
+    test("throws for a missing payslip", async () => {
+      await expect(get({ id: TEST_MISSING_ID })).rejects.toThrow();
+    });
+  });
+
+  describe("getPayslipAggregates", () => {
+    test("returns the aggregates of the payslip", async () => {
+      expect(await getAggregates({ payslipId: musterId })).toMatchObject({
+        payslipId: musterId,
+        grossAmount: 0n,
+        toPayAmount: 0n,
+      });
+    });
+
+    test("throws for a missing payslip", async () => {
+      await expect(getAggregates({ payslipId: TEST_MISSING_ID })).rejects.toThrow();
+    });
+  });
+
+  describe("updatePayslip", () => {
+    test("updates the status of the payslip", async () => {
+      const payslipId = await createPayslip({
+        organizationId,
+        batchId: await insertBatch({ organizationId }),
+        lastName: "Meier",
+      });
+
+      const payslip = await update({ id: payslipId, values: { status: PayslipStatus.ISSUED } });
+
+      expect(payslip).toMatchObject({ id: payslipId, status: PayslipStatus.ISSUED });
+
+      const [row] = await db.select().from(payslips).where(eq(payslips.id, payslipId));
+      expect(row?.status).toBe(PayslipStatus.ISSUED);
+    });
+
+    test("throws for a missing payslip", async () => {
+      await expect(
+        update({ id: TEST_MISSING_ID, values: { status: PayslipStatus.ISSUED } }),
+      ).rejects.toThrow();
     });
   });
 

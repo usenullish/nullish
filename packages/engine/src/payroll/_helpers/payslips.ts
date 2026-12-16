@@ -1,12 +1,20 @@
-import { assertArrayAtMostOne, type Option } from "@usenullish/nullish-common";
-import { type SelectManyFilterArgs, selectMany, type Tx } from "@usenullish/nullish-db";
-import { DbSchema } from "@usenullish/nullish-schema/db";
+import {
+  assertArrayAtMostOne,
+  assertArrayExactlyOne,
+  type Option,
+} from "@usenullish/nullish-common";
+import { type SelectManyFilterArgs, selectMany, type Tx, updateMany } from "@usenullish/nullish-db";
+import { type Db, DbSchema } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import { eq } from "drizzle-orm";
+import type { LockStrength } from "drizzle-orm/pg-core";
 
 type Payslip = Records["Payroll"]["Payslips"]["Select"];
+type UpdatePayslip = Records["Payroll"]["Payslips"]["Update"];
+type PayslipAggregates = Records["Payroll"]["PayslipAggregates"]["Select"];
 
 const payslipsTable = DbSchema.Payroll.Payslips.PayslipsSchema;
+const aggregatesTable = DbSchema.Payroll.PayslipAggregates.PayslipAggregatesSchema;
 
 export const findPayslip = async ({
   tx,
@@ -37,3 +45,61 @@ export const listPayslips = async ({
     where: eq(payslipsTable.batchId, batchId),
     ...queryArgs,
   });
+
+export const getPayslip = async ({
+  tx,
+  id,
+  lock,
+}: { tx: Tx; lock?: LockStrength } & Pick<Payslip, "id">): Promise<Payslip> => {
+  const payslips = await selectMany({
+    tx,
+    table: payslipsTable,
+    schema: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema,
+    where: eq(payslipsTable.id, id),
+    lock,
+  });
+
+  assertArrayExactlyOne(payslips);
+
+  const [payslip] = payslips;
+  return payslip;
+};
+
+export const getPayslipAggregates = async ({
+  tx,
+  payslipId,
+}: { tx: Tx } & Pick<PayslipAggregates, "payslipId">): Promise<PayslipAggregates> => {
+  const aggregates = await selectMany({
+    tx,
+    table: aggregatesTable,
+    schema: RecordsSchema.Payroll.PayslipAggregatesSchema.SelectPayslipAggregatesSchema,
+    where: eq(aggregatesTable.payslipId, payslipId),
+  });
+
+  assertArrayExactlyOne(aggregates);
+
+  const [payslipAggregates] = aggregates;
+  return payslipAggregates;
+};
+
+export const updatePayslip = async ({
+  tx,
+  id,
+  values,
+}: {
+  tx: Tx;
+  values: Partial<UpdatePayslip>;
+} & Pick<Payslip, "id">): Promise<Payslip> => {
+  const payslips = await updateMany<Payslip, Db["Payroll"]["Payslips"]>({
+    tx,
+    table: payslipsTable,
+    values,
+    returningSchema: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema,
+    where: eq(payslipsTable.id, id),
+  });
+
+  assertArrayExactlyOne(payslips);
+
+  const [payslip] = payslips;
+  return payslip;
+};
