@@ -35,6 +35,7 @@ import * as StatutoryAdminCostRatesSchema from "./api/statutory-admin-cost-rates
 import * as WorkingSchedulesSchema from "./api/working-schedules";
 import * as BatchesSchema from "./api/batches";
 import * as BatchesDraftsSchema from "./api/batches+drafts";
+import * as BatchesIssueSchema from "./api/batches+issue";
 import * as BatchSummariesSchema from "./api/batch-summaries";
 import * as PayslipSummariesSchema from "./api/payslip-summaries";
 import * as PayslipLinesSchema from "./api/payslips+lines";
@@ -125,6 +126,7 @@ const ApiSchema = {
   WorkingSchedules: WorkingSchedulesSchema,
   Batches: BatchesSchema,
   BatchesDrafts: BatchesDraftsSchema,
+  BatchesIssue: BatchesIssueSchema,
   BatchSummaries: BatchSummariesSchema,
   PayslipSummaries: PayslipSummariesSchema,
   PayslipLines: PayslipLinesSchema,
