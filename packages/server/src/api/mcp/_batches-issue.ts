@@ -30,7 +30,7 @@ export class McpToolsBatchesIssue extends McpTools<BatchesIssueArgs> {
       title: "issue_payslips",
       annotations: DESTRUCTIVE_TOOL,
       description:
-        "Queues the issuing of the draft payslips of an open payroll batch: books their journal entry, issues them and closes the batch. It cannot be undone, and the batch takes no new payslip afterwards. Returns a job whose state can be followed with get_issue_payslips_job.",
+        "Queues the issuing of the draft payslips of a draft payroll batch: books their journal entry, issues them and the batch. It cannot be undone, and the batch takes no new payslip afterwards. Returns a job whose state can be followed with get_issue_payslips_job.",
       inputSchema: z.strictObject({
         batchId: ApiSchema.Batches.BatchResponseSchema.shape.id,
       }),
