@@ -2194,7 +2194,7 @@
       "finalize_title": "Chiudiamo {month}?",
       "to_issue": "{count} da emettere",
       "to_pay": "da pagare",
-      "pay_title": "Paga la busta paga"
+      "pay_title": "Registra il pagamento della busta paga di {name}"
     },
     "action": {
       "create": "Genera le buste paga",

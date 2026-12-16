@@ -2194,7 +2194,7 @@
       "finalize_title": "On boucle {month} ?",
       "to_issue": "{count} à émettre",
       "to_pay": "à payer",
-      "pay_title": "Payer le décompte de salaire"
+      "pay_title": "Enregistrer le paiement du décompte de {name}"
     },
     "action": {
       "create": "Générer les décomptes de salaire",

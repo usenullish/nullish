@@ -2194,7 +2194,7 @@
       "finalize_title": "Ready to wrap up {month}?",
       "to_issue": "{count} to issue",
       "to_pay": "to pay",
-      "pay_title": "Pay payslip"
+      "pay_title": "Record the payment of {name}'s payslip"
     },
     "action": {
       "create": "Generate payslips",

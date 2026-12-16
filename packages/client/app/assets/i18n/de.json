@@ -2194,7 +2194,7 @@
       "finalize_title": "Bereit, {month} abzuschliessen?",
       "to_issue": "{count} auszustellen",
       "to_pay": "auszuzahlen",
-      "pay_title": "Lohnabrechnung bezahlen"
+      "pay_title": "Zahlung der Lohnabrechnung von {name} erfassen"
     },
     "action": {
       "create": "Lohnabrechnungen erstellen",

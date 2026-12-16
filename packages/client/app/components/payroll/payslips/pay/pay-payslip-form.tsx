@@ -11,14 +11,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/ui/components/select";
+import { Amount } from "~/components/core/amount";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 
 export const PayPayslipForm = ({
+  payslipSummary: { payslip, employee, aggregates },
   bankRelations,
   onAction,
   pending,
 }: {
+  payslipSummary: Api["PayslipSummaries"]["Client"]["PayslipSummary"];
   bankRelations: Api["BankRelations"]["Client"]["GetBankRelationsResponse"]["data"];
   onAction: (payload: FormData) => void;
   pending: boolean;
@@ -36,7 +40,17 @@ export const PayPayslipForm = ({
   return (
     <form onSubmit={buildFormSubmit({ onAction })} className="mx-auto w-full max-w-2xl py-10">
       <FieldGroup>
-        <h1 className="text-xs font-medium">{i18n.payslips.text.pay_title}</h1>
+        <div className="flex flex-col gap-1">
+          <h1 className="text-xs font-medium">
+            {replacePlaceholders(i18n.payslips.text.pay_title, {
+              "{name}": `${employee.firstName} ${employee.lastName}`,
+            })}
+          </h1>
+          <p className="text-xs text-muted-foreground">
+            <Amount amount={aggregates.toPayAmount} currencyCode={payslip.currency} />{" "}
+            {i18n.payslips.text.to_pay}
+          </p>
+        </div>
 
         <div className="grid grid-cols-2 gap-4">
           <Field>

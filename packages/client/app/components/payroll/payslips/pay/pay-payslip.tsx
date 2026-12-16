@@ -8,18 +8,18 @@ import { useI18n } from "~/kit/i18n/i18n.context";
 import { useActionWithNotifyError } from "~/kit/data/form.hooks";
 
 export const PayPayslip = ({
-  payslipId,
+  payslipSummary,
   payslipPath,
   bankRelations,
 }: {
-  payslipId: Api["PayslipSummaries"]["Client"]["PayslipSummary"]["payslip"]["id"];
+  payslipSummary: Api["PayslipSummaries"]["Client"]["PayslipSummary"];
   payslipPath: string;
   bankRelations: Api["BankRelations"]["Client"]["GetBankRelationsResponse"]["data"];
 }) => {
   const { i18n } = useI18n();
 
   const payWithNotifyErrorAction = useActionWithNotifyError({
-    action: buildUsePayPayslipAction({ payslipId }),
+    action: buildUsePayPayslipAction({ payslipId: payslipSummary.payslip.id }),
     errorMsg: i18n.payslips.toast.pay_error,
   });
 
@@ -32,5 +32,12 @@ export const PayPayslip = ({
     return <Navigate to={payslipPath} />;
   }
 
-  return <PayPayslipForm bankRelations={bankRelations} onAction={onAction} pending={pending} />;
+  return (
+    <PayPayslipForm
+      payslipSummary={payslipSummary}
+      bankRelations={bankRelations}
+      onAction={onAction}
+      pending={pending}
+    />
+  );
 };
