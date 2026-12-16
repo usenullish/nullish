@@ -27,7 +27,7 @@ import {
   listSystemAccounts,
 } from "./_helpers/journal";
 import { getJournalBalanceInBaseCurrency } from "./_helpers/balance";
-import { closeBatch } from "./_helpers/batch";
+import { issueBatch } from "./_helpers/batch";
 import { buildPayrollClearingPostings } from "./_helpers/pay-postings";
 import { buildLinePostings } from "./_helpers/line-postings";
 import { buildContributionPostings } from "./_helpers/contribution-postings";
@@ -119,8 +119,8 @@ export class IssuePayslipsWorker extends DbUserContext {
         // 2. Issue the payslips
         await issuePayslips({ tx, batchId: batch.id });
 
-        // 3. close the batch
-        await closeBatch({ tx, batchId: batch.id });
+        // 3. Issue the batch
+        await issueBatch({ tx, batchId: batch.id });
       });
     });
   }

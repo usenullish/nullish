@@ -13,7 +13,7 @@ import {
   resetDb,
   seedUser,
 } from "../../../../_test-utils";
-import { closeBatch } from "../../../../../src/jobs/workers/issue-payslips/_helpers/batch";
+import { issueBatch } from "../../../../../src/jobs/workers/issue-payslips/_helpers/batch";
 import { issuePayslips } from "../../../../../src/jobs/workers/issue-payslips/_helpers/payslips";
 
 const client = new BunSQL(envDbUrl());
@@ -70,31 +70,31 @@ describe("batch helpers", () => {
     return row?.status;
   };
 
-  describe("closeBatch", () => {
+  describe("issueBatch", () => {
     test("closes the batch once its payslips are issued", async () => {
       await draftPayslip();
       await db.transaction((tx) => issuePayslips({ tx, batchId }));
 
-      await db.transaction((tx) => closeBatch({ tx, batchId }));
+      await db.transaction((tx) => issueBatch({ tx, batchId }));
 
-      expect(await statusOfBatch(batchId)).toBe(BatchStatus.CLOSED);
+      expect(await statusOfBatch(batchId)).toBe(BatchStatus.ISSUED);
     });
 
     test("closes a batch without payslip", async () => {
-      await db.transaction((tx) => closeBatch({ tx, batchId }));
+      await db.transaction((tx) => issueBatch({ tx, batchId }));
 
-      expect(await statusOfBatch(batchId)).toBe(BatchStatus.CLOSED);
+      expect(await statusOfBatch(batchId)).toBe(BatchStatus.ISSUED);
     });
 
     test("cannot close a batch with a draft payslip", async () => {
       await draftPayslip();
 
-      await expect(db.transaction((tx) => closeBatch({ tx, batchId }))).rejects.toThrow();
+      await expect(db.transaction((tx) => issueBatch({ tx, batchId }))).rejects.toThrow();
 
-      expect(await statusOfBatch(batchId)).toBe(BatchStatus.OPEN);
+      expect(await statusOfBatch(batchId)).toBe(BatchStatus.DRAFT);
     });
 
-    test("leaves the other batches open", async () => {
+    test("leaves the other batches draft", async () => {
       const otherBatchId = await createBatch({
         db,
         organizationId,
@@ -102,14 +102,14 @@ describe("batch helpers", () => {
         endOn: new Date("2026-04-30"),
       });
 
-      await db.transaction((tx) => closeBatch({ tx, batchId }));
+      await db.transaction((tx) => issueBatch({ tx, batchId }));
 
-      expect(await statusOfBatch(otherBatchId)).toBe(BatchStatus.OPEN);
+      expect(await statusOfBatch(otherBatchId)).toBe(BatchStatus.DRAFT);
     });
 
     test("throws for an unknown batch", async () => {
       await expect(
-        db.transaction((tx) => closeBatch({ tx, batchId: crypto.randomUUID() })),
+        db.transaction((tx) => issueBatch({ tx, batchId: crypto.randomUUID() })),
       ).rejects.toThrow();
     });
   });

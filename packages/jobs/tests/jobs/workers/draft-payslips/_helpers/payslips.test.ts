@@ -105,7 +105,7 @@ describe("payslips helpers", () => {
         organizationId,
         startOn: new Date("2026-03-01"),
         endOn: new Date("2026-03-31"),
-        status: BatchStatus.OPEN,
+        status: BatchStatus.DRAFT,
       });
     });
 
@@ -117,12 +117,12 @@ describe("payslips helpers", () => {
       expect(batch.id).toBe(batchId);
     });
 
-    test("returns a closed batch", async () => {
-      await db.update(batches).set({ status: BatchStatus.CLOSED }).where(eq(batches.id, batchId));
+    test("returns an issued batch", async () => {
+      await db.update(batches).set({ status: BatchStatus.ISSUED }).where(eq(batches.id, batchId));
 
       const batch = await db.transaction((tx) => getBatch({ tx, id: batchId }));
 
-      expect(batch.status).toBe(BatchStatus.CLOSED);
+      expect(batch.status).toBe(BatchStatus.ISSUED);
     });
 
     test("returns the given batch among others", async () => {
@@ -240,8 +240,8 @@ describe("payslips helpers", () => {
       expect(await db.select().from(payslips).where(eq(payslips.batchId, batchId))).toHaveLength(0);
     });
 
-    test("rejects a payslip into a closed batch", async () => {
-      await db.update(batches).set({ status: BatchStatus.CLOSED }).where(eq(batches.id, batchId));
+    test("rejects a payslip into an issued batch", async () => {
+      await db.update(batches).set({ status: BatchStatus.ISSUED }).where(eq(batches.id, batchId));
 
       const result = await tryCatch(() =>
         db.transaction((tx) => insertPayslips({ tx, values: [payslipValues()] })),
