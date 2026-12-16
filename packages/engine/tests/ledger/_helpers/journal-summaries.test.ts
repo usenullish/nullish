@@ -1,13 +1,18 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
+import { eq } from "drizzle-orm";
 import { assertNonNullish } from "@usenullish/nullish-common";
 import {
   AccountType,
   BankMovementStatus,
+  BatchJournalEntryType,
+  CivilStatus,
   DbSchema,
   EXCHANGE_RATE_ONE,
   InvoiceJournalEntryType,
+  LegalSex,
+  PayslipJournalEntryType,
   PeriodJournalEntryType,
 } from "@usenullish/nullish-schema/db";
 import type { Composites } from "@usenullish/nullish-schema/composites";
@@ -20,11 +25,13 @@ import {
   createClient,
   createDraftInvoice,
   createOrganization,
+  insertEmployment,
   leafAccountId,
   randomDedupeHash,
   resetDb,
   seedUsers,
   TEST_USER_ID,
+  workingScheduleIdOf,
 } from "../../_test-utils";
 
 type Journal = Composites["Journal"]["Select"];
@@ -34,6 +41,12 @@ const invoiceJournalEntries = DbSchema.Billing.InvoiceJournal.InvoiceJournalEntr
 const periodJournalEntries = DbSchema.Ledger.PeriodJournal.PeriodJournalEntriesSchema;
 const movements = DbSchema.Banking.Movements.MovementsSchema;
 const movementJournalEntries = DbSchema.Banking.MovementJournal.MovementJournalEntriesSchema;
+const batches = DbSchema.Payroll.Batches.BatchesSchema;
+const batchJournalEntries = DbSchema.Payroll.BatchJournal.BatchJournalEntriesSchema;
+const employees = DbSchema.Payroll.Employees.EmployeesSchema;
+const positions = DbSchema.Payroll.Employments.PositionsSchema;
+const payslips = DbSchema.Payroll.Payslips.PayslipsSchema;
+const payslipJournalEntries = DbSchema.Payroll.PayslipJournal.PayslipJournalEntriesSchema;
 const postingManualVatPostings =
   DbSchema.Ledger.PostingManualVatPostings.PostingManualVatPostingsSchema;
 
@@ -76,6 +89,63 @@ describe("ledger/_helpers/journal-summaries", () => {
         },
       }),
     );
+
+  const createPayslip = async (): Promise<{ batchId: string; payslipId: string }> => {
+    const june = { startOn: new Date("2026-06-01"), endOn: new Date("2026-06-30") };
+
+    const [batch] = await db
+      .insert(batches)
+      .values({ organizationId: orgId, ...june })
+      .returning();
+    assertNonNullish(batch);
+
+    const [employee] = await db
+      .insert(employees)
+      .values({
+        organizationId: orgId,
+        lastName: "Muster",
+        firstName: "Anne",
+        legalSex: LegalSex.FEMALE,
+        bornOn: new Date("1990-01-01"),
+        nationality: "CH",
+        civilStatus: CivilStatus.SINGLE,
+        postalCode: "3000",
+        city: "Bern",
+        country: "CH",
+        language: "de",
+      })
+      .returning();
+    assertNonNullish(employee);
+
+    const employmentId = await insertEmployment({
+      db,
+      organizationId: orgId,
+      employeeId: employee.id,
+      startOn: new Date("2024-01-01"),
+      workingScheduleId: await workingScheduleIdOf(db, orgId),
+    });
+
+    const [position] = await db
+      .select()
+      .from(positions)
+      .where(eq(positions.employmentId, employmentId));
+    assertNonNullish(position);
+
+    const [payslip] = await db
+      .insert(payslips)
+      .values({
+        organizationId: orgId,
+        batchId: batch.id,
+        employmentId,
+        positionId: position.id,
+        ...june,
+        currency: "CHF",
+      })
+      .returning();
+    assertNonNullish(payslip);
+
+    return { batchId: batch.id, payslipId: payslip.id };
+  };
 
   const linkToInvoice = async ({
     journal,
@@ -222,6 +292,59 @@ describe("ledger/_helpers/journal-summaries", () => {
       );
 
       expect(summary?.movementJournal).toEqual({ movementId: movement.id, bankRelationId });
+    });
+
+    test("returns no batch or payslip journal for an entry that is not linked to payslips", async () => {
+      const journal = await insertTestJournal();
+
+      const [summary] = await db.transaction((tx) =>
+        loadJournalSummaries({ tx, journals: [journal] }),
+      );
+
+      expect(summary?.batchJournal).toBeNull();
+      expect(summary?.payslipJournal).toBeNull();
+    });
+
+    test("returns the batch and the type of an entry linked to a batch", async () => {
+      const journal = await insertTestJournal();
+      const { batchId } = await createPayslip();
+
+      await db.insert(batchJournalEntries).values({
+        organizationId: orgId,
+        batchId,
+        journalEntryId: journal.entry.id,
+        type: BatchJournalEntryType.ISSUE,
+      });
+
+      const [summary] = await db.transaction((tx) =>
+        loadJournalSummaries({ tx, journals: [journal] }),
+      );
+
+      expect(summary?.batchJournal).toEqual({ batchId, type: BatchJournalEntryType.ISSUE });
+      expect(summary?.payslipJournal).toBeNull();
+    });
+
+    test("returns the payslip, its batch and the type of an entry linked to a payslip", async () => {
+      const journal = await insertTestJournal();
+      const { batchId, payslipId } = await createPayslip();
+
+      await db.insert(payslipJournalEntries).values({
+        organizationId: orgId,
+        payslipId,
+        journalEntryId: journal.entry.id,
+        type: PayslipJournalEntryType.PAYMENT,
+      });
+
+      const [summary] = await db.transaction((tx) =>
+        loadJournalSummaries({ tx, journals: [journal] }),
+      );
+
+      expect(summary?.payslipJournal).toEqual({
+        payslipId,
+        batchId,
+        type: PayslipJournalEntryType.PAYMENT,
+      });
+      expect(summary?.batchJournal).toBeNull();
     });
 
     test("returns no VAT postings for an entry without VAT postings", async () => {

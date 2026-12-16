@@ -550,6 +550,8 @@
       "invoice": "Facture",
       "period": "Période",
       "movement": "Mouvement bancaire",
+      "batch": "Décomptes de salaire",
+      "payslip": "Décompte de salaire",
       "vat_rate": "Taux de TVA",
       "no_vat_rate": "Pas de taux de TVA",
       "vat_side": "TVA sur",
@@ -584,6 +586,12 @@
     "period_journal": {
       "opening": "Solde d'ouverture",
       "result": "Résultat de l'exercice"
+    },
+    "batch_journal": {
+      "issue": "Émission des décomptes"
+    },
+    "payslip_journal": {
+      "payment": "Paiement du décompte"
     }
   },
   "accounts": {
@@ -1233,10 +1241,10 @@
     "action": {
       "reconcile": "Rapprocher",
       "book": "Comptabiliser",
-      "book_payment": "Comptabiliser le paiement",
+      "book_payment": "Comptabiliser",
       "ignore": "Ignorer",
       "not_this_invoice": "Pas cette facture",
-      "not_this_payslip": "Pas ce décompte de salaire"
+      "not_this_payslip": "Pas ce décompte"
     },
     "state": {
       "booking": "Comptabilisation…",

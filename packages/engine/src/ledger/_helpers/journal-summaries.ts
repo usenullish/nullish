@@ -17,6 +17,9 @@ export const loadJournalSummaries = async ({
   const periodJournalTable = DbSchema.Ledger.PeriodJournal.PeriodJournalEntriesSchema;
   const movementJournalTable = DbSchema.Banking.MovementJournal.MovementJournalEntriesSchema;
   const movementsTable = DbSchema.Banking.Movements.MovementsSchema;
+  const batchJournalTable = DbSchema.Payroll.BatchJournal.BatchJournalEntriesSchema;
+  const payslipJournalTable = DbSchema.Payroll.PayslipJournal.PayslipJournalEntriesSchema;
+  const payslipsTable = DbSchema.Payroll.Payslips.PayslipsSchema;
   const postingManualVatPostingsTable =
     DbSchema.Ledger.PostingManualVatPostings.PostingManualVatPostingsSchema;
   const postingsTable = DbSchema.Ledger.Journal.PostingsSchema;
@@ -69,6 +72,37 @@ export const loadJournalSummaries = async ({
     ]),
   );
 
+  const batchJournals = await tx
+    .select({
+      journalEntryId: batchJournalTable.journalEntryId,
+      batchId: batchJournalTable.batchId,
+      type: batchJournalTable.type,
+    })
+    .from(batchJournalTable)
+    .where(inArray(batchJournalTable.journalEntryId, journalEntryIds));
+
+  const batchJournalByEntryId = new Map(
+    batchJournals.map(({ journalEntryId, ...batchJournal }) => [journalEntryId, batchJournal]),
+  );
+
+  const payslipJournals = await tx
+    .select({
+      journalEntryId: payslipJournalTable.journalEntryId,
+      payslipId: payslipJournalTable.payslipId,
+      batchId: payslipsTable.batchId,
+      type: payslipJournalTable.type,
+    })
+    .from(payslipJournalTable)
+    .innerJoin(payslipsTable, eq(payslipsTable.id, payslipJournalTable.payslipId))
+    .where(inArray(payslipJournalTable.journalEntryId, journalEntryIds));
+
+  const payslipJournalByEntryId = new Map(
+    payslipJournals.map(({ journalEntryId, ...payslipJournal }) => [
+      journalEntryId,
+      payslipJournal,
+    ]),
+  );
+
   const vatPostings = await tx
     .select({
       journalEntryId: postingsTable.journalEntryId,
@@ -95,6 +129,8 @@ export const loadJournalSummaries = async ({
       invoiceJournal: invoiceJournalByEntryId.get(entry.id) ?? null,
       periodJournal: periodJournalByEntryId.get(entry.id) ?? null,
       movementJournal: movementJournalByEntryId.get(entry.id) ?? null,
+      batchJournal: batchJournalByEntryId.get(entry.id) ?? null,
+      payslipJournal: payslipJournalByEntryId.get(entry.id) ?? null,
       vatPostings: vatPostings
         .filter(({ journalEntryId }) => journalEntryId === entry.id)
         .map(({ postingId, vatPostingId }) => ({ postingId, vatPostingId })),

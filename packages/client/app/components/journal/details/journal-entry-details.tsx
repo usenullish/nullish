@@ -8,6 +8,8 @@ import { Badge } from "~/ui/components/badge";
 import { InvoiceJournalBadge } from "~/components/journal/invoice-journal-badge";
 import { PeriodJournalBadge } from "~/components/journal/period-journal-badge";
 import { MovementJournalBadge } from "~/components/journal/movement-journal-badge";
+import { BatchJournalBadge } from "~/components/journal/batch-journal-badge";
+import { PayslipJournalBadge } from "~/components/journal/payslip-journal-badge";
 import { useOrganization } from "~/context/contexts/organization.context";
 import { AccountingPath } from "~/navigation";
 import { useFormatDate } from "~/kit/format/date.hooks";
@@ -22,12 +24,16 @@ export const JournalEntryDetails = ({
   invoiceJournal,
   periodJournal,
   movementJournal,
+  batchJournal,
+  payslipJournal,
 }: {
   entry: Api["JournalSummaries"]["Client"]["JournalSummary"]["entry"];
   postings: Api["JournalSummaries"]["Client"]["JournalSummary"]["postings"];
   invoiceJournal: Api["JournalSummaries"]["Client"]["JournalSummary"]["invoiceJournal"];
   periodJournal: Api["JournalSummaries"]["Client"]["JournalSummary"]["periodJournal"];
   movementJournal: Api["JournalSummaries"]["Client"]["JournalSummary"]["movementJournal"];
+  batchJournal: Api["JournalSummaries"]["Client"]["JournalSummary"]["batchJournal"];
+  payslipJournal: Api["JournalSummaries"]["Client"]["JournalSummary"]["payslipJournal"];
 }) => {
   const { i18n } = useI18n();
   const formatDate = useFormatDate();
@@ -65,6 +71,16 @@ export const JournalEntryDetails = ({
       ),
     },
     {
+      label: i18n.journal.label.batch,
+      value: isNullish(batchJournal) ? null : <BatchJournalBadge batchJournal={batchJournal} />,
+    },
+    {
+      label: i18n.journal.label.payslip,
+      value: isNullish(payslipJournal) ? null : (
+        <PayslipJournalBadge payslipJournal={payslipJournal} />
+      ),
+    },
+    {
       label: i18n.journal.label.origin,
       value: entry.migrated ? <Badge variant="outline">{i18n.journal.text.migrated}</Badge> : null,
     },
@@ -74,56 +90,60 @@ export const JournalEntryDetails = ({
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-end gap-2">
         <WriteGuard>
-          {isNullish(invoiceJournal) && isNullish(periodJournal) && !entry.migrated && (
-            <>
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  variant="outline"
-                  nativeButton={false}
-                  render={
-                    <Link
-                      to={AccountingPath.create({ organizationId: organization.id }).to({
-                        path: `/journal/${entry.id}/edit`,
-                      })}
-                    />
-                  }
-                >
-                  {i18n.core.action.edit}
-                </Button>
+          {isNullish(invoiceJournal) &&
+            isNullish(periodJournal) &&
+            isNullish(batchJournal) &&
+            isNullish(payslipJournal) &&
+            !entry.migrated && (
+              <>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    variant="outline"
+                    nativeButton={false}
+                    render={
+                      <Link
+                        to={AccountingPath.create({ organizationId: organization.id }).to({
+                          path: `/journal/${entry.id}/edit`,
+                        })}
+                      />
+                    }
+                  >
+                    {i18n.core.action.edit}
+                  </Button>
 
-                <Button
-                  variant="outline"
-                  nativeButton={false}
-                  render={
-                    <Link
-                      to={AccountingPath.create({ organizationId: organization.id }).to({
-                        path: `/journal/${entry.id}/duplicate`,
-                      })}
-                    />
-                  }
-                >
-                  {i18n.journal.action.duplicate}
-                </Button>
+                  <Button
+                    variant="outline"
+                    nativeButton={false}
+                    render={
+                      <Link
+                        to={AccountingPath.create({ organizationId: organization.id }).to({
+                          path: `/journal/${entry.id}/duplicate`,
+                        })}
+                      />
+                    }
+                  >
+                    {i18n.journal.action.duplicate}
+                  </Button>
 
-                <Button variant="outline" onClick={() => setDeleteOpen(true)}>
-                  {i18n.core.action.delete}
-                </Button>
-              </div>
+                  <Button variant="outline" onClick={() => setDeleteOpen(true)}>
+                    {i18n.core.action.delete}
+                  </Button>
+                </div>
 
-              <DeleteJournalEntry
-                entry={entry}
-                open={deleteOpen}
-                onOpenChange={setDeleteOpen}
-                onDeleted={async () => {
-                  await navigate(
-                    AccountingPath.create({ organizationId: organization.id }).to({
-                      path: "/journal",
-                    }),
-                  );
-                }}
-              />
-            </>
-          )}
+                <DeleteJournalEntry
+                  entry={entry}
+                  open={deleteOpen}
+                  onOpenChange={setDeleteOpen}
+                  onDeleted={async () => {
+                    await navigate(
+                      AccountingPath.create({ organizationId: organization.id }).to({
+                        path: "/journal",
+                      }),
+                    );
+                  }}
+                />
+              </>
+            )}
         </WriteGuard>
       </div>
 
