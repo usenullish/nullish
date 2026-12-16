@@ -1963,13 +1963,20 @@ const I18nPayslipsSchema = z.strictObject({
     details: z.string(),
     delete_payslip_title: z.string(),
     delete_payslip_description: z.string(),
+    finalizing: z.string(),
+    finalize_failed: z.string(),
+    finalized: z.string(),
+    finalize_title: z.string(),
+    to_issue: z.string(),
+    to_pay: z.string(),
   }),
   action: z.strictObject({
     create: z.string(),
     add_missing: z.string(),
     add_missing_payslips: z.string(),
+    finalize: z.string(),
   }),
-  state: z.strictObject({ creating: z.string() }),
+  state: z.strictObject({ creating: z.string(), finalizing: z.string() }),
   toast: z.strictObject({
     create_error: z.string(),
     batch_error: z.string(),
@@ -1977,6 +1984,7 @@ const I18nPayslipsSchema = z.strictObject({
     delete_error: z.string(),
     delete_payslip_success: z.string(),
     delete_payslip_error: z.string(),
+    finalize_error: z.string(),
   }),
   label: z.strictObject({
     month: z.string(),
@@ -1994,6 +2002,7 @@ const I18nPayslipsSchema = z.strictObject({
     rates: z.string(),
     processing: z.string(),
     result: z.string(),
+    finalization: z.string(),
   }),
 });
 

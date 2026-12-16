@@ -60,7 +60,7 @@ export const BatchesTable = ({
                 <Amount amount={totals.toPay} currencyCode={baseCurrency} />
               </TableCell>
               <TableCell className="w-px">
-                <BatchActions batch={batch} />
+                <BatchActions batch={batch} payslips={payslips} />
               </TableCell>
             </TableRow>
           ))

@@ -10,7 +10,10 @@ import { PayrollPath } from "~/navigation";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
 
-export const BatchActions = ({ batch }: { batch: Api["Batches"]["Client"]["Batch"] }) => {
+export const BatchActions = ({
+  batch,
+  payslips,
+}: Pick<Api["BatchSummaries"]["Client"]["BatchSummary"], "batch" | "payslips">) => {
   const { i18n } = useI18n();
   const organization = useOrganization();
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -33,6 +36,19 @@ export const BatchActions = ({ batch }: { batch: Api["Batches"]["Client"]["Batch
           </DropdownMenuItem>
           {batch.status === BatchStatus.OPEN && (
             <WriteGuard>
+              {payslips.drafts > 0 && (
+                <DropdownMenuItem
+                  render={
+                    <Link
+                      to={PayrollPath.create({ organizationId: organization.id }).to({
+                        path: `/payslips/${batch.id}/finalize`,
+                      })}
+                    />
+                  }
+                >
+                  {i18n.payslips.action.finalize}
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem
                 render={
                   <Link
