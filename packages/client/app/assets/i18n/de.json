@@ -2193,17 +2193,20 @@
       "finalized": "Erledigt, die Lohnabrechnungen sind abgeschlossen",
       "finalize_title": "Bereit, {month} abzuschliessen?",
       "to_issue": "{count} auszustellen",
-      "to_pay": "auszuzahlen"
+      "to_pay": "auszuzahlen",
+      "pay_title": "Lohnabrechnung bezahlen"
     },
     "action": {
       "create": "Lohnabrechnungen erstellen",
       "add_missing": "Fehlende hinzufügen",
       "add_missing_payslips": "Fehlende Lohnabrechnungen hinzufügen",
-      "finalize": "Abschliessen"
+      "finalize": "Abschliessen",
+      "pay": "Bezahlen"
     },
     "state": {
       "creating": "Wird erstellt…",
-      "finalizing": "Wird abgeschlossen…"
+      "finalizing": "Wird abgeschlossen…",
+      "paying": "Wird bezahlt…"
     },
     "toast": {
       "create_error": "Die Lohnabrechnungen konnten nicht erstellt werden.",
@@ -2212,7 +2215,8 @@
       "delete_error": "Der Monat konnte nicht gelöscht werden.",
       "delete_payslip_success": "Die Lohnabrechnung wurde gelöscht.",
       "delete_payslip_error": "Die Lohnabrechnung konnte nicht gelöscht werden.",
-      "finalize_error": "Der Monat konnte nicht abgeschlossen werden."
+      "finalize_error": "Der Monat konnte nicht abgeschlossen werden.",
+      "pay_error": "Die Zahlung konnte nicht erfasst werden."
     },
     "label": {
       "month": "Monat",
@@ -2222,7 +2226,9 @@
       "gross": "Brutto",
       "payslips": "Lohnabrechnungen",
       "drafts": "Entwürfe",
-      "year": "Jahr"
+      "year": "Jahr",
+      "bank_relation": "Bankkonto",
+      "no_bank_relation": "Kein Bankkonto"
     },
     "status": {
       "draft": "Entwurf",

@@ -2193,17 +2193,20 @@
       "finalized": "Fatto, le buste paga sono finalizzate",
       "finalize_title": "Chiudiamo {month}?",
       "to_issue": "{count} da emettere",
-      "to_pay": "da pagare"
+      "to_pay": "da pagare",
+      "pay_title": "Paga la busta paga"
     },
     "action": {
       "create": "Genera le buste paga",
       "add_missing": "Aggiungi mancanti",
       "add_missing_payslips": "Aggiungi le buste paga mancanti",
-      "finalize": "Finalizza"
+      "finalize": "Finalizza",
+      "pay": "Paga"
     },
     "state": {
       "creating": "Generazione…",
-      "finalizing": "Finalizzazione…"
+      "finalizing": "Finalizzazione…",
+      "paying": "Pagamento…"
     },
     "toast": {
       "create_error": "Non è stato possibile generare le buste paga.",
@@ -2212,7 +2215,8 @@
       "delete_error": "Non è stato possibile eliminare il mese.",
       "delete_payslip_success": "La busta paga è stata eliminata.",
       "delete_payslip_error": "Non è stato possibile eliminare la busta paga.",
-      "finalize_error": "Non è stato possibile finalizzare il mese."
+      "finalize_error": "Non è stato possibile finalizzare il mese.",
+      "pay_error": "Impossibile registrare il pagamento."
     },
     "label": {
       "month": "Mese",
@@ -2222,7 +2226,9 @@
       "gross": "Lordo",
       "payslips": "Buste paga",
       "drafts": "Bozze",
-      "year": "Anno"
+      "year": "Anno",
+      "bank_relation": "Conto bancario",
+      "no_bank_relation": "Nessun conto bancario"
     },
     "status": {
       "draft": "Bozza",

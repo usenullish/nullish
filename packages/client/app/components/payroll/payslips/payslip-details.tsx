@@ -1,6 +1,9 @@
 import type { Api } from "@usenullish/nullish-schema/server";
 import { PayslipStatus } from "@usenullish/nullish-schema/db";
+import { Link } from "react-router";
 import { Badge } from "~/ui/components/badge";
+import { Button } from "~/ui/components/button";
+import { WriteGuard } from "~/components/auth/guards/write-guard";
 import { Amount } from "~/components/core/amount";
 import { useAccountingSettings } from "~/context/contexts/accounting-settings.context";
 import { useFormatDate } from "~/kit/format/date.hooks";
@@ -8,8 +11,10 @@ import { useI18n } from "~/kit/i18n/i18n.context";
 
 export const PayslipDetails = ({
   payslipSummary: { payslip, employee, aggregates },
+  payslipPath,
 }: {
   payslipSummary: Api["PayslipSummaries"]["Client"]["PayslipSummary"];
+  payslipPath: string;
 }) => {
   const { i18n } = useI18n();
   const formatDate = useFormatDate();
@@ -40,13 +45,23 @@ export const PayslipDetails = ({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-2">
-        <h1 className="text-xs font-medium">
-          {employee.firstName} {employee.lastName}
-        </h1>
-        <Badge variant={payslip.status === PayslipStatus.DRAFT ? "outline" : "secondary"}>
-          {i18n.payslips.status[payslip.status]}
-        </Badge>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <h1 className="text-xs font-medium">
+            {employee.firstName} {employee.lastName}
+          </h1>
+          <Badge variant={payslip.status === PayslipStatus.DRAFT ? "outline" : "secondary"}>
+            {i18n.payslips.status[payslip.status]}
+          </Badge>
+        </div>
+
+        {payslip.status === PayslipStatus.ISSUED && (
+          <WriteGuard>
+            <Button nativeButton={false} render={<Link to={`${payslipPath}/pay`} />}>
+              {i18n.payslips.action.pay}
+            </Button>
+          </WriteGuard>
+        )}
       </div>
 
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-xs">

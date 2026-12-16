@@ -35,6 +35,21 @@ export const PayslipActions = ({
           >
             {i18n.core.action.open}
           </DropdownMenuItem>
+          {payslip.status === PayslipStatus.ISSUED && (
+            <WriteGuard>
+              <DropdownMenuItem
+                render={
+                  <Link
+                    to={PayrollPath.create({ organizationId: organization.id }).to({
+                      path: `/payslips/${payslip.batchId}/${payslip.id}/pay`,
+                    })}
+                  />
+                }
+              >
+                {i18n.payslips.action.pay}
+              </DropdownMenuItem>
+            </WriteGuard>
+          )}
           {payslip.status === PayslipStatus.DRAFT && (
             <WriteGuard>
               <DropdownMenuItem onClick={() => setDeleteOpen(true)}>
