@@ -173,6 +173,8 @@ const EXPECTED_TOOLS = [
   "generate_payslips",
   "add_missing_payslips",
   "get_generate_payslips_job",
+  "issue_payslips",
+  "get_issue_payslips_job",
   "list_batch_summaries",
   "get_batch_summary",
   "list_payslip_summaries",
@@ -392,7 +394,7 @@ describe("mcp", () => {
       expect(readOnly).toEqual(expected);
     });
 
-    test("annotates the updates, the deletions, the invoice lifecycle and the bank movement actions as destructive", async () => {
+    test("annotates the updates, the deletions, the invoice lifecycle, the bank movement actions and the payslips issuing as destructive", async () => {
       const {
         result: { tools },
       } = await request<ToolsListResponse>({ method: "tools/list" });
@@ -412,6 +414,7 @@ describe("mcp", () => {
         "close_period",
         "reconcile_bank_movement",
         "ignore_bank_movement",
+        "issue_payslips",
       ].toSorted();
 
       expect(destructive).toEqual(expected);

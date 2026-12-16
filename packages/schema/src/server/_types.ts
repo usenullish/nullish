@@ -1759,6 +1759,20 @@ interface Api {
       >;
     };
   };
+  BatchesIssue: {
+    Server: {
+      IssuePayslipsResponse: z.input<typeof ApiSchema.BatchesIssue.IssuePayslipsResponseSchema>;
+      IssuePayslipsJobStateResponse: z.input<
+        typeof ApiSchema.BatchesIssue.IssuePayslipsJobStateResponseSchema
+      >;
+    };
+    Client: {
+      IssuePayslipsResponse: z.infer<typeof ApiSchema.BatchesIssue.IssuePayslipsResponseSchema>;
+      IssuePayslipsJobStateResponse: z.infer<
+        typeof ApiSchema.BatchesIssue.IssuePayslipsJobStateResponseSchema
+      >;
+    };
+  };
   MigrationsRun: {
     Server: {
       RunMigrationResponse: z.input<typeof ApiSchema.MigrationsRun.RunMigrationResponseSchema>;
