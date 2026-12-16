@@ -5,10 +5,17 @@ import * as pg from "drizzle-orm/pg-core";
 import { auditFields } from "../_audit";
 import { organizationPolicies } from "../_policies";
 import { employeeIdCascadeReference } from "./employees";
+import { SalaryCertificateStatus } from "../../constants/salary-certificates";
+
+export const salaryCertificateStatus = PayrollSchema.enum(
+  "salary_certificate_status",
+  SalaryCertificateStatus,
+);
 
 /**
- * The salary certificate of an employee for a year, covering all their employments of the year.
- * Its amounts are summed from the issued payslips of the year by the box of their wage types, its
+ * The salary certificate of an employee for a year, covering all their employments of the year,
+ * created as a draft when their first payslip of the year is issued and issued once the year is
+ * complete (on demand). Its amounts are summed from the issued payslips of the year by the box of their wage types, its
  * period runs from the first entry to the last exit of the year.
  * @see Wegleitung zum Ausfüllen des Lohnausweises bzw. der Rentenbescheinigung, Rz 7 and 8
  */
@@ -19,6 +26,7 @@ export const SalaryCertificatesSchema = PayrollSchema.table(
     organizationId: organizationIdReference(),
     employeeId: employeeIdCascadeReference(),
     year: pg.integer().notNull(),
+    status: salaryCertificateStatus().notNull().default(SalaryCertificateStatus.DRAFT),
     ...auditFields(),
   },
   (table) => [
