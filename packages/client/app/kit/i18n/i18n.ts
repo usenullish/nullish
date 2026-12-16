@@ -2025,6 +2025,20 @@ const I18nPayslipsSchema = z.strictObject({
   }),
 });
 
+const I18nSalary_certificatesSchema = z.strictObject({
+  text: z.strictObject({ tab: z.string(), empty: z.string(), edit: z.string() }),
+  label: z.strictObject({
+    year: z.string(),
+    free_transport: z.string(),
+    canteen_meals: z.string(),
+    standard_expenses: z.string(),
+    fringe_benefits: z.string(),
+    remarks: z.string(),
+  }),
+  status: z.strictObject({ draft: z.string(), issued: z.string() }),
+  toast: z.strictObject({ update_error: z.string() }),
+});
+
 export const I18nSchema = z.strictObject({
   core: I18nCoreSchema,
   auth: I18nAuthSchema,
@@ -2072,6 +2086,7 @@ export const I18nSchema = z.strictObject({
   exemptions: I18nExemptionsSchema,
   payslip_contributions: I18nPayslip_contributionsSchema,
   payslips: I18nPayslipsSchema,
+  salary_certificates: I18nSalary_certificatesSchema,
 });
 
 export type I18n = z.infer<typeof I18nSchema>;

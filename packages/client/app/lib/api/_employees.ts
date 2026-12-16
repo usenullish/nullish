@@ -45,3 +45,7 @@ export interface ApiExemptionWaiversGetByIdArgs {
 export interface ApiEmploymentsGetByIdArgs {
   id: NonNullable<Api["Employments"]["Client"]["GetEmploymentResponse"]["employment"]>["id"];
 }
+
+export interface ApiSalaryCertificateAttributesGetByIdArgs {
+  id: Api["SalaryCertificateAttributes"]["Client"]["SalaryCertificateAttributes"]["id"];
+}

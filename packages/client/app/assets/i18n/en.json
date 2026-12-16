@@ -2260,5 +2260,27 @@
       "payment": "Payment",
       "booking": "Booking"
     }
+  },
+  "salary_certificates": {
+    "text": {
+      "tab": "Certificates",
+      "empty": "No certificates.",
+      "edit": "Edit certificate"
+    },
+    "label": {
+      "year": "Year",
+      "free_transport": "F · Free transport between home and work",
+      "canteen_meals": "G · Canteen meals or lunch checks",
+      "standard_expenses": "13.1.1 · Standard expenses approved by the canton",
+      "fringe_benefits": "14 · Other fringe benefits",
+      "remarks": "15 · Remarks"
+    },
+    "status": {
+      "draft": "Draft",
+      "issued": "Issued"
+    },
+    "toast": {
+      "update_error": "The certificate could not be saved."
+    }
   }
 }

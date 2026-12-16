@@ -44,6 +44,11 @@ export const EmployeeTabs = () => {
       path: path.toEmployee({ employeeId, path: "/exemptions" }),
       label: i18n.exemptions.text.tab,
     },
+    {
+      key: "certificates",
+      path: path.toEmployee({ employeeId, path: "/certificates" }),
+      label: i18n.salary_certificates.text.tab,
+    },
   ];
 
   return (
