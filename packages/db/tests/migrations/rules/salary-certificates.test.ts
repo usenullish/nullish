@@ -559,26 +559,53 @@ describe("salary certificates", () => {
     });
   });
 
-  describe("check_salary_certificate_deletable_only_if_draft", () => {
-    const deleteCertificate = async () =>
+  describe("check_salary_certificate_deletable", () => {
+    const deleteCertificate = async (year = 2026) =>
       db
         .delete(salaryCertificates)
-        .where(eq(salaryCertificates.id, (await certificateOf()).id))
+        .where(eq(salaryCertificates.id, (await certificateOf(year)).id))
         .returning()
         .catch((e: unknown) => e);
 
-    test("deletes a draft certificate with its attributes", async () => {
-      await issueJanuary();
-      const { id } = await certificateOf();
+    const attributesRowsOf = (salaryCertificateId: string) =>
+      db
+        .select()
+        .from(salaryCertificateAttributes)
+        .where(eq(salaryCertificateAttributes.salaryCertificateId, salaryCertificateId));
+
+    test("deletes a draft certificate without issued payslip with its attributes", async () => {
+      const [certificate] = await insertCertificate({});
+      assertNonNullish(certificate);
+      await db
+        .insert(salaryCertificateAttributes)
+        .values({ organizationId, salaryCertificateId: certificate.id });
 
       await deleteCertificate();
 
-      const attributes = await db
-        .select()
-        .from(salaryCertificateAttributes)
-        .where(eq(salaryCertificateAttributes.salaryCertificateId, id));
+      expect(await certificatesOf()).toEqual([]);
+      expect(await attributesRowsOf(certificate.id)).toEqual([]);
+    });
 
-      expect(attributes).toEqual([]);
+    test("deletes a draft certificate with only a draft payslip in the year", async () => {
+      await insertCertificate({});
+      await createPayslip(db, organizationId, employmentId);
+
+      expect(await deleteCertificate()).toEqual([expect.objectContaining({ year: 2026 })]);
+    });
+
+    test("deletes a draft certificate with issued payslips in another year only", async () => {
+      await issueDecember();
+      await insertCertificate({ year: 2027 });
+
+      expect(await deleteCertificate(2027)).toEqual([expect.objectContaining({ year: 2027 })]);
+    });
+
+    test("rejects the deletion of a draft certificate with an issued payslip in the year", async () => {
+      await issueJanuary();
+
+      expect(causeMessage(await deleteCertificate())).toContain(
+        "cannot be deleted while its employee has issued payslips in the year",
+      );
     });
 
     test("rejects the deletion of an issued certificate", async () => {
