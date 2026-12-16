@@ -50,3 +50,12 @@ export const UpdateInsurancesResultSchema = z.strictObject({
     RecordsSchema.Payroll.EmploymentContributionsSchema.SelectEmploymentContributionsSchema,
   ),
 });
+
+export const PayPayslipArgsSchema = z.strictObject({
+  validOn: z.date().nullable(),
+  bankRelationId: RecordsSchema.Core.BankSchema.SelectBankRelationsSchema.shape.id
+    .nullish()
+    .describe(
+      "The bank relation the salary was paid from, one of the organization of the payslip. Without it, the payment is booked on the bank_account system account",
+    ),
+});
