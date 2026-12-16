@@ -788,16 +788,33 @@ describe("salary certificates", () => {
     });
 
     test("rejects a payslip of another employment of the employee in the year", async () => {
-      const otherEmploymentId = await createEmployment(db, organizationId, employeeId, {
-        startOn: new Date("2026-06-01"),
+      const otherEmployeeId = await createEmployee(db, organizationId);
+      await db
+        .update(employees)
+        .set({ socialInsuranceNumber: "756.9876.5432.10" })
+        .where(eq(employees.id, otherEmployeeId));
+      const firstEmploymentId = await createEmployment(db, organizationId, otherEmployeeId, {
+        startOn: new Date("2026-01-01"),
+        endOn: new Date("2026-03-31"),
       });
+      const reentryEmploymentId = await createEmployment(db, organizationId, otherEmployeeId, {
+        startOn: new Date("2026-09-01"),
+      });
+      await issuePayslip({
+        startOn: new Date("2026-12-01"),
+        endOn: new Date("2026-12-31"),
+        payslipEmploymentId: reentryEmploymentId,
+      });
+      const [certificate] = await certificatesOf(otherEmployeeId);
+      assertNonNullish(certificate);
+      await issueCertificate(certificate.id);
 
       expect(
         causeMessage(
           await createPayslipIn({
-            startOn: new Date("2026-06-01"),
-            endOn: new Date("2026-06-30"),
-            payslipEmploymentId: otherEmploymentId,
+            startOn: new Date("2026-03-01"),
+            endOn: new Date("2026-03-31"),
+            payslipEmploymentId: firstEmploymentId,
           }),
         ),
       ).toContain("falls in a year whose salary certificate is issued");
