@@ -90,11 +90,13 @@ export class DbCollectionMovementSummaries extends DbUserContext {
         const data = movements.map((movement) => {
           const paymentReference = paymentReferencesByMovement.get(movement.id);
 
+          const invoiceSummary = isNullish(paymentReference)
+            ? undefined
+            : invoices.get(paymentReference);
+
           return CompositesSchema.MovementSummariesSchema.SelectMovementSummariesSchema.parse({
             movement,
-            suggestedInvoice: isNullish(paymentReference)
-              ? null
-              : (invoices.get(paymentReference) ?? null),
+            suggestion: isNullish(invoiceSummary) ? null : { type: "invoice", invoiceSummary },
           });
         });
 

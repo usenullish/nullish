@@ -200,11 +200,14 @@ export const encodeLineSummaryResponse = (lineSummary: Composites["LineSummaries
 
 export const encodeBankMovementSummaryResponse = ({
   movement,
-  suggestedInvoice,
+  suggestion,
 }: Composites["MovementSummaries"]["Select"]) => ({
   movement: encodeBankMovementResponse(movement),
-  suggestedInvoice: nonNullish(suggestedInvoice)
-    ? encodeInvoiceSummaryResponse(suggestedInvoice)
+  suggestion: nonNullish(suggestion)
+    ? {
+        type: suggestion.type,
+        invoiceSummary: encodeInvoiceSummaryResponse(suggestion.invoiceSummary),
+      }
     : null,
 });
 

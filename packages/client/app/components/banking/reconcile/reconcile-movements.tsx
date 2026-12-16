@@ -1,7 +1,7 @@
 import { startTransition, useEffect, useState, ViewTransition } from "react";
 import { useNavigate, useRevalidator, useSearchParams } from "react-router";
 import type { Api } from "@usenullish/nullish-schema/server";
-import { isNullish, nonNullish } from "@usenullish/nullish-common";
+import { isNullish } from "@usenullish/nullish-common";
 import { useOrganization } from "~/context/contexts/organization.context";
 import { useListQueryParams } from "~/context/hooks/list-query.hooks";
 import { MovementInvoiceCard } from "~/components/banking/reconcile/movement-invoice-card";
@@ -15,8 +15,13 @@ type VatMethod = Api["VatMethods"]["Client"]["VatMethod"];
 type Period = Api["Periods"]["Client"]["Period"];
 type BankMovementId = BankMovementSummary["movement"]["id"];
 
+type InvoiceSuggestion = Extract<
+  NonNullable<BankMovementSummary["suggestion"]>,
+  { type: "invoice" }
+>;
+
 type WithSuggestedInvoice = BankMovementSummary & {
-  suggestedInvoice: NonNullable<BankMovementSummary["suggestedInvoice"]>;
+  suggestion: InvoiceSuggestion;
 };
 
 export const ReconcileMovements = ({
@@ -46,11 +51,11 @@ export const ReconcileMovements = ({
 
   const withSuggestedInvoice = remaining.filter(
     (summary): summary is WithSuggestedInvoice =>
-      nonNullish(summary.suggestedInvoice) && !rejectedIds.has(summary.movement.id),
+      summary.suggestion?.type === "invoice" && !rejectedIds.has(summary.movement.id),
   );
 
   const toBookOnAccount = remaining.filter(
-    ({ movement, suggestedInvoice }) => isNullish(suggestedInvoice) || rejectedIds.has(movement.id),
+    ({ movement, suggestion }) => isNullish(suggestion) || rejectedIds.has(movement.id),
   );
 
   const movementsPath = BankingPath.create({ organizationId: organization.id }).to({
@@ -100,11 +105,11 @@ export const ReconcileMovements = ({
         <section className="flex flex-col gap-4">
           <h2 className="text-xs font-medium">{i18n.bank_movements.text.matched_title}</h2>
 
-          {withSuggestedInvoice.map(({ movement, suggestedInvoice }) => (
+          {withSuggestedInvoice.map(({ movement, suggestion }) => (
             <ViewTransition key={movement.id} name={`movement-${movement.id}`}>
               <MovementInvoiceCard
                 movement={movement}
-                invoiceSummary={suggestedInvoice}
+                invoiceSummary={suggestion.invoiceSummary}
                 onDone={markDone}
                 onRejectSuggestion={rejectSuggestion}
               />
