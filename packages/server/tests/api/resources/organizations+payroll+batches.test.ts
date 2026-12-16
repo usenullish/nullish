@@ -64,7 +64,7 @@ describe("organization payroll batches", () => {
 
   testDelete(item);
 
-  test("creates an open batch", async () => {
+  test("creates a draft batch", async () => {
     const response = await context.request({
       path: childPath(context.organizationId),
       method: "POST",
@@ -76,7 +76,7 @@ describe("organization payroll batches", () => {
 
     const { batch } = ApiSchema.Batches.CreateBatchResponseSchema.parse(await response.json());
 
-    expect(batch.status).toBe(BatchStatus.OPEN);
+    expect(batch.status).toBe(BatchStatus.DRAFT);
     expect(batch.startOn).toBeInstanceOf(Date);
   });
 

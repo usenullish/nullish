@@ -24,7 +24,7 @@ describe("organization payroll batch summaries", () => {
 
   const createBatch = async ({
     month,
-    status = BatchStatus.OPEN,
+    status = BatchStatus.DRAFT,
   }: {
     month: { startOn: string; endOn: string };
     status?: BatchStatus;
@@ -42,14 +42,14 @@ describe("organization payroll batch summaries", () => {
     return row.id;
   };
 
-  const seed = async (): Promise<{ openId: string; closedId: string }> => {
-    const closedId = await createBatch({
+  const seed = async (): Promise<{ draftId: string; issuedId: string }> => {
+    const issuedId = await createBatch({
       month: { startOn: "2026-02-01", endOn: "2026-02-28" },
-      status: BatchStatus.CLOSED,
+      status: BatchStatus.ISSUED,
     });
-    const openId = await createBatch({ month: { startOn: "2026-03-01", endOn: "2026-03-31" } });
+    const draftId = await createBatch({ month: { startOn: "2026-03-01", endOn: "2026-03-31" } });
 
-    return { openId, closedId };
+    return { draftId, issuedId };
   };
 
   const listIds = async (query: string): Promise<string[]> => {
@@ -74,7 +74,7 @@ describe("organization payroll batch summaries", () => {
   });
 
   test("lists the batches of the organization with their totals, decoded", async () => {
-    const { openId, closedId } = await seed();
+    const { draftId, issuedId } = await seed();
 
     const response = await context.request({
       path: path({ organizationId: context.organizationId }),
@@ -85,7 +85,7 @@ describe("organization payroll batch summaries", () => {
 
     const { data } = schema.parse(await response.json());
 
-    expect(data.map(({ batch: { id } }) => id)).toEqual([closedId, openId]);
+    expect(data.map(({ batch: { id } }) => id)).toEqual([issuedId, draftId]);
 
     const [summary] = data;
 
@@ -95,16 +95,16 @@ describe("organization payroll batch summaries", () => {
     expect(summary?.totals).toEqual({ gross: 0n, toPay: 0n });
   });
 
-  test("filters the open batches", async () => {
-    const { openId } = await seed();
+  test("filters the draft batches", async () => {
+    const { draftId } = await seed();
 
-    expect(await listIds(`${LIST_QUERY}&status=open`)).toEqual([openId]);
+    expect(await listIds(`${LIST_QUERY}&status=draft`)).toEqual([draftId]);
   });
 
-  test("filters the closed batches", async () => {
-    const { closedId } = await seed();
+  test("filters the issued batches", async () => {
+    const { issuedId } = await seed();
 
-    expect(await listIds(`${LIST_QUERY}&status=closed`)).toEqual([closedId]);
+    expect(await listIds(`${LIST_QUERY}&status=issued`)).toEqual([issuedId]);
   });
 
   test("lists nothing for an organization without batches", async () => {
