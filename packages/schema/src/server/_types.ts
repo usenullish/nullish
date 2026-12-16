@@ -1617,6 +1617,46 @@ interface Api {
       >;
     };
   };
+  SalaryCertificateSummaries: {
+    Server: {
+      GetSalaryCertificateSummariesResponse: z.input<
+        typeof ApiSchema.SalaryCertificateSummaries.GetSalaryCertificateSummariesResponseSchema
+      >;
+    };
+    Client: {
+      SalaryCertificateSummary: z.infer<
+        typeof ApiSchema.SalaryCertificateSummaries.SalaryCertificateSummarySchema
+      >;
+      GetSalaryCertificateSummariesResponse: z.infer<
+        typeof ApiSchema.SalaryCertificateSummaries.GetSalaryCertificateSummariesResponseSchema
+      >;
+    };
+  };
+  SalaryCertificateAttributes: {
+    Server: {
+      GetSalaryCertificateAttributesResponse: z.input<
+        typeof ApiSchema.SalaryCertificateAttributes.GetSalaryCertificateAttributesResponseSchema
+      >;
+      UpdateSalaryCertificateAttributesRequest: typeof ApiSchema.SalaryCertificateAttributes.UpdateSalaryCertificateAttributesRequestSchema;
+      UpdateSalaryCertificateAttributesResponse: z.input<
+        typeof ApiSchema.SalaryCertificateAttributes.UpdateSalaryCertificateAttributesResponseSchema
+      >;
+    };
+    Client: {
+      SalaryCertificateAttributes: z.infer<
+        typeof ApiSchema.SalaryCertificateAttributes.SalaryCertificateAttributesResponseSchema
+      >;
+      GetSalaryCertificateAttributesResponse: z.infer<
+        typeof ApiSchema.SalaryCertificateAttributes.GetSalaryCertificateAttributesResponseSchema
+      >;
+      UpdateSalaryCertificateAttributesBody: z.infer<
+        typeof ApiSchema.SalaryCertificateAttributes.UpdateSalaryCertificateAttributesRequestSchema
+      >;
+      UpdateSalaryCertificateAttributesResponse: z.infer<
+        typeof ApiSchema.SalaryCertificateAttributes.UpdateSalaryCertificateAttributesResponseSchema
+      >;
+    };
+  };
   PayslipLines: {
     Server: {
       GetPayslipLinesResponse: z.input<typeof ApiSchema.PayslipLines.GetPayslipLinesResponseSchema>;
