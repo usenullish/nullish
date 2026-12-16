@@ -54,6 +54,7 @@ import * as PayslipJournalSchema from "./schemas/payroll/payslip-journal";
 import * as PayslipAggregatesSchema from "./schemas/payroll/payslip-aggregates";
 import * as EmploymentContributionsSchema from "./schemas/payroll/employment-contributions";
 import * as ExemptionWaiversSchema from "./schemas/payroll/exemption-waivers";
+import * as SalaryCertificatesSchema from "./schemas/payroll/salary-certificates";
 import * as StatutoryAgesSchema from "./schemas/payroll/statutory-ages";
 import * as IndividualContributionAmountsSchema from "./schemas/payroll/individual-contribution-amounts";
 import * as WorkingSchedulesSchema from "./schemas/payroll/working-schedules";
@@ -131,6 +132,7 @@ const RecordsSchema = {
     WagesSchema,
     EmploymentContributionsSchema,
     ExemptionWaiversSchema,
+    SalaryCertificatesSchema,
     StatutoryAgesSchema,
     IndividualContributionAmountsSchema,
     WorkingSchedulesSchema,
