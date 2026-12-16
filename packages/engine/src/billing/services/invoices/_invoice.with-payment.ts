@@ -8,9 +8,9 @@ import {
   type JournalInsertWithOrgId,
   type VatSystemAccounts,
 } from "./_invoice";
+import { toBaseAmount } from "../../../_utils/currency";
 import {
   assertNonNullish,
-  createTokenSchema,
   divideAndRoundToNearest,
   isNullish,
   nonNullish,
@@ -20,7 +20,6 @@ import {
 import { type Records } from "@usenullish/nullish-schema/records";
 import type { Tx } from "@usenullish/nullish-db";
 import {
-  EXCHANGE_RATE_DECIMALS,
   InvoiceStatus,
   InvoiceJournalEntryType,
   SystemAccountPurpose,
@@ -637,13 +636,13 @@ export abstract class InvoiceWithPaymentService extends InvoiceService {
   }): Nullable<JournalInsertPosting> {
     const { exchangeRate: invoiceExchangeRate } = invoice;
 
-    const receivableAmountAtPaymentRate = this.#toBaseAmount({
+    const receivableAmountAtPaymentRate = toBaseAmount({
       amount: accountsReceivableAmount,
       exchangeRate: paymentExchangeRate,
       decimalsShift,
     });
 
-    const receivableAmountAtInvoiceRate = this.#toBaseAmount({
+    const receivableAmountAtInvoiceRate = toBaseAmount({
       amount: accountsReceivableAmount,
       exchangeRate: invoiceExchangeRate,
       decimalsShift,
@@ -685,20 +684,20 @@ export abstract class InvoiceWithPaymentService extends InvoiceService {
     excessAmountPosting: Nullable<JournalInsertPosting>;
     exchangeRateDifferencePosting: Nullable<JournalInsertPosting>;
   }): Nullable<JournalInsertPosting> {
-    const bankBaseAmount = this.#toBaseAmount({
+    const bankBaseAmount = toBaseAmount({
       amount: bankPosting.debit,
       exchangeRate: bankPosting.exchangeRate,
       decimalsShift,
     });
 
-    const accountsReceivableBaseAmount = this.#toBaseAmount({
+    const accountsReceivableBaseAmount = toBaseAmount({
       amount: accountsReceivablePosting.credit,
       exchangeRate: accountsReceivablePosting.exchangeRate,
       decimalsShift,
     });
 
     const overpaymentBaseAmount = excessAmountPosting
-      ? this.#toBaseAmount({
+      ? toBaseAmount({
           amount: excessAmountPosting.credit,
           exchangeRate: excessAmountPosting.exchangeRate,
           decimalsShift,
@@ -728,39 +727,6 @@ export abstract class InvoiceWithPaymentService extends InvoiceService {
       currency: baseCurrency,
       exchangeRate: EXCHANGE_RATE_ONE,
     };
-  }
-
-  #toBaseAmount({
-    amount,
-    exchangeRate,
-    decimalsShift,
-  }: {
-    amount: bigint;
-    exchangeRate: number;
-    decimalsShift: PayData["accounting"]["decimalsShift"];
-  }): bigint {
-    const EXCHANGE_RATE_SCALE = 10n ** BigInt(EXCHANGE_RATE_DECIMALS);
-
-    const value = amount * this.#scaleExchangeRate(exchangeRate);
-
-    if (decimalsShift < 0) {
-      return divideAndRoundToNearest({
-        value,
-        divisor: EXCHANGE_RATE_SCALE * 10n ** BigInt(-decimalsShift),
-      });
-    }
-
-    return divideAndRoundToNearest({
-      value: value * 10n ** BigInt(decimalsShift),
-      divisor: EXCHANGE_RATE_SCALE,
-    });
-  }
-
-  #scaleExchangeRate(rate: number): bigint {
-    const exchangeRateSchema = createTokenSchema({
-      decimals: EXCHANGE_RATE_DECIMALS,
-    });
-    return exchangeRateSchema.parse(rate.toFixed(EXCHANGE_RATE_DECIMALS));
   }
 
   async #recordPayment(args: {
