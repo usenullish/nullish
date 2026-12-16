@@ -131,7 +131,7 @@ export abstract class PayslipWithPaymentService extends ServiceContext {
     // 5. Assert the exchange rate is one if the payment is in the base currency
     this.#assertExchangeRate({ payment, baseCurrency: accountingSetting.baseCurrency });
 
-    // 6. Map and assert we've got the system accounts and bank account for resolving the payment
+    // 6. Assert and map the pay data: amount to pay, system accounts, bank account and accounting settings
     const payData = this.#assertAndMapPayData({
       systemAccounts,
       bankRelation,
