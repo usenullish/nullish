@@ -32,7 +32,7 @@ const PayrollPayslipsPage = ({ loaderData }: Route.ComponentProps) => {
             label={i18n.core.label.status}
             options={Object.values(BatchStatus).map((value) => ({
               value,
-              label: i18n.core.status[value],
+              label: i18n.payslips.status[value],
             }))}
           />
         </ListFilters>

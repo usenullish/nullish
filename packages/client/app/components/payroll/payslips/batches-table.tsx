@@ -48,8 +48,8 @@ export const BatchesTable = ({
             <TableRow key={batch.id}>
               <TableCell>{formatMonth(batch.startOn)}</TableCell>
               <TableCell>
-                <Badge variant={batch.status === BatchStatus.OPEN ? "outline" : "secondary"}>
-                  {i18n.core.status[batch.status]}
+                <Badge variant={batch.status === BatchStatus.DRAFT ? "outline" : "secondary"}>
+                  {i18n.payslips.status[batch.status]}
                 </Badge>
               </TableCell>
               <TableCell className="text-right tabular-nums">{payslips.count}</TableCell>
