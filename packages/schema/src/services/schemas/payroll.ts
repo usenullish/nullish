@@ -1,6 +1,7 @@
 import * as z from "zod";
 import { JobsSchema } from "../../jobs";
 import { RecordsSchema } from "../../records";
+import { refineExchangeRate } from "../../db/_refine";
 
 export const DraftPayslipsResultSchema = z.discriminatedUnion("status", [
   z.strictObject({
@@ -52,6 +53,8 @@ export const UpdateInsurancesResultSchema = z.strictObject({
 });
 
 export const PayPayslipArgsSchema = z.strictObject({
+  currency: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.shape.currency,
+  exchangeRate: refineExchangeRate.gt(0).default(1),
   validOn: z.date().nullable(),
   bankRelationId: RecordsSchema.Core.BankSchema.SelectBankRelationsSchema.shape.id
     .nullish()
