@@ -7,21 +7,17 @@ import {
 } from "@usenullish/nullish-schema/db";
 import { type JournalInsertPosting, type SystemAccounts, systemAccountId } from "./journal";
 import type {
-  sumIndividualContributions,
-  sumOrganizationContributions,
-  sumStatutoryAdminCosts,
-  sumStatutoryContributions,
+  AdminCostSum,
+  IndividualContributionSum,
+  OrganizationContributionSum,
+  StatutoryContributionSum,
 } from "./payslips";
 import { buildPosting } from "./_postings";
 
-type StatutoryContributionSum = Awaited<ReturnType<typeof sumStatutoryContributions>>[number];
-type OrganizationContributionSum = Awaited<ReturnType<typeof sumOrganizationContributions>>[number];
-type IndividualContributionSum = Awaited<ReturnType<typeof sumIndividualContributions>>[number];
 type ContributionSum =
   | StatutoryContributionSum
   | OrganizationContributionSum
   | IndividualContributionSum;
-type AdminCostSum = Awaited<ReturnType<typeof sumStatutoryAdminCosts>>[number];
 
 const contributionSystemAccounts = (
   contribution: ContributionSum["contribution"],

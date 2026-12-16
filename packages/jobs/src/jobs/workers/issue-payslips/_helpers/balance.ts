@@ -2,15 +2,23 @@ import { baseCurrencySql } from "@usenullish/nullish-queries";
 import { assertNonNullish } from "@usenullish/nullish-common";
 import type { Tx } from "@usenullish/nullish-db";
 import { castCurrencyValue, DbSchema } from "@usenullish/nullish-schema/db";
-import type { Records } from "@usenullish/nullish-schema/records";
+import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import { eq, sql } from "drizzle-orm";
+import * as z from "zod";
 
 type JournalEntry = Records["Ledger"]["JournalEntries"]["Select"];
-type AccountingSettings = Records["Core"]["AccountingSettings"]["Select"];
 
 const postingsTable = DbSchema.Ledger.Journal.PostingsSchema;
 const currenciesTable = DbSchema.Core.Currencies.CurrenciesSchema;
 const accountingSettingsTable = DbSchema.Core.Accounting.AccountingSettingsSchema;
+
+const JournalBalanceSchema = z.strictObject({
+  baseCurrency:
+    RecordsSchema.Core.AccountingSchema.SelectAccountingSettingsSchema.shape.baseCurrency,
+  balance: RecordsSchema.Ledger.PostingsSchema.SelectPostingsSchema.shape.debit,
+});
+
+type JournalBalance = z.infer<typeof JournalBalanceSchema>;
 
 export const getJournalBalanceInBaseCurrency = async ({
   tx,
@@ -18,7 +26,7 @@ export const getJournalBalanceInBaseCurrency = async ({
 }: {
   tx: Tx;
   journalEntryId: JournalEntry["id"];
-}): Promise<{ balance: bigint; baseCurrency: AccountingSettings["baseCurrency"] }> => {
+}): Promise<JournalBalance> => {
   const [row] = await tx
     .select({
       baseCurrency: accountingSettingsTable.baseCurrency,
@@ -44,5 +52,5 @@ export const getJournalBalanceInBaseCurrency = async ({
 
   assertNonNullish(row);
 
-  return row;
+  return JournalBalanceSchema.parse(row);
 };

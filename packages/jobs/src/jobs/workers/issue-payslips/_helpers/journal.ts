@@ -8,6 +8,7 @@ import {
 } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import { eq } from "drizzle-orm";
+import * as z from "zod";
 import { buildPosting } from "./_postings";
 
 type Batch = Records["Payroll"]["Batches"]["Select"];
@@ -22,19 +23,27 @@ const postingsTable = DbSchema.Ledger.Journal.PostingsSchema;
 const systemAccountsTable = DbSchema.Ledger.SystemAccounts.SystemAccountsSchema;
 const batchJournalEntriesTable = DbSchema.Payroll.BatchJournal.BatchJournalEntriesSchema;
 
-export const listSystemAccounts = ({
+const SystemAccountSchema = z.strictObject({
+  purpose: RecordsSchema.Ledger.SystemAccountsSchema.SelectSystemAccountsSchema.shape.purpose,
+  accountId: RecordsSchema.Ledger.SystemAccountsSchema.SelectSystemAccountsSchema.shape.accountId,
+});
+
+export type SystemAccounts = z.infer<typeof SystemAccountSchema>[];
+
+export const listSystemAccounts = async ({
   tx,
   organizationId,
 }: {
   tx: Tx;
   organizationId: Batch["organizationId"];
-}) =>
-  tx
+}): Promise<SystemAccounts> => {
+  const rows = await tx
     .select({ purpose: systemAccountsTable.purpose, accountId: systemAccountsTable.accountId })
     .from(systemAccountsTable)
     .where(eq(systemAccountsTable.organizationId, organizationId));
 
-export type SystemAccounts = Awaited<ReturnType<typeof listSystemAccounts>>;
+  return rows.map((row) => SystemAccountSchema.parse(row));
+};
 
 export const systemAccountId = ({
   systemAccounts,
