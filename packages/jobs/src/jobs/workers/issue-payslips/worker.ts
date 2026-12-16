@@ -31,11 +31,13 @@ import { issueBatch } from "./_helpers/batch";
 import { buildPayrollClearingPostings } from "./_helpers/pay-postings";
 import { buildLinePostings } from "./_helpers/line-postings";
 import { buildContributionPostings } from "./_helpers/contribution-postings";
+import { refreshAccountBalances } from "../migrations/_helpers/reports";
 
 type Batch = Records["Payroll"]["Batches"]["Select"];
 type JournalEntry = Records["Ledger"]["JournalEntries"]["Select"];
 
 export class IssuePayslipsWorker extends DbUserContext {
+  readonly #db: PostgresDbInstance;
   readonly #batchId: Jobs["IssuePayslips"]["Payload"]["batchId"];
 
   private constructor({
@@ -47,6 +49,7 @@ export class IssuePayslipsWorker extends DbUserContext {
   }) {
     super({ db, userId });
 
+    this.#db = db;
     this.#batchId = batchId;
   }
 
@@ -122,6 +125,9 @@ export class IssuePayslipsWorker extends DbUserContext {
         // 3. Issue the batch
         await issueBatch({ tx, batchId: batch.id });
       });
+
+      // Refresh the balances once the journal entry of the batch is committed
+      await refreshAccountBalances({ db: this.#db });
     });
   }
 

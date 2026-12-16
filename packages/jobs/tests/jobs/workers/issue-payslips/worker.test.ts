@@ -8,6 +8,7 @@ import {
   BatchJournalEntryType,
   BatchStatus,
   ContributionPayer,
+  DbMaterializedView,
   DbSchema,
   OrganizationContribution,
   PayslipContributionPayer,
@@ -38,6 +39,7 @@ const journalEntries = DbSchema.Ledger.Journal.JournalEntriesSchema;
 const postings = DbSchema.Ledger.Journal.PostingsSchema;
 const batches = DbSchema.Payroll.Batches.BatchesSchema;
 const batchJournalEntries = DbSchema.Payroll.BatchJournal.BatchJournalEntriesSchema;
+const accountBalances = DbMaterializedView.Ledger.AccountBalances.AccountBalancesMaterializedView;
 const payslips = DbSchema.Payroll.Payslips.PayslipsSchema;
 const payslipAggregates = DbSchema.Payroll.PayslipAggregates.PayslipAggregatesSchema;
 const statutoryContributions = DbSchema.Payroll.Payslips.PayslipStatutoryContributionsSchema;
@@ -317,6 +319,20 @@ describe("IssuePayslipsWorker", () => {
     await issue();
 
     expect(await postingsOfAccount("1091")).toEqual([{ debit: 0n, credit: toPay }]);
+  });
+
+  test("refreshes the account balances after booking the entry", async () => {
+    await hire({ unitPrice: 600_000n });
+    await draft();
+
+    await issue();
+
+    const balances = await db
+      .select({ balance: accountBalances.balance })
+      .from(accountBalances)
+      .where(eq(accountBalances.accountId, await accountIdByCode("1091")));
+
+    expect(balances).not.toHaveLength(0);
   });
 
   test("issues the payslips and closes the batch", async () => {
