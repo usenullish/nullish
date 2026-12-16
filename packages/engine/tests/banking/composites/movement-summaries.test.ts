@@ -404,7 +404,12 @@ describe("DbCollectionMovementSummaries", () => {
         });
       }
 
-      await db.update(payslips).set({ status }).where(eq(payslips.id, payslip.id));
+      const transitions =
+        status === PayslipStatus.PAID ? [PayslipStatus.ISSUED, PayslipStatus.PAID] : [status];
+
+      for (const transition of transitions) {
+        await db.update(payslips).set({ status: transition }).where(eq(payslips.id, payslip.id));
+      }
 
       return payslip.id;
     };
