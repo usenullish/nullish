@@ -11,6 +11,7 @@ export * from "./constants/employees";
 export * from "./constants/batches";
 export * from "./constants/payslips";
 export * from "./constants/batch-journal";
+export * from "./constants/payslip-journal";
 export * from "./constants/wage-types";
 export * from "./constants/wage-types-system";
 export * from "./constants/wages";
