@@ -15,7 +15,7 @@ import { UnscopedPath } from "~/navigation";
 export const loader = async (args: Route.LoaderArgs) => {
   const [batchSummary, payslipSummaries, bankRelations, accountingSettings] = await Promise.all([
     BatchSummariesServer.create().getBatchSummary(args),
-    PayslipSummariesServer.create().listPayslipSummariesByBatchId(args),
+    PayslipSummariesServer.create().listPayslipSummariesToPayByBatchId(args),
     BankRelationsServer.create().listAllBankRelations(args),
     AccountingSettingsServer.create().listAll(args),
   ]);

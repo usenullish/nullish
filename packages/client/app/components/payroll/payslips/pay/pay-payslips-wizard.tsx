@@ -27,7 +27,6 @@ import {
   TableHeader,
   TableRow,
 } from "~/ui/components/table";
-import { useRowSelection } from "~/ui/hooks/use-row-selection";
 import { useAccountingSettings } from "~/context/contexts/accounting-settings.context";
 import { cn } from "cn";
 import { useI18n } from "~/kit/i18n/i18n.context";
@@ -36,9 +35,12 @@ import { useFormatMonth } from "~/kit/format/date.hooks";
 import { useActionWithNotifyError } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 import { PayrollPath } from "~/navigation";
+import { PAY_PAYSLIPS_MAX } from "@usenullish/nullish-schema/services";
+import { PAY_PAYSLIPS_PAGINATION } from "~/context/constants/payslips.constants";
 
 type Batch = Api["Batches"]["Client"]["Batch"];
 type PayslipSummary = Api["PayslipSummaries"]["Client"]["PayslipSummary"];
+type PayslipId = PayslipSummary["payslip"]["id"];
 type BankRelations = Api["BankRelations"]["Client"]["GetBankRelationsResponse"]["data"];
 type PayPayslipsResponse = Api["BatchesPay"]["Client"]["PayPayslipsResponse"];
 type JobState = Api["BatchesPay"]["Client"]["PayPayslipsJobStateResponse"];
@@ -152,9 +154,36 @@ const PayPayslipsAction = ({
 
   const rows = payslipSummaries.filter(({ payslip }) => payslip.currency === currency);
 
-  const selection = useRowSelection({ rows, rowId: ({ payslip: { id } }) => id });
+  const [selection, setSelection] = useState<ReadonlyMap<PayslipId, PayslipSummary>>(
+    () => new Map(),
+  );
 
-  const selected = selection.selectedRows;
+  const selected = [...selection.values()].filter(({ payslip }) => payslip.currency === currency);
+
+  const isSelected = ({ payslip: { id } }: PayslipSummary) => selection.has(id);
+
+  const allSelected = rows.length > 0 && rows.every(isSelected);
+  const someSelected = rows.some(isSelected);
+
+  const toggle = (summary: PayslipSummary) =>
+    setSelection((current) => {
+      const next = new Map(current);
+      if (next.has(summary.payslip.id)) {
+        next.delete(summary.payslip.id);
+      } else {
+        next.set(summary.payslip.id, summary);
+      }
+      return next;
+    });
+
+  const toggleAll = (checked: boolean) =>
+    setSelection((current) => {
+      const next = new Map(current);
+      rows.forEach((summary) =>
+        checked ? next.set(summary.payslip.id, summary) : next.delete(summary.payslip.id),
+      );
+      return next;
+    });
 
   const toPay = selected.reduce((total, { aggregates }) => total + aggregates.toPayAmount, 0n);
 
@@ -208,16 +237,18 @@ const PayPayslipsAction = ({
           )}
         </div>
 
+        {selected.map(({ payslip: { id } }) => (
+          <input key={id} type="hidden" name="payslipIds" value={id} />
+        ))}
+
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead className="w-px">
                 <Checkbox
-                  checked={selection.allSelected}
-                  indeterminate={selected.length > 0 && !selection.allSelected}
-                  onCheckedChange={(checked) =>
-                    checked ? selection.selectAll() : selection.clear()
-                  }
+                  checked={allSelected}
+                  indeterminate={someSelected && !allSelected}
+                  onCheckedChange={toggleAll}
                 />
               </TableHead>
               <TableHead>{i18n.payslips.label.employee}</TableHead>
@@ -226,18 +257,14 @@ const PayPayslipsAction = ({
           </TableHeader>
 
           <TableBody>
-            {rows.map((summary, index) => {
+            {rows.map((summary) => {
               const { payslip, employee, aggregates } = summary;
-              const isSelected = selection.isSelected(summary);
+              const checked = isSelected(summary);
 
               return (
-                <TableRow key={payslip.id} data-state={isSelected ? "selected" : undefined}>
+                <TableRow key={payslip.id} data-state={checked ? "selected" : undefined}>
                   <TableCell className="w-px">
-                    <Checkbox
-                      checked={isSelected}
-                      onCheckedChange={() => selection.toggle(index)}
-                    />
-                    {isSelected && <input type="hidden" name="payslipIds" value={payslip.id} />}
+                    <Checkbox checked={checked} onCheckedChange={() => toggle(summary)} />
                   </TableCell>
                   <TableCell className="whitespace-normal">
                     {employee.firstName} {employee.lastName}
@@ -251,10 +278,13 @@ const PayPayslipsAction = ({
           </TableBody>
         </Table>
 
-        <Pagination count={payslipSummaries.length} />
+        <Pagination count={payslipSummaries.length} defaultLimit={PAY_PAYSLIPS_PAGINATION} />
 
         <Field orientation="horizontal">
-          <Button type="submit" disabled={pending || selected.length === 0}>
+          <Button
+            type="submit"
+            disabled={pending || selected.length === 0 || selected.length > PAY_PAYSLIPS_MAX}
+          >
             {pending ? i18n.payslips.state.paying : i18n.payslips.action.pay}
           </Button>
           <Button
