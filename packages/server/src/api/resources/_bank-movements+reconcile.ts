@@ -24,7 +24,7 @@ const actionRoute = defineActionWithRequestBodyRoute({
   },
   response: {
     body: { schema: ApiSchema.BankMovementsReconcile.ReconcileBankMovementResponseSchema },
-    description: "Bank movement reconciled with an invoice or booked on an account",
+    description: "Bank movement reconciled with an invoice or a payslip, or booked on an account",
   },
 });
 

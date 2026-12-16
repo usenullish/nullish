@@ -72,7 +72,13 @@ export const ReconcileMovementWithAccountArgsSchema = z.strictObject({
   vatRateId: RecordsSchema.Ledger.PostingsSchema.SelectPostingsSchema.shape.vatRateId.optional(),
 });
 
+export const ReconcileMovementWithPayslipArgsSchema = z.strictObject({
+  type: z.literal("payslip"),
+  payslipId: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.shape.id,
+});
+
 export const ReconcileMovementArgsSchema = z.discriminatedUnion("type", [
   ReconcileMovementWithInvoiceArgsSchema,
   ReconcileMovementWithAccountArgsSchema,
+  ReconcileMovementWithPayslipArgsSchema,
 ]);

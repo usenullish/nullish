@@ -124,7 +124,7 @@ export class McpToolsBankMovements extends McpTools {
       title: "reconcile_bank_movement",
       annotations: DESTRUCTIVE_TOOL,
       description:
-        "Reconciles an unreconciled bank movement and books it in the journal, on the date the bank booked it. With type invoice, the movement, which must be money in, pays the open invoice. With type account, the movement is booked between the ledger account of its bank relation and the given account, optionally with a VAT rate (see list_vat_rates) on the given account, which books the VAT postings as for a journal entry. Only movements in the base currency are supported for now.",
+        "Reconciles an unreconciled bank movement and books it in the journal, on the date the bank booked it. With type invoice, the movement, which must be money in, pays the open invoice. With type payslip, the movement pays the issued payslip in full: its amount must be the amount to pay, money out, or money in for a negative amount to pay. With type account, the movement is booked between the ledger account of its bank relation and the given account, optionally with a VAT rate (see list_vat_rates) on the given account, which books the VAT postings as for a journal entry. Only movements in the base currency are supported for now.",
       inputSchema: z.strictObject({
         id: ApiSchema.BankMovements.BankMovementSchema.shape.id,
         values: ApiSchema.BankMovementsReconcile.ReconcileBankMovementRequestSchema,
