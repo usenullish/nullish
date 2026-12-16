@@ -7,6 +7,7 @@ import { assertNonNullish } from "@usenullish/nullish-common";
 import { PayslipStatus, SalaryCertificateStatus } from "@usenullish/nullish-schema/db";
 import {
   causeMessage,
+  createBatch,
   createEmployee,
   createEmployment,
   createOrganization,
@@ -269,6 +270,38 @@ describe("salary certificates", () => {
       });
     });
 
+    test("does not take over the attributes of an older year", async () => {
+      const otherEmployeeId = await createEmployee(db, organizationId);
+      const otherEmploymentId = await createEmployment(db, organizationId, otherEmployeeId, {
+        startOn: new Date("2024-01-01"),
+      });
+      await issuePayslip({
+        startOn: new Date("2024-12-01"),
+        endOn: new Date("2024-12-31"),
+        payslipEmploymentId: otherEmploymentId,
+      });
+      const [older] = await certificatesOf(otherEmployeeId);
+      assertNonNullish(older);
+      await db
+        .update(salaryCertificateAttributes)
+        .set({ freeTransport: true, canteenMeals: true, standardExpenses: true })
+        .where(eq(salaryCertificateAttributes.salaryCertificateId, older.id));
+
+      await issuePayslip({
+        startOn: new Date("2026-01-01"),
+        endOn: new Date("2026-01-31"),
+        payslipEmploymentId: otherEmploymentId,
+      });
+      const certificate = (await certificatesOf(otherEmployeeId)).find(({ year }) => year === 2026);
+      assertNonNullish(certificate);
+
+      expect(await attributesOf(certificate.id)).toMatchObject({
+        freeTransport: false,
+        canteenMeals: false,
+        standardExpenses: false,
+      });
+    });
+
     test("keeps the attributes of the draft when another payslip of the year is issued", async () => {
       await issueJanuary();
       const { id } = await certificateOf();
@@ -341,6 +374,47 @@ describe("salary certificates", () => {
       );
     });
 
+    test("issues a certificate once a paid payslip covers December", async () => {
+      const payslipId = await issueDecember();
+      await db
+        .update(payslips)
+        .set({ status: PayslipStatus.PAID })
+        .where(eq(payslips.id, payslipId));
+
+      expect(await issueCertificateOf()).toEqual([
+        expect.objectContaining({ status: SalaryCertificateStatus.ISSUED }),
+      ]);
+    });
+
+    test("ignores the payslips of another employee covering December", async () => {
+      const otherEmployeeId = await createEmployee(db, organizationId);
+      const otherEmploymentId = await createEmployment(db, organizationId, otherEmployeeId);
+      await issuePayslip({
+        startOn: new Date("2026-12-01"),
+        endOn: new Date("2026-12-31"),
+        payslipEmploymentId: otherEmploymentId,
+      });
+      await issueJanuary();
+
+      expect(causeMessage(await issueCertificateOf())).toContain(
+        "cannot be issued before its employee is paid up to the end of the year or their exit (2026-12-31)",
+      );
+    });
+
+    test("ignores the draft payslips of another employee in the year", async () => {
+      const otherEmployeeId = await createEmployee(db, organizationId);
+      const otherEmploymentId = await createEmployment(db, organizationId, otherEmployeeId);
+      await createPayslip(db, organizationId, otherEmploymentId, {
+        startOn: new Date("2026-11-01"),
+        endOn: new Date("2026-11-30"),
+      });
+      await issueDecember();
+
+      expect(await issueCertificateOf()).toEqual([
+        expect.objectContaining({ status: SalaryCertificateStatus.ISSUED }),
+      ]);
+    });
+
     describe("with an exit in the year", () => {
       let leftEmployeeId: string;
       let leftEmploymentId: string;
@@ -405,6 +479,26 @@ describe("salary certificates", () => {
         expect(causeMessage(await issueLeftCertificate())).toContain(
           "cannot be issued before its employee is paid up to the end of the year or their exit (2026-12-31)",
         );
+      });
+
+      test("issues a certificate once a re-entry is paid up to December", async () => {
+        const reentryEmploymentId = await createEmployment(db, organizationId, leftEmployeeId, {
+          startOn: new Date("2026-09-01"),
+        });
+        await issuePayslip({
+          startOn: new Date("2026-06-01"),
+          endOn: new Date("2026-06-30"),
+          payslipEmploymentId: leftEmploymentId,
+        });
+        await issuePayslip({
+          startOn: new Date("2026-12-01"),
+          endOn: new Date("2026-12-31"),
+          payslipEmploymentId: reentryEmploymentId,
+        });
+
+        expect(await issueLeftCertificate()).toEqual([
+          expect.objectContaining({ status: SalaryCertificateStatus.ISSUED }),
+        ]);
       });
 
       test("issues the certificate of a year with a payslip after the exit only", async () => {
@@ -632,6 +726,29 @@ describe("salary certificates", () => {
           }),
         ),
       ).toContain("falls in a year whose salary certificate is issued");
+    });
+
+    test("rejects moving a draft payslip into the year of an issued certificate", async () => {
+      const payslipId = await createPayslip(db, organizationId, employmentId, {
+        startOn: new Date("2027-01-01"),
+        endOn: new Date("2027-01-31"),
+      });
+      const decemberBatchId = await createBatch(db, organizationId, {
+        startOn: new Date("2026-12-01"),
+        endOn: new Date("2026-12-31"),
+      });
+
+      const error = await db
+        .update(payslips)
+        .set({
+          batchId: decemberBatchId,
+          startOn: new Date("2026-12-01"),
+          endOn: new Date("2026-12-31"),
+        })
+        .where(eq(payslips.id, payslipId))
+        .catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("falls in a year whose salary certificate is issued");
     });
 
     test("accepts a payslip in another year", async () => {
