@@ -210,7 +210,11 @@ describe("payroll/_helpers/payslips", () => {
 
   describe("updatePayslip", () => {
     test("updates the status of the payslip", async () => {
-      const payslipId = await createPayslip({ organizationId, batchId, lastName: "Meier" });
+      const payslipId = await createPayslip({
+        organizationId,
+        batchId: await insertBatch({ organizationId }),
+        lastName: "Meier",
+      });
 
       const payslip = await update({ id: payslipId, values: { status: PayslipStatus.ISSUED } });
 
