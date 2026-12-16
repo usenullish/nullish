@@ -419,9 +419,6 @@ interface Records {
       Select: z.infer<
         typeof RecordsSchema.Payroll.SalaryCertificatesSchema.SelectSalaryCertificatesSchema
       >;
-      Insert: z.infer<
-        typeof RecordsSchema.Payroll.SalaryCertificatesSchema.InsertSalaryCertificatesSchema
-      >;
     };
     SalaryCertificateAttributes: {
       Select: z.infer<

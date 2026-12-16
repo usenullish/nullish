@@ -13,12 +13,6 @@ import {
 
 export const SelectSalaryCertificatesSchema = createSelectSchema(SalaryCertificatesSchema);
 
-export const InsertSalaryCertificatesSchema = createInsertSchema(SalaryCertificatesSchema).omit({
-  ...ORGANIZATION_ID_OMIT_FIELD,
-  ...INSERT_OMIT_FIELDS,
-  employeeId: true,
-});
-
 // Ziffern 14 and 15 of the Formular 11 have two lines each
 const refineSalaryCertificateAttributes = {
   fringeBenefits: z.string().trim().min(1).max(180).nullable(),
