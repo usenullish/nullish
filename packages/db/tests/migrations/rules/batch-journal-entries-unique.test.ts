@@ -3,7 +3,6 @@ import { SQL as BunSQL } from "bun";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { envDbUrl } from "@usenullish/nullish-env";
-import { BatchJournalEntryType } from "@usenullish/nullish-schema/db";
 import {
   causeMessage,
   createJournalEntry,
@@ -39,19 +38,20 @@ describe("batch_journal_entries_batch_type_uidx", () => {
     journalEntryId = await createJournalEntry(db, organizationId, new Date("2026-01-31"));
   });
 
-  test("accepts an issue and a payment of the same batch", async () => {
+  test("accepts an issue for each batch", async () => {
     const batchId = await createBatch(db, organizationId);
-    const paymentEntryId = await createJournalEntry(db, organizationId, new Date("2026-02-01"));
+    const otherBatchId = await createBatch(db, organizationId);
+    const otherEntryId = await createJournalEntry(db, organizationId, new Date("2026-01-31"));
 
-    await createBatchJournalEntry(db, batchId, journalEntryId, BatchJournalEntryType.ISSUE);
-    await createBatchJournalEntry(db, batchId, paymentEntryId, BatchJournalEntryType.PAYMENT);
+    await createBatchJournalEntry(db, batchId, journalEntryId);
+    await createBatchJournalEntry(db, otherBatchId, otherEntryId);
 
     const rows = await db
       .select()
       .from(batchJournalEntries)
-      .where(eq(batchJournalEntries.batchId, batchId));
+      .where(eq(batchJournalEntries.batchId, otherBatchId));
 
-    expect(rows).toHaveLength(2);
+    expect(rows).toHaveLength(1);
   });
 
   test("rejects a second issue of the same batch", async () => {
@@ -61,22 +61,6 @@ describe("batch_journal_entries_batch_type_uidx", () => {
     await createBatchJournalEntry(db, batchId, journalEntryId);
 
     const error = await createBatchJournalEntry(db, batchId, otherEntryId).catch((e: unknown) => e);
-
-    expect(causeMessage(error)).toContain("batch_journal_entries_batch_type_uidx");
-  });
-
-  test("rejects a second payment of the same batch", async () => {
-    const batchId = await createBatch(db, organizationId);
-    const otherEntryId = await createJournalEntry(db, organizationId, new Date("2026-02-01"));
-
-    await createBatchJournalEntry(db, batchId, journalEntryId, BatchJournalEntryType.PAYMENT);
-
-    const error = await createBatchJournalEntry(
-      db,
-      batchId,
-      otherEntryId,
-      BatchJournalEntryType.PAYMENT,
-    ).catch((e: unknown) => e);
 
     expect(causeMessage(error)).toContain("batch_journal_entries_batch_type_uidx");
   });

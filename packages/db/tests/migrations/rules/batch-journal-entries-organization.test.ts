@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
 import { SQL as BunSQL } from "bun";
 import { drizzle } from "drizzle-orm/bun-sql";
-import { envDbUrl } from "@usenullish/nullish-env";
 import { BatchJournalEntryType } from "@usenullish/nullish-schema/db";
+import { envDbUrl } from "@usenullish/nullish-env";
 import {
   causeMessage,
   createBatch,
