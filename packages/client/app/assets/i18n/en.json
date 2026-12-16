@@ -2205,7 +2205,12 @@
       "finalize_title": "Ready to wrap up {month}?",
       "to_issue": "{count} to issue",
       "to_pay": "to pay",
-      "pay_title": "Record the payment of {name}'s payslip"
+      "pay_title": "Record the payment of {name}'s payslip",
+      "pay_payslips_title": "Who are you paying for {month}?",
+      "selected": "{count} selected",
+      "paying": "Paying the payslips…",
+      "pay_failed": "The payslips could not be paid",
+      "paid": "All done, the payslips are paid"
     },
     "action": {
       "create": "Generate payslips",
@@ -2251,7 +2256,9 @@
       "rates": "Exchange rates",
       "processing": "Generation",
       "result": "Result",
-      "finalization": "Finalization"
+      "finalization": "Finalization",
+      "payment": "Payment",
+      "booking": "Booking"
     }
   }
 }

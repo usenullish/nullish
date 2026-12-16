@@ -76,6 +76,17 @@ const PayrollBatchPage = ({ loaderData }: Route.ComponentProps) => {
             </div>
           </WriteGuard>
         )}
+
+        {batch.status === BatchStatus.ISSUED && (
+          <WriteGuard>
+            <Button
+              nativeButton={false}
+              render={<Link to={path.to({ path: `/payslips/${batch.id}/pay` })} />}
+            >
+              {i18n.payslips.action.pay}
+            </Button>
+          </WriteGuard>
+        )}
       </div>
 
       <PayslipsTable payslipSummaries={payslipSummaries} />

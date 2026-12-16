@@ -1977,6 +1977,11 @@ const I18nPayslipsSchema = z.strictObject({
     to_issue: z.string(),
     to_pay: z.string(),
     pay_title: z.string(),
+    pay_payslips_title: z.string(),
+    selected: z.string(),
+    paying: z.string(),
+    pay_failed: z.string(),
+    paid: z.string(),
   }),
   action: z.strictObject({
     create: z.string(),
@@ -2015,6 +2020,8 @@ const I18nPayslipsSchema = z.strictObject({
     processing: z.string(),
     result: z.string(),
     finalization: z.string(),
+    payment: z.string(),
+    booking: z.string(),
   }),
 });
 

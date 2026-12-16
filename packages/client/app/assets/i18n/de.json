@@ -2205,7 +2205,12 @@
       "finalize_title": "Bereit, {month} abzuschliessen?",
       "to_issue": "{count} auszustellen",
       "to_pay": "auszuzahlen",
-      "pay_title": "Zahlung der Lohnabrechnung von {name} erfassen"
+      "pay_title": "Zahlung der Lohnabrechnung von {name} erfassen",
+      "pay_payslips_title": "Wen zahlst du für {month} aus?",
+      "selected": "{count} ausgewählt",
+      "paying": "Lohnabrechnungen werden bezahlt…",
+      "pay_failed": "Die Lohnabrechnungen konnten nicht bezahlt werden",
+      "paid": "Erledigt, die Lohnabrechnungen sind bezahlt"
     },
     "action": {
       "create": "Lohnabrechnungen erstellen",
@@ -2251,7 +2256,9 @@
       "rates": "Wechselkurse",
       "processing": "Erstellung",
       "result": "Ergebnis",
-      "finalization": "Abschluss"
+      "finalization": "Abschluss",
+      "payment": "Zahlung",
+      "booking": "Verbuchung"
     }
   }
 }

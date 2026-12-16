@@ -164,6 +164,56 @@ export class ApiBatches extends AppApi {
     return ApiSchema.BatchesIssue.IssuePayslipsJobStateResponseSchema.parse(await response.json());
   };
 
+  pay = async ({
+    batchId,
+    body,
+  }: {
+    body: Api["BatchesPay"]["Client"]["PayPayslipsBody"];
+  } & ApiBatchesWritableArgs): Promise<Api["BatchesPay"]["Client"]["PayPayslipsResponse"]> => {
+    const response = await fetch(`${this.apiUrl}/payroll/batches/${batchId}/pay`, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: encodeJsonBody({
+        schema: ApiSchema.BatchesPay.PayPayslipsRequestSchema,
+        body,
+      }),
+    });
+
+    if (!response.ok) {
+      return await this.throwError({
+        response,
+        message: `Cannot post /payroll/batches/${batchId}/pay`,
+      });
+    }
+
+    return ApiSchema.BatchesPay.PayPayslipsResponseSchema.parse(await response.json());
+  };
+
+  getPayJobState = async ({
+    batchId,
+    jobId,
+  }: {
+    jobId: Api["BatchesPay"]["Client"]["PayPayslipsResponse"]["jobId"];
+  } & ApiBatchesWritableArgs): Promise<
+    Api["BatchesPay"]["Client"]["PayPayslipsJobStateResponse"]
+  > => {
+    const response = await fetch(`${this.apiUrl}/payroll/batches/${batchId}/pay/jobs/${jobId}`, {
+      credentials: "include",
+    });
+
+    if (!response.ok) {
+      return await this.throwError({
+        response,
+        message: `Cannot get /payroll/batches/${batchId}/pay/jobs/${jobId}`,
+      });
+    }
+
+    return ApiSchema.BatchesPay.PayPayslipsJobStateResponseSchema.parse(await response.json());
+  };
+
   delete = async ({ batchId }: ApiBatchesWritableArgs): Promise<void> => {
     const response = await fetch(`${this.apiUrl}/payroll/batches/${batchId}`, {
       method: "DELETE",
