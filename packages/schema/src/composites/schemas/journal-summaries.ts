@@ -20,6 +20,19 @@ export const MovementJournalSchema = z.strictObject({
   bankRelationId: RecordsSchema.Banking.MovementsSchema.SelectMovementsSchema.shape.bankRelationId,
 });
 
+export const BatchJournalSchema =
+  RecordsSchema.Payroll.BatchJournalSchema.SelectBatchJournalEntriesSchema.pick({
+    batchId: true,
+    type: true,
+  });
+
+export const PayslipJournalSchema = z.strictObject({
+  payslipId:
+    RecordsSchema.Payroll.PayslipJournalSchema.SelectPayslipJournalEntriesSchema.shape.payslipId,
+  batchId: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.shape.batchId,
+  type: RecordsSchema.Payroll.PayslipJournalSchema.SelectPayslipJournalEntriesSchema.shape.type,
+});
+
 export const PostingManualVatPostingSchema =
   RecordsSchema.Ledger.PostingManualVatPostingsSchema.SelectPostingManualVatPostingsSchema.pick({
     postingId: true,
@@ -31,6 +44,8 @@ export const SelectJournalSummariesSchema = z.strictObject({
   invoiceJournal: InvoiceJournalSchema.nullable(),
   periodJournal: PeriodJournalSchema.nullable(),
   movementJournal: MovementJournalSchema.nullable(),
+  batchJournal: BatchJournalSchema.nullable(),
+  payslipJournal: PayslipJournalSchema.nullable(),
   vatPostings: z.array(PostingManualVatPostingSchema),
 });
 

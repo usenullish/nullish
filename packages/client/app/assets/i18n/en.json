@@ -550,6 +550,8 @@
       "invoice": "Invoice",
       "period": "Period",
       "movement": "Bank movement",
+      "batch": "Payslips",
+      "payslip": "Payslip",
       "vat_rate": "VAT rate",
       "no_vat_rate": "No VAT rate",
       "vat_side": "VAT on",
@@ -584,6 +586,12 @@
     "period_journal": {
       "opening": "Opening balance",
       "result": "Annual result"
+    },
+    "batch_journal": {
+      "issue": "Payslips issued"
+    },
+    "payslip_journal": {
+      "payment": "Payslip payment"
     }
   },
   "accounts": {

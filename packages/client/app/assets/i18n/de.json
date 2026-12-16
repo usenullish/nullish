@@ -550,6 +550,8 @@
       "invoice": "Rechnung",
       "period": "Periode",
       "movement": "Bankbewegung",
+      "batch": "Lohnabrechnungen",
+      "payslip": "Lohnabrechnung",
       "vat_rate": "MWST-Satz",
       "no_vat_rate": "Kein MWST-Satz",
       "vat_side": "MWST auf",
@@ -584,6 +586,12 @@
     "period_journal": {
       "opening": "Eröffnungsbilanz",
       "result": "Jahresergebnis"
+    },
+    "batch_journal": {
+      "issue": "Lohnabrechnungen ausgestellt"
+    },
+    "payslip_journal": {
+      "payment": "Lohnzahlung"
     }
   },
   "accounts": {

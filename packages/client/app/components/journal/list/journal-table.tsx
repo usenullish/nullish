@@ -16,6 +16,8 @@ import { CopyEntryTagButton } from "~/components/journal/entry-tag";
 import { InvoiceJournalBadge } from "~/components/journal/invoice-journal-badge";
 import { PeriodJournalBadge } from "~/components/journal/period-journal-badge";
 import { MovementJournalBadge } from "~/components/journal/movement-journal-badge";
+import { BatchJournalBadge } from "~/components/journal/batch-journal-badge";
+import { PayslipJournalBadge } from "~/components/journal/payslip-journal-badge";
 import { useAccountsUi } from "~/kit/data/accounts.hooks";
 import { useAccountingSettings } from "~/context/contexts/accounting-settings.context";
 import { useOrganization } from "~/context/contexts/organization.context";
@@ -59,7 +61,15 @@ export const JournalTable = ({ journalSummaries }: { journalSummaries: JournalSu
           </TableRow>
         ) : (
           journalSummaries.flatMap(
-            ({ entry, postings, invoiceJournal, periodJournal, movementJournal }) =>
+            ({
+              entry,
+              postings,
+              invoiceJournal,
+              periodJournal,
+              movementJournal,
+              batchJournal,
+              payslipJournal,
+            }) =>
               postings.map((posting, i) => {
                 const first = i === 0;
 
@@ -94,6 +104,10 @@ export const JournalTable = ({ journalSummaries }: { journalSummaries: JournalSu
                             <InvoiceJournalBadge invoiceJournal={invoiceJournal} />
                           ) : nonNullish(periodJournal) ? (
                             <PeriodJournalBadge periodJournal={periodJournal} />
+                          ) : nonNullish(batchJournal) ? (
+                            <BatchJournalBadge batchJournal={batchJournal} />
+                          ) : nonNullish(payslipJournal) ? (
+                            <PayslipJournalBadge payslipJournal={payslipJournal} />
                           ) : (
                             entry.reference
                           )}
@@ -128,6 +142,8 @@ export const JournalTable = ({ journalSummaries }: { journalSummaries: JournalSu
                           entry={entry}
                           invoiceJournal={invoiceJournal}
                           periodJournal={periodJournal}
+                          batchJournal={batchJournal}
+                          payslipJournal={payslipJournal}
                         />
                       ) : null}
                     </TableCell>

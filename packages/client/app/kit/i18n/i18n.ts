@@ -504,6 +504,8 @@ const I18nJournalSchema = z.strictObject({
     invoice: z.string(),
     period: z.string(),
     movement: z.string(),
+    batch: z.string(),
+    payslip: z.string(),
     vat_rate: z.string(),
     no_vat_rate: z.string(),
     vat_side: z.string(),
@@ -536,6 +538,8 @@ const I18nJournalSchema = z.strictObject({
     uncollectible: z.string(),
   }),
   period_journal: z.strictObject({ opening: z.string(), result: z.string() }),
+  batch_journal: z.strictObject({ issue: z.string() }),
+  payslip_journal: z.strictObject({ payment: z.string() }),
 });
 
 const I18nAccountsSchema = z.strictObject({

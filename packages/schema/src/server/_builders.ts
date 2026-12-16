@@ -233,6 +233,8 @@ export const encodeJournalSummaryResponse = ({
   invoiceJournal,
   periodJournal,
   movementJournal,
+  batchJournal,
+  payslipJournal,
   vatPostings,
 }: Composites["JournalSummaries"]["Select"]) => ({
   entry: {
@@ -247,6 +249,8 @@ export const encodeJournalSummaryResponse = ({
   invoiceJournal,
   periodJournal,
   movementJournal,
+  batchJournal,
+  payslipJournal,
   vatPostings,
 });
 

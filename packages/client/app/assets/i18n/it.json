@@ -550,6 +550,8 @@
       "invoice": "Fattura",
       "period": "Periodo",
       "movement": "Movimento bancario",
+      "batch": "Buste paga",
+      "payslip": "Busta paga",
       "vat_rate": "Aliquota IVA",
       "no_vat_rate": "Nessuna aliquota IVA",
       "vat_side": "IVA su",
@@ -584,6 +586,12 @@
     "period_journal": {
       "opening": "Bilancio di apertura",
       "result": "Risultato d'esercizio"
+    },
+    "batch_journal": {
+      "issue": "Emissione delle buste paga"
+    },
+    "payslip_journal": {
+      "payment": "Pagamento della busta paga"
     }
   },
   "accounts": {

@@ -15,8 +15,16 @@ export const handle: BreadcrumbHandle = {
 
 // /orgs/:org-id/journal/:id
 const JournalEntryDetailsPage = () => {
-  const { entry, postings, invoiceJournal, periodJournal, movementJournal, vatPostings } =
-    useJournalEntry();
+  const {
+    entry,
+    postings,
+    invoiceJournal,
+    periodJournal,
+    movementJournal,
+    batchJournal,
+    payslipJournal,
+    vatPostings,
+  } = useJournalEntry();
 
   return (
     <div className="flex flex-col gap-8">
@@ -26,6 +34,8 @@ const JournalEntryDetailsPage = () => {
         invoiceJournal={invoiceJournal}
         periodJournal={periodJournal}
         movementJournal={movementJournal}
+        batchJournal={batchJournal}
+        payslipJournal={payslipJournal}
       />
 
       <PostingsTable postings={postings} vatPostings={vatPostings} />

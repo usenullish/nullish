@@ -13,17 +13,26 @@ import { WriteGuard } from "~/components/auth/guards/write-guard";
 export const JournalEntryActions = ({
   entry,
   invoiceJournal,
+  batchJournal,
+  payslipJournal,
   periodJournal,
 }: {
   entry: Api["JournalSummaries"]["Client"]["JournalSummary"]["entry"];
   invoiceJournal: Api["JournalSummaries"]["Client"]["JournalSummary"]["invoiceJournal"];
+  batchJournal: Api["JournalSummaries"]["Client"]["JournalSummary"]["batchJournal"];
+  payslipJournal: Api["JournalSummaries"]["Client"]["JournalSummary"]["payslipJournal"];
   periodJournal: Api["JournalSummaries"]["Client"]["JournalSummary"]["periodJournal"];
 }) => {
   const { i18n } = useI18n();
   const organization = useOrganization();
   const [deleteOpen, setDeleteOpen] = useState(false);
 
-  const editable = isNullish(invoiceJournal) && isNullish(periodJournal) && !entry.migrated;
+  const editable =
+    isNullish(invoiceJournal) &&
+    isNullish(periodJournal) &&
+    isNullish(batchJournal) &&
+    isNullish(payslipJournal) &&
+    !entry.migrated;
 
   return (
     <RecordActions
