@@ -1,9 +1,9 @@
 import { type Result, tryCatch } from "@usenullish/nullish-common";
 import type { Tx } from "@usenullish/nullish-db";
-import { BankMovementStatus } from "@usenullish/nullish-schema/db";
-import type { Records } from "@usenullish/nullish-schema/records";
-import { PayslipWithPaymentService, type PayslipServiceArgs } from "./_payslip.with-payment";
-import { getPayslip, getPayslipAggregates } from "../_helpers/payslips";
+import { BankMovementStatus, EXCHANGE_RATE_ONE } from "@usenullish/nullish-schema/db";
+import { type Records } from "@usenullish/nullish-schema/records";
+import { type PayslipServiceArgs, PayslipWithPaymentService } from "./_payslip.with-payment";
+import { getPayslipAggregates } from "../_helpers/payslips";
 import { insertMovementJournalEntry } from "../../banking/_helpers/movement-journal";
 import { getMovement, updateMovement } from "../../banking/_helpers/movements";
 import { getAccountingSetting } from "../../core/_helpers/accounting-settings";
@@ -11,8 +11,9 @@ import { EngineError } from "../../errors";
 
 type SelectMovement = Records["Banking"]["Movements"]["Select"];
 
+type JournalEntrySelect = Records["Ledger"]["JournalEntries"]["Select"];
+
 class MovementAlreadyReconciledError extends EngineError {}
-class MovementNotOutgoingError extends EngineError {}
 class MovementForeignCurrencyError extends EngineError {}
 class MovementAmountMismatchError extends EngineError {}
 
@@ -49,18 +50,20 @@ export class ReconcilePayslipService extends PayslipWithPaymentService {
           lock: "no key update",
         });
 
-        // 2. Assert it's not yet reconciled, value is < 0 in expected currency and matches the amount to pay
+        // 2. Assert it's not yet reconciled, in expected currency and its value is the amount to pay
         await this.#assertMovement({ tx, movement });
 
         // 3. Use the payslip pay service to apply the payment with the accounting rules
         const { journalEntryId } = await this._pay({
           tx,
           bankRelationId: movement.bankRelationId,
+          currency: movement.currency,
+          exchangeRate: EXCHANGE_RATE_ONE,
           validOn: movement.bookedOn,
         });
 
-        // 4. Record a link between the movement and the journal entry
-        await insertMovementJournalEntry({
+        // 4. Record a link between the movement and the journal entries
+        await this.#recordMovement({
           tx,
           organizationId: movement.organizationId,
           movementId: movement.id,
@@ -83,15 +86,11 @@ export class ReconcilePayslipService extends PayslipWithPaymentService {
       );
     }
 
-    if (movement.amount >= 0n) {
-      throw new MovementNotOutgoingError(
-        `Bank movement ${movement.id} is not an outgoing payment and cannot pay a payslip`,
-      );
-    }
-
-    const [{ baseCurrency }, payslip, { toPayAmount }] = await Promise.all([
-      getAccountingSetting({ tx, organizationId: movement.organizationId }),
-      getPayslip({ tx, id: this.#payslipId }),
+    const [{ baseCurrency }, { toPayAmount }] = await Promise.all([
+      getAccountingSetting({
+        tx,
+        organizationId: movement.organizationId,
+      }),
       getPayslipAggregates({ tx, payslipId: this.#payslipId }),
     ]);
 
@@ -101,11 +100,31 @@ export class ReconcilePayslipService extends PayslipWithPaymentService {
       );
     }
 
-    if (movement.currency !== payslip.currency || -movement.amount !== toPayAmount) {
+    // A payslip is paid in full: the salary goes out of the bank, a negative amount to pay comes in
+    if (-movement.amount !== toPayAmount) {
       throw new MovementAmountMismatchError(
-        `Bank movement ${movement.id} does not match the amount to pay of payslip ${payslip.id}`,
+        `Bank movement ${movement.id} does not match the amount to pay of payslip ${this.#payslipId}`,
       );
     }
+  }
+
+  async #recordMovement({
+    tx,
+    organizationId,
+    movementId,
+    journalEntryId,
+  }: {
+    tx: Tx;
+    organizationId: SelectMovement["organizationId"];
+    movementId: SelectMovement["id"];
+    journalEntryId: JournalEntrySelect["id"];
+  }) {
+    await insertMovementJournalEntry({
+      tx,
+      organizationId,
+      movementId,
+      journalEntryId,
+    });
   }
 
   async #updateMovementStatusToReconciled({
