@@ -12,7 +12,7 @@ import {
   PostingsSchema,
 } from "../../schemas";
 import { AccountType } from "../../constants/accounts";
-import { castCurrencyValue, convertToBaseCurrency } from "../../sql";
+import { castCurrencyValue, convertToBaseCurrency } from "../../_sql";
 
 const queryBuilder = new QueryBuilder();
 
