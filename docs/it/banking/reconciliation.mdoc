@@ -28,6 +28,17 @@ Tutto il resto lo trovi sotto **Da contabilizzare su un conto**:
 3. Se c'è di mezzo l'IVA, scegli un'**Aliquota IVA**.
 4. Scegli **Contabilizza**.
 
+## Un pagamento di fattura non associato
+
+A volte un cliente paga senza il riferimento QR, per esempio con un semplice bonifico. nullish non sa allora quale fattura paga e mette il movimento sotto **Da contabilizzare su un conto**. Per segnare la fattura come pagata:
+
+1. Scegli **Ignora** sul movimento.
+2. Apri la fattura, scegli **Paga** e inserisci la data, il conto bancario e l'importo del pagamento.
+
+{% aside type="caution" %}
+Hai già contabilizzato il pagamento su un conto? La fattura è ancora aperta, e con **Paga** registreresti il pagamento una seconda volta. Annulla prima quella registrazione con uno storno nel [giornale](/it/accounting/journal/): una nuova registrazione con gli stessi conti e lo stesso importo, dare e avere invertiti. Poi scegli **Paga** sulla fattura.
+{% /aside %}
+
 ## Ignorare un movimento
 
 Certi movimenti non vanno registrati. Scegli **Ignora** e li metti da parte.
