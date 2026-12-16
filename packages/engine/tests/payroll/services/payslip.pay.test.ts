@@ -71,7 +71,12 @@ describe("payroll/services/payslip.pay", () => {
     await client.close();
   });
 
-  const createDraftPayslip = async (): Promise<string> => {
+  const createDraftPayslip = async (
+    { currency, exchangeRate }: { currency: string; exchangeRate: number } = {
+      currency: "CHF",
+      exchangeRate: 1,
+    },
+  ): Promise<string> => {
     const [batch] = await db
       .insert(batches)
       .values({ organizationId: orgId, ...march })
@@ -118,7 +123,8 @@ describe("payroll/services/payslip.pay", () => {
         employmentId,
         positionId: position.id,
         ...march,
-        currency: "CHF",
+        currency,
+        exchangeRate,
       })
       .returning();
     assertNonNullish(payslip);
@@ -140,8 +146,10 @@ describe("payroll/services/payslip.pay", () => {
     return payslip.id;
   };
 
-  const createIssuedPayslip = async (): Promise<string> => {
-    const payslipId = await createDraftPayslip();
+  const createIssuedPayslip = async (
+    args?: Parameters<typeof createDraftPayslip>[0],
+  ): Promise<string> => {
+    const payslipId = await createDraftPayslip(args);
 
     await db
       .update(payslips)
@@ -195,7 +203,11 @@ describe("payroll/services/payslip.pay", () => {
     });
 
     test("sets the payslip to paid", async () => {
-      const result = await payService(payslipId).pay({ validOn: new Date("2026-03-25") });
+      const result = await payService(payslipId).pay({
+        currency: "CHF",
+        exchangeRate: 1,
+        validOn: new Date("2026-03-25"),
+      });
 
       expect(result.status).toBe("success");
       expect(result.status === "success" && result.result.status).toBe(PayslipStatus.PAID);
@@ -205,7 +217,11 @@ describe("payroll/services/payslip.pay", () => {
     });
 
     test("links the journal entry to the payslip as its payment", async () => {
-      await payService(payslipId).pay({ validOn: new Date("2026-03-25") });
+      await payService(payslipId).pay({
+        currency: "CHF",
+        exchangeRate: 1,
+        validOn: new Date("2026-03-25"),
+      });
 
       const { link, entry } = await readPayment(payslipId);
 
@@ -217,7 +233,11 @@ describe("payroll/services/payslip.pay", () => {
     test("debits the payroll clearing and credits the bank account with the amount to pay", async () => {
       const toPay = await readToPay(payslipId);
 
-      await payService(payslipId).pay({ validOn: new Date("2026-03-25") });
+      await payService(payslipId).pay({
+        currency: "CHF",
+        exchangeRate: 1,
+        validOn: new Date("2026-03-25"),
+      });
 
       const { postings: entryPostings } = await readPayment(payslipId);
 
@@ -248,7 +268,12 @@ describe("payroll/services/payslip.pay", () => {
         .where(eq(bankRelations.id, bankRelationId));
       assertNonNullish(bankRelation);
 
-      await payService(payslipId).pay({ validOn: new Date("2026-03-25"), bankRelationId });
+      await payService(payslipId).pay({
+        currency: "CHF",
+        exchangeRate: 1,
+        validOn: new Date("2026-03-25"),
+        bankRelationId,
+      });
 
       const { postings: entryPostings } = await readPayment(payslipId);
 
@@ -257,9 +282,17 @@ describe("payroll/services/payslip.pay", () => {
     });
 
     test("returns an error Result for a payslip already paid", async () => {
-      await payService(payslipId).pay({ validOn: new Date("2026-03-25") });
+      await payService(payslipId).pay({
+        currency: "CHF",
+        exchangeRate: 1,
+        validOn: new Date("2026-03-25"),
+      });
 
-      const result = await payService(payslipId).pay({ validOn: new Date("2026-03-26") });
+      const result = await payService(payslipId).pay({
+        currency: "CHF",
+        exchangeRate: 1,
+        validOn: new Date("2026-03-26"),
+      });
 
       expect(result.status).toBe("error");
 
@@ -271,10 +304,215 @@ describe("payroll/services/payslip.pay", () => {
     });
   });
 
+  describe("pay in a foreign currency", () => {
+    let payslipId: string;
+
+    beforeEach(async () => {
+      payslipId = await createIssuedPayslip({ currency: "EUR", exchangeRate: 0.93 });
+    });
+
+    const readBaseAmounts = async () => {
+      const { postings: entryPostings } = await readPayment(payslipId);
+
+      return entryPostings.map(({ accountId, debit, credit, currency, exchangeRate }) => ({
+        accountId,
+        debit,
+        credit,
+        currency,
+        exchangeRate,
+      }));
+    };
+
+    test("books a loss when paid at a higher rate than the payslip", async () => {
+      const toPay = await readToPay(payslipId);
+
+      const result = await payService(payslipId).pay({
+        currency: "EUR",
+        exchangeRate: 0.94,
+        validOn: new Date("2026-03-25"),
+      });
+
+      expect(result.status).toBe("success");
+
+      expect(await readBaseAmounts()).toEqual(
+        expect.arrayContaining([
+          {
+            accountId: await systemAccountId(SystemAccountPurpose.PAYROLL_CLEARING),
+            debit: toPay,
+            credit: 0n,
+            currency: "EUR",
+            exchangeRate: 0.93,
+          },
+          {
+            accountId: await systemAccountId(SystemAccountPurpose.BANK_ACCOUNT),
+            debit: 0n,
+            credit: toPay,
+            currency: "EUR",
+            exchangeRate: 0.94,
+          },
+          {
+            accountId: await systemAccountId(SystemAccountPurpose.EXCHANGE_RATE_LOSSES),
+            debit: toPay / 100n,
+            credit: 0n,
+            currency: "CHF",
+            exchangeRate: 1,
+          },
+        ]),
+      );
+    });
+
+    test("books a gain when paid at a lower rate than the payslip", async () => {
+      const toPay = await readToPay(payslipId);
+
+      await payService(payslipId).pay({
+        currency: "EUR",
+        exchangeRate: 0.92,
+        validOn: new Date("2026-03-25"),
+      });
+
+      const entryPostings = await readBaseAmounts();
+
+      expect(entryPostings).toContainEqual({
+        accountId: await systemAccountId(SystemAccountPurpose.EXCHANGE_RATE_GAINS),
+        debit: 0n,
+        credit: toPay / 100n,
+        currency: "CHF",
+        exchangeRate: 1,
+      });
+      expect(entryPostings).toHaveLength(3);
+    });
+
+    test("books no difference when paid at the rate of the payslip", async () => {
+      await payService(payslipId).pay({
+        currency: "EUR",
+        exchangeRate: 0.93,
+        validOn: new Date("2026-03-25"),
+      });
+
+      expect(await readBaseAmounts()).toHaveLength(2);
+    });
+
+    test("returns an error Result for a payment in another currency than the payslip", async () => {
+      const result = await payService(payslipId).pay({
+        currency: "CHF",
+        exchangeRate: 1,
+        validOn: new Date("2026-03-25"),
+      });
+
+      expect(result.status).toBe("error");
+      expect(result.status === "error" && result.err instanceof Error && result.err.message).toBe(
+        "Payment currency (CHF) must match payslip currency (EUR)",
+      );
+    });
+  });
+
+  describe("pay with rates that do not convert exactly", () => {
+    const readPostings = async (payslipId: string) => {
+      const { postings: entryPostings } = await readPayment(payslipId);
+
+      return entryPostings.map(({ accountId, debit, credit }) => ({ accountId, debit, credit }));
+    };
+
+    test("books the difference of the rounded base amounts as a loss", async () => {
+      const payslipId = await createIssuedPayslip({ currency: "EUR", exchangeRate: 0.9300016 });
+
+      expect(await readToPay(payslipId)).toBe(600000n);
+
+      const result = await payService(payslipId).pay({
+        currency: "EUR",
+        exchangeRate: 0.9400067,
+        validOn: new Date("2026-03-25"),
+      });
+
+      expect(result.status).toBe("success");
+
+      const entryPostings = await readPostings(payslipId);
+
+      expect(entryPostings).toContainEqual({
+        accountId: await systemAccountId(SystemAccountPurpose.EXCHANGE_RATE_LOSSES),
+        debit: 564004n - 558001n,
+        credit: 0n,
+      });
+      expect(entryPostings).toHaveLength(3);
+    });
+
+    test("books the difference of the rounded base amounts of a negative amount to pay as a gain", async () => {
+      const payslipId = await createDraftPayslip({ currency: "EUR", exchangeRate: 0.9300016 });
+
+      const [deduction] = await db
+        .select({ id: wageTypes.id })
+        .from(wageTypes)
+        .where(and(eq(wageTypes.organizationId, orgId), eq(wageTypes.code, "2050")));
+      assertNonNullish(deduction);
+
+      await db.insert(lines).values({
+        organizationId: orgId,
+        payslipId,
+        wageTypeId: deduction.id,
+        quantity: 1,
+        unitPrice: 700000n,
+      });
+
+      await db
+        .update(payslips)
+        .set({ status: PayslipStatus.ISSUED })
+        .where(eq(payslips.id, payslipId));
+
+      expect(await readToPay(payslipId)).toBe(-100000n);
+
+      const result = await payService(payslipId).pay({
+        currency: "EUR",
+        exchangeRate: 0.9400067,
+        validOn: new Date("2026-03-25"),
+      });
+
+      expect(result.status).toBe("success");
+
+      expect(await readPostings(payslipId)).toEqual(
+        expect.arrayContaining([
+          {
+            accountId: await systemAccountId(SystemAccountPurpose.PAYROLL_CLEARING),
+            debit: 0n,
+            credit: 100000n,
+          },
+          {
+            accountId: await systemAccountId(SystemAccountPurpose.BANK_ACCOUNT),
+            debit: 100000n,
+            credit: 0n,
+          },
+          {
+            accountId: await systemAccountId(SystemAccountPurpose.EXCHANGE_RATE_GAINS),
+            debit: 0n,
+            credit: 94001n - 93000n,
+          },
+        ]),
+      );
+    });
+  });
+
+  test("returns an error Result for a payment in the base currency with a rate other than one", async () => {
+    const payslipId = await createIssuedPayslip();
+
+    const result = await payService(payslipId).pay({
+      currency: "CHF",
+      exchangeRate: 0.95,
+      validOn: new Date("2026-03-25"),
+    });
+
+    expect(result.status).toBe("error");
+    expect(result.status === "error" && result.err instanceof Error && result.err.message).toBe(
+      "Payment currency (CHF) matches the organization's base currency (CHF) but exchangeRate is 0.95, expected 1",
+    );
+  });
+
   test("returns an error Result for a draft payslip", async () => {
     const payslipId = await createDraftPayslip();
 
-    const result = await payService(payslipId).pay({ validOn: new Date("2026-03-25") });
+    const result = await payService(payslipId).pay({
+      currency: "CHF",
+      exchangeRate: 1,
+      validOn: new Date("2026-03-25"),
+    });
 
     expect(result.status).toBe("error");
 
