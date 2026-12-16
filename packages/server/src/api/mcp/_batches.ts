@@ -41,7 +41,7 @@ export class McpToolsBatches extends McpTools {
       title: "list_batches",
       annotations: READ_ONLY_TOOL,
       description:
-        "Returns the payroll batches of the organization: one per calendar month, open while its payslips are drafted, closed once they are issued.",
+        "Returns the payroll batches of the organization: one per calendar month, draft while its payslips are drafted, issued once they are issued and paid once they are paid.",
       inputSchema: z.strictObject({
         organizationId: ApiSchema.Organizations.OrganizationSchema.shape.id,
         query: CommonSchema.Query.ListQuerySchema,

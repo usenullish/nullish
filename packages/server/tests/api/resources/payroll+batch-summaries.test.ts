@@ -121,7 +121,7 @@ describe("payroll batch summaries", () => {
     const { batchSummary } = schema.parse(await response.json());
 
     expect(batchSummary?.batch.id).toBe(batchId);
-    expect(batchSummary?.batch.status).toBe(BatchStatus.OPEN);
+    expect(batchSummary?.batch.status).toBe(BatchStatus.DRAFT);
     expect(batchSummary?.batch.startOn).toBeInstanceOf(Date);
     expect(batchSummary?.payslips).toEqual({ count: 1, drafts: 1 });
     expect(batchSummary?.baseCurrency).toBe("CHF");

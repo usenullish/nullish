@@ -196,18 +196,18 @@ describe("batch missing drafts", () => {
     expect(jobs.triggered).toEqual([]);
   });
 
-  test("answers 422 for a closed batch", async () => {
+  test("answers 422 for an issued batch", async () => {
     const batchId = await seed();
     await context.db
       .update(batches)
-      .set({ status: BatchStatus.CLOSED })
+      .set({ status: BatchStatus.ISSUED })
       .where(eq(batches.id, batchId));
 
     const response = await addMissing({ batchId, user: context.owner });
 
     expect(response.status).toBe(422);
     expect(await response.json()).toMatchObject({
-      error: `Batch ${batchId} is closed`,
+      error: `Batch ${batchId} is issued`,
     });
     expect(context.consoleError).toHaveBeenCalled();
     expect(jobs.triggered).toEqual([]);
