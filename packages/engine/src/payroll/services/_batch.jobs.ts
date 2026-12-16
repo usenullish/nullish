@@ -21,7 +21,7 @@ export type JobsBatchServiceArgs = DbUserContextArgs & {
   jobs: TriggerJobs;
 };
 
-class BatchClosedError extends EngineError {}
+class BatchNotDraftError extends EngineError {}
 
 export abstract class JobsBatchService extends ServiceContext {
   readonly #batchId: Batch["id"];
@@ -36,11 +36,11 @@ export abstract class JobsBatchService extends ServiceContext {
     this.#userId = userId;
   }
 
-  protected async _loadOpenBatch({ tx }: { tx: Tx }): Promise<Batch> {
+  protected async _loadDraftBatch({ tx }: { tx: Tx }): Promise<Batch> {
     const batch = await getBatch({ tx, id: this.#batchId });
 
-    if (batch.status === BatchStatus.CLOSED) {
-      throw new BatchClosedError(`Batch ${batch.id} is closed`);
+    if (batch.status !== BatchStatus.DRAFT) {
+      throw new BatchNotDraftError(`Batch ${batch.id} is ${batch.status}`);
     }
 
     return batch;

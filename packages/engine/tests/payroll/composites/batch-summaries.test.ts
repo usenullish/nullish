@@ -130,7 +130,7 @@ const seed = async (): Promise<{
   await createPayslipWithLine({ organizationId: orgId, batchId: marchId, unitPrice: 600_000n });
 
   const aprilId = await insertBatch({ organizationId: orgId, ...april });
-  await db.update(batches).set({ status: BatchStatus.CLOSED }).where(eq(batches.id, aprilId));
+  await db.update(batches).set({ status: BatchStatus.ISSUED }).where(eq(batches.id, aprilId));
 
   const otherBatchId = await insertBatch({ organizationId: otherOrgId });
 
@@ -167,7 +167,7 @@ describe("payroll/composites/batch-summaries", () => {
         return;
       }
 
-      expect(result.result?.batch).toMatchObject({ id: marchId, status: BatchStatus.OPEN });
+      expect(result.result?.batch).toMatchObject({ id: marchId, status: BatchStatus.DRAFT });
       expect(result.result?.payslips).toEqual({ count: 1, drafts: 1 });
       expect(result.result?.baseCurrency).toBe("CHF");
       expect(result.result?.totals).toEqual({ gross: 600_000n, toPay: 600_000n });
@@ -236,14 +236,14 @@ describe("payroll/composites/batch-summaries", () => {
       expect(data.map(({ totals: { gross } }) => gross)).toEqual([0n, 600_000n]);
     });
 
-    test("filters the open batches", async () => {
-      const data = await list({ filters: { status: BatchStatus.OPEN } });
+    test("filters the draft batches", async () => {
+      const data = await list({ filters: { status: BatchStatus.DRAFT } });
 
       expect(data.map(({ batch: { id } }) => id)).toEqual([marchId]);
     });
 
-    test("filters the closed batches", async () => {
-      const data = await list({ filters: { status: BatchStatus.CLOSED } });
+    test("filters the issued batches", async () => {
+      const data = await list({ filters: { status: BatchStatus.ISSUED } });
 
       expect(data.map(({ batch: { id } }) => id)).toEqual([aprilId]);
     });

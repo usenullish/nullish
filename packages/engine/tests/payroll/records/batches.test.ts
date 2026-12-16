@@ -163,7 +163,7 @@ describe("batches", () => {
       expect(result.result).toMatchObject({
         id: batchId,
         organizationId: orgId,
-        status: BatchStatus.OPEN,
+        status: BatchStatus.DRAFT,
         ...march,
       });
     });
@@ -201,7 +201,7 @@ describe("batches", () => {
     test("closes a batch without payslips", async () => {
       const result = await store.update({
         pKey: batchId,
-        values: { version: 1, status: BatchStatus.CLOSED },
+        values: { version: 1, status: BatchStatus.ISSUED },
       });
 
       if (result.status === "error") {
@@ -209,7 +209,7 @@ describe("batches", () => {
         return;
       }
 
-      expect(result.result.status).toBe(BatchStatus.CLOSED);
+      expect(result.result.status).toBe(BatchStatus.ISSUED);
     });
 
     test("closes a batch whose payslips are all issued", async () => {
@@ -217,7 +217,7 @@ describe("batches", () => {
 
       const result = await store.update({
         pKey: batchId,
-        values: { version: 1, status: BatchStatus.CLOSED },
+        values: { version: 1, status: BatchStatus.ISSUED },
       });
 
       expect(result.status).toBe("success");
@@ -226,7 +226,7 @@ describe("batches", () => {
     test("returns an error Result on a stale version", async () => {
       const result = await store.update({
         pKey: batchId,
-        values: { version: 999, status: BatchStatus.CLOSED },
+        values: { version: 999, status: BatchStatus.ISSUED },
       });
 
       expect(result.status).toBe("error");
@@ -235,7 +235,7 @@ describe("batches", () => {
     test("returns an error Result for a batch of another organization", async () => {
       const result = await store.update({
         pKey: otherBatchId,
-        values: { version: 1, status: BatchStatus.CLOSED },
+        values: { version: 1, status: BatchStatus.ISSUED },
       });
 
       expect(result.status).toBe("error");
@@ -277,18 +277,18 @@ describe("batches", () => {
 
         const result = await store.update({
           pKey: batchId,
-          values: { version: 1, status: BatchStatus.CLOSED },
+          values: { version: 1, status: BatchStatus.ISSUED },
         });
 
         expect(result.status).toBe("error");
       });
 
-      test("returns an error for opening a closed batch again", async () => {
-        await db.update(batches).set({ status: BatchStatus.CLOSED }).where(eq(batches.id, batchId));
+      test("returns an error for setting an issued batch back to draft", async () => {
+        await db.update(batches).set({ status: BatchStatus.ISSUED }).where(eq(batches.id, batchId));
 
         const result = await store.update({
           pKey: batchId,
-          values: { version: 1, status: BatchStatus.OPEN },
+          values: { version: 1, status: BatchStatus.DRAFT },
         });
 
         expect(result.status).toBe("error");
@@ -319,8 +319,8 @@ describe("batches", () => {
       expect(await db.select().from(payslips).where(eq(payslips.batchId, batchId))).toEqual([]);
     });
 
-    test("deletes a closed batch without payslips", async () => {
-      await db.update(batches).set({ status: BatchStatus.CLOSED }).where(eq(batches.id, batchId));
+    test("deletes an issued batch without payslips", async () => {
+      await db.update(batches).set({ status: BatchStatus.ISSUED }).where(eq(batches.id, batchId));
 
       const result = await store.delete({ pKey: batchId });
 
@@ -454,7 +454,7 @@ describe("batches", () => {
   });
 
   describe("insert", () => {
-    test("stamps the parent organization id and returns an open batch", async () => {
+    test("stamps the parent organization id and returns a draft batch", async () => {
       const result = await collectionStore.insert({
         values: { startOn: new Date("2026-04-01"), endOn: new Date("2026-04-30") },
       });
@@ -466,7 +466,7 @@ describe("batches", () => {
 
       expect(result.result).toMatchObject({
         organizationId: orgId,
-        status: BatchStatus.OPEN,
+        status: BatchStatus.DRAFT,
         startOn: new Date("2026-04-01"),
         endOn: new Date("2026-04-30"),
       });

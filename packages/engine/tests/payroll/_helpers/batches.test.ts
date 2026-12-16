@@ -180,18 +180,18 @@ describe("payroll/_helpers/batches", () => {
       expect(batch).toMatchObject({
         id: batchId,
         organizationId,
-        status: BatchStatus.OPEN,
+        status: BatchStatus.DRAFT,
         ...march,
       });
     });
 
-    test("returns a closed batch", async () => {
+    test("returns an issued batch", async () => {
       const batchId = await insertBatch();
-      await db.update(batches).set({ status: BatchStatus.CLOSED }).where(eq(batches.id, batchId));
+      await db.update(batches).set({ status: BatchStatus.ISSUED }).where(eq(batches.id, batchId));
 
       const batch = await db.transaction((tx) => getBatch({ tx, id: batchId }));
 
-      expect(batch.status).toBe(BatchStatus.CLOSED);
+      expect(batch.status).toBe(BatchStatus.ISSUED);
     });
 
     test("returns the given batch among others", async () => {
@@ -221,7 +221,7 @@ describe("payroll/_helpers/batches", () => {
       expect(batch).toMatchObject({
         id: batchId,
         organizationId,
-        status: BatchStatus.OPEN,
+        status: BatchStatus.DRAFT,
         ...march,
       });
     });
@@ -280,23 +280,23 @@ describe("payroll/_helpers/batches", () => {
       expect(ids(rows)).toEqual([marchId]);
     });
 
-    test("returns the open and the closed batches without a status filter", async () => {
+    test("returns the draft and the issued batches without a status filter", async () => {
       const marchId = await insertBatch();
       const aprilId = await insertBatch(april);
-      await db.update(batches).set({ status: BatchStatus.CLOSED }).where(eq(batches.id, marchId));
+      await db.update(batches).set({ status: BatchStatus.ISSUED }).where(eq(batches.id, marchId));
 
       const rows = await list({ filters: {}, orderBy: byMonth, pagination });
 
       expect(ids(rows)).toEqual([aprilId, marchId]);
     });
 
-    test("filters the open batches", async () => {
+    test("filters the draft batches", async () => {
       const marchId = await insertBatch();
       const aprilId = await insertBatch(april);
-      await db.update(batches).set({ status: BatchStatus.CLOSED }).where(eq(batches.id, marchId));
+      await db.update(batches).set({ status: BatchStatus.ISSUED }).where(eq(batches.id, marchId));
 
       const rows = await list({
-        filters: { status: BatchStatus.OPEN },
+        filters: { status: BatchStatus.DRAFT },
         orderBy: byMonth,
         pagination,
       });
@@ -304,13 +304,13 @@ describe("payroll/_helpers/batches", () => {
       expect(ids(rows)).toEqual([aprilId]);
     });
 
-    test("filters the closed batches", async () => {
+    test("filters the issued batches", async () => {
       const marchId = await insertBatch();
       await insertBatch(april);
-      await db.update(batches).set({ status: BatchStatus.CLOSED }).where(eq(batches.id, marchId));
+      await db.update(batches).set({ status: BatchStatus.ISSUED }).where(eq(batches.id, marchId));
 
       const rows = await list({
-        filters: { status: BatchStatus.CLOSED },
+        filters: { status: BatchStatus.ISSUED },
         orderBy: byMonth,
         pagination,
       });
