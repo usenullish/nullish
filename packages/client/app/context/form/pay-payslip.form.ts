@@ -26,6 +26,7 @@ export const buildUsePayPayslipAction = ({
 };
 
 const FormPayPayslipArgsSchema = ApiSchema.PayslipsPay.PayPayslipRequestSchema.extend({
+  exchangeRate: z.coerce.number(),
   validOn: emptyStringToNull(z.coerce.date().nullable()),
   bankRelationId: emptyStringToNull(
     ApiSchema.PayslipsPay.PayPayslipRequestSchema.shape.bankRelationId,
@@ -37,6 +38,8 @@ const submitPayPayslip = async ({
   payslipId,
 }: SubmitPayslipArgs): Promise<Result<Api["PayslipsPay"]["Client"]["PayPayslipResponse"]>> => {
   const payment = FormPayPayslipArgsSchema.parse({
+    exchangeRate: formData.get("exchangeRate"),
+    currency: formData.get("currency"),
     validOn: formData.get("validOn"),
     bankRelationId: formData.get("bankRelationId"),
   });

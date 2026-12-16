@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from "~/ui/components/select";
 import { Amount } from "~/components/core/amount";
+import { CurrencyFields } from "~/components/core/currency-fields";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
@@ -74,6 +75,8 @@ export const PayPayslipForm = ({
             </Select>
           </Field>
         </div>
+
+        <CurrencyFields defaultCurrency={payslip.currency} />
 
         <Field>
           <Button type="submit" disabled={pending}>

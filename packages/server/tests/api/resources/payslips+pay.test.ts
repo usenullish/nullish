@@ -22,7 +22,7 @@ const wageTypes = DbSchema.Payroll.WageTypes.WageTypesSchema;
 describe("payslip pay", () => {
   const context = ResourceTest.init({ resource: PayslipsPayHandlers });
 
-  const body = { validOn: { __date__: "2026-03-25" } };
+  const body = { currency: "CHF", exchangeRate: 1, validOn: { __date__: "2026-03-25" } };
 
   const createDraftPayslip = async (): Promise<string> => {
     const { db, organizationId } = context;
@@ -119,8 +119,21 @@ describe("payslip pay", () => {
     return row?.status;
   };
 
-  const pay = ({ payslipId, user }: { payslipId: string; user?: TestUser }): Promise<Response> =>
-    context.request({ path: `/payroll/payslips/${payslipId}/pay`, method: "POST", user, body });
+  const pay = ({
+    payslipId,
+    user,
+    payment = body,
+  }: {
+    payslipId: string;
+    user?: TestUser;
+    payment?: Record<string, unknown>;
+  }): Promise<Response> =>
+    context.request({
+      path: `/payroll/payslips/${payslipId}/pay`,
+      method: "POST",
+      user,
+      body: payment,
+    });
 
   test("answers 401 without a session", async () => {
     const payslipId = await createIssuedPayslip();
@@ -135,6 +148,19 @@ describe("payslip pay", () => {
     const response = await pay({ payslipId: "not-a-uuid", user: context.owner });
 
     expect(response.status).toBe(400);
+  });
+
+  test("answers 400 without a currency", async () => {
+    const payslipId = await createIssuedPayslip();
+
+    const response = await pay({
+      payslipId,
+      user: context.owner,
+      payment: { exchangeRate: 1, validOn: body.validOn },
+    });
+
+    expect(response.status).toBe(400);
+    expect(await payslipStatus(payslipId)).toBe(PayslipStatus.ISSUED);
   });
 
   test("sets an issued payslip as paid", async () => {
@@ -164,6 +190,42 @@ describe("payslip pay", () => {
     expect(error).toContain(`Payslip ${payslipId} is draft`);
     expect(context.consoleError).toHaveBeenCalled();
     expect(await payslipStatus(payslipId)).toBe(PayslipStatus.DRAFT);
+  });
+
+  test("answers 422 with the reason for a currency other than the payslip", async () => {
+    const payslipId = await createIssuedPayslip();
+
+    const response = await pay({
+      payslipId,
+      user: context.owner,
+      payment: { ...body, currency: "EUR", exchangeRate: 0.93 },
+    });
+
+    expect(response.status).toBe(422);
+
+    const { code, error } = CommonSchema.Error.ErrorSchema.parse(await response.json());
+
+    expect(code).toBe(ErrorCode.REJECTED);
+    expect(error).toBe("Payment currency (EUR) must match payslip currency (CHF)");
+    expect(context.consoleError).toHaveBeenCalled();
+    expect(await payslipStatus(payslipId)).toBe(PayslipStatus.ISSUED);
+  });
+
+  test("answers 422 with the reason for a rate other than one in the base currency", async () => {
+    const payslipId = await createIssuedPayslip();
+
+    const response = await pay({
+      payslipId,
+      user: context.owner,
+      payment: { ...body, exchangeRate: 0.95 },
+    });
+
+    expect(response.status).toBe(422);
+
+    const { error } = CommonSchema.Error.ErrorSchema.parse(await response.json());
+
+    expect(error).toContain("expected 1");
+    expect(await payslipStatus(payslipId)).toBe(PayslipStatus.ISSUED);
   });
 
   test("changes nothing for a user outside the organization", async () => {
