@@ -2193,17 +2193,20 @@
       "finalized": "C'est fait, les décomptes de salaire sont finalisés",
       "finalize_title": "On boucle {month} ?",
       "to_issue": "{count} à émettre",
-      "to_pay": "à payer"
+      "to_pay": "à payer",
+      "pay_title": "Enregistrer le paiement du décompte de {name}"
     },
     "action": {
       "create": "Générer les décomptes de salaire",
       "add_missing": "Ajouter les manquants",
       "add_missing_payslips": "Ajouter les décomptes de salaire manquants",
-      "finalize": "Finaliser"
+      "finalize": "Finaliser",
+      "pay": "Payer"
     },
     "state": {
       "creating": "Génération…",
-      "finalizing": "Finalisation…"
+      "finalizing": "Finalisation…",
+      "paying": "Paiement…"
     },
     "toast": {
       "create_error": "Les décomptes de salaire n'ont pas pu être générés.",
@@ -2212,7 +2215,8 @@
       "delete_error": "Le mois n'a pas pu être supprimé.",
       "delete_payslip_success": "Le décompte de salaire est supprimé.",
       "delete_payslip_error": "Le décompte de salaire n'a pas pu être supprimé.",
-      "finalize_error": "Le mois n'a pas pu être finalisé."
+      "finalize_error": "Le mois n'a pas pu être finalisé.",
+      "pay_error": "Le paiement n'a pas pu être enregistré."
     },
     "label": {
       "month": "Mois",
@@ -2222,7 +2226,9 @@
       "gross": "Brut",
       "payslips": "Décomptes",
       "drafts": "Brouillons",
-      "year": "Année"
+      "year": "Année",
+      "bank_relation": "Compte bancaire",
+      "no_bank_relation": "Aucun compte bancaire"
     },
     "status": {
       "draft": "Brouillon",

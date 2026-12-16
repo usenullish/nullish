@@ -2193,17 +2193,20 @@
       "finalized": "All done, the payslips are finalized",
       "finalize_title": "Ready to wrap up {month}?",
       "to_issue": "{count} to issue",
-      "to_pay": "to pay"
+      "to_pay": "to pay",
+      "pay_title": "Record the payment of {name}'s payslip"
     },
     "action": {
       "create": "Generate payslips",
       "add_missing": "Add missing",
       "add_missing_payslips": "Add missing payslips",
-      "finalize": "Finalize"
+      "finalize": "Finalize",
+      "pay": "Pay"
     },
     "state": {
       "creating": "Generating…",
-      "finalizing": "Finalizing…"
+      "finalizing": "Finalizing…",
+      "paying": "Paying…"
     },
     "toast": {
       "create_error": "The payslips could not be generated.",
@@ -2212,7 +2215,8 @@
       "delete_error": "The month could not be deleted.",
       "delete_payslip_success": "The payslip is deleted.",
       "delete_payslip_error": "The payslip could not be deleted.",
-      "finalize_error": "The month could not be finalized."
+      "finalize_error": "The month could not be finalized.",
+      "pay_error": "The payment could not be recorded."
     },
     "label": {
       "month": "Month",
@@ -2222,7 +2226,9 @@
       "gross": "Gross",
       "payslips": "Payslips",
       "drafts": "Drafts",
-      "year": "Year"
+      "year": "Year",
+      "bank_relation": "Bank account",
+      "no_bank_relation": "No bank account"
     },
     "status": {
       "draft": "Draft",

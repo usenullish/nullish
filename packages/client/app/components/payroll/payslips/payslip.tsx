@@ -16,7 +16,7 @@ export const Payslip = ({
   payslipPath: string;
 }) => (
   <div className="flex flex-col gap-8">
-    <PayslipDetails payslipSummary={payslipSummary} />
+    <PayslipDetails payslipSummary={payslipSummary} payslipPath={payslipPath} />
 
     <PayslipLinesTable
       lineContributionSummaries={lineContributionSummaries}
