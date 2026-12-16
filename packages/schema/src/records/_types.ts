@@ -360,6 +360,14 @@ interface Records {
         typeof RecordsSchema.Payroll.BatchJournalSchema.InsertBatchJournalEntriesSchema
       >;
     };
+    PayslipJournal: {
+      Select: z.infer<
+        typeof RecordsSchema.Payroll.PayslipJournalSchema.SelectPayslipJournalEntriesSchema
+      >;
+      Insert: z.infer<
+        typeof RecordsSchema.Payroll.PayslipJournalSchema.InsertPayslipJournalEntriesSchema
+      >;
+    };
     PayslipLines: {
       Select: z.infer<typeof RecordsSchema.Payroll.PayslipsSchema.SelectPayslipLinesSchema>;
       Insert: z.infer<typeof RecordsSchema.Payroll.PayslipsSchema.InsertPayslipLinesSchema>;
