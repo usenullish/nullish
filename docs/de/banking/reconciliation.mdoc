@@ -28,6 +28,17 @@ Alles andere steht unter **Auf ein Konto zu verbuchen**:
 3. Wähle einen **MWST-Satz**, falls MWST anfällt.
 4. Wähle **Verbuchen**.
 
+## Eine nicht zugeordnete Rechnungszahlung
+
+Manchmal zahlt ein Kunde ohne QR-Referenz, zum Beispiel mit einer einfachen Überweisung. nullish weiss dann nicht, welche Rechnung er bezahlt, und listet die Bewegung unter **Auf ein Konto zu verbuchen**. So setzt du die Rechnung auf bezahlt:
+
+1. Wähle bei der Bewegung **Ignorieren**.
+2. Öffne die Rechnung, wähle **Bezahlen** und gib Datum, Bankkonto und Betrag der Zahlung ein.
+
+{% aside type="caution" %}
+Hast du die Zahlung schon auf ein Konto verbucht? Die Rechnung ist noch offen, und mit **Bezahlen** würdest du die Zahlung ein zweites Mal verbuchen. Mach die Buchung zuerst mit einer Stornobuchung im [Journal](/de/accounting/journal/) rückgängig: einer neuen Buchung mit denselben Konten und demselben Betrag, Soll und Haben vertauscht. Wähle dann **Bezahlen** auf der Rechnung.
+{% /aside %}
+
 ## Eine Bewegung ignorieren
 
 Nicht jede Bewegung braucht eine Buchung. Mit **Ignorieren** legst du sie beiseite.

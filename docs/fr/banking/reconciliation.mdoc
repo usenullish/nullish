@@ -14,7 +14,7 @@ Ouvre un compte bancaire et choisis **Rapprocher**. Tu vois tous les mouvements 
 
 Quand un client paie une facture QR, le paiement contient la référence de la facture. nullish la reconnaît et te propose la facture sous **Associés à une facture**.
 
-- Choisis **Comptabiliser le paiement** pour enregistrer le paiement. La facture passe à payée.
+- Choisis **Comptabiliser** pour enregistrer le paiement. La facture passe à payée.
 - Si le montant ne couvre pas toute la facture, elle reste ouverte avec le **Reste dû**. Le prochain paiement se comptabilise de la même façon quand il arrive.
 - Si le client a payé trop, nullish l'indique comme **Payé en trop** et comptabilise la différence.
 - Mauvaise pioche ? Choisis **Pas cette facture** et comptabilise le mouvement sur un compte.
@@ -27,6 +27,17 @@ Tout le reste se trouve sous **À comptabiliser sur un compte** :
 2. Retouche la **Description** si tu veux. Elle reprend la communication du mouvement.
 3. Choisis un **Taux de TVA** si la TVA s'applique.
 4. Choisis **Comptabiliser**.
+
+## Un paiement de facture non associé
+
+Un client paie parfois sans la référence QR, par exemple avec un simple virement. nullish ne sait alors pas quelle facture il règle et liste le mouvement sous **À comptabiliser sur un compte**. Pour marquer la facture comme payée :
+
+1. Choisis **Ignorer** sur le mouvement.
+2. Ouvre la facture, choisis **Payer** et saisis la date, le compte bancaire et le montant du paiement.
+
+{% aside type="caution" %}
+Tu as déjà comptabilisé le paiement sur un compte ? La facture est toujours ouverte, et **Payer** comptabiliserait le paiement une deuxième fois. Annule d'abord cette écriture par une extourne dans le [journal](/fr/accounting/journal/) : une nouvelle écriture avec les mêmes comptes et le même montant, débit et crédit inversés. Puis choisis **Payer** sur la facture.
+{% /aside %}
 
 ## Ignorer un mouvement
 

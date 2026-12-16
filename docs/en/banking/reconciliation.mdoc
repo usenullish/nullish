@@ -28,6 +28,17 @@ Everything else is listed under **To book on an account**:
 3. Pick a **VAT rate** if VAT applies.
 4. Choose **Book**.
 
+## An invoice payment that isn't matched
+
+A client sometimes pays without the QR reference, e.g. with a plain transfer. nullish then can't tell which invoice it pays and lists the movement under **To book on an account**. To mark the invoice as paid:
+
+1. Choose **Ignore** on the movement.
+2. Open the invoice, choose **Pay** and enter the date, the bank account and the amount of the payment.
+
+{% aside type="caution" %}
+Already booked the payment on an account? The invoice is still open, and choosing **Pay** now would book the payment a second time. First cancel that booking with a reversal entry in the [journal](/en/accounting/journal/): a new entry with the same accounts and amount, debit and credit swapped. Then choose **Pay** on the invoice.
+{% /aside %}
+
 ## Ignore a movement
 
 Some movements don't need a booking. Choose **Ignore** to set them aside.
