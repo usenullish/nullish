@@ -4,6 +4,7 @@ import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
 import { assertNonNullish } from "@usenullish/nullish-common";
 import {
+  AccountType,
   BankMovementStatus,
   CivilStatus,
   DbSchema,
@@ -17,7 +18,6 @@ import { ReconcilePayslipService } from "../../../src/payroll/services/payslip.r
 import type { PayslipServiceArgs } from "../../../src/payroll/services/_payslip.with-payment";
 import {
   TEST_USER_ID,
-  createBankRelation,
   createBankStatement,
   createOrganization,
   insertEmployment,
@@ -28,6 +28,7 @@ import {
 } from "../../_test-utils";
 
 const periods = DbSchema.Ledger.Periods.PeriodsSchema;
+const accounts = DbSchema.Ledger.Accounts.AccountsSchema;
 const systemAccounts = DbSchema.Ledger.SystemAccounts.SystemAccountsSchema;
 const journalEntries = DbSchema.Ledger.Journal.JournalEntriesSchema;
 const postings = DbSchema.Ledger.Journal.PostingsSchema;
@@ -240,14 +241,29 @@ describe("ReconcilePayslipService", () => {
     assertNonNullish(systemBank);
     systemBankLedgerAccountId = systemBank.accountId;
 
-    bankRelationId = await createBankRelation(db, orgId);
+    const assetAccounts = await db
+      .select({ id: accounts.id, parentId: accounts.parentId })
+      .from(accounts)
+      .where(and(eq(accounts.organizationId, orgId), eq(accounts.type, AccountType.ASSET)));
+    const parentIds = new Set(assetAccounts.map(({ parentId }) => parentId));
+    const ledgerAccount = assetAccounts.find(
+      ({ id }) => !parentIds.has(id) && id !== systemBankLedgerAccountId,
+    );
+    assertNonNullish(ledgerAccount);
+    bankLedgerAccountId = ledgerAccount.id;
 
     const [bankRelation] = await db
-      .select()
-      .from(bankRelations)
-      .where(eq(bankRelations.id, bankRelationId));
+      .insert(bankRelations)
+      .values({
+        organizationId: orgId,
+        name: "Main bank",
+        iban: "CH9300762011623852957",
+        currency: "CHF",
+        accountId: bankLedgerAccountId,
+      })
+      .returning();
     assertNonNullish(bankRelation);
-    bankLedgerAccountId = bankRelation.accountId;
+    bankRelationId = bankRelation.id;
 
     statementId = await createBankStatement(db, { organizationId: orgId, bankRelationId });
   });
