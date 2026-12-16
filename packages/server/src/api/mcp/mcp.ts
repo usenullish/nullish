@@ -27,6 +27,7 @@ import { McpToolsWorkingSchedules } from "./_working-schedules";
 import { McpToolsBatches } from "./_batches";
 import { McpToolsBatchesDrafts } from "./_batches-drafts";
 import { McpToolsBatchesIssue } from "./_batches-issue";
+import { McpToolsBatchesPay } from "./_batches-pay";
 import { McpToolsBatchSummaries } from "./_batch-summaries";
 import { McpToolsPayslipSummaries } from "./_payslip-summaries";
 import { McpToolsPayslips } from "./_payslips";
@@ -129,6 +130,7 @@ export class McpHandler {
       McpToolsBatches.create({ server, args, readOnly }),
       McpToolsBatchesDrafts.create({ server, args: { ...args, jobs }, readOnly }),
       McpToolsBatchesIssue.create({ server, args: { ...args, jobs }, readOnly }),
+      McpToolsBatchesPay.create({ server, args: { ...args, jobs }, readOnly }),
       McpToolsBatchSummaries.create({ server, args, readOnly }),
       McpToolsPayslipSummaries.create({ server, args, readOnly }),
       McpToolsPayslips.create({ server, args, readOnly }),
