@@ -4,13 +4,14 @@ import { drizzle } from "drizzle-orm/bun-sql";
 import { assertNonNullish, type Nullable } from "@usenullish/nullish-common";
 import {
   AccountType,
+  BatchJournalEntryType,
+  PayslipJournalEntryType,
   DbSchema,
   InvoiceJournalEntryType,
   InvoiceLineType,
   MigrationDatasetType,
   MigrationProvider,
   PeriodJournalEntryType,
-  BatchJournalEntryType,
   PeriodStatus,
   SystemAccountPurpose,
   VatDeclarationBox,
@@ -84,6 +85,7 @@ export const individualContributionAmounts =
 export const batches = DbSchema.Payroll.Batches.BatchesSchema;
 export const payslips = DbSchema.Payroll.Payslips.PayslipsSchema;
 export const batchJournalEntries = DbSchema.Payroll.BatchJournal.BatchJournalEntriesSchema;
+export const payslipJournalEntries = DbSchema.Payroll.PayslipJournal.PayslipJournalEntriesSchema;
 export const payslipLines = DbSchema.Payroll.Payslips.PayslipLinesSchema;
 export const payslipAggregates = DbSchema.Payroll.PayslipAggregates.PayslipAggregatesSchema;
 export const payslipStatutoryContributions =
@@ -788,6 +790,32 @@ export const createBatchJournalEntry = async (
     .values({
       organizationId: sql`(SELECT organization_id FROM payroll.batches WHERE id = ${batchId})`,
       batchId,
+      journalEntryId,
+      type,
+    })
+    .returning();
+  assertNonNullish(row);
+  return row.id;
+};
+
+export const createEmployeePayslip = async (db: TestDb, organizationId: string): Promise<string> =>
+  createPayslip(
+    db,
+    organizationId,
+    await createEmployment(db, organizationId, await createEmployee(db, organizationId)),
+  );
+
+export const createPayslipJournalEntry = async (
+  db: TestDb,
+  payslipId: string,
+  journalEntryId: string,
+  type: PayslipJournalEntryType = PayslipJournalEntryType.PAYMENT,
+): Promise<string> => {
+  const [row] = await db
+    .insert(payslipJournalEntries)
+    .values({
+      organizationId: sql`(SELECT organization_id FROM payroll.payslips WHERE id = ${payslipId})`,
+      payslipId,
       journalEntryId,
       type,
     })
