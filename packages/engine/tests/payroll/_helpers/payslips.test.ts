@@ -10,6 +10,7 @@ import {
   getPayslip,
   getPayslipAggregates,
   listPayslips,
+  listPayslipsByBankRelations,
   updatePayslip,
 } from "../../../src/payroll/_helpers/payslips";
 import {
@@ -29,6 +30,7 @@ const batches = DbSchema.Payroll.Batches.BatchesSchema;
 const employees = DbSchema.Payroll.Employees.EmployeesSchema;
 const positions = DbSchema.Payroll.Employments.PositionsSchema;
 const payslips = DbSchema.Payroll.Payslips.PayslipsSchema;
+const employeeBankRelations = DbSchema.Payroll.BankRelations.EmployeeBankRelationsSchema;
 
 const march = { startOn: new Date("2026-03-01"), endOn: new Date("2026-03-31") };
 const april = { startOn: new Date("2026-04-01"), endOn: new Date("2026-04-30") };
@@ -53,12 +55,14 @@ const createPayslip = async ({
   lastName,
   startOn = march.startOn,
   endOn = march.endOn,
+  iban,
 }: {
   organizationId: string;
   batchId: string;
   lastName: string;
   startOn?: Date;
   endOn?: Date;
+  iban?: string;
 }): Promise<string> => {
   const [employee] = await db
     .insert(employees)
@@ -77,6 +81,14 @@ const createPayslip = async ({
     })
     .returning();
   assertNonNullish(employee);
+
+  const [employeeBankRelation] =
+    iban === undefined
+      ? []
+      : await db
+          .insert(employeeBankRelations)
+          .values({ organizationId, employeeId: employee.id, name: "Salary", iban })
+          .returning();
 
   const employmentId = await insertEmployment({
     db,
@@ -102,6 +114,7 @@ const createPayslip = async ({
       startOn,
       endOn,
       currency: "CHF",
+      bankRelationId: employeeBankRelation?.id,
     })
     .returning();
   assertNonNullish(payslip);
@@ -126,6 +139,10 @@ describe("payroll/_helpers/payslips", () => {
 
   const update = (args: Omit<Parameters<typeof updatePayslip>[0], "tx">) =>
     db.transaction((tx) => updatePayslip({ tx, ...args }));
+
+  const listByBankRelations = (
+    args: Omit<Parameters<typeof listPayslipsByBankRelations>[0], "tx">,
+  ) => db.transaction((tx) => listPayslipsByBankRelations({ tx, ...args }));
 
   let organizationId: string;
   let batchId: string;
@@ -264,6 +281,92 @@ describe("payroll/_helpers/payslips", () => {
 
     test("returns nothing for a missing batch", async () => {
       expect(await list({ batchId: TEST_MISSING_ID, orderBy: byCreation, pagination })).toEqual([]);
+    });
+  });
+
+  describe("listPayslipsByBankRelations", () => {
+    let issuedId: string;
+    let draftId: string;
+    let otherIssuedId: string;
+
+    const bankRelationIdOf = async (payslipId: string): Promise<string> => {
+      const [row] = await db.select().from(payslips).where(eq(payslips.id, payslipId));
+      assertNonNullish(row?.bankRelationId);
+      return row.bankRelationId;
+    };
+
+    beforeAll(async () => {
+      const bankBatchId = await insertBatch({ organizationId });
+
+      issuedId = await createPayslip({
+        organizationId,
+        batchId: bankBatchId,
+        lastName: "Issued",
+        iban: "CH9300762011623852957",
+      });
+      draftId = await createPayslip({
+        organizationId,
+        batchId: bankBatchId,
+        lastName: "Draft",
+        iban: "CH5604835012345678009",
+      });
+      otherIssuedId = await createPayslip({
+        organizationId,
+        batchId: bankBatchId,
+        lastName: "Other",
+        iban: "CH4431999123000889012",
+      });
+
+      await db
+        .update(payslips)
+        .set({ status: PayslipStatus.ISSUED })
+        .where(eq(payslips.id, issuedId));
+      await db
+        .update(payslips)
+        .set({ status: PayslipStatus.ISSUED })
+        .where(eq(payslips.id, otherIssuedId));
+    });
+
+    test("returns the payslips of the bank relations in the given statuses", async () => {
+      const result = await listByBankRelations({
+        organizationId,
+        bankRelationIds: [await bankRelationIdOf(issuedId), await bankRelationIdOf(draftId)],
+        statuses: [PayslipStatus.ISSUED],
+      });
+
+      expect(result.map(({ id }) => id)).toEqual([issuedId]);
+    });
+
+    test("returns the payslips of each given status", async () => {
+      const result = await listByBankRelations({
+        organizationId,
+        bankRelationIds: [await bankRelationIdOf(issuedId), await bankRelationIdOf(draftId)],
+        statuses: [PayslipStatus.ISSUED, PayslipStatus.DRAFT],
+      });
+
+      expect(result.map(({ id }) => id).sort()).toEqual([issuedId, draftId].sort());
+    });
+
+    test("returns nothing for a missing bank relation", async () => {
+      expect(
+        await listByBankRelations({
+          organizationId,
+          bankRelationIds: [TEST_MISSING_ID],
+          statuses: [PayslipStatus.ISSUED],
+        }),
+      ).toEqual([]);
+    });
+
+    test("returns nothing for another organization", async () => {
+      const otherOrganizationId = await createOrganization(db, TEST_USER_ID);
+
+      expect(
+        await listByBankRelations({
+          organizationId: otherOrganizationId,
+          bankRelationIds: [await bankRelationIdOf(issuedId)],
+          statuses: [PayslipStatus.ISSUED],
+        }),
+      ).toEqual([]);
     });
   });
 });

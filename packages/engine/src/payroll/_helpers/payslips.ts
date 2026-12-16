@@ -6,7 +6,7 @@ import {
 import { type SelectManyFilterArgs, selectMany, type Tx, updateMany } from "@usenullish/nullish-db";
 import { type Db, DbSchema } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
-import { eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import type { LockStrength } from "drizzle-orm/pg-core";
 
 type Payslip = Records["Payroll"]["Payslips"]["Select"];
@@ -44,6 +44,31 @@ export const listPayslips = async ({
     schema: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema,
     where: eq(payslipsTable.batchId, batchId),
     ...queryArgs,
+  });
+
+export const listPayslipsByBankRelations = async ({
+  tx,
+  organizationId,
+  bankRelationIds,
+  statuses,
+}: {
+  tx: Tx;
+  organizationId: Payslip["organizationId"];
+  bankRelationIds: [
+    NonNullable<Payslip["bankRelationId"]>,
+    ...NonNullable<Payslip["bankRelationId"]>[],
+  ];
+  statuses: [Payslip["status"], ...Payslip["status"][]];
+}): Promise<Payslip[]> =>
+  await selectMany({
+    tx,
+    table: payslipsTable,
+    schema: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema,
+    where: and(
+      eq(payslipsTable.organizationId, organizationId),
+      inArray(payslipsTable.status, statuses),
+      inArray(payslipsTable.bankRelationId, bankRelationIds),
+    ),
   });
 
 export const getPayslip = async ({
