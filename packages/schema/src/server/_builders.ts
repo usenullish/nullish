@@ -10,6 +10,7 @@ import type { Records } from "../records";
 import type { Composites } from "../composites";
 import type { Reports } from "../reports";
 import type { Services } from "../services";
+import { PayslipSummarySchema } from "./api/payslip-summaries";
 
 export const encodeAuditFieldsResponse = <T extends { updatedAt: Date; createdAt: Date }>(
   value: T,
@@ -198,17 +199,32 @@ export const encodeLineSummaryResponse = (lineSummary: Composites["LineSummaries
   amount: encodeWithCodecs({ schema: BigIntCodec, value: lineSummary.amount }),
 });
 
+const encodeBankMovementSuggestionResponse = (
+  suggestion: NonNullable<Composites["MovementSummaries"]["Select"]["suggestion"]>,
+) => {
+  switch (suggestion.type) {
+    case "invoice":
+      return {
+        type: suggestion.type,
+        invoiceSummary: encodeInvoiceSummaryResponse(suggestion.invoiceSummary),
+      };
+    case "payslip":
+      return {
+        type: suggestion.type,
+        payslipSummary: encodeWithCodecs({
+          schema: PayslipSummarySchema,
+          value: suggestion.payslipSummary,
+        }),
+      };
+  }
+};
+
 export const encodeBankMovementSummaryResponse = ({
   movement,
   suggestion,
 }: Composites["MovementSummaries"]["Select"]) => ({
   movement: encodeBankMovementResponse(movement),
-  suggestion: nonNullish(suggestion)
-    ? {
-        type: suggestion.type,
-        invoiceSummary: encodeInvoiceSummaryResponse(suggestion.invoiceSummary),
-      }
-    : null,
+  suggestion: nonNullish(suggestion) ? encodeBankMovementSuggestionResponse(suggestion) : null,
 });
 
 export const encodeJournalSummaryResponse = ({
