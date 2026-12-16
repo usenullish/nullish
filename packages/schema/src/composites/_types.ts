@@ -98,6 +98,11 @@ interface Composites {
       typeof CompositesSchema.EmploymentPositionSchema.InsertEmploymentPositionSchema
     >;
   };
+  SalaryCertificateSummaries: {
+    Select: z.infer<
+      typeof CompositesSchema.SalaryCertificateSummariesSchema.SelectSalaryCertificateSummariesSchema
+    >;
+  };
   DatasetSummaries: {
     Select: z.infer<typeof CompositesSchema.DatasetSummariesSchema.SelectDatasetSummariesSchema>;
     Filter: z.infer<typeof CompositesSchema.DatasetSummariesSchema.FilterDatasetSummariesSchema>;

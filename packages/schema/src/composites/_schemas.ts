@@ -19,6 +19,7 @@ import * as InsuranceSummariesSchema from "./schemas/insurance-summaries";
 import * as BatchSummariesSchema from "./schemas/batch-summaries";
 import * as WageTypesSchema from "./schemas/wage-types";
 import * as EmploymentPositionSchema from "./schemas/employment-position";
+import * as SalaryCertificateSummariesSchema from "./schemas/salary-certificate-summaries";
 
 const CompositesSchema = {
   JournalSchema,
@@ -42,6 +43,7 @@ const CompositesSchema = {
   BatchSummariesSchema,
   WageTypesSchema,
   EmploymentPositionSchema,
+  SalaryCertificateSummariesSchema,
 };
 
 export { CompositesSchema };
