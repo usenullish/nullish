@@ -2205,7 +2205,12 @@
       "finalize_title": "Chiudiamo {month}?",
       "to_issue": "{count} da emettere",
       "to_pay": "da pagare",
-      "pay_title": "Registra il pagamento della busta paga di {name}"
+      "pay_title": "Registra il pagamento della busta paga di {name}",
+      "pay_payslips_title": "Chi stai pagando per {month}?",
+      "selected": "{count} selezionate",
+      "paying": "Pagamento delle buste paga…",
+      "pay_failed": "Non è stato possibile pagare le buste paga",
+      "paid": "Fatto, le buste paga sono pagate"
     },
     "action": {
       "create": "Genera le buste paga",
@@ -2251,7 +2256,9 @@
       "rates": "Tassi di cambio",
       "processing": "Generazione",
       "result": "Risultato",
-      "finalization": "Finalizzazione"
+      "finalization": "Finalizzazione",
+      "payment": "Pagamento",
+      "booking": "Contabilizzazione"
     }
   }
 }

@@ -111,6 +111,32 @@ export class BatchesService extends Service {
     });
   };
 
+  pay = async ({
+    batchId,
+    payment: body,
+  }: {
+    payment: Api["BatchesPay"]["Client"]["PayPayslipsBody"];
+  } & ApiBatchesWritableArgs): Promise<
+    Result<Api["BatchesPay"]["Client"]["PayPayslipsResponse"]>
+  > => {
+    return await tryCatch(async () => {
+      return await ApiBatches.create().pay({ batchId, body });
+    });
+  };
+
+  getPayJobState = async ({
+    batchId,
+    jobId,
+  }: {
+    jobId: Api["BatchesPay"]["Client"]["PayPayslipsResponse"]["jobId"];
+  } & ApiBatchesWritableArgs): Promise<
+    Result<Api["BatchesPay"]["Client"]["PayPayslipsJobStateResponse"]>
+  > => {
+    return await tryCatch(async () => {
+      return await ApiBatches.create().getPayJobState({ batchId, jobId });
+    });
+  };
+
   delete = async ({ batchId }: ApiBatchesWritableArgs): Promise<Result<void>> => {
     return await tryCatch(async () => {
       await ApiBatches.create().delete({ batchId });
