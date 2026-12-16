@@ -1,15 +1,12 @@
 import { insertJournal } from "@usenullish/nullish-queries";
 import {
   assertNonNullish,
-  createTokenSchema,
-  divideAndRoundToNearest,
   isNullish,
   type Nullable,
   type Option,
 } from "@usenullish/nullish-common";
 import type { DbUserContextArgs, Tx } from "@usenullish/nullish-db";
 import {
-  EXCHANGE_RATE_DECIMALS,
   EXCHANGE_RATE_ONE,
   PayslipJournalEntryType,
   PayslipStatus,
@@ -19,6 +16,7 @@ import type { Composites } from "@usenullish/nullish-schema/composites";
 import type { Records } from "@usenullish/nullish-schema/records";
 import { type Services, ServicesSchema } from "@usenullish/nullish-schema/services";
 import { EngineError } from "../../errors";
+import { toSignedBaseAmount } from "../../_utils/currency";
 import { ServiceContext } from "../../_service/service";
 import { getAccountingSetting } from "../../core/_helpers/accounting-settings";
 import { getBankRelation } from "../../core/_helpers/bank-relations";
@@ -321,13 +319,13 @@ export abstract class PayslipWithPaymentService extends ServiceContext {
       accounting: { baseCurrency, decimalsShift },
     },
   }: PreparePaymentPostingsArgs): Nullable<JournalInsertPosting> {
-    const toPayAtPaymentRate = this.#toBaseAmount({
+    const toPayAtPaymentRate = toSignedBaseAmount({
       amount: toPayAmount,
       exchangeRate: paymentExchangeRate,
       decimalsShift,
     });
 
-    const toPayAtPayslipRate = this.#toBaseAmount({
+    const toPayAtPayslipRate = toSignedBaseAmount({
       amount: toPayAmount,
       exchangeRate: payslipExchangeRate,
       decimalsShift,
@@ -360,47 +358,6 @@ export abstract class PayslipWithPaymentService extends ServiceContext {
       debit: amount > 0n ? amount : 0n,
       credit: amount < 0n ? -amount : 0n,
     };
-  }
-
-  // TODO: To refactor, copied from InvoiceWithPaymentService
-  #toBaseAmount({
-    amount,
-    exchangeRate,
-    decimalsShift,
-  }: {
-    amount: bigint;
-    exchangeRate: number;
-    decimalsShift: PayData["accounting"]["decimalsShift"];
-  }): bigint {
-    // Rounded half away from zero like ROUND in the balance trigger, which divideAndRoundToNearest
-    // only does for positive values. A payslip can have a negative amount to pay.
-    if (amount < 0n) {
-      return -this.#toBaseAmount({ amount: -amount, exchangeRate, decimalsShift });
-    }
-
-    const EXCHANGE_RATE_SCALE = 10n ** BigInt(EXCHANGE_RATE_DECIMALS);
-
-    const value = amount * this.#scaleExchangeRate(exchangeRate);
-
-    if (decimalsShift < 0) {
-      return divideAndRoundToNearest({
-        value,
-        divisor: EXCHANGE_RATE_SCALE * 10n ** BigInt(-decimalsShift),
-      });
-    }
-
-    return divideAndRoundToNearest({
-      value: value * 10n ** BigInt(decimalsShift),
-      divisor: EXCHANGE_RATE_SCALE,
-    });
-  }
-
-  // TODO: To refactor, copied from InvoiceWithPaymentService
-  #scaleExchangeRate(rate: number): bigint {
-    const exchangeRateSchema = createTokenSchema({
-      decimals: EXCHANGE_RATE_DECIMALS,
-    });
-    return exchangeRateSchema.parse(rate.toFixed(EXCHANGE_RATE_DECIMALS));
   }
 
   async #createJournal({
