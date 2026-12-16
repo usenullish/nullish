@@ -76,6 +76,9 @@ export const organizationContributionRates =
 export const employmentContributions =
   DbSchema.Payroll.EmploymentContributions.EmploymentContributionsSchema;
 export const exemptionWaivers = DbSchema.Payroll.ExemptionWaivers.ExemptionWaiversSchema;
+export const salaryCertificates = DbSchema.Payroll.SalaryCertificates.SalaryCertificatesSchema;
+export const salaryCertificateAttributes =
+  DbSchema.Payroll.SalaryCertificates.SalaryCertificateAttributesSchema;
 export const statutoryAdminCostRates =
   DbSchema.Payroll.StatutoryAdminCostRates.StatutoryAdminCostRatesSchema;
 export const payslipStatutoryAdminCosts =
