@@ -88,6 +88,29 @@ export class BatchesService extends Service {
     });
   };
 
+  issue = async ({
+    batchId,
+  }: ApiBatchesWritableArgs): Promise<
+    Result<Api["BatchesIssue"]["Client"]["IssuePayslipsResponse"]>
+  > => {
+    return await tryCatch(async () => {
+      return await ApiBatches.create().issue({ batchId });
+    });
+  };
+
+  getIssueJobState = async ({
+    batchId,
+    jobId,
+  }: {
+    jobId: Api["BatchesIssue"]["Client"]["IssuePayslipsResponse"]["jobId"];
+  } & ApiBatchesWritableArgs): Promise<
+    Result<Api["BatchesIssue"]["Client"]["IssuePayslipsJobStateResponse"]>
+  > => {
+    return await tryCatch(async () => {
+      return await ApiBatches.create().getIssueJobState({ batchId, jobId });
+    });
+  };
+
   delete = async ({ batchId }: ApiBatchesWritableArgs): Promise<Result<void>> => {
     return await tryCatch(async () => {
       await ApiBatches.create().delete({ batchId });

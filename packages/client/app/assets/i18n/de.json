@@ -2187,15 +2187,23 @@
       "delete_description": "Der Monat und seine Lohnabrechnungen im Entwurf werden gelöscht. Ein Monat mit einer ausgestellten Lohnabrechnung kann nicht gelöscht werden. Diese Aktion ist unwiderruflich.",
       "details": "Details der Lohnabrechnung",
       "delete_payslip_title": "Diese Lohnabrechnung löschen?",
-      "delete_payslip_description": "Die Lohnabrechnung wird gelöscht. Diese Aktion ist unwiderruflich."
+      "delete_payslip_description": "Die Lohnabrechnung wird gelöscht. Diese Aktion ist unwiderruflich.",
+      "finalizing": "Lohnabrechnungen werden abgeschlossen…",
+      "finalize_failed": "Die Lohnabrechnungen konnten nicht abgeschlossen werden",
+      "finalized": "Erledigt, die Lohnabrechnungen sind abgeschlossen",
+      "finalize_title": "Bereit, {month} abzuschliessen?",
+      "to_issue": "{count} auszustellen",
+      "to_pay": "auszuzahlen"
     },
     "action": {
       "create": "Lohnabrechnungen erstellen",
       "add_missing": "Fehlende hinzufügen",
-      "add_missing_payslips": "Fehlende Lohnabrechnungen hinzufügen"
+      "add_missing_payslips": "Fehlende Lohnabrechnungen hinzufügen",
+      "finalize": "Abschliessen"
     },
     "state": {
-      "creating": "Wird erstellt…"
+      "creating": "Wird erstellt…",
+      "finalizing": "Wird abgeschlossen…"
     },
     "toast": {
       "create_error": "Die Lohnabrechnungen konnten nicht erstellt werden.",
@@ -2203,7 +2211,8 @@
       "delete_success": "Der Monat wurde gelöscht.",
       "delete_error": "Der Monat konnte nicht gelöscht werden.",
       "delete_payslip_success": "Die Lohnabrechnung wurde gelöscht.",
-      "delete_payslip_error": "Die Lohnabrechnung konnte nicht gelöscht werden."
+      "delete_payslip_error": "Die Lohnabrechnung konnte nicht gelöscht werden.",
+      "finalize_error": "Der Monat konnte nicht abgeschlossen werden."
     },
     "label": {
       "month": "Monat",
@@ -2224,7 +2233,8 @@
       "payslips": "Lohnabrechnungen",
       "rates": "Wechselkurse",
       "processing": "Erstellung",
-      "result": "Ergebnis"
+      "result": "Ergebnis",
+      "finalization": "Abschluss"
     }
   }
 }

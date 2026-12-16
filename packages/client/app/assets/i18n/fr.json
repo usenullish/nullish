@@ -2187,15 +2187,23 @@
       "delete_description": "Le mois et ses décomptes de salaire en brouillon sont supprimés. Un mois avec un décompte de salaire émis ne peut pas être supprimé. Cette action est irréversible.",
       "details": "Détails du décompte de salaire",
       "delete_payslip_title": "Supprimer ce décompte de salaire ?",
-      "delete_payslip_description": "Le décompte de salaire est supprimé. Cette action est irréversible."
+      "delete_payslip_description": "Le décompte de salaire est supprimé. Cette action est irréversible.",
+      "finalizing": "Finalisation des décomptes de salaire…",
+      "finalize_failed": "Les décomptes de salaire n'ont pas pu être finalisés",
+      "finalized": "C'est fait, les décomptes de salaire sont finalisés",
+      "finalize_title": "On boucle {month} ?",
+      "to_issue": "{count} à émettre",
+      "to_pay": "à payer"
     },
     "action": {
       "create": "Générer les décomptes de salaire",
       "add_missing": "Ajouter les manquants",
-      "add_missing_payslips": "Ajouter les décomptes de salaire manquants"
+      "add_missing_payslips": "Ajouter les décomptes de salaire manquants",
+      "finalize": "Finaliser"
     },
     "state": {
-      "creating": "Génération…"
+      "creating": "Génération…",
+      "finalizing": "Finalisation…"
     },
     "toast": {
       "create_error": "Les décomptes de salaire n'ont pas pu être générés.",
@@ -2203,7 +2211,8 @@
       "delete_success": "Le mois est supprimé.",
       "delete_error": "Le mois n'a pas pu être supprimé.",
       "delete_payslip_success": "Le décompte de salaire est supprimé.",
-      "delete_payslip_error": "Le décompte de salaire n'a pas pu être supprimé."
+      "delete_payslip_error": "Le décompte de salaire n'a pas pu être supprimé.",
+      "finalize_error": "Le mois n'a pas pu être finalisé."
     },
     "label": {
       "month": "Mois",
@@ -2224,7 +2233,8 @@
       "payslips": "Décomptes de salaire",
       "rates": "Taux de change",
       "processing": "Génération",
-      "result": "Résultat"
+      "result": "Résultat",
+      "finalization": "Finalisation"
     }
   }
 }

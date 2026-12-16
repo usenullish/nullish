@@ -2187,15 +2187,23 @@
       "delete_description": "Il mese e le sue buste paga in bozza vengono eliminati. Un mese con una busta paga emessa non può essere eliminato. Questa azione è irreversibile.",
       "details": "Dettagli della busta paga",
       "delete_payslip_title": "Eliminare questa busta paga?",
-      "delete_payslip_description": "La busta paga viene eliminata. Questa azione è irreversibile."
+      "delete_payslip_description": "La busta paga viene eliminata. Questa azione è irreversibile.",
+      "finalizing": "Finalizzazione delle buste paga…",
+      "finalize_failed": "Non è stato possibile finalizzare le buste paga",
+      "finalized": "Fatto, le buste paga sono finalizzate",
+      "finalize_title": "Chiudiamo {month}?",
+      "to_issue": "{count} da emettere",
+      "to_pay": "da pagare"
     },
     "action": {
       "create": "Genera le buste paga",
       "add_missing": "Aggiungi mancanti",
-      "add_missing_payslips": "Aggiungi le buste paga mancanti"
+      "add_missing_payslips": "Aggiungi le buste paga mancanti",
+      "finalize": "Finalizza"
     },
     "state": {
-      "creating": "Generazione…"
+      "creating": "Generazione…",
+      "finalizing": "Finalizzazione…"
     },
     "toast": {
       "create_error": "Non è stato possibile generare le buste paga.",
@@ -2203,7 +2211,8 @@
       "delete_success": "Il mese è stato eliminato.",
       "delete_error": "Non è stato possibile eliminare il mese.",
       "delete_payslip_success": "La busta paga è stata eliminata.",
-      "delete_payslip_error": "Non è stato possibile eliminare la busta paga."
+      "delete_payslip_error": "Non è stato possibile eliminare la busta paga.",
+      "finalize_error": "Non è stato possibile finalizzare il mese."
     },
     "label": {
       "month": "Mese",
@@ -2224,7 +2233,8 @@
       "payslips": "Buste paga",
       "rates": "Tassi di cambio",
       "processing": "Generazione",
-      "result": "Risultato"
+      "result": "Risultato",
+      "finalization": "Finalizzazione"
     }
   }
 }

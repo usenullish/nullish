@@ -56,13 +56,24 @@ const PayrollBatchPage = ({ loaderData }: Route.ComponentProps) => {
 
         {batch.status === BatchStatus.OPEN && (
           <WriteGuard>
-            <Button
-              nativeButton={false}
-              render={<Link to={path.to({ path: `/payslips/${batch.id}/add-missing` })} />}
-            >
-              <Plus />
-              {i18n.payslips.action.add_missing_payslips}
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              {batchSummary.payslips.drafts > 0 && (
+                <Button
+                  nativeButton={false}
+                  render={<Link to={path.to({ path: `/payslips/${batch.id}/finalize` })} />}
+                >
+                  {i18n.payslips.action.finalize}
+                </Button>
+              )}
+              <Button
+                variant="secondary"
+                nativeButton={false}
+                render={<Link to={path.to({ path: `/payslips/${batch.id}/add-missing` })} />}
+              >
+                <Plus />
+                {i18n.payslips.action.add_missing_payslips}
+              </Button>
+            </div>
           </WriteGuard>
         )}
       </div>

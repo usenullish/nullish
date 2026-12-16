@@ -2187,15 +2187,23 @@
       "delete_description": "The month and its draft payslips are deleted. A month with an issued payslip cannot be deleted. This action is irreversible.",
       "details": "Payslip details",
       "delete_payslip_title": "Delete this payslip?",
-      "delete_payslip_description": "The payslip is deleted. This action is irreversible."
+      "delete_payslip_description": "The payslip is deleted. This action is irreversible.",
+      "finalizing": "Finalizing the payslips…",
+      "finalize_failed": "The payslips could not be finalized",
+      "finalized": "All done, the payslips are finalized",
+      "finalize_title": "Ready to wrap up {month}?",
+      "to_issue": "{count} to issue",
+      "to_pay": "to pay"
     },
     "action": {
       "create": "Generate payslips",
       "add_missing": "Add missing",
-      "add_missing_payslips": "Add missing payslips"
+      "add_missing_payslips": "Add missing payslips",
+      "finalize": "Finalize"
     },
     "state": {
-      "creating": "Generating…"
+      "creating": "Generating…",
+      "finalizing": "Finalizing…"
     },
     "toast": {
       "create_error": "The payslips could not be generated.",
@@ -2203,7 +2211,8 @@
       "delete_success": "The month is deleted.",
       "delete_error": "The month could not be deleted.",
       "delete_payslip_success": "The payslip is deleted.",
-      "delete_payslip_error": "The payslip could not be deleted."
+      "delete_payslip_error": "The payslip could not be deleted.",
+      "finalize_error": "The month could not be finalized."
     },
     "label": {
       "month": "Month",
@@ -2224,7 +2233,8 @@
       "payslips": "Payslips",
       "rates": "Exchange rates",
       "processing": "Generation",
-      "result": "Result"
+      "result": "Result",
+      "finalization": "Finalization"
     }
   }
 }
