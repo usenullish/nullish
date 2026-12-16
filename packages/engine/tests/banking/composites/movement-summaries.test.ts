@@ -53,8 +53,14 @@ describe("DbCollectionMovementSummaries", () => {
   let invoiceId: string;
   let paymentReference: string;
 
-  const openInvoice = async (): Promise<{ id: string; paymentReference: string }> => {
-    const id = await createDraftInvoice(db, { organizationId: orgId, clientId });
+  const openInvoice = async (): Promise<{
+    id: string;
+    paymentReference: string;
+  }> => {
+    const id = await createDraftInvoice(db, {
+      organizationId: orgId,
+      clientId,
+    });
     await createLine(db, id, "Item line", { unitPrice: 1000n });
 
     const result = await OpenInvoiceService.create({
@@ -145,7 +151,10 @@ describe("DbCollectionMovementSummaries", () => {
     clientId = await createClient(db, orgId);
 
     bankRelationId = await createBankRelation(db, orgId);
-    statementId = await createBankStatement(db, { organizationId: orgId, bankRelationId });
+    statementId = await createBankStatement(db, {
+      organizationId: orgId,
+      bankRelationId,
+    });
 
     ({ id: invoiceId, paymentReference } = await openInvoice());
   });
@@ -156,7 +165,9 @@ describe("DbCollectionMovementSummaries", () => {
   });
 
   test("suggests the open invoice of the QR reference of money in", async () => {
-    const movementId = await createMovement({ creditorReference: qrReference(paymentReference) });
+    const movementId = await createMovement({
+      creditorReference: qrReference(paymentReference),
+    });
 
     const suggestions = await listSuggestedInvoiceIds();
 
@@ -164,7 +175,9 @@ describe("DbCollectionMovementSummaries", () => {
   });
 
   test("suggests the open invoice of the creditor reference of money in", async () => {
-    const movementId = await createMovement({ creditorReference: `RF00${paymentReference}` });
+    const movementId = await createMovement({
+      creditorReference: `RF00${paymentReference}`,
+    });
 
     const suggestions = await listSuggestedInvoiceIds();
 
@@ -172,7 +185,9 @@ describe("DbCollectionMovementSummaries", () => {
   });
 
   test("returns the amounts of the suggested invoice", async () => {
-    const movementId = await createMovement({ creditorReference: qrReference(paymentReference) });
+    const movementId = await createMovement({
+      creditorReference: qrReference(paymentReference),
+    });
 
     const result = await list();
 
@@ -250,7 +265,9 @@ describe("DbCollectionMovementSummaries", () => {
   });
 
   test("lists only the movements matching the filters", async () => {
-    const ignoredId = await createMovement({ status: BankMovementStatus.IGNORED });
+    const ignoredId = await createMovement({
+      status: BankMovementStatus.IGNORED,
+    });
 
     const result = await list({ status: BankMovementStatus.IGNORED });
 
@@ -263,8 +280,20 @@ describe("DbCollectionMovementSummaries", () => {
   });
 
   describe("payslip", () => {
-    const randomIban = (): string =>
-      `CH93${Array.from({ length: 17 }, () => Math.floor(Math.random() * 10)).join("")}`;
+    const randomIban = (): string => {
+      const bban = Array.from({ length: 17 }, () => Math.floor(Math.random() * 10)).join("");
+      const checkDigits = 98n - (BigInt(`${bban}121700`) % 97n);
+      return `CH${checkDigits.toString().padStart(2, "0")}${bban}`;
+    };
+
+    const march = {
+      startOn: new Date("2026-03-01"),
+      endOn: new Date("2026-03-31"),
+    };
+    const april = {
+      startOn: new Date("2026-04-01"),
+      endOn: new Date("2026-04-30"),
+    };
 
     const wageTypeId = async (code: string): Promise<string> => {
       const [row] = await db
@@ -296,7 +325,12 @@ describe("DbCollectionMovementSummaries", () => {
 
       const [employeeBankRelation] = await db
         .insert(employeeBankRelations)
-        .values({ organizationId: orgId, employeeId: employee.id, name: "Salary", iban })
+        .values({
+          organizationId: orgId,
+          employeeId: employee.id,
+          name: "Salary",
+          iban,
+        })
         .returning();
       assertNonNullish(employeeBankRelation);
 
@@ -314,23 +348,27 @@ describe("DbCollectionMovementSummaries", () => {
         .where(eq(positions.employmentId, employmentId));
       assertNonNullish(position);
 
-      return { employmentId, positionId: position.id, bankRelationId: employeeBankRelation.id };
+      return {
+        employmentId,
+        positionId: position.id,
+        bankRelationId: employeeBankRelation.id,
+      };
     };
 
     const createPayslip = async ({
       employment: { employmentId, positionId, bankRelationId: payslipBankRelationId },
       status = PayslipStatus.ISSUED,
       deduction,
+      period = march,
     }: {
       employment: Awaited<ReturnType<typeof createEmployment>>;
       status?: PayslipStatus;
       deduction?: bigint;
+      period?: typeof march;
     }): Promise<string> => {
-      const march = { startOn: new Date("2026-03-01"), endOn: new Date("2026-03-31") };
-
       const [batch] = await db
         .insert(batches)
-        .values({ organizationId: orgId, ...march })
+        .values({ organizationId: orgId, ...period })
         .returning();
       assertNonNullish(batch);
 
@@ -342,7 +380,7 @@ describe("DbCollectionMovementSummaries", () => {
           employmentId,
           positionId,
           bankRelationId: payslipBankRelationId,
-          ...march,
+          ...period,
           currency: "CHF",
         })
         .returning();
@@ -387,8 +425,13 @@ describe("DbCollectionMovementSummaries", () => {
 
     test("suggests the issued payslip paid to the IBAN of the counterparty for its amount to pay", async () => {
       const iban = randomIban();
-      const payslipId = await createPayslip({ employment: await createEmployment(iban) });
-      const movementId = await createMovement({ amount: -600000n, counterpartyIban: iban });
+      const payslipId = await createPayslip({
+        employment: await createEmployment(iban),
+      });
+      const movementId = await createMovement({
+        amount: -600000n,
+        counterpartyIban: iban,
+      });
 
       const suggestions = await listSuggestedPayslipIds();
 
@@ -398,7 +441,10 @@ describe("DbCollectionMovementSummaries", () => {
     test("returns the amount to pay of the suggested payslip", async () => {
       const iban = randomIban();
       await createPayslip({ employment: await createEmployment(iban) });
-      const movementId = await createMovement({ amount: -600000n, counterpartyIban: iban });
+      const movementId = await createMovement({
+        amount: -600000n,
+        counterpartyIban: iban,
+      });
 
       const result = await list();
 
@@ -417,7 +463,10 @@ describe("DbCollectionMovementSummaries", () => {
         employment: await createEmployment(iban),
         deduction: 700000n,
       });
-      const movementId = await createMovement({ amount: 100000n, counterpartyIban: iban });
+      const movementId = await createMovement({
+        amount: 100000n,
+        counterpartyIban: iban,
+      });
 
       const suggestions = await listSuggestedPayslipIds();
 
@@ -427,7 +476,10 @@ describe("DbCollectionMovementSummaries", () => {
     test("suggests no payslip for another amount than the amount to pay", async () => {
       const iban = randomIban();
       await createPayslip({ employment: await createEmployment(iban) });
-      const movementId = await createMovement({ amount: -500000n, counterpartyIban: iban });
+      const movementId = await createMovement({
+        amount: -500000n,
+        counterpartyIban: iban,
+      });
 
       const suggestions = await listSuggestedPayslipIds();
 
@@ -437,7 +489,10 @@ describe("DbCollectionMovementSummaries", () => {
     test("suggests no payslip for money in of the amount to pay", async () => {
       const iban = randomIban();
       await createPayslip({ employment: await createEmployment(iban) });
-      const movementId = await createMovement({ amount: 600000n, counterpartyIban: iban });
+      const movementId = await createMovement({
+        amount: 600000n,
+        counterpartyIban: iban,
+      });
 
       const suggestions = await listSuggestedPayslipIds();
 
@@ -446,7 +501,10 @@ describe("DbCollectionMovementSummaries", () => {
 
     test("suggests no payslip for another IBAN", async () => {
       await createPayslip({ employment: await createEmployment(randomIban()) });
-      const movementId = await createMovement({ amount: -600000n, counterpartyIban: randomIban() });
+      const movementId = await createMovement({
+        amount: -600000n,
+        counterpartyIban: randomIban(),
+      });
 
       const suggestions = await listSuggestedPayslipIds();
 
@@ -466,8 +524,15 @@ describe("DbCollectionMovementSummaries", () => {
       const iban = randomIban();
       const employment = await createEmployment(iban);
       await createPayslip({ employment, status: PayslipStatus.DRAFT });
-      await createPayslip({ employment, status: PayslipStatus.PAID });
-      const movementId = await createMovement({ amount: -600000n, counterpartyIban: iban });
+      await createPayslip({
+        employment,
+        status: PayslipStatus.PAID,
+        period: april,
+      });
+      const movementId = await createMovement({
+        amount: -600000n,
+        counterpartyIban: iban,
+      });
 
       const suggestions = await listSuggestedPayslipIds();
 
@@ -492,8 +557,11 @@ describe("DbCollectionMovementSummaries", () => {
       const iban = randomIban();
       const employment = await createEmployment(iban);
       await createPayslip({ employment });
-      await createPayslip({ employment });
-      const movementId = await createMovement({ amount: -600000n, counterpartyIban: iban });
+      await createPayslip({ employment, period: april });
+      const movementId = await createMovement({
+        amount: -600000n,
+        counterpartyIban: iban,
+      });
 
       const suggestions = await listSuggestedPayslipIds();
 
@@ -503,8 +571,14 @@ describe("DbCollectionMovementSummaries", () => {
     test("suggests no payslip when two movements match the payslip", async () => {
       const iban = randomIban();
       await createPayslip({ employment: await createEmployment(iban) });
-      const movementId = await createMovement({ amount: -600000n, counterpartyIban: iban });
-      const otherMovementId = await createMovement({ amount: -600000n, counterpartyIban: iban });
+      const movementId = await createMovement({
+        amount: -600000n,
+        counterpartyIban: iban,
+      });
+      const otherMovementId = await createMovement({
+        amount: -600000n,
+        counterpartyIban: iban,
+      });
 
       const suggestions = await listSuggestedPayslipIds();
 
@@ -514,7 +588,10 @@ describe("DbCollectionMovementSummaries", () => {
 
     test("suggests the invoice and not the payslip for a movement matching both", async () => {
       const iban = randomIban();
-      await createPayslip({ employment: await createEmployment(iban), deduction: 601000n });
+      await createPayslip({
+        employment: await createEmployment(iban),
+        deduction: 601000n,
+      });
       const movementId = await createMovement({
         amount: 1000n,
         creditorReference: qrReference(paymentReference),
