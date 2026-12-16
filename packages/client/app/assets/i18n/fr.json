@@ -1235,7 +1235,8 @@
       "book": "Comptabiliser",
       "book_payment": "Comptabiliser le paiement",
       "ignore": "Ignorer",
-      "not_this_invoice": "Pas cette facture"
+      "not_this_invoice": "Pas cette facture",
+      "not_this_payslip": "Pas ce décompte de salaire"
     },
     "state": {
       "booking": "Comptabilisation…",
@@ -1257,6 +1258,7 @@
       "vat_rate": "Taux de TVA",
       "description": "Description",
       "invoice": "Facture",
+      "payslip": "Décompte de salaire",
       "remaining": "Reste dû",
       "overpaid": "Payé en trop",
       "value_on": "Date de valeur",
@@ -1269,6 +1271,7 @@
       "empty": "Aucun mouvement.",
       "reconcile_title": "Rapprocher les mouvements",
       "matched_title": "Associés à une facture",
+      "matched_payslip_title": "Associés à un décompte de salaire",
       "account_title": "À comptabiliser sur un compte",
       "already_paid": "Cette facture est déjà payée.",
       "ignore_title": "Ignorer ce mouvement ?",

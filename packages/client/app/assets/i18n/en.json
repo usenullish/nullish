@@ -1235,7 +1235,8 @@
       "book": "Book",
       "book_payment": "Book payment",
       "ignore": "Ignore",
-      "not_this_invoice": "Not this invoice"
+      "not_this_invoice": "Not this invoice",
+      "not_this_payslip": "Not this payslip"
     },
     "state": {
       "booking": "Booking…",
@@ -1257,6 +1258,7 @@
       "vat_rate": "VAT rate",
       "description": "Description",
       "invoice": "Invoice",
+      "payslip": "Payslip",
       "remaining": "Remains due",
       "overpaid": "Overpaid",
       "value_on": "Value date",
@@ -1269,6 +1271,7 @@
       "empty": "No movement.",
       "reconcile_title": "Reconcile movements",
       "matched_title": "Matched with an invoice",
+      "matched_payslip_title": "Matched with a payslip",
       "account_title": "To book on an account",
       "already_paid": "This invoice is already paid.",
       "ignore_title": "Ignore this movement?",
