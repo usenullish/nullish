@@ -34,7 +34,7 @@ export const BatchActions = ({
           >
             {i18n.core.action.open}
           </DropdownMenuItem>
-          {batch.status === BatchStatus.OPEN && (
+          {batch.status === BatchStatus.DRAFT && (
             <WriteGuard>
               {payslips.drafts > 0 && (
                 <DropdownMenuItem

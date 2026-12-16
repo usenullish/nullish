@@ -66,7 +66,7 @@ export const GeneratePayslipsWizard = ({
     return <Navigate to={payslipsPath({ organizationId })} replace />;
   }
 
-  if (isNullish(drafted) && batch.status === BatchStatus.CLOSED) {
+  if (isNullish(drafted) && batch.status !== BatchStatus.DRAFT) {
     return <Navigate to={batchTo} replace />;
   }
 

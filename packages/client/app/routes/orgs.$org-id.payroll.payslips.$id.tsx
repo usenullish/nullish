@@ -49,12 +49,12 @@ const PayrollBatchPage = ({ loaderData }: Route.ComponentProps) => {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <h1 className="text-xs font-medium">{formatMonth(batch.startOn)}</h1>
-          <Badge variant={batch.status === BatchStatus.OPEN ? "outline" : "secondary"}>
-            {i18n.core.status[batch.status]}
+          <Badge variant={batch.status === BatchStatus.DRAFT ? "outline" : "secondary"}>
+            {i18n.payslips.status[batch.status]}
           </Badge>
         </div>
 
-        {batch.status === BatchStatus.OPEN && (
+        {batch.status === BatchStatus.DRAFT && (
           <WriteGuard>
             <div className="flex flex-wrap items-center gap-2">
               {batchSummary.payslips.drafts > 0 && (
