@@ -8,7 +8,7 @@ type Batch = Records["Payroll"]["Batches"]["Select"];
 
 const batchesTable = DbSchema.Payroll.Batches.BatchesSchema;
 
-export const closeBatch = async ({
+export const issueBatch = async ({
   tx,
   batchId,
 }: {
@@ -18,7 +18,7 @@ export const closeBatch = async ({
   const batches = await updateMany({
     tx,
     table: batchesTable,
-    values: { status: BatchStatus.CLOSED },
+    values: { status: BatchStatus.ISSUED },
     returningSchema: RecordsSchema.Payroll.BatchesSchema.SelectBatchesSchema,
     where: eq(batchesTable.id, batchId),
   });

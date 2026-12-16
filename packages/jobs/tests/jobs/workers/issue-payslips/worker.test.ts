@@ -336,7 +336,7 @@ describe("IssuePayslipsWorker", () => {
       .select({ status: batches.status })
       .from(batches)
       .where(eq(batches.id, batchId));
-    expect(batch?.status).toBe(BatchStatus.CLOSED);
+    expect(batch?.status).toBe(BatchStatus.ISSUED);
   });
 
   const payslipStatuses = () =>
@@ -414,7 +414,7 @@ describe("IssuePayslipsWorker", () => {
       expect(result.status).toBe("success");
       expect(await issueLinks()).toEqual([]);
       expect(await payslipStatuses()).toEqual([{ status: PayslipStatus.ISSUED }]);
-      expect(await batchStatus()).toBe(BatchStatus.CLOSED);
+      expect(await batchStatus()).toBe(BatchStatus.ISSUED);
     });
 
     test("closes a batch without payslip", async () => {
@@ -422,7 +422,7 @@ describe("IssuePayslipsWorker", () => {
 
       expect(result.status).toBe("success");
       expect(await issueLinks()).toEqual([]);
-      expect(await batchStatus()).toBe(BatchStatus.CLOSED);
+      expect(await batchStatus()).toBe(BatchStatus.ISSUED);
     });
   });
 
@@ -437,7 +437,7 @@ describe("IssuePayslipsWorker", () => {
       expect(result.status).toBe("error");
       expect(await issueLinks()).toEqual([]);
       expect(await payslipStatuses()).toEqual([{ status: PayslipStatus.DRAFT }]);
-      expect(await batchStatus()).toBe(BatchStatus.OPEN);
+      expect(await batchStatus()).toBe(BatchStatus.DRAFT);
     });
 
     test("books nothing for a user who is not a member of the organization", async () => {
@@ -449,10 +449,10 @@ describe("IssuePayslipsWorker", () => {
       expect(result.status).toBe("error");
       expect(await issueLinks()).toEqual([]);
       expect(await payslipStatuses()).toEqual([{ status: PayslipStatus.DRAFT }]);
-      expect(await batchStatus()).toBe(BatchStatus.OPEN);
+      expect(await batchStatus()).toBe(BatchStatus.DRAFT);
     });
 
-    test("books nothing for a batch already closed", async () => {
+    test("books nothing for a batch already issued", async () => {
       await hire({ unitPrice: 600_000n });
       await draft();
       await issue();

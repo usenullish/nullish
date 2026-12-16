@@ -84,8 +84,8 @@ describe("JobsBatchDraftService", () => {
   const payslipsOfBatch = (id: string = batchId) =>
     db.select().from(payslips).where(eq(payslips.batchId, id));
 
-  const closeBatch = () =>
-    db.update(batches).set({ status: BatchStatus.CLOSED }).where(eq(batches.id, batchId));
+  const issueBatch = () =>
+    db.update(batches).set({ status: BatchStatus.ISSUED }).where(eq(batches.id, batchId));
 
   const otherOrganizationBatchId = async () => {
     const otherOrganizationId = await createOrganization({
@@ -265,8 +265,8 @@ describe("JobsBatchDraftService", () => {
       expect(await payslipsOfBatch()).toHaveLength(0);
     });
 
-    test("returns an EngineError for a closed batch", async () => {
-      await closeBatch();
+    test("returns an EngineError for an issued batch", async () => {
+      await issueBatch();
 
       const result = await service().draft({ exchangeRates: [] });
 
@@ -375,8 +375,8 @@ describe("JobsBatchDraftService", () => {
       expect(payslip?.exchangeRate).toBe(0.88);
     }, 15000);
 
-    test("returns an EngineError for a closed batch", async () => {
-      await closeBatch();
+    test("returns an EngineError for an issued batch", async () => {
+      await issueBatch();
 
       const result = await service().addMissing({ exchangeRates: [] });
 

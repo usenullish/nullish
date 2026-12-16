@@ -115,9 +115,9 @@ describe("JobsBatchIssueService", () => {
 
       expect(result.status).toBe("success");
 
-      const batch = await waitFor(batchOf, (current) => current?.status === BatchStatus.CLOSED);
+      const batch = await waitFor(batchOf, (current) => current?.status === BatchStatus.ISSUED);
 
-      expect(batch?.status).toBe(BatchStatus.CLOSED);
+      expect(batch?.status).toBe(BatchStatus.ISSUED);
       expect(await payslipStatuses()).toEqual([
         { status: PayslipStatus.ISSUED },
         { status: PayslipStatus.ISSUED },
@@ -125,8 +125,8 @@ describe("JobsBatchIssueService", () => {
       expect(await issueLinks()).toHaveLength(1);
     }, 15000);
 
-    test("returns an EngineError for a closed batch", async () => {
-      await db.update(batches).set({ status: BatchStatus.CLOSED }).where(eq(batches.id, batchId));
+    test("returns an EngineError for an issued batch", async () => {
+      await db.update(batches).set({ status: BatchStatus.ISSUED }).where(eq(batches.id, batchId));
 
       const result = await service().issue();
 
@@ -153,7 +153,7 @@ describe("JobsBatchIssueService", () => {
       await service().issue();
       await new Promise((resolve) => setTimeout(resolve, 500));
 
-      expect((await batchOf())?.status).toBe(BatchStatus.OPEN);
+      expect((await batchOf())?.status).toBe(BatchStatus.DRAFT);
     });
 
     test("returns an error Result for a batch of another organization", async () => {
