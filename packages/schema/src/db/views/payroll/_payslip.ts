@@ -7,7 +7,7 @@ import {
   StatutoryContributionRatesSchema,
 } from "../../schemas";
 import { orgSubscriptionIsValid, userBelongsToOrg } from "../../schemas/_policies";
-import { castText } from "../../sql";
+import { castText } from "../../_sql";
 
 export const amountMethod = (column: AnyPgColumn) =>
   castText<Nullable<ContributionAmountMethod>>(column).as("amount_method");
