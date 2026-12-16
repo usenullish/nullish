@@ -415,6 +415,25 @@ interface Records {
     StatutoryAges: {
       Select: z.infer<typeof RecordsSchema.Payroll.StatutoryAgesSchema.SelectStatutoryAgesSchema>;
     };
+    SalaryCertificates: {
+      Select: z.infer<
+        typeof RecordsSchema.Payroll.SalaryCertificatesSchema.SelectSalaryCertificatesSchema
+      >;
+      Insert: z.infer<
+        typeof RecordsSchema.Payroll.SalaryCertificatesSchema.InsertSalaryCertificatesSchema
+      >;
+    };
+    SalaryCertificateAttributes: {
+      Select: z.infer<
+        typeof RecordsSchema.Payroll.SalaryCertificatesSchema.SelectSalaryCertificateAttributesSchema
+      >;
+      Insert: z.infer<
+        typeof RecordsSchema.Payroll.SalaryCertificatesSchema.InsertSalaryCertificateAttributesSchema
+      >;
+      Update: z.infer<
+        typeof RecordsSchema.Payroll.SalaryCertificatesSchema.UpdateSalaryCertificateAttributesSchema
+      >;
+    };
     ExemptionWaivers: {
       Select: z.infer<
         typeof RecordsSchema.Payroll.ExemptionWaiversSchema.SelectExemptionWaiversSchema

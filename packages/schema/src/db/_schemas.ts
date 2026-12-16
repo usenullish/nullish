@@ -26,6 +26,7 @@ import * as SystemWageTypesSchema from "./schemas/payroll/wage-types-system";
 import * as OrganizationContributionRatesSchema from "./schemas/payroll/organization-contribution-rates";
 import * as EmploymentContributionsSchema from "./schemas/payroll/employment-contributions";
 import * as ExemptionWaiversSchema from "./schemas/payroll/exemption-waivers";
+import * as SalaryCertificatesSchema from "./schemas/payroll/salary-certificates";
 import * as IndividualContributionAmountsSchema from "./schemas/payroll/individual-contribution-amounts";
 import * as StatutoryContributionRatesSchema from "./schemas/payroll/statutory-contribution-rates";
 import * as StatutoryAgesSchema from "./schemas/payroll/statutory-ages";
@@ -107,6 +108,7 @@ const DbSchema = {
     OrganizationContributionRates: OrganizationContributionRatesSchema,
     EmploymentContributions: EmploymentContributionsSchema,
     ExemptionWaivers: ExemptionWaiversSchema,
+    SalaryCertificates: SalaryCertificatesSchema,
     IndividualContributionAmounts: IndividualContributionAmountsSchema,
     StatutoryContributionRates: StatutoryContributionRatesSchema,
     StatutoryAges: StatutoryAgesSchema,

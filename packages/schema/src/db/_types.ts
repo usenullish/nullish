@@ -53,6 +53,8 @@ interface Db {
     Wages: typeof DbSchema.Payroll.Wages.WagesSchema;
     EmploymentContributions: typeof DbSchema.Payroll.EmploymentContributions.EmploymentContributionsSchema;
     ExemptionWaivers: typeof DbSchema.Payroll.ExemptionWaivers.ExemptionWaiversSchema;
+    SalaryCertificates: typeof DbSchema.Payroll.SalaryCertificates.SalaryCertificatesSchema;
+    SalaryCertificateAttributes: typeof DbSchema.Payroll.SalaryCertificates.SalaryCertificateAttributesSchema;
     StatutoryAges: typeof DbSchema.Payroll.StatutoryAges.StatutoryAgesSchema;
     StatutoryAdminCostRates: typeof DbSchema.Payroll.StatutoryAdminCostRates.StatutoryAdminCostRatesSchema;
     IndividualContributionAmounts: typeof DbSchema.Payroll.IndividualContributionAmounts.IndividualContributionAmountsSchema;
