@@ -25,7 +25,7 @@ export class JobsBatchDraftService extends JobsBatchService {
     return tryCatch(async () => {
       return await this._withAuth(async (tx): Promise<DraftPayslipsResult> => {
         // 1. Ensure the user has access to the batch and that it takes payslips
-        const batch = await this._loadOpenBatch({ tx });
+        const batch = await this._loadDraftBatch({ tx });
 
         // 2. Queue the job with the given rates
         return await this.#queue({ tx, batch, exchangeRates });
@@ -41,7 +41,7 @@ export class JobsBatchDraftService extends JobsBatchService {
     return tryCatch(async () => {
       return await this._withAuth(async (tx): Promise<DraftPayslipsResult> => {
         // 1. Ensure the user has access to the batch and that it takes payslips
-        const batch = await this._loadOpenBatch({ tx });
+        const batch = await this._loadDraftBatch({ tx });
 
         // 2. Reuse the rates of the payslips already in the batch, so that a currency keeps one rate
         // within the month, e.g. EUR at 0.93 for every payslip in EUR. The given rates only cover

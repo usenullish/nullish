@@ -5,6 +5,7 @@ import { and, eq } from "drizzle-orm";
 import { assertNonNullish } from "@usenullish/nullish-common";
 import { envDbUrl } from "@usenullish/nullish-env";
 import {
+  BatchStatus,
   CivilStatus,
   DbSchema,
   LegalSex,
@@ -71,17 +72,26 @@ describe("payroll/services/payslip.pay", () => {
     await client.close();
   });
 
-  const createDraftPayslip = async (
-    { currency, exchangeRate }: { currency: string; exchangeRate: number } = {
-      currency: "CHF",
-      exchangeRate: 1,
-    },
-  ): Promise<string> => {
+  const createBatch = async (): Promise<string> => {
     const [batch] = await db
       .insert(batches)
       .values({ organizationId: orgId, ...march })
       .returning();
     assertNonNullish(batch);
+    return batch.id;
+  };
+
+  const createDraftPayslip = async (
+    {
+      currency,
+      exchangeRate,
+      batchId,
+    }: { currency: string; exchangeRate: number; batchId?: string } = {
+      currency: "CHF",
+      exchangeRate: 1,
+    },
+  ): Promise<string> => {
+    const payslipBatchId = batchId ?? (await createBatch());
 
     const [employee] = await db
       .insert(employees)
@@ -119,7 +129,7 @@ describe("payroll/services/payslip.pay", () => {
       .insert(payslips)
       .values({
         organizationId: orgId,
-        batchId: batch.id,
+        batchId: payslipBatchId,
         employmentId,
         positionId: position.id,
         ...march,
@@ -518,5 +528,63 @@ describe("payroll/services/payslip.pay", () => {
 
     const [row] = await db.select().from(payslips).where(eq(payslips.id, payslipId));
     expect(row?.status).toBe(PayslipStatus.DRAFT);
+  });
+
+  describe("pay the batch", () => {
+    const pay = (payslipId: string) =>
+      payService(payslipId).pay({
+        currency: "CHF",
+        exchangeRate: 1,
+        validOn: new Date("2026-03-25"),
+      });
+
+    const issueBatch = (batchId: string) =>
+      db.update(batches).set({ status: BatchStatus.ISSUED }).where(eq(batches.id, batchId));
+
+    const readBatchStatus = async (batchId: string) => {
+      const [row] = await db.select().from(batches).where(eq(batches.id, batchId));
+      return row?.status;
+    };
+
+    test("sets the batch to paid once its last payslip is paid", async () => {
+      const batchId = await createBatch();
+      const firstPayslipId = await createIssuedPayslip({
+        currency: "CHF",
+        exchangeRate: 1,
+        batchId,
+      });
+      const secondPayslipId = await createIssuedPayslip({
+        currency: "CHF",
+        exchangeRate: 1,
+        batchId,
+      });
+      await issueBatch(batchId);
+
+      await pay(firstPayslipId);
+      await pay(secondPayslipId);
+
+      expect(await readBatchStatus(batchId)).toBe(BatchStatus.PAID);
+    });
+
+    test("leaves the batch issued while another payslip is unpaid", async () => {
+      const batchId = await createBatch();
+      const payslipId = await createIssuedPayslip({ currency: "CHF", exchangeRate: 1, batchId });
+      await createIssuedPayslip({ currency: "CHF", exchangeRate: 1, batchId });
+      await issueBatch(batchId);
+
+      await pay(payslipId);
+
+      expect(await readBatchStatus(batchId)).toBe(BatchStatus.ISSUED);
+    });
+
+    test("leaves a draft batch draft when all its payslips are paid", async () => {
+      const batchId = await createBatch();
+      const payslipId = await createIssuedPayslip({ currency: "CHF", exchangeRate: 1, batchId });
+
+      const result = await pay(payslipId);
+
+      expect(result.status).toBe("success");
+      expect(await readBatchStatus(batchId)).toBe(BatchStatus.DRAFT);
+    });
   });
 });

@@ -21,7 +21,7 @@ export class JobsBatchIssueService extends JobsBatchService {
     return tryCatch(async () => {
       return await this._withAuth(async (tx): Promise<ScheduledJob> => {
         // 1. Ensure the user has access to the batch and that it is still open
-        const batch = await this._loadOpenBatch({ tx });
+        const batch = await this._loadDraftBatch({ tx });
 
         // 2. Ensure there is something to issue
         const drafts = await countDraftPayslips({ tx, batchId: batch.id });
