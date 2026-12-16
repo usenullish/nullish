@@ -30,6 +30,7 @@ export * from "./services/position.change";
 export * from "./services/wage.change";
 export * from "./services/batch-draft.jobs";
 export * from "./services/batch-issue.jobs";
+export * from "./services/batch-pay.jobs";
 export * from "./services/payslip.pay";
 export * from "./services/payslip.reconcile";
 export * from "./services/insurances.update";
