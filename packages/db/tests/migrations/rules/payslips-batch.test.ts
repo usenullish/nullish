@@ -45,8 +45,8 @@ describe("payslips batch", () => {
     batchId = await createBatch(db, organizationId);
   });
 
-  const closeBatch = (id: string) =>
-    db.update(batches).set({ status: BatchStatus.CLOSED }).where(eq(batches.id, id));
+  const issueBatch = (id: string) =>
+    db.update(batches).set({ status: BatchStatus.ISSUED }).where(eq(batches.id, id));
 
   describe("check_payslips_batch", () => {
     test("accepts a payslip within the dates of its batch", async () => {
@@ -107,31 +107,31 @@ describe("payslips batch", () => {
   });
 
   describe("check_payslips_batch_open", () => {
-    test("rejects a payslip in a closed batch", async () => {
-      await closeBatch(batchId);
+    test("rejects a payslip in an issued batch", async () => {
+      await issueBatch(batchId);
 
       const error = await createPayslip(db, organizationId, employmentId, { batchId }).catch(
         (e: unknown) => e,
       );
 
-      expect(causeMessage(error)).toContain("is closed and takes no new payslip");
+      expect(causeMessage(error)).toContain("is not a draft and takes no new payslip");
     });
 
-    test("rejects moving a payslip into a closed batch", async () => {
+    test("rejects moving a payslip into an issued batch", async () => {
       const payslipId = await createPayslip(db, organizationId, employmentId, { batchId });
-      const closedBatchId = await createBatch(db, organizationId);
-      await closeBatch(closedBatchId);
+      const issuedBatchId = await createBatch(db, organizationId);
+      await issueBatch(issuedBatchId);
 
       const error = await db
         .update(payslips)
-        .set({ batchId: closedBatchId })
+        .set({ batchId: issuedBatchId })
         .where(eq(payslips.id, payslipId))
         .catch((e: unknown) => e);
 
-      expect(causeMessage(error)).toContain("is closed and takes no new payslip");
+      expect(causeMessage(error)).toContain("is not a draft and takes no new payslip");
     });
 
-    test("accepts a payslip in an open batch whose other payslips are issued", async () => {
+    test("accepts a payslip in a draft batch whose other payslips are issued", async () => {
       const issuedPayslipId = await createPayslip(db, organizationId, employmentId, { batchId });
       await db
         .update(payslips)
