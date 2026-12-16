@@ -1,9 +1,7 @@
 import { WageTypeKind } from "@usenullish/nullish-schema/db";
 import type { JournalInsertPosting } from "./journal";
-import type { sumLines } from "./payslips";
+import type { LineSum } from "./payslips";
 import { buildPosting } from "./_postings";
-
-type LineSum = Awaited<ReturnType<typeof sumLines>>[number];
 
 // An earning is booked as a debit and a deduction as a credit.
 // e.g. a monthly salary of 6000.00 debits account 5000
