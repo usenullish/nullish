@@ -2,6 +2,7 @@ import * as z from "zod";
 import { JobsSchema } from "../../jobs";
 import { RecordsSchema } from "../../records";
 import { refineExchangeRate } from "../../db/_refine";
+import { PAY_PAYSLIPS_MAX } from "../constants/payroll";
 
 export const DraftPayslipsResultSchema = z.discriminatedUnion("status", [
   z.strictObject({
@@ -61,4 +62,13 @@ export const PayPayslipArgsSchema = z.strictObject({
     .describe(
       "The bank relation the salary was paid from, one of the organization of the payslip. Without it, the payment is booked on the bank_account system account",
     ),
+});
+
+export const PayPayslipsArgsSchema = z.strictObject({
+  ...PayPayslipArgsSchema.shape,
+  payslipIds: z
+    .array(RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.shape.id)
+    .min(1)
+    .max(PAY_PAYSLIPS_MAX)
+    .refine((ids) => new Set(ids).size === ids.length, { message: "Payslip ids must be unique" }),
 });

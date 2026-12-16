@@ -1,9 +1,10 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { assertNonNullish } from "@usenullish/nullish-common";
 import { envDbUrl } from "@usenullish/nullish-env";
+import type { Tx } from "@usenullish/nullish-db";
 import {
   BatchStatus,
   CivilStatus,
@@ -585,6 +586,47 @@ describe("payroll/services/payslip.pay", () => {
 
       expect(result.status).toBe("success");
       expect(await readBatchStatus(batchId)).toBe(BatchStatus.DRAFT);
+    });
+  });
+
+  describe("pay in the transaction of the caller", () => {
+    const args = { currency: "CHF", exchangeRate: 1, validOn: new Date("2026-03-25") };
+
+    const asUser = <T>(fn: (tx: Tx) => Promise<T>) =>
+      db.transaction(async (tx) => {
+        await tx.execute(sql`SELECT auth.set_current_user_id(${TEST_USER_ID})`);
+        return await fn(tx);
+      });
+
+    const readStatus = async (payslipId: string) => {
+      const [row] = await db.select().from(payslips).where(eq(payslips.id, payslipId));
+      return row?.status;
+    };
+
+    const readLinks = (payslipId: string) =>
+      db.select().from(payslipJournalEntries).where(eq(payslipJournalEntries.payslipId, payslipId));
+
+    test("pays the payslip in the transaction of the caller", async () => {
+      const payslipId = await createIssuedPayslip();
+
+      const payslip = await asUser((tx) => payService(payslipId).__payInTx__({ tx, args }));
+
+      expect(payslip.status).toBe(PayslipStatus.PAID);
+      expect(await readStatus(payslipId)).toBe(PayslipStatus.PAID);
+      expect(await readLinks(payslipId)).toHaveLength(1);
+    });
+
+    test("rolls the payment back with the transaction of the caller", async () => {
+      const payslipId = await createIssuedPayslip();
+
+      const error = await asUser(async (tx) => {
+        await payService(payslipId).__payInTx__({ tx, args });
+        throw new Error("Rolled back by the caller");
+      }).catch((e: unknown) => e);
+
+      expect(error).toBeInstanceOf(Error);
+      expect(await readStatus(payslipId)).toBe(PayslipStatus.ISSUED);
+      expect(await readLinks(payslipId)).toEqual([]);
     });
   });
 });

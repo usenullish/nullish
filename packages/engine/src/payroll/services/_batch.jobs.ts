@@ -22,6 +22,7 @@ export type JobsBatchServiceArgs = DbUserContextArgs & {
 };
 
 class BatchNotDraftError extends EngineError {}
+class BatchNotIssuedError extends EngineError {}
 
 export abstract class JobsBatchService extends ServiceContext {
   readonly #batchId: Batch["id"];
@@ -41,6 +42,16 @@ export abstract class JobsBatchService extends ServiceContext {
 
     if (batch.status !== BatchStatus.DRAFT) {
       throw new BatchNotDraftError(`Batch ${batch.id} is ${batch.status}`);
+    }
+
+    return batch;
+  }
+
+  protected async _loadIssuedBatch({ tx }: { tx: Tx }): Promise<Batch> {
+    const batch = await getBatch({ tx, id: this.#batchId });
+
+    if (batch.status !== BatchStatus.ISSUED) {
+      throw new BatchNotIssuedError(`Batch ${batch.id} is ${batch.status}`);
     }
 
     return batch;

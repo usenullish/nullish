@@ -11,6 +11,7 @@ import {
   getPayslipAggregates,
   listPayslips,
   listPayslipsByBankRelations,
+  listPayslipsByIds,
   updatePayslip,
 } from "../../../src/payroll/_helpers/payslips";
 import {
@@ -144,11 +145,15 @@ describe("payroll/_helpers/payslips", () => {
     args: Omit<Parameters<typeof listPayslipsByBankRelations>[0], "tx">,
   ) => db.transaction((tx) => listPayslipsByBankRelations({ tx, ...args }));
 
+  const listByIds = (args: Omit<Parameters<typeof listPayslipsByIds>[0], "tx">) =>
+    db.transaction((tx) => listPayslipsByIds({ tx, ...args }));
+
   let organizationId: string;
   let batchId: string;
   let emptyBatchId: string;
   let musterId: string;
   let kellerId: string;
+  let aprilPayslipId: string;
 
   beforeAll(async () => {
     await resetDb(db);
@@ -167,7 +172,12 @@ describe("payroll/_helpers/payslips", () => {
       .set({ status: PayslipStatus.ISSUED })
       .where(eq(payslips.id, kellerId));
 
-    await createPayslip({ organizationId, batchId: aprilBatchId, lastName: "Other", ...april });
+    aprilPayslipId = await createPayslip({
+      organizationId,
+      batchId: aprilBatchId,
+      lastName: "Other",
+      ...april,
+    });
   });
 
   afterAll(async () => {
@@ -281,6 +291,34 @@ describe("payroll/_helpers/payslips", () => {
 
     test("returns nothing for a missing batch", async () => {
       expect(await list({ batchId: TEST_MISSING_ID, orderBy: byCreation, pagination })).toEqual([]);
+    });
+  });
+
+  describe("listPayslipsByIds", () => {
+    test("returns the payslips of the batch with the given ids", async () => {
+      const data = await listByIds({ batchId, ids: [musterId, kellerId] });
+
+      expect(data.map(({ id }) => id).sort()).toEqual([musterId, kellerId].sort());
+    });
+
+    test("returns only the payslips of the given ids", async () => {
+      const data = await listByIds({ batchId, ids: [kellerId] });
+
+      expect(data.map(({ id }) => id)).toEqual([kellerId]);
+    });
+
+    test("ignores the payslips of another batch", async () => {
+      const data = await listByIds({ batchId, ids: [musterId, aprilPayslipId] });
+
+      expect(data.map(({ id }) => id)).toEqual([musterId]);
+    });
+
+    test("returns nothing for a missing payslip", async () => {
+      expect(await listByIds({ batchId, ids: [TEST_MISSING_ID] })).toEqual([]);
+    });
+
+    test("returns nothing for a missing batch", async () => {
+      expect(await listByIds({ batchId: TEST_MISSING_ID, ids: [musterId] })).toEqual([]);
     });
   });
 
