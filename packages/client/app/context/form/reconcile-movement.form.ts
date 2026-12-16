@@ -6,6 +6,7 @@ import { BankMovementsService } from "~/lib/services/bank-movements.services";
 
 type BankMovementId = Api["BankMovements"]["Client"]["BankMovement"]["id"];
 type InvoiceId = Api["Invoices"]["Client"]["Invoice"]["id"];
+type PayslipId = Api["PayslipSummaries"]["Client"]["PayslipSummary"]["payslip"]["id"];
 
 export const buildUseReconcileMovementWithInvoiceAction = ({
   bankMovementId,
@@ -28,6 +29,29 @@ export const buildUseReconcileMovementWithInvoiceAction = ({
   };
 
   return useReconcileMovementWithInvoiceAction;
+};
+
+export const buildUseReconcileMovementWithPayslipAction = ({
+  bankMovementId,
+  payslipId,
+}: {
+  bankMovementId: BankMovementId;
+  payslipId: PayslipId;
+}): UseActionStateFn => {
+  const useReconcileMovementWithPayslipAction: UseActionStateFn = async () => {
+    const result = await BankMovementsService.create().reconcile({
+      bankMovementId,
+      reconciliation: { type: "payslip", payslipId },
+    });
+
+    if (result.status === "error") {
+      return { name: "error" as const, err: result.err };
+    }
+
+    return { name: "ready" as const, result: undefined };
+  };
+
+  return useReconcileMovementWithPayslipAction;
 };
 
 const FormReconcileMovementWithAccountSchema =

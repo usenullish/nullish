@@ -1235,7 +1235,8 @@
       "book": "Verbuchen",
       "book_payment": "Zahlung verbuchen",
       "ignore": "Ignorieren",
-      "not_this_invoice": "Nicht diese Rechnung"
+      "not_this_invoice": "Nicht diese Rechnung",
+      "not_this_payslip": "Nicht diese Lohnabrechnung"
     },
     "state": {
       "booking": "Wird verbucht…",
@@ -1257,6 +1258,7 @@
       "vat_rate": "MWST-Satz",
       "description": "Beschreibung",
       "invoice": "Rechnung",
+      "payslip": "Lohnabrechnung",
       "remaining": "Noch offen",
       "overpaid": "Überzahlt",
       "value_on": "Valuta",
@@ -1269,6 +1271,7 @@
       "empty": "Keine Bewegung.",
       "reconcile_title": "Bewegungen abgleichen",
       "matched_title": "Einer Rechnung zugeordnet",
+      "matched_payslip_title": "Einer Lohnabrechnung zugeordnet",
       "account_title": "Auf ein Konto zu verbuchen",
       "already_paid": "Diese Rechnung ist bereits bezahlt.",
       "ignore_title": "Diese Bewegung ignorieren?",

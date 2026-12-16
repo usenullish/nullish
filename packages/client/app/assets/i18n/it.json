@@ -1235,7 +1235,8 @@
       "book": "Contabilizza",
       "book_payment": "Contabilizza il pagamento",
       "ignore": "Ignora",
-      "not_this_invoice": "Non questa fattura"
+      "not_this_invoice": "Non questa fattura",
+      "not_this_payslip": "Non questa busta paga"
     },
     "state": {
       "booking": "Contabilizzazione…",
@@ -1257,6 +1258,7 @@
       "vat_rate": "Aliquota IVA",
       "description": "Descrizione",
       "invoice": "Fattura",
+      "payslip": "Busta paga",
       "remaining": "Ancora dovuto",
       "overpaid": "Pagato in eccesso",
       "value_on": "Data valuta",
@@ -1269,6 +1271,7 @@
       "empty": "Nessun movimento.",
       "reconcile_title": "Riconcilia i movimenti",
       "matched_title": "Associati a una fattura",
+      "matched_payslip_title": "Associati a una busta paga",
       "account_title": "Da contabilizzare su un conto",
       "already_paid": "Questa fattura è già pagata.",
       "ignore_title": "Ignorare questo movimento?",

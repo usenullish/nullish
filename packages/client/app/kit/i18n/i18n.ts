@@ -1131,6 +1131,7 @@ const I18nBank_movementsSchema = z.strictObject({
     book_payment: z.string(),
     ignore: z.string(),
     not_this_invoice: z.string(),
+    not_this_payslip: z.string(),
   }),
   state: z.strictObject({ booking: z.string(), ignoring: z.string() }),
   label: z.strictObject({
@@ -1149,6 +1150,7 @@ const I18nBank_movementsSchema = z.strictObject({
     vat_rate: z.string(),
     description: z.string(),
     invoice: z.string(),
+    payslip: z.string(),
     remaining: z.string(),
     overpaid: z.string(),
     value_on: z.string(),
@@ -1161,6 +1163,7 @@ const I18nBank_movementsSchema = z.strictObject({
     empty: z.string(),
     reconcile_title: z.string(),
     matched_title: z.string(),
+    matched_payslip_title: z.string(),
     account_title: z.string(),
     already_paid: z.string(),
     ignore_title: z.string(),

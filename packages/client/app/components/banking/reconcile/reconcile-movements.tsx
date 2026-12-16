@@ -6,6 +6,7 @@ import { useOrganization } from "~/context/contexts/organization.context";
 import { useListQueryParams } from "~/context/hooks/list-query.hooks";
 import { MovementInvoiceCard } from "~/components/banking/reconcile/movement-invoice-card";
 import { MovementAccountCard } from "~/components/banking/reconcile/movement-account-card";
+import { MovementPayslipCard } from "~/components/banking/reconcile/movement-payslip-card";
 import { BankingPath } from "~/navigation";
 import { useI18n } from "~/kit/i18n/i18n.context";
 
@@ -15,13 +16,14 @@ type VatMethod = Api["VatMethods"]["Client"]["VatMethod"];
 type Period = Api["Periods"]["Client"]["Period"];
 type BankMovementId = BankMovementSummary["movement"]["id"];
 
-type InvoiceSuggestion = Extract<
-  NonNullable<BankMovementSummary["suggestion"]>,
-  { type: "invoice" }
->;
+type Suggestion = NonNullable<BankMovementSummary["suggestion"]>;
 
 type WithSuggestedInvoice = BankMovementSummary & {
-  suggestion: InvoiceSuggestion;
+  suggestion: Extract<Suggestion, { type: "invoice" }>;
+};
+
+type WithSuggestedPayslip = BankMovementSummary & {
+  suggestion: Extract<Suggestion, { type: "payslip" }>;
 };
 
 export const ReconcileMovements = ({
@@ -52,6 +54,11 @@ export const ReconcileMovements = ({
   const withSuggestedInvoice = remaining.filter(
     (summary): summary is WithSuggestedInvoice =>
       summary.suggestion?.type === "invoice" && !rejectedIds.has(summary.movement.id),
+  );
+
+  const withSuggestedPayslip = remaining.filter(
+    (summary): summary is WithSuggestedPayslip =>
+      summary.suggestion?.type === "payslip" && !rejectedIds.has(summary.movement.id),
   );
 
   const toBookOnAccount = remaining.filter(
@@ -110,6 +117,23 @@ export const ReconcileMovements = ({
               <MovementInvoiceCard
                 movement={movement}
                 invoiceSummary={suggestion.invoiceSummary}
+                onDone={markDone}
+                onRejectSuggestion={rejectSuggestion}
+              />
+            </ViewTransition>
+          ))}
+        </section>
+      )}
+
+      {withSuggestedPayslip.length > 0 && (
+        <section className="flex flex-col gap-4">
+          <h2 className="text-xs font-medium">{i18n.bank_movements.text.matched_payslip_title}</h2>
+
+          {withSuggestedPayslip.map(({ movement, suggestion }) => (
+            <ViewTransition key={movement.id} name={`movement-${movement.id}`}>
+              <MovementPayslipCard
+                movement={movement}
+                payslipSummary={suggestion.payslipSummary}
                 onDone={markDone}
                 onRejectSuggestion={rejectSuggestion}
               />
