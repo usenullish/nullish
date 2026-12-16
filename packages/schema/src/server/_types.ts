@@ -1782,6 +1782,21 @@ interface Api {
       >;
     };
   };
+  BatchesPay: {
+    Server: {
+      PayPayslipsResponse: z.input<typeof ApiSchema.BatchesPay.PayPayslipsResponseSchema>;
+      PayPayslipsJobStateResponse: z.input<
+        typeof ApiSchema.BatchesPay.PayPayslipsJobStateResponseSchema
+      >;
+    };
+    Client: {
+      PayPayslipsBody: z.infer<typeof ApiSchema.BatchesPay.PayPayslipsRequestSchema>;
+      PayPayslipsResponse: z.infer<typeof ApiSchema.BatchesPay.PayPayslipsResponseSchema>;
+      PayPayslipsJobStateResponse: z.infer<
+        typeof ApiSchema.BatchesPay.PayPayslipsJobStateResponseSchema
+      >;
+    };
+  };
   MigrationsRun: {
     Server: {
       RunMigrationResponse: z.input<typeof ApiSchema.MigrationsRun.RunMigrationResponseSchema>;

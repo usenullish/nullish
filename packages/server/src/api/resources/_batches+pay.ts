@@ -1,0 +1,88 @@
+import { Resource, type ResourceArgs, ResourceProvider } from "./_factories/resource";
+import { isInvalidUuid } from "@usenullish/nullish-common";
+import { ApiSchema, CommonSchema, ErrorCode } from "@usenullish/nullish-schema/server";
+import { defineActionWithRequestBodyRoute } from "./_factories/action-route-config";
+import type { Response200 } from "../types/openapi";
+import { JobsBatchPayService } from "@usenullish/nullish-engine/payroll";
+import { errorResponse, toApiError } from "../_errors";
+import { withRest } from "../guards/rest";
+import { withPermission } from "../guards/permission";
+
+const actionRoute = defineActionWithRequestBodyRoute({
+  path: "/payroll/batches/{parentId}/pay",
+  spec: { tag: "Payroll" },
+  request: {
+    params: {
+      schema: CommonSchema.Params.RouteParentIdParamsSchema,
+    },
+    body: { schema: ApiSchema.BatchesPay.PayPayslipsRequestSchema },
+  },
+  response: {
+    body: { schema: ApiSchema.BatchesPay.PayPayslipsResponseSchema },
+    description: "Payment of the payslips of the batch queued",
+  },
+});
+
+type ActionRoute = typeof actionRoute;
+
+@ResourceProvider
+export class BatchesPayHandlers extends Resource {
+  private constructor(args: Omit<ResourceArgs, "paths">) {
+    super({ paths: [actionRoute.path], ...args });
+  }
+
+  static create(args: Omit<ResourceArgs, "paths">): BatchesPayHandlers {
+    return new this(args);
+  }
+
+  override register(): void {
+    this.registerRoute({ route: actionRoute, handler: this.#definePay });
+  }
+
+  #definePay = withRest<ActionRoute>(
+    withPermission<ActionRoute>(async ({ context, caller }) => {
+      const {
+        req,
+        var: {
+          db: { connection },
+          workers: { jobs },
+        },
+      } = context;
+
+      const parentId = context.req.param("parentId");
+
+      if (isInvalidUuid(parentId)) {
+        return errorResponse({
+          context,
+          error: "Bad Request",
+          code: ErrorCode.VALIDATION,
+          status: 400,
+        });
+      }
+
+      const result = await JobsBatchPayService.create({
+        db: connection,
+        jobs,
+        userId: caller.userId,
+        batchId: parentId,
+      }).pay(req.valid("json"));
+
+      if (result.status === "error") {
+        console.error(result.err);
+        return errorResponse({
+          context,
+          ...toApiError({
+            err: result.err,
+            fallback: "Failed to pay the payslips",
+          }),
+        });
+      }
+
+      const build = (): Response200<ActionRoute> => {
+        return { status: "queued", ...result.result };
+      };
+
+      return context.json(build(), 200);
+    }),
+  );
+}
