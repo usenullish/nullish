@@ -1,14 +1,26 @@
--- A batch only goes from open to closed, never back, and only once none of its payslips is a draft
--- anymore: its payslips may be issued over several transactions, the batch is closed after the last.
+-- The status of a batch only moves forward: draft -> issued -> paid. A batch is issued once all its
+-- payslips are issued, and paid once all its payslips are paid.
 CREATE OR REPLACE FUNCTION payroll.check_batches_status () RETURNS TRIGGER AS $$
 BEGIN
-  IF OLD.status = 'closed' THEN
-    RAISE EXCEPTION 'Batch % is closed and cannot open again', NEW.id
+  IF NOT (
+    (OLD.status = 'draft' AND NEW.status = 'issued') OR
+    (OLD.status = 'issued' AND NEW.status = 'paid')
+  ) THEN
+    RAISE EXCEPTION 'Invalid batch status transition: % -> %', OLD.status, NEW.status
       USING ERRCODE = 'R0001';
   END IF;
 
-  IF EXISTS (SELECT 1 FROM payroll.payslips WHERE batch_id = NEW.id AND status = 'draft') THEN
-    RAISE EXCEPTION 'Batch % cannot be closed while it has draft payslips', NEW.id
+  IF NEW.status = 'issued' AND EXISTS (
+    SELECT 1 FROM payroll.payslips WHERE batch_id = NEW.id AND status = 'draft'
+  ) THEN
+    RAISE EXCEPTION 'Batch % cannot be issued while it has draft payslips', NEW.id
+      USING ERRCODE = 'R0001';
+  END IF;
+
+  IF NEW.status = 'paid' AND EXISTS (
+    SELECT 1 FROM payroll.payslips WHERE batch_id = NEW.id AND status <> 'paid'
+  ) THEN
+    RAISE EXCEPTION 'Batch % cannot be paid while it has unpaid payslips', NEW.id
       USING ERRCODE = 'R0001';
   END IF;
 

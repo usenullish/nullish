@@ -265,48 +265,117 @@ describe("batches", () => {
   });
 
   describe("check_batches_status", () => {
-    test("closes a batch whose payslips are issued or paid", async () => {
+    test("issues a batch whose payslips are issued or paid", async () => {
       const issuedPayslipId = await createBatchPayslip();
       const paidPayslipId = await createBatchPayslip();
       await setPayslipStatus({ payslipId: issuedPayslipId, status: PayslipStatus.ISSUED });
       await setPayslipStatus({ payslipId: paidPayslipId, status: PayslipStatus.ISSUED });
       await setPayslipStatus({ payslipId: paidPayslipId, status: PayslipStatus.PAID });
 
-      const result = await setBatchStatus(BatchStatus.CLOSED);
+      const result = await setBatchStatus(BatchStatus.ISSUED);
 
-      expect(Array.isArray(result) ? result[0]?.status : undefined).toBe(BatchStatus.CLOSED);
+      expect(Array.isArray(result) ? result[0]?.status : undefined).toBe(BatchStatus.ISSUED);
     });
 
-    test("closes a batch whose payslips were issued in separate transactions", async () => {
+    test("issues a batch whose payslips were issued in separate transactions", async () => {
       const firstPayslipId = await createBatchPayslip();
       const secondPayslipId = await createBatchPayslip();
       await setPayslipStatus({ payslipId: firstPayslipId, status: PayslipStatus.ISSUED });
 
-      expect(causeMessage(await setBatchStatus(BatchStatus.CLOSED))).toContain(
-        "cannot be closed while it has draft payslips",
+      expect(causeMessage(await setBatchStatus(BatchStatus.ISSUED))).toContain(
+        "cannot be issued while it has draft payslips",
       );
 
       await setPayslipStatus({ payslipId: secondPayslipId, status: PayslipStatus.ISSUED });
 
-      const result = await setBatchStatus(BatchStatus.CLOSED);
+      const result = await setBatchStatus(BatchStatus.ISSUED);
 
-      expect(Array.isArray(result) ? result[0]?.status : undefined).toBe(BatchStatus.CLOSED);
+      expect(Array.isArray(result) ? result[0]?.status : undefined).toBe(BatchStatus.ISSUED);
     });
 
-    test("rejects closing a batch with a draft payslip", async () => {
+    test("rejects issuing a batch with a draft payslip", async () => {
       await createBatchPayslip();
 
-      expect(causeMessage(await setBatchStatus(BatchStatus.CLOSED))).toContain(
-        "cannot be closed while it has draft payslips",
+      expect(causeMessage(await setBatchStatus(BatchStatus.ISSUED))).toContain(
+        "cannot be issued while it has draft payslips",
       );
     });
 
-    test("rejects opening a closed batch again", async () => {
-      await setBatchStatus(BatchStatus.CLOSED);
+    test("rejects setting an issued batch back to draft", async () => {
+      await setBatchStatus(BatchStatus.ISSUED);
 
-      expect(causeMessage(await setBatchStatus(BatchStatus.OPEN))).toContain(
-        "is closed and cannot open again",
+      expect(causeMessage(await setBatchStatus(BatchStatus.DRAFT))).toContain(
+        "Invalid batch status transition: issued -> draft",
       );
+    });
+
+    test("rejects paying a batch with an unpaid payslip", async () => {
+      const paidPayslipId = await createBatchPayslip();
+      const issuedPayslipId = await createBatchPayslip();
+      await setPayslipStatus({ payslipId: paidPayslipId, status: PayslipStatus.ISSUED });
+      await setPayslipStatus({ payslipId: issuedPayslipId, status: PayslipStatus.ISSUED });
+      await setBatchStatus(BatchStatus.ISSUED);
+      await setPayslipStatus({ payslipId: paidPayslipId, status: PayslipStatus.PAID });
+
+      expect(causeMessage(await setBatchStatus(BatchStatus.PAID))).toContain(
+        "cannot be paid while it has unpaid payslips",
+      );
+    });
+
+    test("rejects paying a draft batch", async () => {
+      expect(causeMessage(await setBatchStatus(BatchStatus.PAID))).toContain(
+        "Invalid batch status transition: draft -> paid",
+      );
+    });
+
+    test("rejects setting a paid batch back to issued", async () => {
+      await setBatchStatus(BatchStatus.ISSUED);
+      await setBatchStatus(BatchStatus.PAID);
+
+      expect(causeMessage(await setBatchStatus(BatchStatus.ISSUED))).toContain(
+        "Invalid batch status transition: paid -> issued",
+      );
+    });
+  });
+
+  describe("pay_batch", () => {
+    const readBatchStatus = async () => {
+      const [row] = await db.select().from(batches).where(eq(batches.id, batchId));
+      return row?.status;
+    };
+
+    test("pays an issued batch when its last payslip is paid", async () => {
+      const firstPayslipId = await createBatchPayslip();
+      const secondPayslipId = await createBatchPayslip();
+      await setPayslipStatus({ payslipId: firstPayslipId, status: PayslipStatus.ISSUED });
+      await setPayslipStatus({ payslipId: secondPayslipId, status: PayslipStatus.ISSUED });
+      await setBatchStatus(BatchStatus.ISSUED);
+
+      await setPayslipStatus({ payslipId: firstPayslipId, status: PayslipStatus.PAID });
+      await setPayslipStatus({ payslipId: secondPayslipId, status: PayslipStatus.PAID });
+
+      expect(await readBatchStatus()).toBe(BatchStatus.PAID);
+    });
+
+    test("leaves the batch issued while a payslip is unpaid", async () => {
+      const paidPayslipId = await createBatchPayslip();
+      const issuedPayslipId = await createBatchPayslip();
+      await setPayslipStatus({ payslipId: paidPayslipId, status: PayslipStatus.ISSUED });
+      await setPayslipStatus({ payslipId: issuedPayslipId, status: PayslipStatus.ISSUED });
+      await setBatchStatus(BatchStatus.ISSUED);
+
+      await setPayslipStatus({ payslipId: paidPayslipId, status: PayslipStatus.PAID });
+
+      expect(await readBatchStatus()).toBe(BatchStatus.ISSUED);
+    });
+
+    test("leaves a draft batch draft when its payslips are paid", async () => {
+      const payslipId = await createBatchPayslip();
+      await setPayslipStatus({ payslipId, status: PayslipStatus.ISSUED });
+
+      await setPayslipStatus({ payslipId, status: PayslipStatus.PAID });
+
+      expect(await readBatchStatus()).toBe(BatchStatus.DRAFT);
     });
   });
 });
