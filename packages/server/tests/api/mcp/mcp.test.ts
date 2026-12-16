@@ -180,6 +180,7 @@ const EXPECTED_TOOLS = [
   "list_payslip_summaries",
   "get_payslip_summary",
   "delete_payslip",
+  "pay_payslip",
   "list_payslip_lines",
   "list_payslip_line_contribution_summaries",
   "update_payslip_statutory_contribution",
@@ -415,6 +416,7 @@ describe("mcp", () => {
         "reconcile_bank_movement",
         "ignore_bank_movement",
         "issue_payslips",
+        "pay_payslip",
       ].toSorted();
 
       expect(destructive).toEqual(expected);
