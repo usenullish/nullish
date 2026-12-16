@@ -1,8 +1,10 @@
 /**
- * An open batch takes new payslips. A batch is closed once all its payslips are issued, possibly over
- * several transactions; a closed batch never opens again.
+ * The status of a batch follows its payslips: draft while it takes new payslips, issued once all its
+ * payslips are issued, possibly over several transactions, and paid once all are paid. It only moves
+ * forward.
  */
 export enum BatchStatus {
-  OPEN = "open",
-  CLOSED = "closed",
+  DRAFT = "draft",
+  ISSUED = "issued",
+  PAID = "paid",
 }

@@ -11,7 +11,7 @@ import { BatchStatus } from "../../constants/batches";
 export const batchStatus = PayrollSchema.enum("batch_status", BatchStatus);
 
 /**
- * A batch of payslips created together for the same dates, e.g. the payslips of March. It is closed
+ * A batch of payslips created together for the same dates, e.g. the payslips of March. It is issued
  * once all its payslips are issued; a payslip forgotten after that goes into another batch of the
  * same dates.
  *
@@ -24,7 +24,7 @@ export const BatchesSchema = PayrollSchema.table(
     organizationId: organizationIdReference(),
     startOn: date().notNull(),
     endOn: date().notNull(),
-    status: batchStatus().notNull().default(BatchStatus.OPEN),
+    status: batchStatus().notNull().default(BatchStatus.DRAFT),
     ...auditFields(),
   },
   (table) => [
