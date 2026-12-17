@@ -1,4 +1,10 @@
-import { nonNullish, type Option, type Result } from "@usenullish/nullish-common";
+import {
+  firstDayOfYearFromYear,
+  lastDayOfYearFromYear,
+  nonNullish,
+  type Option,
+  type Result,
+} from "@usenullish/nullish-common";
 import { and, gte, isNull, lte, or } from "drizzle-orm";
 import { type Db, DbSchema } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
@@ -100,11 +106,8 @@ export class DbCollectionWages
         where: ({ year }) =>
           nonNullish(year)
             ? and(
-                lte(this._table.startOn, new Date(Date.UTC(year, 11, 31))),
-                or(
-                  isNull(this._table.endOn),
-                  gte(this._table.endOn, new Date(Date.UTC(year, 0, 1))),
-                ),
+                lte(this._table.startOn, lastDayOfYearFromYear(year)),
+                or(isNull(this._table.endOn), gte(this._table.endOn, firstDayOfYearFromYear(year))),
               )
             : undefined,
       },
