@@ -1,0 +1,118 @@
+import {
+  DbCollectionSalaryCertificateSummaries,
+  DbSalaryCertificateAttributes,
+} from "@usenullish/nullish-engine/payroll";
+import type { Records } from "@usenullish/nullish-schema/records";
+import { ApiSchema, CommonSchema } from "@usenullish/nullish-schema/server";
+import { encodeWithCodecs, nonNullish } from "@usenullish/nullish-common";
+import * as z from "zod";
+import { toJsonSchema } from "../types/json-response";
+import { READ_ONLY_TOOL, UPDATE_TOOL, McpTools, type McpToolsInitArgs } from "./_tools";
+
+type SelectSalaryCertificateAttributes =
+  Records["Payroll"]["SalaryCertificateAttributes"]["Select"];
+
+export class McpToolsSalaryCertificates extends McpTools {
+  private constructor(args: McpToolsInitArgs) {
+    super(args);
+  }
+
+  static create(args: McpToolsInitArgs): McpToolsSalaryCertificates {
+    return new this(args);
+  }
+
+  override registerReadOnlyTools() {
+    this.#registerListSalaryCertificateSummaries();
+    this.#registerGetSalaryCertificateAttributes();
+  }
+
+  override registerWriteTools() {
+    this.#registerUpdateSalaryCertificateAttributes();
+  }
+
+  #encodeAttributes = (attributes: SelectSalaryCertificateAttributes) =>
+    encodeWithCodecs({
+      schema: ApiSchema.SalaryCertificateAttributes.SalaryCertificateAttributesResponseSchema,
+      value: attributes,
+    });
+
+  #registerListSalaryCertificateSummaries() {
+    this.registerTool({
+      title: "list_salary_certificate_summaries",
+      annotations: READ_ONLY_TOOL,
+      description:
+        "Returns the salary certificates (Lohnausweis) of an employee, one per year, with their status (draft or issued) and their attributes: the boxes F, G and 13.1.1 and the texts of the boxes 14 and 15. A draft is created with the first issued payslip of the year.",
+      inputSchema: z.strictObject({
+        employeeId: ApiSchema.Employees.GetEmployeesRequestSchema.shape.id,
+        query: CommonSchema.Query.ListQuerySchema,
+      }),
+      outputSchema: toJsonSchema(
+        ApiSchema.SalaryCertificateSummaries.GetSalaryCertificateSummariesResponseSchema,
+      ),
+      fn: async ({ employeeId, query }) => {
+        const result = await DbCollectionSalaryCertificateSummaries.create({
+          ...this._args,
+          foreignKeyId: employeeId,
+        }).list(query);
+
+        return this.mapResult(result, (value) =>
+          encodeWithCodecs({
+            schema:
+              ApiSchema.SalaryCertificateSummaries.GetSalaryCertificateSummariesResponseSchema,
+            value,
+          }),
+        );
+      },
+    });
+  }
+
+  #registerGetSalaryCertificateAttributes() {
+    this.registerTool({
+      title: "get_salary_certificate_attributes",
+      annotations: READ_ONLY_TOOL,
+      description: "Returns the attributes of a salary certificate by their ID.",
+      inputSchema: z.strictObject({
+        id: ApiSchema.SalaryCertificateAttributes.GetSalaryCertificateAttributesRequestSchema.shape
+          .id,
+      }),
+      outputSchema: toJsonSchema(
+        ApiSchema.SalaryCertificateAttributes.GetSalaryCertificateAttributesResponseSchema,
+      ),
+      fn: async ({ id }) => {
+        const result = await DbSalaryCertificateAttributes.create(this._args).find({ pKey: id });
+
+        return this.mapResult(result, (attributes) => ({
+          attributes: nonNullish(attributes) ? this.#encodeAttributes(attributes) : attributes,
+        }));
+      },
+    });
+  }
+
+  #registerUpdateSalaryCertificateAttributes() {
+    this.registerTool({
+      title: "update_salary_certificate_attributes",
+      annotations: UPDATE_TOOL,
+      description:
+        "Updates the attributes of a draft salary certificate: free transport (F), canteen meals or lunch checks (G), the standard expenses approved by the canton (cross in front of 13.1.1), other fringe benefits (14) and remarks (15). Refused once the certificate is issued. The current version must be provided for optimistic locking.",
+      inputSchema: z.strictObject({
+        id: ApiSchema.SalaryCertificateAttributes.GetSalaryCertificateAttributesRequestSchema.shape
+          .id,
+        values:
+          ApiSchema.SalaryCertificateAttributes.UpdateSalaryCertificateAttributesRequestSchema,
+      }),
+      outputSchema: toJsonSchema(
+        ApiSchema.SalaryCertificateAttributes.UpdateSalaryCertificateAttributesResponseSchema,
+      ),
+      fn: async ({ id, values }) => {
+        const result = await DbSalaryCertificateAttributes.create(this._args).update({
+          values,
+          pKey: id,
+        });
+
+        return this.mapResult(result, (attributes) => ({
+          attributes: this.#encodeAttributes(attributes),
+        }));
+      },
+    });
+  }
+}
