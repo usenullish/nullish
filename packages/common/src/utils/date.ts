@@ -25,3 +25,25 @@ export const monthIndex = (date: Date): number => date.getUTCFullYear() * 12 + d
  * @example firstDayOfYear(new Date("2026-03-15")) // 2026-01-01
  */
 export const firstDayOfYear = (date: Date): Date => new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
+
+/**
+ * The 31st of December of the year of a date (in UTC).
+ *
+ * @example lastDayOfYear(new Date("2026-03-15")) // 2026-12-31
+ */
+export const lastDayOfYear = (date: Date): Date =>
+  new Date(Date.UTC(date.getUTCFullYear(), 11, 31));
+
+/**
+ * The 1st of January of a year (in UTC).
+ *
+ * @example firstDayOfYearFromYear(2026) // 2026-01-01
+ */
+export const firstDayOfYearFromYear = (year: number): Date => new Date(Date.UTC(year, 0, 1));
+
+/**
+ * The 31st of December of a year (in UTC).
+ *
+ * @example lastDayOfYearFromYear(2026) // 2026-12-31
+ */
+export const lastDayOfYearFromYear = (year: number): Date => new Date(Date.UTC(year, 11, 31));
