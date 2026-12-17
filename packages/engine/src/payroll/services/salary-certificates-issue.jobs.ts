@@ -10,7 +10,7 @@ import { type Services, ServicesSchema } from "@usenullish/nullish-schema/servic
 import { ServiceContext } from "../../_service/service";
 import { getOrganization } from "../../core/_helpers/organizations";
 import { EngineError } from "../../errors";
-import { hasCertificateEmployeeWithoutSocialInsuranceNumber } from "../_helpers/employees";
+import { hasEmployeeWithoutSocialInsuranceNumber } from "../_helpers/employees";
 
 type Organization = Records["Core"]["Organizations"]["Select"];
 type UserId = Records["Auth"]["Users"]["Select"]["id"];
@@ -48,7 +48,7 @@ export class JobsSalaryCertificatesIssueService extends ServiceContext {
 
   issue(args: IssueSalaryCertificatesArgs): Promise<Result<ScheduledJob>> {
     return tryCatch(async () => {
-      const { year, salaryCertificateIds } =
+      const { year, employeeIds } =
         ServicesSchema.PayrollSchema.IssueSalaryCertificatesArgsSchema.parse(args);
 
       return await this._withAuth(async (tx): Promise<ScheduledJob> => {
@@ -56,7 +56,7 @@ export class JobsSalaryCertificatesIssueService extends ServiceContext {
         const organization = await getOrganization({ tx, id: this.#organizationId });
 
         // 2. Ensure every employee has a social insurance number
-        await this.#assertSocialInsuranceNumbers({ tx, organization, salaryCertificateIds });
+        await this.#assertSocialInsuranceNumbers({ tx, organization, employeeIds });
 
         // 3. Queue the job
         return await this.#jobs.trigger({
@@ -65,7 +65,7 @@ export class JobsSalaryCertificatesIssueService extends ServiceContext {
             organizationId: organization.id,
             userId: this.#userId,
             year,
-            salaryCertificateIds,
+            employeeIds,
           },
         });
       });
@@ -98,20 +98,20 @@ export class JobsSalaryCertificatesIssueService extends ServiceContext {
   async #assertSocialInsuranceNumbers({
     tx,
     organization,
-    salaryCertificateIds,
+    employeeIds,
   }: {
     tx: Tx;
     organization: Organization;
-    salaryCertificateIds: IssueSalaryCertificatesArgs["salaryCertificateIds"];
+    employeeIds: IssueSalaryCertificatesArgs["employeeIds"];
   }): Promise<void> {
-    if (!isArrayAtLeastOne(salaryCertificateIds)) {
+    if (!isArrayAtLeastOne(employeeIds)) {
       return;
     }
 
-    const missing = await hasCertificateEmployeeWithoutSocialInsuranceNumber({
+    const missing = await hasEmployeeWithoutSocialInsuranceNumber({
       tx,
       organizationId: organization.id,
-      salaryCertificateIds,
+      employeeIds,
     });
 
     if (!missing) {

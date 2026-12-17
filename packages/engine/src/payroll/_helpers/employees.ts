@@ -14,7 +14,6 @@ type Employee = Records["Payroll"]["Employees"]["Select"];
 type FilterEmployees = Records["Payroll"]["Employees"]["Filter"];
 
 const employeesTable = DbSchema.Payroll.Employees.EmployeesSchema;
-const certificatesTable = DbSchema.Payroll.SalaryCertificates.SalaryCertificatesSchema;
 const organizationsTable = DbSchema.Core.Organizations.OrganizationsSchema;
 
 export const getEmployee = async ({
@@ -64,17 +63,14 @@ export const listEmployees = async ({
     ...queryArgs,
   });
 
-export const hasCertificateEmployeeWithoutSocialInsuranceNumber = async ({
+export const hasEmployeeWithoutSocialInsuranceNumber = async ({
   tx,
   organizationId,
-  salaryCertificateIds,
+  employeeIds,
 }: {
   tx: Tx;
   organizationId: Employee["organizationId"];
-  salaryCertificateIds: [
-    Records["Payroll"]["SalaryCertificates"]["Select"]["id"],
-    ...Records["Payroll"]["SalaryCertificates"]["Select"]["id"][],
-  ];
+  employeeIds: [Employee["id"], ...Employee["id"][]];
 }): Promise<boolean> => {
   const [result] = await tx
     .select({
@@ -82,12 +78,11 @@ export const hasCertificateEmployeeWithoutSocialInsuranceNumber = async ({
         tx
           .select({ id: employeesTable.id })
           .from(employeesTable)
-          .innerJoin(certificatesTable, eq(certificatesTable.employeeId, employeesTable.id))
           .where(
             and(
               eq(employeesTable.organizationId, organizationId),
+              inArray(employeesTable.id, employeeIds),
               isNull(employeesTable.socialInsuranceNumber),
-              inArray(certificatesTable.id, salaryCertificateIds),
             ),
           ),
       ).mapWith(Boolean),

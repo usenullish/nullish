@@ -20,6 +20,11 @@ const db = drizzle({ client });
 const employees = DbSchema.Payroll.Employees.EmployeesSchema;
 const certificates = DbSchema.Payroll.SalaryCertificates.SalaryCertificatesSchema;
 
+interface DraftCertificate {
+  id: string;
+  employeeId: string;
+}
+
 describe("salary certificates helpers", () => {
   let organizationId: string;
 
@@ -47,7 +52,7 @@ describe("salary certificates helpers", () => {
     organization?: string;
     employed?: boolean;
     year?: number;
-  }): Promise<string> => {
+  }): Promise<DraftCertificate> => {
     const employeeId = await createEmployee({ db, organizationId: organization });
 
     await db.update(employees).set({ socialInsuranceNumber }).where(eq(employees.id, employeeId));
@@ -61,12 +66,17 @@ describe("salary certificates helpers", () => {
       .values({ organizationId: organization, employeeId, year })
       .returning();
     assertNonNullish(row);
-    return row.id;
+    return { id: row.id, employeeId };
   };
 
-  const issue = (salaryCertificateIds: string[]) =>
+  const issue = (selected: DraftCertificate[]) =>
     db.transaction((tx) =>
-      issueSalaryCertificates({ tx, organizationId, year: 2026, salaryCertificateIds }),
+      issueSalaryCertificates({
+        tx,
+        organizationId,
+        year: 2026,
+        employeeIds: selected.map(({ employeeId }) => employeeId),
+      }),
     );
 
   describe("issueSalaryCertificates", () => {
@@ -82,7 +92,7 @@ describe("salary certificates helpers", () => {
           .toSorted((a, b) => a.id.localeCompare(b.id)),
       ).toEqual(
         [first, second]
-          .map((id) => ({ id, status: SalaryCertificateStatus.ISSUED, version: 2 }))
+          .map(({ id }) => ({ id, status: SalaryCertificateStatus.ISSUED, version: 2 }))
           .toSorted((a, b) => a.id.localeCompare(b.id)),
       );
     });
@@ -94,9 +104,9 @@ describe("salary certificates helpers", () => {
       await db
         .update(certificates)
         .set({ status: SalaryCertificateStatus.ISSUED })
-        .where(eq(certificates.id, issued));
+        .where(eq(certificates.id, issued.id));
 
-      expect((await issue([issued, draft])).map(({ id }) => id)).toEqual([draft]);
+      expect((await issue([issued, draft])).map(({ id }) => id)).toEqual([draft.id]);
     });
 
     test("ignores the certificates of another year", async () => {

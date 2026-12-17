@@ -14,14 +14,14 @@ export const issueSalaryCertificates = async ({
   tx,
   organizationId,
   year,
-  salaryCertificateIds,
-}: { tx: Tx } & Pick<Payload, "organizationId" | "year" | "salaryCertificateIds">): Promise<
+  employeeIds,
+}: { tx: Tx } & Pick<Payload, "organizationId" | "year" | "employeeIds">): Promise<
   SalaryCertificate[]
 > => {
   const where = and(
     eq(certificatesTable.organizationId, organizationId),
     eq(certificatesTable.year, year),
-    inArray(certificatesTable.id, salaryCertificateIds),
+    inArray(certificatesTable.employeeId, employeeIds),
     eq(certificatesTable.status, SalaryCertificateStatus.DRAFT),
   );
 
