@@ -2,7 +2,7 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { envDataDir } from "@usenullish/nullish-env";
-import { PdfGenerator } from "../../../../../src/jobs/workers/pdf-invoices/_services/pdf-generator";
+import { PdfGenerator } from "../../../../src/jobs/workers/_services/pdf-generator";
 
 const outputPaths: string[] = [];
 

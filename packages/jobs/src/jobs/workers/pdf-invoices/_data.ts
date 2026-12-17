@@ -1,6 +1,5 @@
 import {
   assertNonNullish,
-  formatAmount,
   formatDate,
   formatDecimal,
   formatIban,
@@ -8,9 +7,10 @@ import {
   type Option,
 } from "@usenullish/nullish-common";
 import type { Composites } from "@usenullish/nullish-schema/composites";
-import { CurrencyType, QUANTITY_DECIMALS, RATE_DECIMALS } from "@usenullish/nullish-schema/db";
+import { QUANTITY_DECIMALS, RATE_DECIMALS } from "@usenullish/nullish-schema/db";
 import type { Records } from "@usenullish/nullish-schema/records";
 import { type InvoiceTemplateData, InvoiceTemplateDataSchema } from "@usenullish/nullish-templates";
+import { formatTemplateAmount, templateLocale } from "../_utils/format";
 
 type Invoice = Records["Billing"]["Invoices"]["Select"];
 type LineSummary = Composites["LineSummaries"]["Select"];
@@ -47,26 +47,9 @@ export const buildInvoiceTemplateData = ({
   vatRate: Option<Pick<VatRate, "rate">>;
   qrBill: Option<string>;
 }): InvoiceTemplateData => {
-  const locale = isNullish(organization.country) ? language : `${language}-${organization.country}`;
+  const locale = templateLocale({ language, country: organization.country });
 
-  const toAmount = (amount: bigint): string => {
-    const formatted = formatAmount({
-      locale,
-      amount,
-      currency: {
-        code: currency.code,
-        decimals: currency.decimals,
-        iso: currency.type !== CurrencyType.CRYPTO,
-      },
-    });
-
-    assertNonNullish(
-      formatted,
-      `Unexpected error while preparing PDF: Amount ${amount} cannot be formatted.`,
-    );
-
-    return formatted;
-  };
+  const toAmount = (amount: bigint): string => formatTemplateAmount({ locale, amount, currency });
 
   const countryNames = new Intl.DisplayNames([language], { type: "region" });
 

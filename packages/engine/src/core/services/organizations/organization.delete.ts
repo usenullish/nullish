@@ -1,3 +1,4 @@
+import { getOrganization } from "@usenullish/nullish-queries";
 import { type DbUserContextArgs } from "@usenullish/nullish-db";
 import {
   isNullish,
@@ -15,7 +16,7 @@ import {
 import type { Records } from "@usenullish/nullish-schema/records";
 import { ServiceContext } from "../../../_service/service";
 import { EngineError } from "../../../errors";
-import { getOrganization, updateOrganization } from "../../_helpers/organizations";
+import { updateOrganization } from "../../_helpers/organizations";
 
 type Organization = Records["Core"]["Organizations"]["Select"];
 

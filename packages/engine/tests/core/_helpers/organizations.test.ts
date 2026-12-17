@@ -4,7 +4,7 @@ import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
 import { DbSchema } from "@usenullish/nullish-schema/db";
 import { envDbUrl } from "@usenullish/nullish-env";
-import { getOrganization, updateOrganization } from "../../../src/core/_helpers/organizations";
+import { updateOrganization } from "../../../src/core/_helpers/organizations";
 import {
   createOrganization,
   resetDb,
@@ -27,25 +27,6 @@ describe("core/_helpers/organizations", () => {
   afterAll(async () => {
     await resetDb(db);
     await client.close();
-  });
-
-  describe("getOrganization", () => {
-    test("returns the organization", async () => {
-      const organizationId = await createOrganization(db, TEST_USER_ID);
-
-      const organization = await db.transaction((tx) =>
-        getOrganization({ tx, id: organizationId }),
-      );
-
-      expect(organization.id).toBe(organizationId);
-      expect(organization.deletedAt).toBeNull();
-    });
-
-    test("rejects when no organization matches the id", async () => {
-      await expect(
-        db.transaction((tx) => getOrganization({ tx, id: TEST_MISSING_ID })),
-      ).rejects.toThrow();
-    });
   });
 
   describe("updateOrganization", () => {

@@ -1,5 +1,10 @@
-export { PDF_INVOICES_TEMPLATES } from "./documents/templates";
-export { InvoiceTemplateDataSchema, type InvoiceTemplateData } from "./documents/schemas";
+export { PDF_INVOICES_TEMPLATES, PDF_SALARY_CERTIFICATES_TEMPLATES } from "./documents/templates";
+export {
+  InvoiceTemplateDataSchema,
+  type InvoiceTemplateData,
+  SalaryCertificateTemplateDataSchema,
+  type SalaryCertificateTemplateData,
+} from "./documents/schemas";
 export { EMAILS_TEMPLATES } from "./emails/templates";
 export {
   EmailSubjectsSchema,

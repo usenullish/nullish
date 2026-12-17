@@ -1,7 +1,7 @@
+import { getOrganization } from "@usenullish/nullish-queries";
 import type { DbUserContextArgs, Tx } from "@usenullish/nullish-db";
 import type { Records } from "@usenullish/nullish-schema/records";
 import { ServiceContext } from "../../../_service/service";
-import { getOrganization } from "../../_helpers/organizations";
 
 type Organization = Records["Core"]["Organizations"]["Select"];
 type OrganizationId = Organization["id"];
