@@ -2268,13 +2268,20 @@
       "edit": "Modifica il certificato",
       "issue_title": "Emettere il certificato {year}?",
       "issue_description": "In seguito non sarà più possibile aggiungere buste paga al {year} per questa persona. Questa azione è irreversibile.",
-      "issue_all_title": "Emettere i certificati?",
-      "issue_all_description": "In seguito non sarà più possibile aggiungere buste paga a questi anni per queste persone. Questa azione è irreversibile.",
-      "selected_employees": "{count} persone selezionate."
+      "issue_selected_title": "Emettere i certificati",
+      "issue_selected_description": "In seguito non sarà più possibile aggiungere buste paga a questi anni per queste persone. Questa azione è irreversibile.",
+      "selected_employee": "{count} persona selezionata.",
+      "selected_employees": "{count} persone selezionate.",
+      "issue_selected_failed": "Non è stato possibile emettere i certificati",
+      "issued_selected": "Fatto, i certificati sono emessi",
+      "issuing_selected": "Emissione dei certificati…",
+      "timeout": "Ci vuole più del previsto. Riprova tra un attimo.",
+      "no_selection": "Nessuna persona selezionata per emettere il certificato.",
+      "all_issued": "I certificati delle persone selezionate sono già emessi."
     },
     "action": {
       "issue": "Emetti",
-      "issue_all": "Emetti i certificati"
+      "issue_selected": "Emetti i certificati"
     },
     "state": {
       "issuing": "Emissione…"
@@ -2293,7 +2300,12 @@
     },
     "toast": {
       "update_error": "Impossibile salvare il certificato.",
-      "issue_error": "Impossibile emettere il certificato."
+      "issue_error": "Impossibile emettere il certificato.",
+      "issue_selected_error": "Impossibile emettere i certificati."
+    },
+    "wizard": {
+      "issuing": "Emissione",
+      "result": "Risultato"
     }
   }
 }

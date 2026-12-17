@@ -2268,13 +2268,20 @@
       "edit": "Edit certificate",
       "issue_title": "Issue the certificate {year}?",
       "issue_description": "No payslip can be added to {year} for this employee afterwards. This action is irreversible.",
-      "issue_all_title": "Issue certificates?",
-      "issue_all_description": "No payslip can be added to these years for these employees afterwards. This action is irreversible.",
-      "selected_employees": "{count} employees selected."
+      "issue_selected_title": "Issue certificates",
+      "issue_selected_description": "No payslip can be added to these years for these employees afterwards. This action is irreversible.",
+      "selected_employee": "{count} employee selected.",
+      "selected_employees": "{count} employees selected.",
+      "issue_selected_failed": "The certificates could not be issued",
+      "issued_selected": "All done, the certificates are issued",
+      "issuing_selected": "Issuing the certificates…",
+      "timeout": "This takes longer than expected. Check again in a moment.",
+      "no_selection": "No employees selected to issue the certificate.",
+      "all_issued": "The certificates of the selected employees are already issued."
     },
     "action": {
       "issue": "Issue",
-      "issue_all": "Issue certificates"
+      "issue_selected": "Issue certificates"
     },
     "state": {
       "issuing": "Issuing…"
@@ -2293,7 +2300,12 @@
     },
     "toast": {
       "update_error": "The certificate could not be saved.",
-      "issue_error": "The certificate could not be issued."
+      "issue_error": "The certificate could not be issued.",
+      "issue_selected_error": "The certificates could not be issued."
+    },
+    "wizard": {
+      "issuing": "Issue",
+      "result": "Result"
     }
   }
 }
