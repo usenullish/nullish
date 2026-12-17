@@ -65,21 +65,6 @@ export const BatchActions = ({
               </DropdownMenuItem>
             </WriteGuard>
           )}
-          {batch.status === BatchStatus.ISSUED && (
-            <WriteGuard>
-              <DropdownMenuItem
-                render={
-                  <Link
-                    to={PayrollPath.create({ organizationId: organization.id }).to({
-                      path: `/payslips/${batch.id}/pay`,
-                    })}
-                  />
-                }
-              >
-                {i18n.payslips.action.pay}
-              </DropdownMenuItem>
-            </WriteGuard>
-          )}
         </>
       }
     >
