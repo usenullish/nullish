@@ -30,7 +30,7 @@ import { type Services, ServicesSchema } from "@usenullish/nullish-schema/servic
 import { insertInvoiceJournalEntry } from "../../_helpers/invoice-journal";
 import { getAccountingSetting } from "../../../core/_helpers/accounting-settings";
 import { getBankRelation } from "../../../core/_helpers/bank-relations";
-import { getCurrency } from "../../../core/_helpers/currencies";
+import { getCurrency } from "@usenullish/nullish-queries";
 import { EngineError } from "../../../errors";
 
 type Invoice = Records["Billing"]["Invoices"]["Select"];
