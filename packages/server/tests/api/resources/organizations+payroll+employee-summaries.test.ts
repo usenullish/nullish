@@ -6,6 +6,7 @@ import { EmployeeSummariesHandlers } from "../../../src/api/resources/_organizat
 import { ResourceTest, testList, workingScheduleIdOf, insertEmployment } from "./_test-utils";
 
 const employees = DbSchema.Payroll.Employees.EmployeesSchema;
+const certificates = DbSchema.Payroll.SalaryCertificates.SalaryCertificatesSchema;
 
 describe("organization payroll employee summaries", () => {
   const context = ResourceTest.init({ resource: EmployeeSummariesHandlers });
@@ -66,5 +67,26 @@ describe("organization payroll employee summaries", () => {
     expect(data.map(({ employee: { id } }) => id)).toEqual([employeeId]);
     expect(data[0]?.employee.bornOn).toBeInstanceOf(Date);
     expect(data[0]?.employments.map(({ startOn }) => startOn)).toEqual([new Date("2026-03-01")]);
+  });
+
+  test("returns the certificates of the employee", async () => {
+    const employeeId = await seed(context.organizationId, "Zbinden");
+
+    await context.db
+      .insert(certificates)
+      .values({ organizationId: context.organizationId, employeeId, year: 2026 });
+
+    const response = await context.request({
+      path: `${childPath(context.organizationId)}?limit=100&offset=0&sort=lastName&direction=asc&search=zbin`,
+      user: context.owner,
+    });
+
+    expect(response.status).toBe(200);
+
+    const { data } = schema.parse(await response.json());
+
+    expect(data[0]?.certificates.map(({ employeeId, year }) => ({ employeeId, year }))).toEqual([
+      { employeeId, year: 2026 },
+    ]);
   });
 });

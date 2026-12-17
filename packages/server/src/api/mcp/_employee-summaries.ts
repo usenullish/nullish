@@ -25,7 +25,7 @@ export class McpToolsEmployeeSummaries extends McpTools {
       title: "list_employee_summaries",
       annotations: READ_ONLY_TOOL,
       description:
-        "Returns the employees of an organization with their employments, the latest first. An employment without an end date, or ending in the future, is the current one. Search the last name, the first name and the AHV number.",
+        "Returns the employees of an organization with their employments, the latest first, their current position and their salary certificates, the latest year first. An employment without an end date, or ending in the future, is the current one. Search the last name, the first name and the AHV number.",
       inputSchema: z.strictObject({
         organizationId: ApiSchema.Organizations.OrganizationSchema.shape.id,
         query: CommonSchema.Query.ListQuerySchema,
