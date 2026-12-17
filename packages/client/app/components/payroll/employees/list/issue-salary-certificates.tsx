@@ -7,7 +7,7 @@ import {
   useState,
   ViewTransition,
 } from "react";
-import { Check, CircleAlert } from "lucide-react";
+import { Check } from "lucide-react";
 import { isNullish, nonNullish, type Nullable, type Option } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { ISSUE_SALARY_CERTIFICATES_MAX } from "@usenullish/nullish-schema/services";
@@ -15,7 +15,9 @@ import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { buildUseIssueSalaryCertificatesAction } from "~/context/form/issue-salary-certificates.form";
 import { IssueSalaryCertificatesJobState } from "~/components/payroll/employees/list/issue-salary-certificates-job-state";
 import { WizardProgress } from "~/components/layout/wizard-progress";
-import { Alert, AlertDescription, AlertTitle } from "~/ui/components/alert";
+import { NOTIFICATION_ICONS } from "~/components/notifications/notification-icon";
+import { NotificationLevel } from "~/kit/notifications/notifications.services";
+import { cn } from "cn";
 import { Button } from "~/ui/components/button";
 import {
   Dialog,
@@ -130,6 +132,9 @@ export const IssueSalaryCertificates = ({
 
   const empty = drafts.length === 0;
 
+  const { Icon: FailedIcon, className: failedClassName } =
+    NOTIFICATION_ICONS[NotificationLevel.ERROR];
+
   const submitRef = useRef<HTMLButtonElement>(null);
 
   const current = processing ? "issuing" : nonNullish(jobState) ? "result" : "year";
@@ -219,7 +224,12 @@ export const IssueSalaryCertificates = ({
           )}
 
           {nonNullish(queued) && (
-            <div className="flex min-h-56 flex-col justify-center">
+            <div
+              className={cn(
+                "flex min-h-40 flex-col",
+                jobState?.status !== "failed" && "justify-center",
+              )}
+            >
               {processing && (
                 <IssueSalaryCertificatesJobState
                   organizationId={organizationId}
@@ -239,15 +249,21 @@ export const IssueSalaryCertificates = ({
 
               {jobState?.status === "failed" && (
                 <ViewTransition>
-                  <Alert variant="destructive">
-                    <CircleAlert />
-                    <AlertTitle>{i18n.salary_certificates.text.issue_selected_failed}</AlertTitle>
-                    {nonNullish(jobState.reason) && (
-                      <AlertDescription className="max-h-40 overflow-y-auto break-words">
-                        {jobState.reason}
-                      </AlertDescription>
-                    )}
-                  </Alert>
+                  <div className="flex gap-3">
+                    <FailedIcon className={cn("mt-0.5 size-4 shrink-0", failedClassName)} />
+
+                    <div className="flex min-w-0 flex-1 flex-col gap-2">
+                      <span className="font-medium">
+                        {i18n.salary_certificates.text.issue_selected_failed}
+                      </span>
+
+                      {nonNullish(jobState.reason) && (
+                        <span className="max-h-40 overflow-y-auto break-words">
+                          {jobState.reason}
+                        </span>
+                      )}
+                    </div>
+                  </div>
                 </ViewTransition>
               )}
             </div>
