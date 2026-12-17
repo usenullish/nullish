@@ -1,5 +1,5 @@
 import { FsStorageProvider } from "@usenullish/nullish-storage/fs";
-import { join, parse } from "node:path";
+import { basename, join } from "node:path";
 import { PdfGenerator } from "./pdf-generator";
 
 interface Document {
@@ -7,14 +7,14 @@ interface Document {
   filename: `${string}.pdf`;
 }
 
-export class PdfZipGenerator {
+export class PdfArchiveGenerator {
   readonly #generator: PdfGenerator;
 
   private constructor({ generator }: { generator: PdfGenerator }) {
     this.#generator = generator;
   }
 
-  static async create(): Promise<PdfZipGenerator> {
+  static async create(): Promise<PdfArchiveGenerator> {
     return new this({ generator: await PdfGenerator.create() });
   }
 
@@ -24,11 +24,11 @@ export class PdfZipGenerator {
     output: { path, filename },
   }: {
     documents: [Document, ...Document[]];
-    output: { path: string; filename: `${string}.zip` };
+    output: { path: string; filename: `${string}.tar.gz` };
   }): Promise<void> {
     const storage = FsStorageProvider.create();
 
-    const pagesPath = join(path, parse(filename).name);
+    const pagesPath = join(path, basename(filename, ".tar.gz"));
 
     const files: Record<string, Blob> = {};
 
@@ -40,7 +40,7 @@ export class PdfZipGenerator {
       files[pageFilename] = await new Response(stream).blob();
     }
 
-    const archive = new Bun.Archive(files, { format: "zip" });
+    const archive = new Bun.Archive(files, { compress: "gzip" });
 
     await storage.put({ key: join(path, filename), body: await archive.bytes() });
   }

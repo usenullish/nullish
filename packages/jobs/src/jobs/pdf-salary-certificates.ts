@@ -11,7 +11,7 @@ import type { JobArgs } from "../_types";
 import { PdfSalaryCertificatesWorker } from "./workers/pdf-salary-certificates/worker";
 import { withDbContext } from "../_db";
 import { TriggeredJob } from "./_job.triggered";
-import { PdfZipGenerator } from "./workers/_services/pdf-zip-generator";
+import { PdfArchiveGenerator } from "./workers/_services/pdf-archive-generator";
 import { PdfGenerator } from "./workers/_services/pdf-generator";
 import { assertArrayAtLeastOne } from "@usenullish/nullish-common";
 import { renderHtmlTemplate } from "@usenullish/nullish-templates";
@@ -86,8 +86,8 @@ export class PdfSalaryCertificatesJob extends TriggeredJob<
       return { documentId };
     }
 
-    const generator = await PdfZipGenerator.create();
-    await generator.render({ documents, output: { path, filename: `${documentId}.zip` } });
+    const generator = await PdfArchiveGenerator.create();
+    await generator.render({ documents, output: { path, filename: `${documentId}.tar.gz` } });
 
     return { documentId };
   }
