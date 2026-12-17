@@ -1,4 +1,9 @@
-import { isNullish, notEmptyString, type Option } from "@usenullish/nullish-common";
+import {
+  assertArrayExactlyOne,
+  isNullish,
+  notEmptyString,
+  type Option,
+} from "@usenullish/nullish-common";
 import { selectMany, type SelectManyFilterArgs, type Tx } from "@usenullish/nullish-db";
 import { DbSchema } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
@@ -9,6 +14,23 @@ type Employee = Records["Payroll"]["Employees"]["Select"];
 type FilterEmployees = Records["Payroll"]["Employees"]["Filter"];
 
 const employeesTable = DbSchema.Payroll.Employees.EmployeesSchema;
+
+export const getEmployee = async ({
+  tx,
+  id,
+}: { tx: Tx } & Pick<Employee, "id">): Promise<Employee> => {
+  const employees = await selectMany({
+    tx,
+    table: employeesTable,
+    schema: RecordsSchema.Payroll.EmployeesSchema.SelectEmployeesSchema,
+    where: eq(employeesTable.id, id),
+  });
+
+  assertArrayExactlyOne(employees);
+
+  const [employee] = employees;
+  return employee;
+};
 
 export const buildEmployeesWhere = ({ search }: FilterEmployees): Option<SQL> =>
   notEmptyString(search)
