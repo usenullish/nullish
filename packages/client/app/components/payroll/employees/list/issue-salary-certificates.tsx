@@ -243,7 +243,9 @@ export const IssueSalaryCertificates = ({
                     <CircleAlert />
                     <AlertTitle>{i18n.salary_certificates.text.issue_selected_failed}</AlertTitle>
                     {nonNullish(jobState.reason) && (
-                      <AlertDescription>{jobState.reason}</AlertDescription>
+                      <AlertDescription className="max-h-40 overflow-y-auto break-words">
+                        {jobState.reason}
+                      </AlertDescription>
                     )}
                   </Alert>
                 </ViewTransition>
