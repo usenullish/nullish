@@ -1,3 +1,4 @@
+import { getOrganization } from "@usenullish/nullish-queries";
 import { CryptoHasher as BunCryptoHasher } from "bun";
 import { type DbUserContextArgs } from "@usenullish/nullish-db";
 import {
@@ -14,7 +15,6 @@ import { type Mail, MailType, type SendMail } from "@usenullish/nullish-schema/m
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import { INVITATION_ACCEPT_PATH, InvitationMailStatus } from "@usenullish/nullish-schema/server";
 import { ServiceContext } from "../../../_service/service";
-import { getOrganization } from "../../_helpers/organizations";
 import { getOrganizationMember } from "../../_helpers/organization-members";
 
 type Invitation = Records["Core"]["Invitations"]["Select"];
