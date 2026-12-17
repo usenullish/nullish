@@ -19,7 +19,7 @@ import {
 } from "@usenullish/nullish-schema/jobs";
 import { setupJobQueuesDb } from "../src/_setup";
 import { TriggeredJobs } from "../src/jobs.triggered";
-import { PdfGenerator } from "../src/jobs/workers/pdf-invoices/_services/pdf-generator";
+import { PdfGenerator } from "../src/jobs/workers/_services/pdf-generator";
 
 const dbUrl = envDbUrl();
 
