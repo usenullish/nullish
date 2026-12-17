@@ -70,6 +70,7 @@ interface Db {
     PayslipStatutoryScope: typeof DbView.Payroll.PayslipStatutoryScope.PayslipStatutoryScopeView;
     PayslipContributions: typeof DbView.Payroll.PayslipContributions.PayslipContributionsView;
     PayslipLinesContributions: typeof DbView.Payroll.PayslipLinesContributions.PayslipLinesContributionsView;
+    SalaryCertificateBoxes: typeof DbView.Payroll.SalaryCertificateBoxes.SalaryCertificateBoxesView;
   };
   Metering: {
     LlmUsages: typeof DbSchema.Metering.LlmUsages.LlmUsagesSchema;

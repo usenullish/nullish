@@ -6,6 +6,7 @@ import * as EmployeeAgesView from "./views/payroll/employee-ages";
 import * as PayslipStatutoryScopeView from "./views/payroll/payslip-statutory-scope";
 import * as PayslipContributionsView from "./views/payroll/payslip-contributions";
 import * as PayslipLinesContributionsView from "./views/payroll/payslip-lines-contributions";
+import * as SalaryCertificateBoxesView from "./views/payroll/salary-certificate-boxes";
 
 const DbView = {
   Core: {
@@ -21,6 +22,7 @@ const DbView = {
     PayslipStatutoryScope: PayslipStatutoryScopeView,
     PayslipContributions: PayslipContributionsView,
     PayslipLinesContributions: PayslipLinesContributionsView,
+    SalaryCertificateBoxes: SalaryCertificateBoxesView,
   },
 };
 

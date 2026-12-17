@@ -10,3 +10,4 @@ export * from "./payroll/employee-ages";
 export * from "./payroll/payslip-statutory-scope";
 export * from "./payroll/payslip-contributions";
 export * from "./payroll/payslip-lines-contributions";
+export * from "./payroll/salary-certificate-boxes";

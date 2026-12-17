@@ -32,6 +32,7 @@ describe("views filtering by the current user", () => {
     ["payroll", "payslip_statutory_scope"],
     ["payroll", "payslip_contributions"],
     ["payroll", "payslip_lines_contributions"],
+    ["payroll", "salary_certificate_boxes"],
   ])("%s.%s is a security barrier", async (schema, name) => {
     expect(await reloptions({ schema, name })).toContain("security_barrier=true");
   });
