@@ -181,6 +181,8 @@ const EXPECTED_TOOLS = [
   "get_issue_payslips_job",
   "pay_payslips",
   "get_pay_payslips_job",
+  "issue_salary_certificates",
+  "get_issue_salary_certificates_job",
   "list_batch_summaries",
   "get_batch_summary",
   "list_payslip_summaries",
@@ -425,6 +427,7 @@ describe("mcp", () => {
         "pay_payslip",
         "pay_payslips",
         "issue_salary_certificate",
+        "issue_salary_certificates",
       ].toSorted();
 
       expect(destructive).toEqual(expected);
