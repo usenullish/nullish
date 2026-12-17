@@ -7,7 +7,8 @@ import {
   type SalaryCertificateTemplateData,
 } from "@usenullish/nullish-templates";
 import { getCurrency } from "@usenullish/nullish-queries";
-import { getBaseCurrency, getOrganization } from "./_helpers/organization";
+import { getOrganization } from "./_helpers/organization";
+import { getBaseCurrency } from "@usenullish/nullish-queries";
 import {
   listEmployees,
   listEmploymentEntryExits,
