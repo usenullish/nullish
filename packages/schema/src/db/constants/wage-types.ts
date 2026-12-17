@@ -41,4 +41,5 @@ export enum SalaryCertificateBox {
   BOX_13_2_1 = "13.2.1", // Pauschalspesen: Repräsentation
   BOX_13_2_2 = "13.2.2", // Pauschalspesen: Auto
   BOX_13_2_3 = "13.2.3", // Pauschalspesen: Übrige
+  BOX_13_3 = "13.3", // Beiträge an die Weiterbildung
 }

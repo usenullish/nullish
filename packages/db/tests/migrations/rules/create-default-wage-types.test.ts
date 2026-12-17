@@ -86,11 +86,28 @@ describe("seed_wage_types_for_organization", () => {
       "1302",
       "1400",
       "1401",
+      "1500",
+      "1501",
+      "1503",
+      "1510",
       "1900",
       "1901",
       "1902",
       "1910",
       "1955",
+      "1960",
+      "1961",
+      "1962",
+      "1971",
+      "1972",
+      "1973",
+      "1974",
+      "1975",
+      "1976",
+      "1977",
+      "1978",
+      "1979",
+      "1980",
       "2000",
       "2001",
       "2002",
@@ -111,6 +128,8 @@ describe("seed_wage_types_for_organization", () => {
       "5150",
       "5200",
       "5210",
+      "5212",
+      "5214",
       "6000",
       "6001",
       "6002",
@@ -185,6 +204,6 @@ describe("seed_wage_types_for_organization", () => {
       .from(wageTypes)
       .where(eq(wageTypes.organizationId, soleProprietorshipId));
 
-    expect(rows).toHaveLength(71);
+    expect(rows).toHaveLength(90);
   });
 });

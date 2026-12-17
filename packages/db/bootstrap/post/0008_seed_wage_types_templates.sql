@@ -2,6 +2,44 @@
 -- 6.0.1, Kap. 5.2.1 Musterlohnarten): their numbers, whether they count for the gross salary, their
 -- box of the Lohnausweis, and the contributions they are subject to: the social security
 -- (AHV/IV/EO/ALV), the accident (UVG) and the sickness (KTG) insurances.
+--
+-- Each wage type is booked on an account of the chart, the same for every legal form:
+-- - a deduction on the debt to its insurance, e.g. 5010 AHV on 2271;
+-- - the social insurance benefits (EO, daily allowances) on 5005 and the family allowances on
+--   5700, as the KMU chart recommends.
+--
+-- The Swissdec sample accounts the seed does not follow:
+-- | Wage type                            | Swissdec | Chart | Reason                                        |
+-- | 1030 seniority allowance             | 5000     | 5001  | an allowance, like 1031 to 1076               |
+-- | 1061, 1065 overtime                  | 5002     | 5001  | 5002 is Erfolgsbeteiligungen in the KMU chart |
+-- | 1160, 1161, 1166 holiday pay         | 5004     | 5000  | no 5004 in the chart                          |
+-- | 1200, 1201, 1205 13th/14th salary    | 5005     | 5000  | 5005 is Sozialversicherungen in the KMU chart |
+-- | 1203, 1204 gratuity, Christmas bonus | 5006     | 5002  | no 5006 in the chart                          |
+-- | 1210, 1211 bonus, profit sharing     | 5007     | 5002  | no 5007 in the chart                          |
+-- | 1218 commission                      | 5007     | 5003  | 5003 is Provisionen in the KMU chart          |
+-- | 1230, 1231 long-service gifts        | 5009     | 5000  | no 5009 in the chart                          |
+-- | 1400, 1401 severance pay             | 5035/36  | 5000  | no 503x in the chart                          |
+-- | 1500-1510 board fees                 | 5601     | 5001  | 5601 is Zulagen in the KMU chart              |
+-- | 1900-1910 benefits in kind           | 5030     | 5000  | no 503x in the chart                          |
+-- | 1955 monetary benefit                | 5032     | 5000  | no 503x in the chart                          |
+-- | 1960-1962 equity rights              | 5031/32  | 5000  | salary group 50, no 5030 in the chart         |
+-- | 1973 BVG buy-in by the employer      | 5721     | 5720  | parent account of the BVG group               |
+-- | 1976 UVGZ by the employer            | 5731     | 5730  | parent account of the accident group          |
+-- | 1977-1978 pillar 3 by the employer   | 5722     | 5720  | parent account of the pension group           |
+-- | 1980 continuing education            | 5034     | 5000  | part of the gross salary, salary group 50     |
+-- | 2000-2035 daily allowances           | 2990     | 5005  | KMU booking guidelines, see above             |
+-- | 2050 correction of daily allowances  | 5008     | 5005  | corrects 2000-2035 on the same account        |
+-- | 3000-3035 family allowances          | 5040     | 5700  | KMU booking guidelines, see above             |
+-- | 5010, 5012 AHV, ALV                  | 5700/01  | 2271  | deduction on the debt, see above              |
+-- | 5020 NBUV                            | 5730     | 2273  | deduction on the debt, see above              |
+-- | 5040 KTG                             | 5740     | 2274  | deduction on the debt, see above              |
+-- | 5050, 5052 BVG                       | 5720     | 2270  | deduction on the debt, see above              |
+-- | 5060 withholding tax                 | 5790     | 2279  | deduction on the debt, see above              |
+-- | 5150 private use of company car      | 6200     | 6270  | 6200 is Reparaturen in the KMU chart          |
+-- | 5200, 5210 offsets of benefits       | 2999     | 5891  | the chart's offset account                    |
+-- | 5212, 5214 BVG offsets               | 2999     | 5720  | cancels 1972/1973 on the same account         |
+-- | 6002, 6010 meals, lodging            | 5821/22  | 5820  | no 5821/5822 in the chart                     |
+-- | 6040, 6050 lump-sum expenses         | 5830/31  | 5832  | no 5830/5831 in the chart                     |
 INSERT INTO
   templates.wage_types (
     code,
@@ -49,11 +87,28 @@ VALUES
   ('1302', NULL, 'earning', true, '1'),
   ('1400', NULL, 'earning', true, '4'),
   ('1401', NULL, 'earning', true, '3'),
+  ('1500', NULL, 'earning', true, '6'),
+  ('1501', NULL, 'earning', true, '6'),
+  ('1503', NULL, 'earning', true, '6'),
+  ('1510', NULL, 'earning', true, '6'),
   ('1900', NULL, 'earning', true, '2.1'),
   ('1901', NULL, 'earning', true, '2.1'),
   ('1902', NULL, 'earning', true, '2.3'),
   ('1910', NULL, 'earning', true, '2.2'),
   ('1955', NULL, 'earning', true, '2.3'),
+  ('1960', NULL, 'earning', true, '5'),
+  ('1961', NULL, 'earning', true, '5'),
+  ('1962', NULL, 'earning', true, '5'),
+  ('1971', NULL, 'earning', true, '7'),
+  ('1972', NULL, 'earning', true, '7'),
+  ('1973', NULL, 'earning', true, '7'),
+  ('1974', NULL, 'earning', true, '7'),
+  ('1975', NULL, 'earning', true, '7'),
+  ('1976', NULL, 'earning', true, '7'),
+  ('1977', NULL, 'earning', true, '7'),
+  ('1978', NULL, 'earning', true, '7'),
+  ('1979', NULL, 'earning', true, '7'),
+  ('1980', NULL, 'earning', true, '13.3'),
   ('2000', NULL, 'earning', true, '1'),
   ('2001', NULL, 'earning', true, '1'),
   ('2002', NULL, 'earning', true, '1'),
@@ -104,6 +159,8 @@ VALUES
   ('5150', NULL, 'deduction', false, NULL),
   ('5200', NULL, 'deduction', false, NULL),
   ('5210', NULL, 'deduction', false, NULL),
+  ('5212', NULL, 'deduction', false, '10.1'),
+  ('5214', NULL, 'deduction', false, '10.2'),
   ('6000', NULL, 'earning', false, '13.1.1'),
   ('6001', NULL, 'earning', false, '13.1.1'),
   ('6002', NULL, 'earning', false, '13.1.1'),
@@ -113,10 +170,6 @@ VALUES
   ('6050', NULL, 'earning', false, '13.2.2'),
   ('6070', NULL, 'earning', false, '13.2.3');
 
--- The account of each wage type, in the chart of accounts of every legal form. The deductions are
--- booked on what is due to the insurances, like an accountant books a salary. The benefits of the
--- social insurances (EO, daily allowances) and the family allowances follow the booking guidelines
--- of the KMU chart: 5005 for the former, 5700 for the latter, offset against the AHV/FAK premiums.
 INSERT INTO
   templates.wage_type_ledger_accounts (wage_type_id, ledger_account_id)
 SELECT
@@ -163,17 +216,34 @@ FROM
       ('1302', '5000'),
       ('1400', '5000'),
       ('1401', '5000'),
+      ('1500', '5001'),
+      ('1501', '5001'),
+      ('1503', '5001'),
+      ('1510', '5001'),
       ('1900', '5000'),
       ('1901', '5000'),
       ('1902', '5000'),
       ('1910', '5000'),
       ('1955', '5000'),
+      ('1960', '5000'),
+      ('1961', '5000'),
+      ('1962', '5000'),
+      ('1971', '5740'),
+      ('1972', '5720'),
+      ('1973', '5720'),
+      ('1974', '5740'),
+      ('1975', '5730'),
+      ('1976', '5730'),
+      ('1977', '5720'),
+      ('1978', '5720'),
+      ('1979', '5790'),
+      ('1980', '5000'),
       ('2000', '5005'),
       ('2001', '5005'),
       ('2002', '5005'),
       ('2030', '5005'),
       ('2035', '5005'),
-      ('2050', '5000'),
+      ('2050', '5005'),
       ('3000', '5700'),
       ('3010', '5700'),
       ('3034', '5700'),
@@ -188,6 +258,8 @@ FROM
       ('5150', '6270'),
       ('5200', '5891'),
       ('5210', '5891'),
+      ('5212', '5720'),
+      ('5214', '5720'),
       ('6000', '5820'),
       ('6001', '5820'),
       ('6002', '5820'),
@@ -319,6 +391,18 @@ FROM
       ('1302', 'sickness_insurance'),
       ('1401', 'social_security'),
       ('1401', 'sickness_insurance'),
+      ('1500', 'social_security'),
+      ('1500', 'accident_insurance'),
+      ('1500', 'sickness_insurance'),
+      ('1501', 'social_security'),
+      ('1501', 'accident_insurance'),
+      ('1501', 'sickness_insurance'),
+      ('1503', 'social_security'),
+      ('1503', 'accident_insurance'),
+      ('1503', 'sickness_insurance'),
+      ('1510', 'social_security'),
+      ('1510', 'accident_insurance'),
+      ('1510', 'sickness_insurance'),
       ('1900', 'social_security'),
       ('1900', 'accident_insurance'),
       ('1900', 'sickness_insurance'),
@@ -334,6 +418,30 @@ FROM
       ('1955', 'social_security'),
       ('1955', 'accident_insurance'),
       ('1955', 'sickness_insurance'),
+      ('1960', 'social_security'),
+      ('1960', 'accident_insurance'),
+      ('1960', 'sickness_insurance'),
+      ('1961', 'social_security'),
+      ('1961', 'accident_insurance'),
+      ('1961', 'sickness_insurance'),
+      ('1962', 'social_security'),
+      ('1962', 'accident_insurance'),
+      ('1962', 'sickness_insurance'),
+      ('1972', 'social_security'),
+      ('1972', 'accident_insurance'),
+      ('1972', 'sickness_insurance'),
+      ('1973', 'social_security'),
+      ('1973', 'accident_insurance'),
+      ('1973', 'sickness_insurance'),
+      ('1977', 'social_security'),
+      ('1977', 'accident_insurance'),
+      ('1977', 'sickness_insurance'),
+      ('1978', 'social_security'),
+      ('1978', 'accident_insurance'),
+      ('1978', 'sickness_insurance'),
+      ('1979', 'social_security'),
+      ('1979', 'accident_insurance'),
+      ('1979', 'sickness_insurance'),
       ('2000', 'social_security'),
       ('2000', 'sickness_insurance'),
       ('2001', 'social_security'),
