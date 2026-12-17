@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { CurrencyType } from "@usenullish/nullish-schema/db";
-import { templateLocale, formatTemplateAmount } from "../../../src/jobs/workers/_format";
+import { templateLocale, formatTemplateAmount } from "../../../../src/jobs/workers/_utils/format";
 
 describe("templateLocale", () => {
   test("combines the language and the country", () => {
