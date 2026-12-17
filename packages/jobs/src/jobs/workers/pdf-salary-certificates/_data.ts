@@ -19,7 +19,7 @@ import {
   SalaryCertificateTemplateDataSchema,
 } from "@usenullish/nullish-templates";
 import type { EmploymentEntryExit } from "./_helpers/salary-certificates";
-import { formatTemplateAmount, templateLocale } from "../_format";
+import { formatTemplateAmount, templateLocale } from "../_utils/format";
 
 type Organization = Records["Core"]["Organizations"]["Select"];
 type Employee = Records["Payroll"]["Employees"]["Select"];
