@@ -1,9 +1,11 @@
 import type { Tx } from "@usenullish/nullish-db";
 import { MigrationContext, type MigrationContextArgs } from "../_context";
 import {
+  firstDayOfYearFromYear,
   isArrayAtLeastOne,
   isArrayEmpty,
   isNullish,
+  lastDayOfYearFromYear,
   type Option,
 } from "@usenullish/nullish-common";
 import { PeriodStatus } from "@usenullish/nullish-schema/db";
@@ -98,8 +100,8 @@ const assertNoMissingPeriods = ({
   }
 
   const missing = years.map((year) => ({
-    startOn: new Date(Date.UTC(year, 0, 1)),
-    endOn: new Date(Date.UTC(year, 11, 31)),
+    startOn: firstDayOfYearFromYear(year),
+    endOn: lastDayOfYearFromYear(year),
   }));
 
   throw new MigratePeriodsMissingError(

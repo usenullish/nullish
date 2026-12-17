@@ -1,6 +1,11 @@
 import { useActionState } from "react";
 import type { Api } from "@usenullish/nullish-schema/server";
-import { isNullish, type Option, toLocalDateString } from "@usenullish/nullish-common";
+import {
+  firstDayOfYearFromYear,
+  isNullish,
+  type Option,
+  toLocalDateString,
+} from "@usenullish/nullish-common";
 import { Navigate } from "react-router";
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { NewPeriodForm } from "~/components/settings/periods/new/new-period-form";
@@ -16,7 +21,7 @@ const nextPeriodDates = ({
   lastPeriod: Option<Api["Periods"]["Client"]["Period"]>;
 }): { startOn: string; endOn: string } => {
   const startOn = isNullish(lastPeriod)
-    ? new Date(Date.UTC(new Date().getFullYear(), 0, 1))
+    ? firstDayOfYearFromYear(new Date().getFullYear())
     : new Date(
         Date.UTC(
           lastPeriod.endOn.getUTCFullYear(),
