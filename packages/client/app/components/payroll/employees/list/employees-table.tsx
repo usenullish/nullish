@@ -14,14 +14,30 @@ import { EmployeeActions } from "~/components/payroll/employees/list/employee-ac
 import { PayrollPath } from "~/navigation";
 import { EmployeeAvatar } from "~/components/payroll/employees/employee-avatar";
 import { EmploymentStatus } from "~/components/payroll/employees/list/employment-status";
+import { Checkbox } from "~/ui/components/checkbox";
+import { useCanWrite } from "~/context/hooks/memberships.hooks";
+
+type EmployeeSummary = Api["EmployeeSummaries"]["Client"]["EmployeeSummary"];
 
 export const EmployeesTable = ({
   employeeSummaries,
+  selection,
+  onToggle,
+  onToggleAll,
 }: {
-  employeeSummaries: Api["EmployeeSummaries"]["Client"]["EmployeeSummary"][];
+  employeeSummaries: EmployeeSummary[];
+  selection: ReadonlyMap<EmployeeSummary["employee"]["id"], EmployeeSummary>;
+  onToggle: (summary: EmployeeSummary) => void;
+  onToggleAll: (checked: boolean) => void;
 }) => {
   const { i18n } = useI18n();
   const organization = useOrganization();
+  const canWrite = useCanWrite({ organizationId: organization.id });
+
+  const isSelected = ({ employee: { id } }: EmployeeSummary) => selection.has(id);
+
+  const allSelected = employeeSummaries.length > 0 && employeeSummaries.every(isSelected);
+  const someSelected = employeeSummaries.some(isSelected);
 
   const employeePath = (id: string) =>
     PayrollPath.create({ organizationId: organization.id }).toEmployee({ employeeId: id });
@@ -30,6 +46,15 @@ export const EmployeesTable = ({
     <Table>
       <TableHeader>
         <TableRow>
+          {canWrite && (
+            <TableHead className="w-px">
+              <Checkbox
+                checked={allSelected}
+                indeterminate={someSelected && !allSelected}
+                onCheckedChange={onToggleAll}
+              />
+            </TableHead>
+          )}
           <TableHead className="w-px" />
           <SortableHeader field="lastName" label={i18n.contacts.label.last_name} />
           <SortableHeader field="firstName" label={i18n.contacts.label.first_name} />
@@ -43,28 +68,38 @@ export const EmployeesTable = ({
       <TableBody>
         {employeeSummaries.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={7} className="text-muted-foreground">
+            <TableCell colSpan={canWrite ? 8 : 7} className="text-muted-foreground">
               {i18n.employees.text.empty}
             </TableCell>
           </TableRow>
         ) : (
-          employeeSummaries.map(({ employee, employments, position }) => (
-            <TableRow key={employee.id}>
-              <TableCell className="w-px">
-                <EmployeeAvatar employee={employee} />
-              </TableCell>
-              <TableCell className="whitespace-normal">{employee.lastName}</TableCell>
-              <TableCell className="whitespace-normal">{employee.firstName}</TableCell>
-              <TableCell>
-                <EmploymentStatus employments={employments} position={position} />
-              </TableCell>
-              <TableCell>{employee.email}</TableCell>
-              <TableCell>{employee.phone}</TableCell>
-              <TableCell className="w-px">
-                <EmployeeActions employee={employee} employeePath={employeePath(employee.id)} />
-              </TableCell>
-            </TableRow>
-          ))
+          employeeSummaries.map((summary) => {
+            const { employee, employments, position } = summary;
+            const checked = isSelected(summary);
+
+            return (
+              <TableRow key={employee.id} data-state={checked ? "selected" : undefined}>
+                {canWrite && (
+                  <TableCell className="w-px">
+                    <Checkbox checked={checked} onCheckedChange={() => onToggle(summary)} />
+                  </TableCell>
+                )}
+                <TableCell className="w-px">
+                  <EmployeeAvatar employee={employee} />
+                </TableCell>
+                <TableCell className="whitespace-normal">{employee.lastName}</TableCell>
+                <TableCell className="whitespace-normal">{employee.firstName}</TableCell>
+                <TableCell>
+                  <EmploymentStatus employments={employments} position={position} />
+                </TableCell>
+                <TableCell>{employee.email}</TableCell>
+                <TableCell>{employee.phone}</TableCell>
+                <TableCell className="w-px">
+                  <EmployeeActions employee={employee} employeePath={employeePath(employee.id)} />
+                </TableCell>
+              </TableRow>
+            );
+          })
         )}
       </TableBody>
     </Table>

@@ -2267,10 +2267,14 @@
       "empty": "Aucun certificat.",
       "edit": "Modifier le certificat",
       "issue_title": "Établir le certificat {year} ?",
-      "issue_description": "Aucun décompte ne pourra ensuite être ajouté à {year} pour cette personne. Cette action est irréversible."
+      "issue_description": "Aucun décompte ne pourra ensuite être ajouté à {year} pour cette personne. Cette action est irréversible.",
+      "issue_all_title": "Établir les certificats ?",
+      "issue_all_description": "Aucun décompte ne pourra ensuite être ajouté à ces années pour ces personnes. Cette action est irréversible.",
+      "selected_employees": "Personnes sélectionnées : {count}."
     },
     "action": {
-      "issue": "Établir"
+      "issue": "Établir",
+      "issue_all": "Établir les certificats"
     },
     "state": {
       "issuing": "Établissement…"
