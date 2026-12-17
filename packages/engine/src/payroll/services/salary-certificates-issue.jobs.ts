@@ -1,3 +1,4 @@
+import { getOrganization } from "@usenullish/nullish-queries";
 import type { DbUserContextArgs, Tx } from "@usenullish/nullish-db";
 import { isArrayAtLeastOne, type Result, tryCatch } from "@usenullish/nullish-common";
 import {
@@ -8,7 +9,6 @@ import {
 import type { Records } from "@usenullish/nullish-schema/records";
 import { type Services, ServicesSchema } from "@usenullish/nullish-schema/services";
 import { ServiceContext } from "../../_service/service";
-import { getOrganization } from "../../core/_helpers/organizations";
 import { EngineError } from "../../errors";
 import { hasEmployeeWithoutSocialInsuranceNumber } from "../_helpers/employees";
 

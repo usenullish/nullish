@@ -1,9 +1,9 @@
+import { getOrganization } from "@usenullish/nullish-queries";
 import { type DbUserContextArgs, type Tx } from "@usenullish/nullish-db";
 import { LegalForm, PeriodCloseMode, PeriodStatus } from "@usenullish/nullish-schema/db";
 import { type Records } from "@usenullish/nullish-schema/records";
 import { isArrayAtLeastOne, isNullish, type Result, tryCatch } from "@usenullish/nullish-common";
 import { EngineError } from "../../../errors";
-import { getOrganization } from "../../../core/_helpers/organizations";
 import { listOpenVatPeriods } from "../../../core/_helpers/vat";
 import {
   findNextPeriod,
