@@ -1,26 +1,16 @@
 import type { Context } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
+import { RuleViolationSchema } from "@usenullish/nullish-db";
 import { EngineError } from "@usenullish/nullish-engine";
 import { LlmUsageLimitError } from "@usenullish/nullish-metering";
 import { type Common, ErrorCode } from "@usenullish/nullish-schema/server";
 import * as z from "zod";
 
 const SERIALIZATION_FAILURE = "40001";
-const RULE_VIOLATION = "R0001";
 
 const VersionConflictSchema = z.object({
   cause: z.object({ errno: z.literal(SERIALIZATION_FAILURE) }),
 });
-
-const RuleViolationErrorSchema = z.object({
-  errno: z.literal(RULE_VIOLATION),
-  message: z.string().min(1),
-});
-
-const RuleViolationSchema = z.union([
-  RuleViolationErrorSchema,
-  z.object({ cause: RuleViolationErrorSchema }).transform(({ cause }) => cause),
-]);
 
 type ApiError = Common["Error"] & { status: 400 | 409 | 422 | 429 | 500 };
 

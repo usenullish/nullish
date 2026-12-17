@@ -2,6 +2,7 @@ import { Queue, Worker, type Job as BullJob, type PostgresPoolConfig } from "bul
 import { assertNonNullish, type Result, tryCatch } from "@usenullish/nullish-common";
 import { JOB_QUEUES_SCHEMA, ScheduledJobKey } from "../constants";
 import type { JobArgs } from "../_types";
+import { RuleViolationSchema } from "@usenullish/nullish-db";
 import * as z from "zod";
 import { createScheduledJobStateSchema, TriggeredJobKey } from "@usenullish/nullish-schema/jobs";
 
@@ -72,8 +73,16 @@ export abstract class Job<
     this.#worker = new Worker(
       key,
       async (job: BullJob<z.infer<PayloadSchema>>): Promise<z.infer<ResultSchema>> => {
-        const result = await this.worker({ payload: job.data });
-        return this.#resultSchema.parse(result);
+        const result = await tryCatch(async () => await this.worker({ payload: job.data }));
+
+        if (result.status === "error") {
+          const ruleViolation = RuleViolationSchema.safeParse(result.err);
+          throw ruleViolation.success
+            ? new Error(ruleViolation.data.message, { cause: result.err })
+            : result.err;
+        }
+
+        return this.#resultSchema.parse(result.result);
       },
       {
         // We must duplicate the connection in the worker otherwise bullmq crashes with:

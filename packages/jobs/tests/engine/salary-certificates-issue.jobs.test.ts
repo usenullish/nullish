@@ -2,7 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:tes
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
-import { assertNonNullish } from "@usenullish/nullish-common";
+import { assertNonNullish, type Nullable } from "@usenullish/nullish-common";
 import { DbSchema, SalaryCertificateStatus } from "@usenullish/nullish-schema/db";
 import { JobsSalaryCertificatesIssueService } from "@usenullish/nullish-engine/payroll";
 import { ISSUE_SALARY_CERTIFICATES_MAX } from "@usenullish/nullish-schema/services";
@@ -67,7 +67,7 @@ describe("JobsSalaryCertificatesIssueService", () => {
     socialInsuranceNumber,
     year = 2026,
   }: {
-    socialInsuranceNumber: string;
+    socialInsuranceNumber: Nullable<string>;
     year?: number;
   }): Promise<string> => {
     const employeeId = await createEmployee({ db, organizationId });
@@ -119,6 +119,23 @@ describe("JobsSalaryCertificatesIssueService", () => {
 
       expect(await certificateStatus(other)).toBe(SalaryCertificateStatus.DRAFT);
     }, 15000);
+
+    test("returns an error Result when a social insurance number is missing", async () => {
+      const withNumber = await draftCertificate({ socialInsuranceNumber: "756.1234.5678.97" });
+      const withoutNumber = await draftCertificate({ socialInsuranceNumber: null });
+
+      const result = await service().issue({
+        year: 2026,
+        salaryCertificateIds: [withNumber, withoutNumber],
+      });
+
+      expect(result.status).toBe("error");
+      if (result.status !== "error") return;
+      expect(result.err instanceof Error && result.err.message).toBe(
+        "One or more social insurance numbers are missing",
+      );
+      expect(await certificateStatus(withNumber)).toBe(SalaryCertificateStatus.DRAFT);
+    });
 
     test("returns an error Result for the same certificate twice", async () => {
       const certificate = await draftCertificate({ socialInsuranceNumber: "756.1234.5678.97" });

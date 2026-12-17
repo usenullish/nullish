@@ -1,5 +1,5 @@
-import type { DbUserContextArgs } from "@usenullish/nullish-db";
-import { type Result, tryCatch } from "@usenullish/nullish-common";
+import type { DbUserContextArgs, Tx } from "@usenullish/nullish-db";
+import { isArrayAtLeastOne, type Result, tryCatch } from "@usenullish/nullish-common";
 import {
   type Jobs as JobsType,
   type TriggerJobs,
@@ -9,11 +9,15 @@ import type { Records } from "@usenullish/nullish-schema/records";
 import { type Services, ServicesSchema } from "@usenullish/nullish-schema/services";
 import { ServiceContext } from "../../_service/service";
 import { getOrganization } from "../../core/_helpers/organizations";
+import { EngineError } from "../../errors";
+import { hasCertificateEmployeeWithoutSocialInsuranceNumber } from "../_helpers/employees";
 
 type Organization = Records["Core"]["Organizations"]["Select"];
 type UserId = Records["Auth"]["Users"]["Select"]["id"];
 type ScheduledJob = JobsType["Common"]["ScheduledJobs"];
 type IssueSalaryCertificatesArgs = Services["Payroll"]["IssueSalaryCertificates"]["Args"];
+
+class SalaryCertificatesWithoutSocialInsuranceNumberError extends EngineError {}
 
 export type JobsSalaryCertificatesIssueServiceArgs = DbUserContextArgs & {
   organizationId: Organization["id"];
@@ -51,7 +55,10 @@ export class JobsSalaryCertificatesIssueService extends ServiceContext {
         // 1. Ensure the user has privileges to access the organization
         const organization = await getOrganization({ tx, id: this.#organizationId });
 
-        // 2. Queue the job
+        // 2. Ensure every employee has a social insurance number
+        await this.#assertSocialInsuranceNumbers({ tx, organization, salaryCertificateIds });
+
+        // 3. Queue the job
         return await this.#jobs.trigger({
           key: TriggeredJobKey.IssueSalaryCertificates,
           payload: {
@@ -86,5 +93,33 @@ export class JobsSalaryCertificatesIssueService extends ServiceContext {
         return await this.#jobs.getState({ key: TriggeredJobKey.IssueSalaryCertificates, jobId });
       });
     });
+  }
+
+  async #assertSocialInsuranceNumbers({
+    tx,
+    organization,
+    salaryCertificateIds,
+  }: {
+    tx: Tx;
+    organization: Organization;
+    salaryCertificateIds: IssueSalaryCertificatesArgs["salaryCertificateIds"];
+  }): Promise<void> {
+    if (!isArrayAtLeastOne(salaryCertificateIds)) {
+      return;
+    }
+
+    const missing = await hasCertificateEmployeeWithoutSocialInsuranceNumber({
+      tx,
+      organizationId: organization.id,
+      salaryCertificateIds,
+    });
+
+    if (!missing) {
+      return;
+    }
+
+    throw new SalaryCertificatesWithoutSocialInsuranceNumberError(
+      "One or more social insurance numbers are missing",
+    );
   }
 }
