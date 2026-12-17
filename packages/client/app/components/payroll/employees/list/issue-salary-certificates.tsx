@@ -1,13 +1,4 @@
-import { Check } from "lucide-react";
-import {
-  startTransition,
-  useActionState,
-  useCallback,
-  useId,
-  useRef,
-  useState,
-  ViewTransition,
-} from "react";
+import { startTransition, useActionState, useCallback, useId, useRef, useState } from "react";
 import { isNullish, nonNullish, type Nullable, type Option } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { SalaryCertificateStatus } from "@usenullish/nullish-schema/db";
@@ -15,20 +6,9 @@ import { ISSUE_SALARY_CERTIFICATES_MAX } from "@usenullish/nullish-schema/servic
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { buildUseIssueSalaryCertificatesAction } from "~/context/form/issue-salary-certificates.form";
 import { IssueSalaryCertificatesJobState } from "~/components/payroll/employees/list/issue-salary-certificates-job-state";
-import { WizardProgress } from "~/components/layout/wizard-progress";
-import { NOTIFICATION_ICONS } from "~/components/notifications/notification-icon";
-import { NotificationLevel } from "~/kit/notifications/notifications.services";
-import { cn } from "cn";
+import { JobWizardDialog } from "~/components/layout/job-wizard-dialog";
 import { Button } from "~/ui/components/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "~/ui/components/dialog";
+import { DialogClose, DialogFooter } from "~/ui/components/dialog";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "~/ui/components/field";
 import {
   Select,
@@ -130,9 +110,6 @@ export const IssueSalaryCertificates = ({
 
   const empty = employeeSummaries.length === 0 || years.length === 0;
 
-  const { Icon: FailedIcon, className: failedClassName } =
-    NOTIFICATION_ICONS[NotificationLevel.ERROR];
-
   const submitRef = useRef<HTMLButtonElement>(null);
 
   const current = processing ? "issuing" : nonNullish(jobState) ? "result" : "year";
@@ -143,146 +120,92 @@ export const IssueSalaryCertificates = ({
     result: i18n.salary_certificates.wizard.result,
   };
 
+  const steps = ISSUE_SALARY_CERTIFICATES_STEPS.map((key) => ({ key, label: labels[key] }));
+
+  const description =
+    employeeSummaries.length === 0
+      ? i18n.salary_certificates.text.no_selection
+      : years.length === 0
+        ? i18n.salary_certificates.text.all_issued
+        : i18n.salary_certificates.text.issue_selected_description;
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChangeAndReset}>
-      <DialogContent className="sm:max-w-md" initialFocus={submitRef}>
+    <JobWizardDialog
+      open={open}
+      onOpenChange={onOpenChangeAndReset}
+      initialFocus={submitRef}
+      steps={steps}
+      current={current}
+      empty={empty}
+      title={i18n.salary_certificates.text.issue_selected_title}
+      description={description}
+      queued={queued}
+      jobState={({ jobId }) => (
+        <IssueSalaryCertificatesJobState
+          organizationId={organizationId}
+          jobId={jobId}
+          onDone={onDone}
+        />
+      )}
+      result={jobState}
+      succeeded={i18n.salary_certificates.text.issued_selected}
+      failed={i18n.salary_certificates.text.issue_selected_failed}
+    >
+      <form onSubmit={buildFormSubmit({ onAction })}>
         <FieldGroup>
-          {(!empty || nonNullish(queued)) && (
-            <WizardProgress
-              className="mt-4 mb-2"
-              current={current}
-              steps={ISSUE_SALARY_CERTIFICATES_STEPS.map((key) => ({ key, label: labels[key] }))}
-            />
-          )}
-
-          {isNullish(queued) && (
-            <DialogHeader>
-              <DialogTitle>{i18n.salary_certificates.text.issue_selected_title}</DialogTitle>
-              <DialogDescription>
-                {employeeSummaries.length === 0
-                  ? i18n.salary_certificates.text.no_selection
-                  : years.length === 0
-                    ? i18n.salary_certificates.text.all_issued
-                    : i18n.salary_certificates.text.issue_selected_description}
-              </DialogDescription>
-            </DialogHeader>
-          )}
-
-          {isNullish(queued) && (
-            <form onSubmit={buildFormSubmit({ onAction })}>
-              <FieldGroup>
-                {!empty && (
-                  <Field>
-                    <FieldLabel htmlFor={yearId}>{i18n.salary_certificates.label.year}</FieldLabel>
-                    <Select
-                      items={years.map((value) => ({ value, label: value }))}
-                      value={selectedYear}
-                      onValueChange={(value: Nullable<string>) =>
-                        startTransition(() => setYear(value))
-                      }
-                      required
-                    >
-                      <SelectTrigger id={yearId} className="w-full">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {years.map((value) => (
-                          <SelectItem key={value} value={value}>
-                            {value}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FieldDescription>
-                      {replacePlaceholders(
-                        employeeSummaries.length === 1
-                          ? i18n.salary_certificates.text.selected_employee
-                          : i18n.salary_certificates.text.selected_employees,
-                        {
-                          "{count}": `${employeeSummaries.length}`,
-                        },
-                      )}
-                    </FieldDescription>
-                  </Field>
+          {!empty && (
+            <Field>
+              <FieldLabel htmlFor={yearId}>{i18n.salary_certificates.label.year}</FieldLabel>
+              <Select
+                items={years.map((value) => ({ value, label: value }))}
+                value={selectedYear}
+                onValueChange={(value: Nullable<string>) => startTransition(() => setYear(value))}
+                required
+              >
+                <SelectTrigger id={yearId} className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {years.map((value) => (
+                    <SelectItem key={value} value={value}>
+                      {value}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <FieldDescription>
+                {replacePlaceholders(
+                  employeeSummaries.length === 1
+                    ? i18n.salary_certificates.text.selected_employee
+                    : i18n.salary_certificates.text.selected_employees,
+                  {
+                    "{count}": `${employeeSummaries.length}`,
+                  },
                 )}
-
-                <DialogFooter>
-                  <DialogClose render={<Button variant="outline" disabled={pending} />}>
-                    {i18n.core.action.cancel}
-                  </DialogClose>
-                  <Button
-                    ref={submitRef}
-                    type="submit"
-                    disabled={
-                      pending ||
-                      isNullish(selectedYear) ||
-                      employeeSummaries.length > ISSUE_SALARY_CERTIFICATES_MAX
-                    }
-                  >
-                    {pending
-                      ? i18n.salary_certificates.state.issuing
-                      : i18n.salary_certificates.action.issue}
-                  </Button>
-                </DialogFooter>
-              </FieldGroup>
-            </form>
+              </FieldDescription>
+            </Field>
           )}
 
-          {nonNullish(queued) && (
-            <div
-              className={cn(
-                "flex min-h-40 flex-col",
-                jobState?.status !== "failed" && "justify-center",
-              )}
+          <DialogFooter>
+            <DialogClose render={<Button variant="outline" disabled={pending} />}>
+              {i18n.core.action.cancel}
+            </DialogClose>
+            <Button
+              ref={submitRef}
+              type="submit"
+              disabled={
+                pending ||
+                isNullish(selectedYear) ||
+                employeeSummaries.length > ISSUE_SALARY_CERTIFICATES_MAX
+              }
             >
-              {processing && (
-                <IssueSalaryCertificatesJobState
-                  organizationId={organizationId}
-                  jobId={queued.jobId}
-                  onDone={onDone}
-                />
-              )}
-
-              {jobState?.status === "completed" && (
-                <ViewTransition>
-                  <p className="mx-auto flex max-w-xs items-center gap-2 font-medium">
-                    {i18n.salary_certificates.text.issued_selected}
-                    <Check className="size-4 shrink-0" />
-                  </p>
-                </ViewTransition>
-              )}
-
-              {jobState?.status === "failed" && (
-                <ViewTransition>
-                  <div className="flex gap-3">
-                    <FailedIcon className={cn("mt-0.5 size-4 shrink-0", failedClassName)} />
-
-                    <div className="flex min-w-0 flex-1 flex-col gap-2">
-                      <span className="font-medium">
-                        {i18n.salary_certificates.text.issue_selected_failed}
-                      </span>
-
-                      {nonNullish(jobState.reason) && (
-                        <span className="max-h-40 overflow-y-auto break-words">
-                          {jobState.reason}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </ViewTransition>
-              )}
-            </div>
-          )}
-
-          {nonNullish(jobState) && (
-            <DialogFooter>
-              <DialogClose render={<Button variant="outline" />}>
-                {i18n.core.action.close}
-              </DialogClose>
-            </DialogFooter>
-          )}
+              {pending
+                ? i18n.salary_certificates.state.issuing
+                : i18n.salary_certificates.action.issue}
+            </Button>
+          </DialogFooter>
         </FieldGroup>
-      </DialogContent>
-    </Dialog>
+      </form>
+    </JobWizardDialog>
   );
 };
