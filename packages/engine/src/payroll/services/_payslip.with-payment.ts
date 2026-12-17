@@ -1,4 +1,4 @@
-import { insertJournal } from "@usenullish/nullish-queries";
+import { getCurrency, insertJournal } from "@usenullish/nullish-queries";
 import {
   assertNonNullish,
   isNullish,
@@ -20,7 +20,6 @@ import { toSignedBaseAmount } from "../../_utils/currency";
 import { ServiceContext } from "../../_service/service";
 import { getAccountingSetting } from "../../core/_helpers/accounting-settings";
 import { getBankRelation } from "../../core/_helpers/bank-relations";
-import { getCurrency } from "../../core/_helpers/currencies";
 import { getSystemAccounts } from "../../ledger/_helpers/accounts-system";
 import { linkPayslipJournal } from "../_helpers/payslip-journal";
 import { getPayslip, getPayslipAggregates, updatePayslip } from "../_helpers/payslips";
