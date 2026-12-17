@@ -19,7 +19,7 @@ import {
   TEST_USER_ID,
 } from "../_test-utils";
 import { PdfInvoiceJob } from "../../src/jobs/pdf-invoices";
-import { PdfGenerator } from "../../src/jobs/workers/pdf-invoices/_services/pdf-generator";
+import { PdfGenerator } from "../../src/jobs/workers/_services/pdf-generator";
 
 const dbUrl = envDbUrl();
 

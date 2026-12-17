@@ -7,7 +7,7 @@ import {
   StoragePath,
   TriggeredJobKey,
 } from "@usenullish/nullish-schema/jobs";
-import { PdfGenerator } from "./workers/pdf-invoices/_services/pdf-generator";
+import { PdfGenerator } from "./workers/_services/pdf-generator";
 import { renderHtmlTemplate } from "@usenullish/nullish-templates";
 import { join } from "node:path";
 import { PdfInvoicesWorker } from "./workers/pdf-invoices/worker";

@@ -4,7 +4,7 @@ import { setupJobQueuesDb } from "./_setup";
 import type { JobArgs } from "./_types";
 import { TriggeredJobs } from "./jobs.triggered";
 import { ScheduledJobs } from "./jobs.scheduled";
-import { PdfGenerator } from "./jobs/workers/pdf-invoices/_services/pdf-generator";
+import { PdfGenerator } from "./jobs/workers/_services/pdf-generator";
 
 export interface StartedJobs {
   triggered: TriggeredJobs;
