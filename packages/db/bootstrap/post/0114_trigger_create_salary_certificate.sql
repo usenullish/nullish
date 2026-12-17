@@ -1,6 +1,6 @@
 -- Issuing a payslip creates the draft salary certificate of its employee for the year of the payslip,
 -- when there is none yet, with its attributes. What does not change from one year to the next, the
--- transport, the meals and the expenses, is taken over from the certificate of the previous year.
+-- markers, is taken over from the certificate of the previous year.
 CREATE OR REPLACE FUNCTION payroll.create_salary_certificate () RETURNS TRIGGER AS $$
 DECLARE
   certificate_employee_id uuid;
@@ -19,17 +19,15 @@ BEGIN
   END IF;
 
   INSERT INTO payroll.salary_certificate_attributes (
-    organization_id, salary_certificate_id, free_transport, canteen_meals, standard_expenses
+    organization_id, salary_certificate_id, markers
   )
   SELECT
     NEW.organization_id,
     certificate_id,
-    coalesce(previous.free_transport, false),
-    coalesce(previous.canteen_meals, false),
-    coalesce(previous.standard_expenses, false)
+    coalesce(previous.markers, '{}')
   FROM (SELECT 1) AS one
   LEFT JOIN (
-    SELECT a.free_transport, a.canteen_meals, a.standard_expenses
+    SELECT a.markers
     FROM payroll.salary_certificates c
     JOIN payroll.salary_certificate_attributes a ON a.salary_certificate_id = c.id
     WHERE c.employee_id = certificate_employee_id AND c.year = certificate_year - 1
