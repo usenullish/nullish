@@ -1,6 +1,6 @@
 import { firstDayOfYearFromYear, lastDayOfYearFromYear } from "@usenullish/nullish-common";
 import { selectMany, type Tx } from "@usenullish/nullish-db";
-import { DbSchema, DbView, SalaryCertificateStatus } from "@usenullish/nullish-schema/db";
+import { DbSchema, DbView } from "@usenullish/nullish-schema/db";
 import type { Jobs } from "@usenullish/nullish-schema/jobs";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import { type Views, ViewsSchema } from "@usenullish/nullish-schema/views";
@@ -19,7 +19,7 @@ const boxesView = DbView.Payroll.SalaryCertificateBoxes.SalaryCertificateBoxesVi
 const employeesTable = DbSchema.Payroll.Employees.EmployeesSchema;
 const employmentsTable = DbSchema.Payroll.Employments.EmploymentsSchema;
 
-export const listIssuedSalaryCertificates = ({
+export const listSalaryCertificates = ({
   tx,
   organizationId,
   year,
@@ -35,7 +35,6 @@ export const listIssuedSalaryCertificates = ({
       eq(certificatesTable.organizationId, organizationId),
       eq(certificatesTable.year, year),
       inArray(certificatesTable.employeeId, employeeIds),
-      eq(certificatesTable.status, SalaryCertificateStatus.ISSUED),
     ),
   });
 

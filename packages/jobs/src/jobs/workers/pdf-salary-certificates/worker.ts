@@ -11,7 +11,7 @@ import { getOrganization, getBaseCurrency } from "@usenullish/nullish-queries";
 import {
   listEmployees,
   listEmploymentEntryExits,
-  listIssuedSalaryCertificates,
+  listSalaryCertificates,
   listSalaryCertificateAttributes,
   listSalaryCertificateBoxes,
 } from "./_helpers/salary-certificates";
@@ -116,7 +116,7 @@ export class PdfSalaryCertificatesWorker {
     const baseCurrency = await getBaseCurrency({ tx, organizationId });
     const currency = await getCurrency({ tx, code: baseCurrency });
 
-    const certificates = await listIssuedSalaryCertificates({
+    const certificates = await listSalaryCertificates({
       tx,
       organizationId,
       year,
@@ -124,9 +124,7 @@ export class PdfSalaryCertificatesWorker {
     });
 
     if (certificates.length !== employeeIds.length) {
-      throw new Error(
-        `Some employees have no issued salary certificate of ${year} in the organization`,
-      );
+      throw new Error(`Some employees have no salary certificate of ${year} in the organization`);
     }
 
     const salaryCertificateIds = certificates.map(({ id }) => id);

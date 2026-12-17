@@ -106,7 +106,7 @@ const SalaryCertificateBoxesSchema = z.strictObject(
         .string()
         .nullable()
         .describe(
-          `Amount of box ${box}, formatted with the base currency, a deduction as a positive amount, null without amount`,
+          `Amount of box ${box}, in whole units of the base currency without its code, e.g. 84'500, a deduction as a positive amount, null without amount`,
         ),
     ]),
   ) as Record<SalaryCertificateBox, z.ZodNullable<z.ZodString>>,
@@ -124,6 +124,9 @@ const SalaryCertificateSchema = z.strictObject({
     bornOn: z.string().describe("Birth date, formatted in the language of the document"),
   }),
   year: SelectSalaryCertificatesSchema.shape.year,
+  status: SelectSalaryCertificatesSchema.shape.status.describe(
+    "Status of the salary certificate: draft or issued",
+  ),
   startOn: z
     .string()
     .describe(
@@ -143,11 +146,11 @@ const SalaryCertificateSchema = z.strictObject({
   boxes: SalaryCertificateBoxesSchema,
   grossSalary: z
     .string()
-    .describe("Box 8: the gross salary, the sum of boxes 1 to 7, formatted with the base currency"),
+    .describe("Box 8: the gross salary, the sum of boxes 1 to 7, in whole units of the base currency without its code"),
   netSalary: z
     .string()
     .describe(
-      "Box 11: the net salary, the gross salary minus boxes 9 and 10, formatted with the base currency",
+      "Box 11: the net salary, the gross salary minus boxes 9 and 10, in whole units of the base currency without its code",
     ),
   otherBenefits: z
     .string()

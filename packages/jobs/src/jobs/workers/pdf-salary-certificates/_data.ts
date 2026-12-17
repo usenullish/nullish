@@ -2,6 +2,7 @@ import {
   assertNonNullish,
   formatAmount,
   formatDate,
+  formatDecimal,
   isNullish,
   type Nullable,
 } from "@usenullish/nullish-common";
@@ -19,7 +20,7 @@ import {
   SalaryCertificateTemplateDataSchema,
 } from "@usenullish/nullish-templates";
 import type { EmploymentEntryExit } from "./_helpers/salary-certificates";
-import { formatTemplateAmount, templateLocale } from "../_utils/format";
+import { templateLocale } from "../_utils/format";
 
 type Organization = Records["Core"]["Organizations"]["Select"];
 type Employee = Records["Payroll"]["Employees"]["Select"];
@@ -71,8 +72,26 @@ export const buildSalaryCertificatesTemplateData = ({
 } & PrintableSalaryCertificates): SalaryCertificateTemplateData => {
   const locale = templateLocale({ language, country: organization.country });
 
-  const toAmount = (amount: bigint): string =>
-    formatTemplateAmount({ locale, amount, currency });
+  const unit = 10n ** BigInt(currency.decimals);
+
+  // Formular 11 takes whole francs only, rounded half away from zero, e.g. 84'499.50 is 84'500
+  const toWholeUnits = (amount: bigint): bigint =>
+    amount < 0n ? -((-amount + unit / 2n) / unit) : (amount + unit / 2n) / unit;
+
+  const toAmount = (wholeUnits: bigint): string => {
+    const formatted = formatDecimal({
+      locale,
+      value: wholeUnits.toString(),
+      maximumFractionDigits: 0,
+    });
+
+    assertNonNullish(
+      formatted,
+      `Unexpected error while preparing PDF: Amount ${wholeUnits} cannot be formatted.`,
+    );
+
+    return formatted;
+  };
 
   const countryNames = new Intl.DisplayNames([language], { type: "region" });
 
@@ -86,7 +105,8 @@ export const buildSalaryCertificatesTemplateData = ({
     entryExit,
     boxes,
   }: PrintableSalaryCertificate) => {
-    const amounts = new Map(boxes.map(({ box, amount }) => [box, amount]));
+    // The totals add up the rounded boxes, so that box 8 and 11 match what the form shows
+    const amounts = new Map(boxes.map(({ box, amount }) => [box, toWholeUnits(amount)]));
 
     const sumBoxes = (boxesToSum: SalaryCertificateBox[]): bigint =>
       boxesToSum.reduce((sum, box) => sum + (amounts.get(box) ?? 0n), 0n);
@@ -119,6 +139,7 @@ export const buildSalaryCertificatesTemplateData = ({
         bornOn: formatDate({ locale, date: employee.bornOn }),
       },
       year: certificate.year,
+      status: certificate.status,
       startOn: formatDate({ locale, date: entryExit.entryOn }),
       endOn: formatDate({ locale, date: entryExit.exitOn }),
       issuedOn: formatDate({ locale, date: certificate.updatedAt }),
