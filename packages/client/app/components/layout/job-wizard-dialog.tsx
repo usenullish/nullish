@@ -90,9 +90,9 @@ export const JobWizardDialog = <Key extends string>({
 
               {result?.status === "completed" && (
                 <ViewTransition>
-                  <p className="mx-auto flex max-w-xs items-center gap-2 font-medium">
+                  <p className="text-center font-medium">
+                    <Check className="mr-2 inline size-4 align-text-bottom" />
                     {succeeded}
-                    <Check className="size-4 shrink-0" />
                   </p>
                 </ViewTransition>
               )}

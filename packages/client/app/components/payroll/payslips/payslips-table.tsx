@@ -14,19 +14,47 @@ import { SortableHeader } from "~/components/core/sortable-header";
 import { PayslipActions } from "~/components/payroll/payslips/payslip-actions";
 import { useFormatDate } from "~/kit/format/date.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { Checkbox } from "~/ui/components/checkbox";
+
+type PayslipSummary = Api["PayslipSummaries"]["Client"]["PayslipSummary"];
 
 export const PayslipsTable = ({
   payslipSummaries,
+  selectable,
+  selection,
+  onToggle,
+  onToggleAll,
 }: {
-  payslipSummaries: Api["PayslipSummaries"]["Client"]["PayslipSummary"][];
+  payslipSummaries: PayslipSummary[];
+  selectable: boolean;
+  selection: ReadonlyMap<PayslipSummary["payslip"]["id"], PayslipSummary>;
+  onToggle: (summary: PayslipSummary) => void;
+  onToggleAll: (checked: boolean) => void;
 }) => {
   const { i18n } = useI18n();
   const formatDate = useFormatDate();
+
+  const payable = payslipSummaries.filter(({ payslip }) => payslip.status === PayslipStatus.ISSUED);
+
+  const isSelected = ({ payslip: { id } }: PayslipSummary) => selection.has(id);
+
+  const allSelected = payable.length > 0 && payable.every(isSelected);
+  const someSelected = payable.some(isSelected);
 
   return (
     <Table>
       <TableHeader>
         <TableRow>
+          {selectable && (
+            <TableHead className="w-px">
+              <Checkbox
+                checked={allSelected}
+                indeterminate={someSelected && !allSelected}
+                disabled={payable.length === 0}
+                onCheckedChange={onToggleAll}
+              />
+            </TableHead>
+          )}
           <TableHead>{i18n.payslips.label.employee}</TableHead>
           <SortableHeader field="startOn" label={i18n.payslips.label.dates} />
           <SortableHeader field="currency" label={i18n.core.label.currency} />
@@ -40,36 +68,50 @@ export const PayslipsTable = ({
       <TableBody>
         {payslipSummaries.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={7} className="text-muted-foreground">
+            <TableCell colSpan={selectable ? 8 : 7} className="text-muted-foreground">
               {i18n.payslips.text.empty}
             </TableCell>
           </TableRow>
         ) : (
-          payslipSummaries.map(({ payslip, employee, aggregates }) => (
-            <TableRow key={payslip.id}>
-              <TableCell className="whitespace-normal">
-                {employee.firstName} {employee.lastName}
-              </TableCell>
-              <TableCell className="tabular-nums">
-                {formatDate(payslip.startOn)} – {formatDate(payslip.endOn)}
-              </TableCell>
-              <TableCell>{payslip.currency}</TableCell>
-              <TableCell className="text-right tabular-nums">
-                <Amount amount={aggregates.grossAmount} currencyCode={payslip.currency} />
-              </TableCell>
-              <TableCell className="text-right tabular-nums">
-                <Amount amount={aggregates.toPayAmount} currencyCode={payslip.currency} />
-              </TableCell>
-              <TableCell>
-                <Badge variant={payslip.status === PayslipStatus.DRAFT ? "outline" : "secondary"}>
-                  {i18n.payslips.status[payslip.status]}
-                </Badge>
-              </TableCell>
-              <TableCell className="w-px">
-                <PayslipActions payslip={payslip} />
-              </TableCell>
-            </TableRow>
-          ))
+          payslipSummaries.map((summary) => {
+            const { payslip, employee, aggregates } = summary;
+            const checked = isSelected(summary);
+
+            return (
+              <TableRow key={payslip.id} data-state={checked ? "selected" : undefined}>
+                {selectable && (
+                  <TableCell className="w-px">
+                    <Checkbox
+                      checked={checked}
+                      disabled={payslip.status !== PayslipStatus.ISSUED}
+                      onCheckedChange={() => onToggle(summary)}
+                    />
+                  </TableCell>
+                )}
+                <TableCell className="whitespace-normal">
+                  {employee.firstName} {employee.lastName}
+                </TableCell>
+                <TableCell className="tabular-nums">
+                  {formatDate(payslip.startOn)} – {formatDate(payslip.endOn)}
+                </TableCell>
+                <TableCell>{payslip.currency}</TableCell>
+                <TableCell className="text-right tabular-nums">
+                  <Amount amount={aggregates.grossAmount} currencyCode={payslip.currency} />
+                </TableCell>
+                <TableCell className="text-right tabular-nums">
+                  <Amount amount={aggregates.toPayAmount} currencyCode={payslip.currency} />
+                </TableCell>
+                <TableCell>
+                  <Badge variant={payslip.status === PayslipStatus.DRAFT ? "outline" : "secondary"}>
+                    {i18n.payslips.status[payslip.status]}
+                  </Badge>
+                </TableCell>
+                <TableCell className="w-px">
+                  <PayslipActions payslip={payslip} />
+                </TableCell>
+              </TableRow>
+            );
+          })
         )}
       </TableBody>
     </Table>
