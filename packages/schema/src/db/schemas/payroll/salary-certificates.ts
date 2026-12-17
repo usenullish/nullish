@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { PayrollSchema } from "./_schema";
 import { primaryKey } from "../_common";
 import { organizationIdReference } from "../core/organizations";
@@ -65,7 +66,10 @@ export const SalaryCertificateAttributesSchema = PayrollSchema.table(
     id: primaryKey(),
     organizationId: organizationIdReference(),
     salaryCertificateId: salaryCertificateIdCascadeReference(),
-    markers: salaryCertificateMarker().array().notNull().default([]),
+    markers: salaryCertificateMarker()
+      .array()
+      .notNull()
+      .default(sql`ARRAY[]::payroll.salary_certificate_marker[]`),
     otherBenefits: pg.text(),
     remarks: pg.text(),
     ...auditFields(),
