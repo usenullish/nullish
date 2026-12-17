@@ -187,11 +187,9 @@ describe("payroll/services/salary-certificate.issue", () => {
         return;
       }
 
-      expect(result.err).toHaveProperty(
-        "message",
-        expect.stringContaining(
-          `Salary certificate ${certificate.id} cannot be issued before its employee is paid up to the end of the year or their exit`,
-        ),
+      expect(result.err instanceof Error && result.err.cause instanceof Error).toBeTrue();
+      expect((result.err as Error & { cause: Error }).cause.message).toContain(
+        `Salary certificate ${certificate.id} cannot be issued before its employee is paid up to the end of the year or their exit`,
       );
       expect((await read(certificate.id))?.status).toBe(SalaryCertificateStatus.DRAFT);
     });
