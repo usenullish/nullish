@@ -2276,7 +2276,8 @@
       "issued_selected": "Fatto, i certificati sono emessi",
       "issuing_selected": "Emissione dei certificati…",
       "timeout": "Ci vuole più del previsto. Riprova tra un attimo.",
-      "no_selection": "Nessuna persona selezionata per emettere il certificato."
+      "no_selection": "Nessuna persona selezionata per emettere il certificato.",
+      "all_issued": "I certificati delle persone selezionate sono già emessi."
     },
     "action": {
       "issue": "Emetti",

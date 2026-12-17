@@ -128,7 +128,7 @@ export const IssueSalaryCertificates = ({
 
   const processing = nonNullish(queued) && isNullish(jobState);
 
-  const empty = employeeSummaries.length === 0;
+  const empty = employeeSummaries.length === 0 || years.length === 0;
 
   const { Icon: FailedIcon, className: failedClassName } =
     NOTIFICATION_ICONS[NotificationLevel.ERROR];
@@ -159,9 +159,11 @@ export const IssueSalaryCertificates = ({
             <DialogHeader>
               <DialogTitle>{i18n.salary_certificates.text.issue_selected_title}</DialogTitle>
               <DialogDescription>
-                {empty
+                {employeeSummaries.length === 0
                   ? i18n.salary_certificates.text.no_selection
-                  : i18n.salary_certificates.text.issue_selected_description}
+                  : years.length === 0
+                    ? i18n.salary_certificates.text.all_issued
+                    : i18n.salary_certificates.text.issue_selected_description}
               </DialogDescription>
             </DialogHeader>
           )}

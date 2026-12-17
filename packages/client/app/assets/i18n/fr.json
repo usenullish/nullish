@@ -2276,7 +2276,8 @@
       "issued_selected": "C'est fait, les certificats sont établis",
       "issuing_selected": "Établissement des certificats…",
       "timeout": "Ça prend plus de temps que prévu. Réessaie dans un instant.",
-      "no_selection": "Aucune personne sélectionnée pour établir le certificat."
+      "no_selection": "Aucune personne sélectionnée pour établir le certificat.",
+      "all_issued": "Les certificats des personnes sélectionnées sont déjà établis."
     },
     "action": {
       "issue": "Établir",

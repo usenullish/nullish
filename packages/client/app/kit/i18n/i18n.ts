@@ -2041,6 +2041,7 @@ const I18nSalary_certificatesSchema = z.strictObject({
     issuing_selected: z.string(),
     timeout: z.string(),
     no_selection: z.string(),
+    all_issued: z.string(),
   }),
   action: z.strictObject({ issue: z.string(), issue_selected: z.string() }),
   state: z.strictObject({ issuing: z.string() }),

@@ -2276,7 +2276,8 @@
       "issued_selected": "All done, the certificates are issued",
       "issuing_selected": "Issuing the certificates…",
       "timeout": "This takes longer than expected. Check again in a moment.",
-      "no_selection": "No employees selected to issue the certificate."
+      "no_selection": "No employees selected to issue the certificate.",
+      "all_issued": "The certificates of the selected employees are already issued."
     },
     "action": {
       "issue": "Issue",
