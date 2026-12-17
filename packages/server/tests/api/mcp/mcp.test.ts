@@ -424,6 +424,7 @@ describe("mcp", () => {
         "issue_payslips",
         "pay_payslip",
         "pay_payslips",
+        "issue_salary_certificate",
       ].toSorted();
 
       expect(destructive).toEqual(expected);
