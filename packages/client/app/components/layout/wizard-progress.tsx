@@ -9,16 +9,18 @@ export interface WizardProgressStep<Key extends string> {
 export const WizardProgress = <Key extends string>({
   current,
   steps,
+  className,
 }: {
   current?: Key;
   steps: WizardProgressStep<Key>[];
+  className?: string;
 }) => {
   const currentIndex = isNullish(current)
     ? steps.length
     : steps.findIndex(({ key }) => key === current);
 
   return (
-    <ol className="mx-auto mb-10 flex w-fit items-start text-xs">
+    <ol className={cn("mx-auto mb-10 flex w-fit items-start text-xs", className)}>
       {steps.map(({ key, label }, i) => {
         const completed = i < currentIndex;
         const justCompleted = i === currentIndex - 1;

@@ -2268,13 +2268,18 @@
       "edit": "Modifier le certificat",
       "issue_title": "Établir le certificat {year} ?",
       "issue_description": "Aucun décompte ne pourra ensuite être ajouté à {year} pour cette personne. Cette action est irréversible.",
-      "issue_all_title": "Établir les certificats ?",
-      "issue_all_description": "Aucun décompte ne pourra ensuite être ajouté à ces années pour ces personnes. Cette action est irréversible.",
-      "selected_employees": "Personnes sélectionnées : {count}."
+      "issue_selected_title": "Établir les certificats",
+      "issue_selected_description": "Aucun décompte ne pourra ensuite être ajouté à ces années pour ces personnes. Cette action est irréversible.",
+      "selected_employees": "Sélection : {count}.",
+      "issue_selected_failed": "Les certificats n'ont pas pu être établis",
+      "issued_selected": "C'est fait, les certificats sont établis",
+      "issuing_selected": "Établissement des certificats…",
+      "timeout": "Ça prend plus de temps que prévu. Réessaie dans un instant.",
+      "no_selection": "Aucune personne sélectionnée pour établir le certificat."
     },
     "action": {
       "issue": "Établir",
-      "issue_all": "Établir les certificats"
+      "issue_selected": "Établir les certificats"
     },
     "state": {
       "issuing": "Établissement…"
@@ -2293,7 +2298,12 @@
     },
     "toast": {
       "update_error": "Le certificat n'a pas pu être enregistré.",
-      "issue_error": "Le certificat n'a pas pu être établi."
+      "issue_error": "Le certificat n'a pas pu être établi.",
+      "issue_selected_error": "Les certificats n'ont pas pu être établis."
+    },
+    "wizard": {
+      "issuing": "Établissement",
+      "result": "Résultat"
     }
   }
 }

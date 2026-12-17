@@ -4,6 +4,7 @@ import { assertNotEmptyString } from "@usenullish/nullish-common";
 import { API_URL } from "~/env";
 import { encodeJsonBody } from "~/lib/utils/json";
 import type { ApiWithSalaryCertificateIdArgs } from "~/lib/api/_employees";
+import type { ApiOrganizationsWritableArgs } from "~/lib/api/_organizations";
 
 export class ApiSalaryCertificates extends AppApi {
   static create(): ApiSalaryCertificates {
@@ -47,5 +48,71 @@ export class ApiSalaryCertificates extends AppApi {
     const result = await response.json();
 
     return ApiSchema.SalaryCertificatesIssue.IssueSalaryCertificateResponseSchema.parse(result);
+  };
+
+  issueSelected = async ({
+    orgId,
+    body,
+  }: {
+    body: Api["SalaryCertificatesIssueJobs"]["Client"]["IssueSalaryCertificatesBody"];
+  } & ApiOrganizationsWritableArgs): Promise<
+    Api["SalaryCertificatesIssueJobs"]["Client"]["IssueSalaryCertificatesResponse"]
+  > => {
+    const response = await fetch(
+      `${this.apiUrl}/organizations/${orgId}/payroll/salary-certificates/issue`,
+      {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: encodeJsonBody({
+          schema: ApiSchema.SalaryCertificatesIssueJobs.IssueSalaryCertificatesRequestSchema,
+          body,
+        }),
+      },
+    );
+
+    if (!response.ok) {
+      return await this.throwError({
+        response,
+        message: `Cannot post /organizations/${orgId}/payroll/salary-certificates/issue`,
+      });
+    }
+
+    const result = await response.json();
+
+    return ApiSchema.SalaryCertificatesIssueJobs.IssueSalaryCertificatesResponseSchema.parse(
+      result,
+    );
+  };
+
+  getIssueSelectedJobState = async ({
+    orgId,
+    jobId,
+  }: {
+    jobId: Api["SalaryCertificatesIssueJobs"]["Client"]["IssueSalaryCertificatesResponse"]["jobId"];
+  } & ApiOrganizationsWritableArgs): Promise<
+    Api["SalaryCertificatesIssueJobs"]["Client"]["IssueSalaryCertificatesJobStateResponse"]
+  > => {
+    const response = await fetch(
+      `${this.apiUrl}/organizations/${orgId}/payroll/salary-certificates/issue/jobs/${jobId}`,
+      {
+        credentials: "include",
+      },
+    );
+
+    if (!response.ok) {
+      return await this.throwError({
+        response,
+        message: `Cannot get /organizations/${orgId}/payroll/salary-certificates/issue/jobs/${jobId}`,
+      });
+    }
+
+    const result = await response.json();
+
+    return ApiSchema.SalaryCertificatesIssueJobs.IssueSalaryCertificatesJobStateResponseSchema.parse(
+      result,
+    );
   };
 }

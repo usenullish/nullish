@@ -2032,11 +2032,16 @@ const I18nSalary_certificatesSchema = z.strictObject({
     edit: z.string(),
     issue_title: z.string(),
     issue_description: z.string(),
-    issue_all_title: z.string(),
-    issue_all_description: z.string(),
+    issue_selected_title: z.string(),
+    issue_selected_description: z.string(),
     selected_employees: z.string(),
+    issue_selected_failed: z.string(),
+    issued_selected: z.string(),
+    issuing_selected: z.string(),
+    timeout: z.string(),
+    no_selection: z.string(),
   }),
-  action: z.strictObject({ issue: z.string(), issue_all: z.string() }),
+  action: z.strictObject({ issue: z.string(), issue_selected: z.string() }),
   state: z.strictObject({ issuing: z.string() }),
   label: z.strictObject({
     year: z.string(),
@@ -2047,7 +2052,12 @@ const I18nSalary_certificatesSchema = z.strictObject({
     remarks: z.string(),
   }),
   status: z.strictObject({ draft: z.string(), issued: z.string() }),
-  toast: z.strictObject({ update_error: z.string(), issue_error: z.string() }),
+  toast: z.strictObject({
+    update_error: z.string(),
+    issue_error: z.string(),
+    issue_selected_error: z.string(),
+  }),
+  wizard: z.strictObject({ issuing: z.string(), result: z.string() }),
 });
 
 export const I18nSchema = z.strictObject({
