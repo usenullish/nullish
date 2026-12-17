@@ -6,7 +6,7 @@ import {
   PDF_SALARY_CERTIFICATES_TEMPLATES,
   type SalaryCertificateTemplateData,
 } from "@usenullish/nullish-templates";
-import { getCurrency } from "./_helpers/currencies";
+import { getCurrency } from "@usenullish/nullish-queries";
 import { getBaseCurrency, getOrganization } from "./_helpers/organization";
 import {
   listEmployees,
