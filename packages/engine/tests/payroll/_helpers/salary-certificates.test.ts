@@ -152,7 +152,7 @@ describe("payroll/_helpers/salary-certificates", () => {
         organizationId,
         employeeId: await createEmployee({
           organizationId,
-          socialInsuranceNumber: "756.1234.5678.97",
+          socialInsuranceNumber: "756.9876.5432.10",
         }),
       });
 
