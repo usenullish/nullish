@@ -37,6 +37,7 @@ import * as BatchesSchema from "./api/batches";
 import * as BatchesDraftsSchema from "./api/batches+drafts";
 import * as BatchesIssueSchema from "./api/batches+issue";
 import * as BatchesPaySchema from "./api/batches+pay";
+import * as SalaryCertificatesIssueJobsSchema from "./api/organizations+payroll+salary-certificates+issue";
 import * as BatchSummariesSchema from "./api/batch-summaries";
 import * as PayslipSummariesSchema from "./api/payslip-summaries";
 import * as PayslipLinesSchema from "./api/payslips+lines";
@@ -133,6 +134,7 @@ const ApiSchema = {
   BatchesDrafts: BatchesDraftsSchema,
   BatchesIssue: BatchesIssueSchema,
   BatchesPay: BatchesPaySchema,
+  SalaryCertificatesIssueJobs: SalaryCertificatesIssueJobsSchema,
   BatchSummaries: BatchSummariesSchema,
   PayslipSummaries: PayslipSummariesSchema,
   PayslipLines: PayslipLinesSchema,
