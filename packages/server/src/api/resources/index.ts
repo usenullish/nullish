@@ -33,6 +33,7 @@ import { InsuranceSummariesHandlers } from "./_organizations+payroll+insurance-s
 import { EmployeeBankRelationsHandlers } from "./_employees+bank-relations";
 import { SalaryCertificateSummariesHandlers } from "./_employees+salary-certificate-summaries";
 import { SalaryCertificateAttributesHandlers } from "./_salary-certificate-attributes";
+import { SalaryCertificatesIssueHandlers } from "./_salary-certificates+issue";
 import { EmploymentsHandlers } from "./_employees+employments";
 import { PositionsHandlers } from "./_employments+positions";
 import { WagesHandlers } from "./_employments+wages";
@@ -176,6 +177,7 @@ const RESOURCES = [
   EmployeeBankRelationsHandlers,
   SalaryCertificateSummariesHandlers,
   SalaryCertificateAttributesHandlers,
+  SalaryCertificatesIssueHandlers,
   EmploymentsHandlers,
   PositionsHandlers,
   WagesHandlers,

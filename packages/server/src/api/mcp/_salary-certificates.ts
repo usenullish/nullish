@@ -1,13 +1,20 @@
 import {
   DbCollectionSalaryCertificateSummaries,
   DbSalaryCertificateAttributes,
+  IssueSalaryCertificateService,
 } from "@usenullish/nullish-engine/payroll";
 import type { Records } from "@usenullish/nullish-schema/records";
 import { ApiSchema, CommonSchema } from "@usenullish/nullish-schema/server";
 import { encodeWithCodecs, nonNullish } from "@usenullish/nullish-common";
 import * as z from "zod";
 import { toJsonSchema } from "../types/json-response";
-import { READ_ONLY_TOOL, UPDATE_TOOL, McpTools, type McpToolsInitArgs } from "./_tools";
+import {
+  DESTRUCTIVE_TOOL,
+  READ_ONLY_TOOL,
+  UPDATE_TOOL,
+  McpTools,
+  type McpToolsInitArgs,
+} from "./_tools";
 
 type SelectSalaryCertificateAttributes =
   Records["Payroll"]["SalaryCertificateAttributes"]["Select"];
@@ -28,6 +35,7 @@ export class McpToolsSalaryCertificates extends McpTools {
 
   override registerWriteTools() {
     this.#registerUpdateSalaryCertificateAttributes();
+    this.#registerIssueSalaryCertificate();
   }
 
   #encodeAttributes = (attributes: SelectSalaryCertificateAttributes) =>
@@ -111,6 +119,36 @@ export class McpToolsSalaryCertificates extends McpTools {
 
         return this.mapResult(result, (attributes) => ({
           attributes: this.#encodeAttributes(attributes),
+        }));
+      },
+    });
+  }
+
+  #registerIssueSalaryCertificate() {
+    this.registerTool({
+      title: "issue_salary_certificate",
+      annotations: DESTRUCTIVE_TOOL,
+      description:
+        "Issues a draft salary certificate, i.e. the final one handed out to the employee. Refused without the social insurance number of the employee, while they have draft payslips in the year, or before they are paid up to the end of the year or their exit. Once issued, the certificate and its attributes cannot change and no payslip can be added to its year for the employee. The current version must be provided for optimistic locking.",
+      inputSchema: z.strictObject({
+        salaryCertificateId:
+          ApiSchema.SalaryCertificateSummaries.SalaryCertificateResponseSchema.shape.id,
+        values: ApiSchema.SalaryCertificatesIssue.IssueSalaryCertificateRequestSchema,
+      }),
+      outputSchema: toJsonSchema(
+        ApiSchema.SalaryCertificatesIssue.IssueSalaryCertificateResponseSchema,
+      ),
+      fn: async ({ salaryCertificateId, values }) => {
+        const result = await IssueSalaryCertificateService.create({
+          ...this._args,
+          salaryCertificateId,
+        }).issue({ values });
+
+        return this.mapResult(result, (certificate) => ({
+          certificate: encodeWithCodecs({
+            schema: ApiSchema.SalaryCertificateSummaries.SalaryCertificateResponseSchema,
+            value: certificate,
+          }),
         }));
       },
     });
