@@ -2,15 +2,11 @@ import { startTransition, useCallback, useState } from "react";
 import { Link } from "react-router";
 import { Plus } from "lucide-react";
 import type { Api } from "@usenullish/nullish-schema/server";
-import { SalaryCertificateStatus } from "@usenullish/nullish-schema/db";
 import { Pagination } from "~/components/core/pagination";
 import { FilterText, ListFilters } from "~/components/core/list-filters";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
 import { EmployeesTable } from "~/components/payroll/employees/list/employees-table";
-import {
-  type DraftSalaryCertificate,
-  IssueSalaryCertificates,
-} from "~/components/payroll/employees/list/issue-salary-certificates";
+import { IssueSalaryCertificates } from "~/components/payroll/employees/list/issue-salary-certificates";
 import { useOrganization } from "~/context/contexts/organization.context";
 import { Button } from "~/ui/components/button";
 import { useI18n } from "~/kit/i18n/i18n.context";
@@ -28,13 +24,6 @@ export const EmployeesList = ({ employeeSummaries }: { employeeSummaries: Employ
   const [issueOpen, setIssueOpen] = useState(false);
 
   const onIssued = useCallback(() => startTransition(() => setSelection(new Map())), []);
-
-  const drafts: DraftSalaryCertificate[] = [...selection.values()].flatMap(
-    ({ employee, certificates }) =>
-      certificates
-        .filter(({ status }) => status === SalaryCertificateStatus.DRAFT)
-        .map((certificate) => ({ employee, certificate })),
-  );
 
   const toggle = (summary: EmployeeSummary) =>
     startTransition(() =>
@@ -101,7 +90,7 @@ export const EmployeesList = ({ employeeSummaries }: { employeeSummaries: Employ
 
       <IssueSalaryCertificates
         organizationId={organization.id}
-        drafts={drafts}
+        employeeSummaries={[...selection.values()]}
         open={issueOpen}
         onOpenChange={setIssueOpen}
         onIssued={onIssued}

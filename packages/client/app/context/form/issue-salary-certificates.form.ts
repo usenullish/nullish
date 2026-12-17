@@ -9,7 +9,7 @@ type IssueSalaryCertificatesResponse =
 export const buildUseIssueSalaryCertificatesAction = ({
   orgId,
   year,
-  salaryCertificateIds,
+  employeeIds,
 }: ApiOrganizationsWritableArgs &
   Api["SalaryCertificatesIssueJobs"]["Client"]["IssueSalaryCertificatesBody"]): UseActionStateFn<IssueSalaryCertificatesResponse> => {
   const useIssueSalaryCertificatesAction: UseActionStateFn<
@@ -17,7 +17,7 @@ export const buildUseIssueSalaryCertificatesAction = ({
   > = async () => {
     const result = await SalaryCertificatesService.create().issueSelected({
       orgId,
-      values: { year, salaryCertificateIds },
+      values: { year, employeeIds },
     });
 
     if (result.status === "error") {

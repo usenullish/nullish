@@ -2034,6 +2034,7 @@ const I18nSalary_certificatesSchema = z.strictObject({
     issue_description: z.string(),
     issue_selected_title: z.string(),
     issue_selected_description: z.string(),
+    selected_employee: z.string(),
     selected_employees: z.string(),
     issue_selected_failed: z.string(),
     issued_selected: z.string(),

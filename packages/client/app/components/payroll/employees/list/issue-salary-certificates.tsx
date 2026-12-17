@@ -10,6 +10,7 @@ import {
 import { Check } from "lucide-react";
 import { isNullish, nonNullish, type Nullable, type Option } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
+import { SalaryCertificateStatus } from "@usenullish/nullish-schema/db";
 import { ISSUE_SALARY_CERTIFICATES_MAX } from "@usenullish/nullish-schema/services";
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { buildUseIssueSalaryCertificatesAction } from "~/context/form/issue-salary-certificates.form";
@@ -49,20 +50,15 @@ type JobState =
 
 const ISSUE_SALARY_CERTIFICATES_STEPS = ["year", "issuing", "result"] as const;
 
-export interface DraftSalaryCertificate {
-  employee: EmployeeSummary["employee"];
-  certificate: EmployeeSummary["certificates"][number];
-}
-
 export const IssueSalaryCertificates = ({
   organizationId,
-  drafts,
+  employeeSummaries,
   open,
   onOpenChange,
   onIssued,
 }: {
   organizationId: Api["Organizations"]["Client"]["Organization"]["id"];
-  drafts: DraftSalaryCertificate[];
+  employeeSummaries: EmployeeSummary[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onIssued: () => void;
@@ -71,17 +67,19 @@ export const IssueSalaryCertificates = ({
 
   const yearId = useId();
 
-  const years = [...new Set(drafts.map(({ certificate: { year } }) => `${year}`))].toSorted(
-    (a, b) => b.localeCompare(a),
+  const draftYears = employeeSummaries.flatMap(({ certificates }) =>
+    certificates
+      .filter(({ status }) => status === SalaryCertificateStatus.DRAFT)
+      .map(({ year }) => `${year}`),
   );
+
+  const years = [...new Set(draftYears)].toSorted((a, b) => b.localeCompare(a));
 
   const [year, setYear] = useState<Nullable<string>>(null);
   const [queued, setQueued] = useState<Option<IssueSalaryCertificatesResponse>>(undefined);
   const [jobState, setJobState] = useState<Option<JobState>>(undefined);
 
   const selectedYear = year !== null && years.includes(year) ? year : (years[0] ?? null);
-
-  const yearDrafts = drafts.filter(({ certificate }) => `${certificate.year}` === selectedYear);
 
   const onDone = useCallback(
     (state: JobState) =>
@@ -99,7 +97,7 @@ export const IssueSalaryCertificates = ({
     action: buildUseIssueSalaryCertificatesAction({
       orgId: organizationId,
       year: Number(selectedYear),
-      salaryCertificateIds: yearDrafts.map(({ certificate: { id } }) => id),
+      employeeIds: employeeSummaries.map(({ employee: { id } }) => id),
     }),
     errorMsg: i18n.salary_certificates.toast.issue_selected_error,
   });
@@ -130,7 +128,7 @@ export const IssueSalaryCertificates = ({
 
   const processing = nonNullish(queued) && isNullish(jobState);
 
-  const empty = drafts.length === 0;
+  const empty = employeeSummaries.length === 0;
 
   const { Icon: FailedIcon, className: failedClassName } =
     NOTIFICATION_ICONS[NotificationLevel.ERROR];
@@ -194,9 +192,14 @@ export const IssueSalaryCertificates = ({
                       </SelectContent>
                     </Select>
                     <FieldDescription>
-                      {replacePlaceholders(i18n.salary_certificates.text.selected_employees, {
-                        "{count}": `${yearDrafts.length}`,
-                      })}
+                      {replacePlaceholders(
+                        employeeSummaries.length === 1
+                          ? i18n.salary_certificates.text.selected_employee
+                          : i18n.salary_certificates.text.selected_employees,
+                        {
+                          "{count}": `${employeeSummaries.length}`,
+                        },
+                      )}
                     </FieldDescription>
                   </Field>
                 )}
@@ -210,8 +213,8 @@ export const IssueSalaryCertificates = ({
                     type="submit"
                     disabled={
                       pending ||
-                      yearDrafts.length === 0 ||
-                      yearDrafts.length > ISSUE_SALARY_CERTIFICATES_MAX
+                      isNullish(selectedYear) ||
+                      employeeSummaries.length > ISSUE_SALARY_CERTIFICATES_MAX
                     }
                   >
                     {pending
