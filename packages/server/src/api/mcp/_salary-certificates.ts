@@ -101,7 +101,7 @@ export class McpToolsSalaryCertificates extends McpTools {
       title: "update_salary_certificate_attributes",
       annotations: UPDATE_TOOL,
       description:
-        "Updates the attributes of a draft salary certificate: free transport (F), canteen meals or lunch checks (G), the standard expenses approved by the canton (cross in front of 13.1.1), other fringe benefits (14) and remarks (15). Refused once the certificate is issued. The current version must be provided for optimistic locking.",
+        "Updates the attributes of a draft salary certificate: the markers free_transport (F), canteen_meals for canteen meals or lunch checks (G) and standard_expenses for the standard expenses approved by the canton (cross in front of 13.1.1), the other benefits (14) and the remarks (15). The markers replace the current ones. Refused once the certificate is issued. The current version must be provided for optimistic locking.",
       inputSchema: z.strictObject({
         id: ApiSchema.SalaryCertificateAttributes.GetSalaryCertificateAttributesRequestSchema.shape
           .id,

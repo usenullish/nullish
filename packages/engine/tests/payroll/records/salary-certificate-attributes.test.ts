@@ -12,7 +12,12 @@ import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
 import { assertNonNullish } from "@usenullish/nullish-common";
 import { envDbUrl } from "@usenullish/nullish-env";
-import { CivilStatus, DbSchema, LegalSex } from "@usenullish/nullish-schema/db";
+import {
+  CivilStatus,
+  DbSchema,
+  LegalSex,
+  SalaryCertificateMarker,
+} from "@usenullish/nullish-schema/db";
 import { DbSalaryCertificateAttributes } from "../../../src/payroll/records/salary-certificate-attributes";
 import {
   createOrganization,
@@ -113,10 +118,12 @@ describe("payroll/records/salary-certificate-attributes", () => {
         pKey: attributes.id,
         values: {
           version: attributes.version,
-          freeTransport: true,
-          canteenMeals: true,
-          standardExpenses: true,
-          fringeBenefits: "Staff discount",
+          markers: [
+            SalaryCertificateMarker.FREE_TRANSPORT,
+            SalaryCertificateMarker.CANTEEN_MEALS,
+            SalaryCertificateMarker.STANDARD_EXPENSES,
+          ],
+          otherBenefits: "Staff discount",
           remarks: "Part-time",
         },
       });
@@ -126,10 +133,12 @@ describe("payroll/records/salary-certificate-attributes", () => {
       }
 
       expect(result.result).toMatchObject({
-        freeTransport: true,
-        canteenMeals: true,
-        standardExpenses: true,
-        fringeBenefits: "Staff discount",
+        markers: [
+          SalaryCertificateMarker.FREE_TRANSPORT,
+          SalaryCertificateMarker.CANTEEN_MEALS,
+          SalaryCertificateMarker.STANDARD_EXPENSES,
+        ],
+        otherBenefits: "Staff discount",
         remarks: "Part-time",
         version: attributes.version + 1,
       });

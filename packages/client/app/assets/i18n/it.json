@@ -2295,7 +2295,7 @@
       "free_transport": "F · Trasporto gratuito tra domicilio e luogo di lavoro",
       "canteen_meals": "G · Pasti alla mensa o buoni pasto",
       "standard_expenses": "13.1.1 · Spese forfettarie approvate dal cantone",
-      "fringe_benefits": "14 · Altre prestazioni accessorie al salario",
+      "other_benefits": "14 · Altre prestazioni accessorie al salario",
       "remarks": "15 · Osservazioni"
     },
     "status": {

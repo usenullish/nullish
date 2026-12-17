@@ -2295,7 +2295,7 @@
       "free_transport": "F · Free transport between home and work",
       "canteen_meals": "G · Canteen meals or lunch checks",
       "standard_expenses": "13.1.1 · Standard expenses approved by the canton",
-      "fringe_benefits": "14 · Other fringe benefits",
+      "other_benefits": "14 · Other fringe benefits",
       "remarks": "15 · Remarks"
     },
     "status": {

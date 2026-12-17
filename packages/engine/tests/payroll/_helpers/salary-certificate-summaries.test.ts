@@ -3,7 +3,12 @@ import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
 import { assertNonNullish, type Nullable } from "@usenullish/nullish-common";
 import { envDbUrl } from "@usenullish/nullish-env";
-import { CivilStatus, DbSchema, LegalSex } from "@usenullish/nullish-schema/db";
+import {
+  CivilStatus,
+  DbSchema,
+  LegalSex,
+  SalaryCertificateMarker,
+} from "@usenullish/nullish-schema/db";
 import { asc, desc } from "drizzle-orm";
 import {
   listSalaryCertificates,
@@ -102,7 +107,7 @@ describe("payroll/_helpers/salary-certificate-summaries", () => {
     await db.insert(attributes).values({
       organizationId,
       salaryCertificateId: current.id,
-      canteenMeals: true,
+      markers: [SalaryCertificateMarker.CANTEEN_MEALS],
       remarks: "Part-time",
     });
 
@@ -147,10 +152,8 @@ describe("payroll/_helpers/salary-certificate-summaries", () => {
 
       expect(withAttributes?.attributes).toMatchObject({
         salaryCertificateId: current.id,
-        freeTransport: false,
-        canteenMeals: true,
-        standardExpenses: false,
-        fringeBenefits: null,
+        markers: [SalaryCertificateMarker.CANTEEN_MEALS],
+        otherBenefits: null,
         remarks: "Part-time",
       });
       expect(withoutAttributes?.attributes).toBeNull();

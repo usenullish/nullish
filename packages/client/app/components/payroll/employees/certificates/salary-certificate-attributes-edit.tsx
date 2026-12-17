@@ -1,6 +1,7 @@
 import { type KeyboardEvent, useActionState, useId, useState } from "react";
 import { Navigate, type NavigateProps } from "react-router";
 import type { Api } from "@usenullish/nullish-schema/server";
+import { SalaryCertificateMarker } from "@usenullish/nullish-schema/db";
 import { Button } from "~/ui/components/button";
 import { Checkbox } from "~/ui/components/checkbox";
 import { Field, FieldGroup, FieldLabel } from "~/ui/components/field";
@@ -17,14 +18,12 @@ const preventEnter = ($event: KeyboardEvent<HTMLTextAreaElement>) => {
   }
 };
 
-type CheckboxName = "freeTransport" | "canteenMeals" | "standardExpenses";
-
-const CheckboxField = ({
-  name,
+const MarkerField = ({
+  marker,
   label,
   defaultChecked,
 }: {
-  name: CheckboxName;
+  marker: SalaryCertificateMarker;
   label: string;
   defaultChecked: boolean;
 }) => {
@@ -37,7 +36,7 @@ const CheckboxField = ({
       <FieldLabel htmlFor={id} className="font-normal">
         {label}
       </FieldLabel>
-      <input type="hidden" name={name} value={String(checked)} />
+      {checked && <input type="hidden" name="markers" value={marker} />}
     </Field>
   );
 };
@@ -50,7 +49,7 @@ export const SalaryCertificateAttributesEdit = ({
   redirectTo: Pick<NavigateProps, "to" | "state">;
 }) => {
   const { i18n } = useI18n();
-  const fringeBenefitsId = useId();
+  const otherBenefitsId = useId();
   const remarksId = useId();
 
   const editAction = useActionWithNotifyError({
@@ -74,34 +73,25 @@ export const SalaryCertificateAttributesEdit = ({
       <FieldGroup>
         <h1 className="text-xs font-medium">{i18n.salary_certificates.text.edit}</h1>
 
-        <CheckboxField
-          name="freeTransport"
-          label={i18n.salary_certificates.label.free_transport}
-          defaultChecked={attributes.freeTransport}
-        />
-
-        <CheckboxField
-          name="canteenMeals"
-          label={i18n.salary_certificates.label.canteen_meals}
-          defaultChecked={attributes.canteenMeals}
-        />
-
-        <CheckboxField
-          name="standardExpenses"
-          label={i18n.salary_certificates.label.standard_expenses}
-          defaultChecked={attributes.standardExpenses}
-        />
+        {Object.values(SalaryCertificateMarker).map((marker) => (
+          <MarkerField
+            key={marker}
+            marker={marker}
+            label={i18n.salary_certificates.label[marker]}
+            defaultChecked={attributes.markers.includes(marker)}
+          />
+        ))}
 
         <Field>
-          <FieldLabel htmlFor={fringeBenefitsId}>
-            {i18n.salary_certificates.label.fringe_benefits}
+          <FieldLabel htmlFor={otherBenefitsId}>
+            {i18n.salary_certificates.label.other_benefits}
           </FieldLabel>
           <Textarea
-            id={fringeBenefitsId}
-            name="fringeBenefits"
+            id={otherBenefitsId}
+            name="otherBenefits"
             rows={2}
             onKeyDown={preventEnter}
-            defaultValue={attributes.fringeBenefits ?? undefined}
+            defaultValue={attributes.otherBenefits ?? undefined}
           />
         </Field>
 
