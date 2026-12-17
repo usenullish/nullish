@@ -19,6 +19,7 @@ import {
   SalaryCertificateTemplateDataSchema,
 } from "@usenullish/nullish-templates";
 import type { EmploymentEntryExit } from "./_helpers/salary-certificates";
+import { formatTemplateAmount, templateLocale } from "../_format";
 
 type Organization = Records["Core"]["Organizations"]["Select"];
 type Employee = Records["Payroll"]["Employees"]["Select"];
@@ -68,28 +69,10 @@ export const buildSalaryCertificatesTemplateData = ({
 }: {
   language: DefaultTemplateLanguage;
 } & PrintableSalaryCertificates): SalaryCertificateTemplateData => {
-  // TODO: duplicate
-  const locale = isNullish(organization.country) ? language : `${language}-${organization.country}`;
+  const locale = templateLocale({ language, country: organization.country });
 
-  // TODO: duplicate
-  const toAmount = (amount: bigint): string => {
-    const formatted = formatAmount({
-      locale,
-      amount,
-      currency: {
-        code: currency.code,
-        decimals: currency.decimals,
-        iso: currency.type !== CurrencyType.CRYPTO,
-      },
-    });
-
-    assertNonNullish(
-      formatted,
-      `Unexpected error while preparing PDF: Amount ${amount} cannot be formatted.`,
-    );
-
-    return formatted;
-  };
+  const toAmount = (amount: bigint): string =>
+    formatTemplateAmount({ locale, amount, currency });
 
   const countryNames = new Intl.DisplayNames([language], { type: "region" });
 
