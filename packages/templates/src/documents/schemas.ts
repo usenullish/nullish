@@ -1,5 +1,6 @@
 import * as z from "zod";
 import { RecordsSchema } from "@usenullish/nullish-schema/records";
+import { SalaryCertificateBox } from "@usenullish/nullish-schema/db";
 
 const { InsertOrganizationsSchema, SelectOrganizationsSchema } =
   RecordsSchema.Core.OrganizationsSchema;
@@ -93,3 +94,82 @@ export const InvoiceTemplateDataSchema = z.strictObject({
 });
 
 export type InvoiceTemplateData = z.infer<typeof InvoiceTemplateDataSchema>;
+
+const { SelectEmployeesSchema } = RecordsSchema.Payroll.EmployeesSchema;
+const { SelectSalaryCertificatesSchema } = RecordsSchema.Payroll.SalaryCertificatesSchema;
+
+const SalaryCertificateBoxesSchema = z.strictObject(
+  Object.fromEntries(
+    Object.values(SalaryCertificateBox).map((box) => [
+      box,
+      z
+        .string()
+        .nullable()
+        .describe(
+          `Amount of box ${box}, formatted with the base currency, a deduction as a positive amount, null without amount`,
+        ),
+    ]),
+  ) as Record<SalaryCertificateBox, z.ZodNullable<z.ZodString>>,
+);
+
+const SalaryCertificateSchema = z.strictObject({
+  employee: z.strictObject({
+    ...SelectEmployeesSchema.pick({
+      firstName: true,
+      lastName: true,
+      socialInsuranceNumber: true,
+      ...ADDRESS_FIELDS,
+    }).shape,
+    country: CountrySchema,
+    bornOn: z.string().describe("Birth date, formatted in the language of the document"),
+  }),
+  year: SelectSalaryCertificatesSchema.shape.year,
+  startOn: z
+    .string()
+    .describe(
+      "First day of the period, the first entry of the year, formatted in the language of the document",
+    ),
+  endOn: z
+    .string()
+    .describe(
+      "Last day of the period, the last exit of the year, formatted in the language of the document",
+    ),
+  issuedOn: z.string().describe("Issue date, formatted in the language of the document"),
+  freeTransport: z.boolean().describe("Letter F: free transport between home and work"),
+  canteenMeals: z.boolean().describe("Letter G: canteen meals or lunch vouchers"),
+  standardExpenses: z
+    .boolean()
+    .describe("Box 13.1.1: the travel, meals and lodging expenses are paid by a standard rate"),
+  boxes: SalaryCertificateBoxesSchema,
+  grossSalary: z
+    .string()
+    .describe("Box 8: the gross salary, the sum of boxes 1 to 7, formatted with the base currency"),
+  netSalary: z
+    .string()
+    .describe(
+      "Box 11: the net salary, the gross salary minus boxes 9 and 10, formatted with the base currency",
+    ),
+  otherBenefits: z
+    .string()
+    .nullable()
+    .describe("Box 14: the other benefits the employer cannot value, null without"),
+  remarks: z.string().nullable().describe("Box 15: the remarks, null without"),
+});
+
+export const SalaryCertificateTemplateDataSchema = z.strictObject({
+  nullish: z.strictObject({
+    organization: z.strictObject({
+      name: SelectOrganizationsSchema.shape.name.describe(
+        "Name of the organization issuing the salary certificates",
+      ),
+      ...InsertOrganizationsSchema.pick({ ...ADDRESS_FIELDS, phone: true }).shape,
+      country: CountrySchema,
+    }),
+    certificates: z
+      .array(SalaryCertificateSchema)
+      .min(1)
+      .describe("The salary certificates to print, one per page"),
+  }),
+});
+
+export type SalaryCertificateTemplateData = z.infer<typeof SalaryCertificateTemplateDataSchema>;
