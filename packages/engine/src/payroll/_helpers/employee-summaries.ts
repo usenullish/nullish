@@ -32,14 +32,14 @@ const listPositionsCoveringToday = async ({
     ),
   });
 
-export const loadEmployeeSummaries = async ({
+const listEmployeeEmployments = async ({
   tx,
   employees,
 }: {
   tx: Tx;
   employees: [Employee, ...Employee[]];
-}): Promise<EmployeeSummary[]> => {
-  const employments = await selectMany({
+}) => {
+  return await selectMany({
     tx,
     table: employmentsTable,
     schema: RecordsSchema.Payroll.EmploymentsSchema.SelectEmploymentsSchema,
@@ -49,6 +49,16 @@ export const loadEmployeeSummaries = async ({
     ),
     orderBy: [desc(employmentsTable.startOn)],
   });
+};
+
+export const loadEmployeeSummaries = async ({
+  tx,
+  employees,
+}: {
+  tx: Tx;
+  employees: [Employee, ...Employee[]];
+}): Promise<EmployeeSummary[]> => {
+  const employments = await listEmployeeEmployments({ tx, employees });
 
   const employmentIds = employments.map(({ id }) => id);
 
