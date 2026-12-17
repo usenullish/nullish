@@ -1,3 +1,5 @@
 export const PAY_PAYSLIPS_MAX = 100;
 
 export const ISSUE_SALARY_CERTIFICATES_MAX = 100;
+
+export const PRINT_SALARY_CERTIFICATES_MAX = 100;

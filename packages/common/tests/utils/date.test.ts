@@ -1,5 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import { firstDayOfYear, monthIndex } from "../../src/utils/date";
+import {
+  firstDayOfYear,
+  firstDayOfYearFromYear,
+  lastDayOfYear,
+  lastDayOfYearFromYear,
+  monthIndex,
+} from "../../src/utils/date";
 
 describe("monthIndex", () => {
   test("numbers a month from the year and the month", () => {
@@ -34,5 +40,31 @@ describe("firstDayOfYear", () => {
 
   test("uses the year in UTC", () => {
     expect(firstDayOfYear(new Date("2026-12-31T23:30:00Z"))).toEqual(new Date("2026-01-01"));
+  });
+});
+
+describe("lastDayOfYear", () => {
+  test("returns the 31st of December of the year", () => {
+    expect(lastDayOfYear(new Date("2026-03-15"))).toEqual(new Date("2026-12-31"));
+  });
+
+  test("keeps the 31st of December as it is", () => {
+    expect(lastDayOfYear(new Date("2026-12-31"))).toEqual(new Date("2026-12-31"));
+  });
+
+  test("uses the year in UTC", () => {
+    expect(lastDayOfYear(new Date("2026-01-01T00:30:00+01:00"))).toEqual(new Date("2025-12-31"));
+  });
+});
+
+describe("firstDayOfYearFromYear", () => {
+  test("returns the 1st of January of the year", () => {
+    expect(firstDayOfYearFromYear(2026)).toEqual(new Date("2026-01-01"));
+  });
+});
+
+describe("lastDayOfYearFromYear", () => {
+  test("returns the 31st of December of the year", () => {
+    expect(lastDayOfYearFromYear(2026)).toEqual(new Date("2026-12-31"));
   });
 });
