@@ -2032,8 +2032,11 @@ const I18nSalary_certificatesSchema = z.strictObject({
     edit: z.string(),
     issue_title: z.string(),
     issue_description: z.string(),
+    issue_all_title: z.string(),
+    issue_all_description: z.string(),
+    selected_employees: z.string(),
   }),
-  action: z.strictObject({ issue: z.string() }),
+  action: z.strictObject({ issue: z.string(), issue_all: z.string() }),
   state: z.strictObject({ issuing: z.string() }),
   label: z.strictObject({
     year: z.string(),

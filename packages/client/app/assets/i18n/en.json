@@ -2267,10 +2267,14 @@
       "empty": "No certificates.",
       "edit": "Edit certificate",
       "issue_title": "Issue the certificate {year}?",
-      "issue_description": "No payslip can be added to {year} for this employee afterwards. This action is irreversible."
+      "issue_description": "No payslip can be added to {year} for this employee afterwards. This action is irreversible.",
+      "issue_all_title": "Issue certificates?",
+      "issue_all_description": "No payslip can be added to these years for these employees afterwards. This action is irreversible.",
+      "selected_employees": "{count} employees selected."
     },
     "action": {
-      "issue": "Issue"
+      "issue": "Issue",
+      "issue_all": "Issue certificates"
     },
     "state": {
       "issuing": "Issuing…"
