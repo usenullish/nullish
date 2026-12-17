@@ -8,16 +8,38 @@
 -- - the social insurance benefits (EO, daily allowances) on 5005 and the family allowances on
 --   5700, as the KMU chart recommends.
 --
--- The Swissdec sample accounts that our chart of accounts (seeded with templates) does not
--- have are replaced:
--- | Wage type                          | Swissdec | Chart | Reason                                      |
--- | 1500-1510 board fees               | 5601     | 5001  | 5601 is Zulagen in the KMU chart            |
--- | 1960-1962 equity rights            | 5031/32  | 5000  | salary group 50, no 5030 in the chart       |
--- | 1973 BVG buy-in by the employer    | 5721     | 5720  | parent account of the BVG group             |
--- | 1976 UVGZ by the employer          | 5731     | 5730  | parent account of the accident group        |
--- | 1977-1978 pillar 3 by the employer | 5722     | 5720  | parent account of the pension group         |
--- | 1980 continuing education          | 5034     | 5000  | part of the gross salary, salary group 50   |
--- | 5212, 5214 BVG offsets             | 2999     | 5720  | cancels 1972/1973 on the same account       |
+-- The Swissdec sample accounts the seed does not follow:
+-- | Wage type                            | Swissdec | Chart | Reason                                        |
+-- | 1030 seniority allowance             | 5000     | 5001  | an allowance, like 1031 to 1076               |
+-- | 1061, 1065 overtime                  | 5002     | 5001  | 5002 is Erfolgsbeteiligungen in the KMU chart |
+-- | 1160, 1161, 1166 holiday pay         | 5004     | 5000  | no 5004 in the chart                          |
+-- | 1200, 1201, 1205 13th/14th salary    | 5005     | 5000  | 5005 is Sozialversicherungen in the KMU chart |
+-- | 1203, 1204 gratuity, Christmas bonus | 5006     | 5002  | no 5006 in the chart                          |
+-- | 1210, 1211 bonus, profit sharing     | 5007     | 5002  | no 5007 in the chart                          |
+-- | 1218 commission                      | 5007     | 5003  | 5003 is Provisionen in the KMU chart          |
+-- | 1230, 1231 long-service gifts        | 5009     | 5000  | no 5009 in the chart                          |
+-- | 1400, 1401 severance pay             | 5035/36  | 5000  | no 503x in the chart                          |
+-- | 1500-1510 board fees                 | 5601     | 5001  | 5601 is Zulagen in the KMU chart              |
+-- | 1900-1910 benefits in kind           | 5030     | 5000  | no 503x in the chart                          |
+-- | 1955 monetary benefit                | 5032     | 5000  | no 503x in the chart                          |
+-- | 1960-1962 equity rights              | 5031/32  | 5000  | salary group 50, no 5030 in the chart         |
+-- | 1973 BVG buy-in by the employer      | 5721     | 5720  | parent account of the BVG group               |
+-- | 1976 UVGZ by the employer            | 5731     | 5730  | parent account of the accident group          |
+-- | 1977-1978 pillar 3 by the employer   | 5722     | 5720  | parent account of the pension group           |
+-- | 1980 continuing education            | 5034     | 5000  | part of the gross salary, salary group 50     |
+-- | 2000-2035 daily allowances           | 2990     | 5005  | KMU booking guidelines, see above             |
+-- | 2050 correction of daily allowances  | 5008     | 5005  | corrects 2000-2035 on the same account        |
+-- | 3000-3035 family allowances          | 5040     | 5700  | KMU booking guidelines, see above             |
+-- | 5010, 5012 AHV, ALV                  | 5700/01  | 2271  | deduction on the debt, see above              |
+-- | 5020 NBUV                            | 5730     | 2273  | deduction on the debt, see above              |
+-- | 5040 KTG                             | 5740     | 2274  | deduction on the debt, see above              |
+-- | 5050, 5052 BVG                       | 5720     | 2270  | deduction on the debt, see above              |
+-- | 5060 withholding tax                 | 5790     | 2279  | deduction on the debt, see above              |
+-- | 5150 private use of company car      | 6200     | 6270  | 6200 is Reparaturen in the KMU chart          |
+-- | 5200, 5210 offsets of benefits       | 2999     | 5891  | the chart's offset account                    |
+-- | 5212, 5214 BVG offsets               | 2999     | 5720  | cancels 1972/1973 on the same account         |
+-- | 6002, 6010 meals, lodging            | 5821/22  | 5820  | no 5821/5822 in the chart                     |
+-- | 6040, 6050 lump-sum expenses         | 5830/31  | 5832  | no 5830/5831 in the chart                     |
 INSERT INTO
   templates.wage_types (
     code,
@@ -221,7 +243,7 @@ FROM
       ('2002', '5005'),
       ('2030', '5005'),
       ('2035', '5005'),
-      ('2050', '5000'),
+      ('2050', '5005'),
       ('3000', '5700'),
       ('3010', '5700'),
       ('3034', '5700'),
