@@ -7,8 +7,7 @@ import {
   type SalaryCertificateTemplateData,
 } from "@usenullish/nullish-templates";
 import { getCurrency } from "@usenullish/nullish-queries";
-import { getOrganization } from "./_helpers/organization";
-import { getBaseCurrency } from "@usenullish/nullish-queries";
+import { getOrganization, getBaseCurrency } from "@usenullish/nullish-queries";
 import {
   listEmployees,
   listEmploymentEntryExits,
@@ -112,7 +111,7 @@ export class PdfSalaryCertificatesWorker {
   async #load(tx: Tx): Promise<PrintableSalaryCertificates> {
     const { organizationId, year, employeeIds } = this.#payload;
 
-    const organization = await getOrganization({ tx, organizationId });
+    const organization = await getOrganization({ tx, id: organizationId });
 
     const baseCurrency = await getBaseCurrency({ tx, organizationId });
     const currency = await getCurrency({ tx, code: baseCurrency });
