@@ -2054,7 +2054,7 @@ const I18nSalary_certificatesSchema = z.strictObject({
     free_transport: z.string(),
     canteen_meals: z.string(),
     standard_expenses: z.string(),
-    fringe_benefits: z.string(),
+    other_benefits: z.string(),
     remarks: z.string(),
   }),
   status: z.strictObject({ draft: z.string(), issued: z.string() }),

@@ -5,6 +5,7 @@ import {
   CivilStatus,
   DbSchema,
   LegalSex,
+  SalaryCertificateMarker,
   SalaryCertificateStatus,
 } from "@usenullish/nullish-schema/db";
 import { SalaryCertificateSummariesHandlers } from "../../../src/api/resources/_employees+salary-certificate-summaries";
@@ -74,7 +75,7 @@ describe("employee salary certificate summaries", () => {
     await context.db.insert(attributes).values({
       organizationId: context.organizationId,
       salaryCertificateId: currentId,
-      canteenMeals: true,
+      markers: [SalaryCertificateMarker.CANTEEN_MEALS],
       remarks: "Part-time",
     });
     await createCertificate({ employeeId: await createEmployee(), year: 2026 });
@@ -91,7 +92,7 @@ describe("employee salary certificate summaries", () => {
 
     expect(current?.certificate.status).toBe(SalaryCertificateStatus.DRAFT);
     expect(current?.certificate.createdAt).toBeInstanceOf(Date);
-    expect(current?.attributes?.canteenMeals).toBeTrue();
+    expect(current?.attributes?.markers).toEqual([SalaryCertificateMarker.CANTEEN_MEALS]);
     expect(current?.attributes?.remarks).toBe("Part-time");
     expect(current?.attributes?.updatedAt).toBeInstanceOf(Date);
     expect(previous?.attributes).toBeNull();

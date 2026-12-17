@@ -2295,7 +2295,7 @@
       "free_transport": "F · Transport gratuit entre le domicile et le lieu de travail",
       "canteen_meals": "G · Repas à la cantine ou chèques-repas",
       "standard_expenses": "13.1.1 · Frais forfaitaires approuvés par le canton",
-      "fringe_benefits": "14 · Autres prestations salariales accessoires",
+      "other_benefits": "14 · Autres prestations salariales accessoires",
       "remarks": "15 · Observations"
     },
     "status": {

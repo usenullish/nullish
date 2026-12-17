@@ -5,6 +5,7 @@ import {
   CivilStatus,
   DbSchema,
   LegalSex,
+  SalaryCertificateMarker,
   SalaryCertificateStatus,
 } from "@usenullish/nullish-schema/db";
 import { eq } from "drizzle-orm";
@@ -88,7 +89,7 @@ describe("salary certificate attributes", () => {
 
       expect(attributes?.id).toBe(id);
       expect(attributes?.salaryCertificateId).toBe(certificateId);
-      expect(attributes?.freeTransport).toBeFalse();
+      expect(attributes?.markers).toEqual([]);
       expect(attributes?.createdAt).toBeInstanceOf(Date);
     });
 
@@ -122,11 +123,11 @@ describe("salary certificate attributes", () => {
       const response = await context.request({
         path: `${rootPath}/${id}`,
         method: "PATCH",
-        body: { version: row.version, freeTransport: true },
+        body: { version: row.version, markers: [SalaryCertificateMarker.FREE_TRANSPORT] },
       });
 
       expect(response.status).toBe(401);
-      expect((await read(id))?.freeTransport).toBeFalse();
+      expect((await read(id))?.markers).toEqual([]);
     });
 
     test("changes the boxes and bumps the version", async () => {
@@ -140,10 +141,12 @@ describe("salary certificate attributes", () => {
         user: context.owner,
         body: {
           version: row.version,
-          freeTransport: true,
-          canteenMeals: true,
-          standardExpenses: true,
-          fringeBenefits: "Staff discount",
+          markers: [
+            SalaryCertificateMarker.FREE_TRANSPORT,
+            SalaryCertificateMarker.CANTEEN_MEALS,
+            SalaryCertificateMarker.STANDARD_EXPENSES,
+          ],
+          otherBenefits: "Staff discount",
           remarks: "Part-time",
         },
       });
@@ -156,10 +159,12 @@ describe("salary certificate attributes", () => {
         );
 
       expect(attributes).toMatchObject({
-        freeTransport: true,
-        canteenMeals: true,
-        standardExpenses: true,
-        fringeBenefits: "Staff discount",
+        markers: [
+          SalaryCertificateMarker.FREE_TRANSPORT,
+          SalaryCertificateMarker.CANTEEN_MEALS,
+          SalaryCertificateMarker.STANDARD_EXPENSES,
+        ],
+        otherBenefits: "Staff discount",
         remarks: "Part-time",
         version: row.version + 1,
       });
@@ -190,12 +195,12 @@ describe("salary certificate attributes", () => {
         path: `${rootPath}/${id}`,
         method: "PATCH",
         user: context.outsider,
-        body: { version: row.version, freeTransport: true },
+        body: { version: row.version, markers: [SalaryCertificateMarker.FREE_TRANSPORT] },
       });
 
       expect(response.ok).toBeFalse();
       expect(context.consoleError).toHaveBeenCalled();
-      expect((await read(id))?.freeTransport).toBeFalse();
+      expect((await read(id))?.markers).toEqual([]);
     });
 
     test("refuses the attributes of an issued certificate", async () => {
@@ -208,12 +213,12 @@ describe("salary certificate attributes", () => {
         path: `${rootPath}/${id}`,
         method: "PATCH",
         user: context.owner,
-        body: { version: row.version, freeTransport: true },
+        body: { version: row.version, markers: [SalaryCertificateMarker.FREE_TRANSPORT] },
       });
 
       expect(response.ok).toBeFalse();
       expect(context.consoleError).toHaveBeenCalled();
-      expect((await read(id))?.freeTransport).toBeFalse();
+      expect((await read(id))?.markers).toEqual([]);
     });
   });
 });

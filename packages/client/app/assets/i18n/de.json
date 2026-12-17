@@ -2295,7 +2295,7 @@
       "free_transport": "F · Unentgeltliche Beförderung zwischen Wohn- und Arbeitsort",
       "canteen_meals": "G · Kantinenverpflegung oder Lunch-Checks",
       "standard_expenses": "13.1.1 · Vom Kanton genehmigte Pauschalspesen",
-      "fringe_benefits": "14 · Weitere Gehaltsnebenleistungen",
+      "other_benefits": "14 · Weitere Gehaltsnebenleistungen",
       "remarks": "15 · Bemerkungen"
     },
     "status": {

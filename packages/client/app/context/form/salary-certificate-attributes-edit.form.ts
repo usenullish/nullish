@@ -21,10 +21,8 @@ export const buildUseSalaryCertificateAttributesEditAction = ({
     formData,
   ) => {
     const values = FormSalaryCertificateAttributesEditSchema.parse({
-      freeTransport: formData.get("freeTransport") === "true",
-      canteenMeals: formData.get("canteenMeals") === "true",
-      standardExpenses: formData.get("standardExpenses") === "true",
-      fringeBenefits: readSingleLineFormField({ formData, key: "fringeBenefits" }),
+      markers: formData.getAll("markers"),
+      otherBenefits: readSingleLineFormField({ formData, key: "otherBenefits" }),
       remarks: readSingleLineFormField({ formData, key: "remarks" }),
       version: formData.get("version"),
     });
