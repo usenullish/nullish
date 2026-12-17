@@ -8,7 +8,7 @@ export const IssueSalaryCertificatesPayloadSchema = z.strictObject({
   ...JobPayloadSchema.shape,
   organizationId: SelectOrganizationsSchema.shape.id,
   year: SelectSalaryCertificatesSchema.shape.year,
-  salaryCertificateIds: z.array(SelectSalaryCertificatesSchema.shape.id).min(1),
+  employeeIds: z.array(SelectSalaryCertificatesSchema.shape.employeeId).min(1),
 });
 
 export const IssueSalaryCertificatesResultSchema = EmptyJobResultSchema;

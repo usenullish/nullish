@@ -21,18 +21,20 @@ export class IssueSalaryCertificatesWorker extends DbUserContext {
 
   issue(): Promise<Result<void>> {
     return tryCatch(async () => {
-      const { organizationId, year, salaryCertificateIds } = this.#payload;
+      const { organizationId, year, employeeIds } = this.#payload;
 
       await this._withAuth(async (tx) => {
         const certificates = await issueSalaryCertificates({
           tx,
           organizationId,
           year,
-          salaryCertificateIds,
+          employeeIds,
         });
 
-        if (certificates.length !== salaryCertificateIds.length) {
-          throw new Error(`Some salary certificates are not drafts of ${year} of the organization`);
+        if (certificates.length !== employeeIds.length) {
+          throw new Error(
+            `Some employees have no draft salary certificate of ${year} in the organization`,
+          );
         }
       });
     });

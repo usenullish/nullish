@@ -43,22 +43,22 @@ describe("organization salary certificates issue", () => {
       .values({ organizationId: context.organizationId, employeeId: employee.id, year: 2026 })
       .returning();
     assertNonNullish(certificate);
-    return certificate.id;
+    return employee.id;
   };
 
   const issue = ({
     organizationId = context.organizationId,
-    salaryCertificateIds,
+    employeeIds,
     user,
   }: {
     organizationId?: string;
-    salaryCertificateIds: string[];
+    employeeIds: string[];
     user?: TestUser;
   }): Promise<Response> =>
     context.request({
       path: `/organizations/${organizationId}/payroll/salary-certificates/issue`,
       method: "POST",
-      body: { year: 2026, salaryCertificateIds },
+      body: { year: 2026, employeeIds },
       user,
     });
 
@@ -67,16 +67,16 @@ describe("organization salary certificates issue", () => {
   });
 
   test("answers 401 without a session", async () => {
-    const response = await issue({ salaryCertificateIds: [await seed()] });
+    const response = await issue({ employeeIds: [await seed()] });
 
     expect(response.status).toBe(401);
     expect(jobs.triggered).toEqual([]);
   });
 
   test("queues the issue for the caller", async () => {
-    const certificateId = await seed();
+    const employeeId = await seed();
 
-    const response = await issue({ salaryCertificateIds: [certificateId], user: context.owner });
+    const response = await issue({ employeeIds: [employeeId], user: context.owner });
 
     expect(response.status).toBe(200);
     expect(
@@ -89,23 +89,23 @@ describe("organization salary certificates issue", () => {
         organizationId: context.organizationId,
         userId: context.owner.id,
         year: 2026,
-        salaryCertificateIds: [certificateId],
+        employeeIds: [employeeId],
       },
     ]);
   });
 
-  test("answers 400 without certificate", async () => {
-    const response = await issue({ salaryCertificateIds: [], user: context.owner });
+  test("answers 400 without employee", async () => {
+    const response = await issue({ employeeIds: [], user: context.owner });
 
     expect(response.status).toBe(400);
     expect(jobs.triggered).toEqual([]);
   });
 
-  test("answers 400 for the same certificate twice", async () => {
-    const certificateId = await seed();
+  test("answers 400 for the same employee twice", async () => {
+    const employeeId = await seed();
 
     const response = await issue({
-      salaryCertificateIds: [certificateId, certificateId],
+      employeeIds: [employeeId, employeeId],
       user: context.owner,
     });
 
@@ -113,9 +113,9 @@ describe("organization salary certificates issue", () => {
     expect(jobs.triggered).toEqual([]);
   });
 
-  test(`answers 400 for more than ${ISSUE_SALARY_CERTIFICATES_MAX} certificates`, async () => {
+  test(`answers 400 for more than ${ISSUE_SALARY_CERTIFICATES_MAX} employees`, async () => {
     const response = await issue({
-      salaryCertificateIds: Array.from({ length: ISSUE_SALARY_CERTIFICATES_MAX + 1 }, () =>
+      employeeIds: Array.from({ length: ISSUE_SALARY_CERTIFICATES_MAX + 1 }, () =>
         crypto.randomUUID(),
       ),
       user: context.owner,
@@ -127,7 +127,7 @@ describe("organization salary certificates issue", () => {
 
   test("queues nothing for a user outside the organization", async () => {
     const response = await issue({
-      salaryCertificateIds: [await seed()],
+      employeeIds: [await seed()],
       user: context.outsider,
     });
 
@@ -139,7 +139,7 @@ describe("organization salary certificates issue", () => {
   test("answers 400 for an invalid organization id", async () => {
     const response = await issue({
       organizationId: "not-a-uuid",
-      salaryCertificateIds: [crypto.randomUUID()],
+      employeeIds: [crypto.randomUUID()],
       user: context.owner,
     });
 

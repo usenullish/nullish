@@ -75,11 +75,14 @@ export const PayPayslipsArgsSchema = z.strictObject({
 
 export const IssueSalaryCertificatesArgsSchema = z.strictObject({
   year: RecordsSchema.Payroll.SalaryCertificatesSchema.SelectSalaryCertificatesSchema.shape.year,
-  salaryCertificateIds: z
-    .array(RecordsSchema.Payroll.SalaryCertificatesSchema.SelectSalaryCertificatesSchema.shape.id)
+  employeeIds: z
+    .array(
+      RecordsSchema.Payroll.SalaryCertificatesSchema.SelectSalaryCertificatesSchema.shape
+        .employeeId,
+    )
     .min(1)
     .max(ISSUE_SALARY_CERTIFICATES_MAX)
     .refine((ids) => new Set(ids).size === ids.length, {
-      message: "Salary certificate ids must be unique",
+      message: "Employee ids must be unique",
     }),
 });
