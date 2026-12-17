@@ -225,6 +225,13 @@ describe("IssuePayslipsWorker", () => {
       db,
       organizationId,
       employmentId,
+      wageTypeId: await wageTypeIdByCode({ db, organizationId, code: "2030" }),
+      unitPrice: 120_000n,
+    });
+    await createWage({
+      db,
+      organizationId,
+      employmentId,
       wageTypeId: await wageTypeIdByCode({ db, organizationId, code: "2050" }),
       unitPrice: 20_000n,
     });
@@ -232,13 +239,13 @@ describe("IssuePayslipsWorker", () => {
 
     await issue();
 
-    expect(await postingsOfAccount("5000")).toEqual(
+    expect(await postingsOfAccount("5005")).toEqual(
       expect.arrayContaining([
-        { debit: 600_000n, credit: 0n },
+        { debit: 120_000n, credit: 0n },
         { debit: 0n, credit: 20_000n },
       ]),
     );
-    expect(await postingsOfAccount("5000")).toHaveLength(2);
+    expect(await postingsOfAccount("5005")).toHaveLength(2);
   });
 
   test("credits the AHV/ALV of the employees, of the employer and the admin costs in one posting", async () => {
