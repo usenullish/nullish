@@ -12,6 +12,7 @@ import { ExportJob } from "./jobs/exports";
 import { DraftPayslipsJob } from "./jobs/draft-payslips";
 import { IssuePayslipsJob } from "./jobs/issue-payslips";
 import { PayPayslipsJob } from "./jobs/pay-payslips";
+import { IssueSalaryCertificatesJob } from "./jobs/issue-salary-certificates";
 import type { TriggeredJob } from "./jobs/_job.triggered";
 import { assertNonNullish } from "@usenullish/nullish-common";
 import { envMailEnabled } from "@usenullish/nullish-env";
@@ -30,6 +31,7 @@ export class TriggeredJobs extends Jobs<TriggeredJobKey, TriggeredJob> implement
         DraftPayslipsJob,
         IssuePayslipsJob,
         PayPayslipsJob,
+        IssueSalaryCertificatesJob,
         ...(envMailEnabled() ? [MailJob] : []),
       ].map(async (Job) => {
         return await Job.start(args);
