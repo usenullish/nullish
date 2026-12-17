@@ -1,0 +1,88 @@
+import { Resource, type ResourceArgs, ResourceProvider } from "./_factories/resource";
+import { isInvalidUuid } from "@usenullish/nullish-common";
+import { ApiSchema, CommonSchema, ErrorCode } from "@usenullish/nullish-schema/server";
+import { defineActionWithRequestBodyRoute } from "./_factories/action-route-config";
+import type { Response200 } from "../types/openapi";
+import { JobsSalaryCertificatesIssueService } from "@usenullish/nullish-engine/payroll";
+import { errorResponse, toApiError } from "../_errors";
+import { withRest } from "../guards/rest";
+import { withPermission } from "../guards/permission";
+
+const actionRoute = defineActionWithRequestBodyRoute({
+  path: "/organizations/{parentId}/payroll/salary-certificates/issue",
+  spec: { tag: "Payroll" },
+  request: {
+    params: {
+      schema: CommonSchema.Params.RouteParentIdParamsSchema,
+    },
+    body: { schema: ApiSchema.SalaryCertificatesIssueJobs.IssueSalaryCertificatesRequestSchema },
+  },
+  response: {
+    body: { schema: ApiSchema.SalaryCertificatesIssueJobs.IssueSalaryCertificatesResponseSchema },
+    description: "Issue of the salary certificates queued",
+  },
+});
+
+type ActionRoute = typeof actionRoute;
+
+@ResourceProvider
+export class SalaryCertificatesIssueJobsHandlers extends Resource {
+  private constructor(args: Omit<ResourceArgs, "paths">) {
+    super({ paths: [actionRoute.path], ...args });
+  }
+
+  static create(args: Omit<ResourceArgs, "paths">): SalaryCertificatesIssueJobsHandlers {
+    return new this(args);
+  }
+
+  override register(): void {
+    this.registerRoute({ route: actionRoute, handler: this.#defineIssue });
+  }
+
+  #defineIssue = withRest<ActionRoute>(
+    withPermission<ActionRoute>(async ({ context, caller }) => {
+      const {
+        req,
+        var: {
+          db: { connection },
+          workers: { jobs },
+        },
+      } = context;
+
+      const parentId = context.req.param("parentId");
+
+      if (isInvalidUuid(parentId)) {
+        return errorResponse({
+          context,
+          error: "Bad Request",
+          code: ErrorCode.VALIDATION,
+          status: 400,
+        });
+      }
+
+      const result = await JobsSalaryCertificatesIssueService.create({
+        db: connection,
+        jobs,
+        userId: caller.userId,
+        organizationId: parentId,
+      }).issue(req.valid("json"));
+
+      if (result.status === "error") {
+        console.error(result.err);
+        return errorResponse({
+          context,
+          ...toApiError({
+            err: result.err,
+            fallback: "Failed to issue the salary certificates",
+          }),
+        });
+      }
+
+      const build = (): Response200<ActionRoute> => {
+        return { status: "queued", ...result.result };
+      };
+
+      return context.json(build(), 200);
+    }),
+  );
+}

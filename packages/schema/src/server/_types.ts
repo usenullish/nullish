@@ -1852,6 +1852,27 @@ interface Api {
       >;
     };
   };
+  SalaryCertificatesIssueJobs: {
+    Server: {
+      IssueSalaryCertificatesResponse: z.input<
+        typeof ApiSchema.SalaryCertificatesIssueJobs.IssueSalaryCertificatesResponseSchema
+      >;
+      IssueSalaryCertificatesJobStateResponse: z.input<
+        typeof ApiSchema.SalaryCertificatesIssueJobs.IssueSalaryCertificatesJobStateResponseSchema
+      >;
+    };
+    Client: {
+      IssueSalaryCertificatesBody: z.infer<
+        typeof ApiSchema.SalaryCertificatesIssueJobs.IssueSalaryCertificatesRequestSchema
+      >;
+      IssueSalaryCertificatesResponse: z.infer<
+        typeof ApiSchema.SalaryCertificatesIssueJobs.IssueSalaryCertificatesResponseSchema
+      >;
+      IssueSalaryCertificatesJobStateResponse: z.infer<
+        typeof ApiSchema.SalaryCertificatesIssueJobs.IssueSalaryCertificatesJobStateResponseSchema
+      >;
+    };
+  };
   MigrationsRun: {
     Server: {
       RunMigrationResponse: z.input<typeof ApiSchema.MigrationsRun.RunMigrationResponseSchema>;
