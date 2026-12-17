@@ -82,6 +82,9 @@ interface Services {
     PayPayslips: {
       Args: z.infer<typeof ServicesSchema.PayrollSchema.PayPayslipsArgsSchema>;
     };
+    IssueSalaryCertificates: {
+      Args: z.infer<typeof ServicesSchema.PayrollSchema.IssueSalaryCertificatesArgsSchema>;
+    };
   };
 }
 
