@@ -1647,6 +1647,7 @@ const I18nWage_typesSchema = z.strictObject({
     box_13_2_1: z.string(),
     box_13_2_2: z.string(),
     box_13_2_3: z.string(),
+    box_13_3: z.string(),
   }),
 });
 
