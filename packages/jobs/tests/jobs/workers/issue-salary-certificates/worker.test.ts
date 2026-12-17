@@ -21,6 +21,11 @@ const db = drizzle({ client });
 const employees = DbSchema.Payroll.Employees.EmployeesSchema;
 const certificates = DbSchema.Payroll.SalaryCertificates.SalaryCertificatesSchema;
 
+interface DraftCertificate {
+  id: string;
+  employeeId: string;
+}
+
 describe("IssueSalaryCertificatesWorker", () => {
   let organizationId: string;
 
@@ -46,7 +51,7 @@ describe("IssueSalaryCertificatesWorker", () => {
     socialInsuranceNumber: string;
     employed?: boolean;
     year?: number;
-  }): Promise<string> => {
+  }): Promise<DraftCertificate> => {
     const employeeId = await createEmployee({ db, organizationId });
 
     await db.update(employees).set({ socialInsuranceNumber }).where(eq(employees.id, employeeId));
@@ -60,10 +65,11 @@ describe("IssueSalaryCertificatesWorker", () => {
       .values({ organizationId, employeeId, year })
       .returning();
     assertNonNullish(row);
-    return row.id;
+    return { id: row.id, employeeId };
   };
 
-  const statuses = async (ids: string[]) => {
+  const statuses = async (selected: DraftCertificate[]) => {
+    const ids = selected.map(({ id }) => id);
     const rows = await db
       .select({ id: certificates.id, status: certificates.status })
       .from(certificates)
@@ -71,10 +77,15 @@ describe("IssueSalaryCertificatesWorker", () => {
     return ids.map((id) => rows.find((row) => row.id === id)?.status);
   };
 
-  const issue = (salaryCertificateIds: string[]) =>
+  const issue = (selected: DraftCertificate[]) =>
     IssueSalaryCertificatesWorker.create({
       db,
-      payload: { userId: TEST_USER_ID, organizationId, year: 2026, salaryCertificateIds },
+      payload: {
+        userId: TEST_USER_ID,
+        organizationId,
+        year: 2026,
+        employeeIds: selected.map(({ employeeId }) => employeeId),
+      },
     }).issue();
 
   test("issues every certificate", async () => {
@@ -114,7 +125,7 @@ describe("IssueSalaryCertificatesWorker", () => {
     await db
       .update(certificates)
       .set({ status: SalaryCertificateStatus.ISSUED })
-      .where(eq(certificates.id, issued));
+      .where(eq(certificates.id, issued.id));
 
     const result = await issue([issued, draft]);
 

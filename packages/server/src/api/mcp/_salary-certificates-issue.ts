@@ -32,7 +32,7 @@ export class McpToolsSalaryCertificatesIssue extends McpTools<SalaryCertificates
     this.registerTool({
       title: "issue_salary_certificates",
       annotations: DESTRUCTIVE_TOOL,
-      description: `Queues the issue of up to ${ISSUE_SALARY_CERTIFICATES_MAX} draft salary certificates of a year of an organization. All of them are issued or none. Returns a job whose state can be followed with get_issue_salary_certificates_job.`,
+      description: `Queues the issue of the draft salary certificates of a year of up to ${ISSUE_SALARY_CERTIFICATES_MAX} employees of an organization. All of them are issued or none. Returns a job whose state can be followed with get_issue_salary_certificates_job.`,
       inputSchema: z.strictObject({
         organizationId: ApiSchema.Organizations.OrganizationSchema.shape.id,
         values: ApiSchema.SalaryCertificatesIssueJobs.IssueSalaryCertificatesRequestSchema,

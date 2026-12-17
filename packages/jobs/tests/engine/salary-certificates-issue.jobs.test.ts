@@ -69,7 +69,7 @@ describe("JobsSalaryCertificatesIssueService", () => {
   }: {
     socialInsuranceNumber: Nullable<string>;
     year?: number;
-  }): Promise<string> => {
+  }): Promise<{ id: string; employeeId: string }> => {
     const employeeId = await createEmployee({ db, organizationId });
 
     await db.update(employees).set({ socialInsuranceNumber }).where(eq(employees.id, employeeId));
@@ -79,7 +79,7 @@ describe("JobsSalaryCertificatesIssueService", () => {
       .values({ organizationId, employeeId, year })
       .returning();
     assertNonNullish(row);
-    return row.id;
+    return { id: row.id, employeeId };
   };
 
   const certificateStatus = async (id: string) => {
@@ -94,30 +94,33 @@ describe("JobsSalaryCertificatesIssueService", () => {
         await draftCertificate({ socialInsuranceNumber: "756.9876.5432.10" }),
       ];
 
-      const result = await service().issue({ year: 2026, salaryCertificateIds: selected });
+      const result = await service().issue({
+        year: 2026,
+        employeeIds: selected.map(({ employeeId }) => employeeId),
+      });
 
       expect(result.status).toBe("success");
 
       const statuses = await waitFor(
-        () => Promise.all(selected.map(certificateStatus)),
+        () => Promise.all(selected.map(({ id }) => certificateStatus(id))),
         (current) => current.every((status) => status === SalaryCertificateStatus.ISSUED),
       );
 
       expect(statuses).toEqual([SalaryCertificateStatus.ISSUED, SalaryCertificateStatus.ISSUED]);
     }, 15000);
 
-    test("issues only the selected certificates", async () => {
+    test("issues only the certificates of the selected employees", async () => {
       const selected = await draftCertificate({ socialInsuranceNumber: "756.1234.5678.97" });
       const other = await draftCertificate({ socialInsuranceNumber: "756.9876.5432.10" });
 
-      await service().issue({ year: 2026, salaryCertificateIds: [selected] });
+      await service().issue({ year: 2026, employeeIds: [selected.employeeId] });
 
       await waitFor(
-        () => certificateStatus(selected),
+        () => certificateStatus(selected.id),
         (status) => status === SalaryCertificateStatus.ISSUED,
       );
 
-      expect(await certificateStatus(other)).toBe(SalaryCertificateStatus.DRAFT);
+      expect(await certificateStatus(other.id)).toBe(SalaryCertificateStatus.DRAFT);
     }, 15000);
 
     test("returns an error Result when a social insurance number is missing", async () => {
@@ -126,7 +129,7 @@ describe("JobsSalaryCertificatesIssueService", () => {
 
       const result = await service().issue({
         year: 2026,
-        salaryCertificateIds: [withNumber, withoutNumber],
+        employeeIds: [withNumber.employeeId, withoutNumber.employeeId],
       });
 
       expect(result.status).toBe("error");
@@ -134,24 +137,24 @@ describe("JobsSalaryCertificatesIssueService", () => {
       expect(result.err instanceof Error && result.err.message).toBe(
         "One or more social insurance numbers are missing",
       );
-      expect(await certificateStatus(withNumber)).toBe(SalaryCertificateStatus.DRAFT);
+      expect(await certificateStatus(withNumber.id)).toBe(SalaryCertificateStatus.DRAFT);
     });
 
-    test("returns an error Result for the same certificate twice", async () => {
+    test("returns an error Result for the same employee twice", async () => {
       const certificate = await draftCertificate({ socialInsuranceNumber: "756.1234.5678.97" });
 
       const result = await service().issue({
         year: 2026,
-        salaryCertificateIds: [certificate, certificate],
+        employeeIds: [certificate.employeeId, certificate.employeeId],
       });
 
       expect(result.status).toBe("error");
     });
 
-    test(`returns an error Result for more than ${ISSUE_SALARY_CERTIFICATES_MAX} certificates`, async () => {
+    test(`returns an error Result for more than ${ISSUE_SALARY_CERTIFICATES_MAX} employees`, async () => {
       const result = await service().issue({
         year: 2026,
-        salaryCertificateIds: Array.from({ length: ISSUE_SALARY_CERTIFICATES_MAX + 1 }, () =>
+        employeeIds: Array.from({ length: ISSUE_SALARY_CERTIFICATES_MAX + 1 }, () =>
           crypto.randomUUID(),
         ),
       });
@@ -168,7 +171,7 @@ describe("JobsSalaryCertificatesIssueService", () => {
 
       const result = await service({ id: otherOrganizationId }).issue({
         year: 2026,
-        salaryCertificateIds: [crypto.randomUUID()],
+        employeeIds: [crypto.randomUUID()],
       });
 
       expect(result.status).toBe("error");
@@ -179,7 +182,7 @@ describe("JobsSalaryCertificatesIssueService", () => {
     test("returns the state of the job of the organization", async () => {
       const certificate = await draftCertificate({ socialInsuranceNumber: "756.1234.5678.97" });
 
-      const started = await service().issue({ year: 2026, salaryCertificateIds: [certificate] });
+      const started = await service().issue({ year: 2026, employeeIds: [certificate.employeeId] });
 
       if (started.status === "error") {
         expect(true).toBeFalse();
@@ -199,13 +202,13 @@ describe("JobsSalaryCertificatesIssueService", () => {
       });
     }, 15000);
 
-    test("returns a failed state when a certificate is not a draft of the year", async () => {
+    test("returns a failed state when an employee has no draft certificate of the year", async () => {
       const certificate = await draftCertificate({
         socialInsuranceNumber: "756.1234.5678.97",
         year: 2025,
       });
 
-      const started = await service().issue({ year: 2026, salaryCertificateIds: [certificate] });
+      const started = await service().issue({ year: 2026, employeeIds: [certificate.employeeId] });
 
       if (started.status === "error") {
         expect(true).toBeFalse();
@@ -220,13 +223,13 @@ describe("JobsSalaryCertificatesIssueService", () => {
       );
 
       expect(state).toMatchObject({ status: "success", result: { status: "failed" } });
-      expect(await certificateStatus(certificate)).toBe(SalaryCertificateStatus.DRAFT);
+      expect(await certificateStatus(certificate.id)).toBe(SalaryCertificateStatus.DRAFT);
     }, 15000);
 
     test("returns an error Result for a job of another organization", async () => {
       const certificate = await draftCertificate({ socialInsuranceNumber: "756.1234.5678.97" });
 
-      const started = await service().issue({ year: 2026, salaryCertificateIds: [certificate] });
+      const started = await service().issue({ year: 2026, employeeIds: [certificate.employeeId] });
 
       if (started.status === "error") {
         expect(true).toBeFalse();
