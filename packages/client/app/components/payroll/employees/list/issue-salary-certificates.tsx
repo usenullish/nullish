@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import {
   startTransition,
   useActionState,
@@ -7,7 +8,6 @@ import {
   useState,
   ViewTransition,
 } from "react";
-import { Check } from "lucide-react";
 import { isNullish, nonNullish, type Nullable, type Option } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { SalaryCertificateStatus } from "@usenullish/nullish-schema/db";
@@ -243,10 +243,10 @@ export const IssueSalaryCertificates = ({
 
               {jobState?.status === "completed" && (
                 <ViewTransition>
-                  <h2 className="flex items-center justify-center gap-2 text-sm font-semibold">
+                  <p className="mx-auto flex max-w-xs items-center gap-2 font-medium">
                     {i18n.salary_certificates.text.issued_selected}
-                    <Check className="size-4" />
-                  </h2>
+                    <Check className="size-4 shrink-0" />
+                  </p>
                 </ViewTransition>
               )}
 
