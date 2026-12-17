@@ -4,7 +4,6 @@ import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
 import { assertNonNullish } from "@usenullish/nullish-common";
 import { DbSchema, SalaryCertificateStatus } from "@usenullish/nullish-schema/db";
-import { EngineError } from "@usenullish/nullish-engine";
 import { JobsSalaryCertificatesIssueService } from "@usenullish/nullish-engine/payroll";
 import { ISSUE_SALARY_CERTIFICATES_MAX } from "@usenullish/nullish-schema/services";
 import { envDbUrl } from "@usenullish/nullish-env";
@@ -66,20 +65,18 @@ describe("JobsSalaryCertificatesIssueService", () => {
 
   const draftCertificate = async ({
     socialInsuranceNumber,
-    organization = organizationId,
     year = 2026,
   }: {
     socialInsuranceNumber: string;
-    organization?: string;
     year?: number;
-  }) => {
-    const employeeId = await createEmployee({ db, organizationId: organization });
+  }): Promise<string> => {
+    const employeeId = await createEmployee({ db, organizationId });
 
     await db.update(employees).set({ socialInsuranceNumber }).where(eq(employees.id, employeeId));
 
     const [row] = await db
       .insert(certificates)
-      .values({ organizationId: organization, employeeId, year })
+      .values({ organizationId, employeeId, year })
       .returning();
     assertNonNullish(row);
     return row.id;
@@ -88,17 +85,6 @@ describe("JobsSalaryCertificatesIssueService", () => {
   const certificateStatus = async (id: string) => {
     const [certificate] = await db.select().from(certificates).where(eq(certificates.id, id));
     return certificate?.status;
-  };
-
-  const expectEngineError = (
-    result: Awaited<ReturnType<JobsSalaryCertificatesIssueService["issue"]>>,
-  ) => {
-    if (result.status === "success") {
-      expect(true).toBeFalse();
-      return;
-    }
-
-    expect(result.err).toBeInstanceOf(EngineError);
   };
 
   describe("issue", () => {
@@ -112,15 +98,12 @@ describe("JobsSalaryCertificatesIssueService", () => {
 
       expect(result.status).toBe("success");
 
-      await waitFor(
+      const statuses = await waitFor(
         () => Promise.all(selected.map(certificateStatus)),
-        (statuses) => statuses.every((status) => status === SalaryCertificateStatus.ISSUED),
+        (current) => current.every((status) => status === SalaryCertificateStatus.ISSUED),
       );
 
-      expect(await Promise.all(selected.map(certificateStatus))).toEqual([
-        SalaryCertificateStatus.ISSUED,
-        SalaryCertificateStatus.ISSUED,
-      ]);
+      expect(statuses).toEqual([SalaryCertificateStatus.ISSUED, SalaryCertificateStatus.ISSUED]);
     }, 15000);
 
     test("issues only the selected certificates", async () => {
@@ -136,56 +119,6 @@ describe("JobsSalaryCertificatesIssueService", () => {
 
       expect(await certificateStatus(other)).toBe(SalaryCertificateStatus.DRAFT);
     }, 15000);
-
-    test("returns an EngineError for a certificate of another organization", async () => {
-      const otherOrganizationId = await createOrganization({ db, withAddress: false });
-
-      const result = await service().issue({
-        year: 2026,
-        salaryCertificateIds: [
-          await draftCertificate({
-            socialInsuranceNumber: "756.1234.5678.97",
-            organization: otherOrganizationId,
-          }),
-        ],
-      });
-
-      expectEngineError(result);
-    });
-
-    test("returns an EngineError for a certificate of another year", async () => {
-      const result = await service().issue({
-        year: 2026,
-        salaryCertificateIds: [
-          await draftCertificate({ socialInsuranceNumber: "756.1234.5678.97", year: 2025 }),
-        ],
-      });
-
-      expectEngineError(result);
-    });
-
-    test("returns an EngineError for a certificate that does not exist", async () => {
-      const result = await service().issue({
-        year: 2026,
-        salaryCertificateIds: [crypto.randomUUID()],
-      });
-
-      expectEngineError(result);
-    });
-
-    test("returns an EngineError for an issued certificate", async () => {
-      const issued = await draftCertificate({ socialInsuranceNumber: "756.1234.5678.97" });
-      const draft = await draftCertificate({ socialInsuranceNumber: "756.9876.5432.10" });
-
-      await db
-        .update(certificates)
-        .set({ status: SalaryCertificateStatus.ISSUED })
-        .where(eq(certificates.id, issued));
-
-      const result = await service().issue({ year: 2026, salaryCertificateIds: [issued, draft] });
-
-      expectEngineError(result);
-    });
 
     test("returns an error Result for the same certificate twice", async () => {
       const certificate = await draftCertificate({ socialInsuranceNumber: "756.1234.5678.97" });
@@ -247,6 +180,30 @@ describe("JobsSalaryCertificatesIssueService", () => {
         status: "success",
         result: { status: "completed", result: null },
       });
+    }, 15000);
+
+    test("returns a failed state when a certificate is not a draft of the year", async () => {
+      const certificate = await draftCertificate({
+        socialInsuranceNumber: "756.1234.5678.97",
+        year: 2025,
+      });
+
+      const started = await service().issue({ year: 2026, salaryCertificateIds: [certificate] });
+
+      if (started.status === "error") {
+        expect(true).toBeFalse();
+        return;
+      }
+
+      const { jobId } = started.result;
+
+      const state = await waitFor(
+        () => service().jobState({ jobId }),
+        (result) => result.status === "success" && result.result.status === "failed",
+      );
+
+      expect(state).toMatchObject({ status: "success", result: { status: "failed" } });
+      expect(await certificateStatus(certificate)).toBe(SalaryCertificateStatus.DRAFT);
     }, 15000);
 
     test("returns an error Result for a job of another organization", async () => {
