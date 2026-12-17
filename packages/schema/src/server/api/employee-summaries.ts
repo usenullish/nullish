@@ -9,6 +9,7 @@ import {
   GetEmployeesFiltersSchema,
 } from "./employees";
 import { PositionResponseSchema } from "./employments+positions";
+import { SalaryCertificateResponseSchema } from "./salary-certificate-summaries";
 
 export const EmploymentResponseSchema = withAuditFieldsCodecs(
   RecordsSchema.Payroll.EmploymentsSchema.SelectEmploymentsSchema,
@@ -21,6 +22,7 @@ export const EmployeeSummarySchema = z.strictObject({
   employee: EmployeeResponseSchema,
   employments: z.array(EmploymentResponseSchema),
   position: PositionResponseSchema.nullable(),
+  certificates: z.array(SalaryCertificateResponseSchema),
 });
 
 export const GetEmployeeSummariesResponseSchema = z.strictObject({
