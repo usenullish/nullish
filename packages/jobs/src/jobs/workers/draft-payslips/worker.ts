@@ -1,3 +1,4 @@
+import { getBaseCurrency } from "@usenullish/nullish-queries";
 import { DbUserContext, type Tx } from "@usenullish/nullish-db";
 import {
   assertArrayAtLeastOne,
@@ -44,7 +45,6 @@ import {
   type InsertPayslipValues,
 } from "./_helpers/payslips";
 import { countThirtyDays, unitPriceProRata } from "./_helpers/thirty-days";
-import { getBaseCurrency } from "./_helpers/organization";
 import {
   type RetireeExemptionContribution,
   splitRetireeExemptionContributions,
