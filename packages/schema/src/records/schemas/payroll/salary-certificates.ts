@@ -32,7 +32,7 @@ export const UpdateSalaryCertificatesSchema = createUpdateSchema(SalaryCertifica
 
 // Ziffern 14 and 15 of the Formular 11 have two lines each
 const refineSalaryCertificateAttributes = {
-  fringeBenefits: z.string().trim().min(1).max(180).nullable(),
+  otherBenefits: z.string().trim().min(1).max(180).nullable(),
   remarks: z.string().trim().min(1).max(180).nullable(),
 };
 
@@ -50,7 +50,7 @@ export const InsertSalaryCertificateAttributesSchema = createInsertSchema(
     ...INSERT_OMIT_FIELDS,
     salaryCertificateId: true,
   })
-  .partial({ fringeBenefits: true, remarks: true });
+  .partial({ otherBenefits: true, remarks: true });
 
 export const UpdateSalaryCertificateAttributesSchema = createUpdateSchema(
   SalaryCertificateAttributesSchema,
