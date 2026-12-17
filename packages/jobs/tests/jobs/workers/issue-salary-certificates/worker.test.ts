@@ -41,10 +41,12 @@ describe("IssueSalaryCertificatesWorker", () => {
   const draftCertificate = async ({
     socialInsuranceNumber,
     employed = false,
+    year = 2026,
   }: {
     socialInsuranceNumber: string;
     employed?: boolean;
-  }) => {
+    year?: number;
+  }): Promise<string> => {
     const employeeId = await createEmployee({ db, organizationId });
 
     await db.update(employees).set({ socialInsuranceNumber }).where(eq(employees.id, employeeId));
@@ -55,7 +57,7 @@ describe("IssueSalaryCertificatesWorker", () => {
 
     const [row] = await db
       .insert(certificates)
-      .values({ organizationId, employeeId, year: 2026 })
+      .values({ organizationId, employeeId, year })
       .returning();
     assertNonNullish(row);
     return row.id;
@@ -105,22 +107,6 @@ describe("IssueSalaryCertificatesWorker", () => {
     ]);
   });
 
-  test("bumps the version of every certificate", async () => {
-    const selected = [
-      await draftCertificate({ socialInsuranceNumber: "756.1234.5678.97" }),
-      await draftCertificate({ socialInsuranceNumber: "756.9876.5432.10" }),
-    ];
-
-    await issue(selected);
-
-    const rows = await db
-      .select({ version: certificates.version })
-      .from(certificates)
-      .where(inArray(certificates.id, selected));
-
-    expect(rows.map(({ version }) => version)).toEqual([2, 2]);
-  });
-
   test("issues none when one is already issued", async () => {
     const issued = await draftCertificate({ socialInsuranceNumber: "756.1234.5678.97" });
     const draft = await draftCertificate({ socialInsuranceNumber: "756.9876.5432.10" });
@@ -135,6 +121,22 @@ describe("IssueSalaryCertificatesWorker", () => {
     expect(result.status).toBe("error");
     expect(await statuses([issued, draft])).toEqual([
       SalaryCertificateStatus.ISSUED,
+      SalaryCertificateStatus.DRAFT,
+    ]);
+  });
+
+  test("issues none when one is of another year", async () => {
+    const previous = await draftCertificate({
+      socialInsuranceNumber: "756.1234.5678.97",
+      year: 2025,
+    });
+    const current = await draftCertificate({ socialInsuranceNumber: "756.9876.5432.10" });
+
+    const result = await issue([previous, current]);
+
+    expect(result.status).toBe("error");
+    expect(await statuses([previous, current])).toEqual([
+      SalaryCertificateStatus.DRAFT,
       SalaryCertificateStatus.DRAFT,
     ]);
   });

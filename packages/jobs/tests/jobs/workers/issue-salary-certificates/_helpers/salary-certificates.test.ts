@@ -64,7 +64,7 @@ describe("salary certificates helpers", () => {
     return row.id;
   };
 
-  const issue = (salaryCertificateIds: [string, ...string[]]) =>
+  const issue = (salaryCertificateIds: string[]) =>
     db.transaction((tx) =>
       issueSalaryCertificates({ tx, organizationId, year: 2026, salaryCertificateIds }),
     );
@@ -99,15 +99,6 @@ describe("salary certificates helpers", () => {
       expect((await issue([issued, draft])).map(({ id }) => id)).toEqual([draft]);
     });
 
-    test("ignores the certificates of another organization", async () => {
-      const other = await draftCertificate({
-        socialInsuranceNumber: "756.1234.5678.97",
-        organization: await createOrganization({ db, withAddress: false }),
-      });
-
-      expect(await issue([other])).toEqual([]);
-    });
-
     test("ignores the certificates of another year", async () => {
       const previous = await draftCertificate({
         socialInsuranceNumber: "756.1234.5678.97",
@@ -115,6 +106,15 @@ describe("salary certificates helpers", () => {
       });
 
       expect(await issue([previous])).toEqual([]);
+    });
+
+    test("ignores the certificates of another organization", async () => {
+      const other = await draftCertificate({
+        socialInsuranceNumber: "756.1234.5678.97",
+        organization: await createOrganization({ db, withAddress: false }),
+      });
+
+      expect(await issue([other])).toEqual([]);
     });
 
     test("throws when the database refuses one", async () => {
