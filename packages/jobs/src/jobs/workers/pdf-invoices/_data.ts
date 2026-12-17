@@ -10,7 +10,7 @@ import type { Composites } from "@usenullish/nullish-schema/composites";
 import { QUANTITY_DECIMALS, RATE_DECIMALS } from "@usenullish/nullish-schema/db";
 import type { Records } from "@usenullish/nullish-schema/records";
 import { type InvoiceTemplateData, InvoiceTemplateDataSchema } from "@usenullish/nullish-templates";
-import { formatTemplateAmount, templateLocale } from "../../../_format";
+import { formatTemplateAmount, templateLocale } from "../_format";
 
 type Invoice = Records["Billing"]["Invoices"]["Select"];
 type LineSummary = Composites["LineSummaries"]["Select"];
