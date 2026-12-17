@@ -2267,10 +2267,14 @@
       "empty": "Keine Lohnausweise.",
       "edit": "Lohnausweis bearbeiten",
       "issue_title": "Lohnausweis {year} ausstellen?",
-      "issue_description": "Danach kann für diese Person keine Lohnabrechnung mehr zu {year} hinzugefügt werden. Diese Aktion kann nicht rückgängig gemacht werden."
+      "issue_description": "Danach kann für diese Person keine Lohnabrechnung mehr zu {year} hinzugefügt werden. Diese Aktion kann nicht rückgängig gemacht werden.",
+      "issue_all_title": "Lohnausweise ausstellen?",
+      "issue_all_description": "Danach kann für diese Personen keine Lohnabrechnung mehr zu diesen Jahren hinzugefügt werden. Diese Aktion kann nicht rückgängig gemacht werden.",
+      "selected_employees": "{count} Mitarbeitende ausgewählt."
     },
     "action": {
-      "issue": "Ausstellen"
+      "issue": "Ausstellen",
+      "issue_all": "Lohnausweise ausstellen"
     },
     "state": {
       "issuing": "Wird ausgestellt…"

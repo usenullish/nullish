@@ -1,4 +1,4 @@
-import { isArrayAtLeastOne } from "@usenullish/nullish-common";
+import { assertArrayAtLeastOne, isArrayAtLeastOne } from "@usenullish/nullish-common";
 import { selectMany, type Tx } from "@usenullish/nullish-db";
 import { DbSchema } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
@@ -10,6 +10,7 @@ type EmployeeSummary = Composites["EmployeeSummaries"]["Select"];
 
 const employmentsTable = DbSchema.Payroll.Employments.EmploymentsSchema;
 const positionsTable = DbSchema.Payroll.Employments.PositionsSchema;
+const certificatesTable = DbSchema.Payroll.SalaryCertificates.SalaryCertificatesSchema;
 
 const listPositionsCoveringToday = async ({
   tx,
@@ -34,20 +35,33 @@ const listPositionsCoveringToday = async ({
 
 const listEmployeeEmployments = async ({
   tx,
-  employees,
+  employeeIds,
 }: {
   tx: Tx;
-  employees: [Employee, ...Employee[]];
+  employeeIds: [Employee["id"], ...Employee["id"][]];
 }) => {
   return await selectMany({
     tx,
     table: employmentsTable,
     schema: RecordsSchema.Payroll.EmploymentsSchema.SelectEmploymentsSchema,
-    where: inArray(
-      employmentsTable.employeeId,
-      employees.map(({ id }) => id),
-    ),
+    where: inArray(employmentsTable.employeeId, employeeIds),
     orderBy: [desc(employmentsTable.startOn)],
+  });
+};
+
+const listEmployeeCertificates = async ({
+  tx,
+  employeeIds,
+}: {
+  tx: Tx;
+  employeeIds: [Employee["id"], ...Employee["id"][]];
+}) => {
+  return await selectMany({
+    tx,
+    table: certificatesTable,
+    schema: RecordsSchema.Payroll.SalaryCertificatesSchema.SelectSalaryCertificatesSchema,
+    where: inArray(certificatesTable.employeeId, employeeIds),
+    orderBy: [desc(certificatesTable.year)],
   });
 };
 
@@ -58,7 +72,14 @@ export const loadEmployeeSummaries = async ({
   tx: Tx;
   employees: [Employee, ...Employee[]];
 }): Promise<EmployeeSummary[]> => {
-  const employments = await listEmployeeEmployments({ tx, employees });
+  const employeeIds = employees.map(({ id }) => id);
+
+  assertArrayAtLeastOne(employeeIds);
+
+  const [employments, certificates] = await Promise.all([
+    listEmployeeEmployments({ tx, employeeIds }),
+    listEmployeeCertificates({ tx, employeeIds }),
+  ]);
 
   const employmentIds = employments.map(({ id }) => id);
 
@@ -76,6 +97,7 @@ export const loadEmployeeSummaries = async ({
         positions.find(({ employmentId }) =>
           employeeEmployments.some(({ id }) => id === employmentId),
         ) ?? null,
+      certificates: certificates.filter(({ employeeId }) => employeeId === employee.id),
     };
   });
 };

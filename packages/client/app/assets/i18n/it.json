@@ -2267,10 +2267,14 @@
       "empty": "Nessun certificato.",
       "edit": "Modifica il certificato",
       "issue_title": "Emettere il certificato {year}?",
-      "issue_description": "In seguito non sarà più possibile aggiungere buste paga al {year} per questa persona. Questa azione è irreversibile."
+      "issue_description": "In seguito non sarà più possibile aggiungere buste paga al {year} per questa persona. Questa azione è irreversibile.",
+      "issue_all_title": "Emettere i certificati?",
+      "issue_all_description": "In seguito non sarà più possibile aggiungere buste paga a questi anni per queste persone. Questa azione è irreversibile.",
+      "selected_employees": "{count} persone selezionate."
     },
     "action": {
-      "issue": "Emetti"
+      "issue": "Emetti",
+      "issue_all": "Emetti i certificati"
     },
     "state": {
       "issuing": "Emissione…"

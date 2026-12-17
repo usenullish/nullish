@@ -22,6 +22,7 @@ const db = drizzle({ client });
 type Employee = Records["Payroll"]["Employees"]["Select"];
 
 const employees = DbSchema.Payroll.Employees.EmployeesSchema;
+const certificates = DbSchema.Payroll.SalaryCertificates.SalaryCertificatesSchema;
 
 const createEmployee = async ({ organizationId }: { organizationId: string }): Promise<string> => {
   const [row] = await db
@@ -93,6 +94,11 @@ describe("payroll/_helpers/employee-summaries", () => {
       endOn: "2024-12-31",
     });
     await createEmployment({ organizationId, employeeId: anneId, startOn: "2026-03-01" });
+
+    await db.insert(certificates).values([
+      { organizationId, employeeId: anneId, year: 2024 },
+      { organizationId, employeeId: anneId, year: 2026 },
+    ]);
   });
 
   afterAll(async () => {
@@ -114,6 +120,19 @@ describe("payroll/_helpers/employee-summaries", () => {
         new Date("2026-03-01"),
         new Date("2024-01-01"),
       ]);
+    });
+
+    test("returns the certificates of the employee, the latest year first", async () => {
+      const [summary] = await load([await employee(anneId)]);
+
+      expect(summary?.certificates.map(({ year }) => year)).toEqual([2026, 2024]);
+    });
+
+    test("does not mix the certificates of several employees", async () => {
+      const [lone, anne] = await load([await employee(loneId), await employee(anneId)]);
+
+      expect(lone?.certificates).toEqual([]);
+      expect(anne?.certificates).toHaveLength(2);
     });
 
     test("does not mix the employments of several employees", async () => {
