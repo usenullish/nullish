@@ -3,6 +3,7 @@ import type { Common } from "@usenullish/nullish-schema/primitives";
 import {
   type Jobs,
   JobsSchema,
+  PdfSalaryCertificatesOutput,
   StoragePath,
   TriggeredJobKey,
 } from "@usenullish/nullish-schema/jobs";
@@ -10,7 +11,9 @@ import type { JobArgs } from "../_types";
 import { PdfSalaryCertificatesWorker } from "./workers/pdf-salary-certificates/worker";
 import { withDbContext } from "../_db";
 import { TriggeredJob } from "./_job.triggered";
-import { MultiPdfGenerator } from "./workers/pdf-salary-certificates/_services/multi-pdf-generator";
+import { PdfZipGenerator } from "./workers/_services/pdf-zip-generator";
+import { PdfGenerator } from "./workers/_services/pdf-generator";
+import { assertArrayAtLeastOne } from "@usenullish/nullish-common";
 import { renderHtmlTemplate } from "@usenullish/nullish-templates";
 import { join } from "node:path";
 
@@ -65,17 +68,26 @@ export class PdfSalaryCertificatesJob extends TriggeredJob<
       })),
     );
 
+    assertArrayAtLeastOne(documents);
+
     const documentId = crypto.randomUUID();
 
-    const generator = await MultiPdfGenerator.create();
-    await generator.render({
-      documents,
-      output: {
-        path: join(StoragePath.SalaryCertificates, payload.organizationId),
-        documentId,
-        format: payload.output,
-      },
-    });
+    const path = join(StoragePath.SalaryCertificates, payload.organizationId);
+
+    if (payload.output === PdfSalaryCertificatesOutput.Joined) {
+      const [document] = documents;
+
+      const generator = await PdfGenerator.create();
+      await generator.render({
+        html: document.html,
+        output: { path, filename: `${documentId}.pdf` },
+      });
+
+      return { documentId };
+    }
+
+    const generator = await PdfZipGenerator.create();
+    await generator.render({ documents, output: { path, filename: `${documentId}.zip` } });
 
     return { documentId };
   }
