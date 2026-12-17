@@ -13,6 +13,7 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0
 const TestJobPayloadSchema = z.strictObject({
   value: z.string(),
   shouldFail: z.boolean().optional(),
+  shouldViolateRule: z.boolean().optional(),
 });
 const TestJobResultSchema = z.strictObject({ processedValue: z.string() });
 type TestJobPayload = z.infer<typeof TestJobPayloadSchema>;
@@ -39,6 +40,12 @@ class TestJob extends TriggeredJob<typeof TestJobPayloadSchema, typeof TestJobRe
 
     if (payload.shouldFail) {
       throw new Error("boom");
+    }
+
+    if (payload.shouldViolateRule) {
+      throw new Error("Failed query: update", {
+        cause: { errno: "R0001", message: "The rule is violated" },
+      });
     }
 
     this.processed.push(payload);
@@ -168,6 +175,28 @@ describe("Job getState", () => {
       expect(state.status).toBe("failed");
       if (state.status !== "failed") return;
       expect(state.reason).toContain("boom");
+    } finally {
+      consoleError.mockRestore();
+    }
+  }, 15000);
+
+  test("returns the message of a rule violation raised by the database as the reason", async () => {
+    const consoleError = spyOn(console, "error").mockImplementation(() => {});
+
+    try {
+      const { jobId } = await job.trigger({
+        payload: { value: "get-state-rule-violation", shouldViolateRule: true },
+      });
+
+      const state = await waitForValue(
+        () => job.getState({ jobId }),
+        (value) => value.status === "failed",
+      );
+
+      expect(state.status).toBe("failed");
+      if (state.status !== "failed") return;
+      expect(state.reason).toBe("The rule is violated");
+      expect(consoleError).toHaveBeenCalled();
     } finally {
       consoleError.mockRestore();
     }
