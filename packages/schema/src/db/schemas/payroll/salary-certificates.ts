@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { PayrollSchema } from "./_schema";
 import { primaryKey } from "../_common";
 import { organizationIdReference } from "../core/organizations";
@@ -5,11 +6,19 @@ import * as pg from "drizzle-orm/pg-core";
 import { auditFields } from "../_audit";
 import { organizationPolicies } from "../_policies";
 import { employeeIdCascadeReference } from "./employees";
-import { SalaryCertificateStatus } from "../../constants/salary-certificates";
+import {
+  SalaryCertificateMarker,
+  SalaryCertificateStatus,
+} from "../../constants/salary-certificates";
 
 export const salaryCertificateStatus = PayrollSchema.enum(
   "salary_certificate_status",
   SalaryCertificateStatus,
+);
+
+export const salaryCertificateMarker = PayrollSchema.enum(
+  "salary_certificate_marker",
+  SalaryCertificateMarker,
 );
 
 /**
@@ -45,13 +54,9 @@ const salaryCertificateIdCascadeReference = () =>
     .notNull();
 
 /**
- * ⚠️ Swiss specific structure because there isn't really any straightforward way around it (unfortunately 😢).
- *
  * What the certificate (Lohnausweis, formular 11) needs beyond the payslips, filled in by hand:
- * - free transport between home and work (Buchstabe F, Rz 9)
- * - canteen meals or lunch vouchers (Buchstabe G, Rz 10)
- * - expenses reimbursed by the standard rules, the cross in front of Ziffer 13.1.1 (Rz 52)
- * - the fringe benefits the employer cannot value (Ziffer 14, Rz 62)
+ * - the markers, see SalaryCertificateMarker
+ * - the other benefits, those the employer cannot value (Ziffer 14, Rz 62)
  * - the remarks (Ziffer 15, Rz 63)
  * @see Wegleitung zum Ausfüllen des Lohnausweises bzw. der Rentenbescheinigung
  */
@@ -61,10 +66,11 @@ export const SalaryCertificateAttributesSchema = PayrollSchema.table(
     id: primaryKey(),
     organizationId: organizationIdReference(),
     salaryCertificateId: salaryCertificateIdCascadeReference(),
-    freeTransport: pg.boolean().notNull().default(false),
-    canteenMeals: pg.boolean().notNull().default(false),
-    standardExpenses: pg.boolean().notNull().default(false),
-    fringeBenefits: pg.text(),
+    markers: salaryCertificateMarker()
+      .array()
+      .notNull()
+      .default(sql`ARRAY[]::payroll.salary_certificate_marker[]`),
+    otherBenefits: pg.text(),
     remarks: pg.text(),
     ...auditFields(),
   },
