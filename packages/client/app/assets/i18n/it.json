@@ -2265,7 +2265,15 @@
     "text": {
       "tab": "Certificati",
       "empty": "Nessun certificato.",
-      "edit": "Modifica il certificato"
+      "edit": "Modifica il certificato",
+      "issue_title": "Emettere il certificato {year}?",
+      "issue_description": "In seguito non sarà più possibile aggiungere buste paga al {year} per questa persona. Questa azione è irreversibile."
+    },
+    "action": {
+      "issue": "Emetti"
+    },
+    "state": {
+      "issuing": "Emissione…"
     },
     "label": {
       "year": "Anno",
@@ -2280,7 +2288,8 @@
       "issued": "Emesso"
     },
     "toast": {
-      "update_error": "Impossibile salvare il certificato."
+      "update_error": "Impossibile salvare il certificato.",
+      "issue_error": "Impossibile emettere il certificato."
     }
   }
 }

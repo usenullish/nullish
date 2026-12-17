@@ -49,3 +49,7 @@ export interface ApiEmploymentsGetByIdArgs {
 export interface ApiSalaryCertificateAttributesGetByIdArgs {
   id: Api["SalaryCertificateAttributes"]["Client"]["SalaryCertificateAttributes"]["id"];
 }
+
+export interface ApiWithSalaryCertificateIdArgs {
+  salaryCertificateId: Api["SalaryCertificateSummaries"]["Client"]["SalaryCertificateSummary"]["certificate"]["id"];
+}

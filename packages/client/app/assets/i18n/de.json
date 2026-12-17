@@ -2265,7 +2265,15 @@
     "text": {
       "tab": "Lohnausweise",
       "empty": "Keine Lohnausweise.",
-      "edit": "Lohnausweis bearbeiten"
+      "edit": "Lohnausweis bearbeiten",
+      "issue_title": "Lohnausweis {year} ausstellen?",
+      "issue_description": "Danach kann für diese Person keine Lohnabrechnung mehr zu {year} hinzugefügt werden. Diese Aktion kann nicht rückgängig gemacht werden."
+    },
+    "action": {
+      "issue": "Ausstellen"
+    },
+    "state": {
+      "issuing": "Wird ausgestellt…"
     },
     "label": {
       "year": "Jahr",
@@ -2280,7 +2288,8 @@
       "issued": "Ausgestellt"
     },
     "toast": {
-      "update_error": "Der Lohnausweis konnte nicht gespeichert werden."
+      "update_error": "Der Lohnausweis konnte nicht gespeichert werden.",
+      "issue_error": "Der Lohnausweis konnte nicht ausgestellt werden."
     }
   }
 }

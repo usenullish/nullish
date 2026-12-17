@@ -2265,7 +2265,15 @@
     "text": {
       "tab": "Certificates",
       "empty": "No certificates.",
-      "edit": "Edit certificate"
+      "edit": "Edit certificate",
+      "issue_title": "Issue the certificate {year}?",
+      "issue_description": "No payslip can be added to {year} for this employee afterwards. This action is irreversible."
+    },
+    "action": {
+      "issue": "Issue"
+    },
+    "state": {
+      "issuing": "Issuing…"
     },
     "label": {
       "year": "Year",
@@ -2280,7 +2288,8 @@
       "issued": "Issued"
     },
     "toast": {
-      "update_error": "The certificate could not be saved."
+      "update_error": "The certificate could not be saved.",
+      "issue_error": "The certificate could not be issued."
     }
   }
 }
