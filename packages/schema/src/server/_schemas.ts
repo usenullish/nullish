@@ -62,6 +62,7 @@ import * as EmployeeSummariesSchema from "./api/employee-summaries";
 import * as InsuranceSummariesSchema from "./api/insurance-summaries";
 import * as SalaryCertificateSummariesSchema from "./api/salary-certificate-summaries";
 import * as SalaryCertificateAttributesSchema from "./api/salary-certificate-attributes";
+import * as SalaryCertificatesIssueSchema from "./api/salary-certificates+issue";
 import * as InsurancesUpdateSchema from "./api/insurances+update";
 import * as WageTypesSchema from "./api/wage-types";
 import * as AccountingSettingsSchema from "./api/accounting+settings";
@@ -157,6 +158,7 @@ const ApiSchema = {
   InsuranceSummaries: InsuranceSummariesSchema,
   SalaryCertificateSummaries: SalaryCertificateSummariesSchema,
   SalaryCertificateAttributes: SalaryCertificateAttributesSchema,
+  SalaryCertificatesIssue: SalaryCertificatesIssueSchema,
   InsurancesUpdate: InsurancesUpdateSchema,
   WageTypes: WageTypesSchema,
   Accounts: AccountsSchema,

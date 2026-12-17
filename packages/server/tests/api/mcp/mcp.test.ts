@@ -137,6 +137,7 @@ const EXPECTED_TOOLS = [
   "list_salary_certificate_summaries",
   "get_salary_certificate_attributes",
   "update_salary_certificate_attributes",
+  "issue_salary_certificate",
   "list_employments",
   "get_employment",
   "create_employment",

@@ -1734,6 +1734,21 @@ interface Api {
       >;
     };
   };
+  SalaryCertificatesIssue: {
+    Server: {
+      IssueSalaryCertificateResponse: z.input<
+        typeof ApiSchema.SalaryCertificatesIssue.IssueSalaryCertificateResponseSchema
+      >;
+    };
+    Client: {
+      IssueSalaryCertificateBody: z.infer<
+        typeof ApiSchema.SalaryCertificatesIssue.IssueSalaryCertificateRequestSchema
+      >;
+      IssueSalaryCertificateResponse: z.infer<
+        typeof ApiSchema.SalaryCertificatesIssue.IssueSalaryCertificateResponseSchema
+      >;
+    };
+  };
   PayslipsPay: {
     Server: {
       PayPayslipResponse: z.input<typeof ApiSchema.PayslipsPay.PayPayslipResponseSchema>;
