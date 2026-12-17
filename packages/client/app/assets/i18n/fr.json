@@ -2265,7 +2265,15 @@
     "text": {
       "tab": "Certificats",
       "empty": "Aucun certificat.",
-      "edit": "Modifier le certificat"
+      "edit": "Modifier le certificat",
+      "issue_title": "Établir le certificat {year} ?",
+      "issue_description": "Aucun décompte ne pourra ensuite être ajouté à {year} pour cette personne. Cette action est irréversible."
+    },
+    "action": {
+      "issue": "Établir"
+    },
+    "state": {
+      "issuing": "Établissement…"
     },
     "label": {
       "year": "Année",
@@ -2280,7 +2288,8 @@
       "issued": "Établi"
     },
     "toast": {
-      "update_error": "Le certificat n'a pas pu être enregistré."
+      "update_error": "Le certificat n'a pas pu être enregistré.",
+      "issue_error": "Le certificat n'a pas pu être établi."
     }
   }
 }

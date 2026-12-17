@@ -1,10 +1,12 @@
+import { useState } from "react";
 import { Link } from "react-router";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { SalaryCertificateStatus } from "@usenullish/nullish-schema/db";
-import { isNullish } from "@usenullish/nullish-common";
+import { nonNullish } from "@usenullish/nullish-common";
 import { DropdownMenuItem } from "~/ui/components/dropdown-menu";
 import { RecordActions } from "~/components/core/record-actions";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
+import { IssueSalaryCertificate } from "~/components/payroll/employees/certificates/issue-salary-certificate";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useOrganization } from "~/context/contexts/organization.context";
 import { useEmployee } from "~/context/contexts/employee.context";
@@ -17,29 +19,40 @@ export const SalaryCertificateActions = ({
   const { i18n } = useI18n();
   const organization = useOrganization();
   const employee = useEmployee();
+  const [issueOpen, setIssueOpen] = useState(false);
 
   return (
     <RecordActions
       record={certificate}
       items={
-        certificate.status === SalaryCertificateStatus.DRAFT &&
-        !isNullish(attributes) && (
+        certificate.status === SalaryCertificateStatus.DRAFT && (
           <WriteGuard>
-            <DropdownMenuItem
-              render={
-                <Link
-                  to={PayrollPath.create({ organizationId: organization.id }).toEmployee({
-                    employeeId: employee.id,
-                    path: `/certificates/${attributes.id}/edit`,
-                  })}
-                />
-              }
-            >
-              {i18n.core.action.edit}
+            {nonNullish(attributes) && (
+              <DropdownMenuItem
+                render={
+                  <Link
+                    to={PayrollPath.create({ organizationId: organization.id }).toEmployee({
+                      employeeId: employee.id,
+                      path: `/certificates/${attributes.id}/edit`,
+                    })}
+                  />
+                }
+              >
+                {i18n.core.action.edit}
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuItem onClick={() => setIssueOpen(true)}>
+              {i18n.salary_certificates.action.issue}
             </DropdownMenuItem>
           </WriteGuard>
         )
       }
-    />
+    >
+      <IssueSalaryCertificate
+        certificate={certificate}
+        open={issueOpen}
+        onOpenChange={setIssueOpen}
+      />
+    </RecordActions>
   );
 };

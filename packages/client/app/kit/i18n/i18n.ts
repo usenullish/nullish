@@ -2026,7 +2026,15 @@ const I18nPayslipsSchema = z.strictObject({
 });
 
 const I18nSalary_certificatesSchema = z.strictObject({
-  text: z.strictObject({ tab: z.string(), empty: z.string(), edit: z.string() }),
+  text: z.strictObject({
+    tab: z.string(),
+    empty: z.string(),
+    edit: z.string(),
+    issue_title: z.string(),
+    issue_description: z.string(),
+  }),
+  action: z.strictObject({ issue: z.string() }),
+  state: z.strictObject({ issuing: z.string() }),
   label: z.strictObject({
     year: z.string(),
     free_transport: z.string(),
@@ -2036,7 +2044,7 @@ const I18nSalary_certificatesSchema = z.strictObject({
     remarks: z.string(),
   }),
   status: z.strictObject({ draft: z.string(), issued: z.string() }),
-  toast: z.strictObject({ update_error: z.string() }),
+  toast: z.strictObject({ update_error: z.string(), issue_error: z.string() }),
 });
 
 export const I18nSchema = z.strictObject({
