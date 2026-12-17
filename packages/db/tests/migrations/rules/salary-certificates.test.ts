@@ -4,7 +4,11 @@ import { and, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { envDbUrl } from "@usenullish/nullish-env";
 import { assertNonNullish } from "@usenullish/nullish-common";
-import { PayslipStatus, SalaryCertificateStatus } from "@usenullish/nullish-schema/db";
+import {
+  PayslipStatus,
+  SalaryCertificateMarker,
+  SalaryCertificateStatus,
+} from "@usenullish/nullish-schema/db";
 import {
   causeMessage,
   createBatch,
@@ -175,10 +179,8 @@ describe("salary certificates", () => {
       await issueJanuary();
 
       expect(await attributesOf((await certificateOf()).id)).toMatchObject({
-        freeTransport: false,
-        canteenMeals: false,
-        standardExpenses: false,
-        fringeBenefits: null,
+        markers: [],
+        otherBenefits: null,
         remarks: null,
       });
     });
@@ -245,16 +247,18 @@ describe("salary certificates", () => {
       ]);
     });
 
-    test("takes over the transport, the meals and the expenses of the previous year", async () => {
+    test("takes over the markers of the previous year", async () => {
       await issueDecember();
       const previous = await certificateOf(2026);
       await db
         .update(salaryCertificateAttributes)
         .set({
-          freeTransport: true,
-          canteenMeals: true,
-          standardExpenses: true,
-          fringeBenefits: "Staff discount",
+          markers: [
+            SalaryCertificateMarker.FREE_TRANSPORT,
+            SalaryCertificateMarker.CANTEEN_MEALS,
+            SalaryCertificateMarker.STANDARD_EXPENSES,
+          ],
+          otherBenefits: "Staff discount",
           remarks: "Part-time",
         })
         .where(eq(salaryCertificateAttributes.salaryCertificateId, previous.id));
@@ -262,10 +266,12 @@ describe("salary certificates", () => {
       await issuePayslip({ startOn: new Date("2027-01-01"), endOn: new Date("2027-01-31") });
 
       expect(await attributesOf((await certificateOf(2027)).id)).toMatchObject({
-        freeTransport: true,
-        canteenMeals: true,
-        standardExpenses: true,
-        fringeBenefits: null,
+        markers: [
+          SalaryCertificateMarker.FREE_TRANSPORT,
+          SalaryCertificateMarker.CANTEEN_MEALS,
+          SalaryCertificateMarker.STANDARD_EXPENSES,
+        ],
+        otherBenefits: null,
         remarks: null,
       });
     });
@@ -284,7 +290,13 @@ describe("salary certificates", () => {
       assertNonNullish(older);
       await db
         .update(salaryCertificateAttributes)
-        .set({ freeTransport: true, canteenMeals: true, standardExpenses: true })
+        .set({
+          markers: [
+            SalaryCertificateMarker.FREE_TRANSPORT,
+            SalaryCertificateMarker.CANTEEN_MEALS,
+            SalaryCertificateMarker.STANDARD_EXPENSES,
+          ],
+        })
         .where(eq(salaryCertificateAttributes.salaryCertificateId, older.id));
 
       await issuePayslip({
@@ -295,11 +307,7 @@ describe("salary certificates", () => {
       const certificate = (await certificatesOf(otherEmployeeId)).find(({ year }) => year === 2026);
       assertNonNullish(certificate);
 
-      expect(await attributesOf(certificate.id)).toMatchObject({
-        freeTransport: false,
-        canteenMeals: false,
-        standardExpenses: false,
-      });
+      expect(await attributesOf(certificate.id)).toMatchObject({ markers: [] });
     });
 
     test("keeps the attributes of the draft when another payslip of the year is issued", async () => {
@@ -307,12 +315,12 @@ describe("salary certificates", () => {
       const { id } = await certificateOf();
       await db
         .update(salaryCertificateAttributes)
-        .set({ freeTransport: true })
+        .set({ markers: [SalaryCertificateMarker.FREE_TRANSPORT] })
         .where(eq(salaryCertificateAttributes.salaryCertificateId, id));
 
       await issueDecember();
 
-      expect((await attributesOf(id)).freeTransport).toBe(true);
+      expect((await attributesOf(id)).markers).toEqual([SalaryCertificateMarker.FREE_TRANSPORT]);
     });
   });
 
