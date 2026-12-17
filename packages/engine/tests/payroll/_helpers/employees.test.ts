@@ -8,6 +8,7 @@ import { CivilStatus, DbSchema, LegalSex } from "@usenullish/nullish-schema/db";
 import {
   buildEmployeesWhere,
   getEmployee,
+  hasCertificateEmployeeWithoutSocialInsuranceNumber,
   listEmployees,
 } from "../../../src/payroll/_helpers/employees";
 import {
@@ -22,6 +23,7 @@ const client = new BunSQL(envDbUrl());
 const db = drizzle({ client });
 
 const employees = DbSchema.Payroll.Employees.EmployeesSchema;
+const certificates = DbSchema.Payroll.SalaryCertificates.SalaryCertificatesSchema;
 
 const createEmployee = async ({
   organizationId,
@@ -195,6 +197,119 @@ describe("payroll/_helpers/employees", () => {
       const result = await list({ organizationId: otherOrganizationId });
 
       expect(result.map(({ firstName }) => firstName)).toEqual(["Marc"]);
+    });
+  });
+
+  describe("hasCertificateEmployeeWithoutSocialInsuranceNumber", () => {
+    const createCertificate = async ({
+      organizationId: id,
+      employeeId,
+    }: {
+      organizationId: string;
+      employeeId: string;
+    }): Promise<string> => {
+      const [row] = await db
+        .insert(certificates)
+        .values({ organizationId: id, employeeId, year: 2026 })
+        .returning();
+      assertNonNullish(row);
+      return row.id;
+    };
+
+    const hasWithout = ({
+      organizationId: id,
+      salaryCertificateIds,
+    }: {
+      organizationId: string;
+      salaryCertificateIds: [string, ...string[]];
+    }) =>
+      db.transaction((tx) =>
+        hasCertificateEmployeeWithoutSocialInsuranceNumber({
+          tx,
+          organizationId: id,
+          salaryCertificateIds,
+        }),
+      );
+
+    test("returns true when an employee of the certificates has no social insurance number", async () => {
+      const id = await createOrganization(db, TEST_USER_ID);
+
+      const withNumber = await createCertificate({
+        organizationId: id,
+        employeeId: await createEmployee({
+          organizationId: id,
+          lastName: "Muster",
+          firstName: "Hans",
+          socialInsuranceNumber: "756.1234.5678.97",
+        }),
+      });
+      const withoutNumber = await createCertificate({
+        organizationId: id,
+        employeeId: await createEmployee({
+          organizationId: id,
+          lastName: "Meier",
+          firstName: "Anna",
+        }),
+      });
+
+      const result = await hasWithout({
+        organizationId: id,
+        salaryCertificateIds: [withNumber, withoutNumber],
+      });
+
+      expect(result).toBeTrue();
+    });
+
+    test("returns false when only employees of certificates that are not selected have none", async () => {
+      const id = await createOrganization(db, TEST_USER_ID);
+
+      const selected = await createCertificate({
+        organizationId: id,
+        employeeId: await createEmployee({
+          organizationId: id,
+          lastName: "Muster",
+          firstName: "Hans",
+          socialInsuranceNumber: "756.1234.5678.97",
+        }),
+      });
+      await createCertificate({
+        organizationId: id,
+        employeeId: await createEmployee({
+          organizationId: id,
+          lastName: "Meier",
+          firstName: "Anna",
+        }),
+      });
+
+      expect(
+        await hasWithout({ organizationId: id, salaryCertificateIds: [selected] }),
+      ).toBeFalse();
+    });
+
+    test("returns false for the employees of another organization", async () => {
+      const id = await createOrganization(db, TEST_USER_ID);
+      const otherId = await createOrganization(db, TEST_USER_ID);
+
+      const certificate = await createCertificate({
+        organizationId: otherId,
+        employeeId: await createEmployee({
+          organizationId: otherId,
+          lastName: "Meier",
+          firstName: "Anna",
+        }),
+      });
+
+      expect(
+        await hasWithout({ organizationId: id, salaryCertificateIds: [certificate] }),
+      ).toBeFalse();
+    });
+
+    test("returns false for unknown certificates", async () => {
+      const id = await createOrganization(db, TEST_USER_ID);
+
+      expect(
+        await hasWithout({ organizationId: id, salaryCertificateIds: [TEST_MISSING_ID] }),
+      ).toBeFalse();
     });
   });
 });
