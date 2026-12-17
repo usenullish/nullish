@@ -141,7 +141,7 @@ describe("payroll/services/salary-certificate.issue", () => {
     });
 
     test("returns an EngineError for an issued certificate", async () => {
-      const certificate = await createCertificate({ socialInsuranceNumber: "756.1234.5678.97" });
+      const certificate = await createCertificate({ socialInsuranceNumber: "756.9876.5432.10" });
 
       const issued = await service({ id: certificate.id }).issue({
         values: { version: certificate.version },
@@ -168,7 +168,7 @@ describe("payroll/services/salary-certificate.issue", () => {
     });
 
     test("returns the refusal of the database for an employee not paid up to the end of the year", async () => {
-      const certificate = await createCertificate({ socialInsuranceNumber: "756.1234.5678.97" });
+      const certificate = await createCertificate({ socialInsuranceNumber: "756.1111.2222.33" });
 
       await insertEmployment({
         db,
@@ -203,7 +203,7 @@ describe("payroll/services/salary-certificate.issue", () => {
     });
 
     test("returns an error on a stale version", async () => {
-      const certificate = await createCertificate({ socialInsuranceNumber: "756.1234.5678.97" });
+      const certificate = await createCertificate({ socialInsuranceNumber: "756.4444.5555.66" });
 
       const result = await service({ id: certificate.id }).issue({
         values: { version: certificate.version + 1 },
@@ -214,7 +214,7 @@ describe("payroll/services/salary-certificate.issue", () => {
     });
 
     test("returns an error to a user outside the organization", async () => {
-      const certificate = await createCertificate({ socialInsuranceNumber: "756.1234.5678.97" });
+      const certificate = await createCertificate({ socialInsuranceNumber: "756.7777.8888.99" });
 
       const result = await service({ id: certificate.id, userId: TEST_OTHER_USER_ID }).issue({
         values: { version: certificate.version },
