@@ -5,8 +5,18 @@ import { asc } from "drizzle-orm";
 import { assertNonNullish, type Nullable } from "@usenullish/nullish-common";
 import { envDbUrl } from "@usenullish/nullish-env";
 import { CivilStatus, DbSchema, LegalSex } from "@usenullish/nullish-schema/db";
-import { buildEmployeesWhere, listEmployees } from "../../../src/payroll/_helpers/employees";
-import { createOrganization, resetDb, seedUsers, TEST_USER_ID } from "../../_test-utils";
+import {
+  buildEmployeesWhere,
+  getEmployee,
+  listEmployees,
+} from "../../../src/payroll/_helpers/employees";
+import {
+  createOrganization,
+  resetDb,
+  seedUsers,
+  TEST_MISSING_ID,
+  TEST_USER_ID,
+} from "../../_test-utils";
 
 const client = new BunSQL(envDbUrl());
 const db = drizzle({ client });
@@ -98,6 +108,29 @@ describe("payroll/_helpers/employees", () => {
   afterAll(async () => {
     await resetDb(db);
     await client.close();
+  });
+
+  describe("getEmployee", () => {
+    test("returns the employee", async () => {
+      const id = await createEmployee({
+        organizationId: await createOrganization(db, TEST_USER_ID),
+        lastName: "Huber",
+        firstName: "Nina",
+        socialInsuranceNumber: "756.9876.5432.10",
+      });
+
+      expect(await db.transaction((tx) => getEmployee({ tx, id }))).toMatchObject({
+        id,
+        lastName: "Huber",
+        socialInsuranceNumber: "756.9876.5432.10",
+      });
+    });
+
+    test("throws for a missing employee", async () => {
+      await expect(
+        db.transaction((tx) => getEmployee({ tx, id: TEST_MISSING_ID })),
+      ).rejects.toThrow();
+    });
   });
 
   describe("buildEmployeesWhere", () => {
