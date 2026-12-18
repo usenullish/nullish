@@ -850,17 +850,6 @@
       "delete_description": "The contribution rate is deleted. This action is irreversible.",
       "contribution_rate": "Contribution rate"
     },
-    "statutory_contribution": {
-      "social_security": "Social security (AHV/IV/EO)",
-      "unemployment_insurance": "Unemployment insurance (ALV)"
-    },
-    "organization_contribution": {
-      "family_allowance": "Family allowances (FAK)",
-      "occupational_accident_insurance": "Occupational accidents (BU)",
-      "non_occupational_accident_insurance": "Non-occupational accidents (NBU)",
-      "sickness_insurance": "Sickness daily allowance (KTG)",
-      "supplementary_accident_insurance": "Supplementary accident insurance (UVGZ)"
-    },
     "payer": {
       "employee": "Employee",
       "employer": "Employer",
@@ -1779,7 +1768,6 @@
       "no_employment": "No employment yet. Add one first, then the insurances.",
       "no_insurances": "No insurance {link} yet.",
       "no_insurances_link": "set up",
-      "pension": "Occupational pension (BVG)",
       "empty": "No insurance yet.",
       "edit_title": "Edit the BVG amount",
       "delete_title": "Delete this BVG amount?",

@@ -329,6 +329,16 @@
       "6040": "Spese di rappresentanza forfettarie",
       "6050": "Spese forfettarie per l'automobile",
       "6070": "Altre spese forfettarie"
+    },
+    "contributions": {
+      "social_security": "Assicurazioni sociali (AVS/AI/IPG)",
+      "unemployment_insurance": "Assicurazione contro la disoccupazione (AD)",
+      "family_allowance": "Assegni familiari (CAF)",
+      "occupational_accident_insurance": "Infortuni professionali (IP)",
+      "non_occupational_accident_insurance": "Infortuni non professionali (INP)",
+      "sickness_insurance": "Indennità giornaliera di malattia (IGM)",
+      "supplementary_accident_insurance": "Assicurazione complementare LAINF (LAINFC)",
+      "occupational_pension": "Previdenza professionale (LPP)"
     }
   }
 }

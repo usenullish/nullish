@@ -765,17 +765,6 @@ const I18nContributionsSchema = z.strictObject({
     delete_description: z.string(),
     contribution_rate: z.string(),
   }),
-  statutory_contribution: z.strictObject({
-    social_security: z.string(),
-    unemployment_insurance: z.string(),
-  }),
-  organization_contribution: z.strictObject({
-    family_allowance: z.string(),
-    occupational_accident_insurance: z.string(),
-    non_occupational_accident_insurance: z.string(),
-    sickness_insurance: z.string(),
-    supplementary_accident_insurance: z.string(),
-  }),
   payer: z.strictObject({
     employee: z.string(),
     employer: z.string(),
@@ -1566,7 +1555,6 @@ const I18nInsurancesSchema = z.strictObject({
     no_employment: z.string(),
     no_insurances: z.string(),
     no_insurances_link: z.string(),
-    pension: z.string(),
     empty: z.string(),
     edit_title: z.string(),
     delete_title: z.string(),

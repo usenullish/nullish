@@ -69,7 +69,7 @@ export const ContributionRateFields = ({
 
   const contributions = Object.values(OrganizationContribution).map((value) => ({
     value,
-    label: i18n.contributions.organization_contribution[value],
+    label: i18n.lexicon.payroll.contributions[value],
   }));
 
   const payers = Object.values(ContributionPayer).map((value) => ({

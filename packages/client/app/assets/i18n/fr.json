@@ -850,17 +850,6 @@
       "delete_description": "Le taux de cotisation est supprimé. Cette action est irréversible.",
       "contribution_rate": "Taux de cotisation"
     },
-    "statutory_contribution": {
-      "social_security": "Assurances sociales (AVS/AI/APG)",
-      "unemployment_insurance": "Assurance chômage (AC)"
-    },
-    "organization_contribution": {
-      "family_allowance": "Allocations familiales (CAF)",
-      "occupational_accident_insurance": "Accidents professionnels (AP)",
-      "non_occupational_accident_insurance": "Accidents non professionnels (ANP)",
-      "sickness_insurance": "Indemnités journalières maladie (IJM)",
-      "supplementary_accident_insurance": "Assurance complémentaire LAA (LAAC)"
-    },
     "payer": {
       "employee": "Employé",
       "employer": "Employeur",
@@ -1779,7 +1768,6 @@
       "no_employment": "Pas encore d'emploi. Ajoute d'abord un emploi, puis les assurances.",
       "no_insurances": "Pas encore d'assurance {link}.",
       "no_insurances_link": "configurée",
-      "pension": "Prévoyance professionnelle (LPP)",
       "empty": "Pas encore d'assurance.",
       "edit_title": "Modifier le montant LPP",
       "delete_title": "Supprimer ce montant LPP ?",

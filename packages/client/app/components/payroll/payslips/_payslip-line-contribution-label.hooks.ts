@@ -19,8 +19,8 @@ export const usePayslipLineContributionLabel = ({
   const wageTypeName = useWageTypeName();
 
   const labels: Record<PayslipContributionType, Record<string, string>> = {
-    [PayslipContributionType.STATUTORY]: i18n.contributions.statutory_contribution,
-    [PayslipContributionType.ORGANIZATION]: i18n.contributions.organization_contribution,
+    [PayslipContributionType.STATUTORY]: i18n.lexicon.payroll.contributions,
+    [PayslipContributionType.ORGANIZATION]: i18n.lexicon.payroll.contributions,
     [PayslipContributionType.INDIVIDUAL]: {},
     [PayslipContributionType.ADMIN_COST]: {},
   };
@@ -28,7 +28,7 @@ export const usePayslipLineContributionLabel = ({
   const fallbacks: Record<PayslipContributionType, string> = {
     [PayslipContributionType.STATUTORY]: "",
     [PayslipContributionType.ORGANIZATION]: "",
-    [PayslipContributionType.INDIVIDUAL]: i18n.insurances.text.pension,
+    [PayslipContributionType.INDIVIDUAL]: i18n.lexicon.payroll.contributions.occupational_pension,
     [PayslipContributionType.ADMIN_COST]: i18n.admin_costs.text.admin_costs,
   };
 

@@ -329,6 +329,16 @@
       "6040": "Lump-sum entertainment expenses",
       "6050": "Lump-sum car expenses",
       "6070": "Other lump-sum expenses"
+    },
+    "contributions": {
+      "social_security": "Social security (AHV/IV/EO)",
+      "unemployment_insurance": "Unemployment insurance (ALV)",
+      "family_allowance": "Family allowances (FAK)",
+      "occupational_accident_insurance": "Occupational accidents (BU)",
+      "non_occupational_accident_insurance": "Non-occupational accidents (NBU)",
+      "sickness_insurance": "Sickness daily allowance (KTG)",
+      "supplementary_accident_insurance": "Supplementary accident insurance (UVGZ)",
+      "occupational_pension": "Occupational pension (BVG)"
     }
   }
 }

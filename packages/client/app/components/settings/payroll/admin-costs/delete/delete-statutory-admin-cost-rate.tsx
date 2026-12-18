@@ -20,7 +20,7 @@ export const DeleteStatutoryAdminCostRate = ({
       delete={() => StatutoryAdminCostRatesService.create().delete({ rateId: rate.id })}
       texts={{
         title: replacePlaceholders(i18n.admin_costs.text.delete_title, {
-          "{name}": i18n.contributions.statutory_contribution[rate.contribution],
+          "{name}": i18n.lexicon.payroll.contributions[rate.contribution],
         }),
         description: i18n.admin_costs.text.delete_description,
         success: i18n.admin_costs.toast.delete_success,

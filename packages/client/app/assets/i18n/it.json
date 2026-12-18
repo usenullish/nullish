@@ -850,17 +850,6 @@
       "delete_description": "L'aliquota di contributo viene eliminata. Questa azione è irreversibile.",
       "contribution_rate": "Aliquota di contributo"
     },
-    "statutory_contribution": {
-      "social_security": "Assicurazioni sociali (AVS/AI/IPG)",
-      "unemployment_insurance": "Assicurazione contro la disoccupazione (AD)"
-    },
-    "organization_contribution": {
-      "family_allowance": "Assegni familiari (CAF)",
-      "occupational_accident_insurance": "Infortuni professionali (IP)",
-      "non_occupational_accident_insurance": "Infortuni non professionali (INP)",
-      "sickness_insurance": "Indennità giornaliera di malattia (IGM)",
-      "supplementary_accident_insurance": "Assicurazione complementare LAINF (LAINFC)"
-    },
     "payer": {
       "employee": "Dipendente",
       "employer": "Datore di lavoro",
@@ -1779,7 +1768,6 @@
       "no_employment": "Ancora nessun impiego. Aggiungine prima uno, poi le assicurazioni.",
       "no_insurances": "Ancora nessuna assicurazione {link}.",
       "no_insurances_link": "configurata",
-      "pension": "Previdenza professionale (LPP)",
       "empty": "Ancora nessuna assicurazione.",
       "edit_title": "Modifica l'importo LPP",
       "delete_title": "Eliminare questo importo LPP?",

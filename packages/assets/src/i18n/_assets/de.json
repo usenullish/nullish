@@ -329,6 +329,16 @@
       "6040": "Pauschale Repräsentationsspesen",
       "6050": "Pauschale Autospesen",
       "6070": "Übrige Pauschalspesen"
+    },
+    "contributions": {
+      "social_security": "Sozialversicherungen (AHV/IV/EO)",
+      "unemployment_insurance": "Arbeitslosenversicherung (ALV)",
+      "family_allowance": "Familienzulagen (FAK)",
+      "occupational_accident_insurance": "Berufsunfall (BU)",
+      "non_occupational_accident_insurance": "Nichtberufsunfall (NBU)",
+      "sickness_insurance": "Krankentaggeld (KTG)",
+      "supplementary_accident_insurance": "UVG-Zusatzversicherung (UVGZ)",
+      "occupational_pension": "Berufliche Vorsorge (BVG)"
     }
   }
 }
