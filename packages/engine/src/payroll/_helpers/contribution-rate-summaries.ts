@@ -63,6 +63,7 @@ export const listContributionRateSummaries = async ({
       legalSex: sql<OrganizationContributionRate["legalSex"]>`${organizationRates.legalSex}::text`,
       payer: organizationRates.payer,
       rate: organizationRates.rate,
+      currency: sql<Nullable<StatutoryContributionRate["currency"]>>`NULL::text`.as("currency"),
       annualMinSalary: organizationRates.annualMinSalary,
       annualMaxSalary: organizationRates.annualMaxSalary,
       retireeAnnualExemption: sql<StatutoryContributionRate["retireeAnnualExemption"]>`NULL::bigint`
@@ -107,6 +108,9 @@ export const listContributionRateSummaries = async ({
       legalSex: sql<OrganizationContributionRate["legalSex"]>`NULL`.as("legal_sex"),
       payer: statutoryRates.payer,
       rate: statutoryRates.rate,
+      currency: sql<Nullable<StatutoryContributionRate["currency"]>>`${statutoryRates.currency}`.as(
+        "currency",
+      ),
       annualMinSalary: sql<OrganizationContributionRate["annualMinSalary"]>`NULL`.as(
         "annual_min_salary",
       ),
@@ -140,6 +144,7 @@ export const listContributionRateSummaries = async ({
       legalSex: sql<OrganizationContributionRate["legalSex"]>`NULL`.as("legal_sex"),
       payer: adminCostRates.payer,
       rate: adminCostRates.rate,
+      currency: sql<Nullable<StatutoryContributionRate["currency"]>>`NULL`.as("currency"),
       annualMinSalary: sql<OrganizationContributionRate["annualMinSalary"]>`NULL`.as(
         "annual_min_salary",
       ),
@@ -191,6 +196,7 @@ const toContributionRateSummary = ({
   organizationId,
   code,
   legalSex,
+  currency,
   annualMinSalary,
   retireeAnnualExemption,
   smallSalaryAnnualLimit,
@@ -203,11 +209,12 @@ const toContributionRateSummary = ({
   organizationId: Nullable<OrganizationContributionRate["organizationId"]>;
   code: OrganizationContributionRate["code"];
   legalSex: OrganizationContributionRate["legalSex"];
+  currency: Nullable<StatutoryContributionRate["currency"]>;
   annualMinSalary: OrganizationContributionRate["annualMinSalary"];
   createdAt: Nullable<OrganizationContributionRate["createdAt"]>;
   updatedAt: Nullable<OrganizationContributionRate["updatedAt"]>;
   version: Nullable<OrganizationContributionRate["version"]>;
-} & Omit<StatutoryContributionRate, "contribution"> & {
+} & Omit<StatutoryContributionRate, "contribution" | "currency"> & {
     contribution: Contribution;
   }): ContributionRateSummary => {
   switch (type) {
@@ -215,7 +222,7 @@ const toContributionRateSummary = ({
       return {
         type,
         rate: RecordsSchema.Payroll.ContributionRatesSchema.SelectStatutoryContributionRatesSchema.parse(
-          { ...rate, retireeAnnualExemption, smallSalaryAnnualLimit },
+          { ...rate, currency, retireeAnnualExemption, smallSalaryAnnualLimit },
         ),
       };
     }

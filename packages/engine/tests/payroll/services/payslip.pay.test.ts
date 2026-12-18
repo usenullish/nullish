@@ -31,6 +31,7 @@ const db = drizzle({ client });
 
 const periods = DbSchema.Ledger.Periods.PeriodsSchema;
 const batches = DbSchema.Payroll.Batches.BatchesSchema;
+const batchExchangeRates = DbSchema.Payroll.BatchExchangeRates.BatchExchangeRatesSchema;
 const employees = DbSchema.Payroll.Employees.EmployeesSchema;
 const positions = DbSchema.Payroll.Employments.PositionsSchema;
 const payslips = DbSchema.Payroll.Payslips.PayslipsSchema;
@@ -125,6 +126,13 @@ describe("payroll/services/payslip.pay", () => {
       .from(positions)
       .where(eq(positions.employmentId, employmentId));
     assertNonNullish(position);
+
+    if (currency !== "CHF") {
+      await db
+        .insert(batchExchangeRates)
+        .values({ organizationId: orgId, batchId: payslipBatchId, currency, exchangeRate })
+        .onConflictDoNothing();
+    }
 
     const [payslip] = await db
       .insert(payslips)

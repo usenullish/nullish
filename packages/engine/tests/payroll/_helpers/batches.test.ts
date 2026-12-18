@@ -35,6 +35,7 @@ const client = new BunSQL(envDbUrl());
 const db = drizzle({ client });
 
 const batches = DbSchema.Payroll.Batches.BatchesSchema;
+const batchExchangeRates = DbSchema.Payroll.BatchExchangeRates.BatchExchangeRatesSchema;
 const employees = DbSchema.Payroll.Employees.EmployeesSchema;
 const wageTypes = DbSchema.Payroll.WageTypes.WageTypesSchema;
 const wages = DbSchema.Payroll.Wages.WagesSchema;
@@ -153,6 +154,13 @@ describe("payroll/_helpers/batches", () => {
       .from(positions)
       .where(eq(positions.employmentId, employmentId));
     assertNonNullish(position);
+
+    if (currency !== "CHF") {
+      await db
+        .insert(batchExchangeRates)
+        .values({ organizationId, batchId, currency, exchangeRate })
+        .onConflictDoNothing();
+    }
 
     const [row] = await db
       .insert(payslips)

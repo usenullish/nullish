@@ -2,7 +2,7 @@ import { assertArrayExactlyOne } from "@usenullish/nullish-common";
 import { selectMany, type Tx, withOrderedInsert } from "@usenullish/nullish-db";
 import { DbSchema } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
-import { eq } from "drizzle-orm";
+import { eq, ne, sql } from "drizzle-orm";
 import type { LockStrength } from "drizzle-orm/pg-core";
 
 type SelectBatch = Records["Payroll"]["Batches"]["Select"];
@@ -44,11 +44,17 @@ export type InsertPayslipOrganizationContributionValues = Omit<
   "id" | "amount" | "createdAt" | "updatedAt" | "version"
 >;
 
+export type InsertBatchExchangeRateValues = Omit<
+  typeof batchExchangeRatesTable.$inferInsert,
+  "id" | "createdAt" | "updatedAt" | "version"
+>;
+
 export type InsertPayslipValues = InsertPayslip & Pick<SelectPayslip, "organizationId">;
 export type InsertPayslipLineValues = InsertPayslipLine &
   Pick<SelectPayslipLine, "organizationId" | "payslipId">;
 
 const batchesTable = DbSchema.Payroll.Batches.BatchesSchema;
+const batchExchangeRatesTable = DbSchema.Payroll.BatchExchangeRates.BatchExchangeRatesSchema;
 const payslipsTable = DbSchema.Payroll.Payslips.PayslipsSchema;
 const payslipLinesTable = DbSchema.Payroll.Payslips.PayslipLinesSchema;
 
@@ -69,6 +75,26 @@ export const getBatch = async ({
 
   const [batch] = batches;
   return batch;
+};
+
+export const upsertBatchExchangeRates = async ({
+  tx,
+  values,
+}: {
+  tx: Tx;
+  values: [InsertBatchExchangeRateValues, ...InsertBatchExchangeRateValues[]];
+}): Promise<void> => {
+  const { batchId, currency, exchangeRate } = batchExchangeRatesTable;
+
+  await tx
+    .insert(batchExchangeRatesTable)
+    .values(values)
+    .onConflictDoUpdate({
+      target: [batchId, currency],
+      set: { exchangeRate: sql`excluded.exchange_rate` },
+      // The database refuses any update once the batch has payslips, even to the same rate
+      setWhere: ne(exchangeRate, sql`excluded.exchange_rate`),
+    });
 };
 
 export const insertPayslips = async ({
