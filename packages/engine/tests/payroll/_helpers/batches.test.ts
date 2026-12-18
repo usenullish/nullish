@@ -420,37 +420,36 @@ describe("payroll/_helpers/batches", () => {
     const list = (batchId: string) =>
       db.transaction((tx) => listBatchExchangeRates({ tx, batchId }));
 
-    test("returns nothing for a batch without payslips", async () => {
-      expect(await list(await insertBatch())).toEqual([]);
+    const insertRate = (rate: { batchId: string; currency: string; exchangeRate: number }) =>
+      db.insert(batchExchangeRates).values({ organizationId, ...rate });
+
+    test("returns nothing for a batch without rates", async () => {
+      const batchId = await insertBatch();
+      await insertPayslip({ batchId });
+
+      expect(await list(batchId)).toEqual([]);
     });
 
-    test("returns the currency and the rate of the payslips once", async () => {
+    test("returns the rates of the batch, with or without payslips in their currency", async () => {
       const batchId = await insertBatch();
       await insertPayslip({ batchId, currency: "EUR", exchangeRate: 0.93 });
-      await insertPayslip({ batchId, currency: "EUR", exchangeRate: 0.93 });
-      await insertPayslip({ batchId });
+      await insertRate({ batchId, currency: "USD", exchangeRate: 0.8 });
 
       const rates = await list(batchId);
 
       expect(rates.toSorted((a, b) => a.currency.localeCompare(b.currency))).toEqual([
-        { currency: "CHF", exchangeRate: 1 },
         { currency: "EUR", exchangeRate: 0.93 },
+        { currency: "USD", exchangeRate: 0.8 },
       ]);
     });
 
-    test("skips the payslips of another batch", async () => {
+    test("skips the rates of another batch", async () => {
       const batchId = await insertBatch();
       const aprilId = await insertBatch({
         startOn: new Date("2026-04-01"),
         endOn: new Date("2026-04-30"),
       });
-      await insertPayslip({
-        batchId: aprilId,
-        startOn: new Date("2026-04-01"),
-        endOn: new Date("2026-04-30"),
-        currency: "USD",
-        exchangeRate: 0.88,
-      });
+      await insertRate({ batchId: aprilId, currency: "USD", exchangeRate: 0.88 });
 
       expect(await list(batchId)).toEqual([]);
     });

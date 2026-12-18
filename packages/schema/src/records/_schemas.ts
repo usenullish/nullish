@@ -49,6 +49,7 @@ import * as EmployeeBankRelationsSchema from "./schemas/payroll/bank-relations";
 import * as WageTypesSchema from "./schemas/payroll/wage-types";
 import * as WagesSchema from "./schemas/payroll/wages";
 import * as BatchesSchema from "./schemas/payroll/batches";
+import * as BatchExchangeRatesSchema from "./schemas/payroll/batch-exchange-rates";
 import * as PayslipsSchema from "./schemas/payroll/payslips";
 import * as BatchJournalSchema from "./schemas/payroll/batch-journal";
 import * as PayslipJournalSchema from "./schemas/payroll/payslip-journal";
@@ -139,6 +140,7 @@ const RecordsSchema = {
     IndividualContributionAmountsSchema,
     WorkingSchedulesSchema,
     BatchesSchema,
+    BatchExchangeRatesSchema,
     PayslipsSchema,
     PayslipAggregatesSchema,
     BatchJournalSchema,
