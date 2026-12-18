@@ -9,7 +9,7 @@ type Account = Api["Accounts"]["Client"]["Account"];
 const useAccountTranslation = (): ((code: Account["code"]) => Option<string>) => {
   const { i18n } = useI18n();
 
-  const translations = useMemo(() => new Map(Object.entries(i18n.accounts.names)), [i18n]);
+  const translations = useMemo(() => new Map(Object.entries(i18n.lexicon.ledger.accounts)), [i18n]);
 
   return useCallback((code) => translations.get(code), [translations]);
 };
