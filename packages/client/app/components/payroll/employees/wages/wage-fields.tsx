@@ -1,4 +1,5 @@
-import { useId } from "react";
+import { useId, useState } from "react";
+import { Plus } from "lucide-react";
 import {
   convertStringToUlps,
   isNullish,
@@ -7,6 +8,7 @@ import {
 } from "@usenullish/nullish-common";
 import { SalaryCertificateBox, WageRecurrence } from "@usenullish/nullish-schema/db";
 import type { Api } from "@usenullish/nullish-schema/server";
+import { Button } from "~/ui/components/button";
 import { Field, FieldGroup, FieldLabel } from "~/ui/components/field";
 import { Input } from "~/ui/components/input";
 import { WageTypeCombobox } from "~/components/settings/payroll/wage-types/combobox/wage-type-combobox";
@@ -176,30 +178,15 @@ export const WageFields = ({
   const { i18n } = useI18n();
   const id = useId();
 
+  const [withQuantity, setWithQuantity] = useState(Number(values.quantity) !== 1);
+
   const fieldId = (name: string) => `${id}-${name}`;
 
   return (
     <FieldGroup>
       {!isNullish(decimals) && <input type="hidden" name="decimals" value={decimals} />}
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <Field>
-          <FieldLabel htmlFor={fieldId("quantity")}>
-            {i18n.wages.label.quantity} <span aria-hidden="true">*</span>
-          </FieldLabel>
-          <Input
-            id={fieldId("quantity")}
-            name="quantity"
-            type="number"
-            className={NO_SPIN_BUTTON_CLASS}
-            step="0.001"
-            min="0"
-            value={values.quantity}
-            onChange={({ target: { value } }) => setValues({ ...values, quantity: value })}
-            required
-          />
-        </Field>
-
+      <div className="grid grid-cols-2 gap-4">
         <Field>
           <FieldLabel htmlFor={fieldId("unitPrice")}>
             {i18n.wages.label.unit_price} <span aria-hidden="true">*</span>
@@ -229,6 +216,33 @@ export const WageFields = ({
           />
         </Field>
       </div>
+
+      {withQuantity ? (
+        <Field className="animate-in duration-300 fade-in slide-in-from-top-1">
+          <FieldLabel htmlFor={fieldId("quantity")}>
+            {i18n.wages.label.quantity} <span aria-hidden="true">*</span>
+          </FieldLabel>
+          <Input
+            id={fieldId("quantity")}
+            name="quantity"
+            type="number"
+            className={NO_SPIN_BUTTON_CLASS}
+            step="0.001"
+            min="0"
+            value={values.quantity}
+            onChange={({ target: { value } }) => setValues({ ...values, quantity: value })}
+            required
+          />
+        </Field>
+      ) : (
+        <div>
+          <input type="hidden" name="quantity" value={values.quantity} />
+          <Button type="button" variant="outline" onClick={() => setWithQuantity(true)}>
+            <Plus />
+            {i18n.wages.action.add_quantity}
+          </Button>
+        </div>
+      )}
     </FieldGroup>
   );
 };

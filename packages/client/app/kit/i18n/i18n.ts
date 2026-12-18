@@ -1537,7 +1537,7 @@ const I18nWagesSchema = z.strictObject({
     paid_from: z.string(),
     paid_between: z.string(),
   }),
-  action: z.strictObject({ add: z.string() }),
+  action: z.strictObject({ add: z.string(), add_quantity: z.string() }),
   state: z.strictObject({ adding: z.string() }),
   label: z.strictObject({
     wage_type: z.string(),
