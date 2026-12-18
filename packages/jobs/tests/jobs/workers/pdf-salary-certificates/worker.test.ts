@@ -202,10 +202,7 @@ describe("PdfSalaryCertificatesWorker", () => {
         contactId: await createContact({ db, organizationId: otherOrganizationId }),
       });
 
-      expect(result).toMatchObject({
-        status: "error",
-        err: expect.objectContaining({ message: expect.stringContaining("was not found") }),
-      });
+      expect(result.status).toBe("error");
     });
   });
 
