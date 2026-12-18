@@ -13,6 +13,7 @@ import {
   CivilStatus,
   LegalSex,
   WorkingTime,
+  ContactType,
   ContributionPayer,
   ContributionPeriodicity,
   IndividualContribution,
@@ -563,6 +564,29 @@ export const createPayslip = async ({
       endOn,
       currency,
       exchangeRate,
+    })
+    .returning();
+  assertNonNullish(row);
+  return row.id;
+};
+
+export const createContact = async ({
+  db,
+  organizationId,
+  phone = "+41440000000",
+}: {
+  db: TestDb;
+  organizationId: string;
+  phone?: Nullable<string>;
+}): Promise<string> => {
+  const [row] = await db
+    .insert(DbSchema.Core.Contacts.OrganizationContactsSchema)
+    .values({
+      organizationId,
+      type: ContactType.PAYROLL,
+      lastName: "Meier",
+      firstName: "Petra",
+      phone,
     })
     .returning();
   assertNonNullish(row);

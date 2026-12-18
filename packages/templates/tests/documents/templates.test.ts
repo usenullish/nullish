@@ -202,6 +202,7 @@ const toSalaryCertificatesData = (
         country: null,
         phone: null,
       },
+      contact: { firstName: "Petra", lastName: "Meier", phone: "+41440000000" },
       certificates,
     },
   });

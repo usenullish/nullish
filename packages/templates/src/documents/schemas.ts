@@ -97,6 +97,7 @@ export type InvoiceTemplateData = z.infer<typeof InvoiceTemplateDataSchema>;
 
 const { SelectEmployeesSchema } = RecordsSchema.Payroll.EmployeesSchema;
 const { SelectSalaryCertificatesSchema } = RecordsSchema.Payroll.SalaryCertificatesSchema;
+const { SelectOrganizationContactsSchema } = RecordsSchema.Core.OrganizationContactsSchema;
 
 const SalaryCertificateBoxesSchema = z.strictObject(
   Object.fromEntries(
@@ -182,6 +183,12 @@ export const SalaryCertificateTemplateDataSchema = z.strictObject({
       ),
       ...InsertOrganizationsSchema.pick({ ...ADDRESS_FIELDS, phone: true }).shape,
       country: CountrySchema,
+    }),
+    contact: z.strictObject({
+      ...SelectOrganizationContactsSchema.pick({ firstName: true, lastName: true }).shape,
+      phone: SelectOrganizationContactsSchema.shape.phone
+        .unwrap()
+        .describe("Phone number of the person responsible for the salary certificates"),
     }),
     certificates: z
       .array(SalaryCertificateSchema)
