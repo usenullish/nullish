@@ -1,9 +1,10 @@
 import type { Tx } from "@usenullish/nullish-db";
 import { DbSchema, PayslipStatus } from "@usenullish/nullish-schema/db";
 import { RecordsSchema } from "@usenullish/nullish-schema/records";
-import { and, eq, gte, inArray, lt, ne, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, lt, ne, sql, type SQLWrapper } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import * as z from "zod";
+import { convertBetweenCurrencies } from "./_currency";
 import type { PayslipIds, PayslipOrganizationContribution } from "./drafts";
 import { sumLines } from "./lines";
 import { isOrganizationContributionWageType } from "./organization-contributions";
@@ -25,6 +26,8 @@ export type IssuedOrganizationContribution = z.infer<typeof IssuedOrganizationCo
 
 type Amount = PayslipOrganizationContribution["base"];
 
+const currenciesTable = DbSchema.Core.Currencies.CurrenciesSchema;
+const draftCurrenciesTable = alias(currenciesTable, "draft_currencies");
 const payslipsTable = DbSchema.Payroll.Payslips.PayslipsSchema;
 const draftsTable = alias(payslipsTable, "drafts");
 const payslipLinesTable = DbSchema.Payroll.Payslips.PayslipLinesSchema;
@@ -59,6 +62,8 @@ export const listIssuedOrganizationContributions = async ({
       employmentId: payslipsTable.employmentId,
       startOn: payslipsTable.startOn,
       endOn: payslipsTable.endOn,
+      currency: payslipsTable.currency,
+      exchangeRate: payslipsTable.exchangeRate,
       contribution: organizationContributionRatesTable.contribution,
       code: organizationContributionRatesTable.code,
       lines: sumLines().as("lines"),
@@ -94,14 +99,26 @@ export const listIssuedOrganizationContributions = async ({
     .groupBy(payslipsTable.id, organizationContributionRatesTable.id)
     .as("issued_contributions");
 
+  const convertAmount = (amount: SQLWrapper) =>
+    convertBetweenCurrencies({
+      amount,
+      from: {
+        exchangeRate: issuedContributions.exchangeRate,
+        decimals: currenciesTable.decimals,
+      },
+      to: { exchangeRate: draftsTable.exchangeRate, decimals: draftCurrenciesTable.decimals },
+    });
+
   const rows = await tx
     .select({
       payslipId: draftsTable.id,
       contribution: issuedContributions.contribution,
       code: issuedContributions.code,
       bases: {
-        lines: sql`sum(${issuedContributions.lines})`.mapWith(payslipLinesTable.amount),
-        contribution: sql`sum(${issuedContributions.base})`.mapWith(
+        lines: sql`sum(${convertAmount(issuedContributions.lines)})`.mapWith(
+          payslipLinesTable.amount,
+        ),
+        contribution: sql`sum(${convertAmount(issuedContributions.base)})`.mapWith(
           organizationContributionsTable.base,
         ),
       },
@@ -115,6 +132,8 @@ export const listIssuedOrganizationContributions = async ({
         lt(issuedContributions.endOn, draftsTable.startOn),
       ),
     )
+    .innerJoin(currenciesTable, eq(currenciesTable.code, issuedContributions.currency))
+    .innerJoin(draftCurrenciesTable, eq(draftCurrenciesTable.code, draftsTable.currency))
     .where(inArray(draftsTable.id, payslipIds))
     .groupBy(draftsTable.id, issuedContributions.contribution, issuedContributions.code);
 

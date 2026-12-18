@@ -88,7 +88,7 @@ export class RetireeExemptionService {
       (sum, issued) => sum + issued.bases.lines,
       salary,
     );
-    const cumulatedExemption = (annualExemption / 12n) * BigInt(months);
+    const cumulatedExemption = (annualExemption * BigInt(months)) / 12n;
     const cumulatedBase =
       cumulatedSalary > cumulatedExemption ? cumulatedSalary - cumulatedExemption : 0n;
 

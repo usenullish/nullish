@@ -1,4 +1,4 @@
-import { startTransition, useCallback, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router";
 import { Plus } from "lucide-react";
 import type { Api } from "@usenullish/nullish-schema/server";
@@ -7,7 +7,9 @@ import { useOrganization } from "~/context/contexts/organization.context";
 import { useCanWrite } from "~/context/hooks/memberships.hooks";
 import { Pagination } from "~/components/core/pagination";
 import { BatchTotals } from "~/components/payroll/payslips/batch-totals";
+import { usePayslipsSelection } from "~/components/payroll/payslips/_payslips-selection.hooks";
 import { PayslipsTable } from "~/components/payroll/payslips/payslips-table";
+import { CarryOverPayslips } from "~/components/payroll/payslips/carry-over-payslips";
 import { PayPayslips } from "~/components/payroll/payslips/pay/pay-payslips";
 import { Badge } from "~/ui/components/badge";
 import { Button } from "~/ui/components/button";
@@ -32,42 +34,25 @@ export const BatchPayslips = ({
   const organization = useOrganization();
   const canWrite = useCanWrite({ organizationId: organization.id });
 
-  const [selection, setSelection] = useState<
-    ReadonlyMap<PayslipSummary["payslip"]["id"], PayslipSummary>
-  >(() => new Map());
-  const [payOpen, setPayOpen] = useState(false);
-
-  const onPaid = useCallback(() => startTransition(() => setSelection(new Map())), []);
-
   const { batch } = batchSummary;
 
+  const selectableStatus =
+    batch.status === BatchStatus.DRAFT ? PayslipStatus.DRAFT : PayslipStatus.ISSUED;
+
+  const { selection, clear, toggle, toggleAll } = usePayslipsSelection({
+    payslipSummaries,
+    status: selectableStatus,
+  });
+  const [payOpen, setPayOpen] = useState(false);
+  const [selectingCarryOver, setSelectingCarryOver] = useState(false);
+  const [carryOverOpen, setCarryOverOpen] = useState(false);
+
+  const endCarryOver = () => {
+    clear();
+    setSelectingCarryOver(false);
+  };
+
   const path = PayrollPath.create({ organizationId: organization.id });
-
-  const toggle = (summary: PayslipSummary) =>
-    startTransition(() =>
-      setSelection((current) => {
-        const next = new Map(current);
-        if (next.has(summary.payslip.id)) {
-          next.delete(summary.payslip.id);
-        } else {
-          next.set(summary.payslip.id, summary);
-        }
-        return next;
-      }),
-    );
-
-  const toggleAll = (checked: boolean) =>
-    startTransition(() =>
-      setSelection((current) => {
-        const next = new Map(current);
-        payslipSummaries
-          .filter(({ payslip }) => payslip.status === PayslipStatus.ISSUED)
-          .forEach((summary) =>
-            checked ? next.set(summary.payslip.id, summary) : next.delete(summary.payslip.id),
-          );
-        return next;
-      }),
-    );
 
   return (
     <div className="flex flex-col gap-4">
@@ -79,7 +64,20 @@ export const BatchPayslips = ({
           </Badge>
         </div>
 
-        {batch.status === BatchStatus.DRAFT && (
+        {batch.status === BatchStatus.DRAFT && selectingCarryOver && (
+          <WriteGuard>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button disabled={selection.size === 0} onClick={() => setCarryOverOpen(true)}>
+                {i18n.core.action.continue}
+              </Button>
+              <Button variant="outline" onClick={endCarryOver}>
+                {i18n.core.action.cancel}
+              </Button>
+            </div>
+          </WriteGuard>
+        )}
+
+        {batch.status === BatchStatus.DRAFT && !selectingCarryOver && (
           <WriteGuard>
             <div className="flex flex-wrap items-center gap-2">
               {batchSummary.payslips.drafts > 0 && (
@@ -98,6 +96,11 @@ export const BatchPayslips = ({
                 <Plus />
                 {i18n.payslips.action.add_missing_payslips}
               </Button>
+              {batchSummary.payslips.drafts > 0 && (
+                <Button variant="secondary" onClick={() => setSelectingCarryOver(true)}>
+                  {i18n.payslips.action.carry_over}
+                </Button>
+              )}
             </div>
           </WriteGuard>
         )}
@@ -111,7 +114,12 @@ export const BatchPayslips = ({
 
       <PayslipsTable
         payslipSummaries={payslipSummaries}
-        selectable={canWrite && batch.status === BatchStatus.ISSUED}
+        selectableStatus={selectableStatus}
+        selectable={
+          canWrite &&
+          (batch.status === BatchStatus.ISSUED ||
+            (batch.status === BatchStatus.DRAFT && selectingCarryOver))
+        }
         selection={selection}
         onToggle={toggle}
         onToggleAll={toggleAll}
@@ -127,7 +135,15 @@ export const BatchPayslips = ({
         bankRelations={bankRelations}
         open={payOpen}
         onOpenChange={setPayOpen}
-        onPaid={onPaid}
+        onPaid={clear}
+      />
+
+      <CarryOverPayslips
+        batch={batch}
+        payslipIds={[...selection.keys()]}
+        open={carryOverOpen}
+        onOpenChange={setCarryOverOpen}
+        onCarriedOver={endCarryOver}
       />
     </div>
   );

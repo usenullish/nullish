@@ -155,6 +155,7 @@ describe("payroll/_helpers/contribution-rate-summaries", () => {
         endOn: null,
         payer: ContributionPayer.EMPLOYEE_AND_EMPLOYER,
         rate: 5.3,
+        currency: "CHF",
         annualMaxSalary: null,
         retireeAnnualExemption: 1680000n,
         smallSalaryAnnualLimit: 250000n,
@@ -288,6 +289,7 @@ describe("payroll/_helpers/contribution-rate-summaries", () => {
         endOn: new Date("2020-12-31"),
         payer: ContributionPayer.EMPLOYEE_AND_EMPLOYER,
         rate: 5.125,
+        currency: "CHF",
       });
 
       const all = await list({ filters: undefined, orderBy: byContribution, pagination });

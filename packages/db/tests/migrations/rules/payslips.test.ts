@@ -19,6 +19,7 @@ import {
 } from "@usenullish/nullish-schema/db";
 import {
   accountingSettings,
+  batchExchangeRates,
   accountingSettingsRow,
   causeMessage,
   organizationContributionRates,
@@ -1341,7 +1342,11 @@ describe("payslips", () => {
     });
 
     test("accepts changing the currency of a draft without lines or contributions", async () => {
-      const payslipId = await createPayslip(db, organizationId, employmentId);
+      const batchId = await createBatch(db, organizationId);
+      const payslipId = await createPayslip(db, organizationId, employmentId, { batchId });
+      await db
+        .insert(batchExchangeRates)
+        .values({ organizationId, batchId, currency: "EUR", exchangeRate: 0.93 });
 
       const [row] = await db
         .update(payslips)

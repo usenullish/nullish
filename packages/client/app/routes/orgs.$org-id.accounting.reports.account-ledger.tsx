@@ -1,18 +1,15 @@
 import type { Route } from "./+types/orgs.$org-id.accounting.reports.account-ledger";
 import { isNullish, nonNullish } from "@usenullish/nullish-common";
-import { ApiSchema } from "@usenullish/nullish-schema/server";
 import { AccountLedgerAccounts } from "~/components/reports/account-ledger-accounts";
 import { AccountLedgerTable } from "~/components/reports/account-ledger-table";
 import { ReportPeriodSelect } from "~/components/reports/report-period";
 import { Pagination } from "~/components/core/pagination";
-import { FilterDate, FilterText, ListFilters } from "~/components/core/list-filters";
 import { useAccountingSettings } from "~/context/contexts/accounting-settings.context";
 import { useAccountsUi } from "~/kit/data/accounts.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { loadAccountLedgerData } from "~/context/loaders/account-ledger.loader.server";
 import { PERIOD_ID_KEY } from "~/context/constants/periods.constants";
-
-const LEDGER_PARAMS = ApiSchema.AccountLedger.GetAccountLedgerQuerySchema.keyof().options;
+import { AccountLedgerFilters } from "~/components/reports/account-ledger-filters";
 
 export const loader = async (args: Route.LoaderArgs) => {
   return await loadAccountLedgerData(args);
@@ -43,14 +40,7 @@ const AccountLedgerPage = ({ loaderData }: Route.ComponentProps) => {
       <div className="flex flex-wrap items-center gap-2">
         <ReportPeriodSelect periods={periods} period={period} name={PERIOD_ID_KEY} />
 
-        {nonNullish(current) && (
-          <ListFilters keep={LEDGER_PARAMS}>
-            <FilterText name="number" label={i18n.core.label.number} numeric />
-            <FilterDate name="validOnFrom" label={i18n.journal.label.valid_from} />
-            <FilterDate name="validOnTo" label={i18n.journal.label.valid_to} />
-            <FilterText name="reference" label={i18n.core.label.reference} />
-          </ListFilters>
-        )}
+        {nonNullish(current) && <AccountLedgerFilters />}
       </div>
 
       {isNullish(current) ? (

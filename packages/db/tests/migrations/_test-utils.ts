@@ -86,6 +86,7 @@ export const payslipStatutoryAdminCosts =
 export const individualContributionAmounts =
   DbSchema.Payroll.IndividualContributionAmounts.IndividualContributionAmountsSchema;
 export const batches = DbSchema.Payroll.Batches.BatchesSchema;
+export const batchExchangeRates = DbSchema.Payroll.BatchExchangeRates.BatchExchangeRatesSchema;
 export const payslips = DbSchema.Payroll.Payslips.PayslipsSchema;
 export const batchJournalEntries = DbSchema.Payroll.BatchJournal.BatchJournalEntriesSchema;
 export const payslipJournalEntries = DbSchema.Payroll.PayslipJournal.PayslipJournalEntriesSchema;
@@ -760,16 +761,25 @@ export const createPayslip = async (
 ): Promise<string> => {
   const { id: positionId } = await positionOf(db, employmentId);
 
+  const payslipBatchId =
+    batchId ??
+    (await createBatch(db, organizationId, {
+      startOn: new Date(Date.UTC(startOn.getUTCFullYear(), startOn.getUTCMonth(), 1)),
+      endOn: new Date(Date.UTC(startOn.getUTCFullYear(), startOn.getUTCMonth() + 1, 0)),
+    }));
+
+  if (currency !== "CHF" && exchangeRate > 0) {
+    await db
+      .insert(batchExchangeRates)
+      .values({ organizationId, batchId: payslipBatchId, currency, exchangeRate })
+      .onConflictDoNothing();
+  }
+
   const [row] = await db
     .insert(payslips)
     .values({
       organizationId,
-      batchId:
-        batchId ??
-        (await createBatch(db, organizationId, {
-          startOn: new Date(Date.UTC(startOn.getUTCFullYear(), startOn.getUTCMonth(), 1)),
-          endOn: new Date(Date.UTC(startOn.getUTCFullYear(), startOn.getUTCMonth() + 1, 0)),
-        })),
+      batchId: payslipBatchId,
       employmentId,
       positionId,
       startOn,

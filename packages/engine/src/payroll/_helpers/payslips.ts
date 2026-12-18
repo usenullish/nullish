@@ -1,6 +1,7 @@
 import {
   assertArrayAtMostOne,
   assertArrayExactlyOne,
+  assertNonNullish,
   type Option,
 } from "@usenullish/nullish-common";
 import { type SelectManyFilterArgs, selectMany, type Tx, updateMany } from "@usenullish/nullish-db";
@@ -44,22 +45,6 @@ export const listPayslips = async ({
     schema: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema,
     where: eq(payslipsTable.batchId, batchId),
     ...queryArgs,
-  });
-
-export const listPayslipsByIds = async ({
-  tx,
-  batchId,
-  ids,
-}: {
-  tx: Tx;
-  batchId: Payslip["batchId"];
-  ids: [Payslip["id"], ...Payslip["id"][]];
-}): Promise<Payslip[]> =>
-  await selectMany({
-    tx,
-    table: payslipsTable,
-    schema: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema,
-    where: and(eq(payslipsTable.batchId, batchId), inArray(payslipsTable.id, ids)),
   });
 
 export const listPayslipsByBankRelations = async ({
@@ -143,4 +128,33 @@ export const updatePayslip = async ({
 
   const [payslip] = payslips;
   return payslip;
+};
+
+export const updatePayslipsStatus = async ({
+  tx,
+  batchId,
+  ids,
+  from,
+  to,
+}: {
+  tx: Tx;
+  ids: [Payslip["id"], ...Payslip["id"][]];
+  from: Payslip["status"];
+  to: Payslip["status"];
+} & Pick<Payslip, "batchId">): Promise<Payslip[]> => {
+  const where = and(
+    eq(payslipsTable.batchId, batchId),
+    inArray(payslipsTable.id, ids),
+    eq(payslipsTable.status, from),
+  );
+
+  assertNonNullish(where);
+
+  return await updateMany<Payslip, Db["Payroll"]["Payslips"]>({
+    tx,
+    table: payslipsTable,
+    values: { status: to },
+    returningSchema: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema,
+    where,
+  });
 };

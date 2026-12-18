@@ -21,12 +21,14 @@ type PayslipSummary = Api["PayslipSummaries"]["Client"]["PayslipSummary"];
 export const PayslipsTable = ({
   payslipSummaries,
   selectable,
+  selectableStatus,
   selection,
   onToggle,
   onToggleAll,
 }: {
   payslipSummaries: PayslipSummary[];
   selectable: boolean;
+  selectableStatus: PayslipSummary["payslip"]["status"];
   selection: ReadonlyMap<PayslipSummary["payslip"]["id"], PayslipSummary>;
   onToggle: (summary: PayslipSummary) => void;
   onToggleAll: (checked: boolean) => void;
@@ -34,12 +36,12 @@ export const PayslipsTable = ({
   const { i18n } = useI18n();
   const formatDate = useFormatDate();
 
-  const payable = payslipSummaries.filter(({ payslip }) => payslip.status === PayslipStatus.ISSUED);
+  const selectables = payslipSummaries.filter(({ payslip }) => payslip.status === selectableStatus);
 
   const isSelected = ({ payslip: { id } }: PayslipSummary) => selection.has(id);
 
-  const allSelected = payable.length > 0 && payable.every(isSelected);
-  const someSelected = payable.some(isSelected);
+  const allSelected = selectables.length > 0 && selectables.every(isSelected);
+  const someSelected = selectables.some(isSelected);
 
   return (
     <Table>
@@ -50,7 +52,7 @@ export const PayslipsTable = ({
               <Checkbox
                 checked={allSelected}
                 indeterminate={someSelected && !allSelected}
-                disabled={payable.length === 0}
+                disabled={selectables.length === 0}
                 onCheckedChange={onToggleAll}
               />
             </TableHead>
@@ -83,7 +85,7 @@ export const PayslipsTable = ({
                   <TableCell className="w-px">
                     <Checkbox
                       checked={checked}
-                      disabled={payslip.status !== PayslipStatus.ISSUED}
+                      disabled={payslip.status !== selectableStatus}
                       onCheckedChange={() => onToggle(summary)}
                     />
                   </TableCell>

@@ -6,12 +6,12 @@ import {
   tryCatch,
 } from "@usenullish/nullish-common";
 import type { Tx } from "@usenullish/nullish-db";
+import { listPayslipsByIds } from "@usenullish/nullish-queries";
 import { PayslipStatus } from "@usenullish/nullish-schema/db";
 import { type Jobs as JobsType, TriggeredJobKey } from "@usenullish/nullish-schema/jobs";
 import type { Records } from "@usenullish/nullish-schema/records";
 import { type Services, ServicesSchema } from "@usenullish/nullish-schema/services";
 import { EngineError } from "../../errors";
-import { listPayslipsByIds } from "../_helpers/payslips";
 import { JobsBatchService, type JobsBatchServiceArgs } from "./_batch.jobs";
 
 type Batch = Records["Payroll"]["Batches"]["Select"];

@@ -1110,6 +1110,53 @@ interface Api {
       UpdateContactResponse: z.infer<typeof ApiSchema.Contacts.UpdateContactResponseSchema>;
     };
   };
+  OrganizationContacts: {
+    Server: {
+      GetOrganizationContactsRequest: z.input<
+        typeof ApiSchema.OrganizationContacts.GetOrganizationContactsRequestSchema
+      >;
+      GetOrganizationContactsResponse: z.input<
+        typeof ApiSchema.OrganizationContacts.GetOrganizationContactsResponseSchema
+      >;
+      GetOrganizationContactResponse: z.input<
+        typeof ApiSchema.OrganizationContacts.GetOrganizationContactResponseSchema
+      >;
+      CreateOrganizationContactRequest: typeof ApiSchema.OrganizationContacts.CreateOrganizationContactRequestSchema;
+      CreateOrganizationContactResponse: z.input<
+        typeof ApiSchema.OrganizationContacts.CreateOrganizationContactResponseSchema
+      >;
+      UpdateOrganizationContactRequest: typeof ApiSchema.OrganizationContacts.UpdateOrganizationContactRequestSchema;
+      UpdateOrganizationContactResponse: z.input<
+        typeof ApiSchema.OrganizationContacts.UpdateOrganizationContactResponseSchema
+      >;
+    };
+    Client: {
+      OrganizationContact: z.infer<
+        typeof ApiSchema.OrganizationContacts.OrganizationContactsResponseSchema
+      >;
+      GetOrganizationContactsFilters: z.infer<
+        typeof ApiSchema.OrganizationContacts.GetOrganizationContactsFiltersQuerySchema
+      >;
+      GetOrganizationContactsResponse: z.infer<
+        typeof ApiSchema.OrganizationContacts.GetOrganizationContactsResponseSchema
+      >;
+      GetOrganizationContactResponse: z.infer<
+        typeof ApiSchema.OrganizationContacts.GetOrganizationContactResponseSchema
+      >;
+      CreateOrganizationContactBody: z.infer<
+        typeof ApiSchema.OrganizationContacts.CreateOrganizationContactRequestSchema
+      >;
+      CreateOrganizationContactResponse: z.infer<
+        typeof ApiSchema.OrganizationContacts.CreateOrganizationContactResponseSchema
+      >;
+      UpdateOrganizationContactBody: z.infer<
+        typeof ApiSchema.OrganizationContacts.UpdateOrganizationContactRequestSchema
+      >;
+      UpdateOrganizationContactResponse: z.infer<
+        typeof ApiSchema.OrganizationContacts.UpdateOrganizationContactResponseSchema
+      >;
+    };
+  };
   ClientBillingSettings: {
     Server: {
       GetClientBillingSettingsRequest: z.input<
@@ -1852,6 +1899,21 @@ interface Api {
       >;
     };
   };
+  BatchesCarryOver: {
+    Server: {
+      CarryOverPayslipsResponse: z.input<
+        typeof ApiSchema.BatchesCarryOver.CarryOverPayslipsResponseSchema
+      >;
+    };
+    Client: {
+      CarryOverPayslipsBody: z.infer<
+        typeof ApiSchema.BatchesCarryOver.CarryOverPayslipsRequestSchema
+      >;
+      CarryOverPayslipsResponse: z.infer<
+        typeof ApiSchema.BatchesCarryOver.CarryOverPayslipsResponseSchema
+      >;
+    };
+  };
   SalaryCertificatesIssueJobs: {
     Server: {
       IssueSalaryCertificatesResponse: z.input<
@@ -1870,6 +1932,27 @@ interface Api {
       >;
       IssueSalaryCertificatesJobStateResponse: z.infer<
         typeof ApiSchema.SalaryCertificatesIssueJobs.IssueSalaryCertificatesJobStateResponseSchema
+      >;
+    };
+  };
+  SalaryCertificatesPdf: {
+    Server: {
+      PdfSalaryCertificatesResponse: z.input<
+        typeof ApiSchema.SalaryCertificatesPdf.PdfSalaryCertificatesResponseSchema
+      >;
+      PdfSalaryCertificatesJobStateResponse: z.input<
+        typeof ApiSchema.SalaryCertificatesPdf.PdfSalaryCertificatesJobStateResponseSchema
+      >;
+    };
+    Client: {
+      GeneratePdfSalaryCertificatesBody: z.infer<
+        typeof ApiSchema.SalaryCertificatesPdf.GeneratePdfSalaryCertificatesRequestSchema
+      >;
+      PdfSalaryCertificatesResponse: z.infer<
+        typeof ApiSchema.SalaryCertificatesPdf.PdfSalaryCertificatesResponseSchema
+      >;
+      PdfSalaryCertificatesJobStateResponse: z.infer<
+        typeof ApiSchema.SalaryCertificatesPdf.PdfSalaryCertificatesJobStateResponseSchema
       >;
     };
   };

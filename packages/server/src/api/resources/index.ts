@@ -15,8 +15,12 @@ import { BatchesIssueHandlers } from "./_batches+issue";
 import { BatchesIssueJobsHandlers } from "./_batches+issue+jobs";
 import { BatchesPayHandlers } from "./_batches+pay";
 import { BatchesPayJobsHandlers } from "./_batches+pay+jobs";
+import { BatchesCarryOverHandlers } from "./_batches+carry-over";
 import { SalaryCertificatesIssueJobsHandlers } from "./_organizations+payroll+salary-certificates+issue";
 import { SalaryCertificatesIssueJobsStateHandlers } from "./_organizations+payroll+salary-certificates+issue+jobs";
+import { SalaryCertificatesPdfGenerateHandlers } from "./_organizations+payroll+salary-certificates+pdf+generate";
+import { SalaryCertificatesPdfJobsHandlers } from "./_organizations+payroll+salary-certificates+pdf+jobs";
+import { SalaryCertificatesPdfDocumentsDownloadHandlers } from "./_organizations+payroll+salary-certificates+pdf+documents+download";
 import { BatchSummariesHandlers } from "./_payroll+batch-summaries";
 import { OrganizationBatchSummariesHandlers } from "./_organizations+payroll+batch-summaries";
 import { PayslipSummariesHandlers } from "./_batches+payslip-summaries";
@@ -79,6 +83,7 @@ import { CustomPlansHandlers } from "./_subscription+custom-plans";
 import { DocumentTemplatesHandlers } from "./_organizations+document-templates";
 import { TemplateContentsHandlers } from "./_document-templates+contents";
 import { BankRelationsHandlers } from "./_organizations+bank-relations";
+import { OrganizationContactsHandlers } from "./_organizations+contacts";
 import { BankRelationsStatementsImportHandlers } from "./_bank-relations+statements+import";
 import { BankRelationsStatementsPreviewHandlers } from "./_bank-relations+statements+preview";
 import { BankRelationSummariesHandlers } from "./_organizations+bank-relation-summaries";
@@ -160,8 +165,12 @@ const RESOURCES = [
   BatchesIssueJobsHandlers,
   BatchesPayHandlers,
   BatchesPayJobsHandlers,
+  BatchesCarryOverHandlers,
   SalaryCertificatesIssueJobsHandlers,
   SalaryCertificatesIssueJobsStateHandlers,
+  SalaryCertificatesPdfGenerateHandlers,
+  SalaryCertificatesPdfJobsHandlers,
+  SalaryCertificatesPdfDocumentsDownloadHandlers,
   BatchSummariesHandlers,
   OrganizationBatchSummariesHandlers,
   PayslipSummariesHandlers,
@@ -201,6 +210,7 @@ const RESOURCES = [
   CustomPlansHandlers,
   DocumentTemplatesHandlers,
   TemplateContentsHandlers,
+  OrganizationContactsHandlers,
   BankRelationsHandlers,
   BankRelationsStatementsImportHandlers,
   BankRelationsStatementsPreviewHandlers,

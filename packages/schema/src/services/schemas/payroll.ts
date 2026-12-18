@@ -1,8 +1,14 @@
 import * as z from "zod";
 import { JobsSchema } from "../../jobs";
+import { StorageSchema } from "../../storage";
 import { RecordsSchema } from "../../records";
 import { refineExchangeRate } from "../../db/_refine";
-import { ISSUE_SALARY_CERTIFICATES_MAX, PAY_PAYSLIPS_MAX } from "../constants/payroll";
+import { PayslipStatus } from "../../db/constants/payslips";
+import {
+  ISSUE_SALARY_CERTIFICATES_MAX,
+  PAY_PAYSLIPS_MAX,
+  PDF_SALARY_CERTIFICATES_MAX,
+} from "../constants/payroll";
 
 export const DraftPayslipsResultSchema = z.discriminatedUnion("status", [
   z.strictObject({
@@ -55,7 +61,7 @@ export const UpdateInsurancesResultSchema = z.strictObject({
 
 export const PayPayslipArgsSchema = z.strictObject({
   currency: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.shape.currency,
-  exchangeRate: refineExchangeRate.gt(0).default(1),
+  exchangeRate: refineExchangeRate.default(1),
   validOn: z.date().nullable(),
   bankRelationId: RecordsSchema.Core.BankSchema.SelectBankRelationsSchema.shape.id
     .nullish()
@@ -73,6 +79,13 @@ export const PayPayslipsArgsSchema = z.strictObject({
     .refine((ids) => new Set(ids).size === ids.length, { message: "Payslip ids must be unique" }),
 });
 
+export const CarryOverPayslipsArgsSchema = z.strictObject({
+  ...PayPayslipsArgsSchema.pick({ payslipIds: true }).shape,
+  status: z
+    .enum([PayslipStatus.ISSUED, PayslipStatus.PAID])
+    .describe("paid for payslips already paid, issued for payslips still to pay"),
+});
+
 export const IssueSalaryCertificatesArgsSchema = z.strictObject({
   year: RecordsSchema.Payroll.SalaryCertificatesSchema.SelectSalaryCertificatesSchema.shape.year,
   employeeIds: z
@@ -85,4 +98,28 @@ export const IssueSalaryCertificatesArgsSchema = z.strictObject({
     .refine((ids) => new Set(ids).size === ids.length, {
       message: "Employee ids must be unique",
     }),
+});
+
+export const GeneratePdfSalaryCertificatesArgsSchema = z.strictObject({
+  ...JobsSchema.PdfSalaryCertificatesSchema.PdfSalaryCertificatesPayloadSchema.pick({
+    year: true,
+    contactId: true,
+    language: true,
+    output: true,
+  }).shape,
+  employeeIds:
+    JobsSchema.PdfSalaryCertificatesSchema.PdfSalaryCertificatesPayloadSchema.shape.employeeIds
+      .max(PDF_SALARY_CERTIFICATES_MAX)
+      .refine((ids) => new Set(ids).size === ids.length, {
+        message: "Employee ids must be unique",
+      }),
+});
+
+export const PdfSalaryCertificatesStreamArgsSchema = z.strictObject({
+  ...JobsSchema.PdfSalaryCertificatesSchema.PdfSalaryCertificatesResultSchema.shape,
+  output: JobsSchema.PdfSalaryCertificatesSchema.PdfSalaryCertificatesPayloadSchema.shape.output,
+});
+
+export const PdfSalaryCertificatesStreamResultSchema = z.strictObject({
+  ...StorageSchema.StorageGetResultSchema.shape,
 });

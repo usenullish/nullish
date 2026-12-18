@@ -9,6 +9,7 @@ RUN mkdir -p /temp/dev
 COPY package.json bun.lock /temp/dev/
 COPY packages/common/package.json /temp/dev/packages/common/
 COPY packages/schema/package.json /temp/dev/packages/schema/
+COPY packages/assets/package.json /temp/dev/packages/assets/
 COPY packages/queries/package.json /temp/dev/packages/queries/
 COPY packages/env/package.json /temp/dev/packages/env/
 COPY packages/db/package.json /temp/dev/packages/db/
@@ -26,6 +27,7 @@ RUN mkdir -p /temp/prod
 COPY package.json bun.lock /temp/prod/
 COPY packages/common/package.json /temp/prod/packages/common/
 COPY packages/schema/package.json /temp/prod/packages/schema/
+COPY packages/assets/package.json /temp/prod/packages/assets/
 COPY packages/queries/package.json /temp/prod/packages/queries/
 COPY packages/env/package.json /temp/prod/packages/env/
 COPY packages/db/package.json /temp/prod/packages/db/
@@ -44,6 +46,7 @@ FROM base AS prerelease
 COPY --from=install /temp/dev/node_modules node_modules
 COPY --from=install /temp/dev/packages/common/node_modules ./packages/common/node_modules
 COPY --from=install /temp/dev/packages/schema/node_modules ./packages/schema/node_modules
+COPY --from=install /temp/dev/packages/assets/node_modules ./packages/assets/node_modules
 COPY --from=install /temp/dev/packages/auth/node_modules ./packages/auth/node_modules
 COPY --from=install /temp/dev/packages/client/node_modules ./packages/client/node_modules
 
@@ -53,6 +56,7 @@ COPY bunfig.toml bunfig.toml
 
 COPY packages/common ./packages/common
 COPY packages/schema ./packages/schema
+COPY packages/assets ./packages/assets
 COPY packages/auth ./packages/auth
 COPY packages/client ./packages/client
 

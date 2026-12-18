@@ -31,12 +31,14 @@ import {
   insertPayslipStatutoryAdminCosts,
   insertPayslipStatutoryContributions,
   insertPayslips,
+  upsertBatchExchangeRates,
 } from "../../../../../src/jobs/workers/draft-payslips/_helpers/payslips";
 
 const client = new BunSQL(envDbUrl());
 const db = drizzle({ client });
 
 const batches = DbSchema.Payroll.Batches.BatchesSchema;
+const batchExchangeRates = DbSchema.Payroll.BatchExchangeRates.BatchExchangeRatesSchema;
 const payslips = DbSchema.Payroll.Payslips.PayslipsSchema;
 const lines = DbSchema.Payroll.Payslips.PayslipLinesSchema;
 const statutoryContributions = DbSchema.Payroll.Payslips.PayslipStatutoryContributionsSchema;
@@ -48,6 +50,8 @@ const organizationContributionRates =
   DbSchema.Payroll.OrganizationContributionRates.OrganizationContributionRatesSchema;
 const statutoryAdminCostRates =
   DbSchema.Payroll.StatutoryAdminCostRates.StatutoryAdminCostRatesSchema;
+
+type BatchRate = { currency: string; exchangeRate: number };
 
 describe("payslips helpers", () => {
   let organizationId: string;
@@ -149,6 +153,66 @@ describe("payslips helpers", () => {
     });
   });
 
+  describe("upsertBatchExchangeRates", () => {
+    const upsert = (...rates: [BatchRate, ...BatchRate[]]) => {
+      const [first, ...rest] = rates;
+      const toValues = (rate: BatchRate) => ({ organizationId, batchId, ...rate });
+
+      return db.transaction((tx) =>
+        upsertBatchExchangeRates({ tx, values: [toValues(first), ...rest.map(toValues)] }),
+      );
+    };
+
+    const ratesOfBatch = () =>
+      db
+        .select({
+          currency: batchExchangeRates.currency,
+          exchangeRate: batchExchangeRates.exchangeRate,
+        })
+        .from(batchExchangeRates)
+        .where(eq(batchExchangeRates.batchId, batchId))
+        .orderBy(asc(batchExchangeRates.currency));
+
+    const eur = { currency: "EUR", exchangeRate: 0.93 };
+    const usd = { currency: "USD", exchangeRate: 0.8 };
+
+    const addEuroPayslip = () =>
+      db.transaction((tx) => insertPayslips({ tx, values: [payslipValues(eur)] }));
+
+    test("inserts the rates", async () => {
+      await upsert(eur, usd);
+
+      expect(await ratesOfBatch()).toEqual([eur, usd]);
+    });
+
+    test("replaces the rate of a currency and keeps the others", async () => {
+      await upsert(eur, usd);
+
+      await upsert({ ...eur, exchangeRate: 0.96 });
+
+      expect(await ratesOfBatch()).toEqual([{ ...eur, exchangeRate: 0.96 }, usd]);
+    });
+
+    test("accepts the same rate once the batch has payslips", async () => {
+      await upsert(eur);
+      await addEuroPayslip();
+
+      await upsert(eur, usd);
+
+      expect(await ratesOfBatch()).toEqual([eur, usd]);
+    });
+
+    test("rejects another rate once the batch has payslips", async () => {
+      await upsert(eur);
+      await addEuroPayslip();
+
+      const result = await tryCatch(() => upsert({ ...eur, exchangeRate: 0.96 }));
+
+      expect(result.status).toBe("error");
+      expect(await ratesOfBatch()).toEqual([eur]);
+    });
+  });
+
   describe("insertPayslips", () => {
     test("inserts a draft and returns it", async () => {
       const [payslip, ...rest] = await db.transaction((tx) =>
@@ -218,6 +282,10 @@ describe("payslips helpers", () => {
     });
 
     test("inserts a foreign currency and its rate", async () => {
+      await db
+        .insert(batchExchangeRates)
+        .values({ organizationId, batchId, currency: "EUR", exchangeRate: 0.93 });
+
       const [payslip] = await db.transaction((tx) =>
         insertPayslips({ tx, values: [payslipValues({ currency: "EUR", exchangeRate: 0.93 })] }),
       );

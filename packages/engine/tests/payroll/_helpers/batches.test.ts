@@ -13,11 +13,13 @@ import {
   WageRecurrence,
 } from "@usenullish/nullish-schema/db";
 import {
-  countDraftPayslips,
+  hasDraftPayslips,
   findBatch,
   getBatch,
+  issueBatch,
   listBatchExchangeRates,
   listBatches,
+  listStatutoryRateCurrencies,
   listWageCurrencies,
 } from "../../../src/payroll/_helpers/batches";
 import {
@@ -35,6 +37,7 @@ const client = new BunSQL(envDbUrl());
 const db = drizzle({ client });
 
 const batches = DbSchema.Payroll.Batches.BatchesSchema;
+const batchExchangeRates = DbSchema.Payroll.BatchExchangeRates.BatchExchangeRatesSchema;
 const employees = DbSchema.Payroll.Employees.EmployeesSchema;
 const wageTypes = DbSchema.Payroll.WageTypes.WageTypesSchema;
 const wages = DbSchema.Payroll.Wages.WagesSchema;
@@ -153,6 +156,13 @@ describe("payroll/_helpers/batches", () => {
       .from(positions)
       .where(eq(positions.employmentId, employmentId));
     assertNonNullish(position);
+
+    if (currency !== "CHF") {
+      await db
+        .insert(batchExchangeRates)
+        .values({ organizationId, batchId, currency, exchangeRate })
+        .onConflictDoNothing();
+    }
 
     const [row] = await db
       .insert(payslips)
@@ -408,71 +418,84 @@ describe("payroll/_helpers/batches", () => {
     });
   });
 
+  describe("listStatutoryRateCurrencies", () => {
+    const list = (batch: { startOn: Date; endOn: Date }) =>
+      db.transaction((tx) => listStatutoryRateCurrencies({ tx, batch }));
+
+    test("returns the currency of the rates of the month once", async () => {
+      expect(await list(march)).toEqual(["CHF"]);
+    });
+
+    test("skips the rates starting after the month", async () => {
+      const batch = { startOn: new Date("1990-03-01"), endOn: new Date("1990-03-31") };
+
+      expect(await list(batch)).toEqual([]);
+    });
+  });
+
   describe("listBatchExchangeRates", () => {
     const list = (batchId: string) =>
       db.transaction((tx) => listBatchExchangeRates({ tx, batchId }));
 
-    test("returns nothing for a batch without payslips", async () => {
-      expect(await list(await insertBatch())).toEqual([]);
+    const insertRate = (rate: { batchId: string; currency: string; exchangeRate: number }) =>
+      db.insert(batchExchangeRates).values({ organizationId, ...rate });
+
+    test("returns nothing for a batch without rates", async () => {
+      const batchId = await insertBatch();
+      await insertPayslip({ batchId });
+
+      expect(await list(batchId)).toEqual([]);
     });
 
-    test("returns the currency and the rate of the payslips once", async () => {
+    test("returns the rates of the batch, with or without payslips in their currency", async () => {
       const batchId = await insertBatch();
       await insertPayslip({ batchId, currency: "EUR", exchangeRate: 0.93 });
-      await insertPayslip({ batchId, currency: "EUR", exchangeRate: 0.93 });
-      await insertPayslip({ batchId });
+      await insertRate({ batchId, currency: "USD", exchangeRate: 0.8 });
 
       const rates = await list(batchId);
 
       expect(rates.toSorted((a, b) => a.currency.localeCompare(b.currency))).toEqual([
-        { currency: "CHF", exchangeRate: 1 },
         { currency: "EUR", exchangeRate: 0.93 },
+        { currency: "USD", exchangeRate: 0.8 },
       ]);
     });
 
-    test("skips the payslips of another batch", async () => {
+    test("skips the rates of another batch", async () => {
       const batchId = await insertBatch();
       const aprilId = await insertBatch({
         startOn: new Date("2026-04-01"),
         endOn: new Date("2026-04-30"),
       });
-      await insertPayslip({
-        batchId: aprilId,
-        startOn: new Date("2026-04-01"),
-        endOn: new Date("2026-04-30"),
-        currency: "USD",
-        exchangeRate: 0.88,
-      });
+      await insertRate({ batchId: aprilId, currency: "USD", exchangeRate: 0.88 });
 
       expect(await list(batchId)).toEqual([]);
     });
   });
 
-  describe("countDraftPayslips", () => {
-    const count = (batchId: string) => db.transaction((tx) => countDraftPayslips({ tx, batchId }));
+  describe("hasDraftPayslips", () => {
+    const hasDrafts = (batchId: string) =>
+      db.transaction((tx) => hasDraftPayslips({ tx, batchId }));
 
-    test("returns zero for a batch without payslips", async () => {
-      expect(await count(await insertBatch())).toBe(0);
+    const issuePayslip = (id: string) =>
+      db.update(payslips).set({ status: PayslipStatus.ISSUED }).where(eq(payslips.id, id));
+
+    test("returns false for a batch without payslips", async () => {
+      expect(await hasDrafts(await insertBatch())).toBe(false);
     });
 
-    test("counts the draft payslips of the batch", async () => {
+    test("returns true with a draft payslip next to an issued one", async () => {
       const batchId = await insertBatch();
       await insertPayslip({ batchId });
-      await insertPayslip({ batchId });
+      await issuePayslip(await insertPayslip({ batchId }));
 
-      expect(await count(batchId)).toBe(2);
+      expect(await hasDrafts(batchId)).toBe(true);
     });
 
-    test("skips the issued payslips", async () => {
+    test("returns false with only issued payslips", async () => {
       const batchId = await insertBatch();
-      await insertPayslip({ batchId });
-      const issuedId = await insertPayslip({ batchId });
-      await db
-        .update(payslips)
-        .set({ status: PayslipStatus.ISSUED })
-        .where(eq(payslips.id, issuedId));
+      await issuePayslip(await insertPayslip({ batchId }));
 
-      expect(await count(batchId)).toBe(1);
+      expect(await hasDrafts(batchId)).toBe(false);
     });
 
     test("skips the payslips of another batch", async () => {
@@ -487,7 +510,51 @@ describe("payroll/_helpers/batches", () => {
         endOn: new Date("2026-04-30"),
       });
 
-      expect(await count(batchId)).toBe(0);
+      expect(await hasDrafts(batchId)).toBe(false);
+    });
+  });
+
+  describe("issueBatch", () => {
+    const issue = (id: string) => db.transaction((tx) => issueBatch({ tx, id }));
+
+    const insertIssuedPayslip = async (batchId: string) => {
+      const payslipId = await insertPayslip({ batchId });
+      await db
+        .update(payslips)
+        .set({ status: PayslipStatus.ISSUED })
+        .where(eq(payslips.id, payslipId));
+    };
+
+    test("issues the batch", async () => {
+      const batchId = await insertBatch();
+      await insertIssuedPayslip(batchId);
+
+      expect(await issue(batchId)).toMatchObject({ id: batchId, status: BatchStatus.ISSUED });
+
+      const [row] = await db.select().from(batches).where(eq(batches.id, batchId));
+      expect(row?.status).toBe(BatchStatus.ISSUED);
+    });
+
+    test("leaves the other batches as they are", async () => {
+      const batchId = await insertBatch();
+      const otherId = await insertBatch();
+
+      await issue(batchId);
+
+      const [other] = await db.select().from(batches).where(eq(batches.id, otherId));
+      expect(other?.status).toBe(BatchStatus.DRAFT);
+    });
+
+    test("throws for a batch with a draft payslip", async () => {
+      const batchId = await insertBatch();
+      await insertIssuedPayslip(batchId);
+      await insertPayslip({ batchId });
+
+      expect(issue(batchId)).rejects.toThrow();
+    });
+
+    test("throws for a missing batch", async () => {
+      expect(issue(TEST_MISSING_ID)).rejects.toThrow();
     });
   });
 });

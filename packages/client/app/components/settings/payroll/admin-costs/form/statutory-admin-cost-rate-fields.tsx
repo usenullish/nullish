@@ -29,7 +29,7 @@ export const StatutoryAdminCostRateFields = ({
 
   const contributions = Object.values(StatutoryContribution).map((value) => ({
     value,
-    label: i18n.contributions.statutory_contribution[value],
+    label: i18n.lexicon.payroll.contributions[value],
   }));
 
   const payers = [ContributionPayer.EMPLOYEE, ContributionPayer.EMPLOYER].map((value) => ({

@@ -13,6 +13,7 @@ import * as JournalSummariesSchema from "./api/journal-summaries";
 import * as AuthSchema from "./api/auth";
 import * as ClientsSchema from "./api/clients";
 import * as ContactsSchema from "./api/clients+contacts";
+import * as OrganizationContactsSchema from "./api/organizations+contacts";
 import * as ClientBillingSettingsSchema from "./api/clients+billing+settings";
 import * as InvoicesSchema from "./api/invoices";
 import * as ClientSummariesSchema from "./api/client-summaries";
@@ -37,7 +38,9 @@ import * as BatchesSchema from "./api/batches";
 import * as BatchesDraftsSchema from "./api/batches+drafts";
 import * as BatchesIssueSchema from "./api/batches+issue";
 import * as BatchesPaySchema from "./api/batches+pay";
+import * as BatchesCarryOverSchema from "./api/batches+carry-over";
 import * as SalaryCertificatesIssueJobsSchema from "./api/organizations+payroll+salary-certificates+issue";
+import * as SalaryCertificatesPdfSchema from "./api/organizations+payroll+salary-certificates+pdf";
 import * as BatchSummariesSchema from "./api/batch-summaries";
 import * as PayslipSummariesSchema from "./api/payslip-summaries";
 import * as PayslipLinesSchema from "./api/payslips+lines";
@@ -134,7 +137,9 @@ const ApiSchema = {
   BatchesDrafts: BatchesDraftsSchema,
   BatchesIssue: BatchesIssueSchema,
   BatchesPay: BatchesPaySchema,
+  BatchesCarryOver: BatchesCarryOverSchema,
   SalaryCertificatesIssueJobs: SalaryCertificatesIssueJobsSchema,
+  SalaryCertificatesPdf: SalaryCertificatesPdfSchema,
   BatchSummaries: BatchSummariesSchema,
   PayslipSummaries: PayslipSummariesSchema,
   PayslipLines: PayslipLinesSchema,
@@ -170,6 +175,7 @@ const ApiSchema = {
   Auth: AuthSchema,
   Clients: ClientsSchema,
   Contacts: ContactsSchema,
+  OrganizationContacts: OrganizationContactsSchema,
   ClientBillingSettings: ClientBillingSettingsSchema,
   ClientSummaries: ClientSummariesSchema,
   Invoices: InvoicesSchema,

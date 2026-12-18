@@ -28,7 +28,9 @@ import { McpToolsBatches } from "./_batches";
 import { McpToolsBatchesDrafts } from "./_batches-drafts";
 import { McpToolsBatchesIssue } from "./_batches-issue";
 import { McpToolsBatchesPay } from "./_batches-pay";
+import { McpToolsBatchesCarryOver } from "./_batches-carry-over";
 import { McpToolsSalaryCertificatesIssue } from "./_salary-certificates-issue";
+import { McpToolsSalaryCertificatesPdf } from "./_salary-certificates-pdf";
 import { McpToolsBatchSummaries } from "./_batch-summaries";
 import { McpToolsPayslipSummaries } from "./_payslip-summaries";
 import { McpToolsPayslips } from "./_payslips";
@@ -65,6 +67,7 @@ import { McpToolsInvitations } from "./_invitations";
 import { McpToolsCurrencies } from "./_currencies";
 import { McpToolsClients } from "./_clients";
 import { McpToolsContacts } from "./_contacts";
+import { McpToolsOrganizationContacts } from "./_organization-contacts";
 import { McpToolsClientBillingSettings } from "./_client-billing-settings";
 import { McpToolsInvoices } from "./_invoices";
 import { McpToolsClientSummaries } from "./_client-summaries";
@@ -134,7 +137,9 @@ export class McpHandler {
       McpToolsBatchesDrafts.create({ server, args: { ...args, jobs }, readOnly }),
       McpToolsBatchesIssue.create({ server, args: { ...args, jobs }, readOnly }),
       McpToolsBatchesPay.create({ server, args: { ...args, jobs }, readOnly }),
+      McpToolsBatchesCarryOver.create({ server, args, readOnly }),
       McpToolsSalaryCertificatesIssue.create({ server, args: { ...args, jobs }, readOnly }),
+      McpToolsSalaryCertificatesPdf.create({ server, args: { ...args, jobs }, readOnly }),
       McpToolsBatchSummaries.create({ server, args, readOnly }),
       McpToolsPayslipSummaries.create({ server, args, readOnly }),
       McpToolsPayslips.create({ server, args, readOnly }),
@@ -153,6 +158,7 @@ export class McpHandler {
       McpToolsCurrencies.create({ server, args, readOnly }),
       McpToolsClients.create({ server, args, readOnly }),
       McpToolsContacts.create({ server, args, readOnly }),
+      McpToolsOrganizationContacts.create({ server, args, readOnly }),
       McpToolsClientBillingSettings.create({ server, args, readOnly }),
       McpToolsClientSummaries.create({ server, args, readOnly }),
       McpToolsInvoices.create({ server, args, readOnly }),

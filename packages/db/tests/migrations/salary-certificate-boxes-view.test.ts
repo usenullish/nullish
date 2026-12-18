@@ -241,6 +241,18 @@ describe("payroll.salary_certificate_boxes", () => {
 
   const boxesOfYear = async (year = 2026) => boxesOf(await certificateIdOf({ year }));
 
+  const wageTypesOf = async (box: SalaryCertificateBox) => {
+    const [row] = await listAs({
+      userId: TEST_USER_ID,
+      where: and(
+        eq(salaryCertificateBoxes.salaryCertificateId, await certificateIdOf()),
+        eq(salaryCertificateBoxes.box, box),
+      )!,
+    });
+    assertNonNullish(row);
+    return row.wageTypes.toSorted((a, b) => a.code.localeCompare(b.code));
+  };
+
   const issueWithSalary = async () => {
     const line = await insertLine({ code: "1000" });
     await issue();
@@ -273,7 +285,7 @@ describe("payroll.salary_certificate_boxes", () => {
       ]);
     });
 
-    test("returns the certificate and the organization of the box", async () => {
+    test("returns the certificate, the organization and the wage types of the box", async () => {
       await issueWithSalary();
       const salaryCertificateId = await certificateIdOf();
 
@@ -288,7 +300,36 @@ describe("payroll.salary_certificate_boxes", () => {
           organizationId,
           box: SalaryCertificateBox.BOX_1,
           amount: 700000n,
+          wageTypes: [{ code: "1000", name: null }],
         },
+      ]);
+    });
+
+    test("returns each wage type of the box once", async () => {
+      await insertLine({ code: "1000" });
+      await insertLine({ code: "1000", unitPrice: 50000n });
+      await insertLine({ code: "2030", unitPrice: 120000n });
+      await insertLine({ code: "6070", unitPrice: 25000n });
+      await issue();
+
+      expect(await wageTypesOf(SalaryCertificateBox.BOX_1)).toEqual([
+        { code: "1000", name: null },
+        { code: "2030", name: null },
+      ]);
+      expect(await wageTypesOf(SalaryCertificateBox.BOX_13_2_3)).toEqual([
+        { code: "6070", name: null },
+      ]);
+    });
+
+    test("returns the name given to a wage type", async () => {
+      await issueWithSalary();
+      const { id: wageTypeId } = await wageTypeByCode(db, organizationId, "1000");
+      await db.execute(
+        sql`UPDATE payroll.wage_types SET name = 'Base salary' WHERE id = ${wageTypeId}`,
+      );
+
+      expect(await wageTypesOf(SalaryCertificateBox.BOX_1)).toEqual([
+        { code: "1000", name: "Base salary" },
       ]);
     });
 
@@ -546,6 +587,15 @@ describe("payroll.salary_certificate_boxes", () => {
       await issue();
 
       expect(await boxesOfYear()).toEqual([]);
+    });
+  });
+
+  describe("wage types of the contributions", () => {
+    test("returns the system wage type of a contribution", async () => {
+      await insertStatutoryContribution({ contribution: StatutoryContribution.SOCIAL_SECURITY });
+      await issue();
+
+      expect(await wageTypesOf(SalaryCertificateBox.BOX_9)).toEqual([{ code: "5010", name: null }]);
     });
   });
 

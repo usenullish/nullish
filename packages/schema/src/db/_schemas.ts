@@ -32,6 +32,7 @@ import * as StatutoryContributionRatesSchema from "./schemas/payroll/statutory-c
 import * as StatutoryAgesSchema from "./schemas/payroll/statutory-ages";
 import * as StatutoryAdminCostRatesSchema from "./schemas/payroll/statutory-admin-cost-rates";
 import * as BatchesSchema from "./schemas/payroll/batches";
+import * as BatchExchangeRatesSchema from "./schemas/payroll/batch-exchange-rates";
 import * as PayslipsSchema from "./schemas/payroll/payslips";
 import * as BatchJournalSchema from "./schemas/payroll/batch-journal";
 import * as PayslipJournalSchema from "./schemas/payroll/payslip-journal";
@@ -42,6 +43,7 @@ import * as BankSchema from "./schemas/core/bank";
 import * as BillingSchema from "./schemas/core/billing";
 import * as PayrollSchema from "./schemas/core/payroll";
 import * as DocumentsSchema from "./schemas/core/documents";
+import * as OrganizationContactsSchema from "./schemas/core/contacts";
 import * as UsersSchema from "./schemas/auth/users";
 import * as LlmUsagesSchema from "./schemas/metering/llm-usages";
 import * as LlmReservationsSchema from "./schemas/metering/llm-reservations";
@@ -77,6 +79,7 @@ const DbSchema = {
     Billing: BillingSchema,
     Payroll: PayrollSchema,
     Documents: DocumentsSchema,
+    Contacts: OrganizationContactsSchema,
   },
   Ledger: {
     Periods: PeriodsSchema,
@@ -114,6 +117,7 @@ const DbSchema = {
     StatutoryAges: StatutoryAgesSchema,
     StatutoryAdminCostRates: StatutoryAdminCostRatesSchema,
     Batches: BatchesSchema,
+    BatchExchangeRates: BatchExchangeRatesSchema,
     Payslips: PayslipsSchema,
     BatchJournal: BatchJournalSchema,
     PayslipJournal: PayslipJournalSchema,

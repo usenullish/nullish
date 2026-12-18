@@ -35,3 +35,32 @@ export const convertToBaseCurrency = ({
   exchangeRate: SQLWrapper;
   decimalsShift: SQLWrapper;
 }): SQL => sql`ROUND(${amount} * ${exchangeRate} * power(10::numeric, ${decimalsShift}))`;
+
+// The inverse of convertToBaseCurrency: from the base currency to another currency, at the rate of that
+// currency. The decimals shift is the same, base decimals − currency decimals:
+//
+//   amount ÷ (rate × 10^(base decimals − currency decimals))
+//
+// e.g. 93 CHF at 1 EUR = 0.93 CHF, in an organization in CHF (2 decimals):
+// - stored amount: 9300
+// - stored rate: 0.93
+// - calculation: 9300 ÷ (0.93 × 10^(2 − 2)) = 10000 cents, i.e. 100 EUR
+//
+// e.g. 1000 CHF at 1 JPY = 0.0055 CHF, in the same organization:
+// - stored amount: 100000
+// - stored rate: 0.0055
+// - calculation: 100000 ÷ (0.0055 × 10^(2 − 0)) = 181818.18, i.e. 181818 JPY (no decimals)
+//
+// The result is rounded once, here.
+//
+// Note: the rate is never, and must never be, zero, the database refuses it on the postings, invoices and payslips (see the
+// triggers check_*_exchange_rate_positive).
+export const convertFromBaseCurrency = ({
+  amount,
+  positiveExchangeRate,
+  decimalsShift,
+}: {
+  amount: SQLWrapper;
+  positiveExchangeRate: SQLWrapper;
+  decimalsShift: SQLWrapper;
+}): SQL => sql`ROUND(${amount} / (${positiveExchangeRate} * power(10::numeric, ${decimalsShift})))`;

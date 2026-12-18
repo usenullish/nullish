@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, test } from "bun:test";
 import { CurrencyType } from "@usenullish/nullish-schema/db";
-import { getCurrency } from "../../src";
+import { getCurrency, listCurrencies } from "../../src";
 import { openTestDb } from "../_test-utils";
 
 const instance = await openTestDb();
@@ -33,5 +33,25 @@ describe("getCurrency", () => {
     await expect(
       db.transaction(async (tx) => await getCurrency({ tx, code: "XXX" })),
     ).rejects.toThrow();
+  });
+});
+
+describe("listCurrencies", () => {
+  const list = async (codes: [string, ...string[]]) => {
+    const currencies = await db.transaction((tx) => listCurrencies({ tx, codes }));
+
+    return currencies.map(({ code }) => code).toSorted();
+  };
+
+  test("returns only the currencies of the codes", async () => {
+    expect(await list(["EUR", "CHF"])).toEqual(["CHF", "EUR"]);
+  });
+
+  test("returns a currency once when its code is repeated", async () => {
+    expect(await list(["CHF", "CHF"])).toEqual(["CHF"]);
+  });
+
+  test("ignores an unknown code", async () => {
+    expect(await list(["CHF", "unknown"])).toEqual(["CHF"]);
   });
 });

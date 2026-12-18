@@ -4,17 +4,16 @@ import {
   notEmptyString,
   type Option,
 } from "@usenullish/nullish-common";
-import { selectMany, type SelectManyFilterArgs, type Tx } from "@usenullish/nullish-db";
+import { existsMany, selectMany, type SelectManyFilterArgs, type Tx } from "@usenullish/nullish-db";
 import { DbSchema } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
-import { and, eq, exists, inArray, isNull, or, type SQL } from "drizzle-orm";
+import { and, eq, inArray, isNull, or, type SQL } from "drizzle-orm";
 import { ilikeContains } from "../../_query/helpers";
 
 type Employee = Records["Payroll"]["Employees"]["Select"];
 type FilterEmployees = Records["Payroll"]["Employees"]["Filter"];
 
 const employeesTable = DbSchema.Payroll.Employees.EmployeesSchema;
-const organizationsTable = DbSchema.Core.Organizations.OrganizationsSchema;
 
 export const getEmployee = async ({
   tx,
@@ -63,7 +62,7 @@ export const listEmployees = async ({
     ...queryArgs,
   });
 
-export const hasEmployeeWithoutSocialInsuranceNumber = async ({
+export const hasEmployeeWithoutSocialInsuranceNumber = ({
   tx,
   organizationId,
   employeeIds,
@@ -71,24 +70,13 @@ export const hasEmployeeWithoutSocialInsuranceNumber = async ({
   tx: Tx;
   organizationId: Employee["organizationId"];
   employeeIds: [Employee["id"], ...Employee["id"][]];
-}): Promise<boolean> => {
-  const [result] = await tx
-    .select({
-      exists: exists(
-        tx
-          .select({ id: employeesTable.id })
-          .from(employeesTable)
-          .where(
-            and(
-              eq(employeesTable.organizationId, organizationId),
-              inArray(employeesTable.id, employeeIds),
-              isNull(employeesTable.socialInsuranceNumber),
-            ),
-          ),
-      ).mapWith(Boolean),
-    })
-    .from(organizationsTable)
-    .where(eq(organizationsTable.id, organizationId));
-
-  return result?.exists === true;
-};
+}): Promise<boolean> =>
+  existsMany({
+    tx,
+    table: employeesTable,
+    where: and(
+      eq(employeesTable.organizationId, organizationId),
+      inArray(employeesTable.id, employeeIds),
+      isNull(employeesTable.socialInsuranceNumber),
+    ),
+  });

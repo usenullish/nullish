@@ -157,6 +157,7 @@ describe("retiree exemption helpers", () => {
       const payslipId = await marchPayslipId(employment);
 
       expect(await asUser((tx) => getRetireePayslip({ tx, payslipId }))).toEqual({
+        id: payslipId,
         employeeId,
         ...march,
         retiresOn: new Date("2026-01-10"),

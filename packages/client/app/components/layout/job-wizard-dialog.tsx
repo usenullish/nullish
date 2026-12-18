@@ -38,6 +38,7 @@ export const JobWizardDialog = <Key extends string>({
   result,
   succeeded,
   failed,
+  action,
   children,
 }: {
   open: boolean;
@@ -53,6 +54,7 @@ export const JobWizardDialog = <Key extends string>({
   result: Option<JobWizardDialogResult>;
   succeeded: string;
   failed: string;
+  action?: ReactNode;
   children: ReactNode;
 }) => {
   const { i18n } = useI18n();
@@ -122,6 +124,7 @@ export const JobWizardDialog = <Key extends string>({
               <DialogClose render={<Button variant="outline" />}>
                 {i18n.core.action.close}
               </DialogClose>
+              {result.status === "completed" && action}
             </DialogFooter>
           )}
         </FieldGroup>

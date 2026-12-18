@@ -31,6 +31,7 @@ const db = drizzle({ client });
 
 const periods = DbSchema.Ledger.Periods.PeriodsSchema;
 const batches = DbSchema.Payroll.Batches.BatchesSchema;
+const batchExchangeRates = DbSchema.Payroll.BatchExchangeRates.BatchExchangeRatesSchema;
 const employees = DbSchema.Payroll.Employees.EmployeesSchema;
 const positions = DbSchema.Payroll.Employments.PositionsSchema;
 const payslips = DbSchema.Payroll.Payslips.PayslipsSchema;
@@ -125,6 +126,13 @@ describe("payroll/services/payslip.pay", () => {
       .from(positions)
       .where(eq(positions.employmentId, employmentId));
     assertNonNullish(position);
+
+    if (currency !== "CHF") {
+      await db
+        .insert(batchExchangeRates)
+        .values({ organizationId: orgId, batchId: payslipBatchId, currency, exchangeRate })
+        .onConflictDoNothing();
+    }
 
     const [payslip] = await db
       .insert(payslips)
@@ -312,6 +320,40 @@ describe("payroll/services/payslip.pay", () => {
         .from(payslipJournalEntries)
         .where(eq(payslipJournalEntries.payslipId, payslipId));
       expect(links).toHaveLength(1);
+    });
+  });
+
+  describe("pay a payslip with nothing to pay", () => {
+    let payslipId: string;
+
+    beforeEach(async () => {
+      payslipId = await createDraftPayslip();
+
+      await db.delete(lines).where(eq(lines.payslipId, payslipId));
+
+      await db
+        .update(payslips)
+        .set({ status: PayslipStatus.ISSUED })
+        .where(eq(payslips.id, payslipId));
+    });
+
+    test("sets the payslip to paid without a journal entry", async () => {
+      expect(await readToPay(payslipId)).toBe(0n);
+
+      const result = await payService(payslipId).pay({
+        currency: "CHF",
+        exchangeRate: 1,
+        validOn: new Date("2026-03-25"),
+      });
+
+      expect(result.status === "success" && result.result.status).toBe(PayslipStatus.PAID);
+
+      const links = await db
+        .select()
+        .from(payslipJournalEntries)
+        .where(eq(payslipJournalEntries.payslipId, payslipId));
+
+      expect(links).toEqual([]);
     });
   });
 

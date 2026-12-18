@@ -82,8 +82,18 @@ interface Services {
     PayPayslips: {
       Args: z.infer<typeof ServicesSchema.PayrollSchema.PayPayslipsArgsSchema>;
     };
+    CarryOverPayslips: {
+      Args: z.infer<typeof ServicesSchema.PayrollSchema.CarryOverPayslipsArgsSchema>;
+    };
     IssueSalaryCertificates: {
       Args: z.infer<typeof ServicesSchema.PayrollSchema.IssueSalaryCertificatesArgsSchema>;
+    };
+    GeneratePdfSalaryCertificates: {
+      Args: z.infer<typeof ServicesSchema.PayrollSchema.GeneratePdfSalaryCertificatesArgsSchema>;
+    };
+    PdfSalaryCertificatesStream: {
+      Args: z.infer<typeof ServicesSchema.PayrollSchema.PdfSalaryCertificatesStreamArgsSchema>;
+      Result: z.infer<typeof ServicesSchema.PayrollSchema.PdfSalaryCertificatesStreamResultSchema>;
     };
   };
 }

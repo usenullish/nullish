@@ -5,6 +5,7 @@ import { sql } from "drizzle-orm";
 import { readonlyPolicies } from "../_policies";
 import { date } from "../_temporal";
 import { currencyValue } from "../_currency";
+import { currencyCodeReference } from "../core/currencies";
 import { contributionRateFields } from "./contributions";
 import { StatutoryContribution } from "../../constants/contributions";
 
@@ -35,6 +36,9 @@ export const StatutoryContributionRatesSchema = PayrollSchema.table(
     // employee asks for it, e.g. CHF 2,500 for the AHV and the ALV (Geringfügiger Lohn, Swissdec ELM
     // 6.0.1, Kap. 8.1.4)
     smallSalaryAnnualLimit: currencyValue(),
+    // Make the currency of above limitation explicit.
+    // Required because an organization can operate in another currency.
+    currency: currencyCodeReference(),
   },
   (table) => [
     ...readonlyPolicies({ tableName: "statutory_contribution_rates" }),

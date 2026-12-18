@@ -12,6 +12,7 @@ INSERT INTO
     end_on,
     payer,
     rate,
+    currency,
     annual_max_salary,
     retiree_annual_exemption,
     small_salary_annual_limit
@@ -23,6 +24,7 @@ VALUES
     '2024-12-31',
     'employee_and_employer',
     5.3,
+    'CHF',
     NULL,
     1680000,
     230000
@@ -33,6 +35,7 @@ VALUES
     NULL,
     'employee_and_employer',
     5.3,
+    'CHF',
     NULL,
     1680000,
     250000
@@ -43,6 +46,7 @@ VALUES
     '2024-12-31',
     'employee_and_employer',
     1.1,
+    'CHF',
     14820000,
     NULL,
     230000
@@ -53,6 +57,7 @@ VALUES
     NULL,
     'employee_and_employer',
     1.1,
+    'CHF',
     14820000,
     NULL,
     250000

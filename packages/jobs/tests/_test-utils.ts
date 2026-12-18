@@ -13,6 +13,7 @@ import {
   CivilStatus,
   LegalSex,
   WorkingTime,
+  ContactType,
   ContributionPayer,
   ContributionPeriodicity,
   IndividualContribution,
@@ -44,6 +45,7 @@ const workingSchedules = DbSchema.Payroll.WorkingSchedules.WorkingSchedulesSchem
 const wageTypes = DbSchema.Payroll.WageTypes.WageTypesSchema;
 const wages = DbSchema.Payroll.Wages.WagesSchema;
 const batches = DbSchema.Payroll.Batches.BatchesSchema;
+const batchExchangeRates = DbSchema.Payroll.BatchExchangeRates.BatchExchangeRatesSchema;
 const payslips = DbSchema.Payroll.Payslips.PayslipsSchema;
 const individualContributionAmounts =
   DbSchema.Payroll.IndividualContributionAmounts.IndividualContributionAmountsSchema;
@@ -552,6 +554,13 @@ export const createPayslip = async ({
   currency?: string;
   exchangeRate?: number;
 }): Promise<string> => {
+  if (currency !== "CHF") {
+    await db
+      .insert(batchExchangeRates)
+      .values({ organizationId, batchId, currency, exchangeRate })
+      .onConflictDoNothing();
+  }
+
   const [row] = await db
     .insert(payslips)
     .values({
@@ -563,6 +572,29 @@ export const createPayslip = async ({
       endOn,
       currency,
       exchangeRate,
+    })
+    .returning();
+  assertNonNullish(row);
+  return row.id;
+};
+
+export const createContact = async ({
+  db,
+  organizationId,
+  phone = "+41440000000",
+}: {
+  db: TestDb;
+  organizationId: string;
+  phone?: Nullable<string>;
+}): Promise<string> => {
+  const [row] = await db
+    .insert(DbSchema.Core.Contacts.OrganizationContactsSchema)
+    .values({
+      organizationId,
+      type: ContactType.PAYROLL,
+      lastName: "Meier",
+      firstName: "Petra",
+      phone,
     })
     .returning();
   assertNonNullish(row);

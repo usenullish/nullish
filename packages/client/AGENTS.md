@@ -52,7 +52,8 @@ Services and API wrappers declare their methods as arrow properties (`list = asy
 
 ## i18n
 
-- Every text shown to users comes from the dictionaries in `app/kit/i18n`: `en.json`, `fr.json`, `de.json` and `it.json`. A new or changed text is always added in the four languages, never in English only.
+- The texts shown to users come from the dictionaries in `app/kit/i18n`: `en.json`, `fr.json`, `de.json` and `it.json`. A new or changed text is always added in the four languages, never in English only.
+- The names of the default accounts and wage types come from `@usenullish/nullish-assets/i18n`, under `i18n.lexicon`, e.g. `i18n.lexicon.ledger.accounts`. `lexicon` is reserved for them: never add it as a key to the client's dictionaries.
 - The tone is fresh and casual, and the user is addressed informally in every language: "tu" in French and Italian, "du" in German (lowercase "du", "dein").
 - `en.json` is the source of the schemas. After adding, renaming or removing keys, run `bun run i18n` in `packages/client` to regenerate `i18n.ts` (Zod schemas and the inferred `I18n` type). The loaders parse every language with it, so a dictionary with a missing or extra key fails to load.
 - Components read the texts with `const { i18n } = useI18n();`, e.g. `i18n.core.action.submit`. Values inside a text are placeholders replaced in the component with `replacePlaceholders` (`kit/i18n/i18n.utils.ts`), e.g. `replacePlaceholders(i18n.core.label.page, { "{page}": … })`.

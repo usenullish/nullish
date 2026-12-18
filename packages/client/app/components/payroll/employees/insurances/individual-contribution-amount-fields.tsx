@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import { convertUlpsToString, isNullish, toLocalDateString } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
 import {
@@ -20,6 +20,7 @@ import { useCurrencyDecimals } from "~/kit/data/currencies.hooks";
 import { amountStep } from "~/kit/utils/amount.utils";
 import { NO_SPIN_BUTTON_CLASS } from "~/kit/utils/input.utils";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { CurrencyCombobox } from "~/components/core/currency-combobox";
 import { InputDate } from "~/components/core/input-date";
 
 type IndividualContributionAmount =
@@ -39,7 +40,7 @@ export const IndividualContributionAmountFields = ({
 
   const fieldId = (name: string) => `${id}-${name}`;
 
-  const currency = amount?.currency ?? accountingSettings?.baseCurrency;
+  const [currency, setCurrency] = useState(amount?.currency ?? accountingSettings?.baseCurrency);
   const decimals = currencyDecimals(currency);
 
   const payers = Object.values(ContributionPayer).map((value) => ({
@@ -59,7 +60,6 @@ export const IndividualContributionAmountFields = ({
         name="contribution"
         value={amount?.contribution ?? IndividualContribution.OCCUPATIONAL_PENSION}
       />
-      <input type="hidden" name="currency" value={currency ?? ""} />
       {!isNullish(decimals) && <input type="hidden" name="decimals" value={decimals} />}
 
       <div className="grid grid-cols-2 gap-4">
@@ -101,7 +101,7 @@ export const IndividualContributionAmountFields = ({
       <div className="grid grid-cols-2 gap-4">
         <Field>
           <FieldLabel htmlFor={fieldId("amount")}>
-            {i18n.insurances.label.amount} ({currency}) <span aria-hidden="true">*</span>
+            {i18n.insurances.label.amount} <span aria-hidden="true">*</span>
           </FieldLabel>
           <Input
             id={fieldId("amount")}
@@ -120,28 +120,40 @@ export const IndividualContributionAmountFields = ({
         </Field>
 
         <Field>
-          <FieldLabel htmlFor={fieldId("periodicity")}>
-            {i18n.insurances.label.periodicity} <span aria-hidden="true">*</span>
+          <FieldLabel htmlFor={fieldId("currency")}>
+            {i18n.core.label.currency} <span aria-hidden="true">*</span>
           </FieldLabel>
-          <Select
-            items={periodicities}
-            name="periodicity"
-            defaultValue={amount?.periodicity ?? ContributionPeriodicity.MONTHLY}
-            required
-          >
-            <SelectTrigger id={fieldId("periodicity")} className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {periodicities.map(({ value, label }) => (
-                <SelectItem key={value} value={value}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <CurrencyCombobox
+            id={fieldId("currency")}
+            name="currency"
+            value={currency}
+            onValueChange={(code) => setCurrency(code ?? currency)}
+          />
         </Field>
       </div>
+
+      <Field>
+        <FieldLabel htmlFor={fieldId("periodicity")}>
+          {i18n.insurances.label.periodicity} <span aria-hidden="true">*</span>
+        </FieldLabel>
+        <Select
+          items={periodicities}
+          name="periodicity"
+          defaultValue={amount?.periodicity ?? ContributionPeriodicity.MONTHLY}
+          required
+        >
+          <SelectTrigger id={fieldId("periodicity")} className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {periodicities.map(({ value, label }) => (
+              <SelectItem key={value} value={value}>
+                {label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </Field>
     </FieldGroup>
   );
 };

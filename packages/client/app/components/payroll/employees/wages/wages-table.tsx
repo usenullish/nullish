@@ -43,10 +43,14 @@ export const WagesTable = ({
     return nonNullish(summary) ? wageTypeName(summary.wageType) : "";
   };
 
-  const unitPriceOf = ({ unitPrice, currency: code }: Wage): string => {
+  const formatWageAmount = ({ quantity, unitPrice, currency: code }: Wage): string => {
     const currency = currencies?.find((currency) => currency.code === code);
 
-    return nonNullish(currency) ? (formatAmount({ currency, amount: unitPrice }) ?? "") : "";
+    const amount = nonNullish(currency)
+      ? (formatAmount({ currency, amount: unitPrice }) ?? "")
+      : "";
+
+    return quantity === 1 ? amount : `${quantity} × ${amount}`;
   };
 
   const paidOf = ({ recurrence, startOn, endOn }: Wage): string =>
@@ -65,7 +69,6 @@ export const WagesTable = ({
         <TableHeader>
           <TableRow>
             <TableHead>{i18n.wages.label.wage_type}</TableHead>
-            <TableHead className="text-right">{i18n.wages.label.quantity}</TableHead>
             <TableHead className="text-right">{i18n.wages.label.unit_price}</TableHead>
             <SortableHeader field="startOn" label={i18n.wages.label.recurrence} />
             <TableHead className="w-px" />
@@ -75,7 +78,7 @@ export const WagesTable = ({
         <TableBody>
           {wages.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={5} className="text-muted-foreground">
+              <TableCell colSpan={4} className="text-muted-foreground">
                 {i18n.wages.text.empty}
               </TableCell>
             </TableRow>
@@ -83,8 +86,7 @@ export const WagesTable = ({
             wages.map((wage) => (
               <TableRow key={wage.id}>
                 <TableCell>{wageTypeOf(wage)}</TableCell>
-                <TableCell className="text-right tabular-nums">{wage.quantity}</TableCell>
-                <TableCell className="text-right tabular-nums">{unitPriceOf(wage)}</TableCell>
+                <TableCell className="text-right tabular-nums">{formatWageAmount(wage)}</TableCell>
                 <TableCell>{paidOf(wage)}</TableCell>
                 <TableCell className="w-px">
                   <WageActions wage={wage} wagePath={`${wagesPath}/${wage.id}`} />

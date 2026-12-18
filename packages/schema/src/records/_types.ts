@@ -82,6 +82,20 @@ interface Records {
       Insert: z.infer<typeof RecordsSchema.Core.BankSchema.InsertBankRelationsSchema>;
       Update: z.infer<typeof RecordsSchema.Core.BankSchema.UpdateBankRelationsSchema>;
     };
+    OrganizationContacts: {
+      Select: z.infer<
+        typeof RecordsSchema.Core.OrganizationContactsSchema.SelectOrganizationContactsSchema
+      >;
+      Insert: z.infer<
+        typeof RecordsSchema.Core.OrganizationContactsSchema.InsertOrganizationContactsSchema
+      >;
+      Update: z.infer<
+        typeof RecordsSchema.Core.OrganizationContactsSchema.UpdateOrganizationContactsSchema
+      >;
+      Filter: z.infer<
+        typeof RecordsSchema.Core.OrganizationContactsSchema.FilterOrganizationContactsSchema
+      >;
+    };
   };
   Ledger: {
     Periods: {
@@ -341,6 +355,11 @@ interface Records {
       Select: z.infer<typeof RecordsSchema.Payroll.BatchesSchema.SelectBatchesSchema>;
       Insert: z.infer<typeof RecordsSchema.Payroll.BatchesSchema.InsertBatchesSchema>;
       Update: z.infer<typeof RecordsSchema.Payroll.BatchesSchema.UpdateBatchesSchema>;
+    };
+    BatchExchangeRates: {
+      Select: z.infer<
+        typeof RecordsSchema.Payroll.BatchExchangeRatesSchema.SelectBatchExchangeRatesSchema
+      >;
     };
     Payslips: {
       Select: z.infer<typeof RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema>;

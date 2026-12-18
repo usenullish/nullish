@@ -14,6 +14,7 @@ import { insertEmployment, ResourceTest, type TestUser, workingScheduleIdOf } fr
 import { TEST_JOB_ID, TestJobs, TestStorage } from "./_test-workers";
 
 const batches = DbSchema.Payroll.Batches.BatchesSchema;
+const batchExchangeRates = DbSchema.Payroll.BatchExchangeRates.BatchExchangeRatesSchema;
 const employees = DbSchema.Payroll.Employees.EmployeesSchema;
 const wages = DbSchema.Payroll.Wages.WagesSchema;
 const wageTypes = DbSchema.Payroll.WageTypes.WageTypesSchema;
@@ -114,6 +115,13 @@ describe("batch missing drafts", () => {
       .where(eq(positions.employmentId, employmentId));
     assertNonNullish(position);
 
+    if (currency !== "CHF") {
+      await context.db
+        .insert(batchExchangeRates)
+        .values({ organizationId: context.organizationId, batchId, currency, exchangeRate })
+        .onConflictDoNothing();
+    }
+
     await context.db.insert(payslips).values({
       organizationId: context.organizationId,
       batchId,
@@ -165,7 +173,7 @@ describe("batch missing drafts", () => {
     expect(jobs.triggered).toEqual([{ batchId, userId: context.owner.id, exchangeRates: [] }]);
   });
 
-  test("queues the drafting with the rates of the payslips of the batch", async () => {
+  test("queues the drafting with the rates of the batch", async () => {
     const batchId = await seed();
     await createPayslip({ batchId, currency: "EUR", exchangeRate: 0.93 });
     await createWage({ currency: "EUR" });

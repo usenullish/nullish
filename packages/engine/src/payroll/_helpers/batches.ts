@@ -4,30 +4,43 @@ import {
   isNullish,
   type Option,
 } from "@usenullish/nullish-common";
-import { countMany, type SelectManyFilterArgs, selectMany, type Tx } from "@usenullish/nullish-db";
-import { DbSchema, PayslipStatus } from "@usenullish/nullish-schema/db";
+import {
+  existsMany,
+  type SelectManyFilterArgs,
+  selectMany,
+  type Tx,
+  updateMany,
+} from "@usenullish/nullish-db";
+import { BatchStatus, DbSchema, PayslipStatus } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import type { Composites } from "@usenullish/nullish-schema/composites";
 import { and, eq, gte, isNull, lte, or } from "drizzle-orm";
+import type { LockStrength } from "drizzle-orm/pg-core";
 
 type SelectBatch = Records["Payroll"]["Batches"]["Select"];
+type BatchExchangeRate = Records["Payroll"]["BatchExchangeRates"]["Select"];
 type Wage = Records["Payroll"]["Wages"]["Select"];
-type Payslip = Records["Payroll"]["Payslips"]["Select"];
+type StatutoryContributionRate = Records["Payroll"]["StatutoryContributionRates"]["Select"];
 type FilterBatchSummaries = Composites["BatchSummaries"]["Filter"];
 
 const batchesTable = DbSchema.Payroll.Batches.BatchesSchema;
+const batchExchangeRatesTable = DbSchema.Payroll.BatchExchangeRates.BatchExchangeRatesSchema;
 const wagesTable = DbSchema.Payroll.Wages.WagesSchema;
 const payslipsTable = DbSchema.Payroll.Payslips.PayslipsSchema;
+const statutoryRatesTable =
+  DbSchema.Payroll.StatutoryContributionRates.StatutoryContributionRatesSchema;
 
 export const getBatch = async ({
   tx,
   id,
-}: { tx: Tx } & Pick<SelectBatch, "id">): Promise<SelectBatch> => {
+  lock,
+}: { tx: Tx; lock?: LockStrength } & Pick<SelectBatch, "id">): Promise<SelectBatch> => {
   const batches = await selectMany({
     tx,
     table: batchesTable,
     schema: RecordsSchema.Payroll.BatchesSchema.SelectBatchesSchema,
     where: eq(batchesTable.id, id),
+    lock,
   });
 
   assertArrayExactlyOne(batches);
@@ -98,38 +111,75 @@ export const listWageCurrencies = async ({
   );
 };
 
+export const listStatutoryRateCurrencies = async ({
+  tx,
+  batch,
+}: {
+  tx: Tx;
+  batch: Pick<SelectBatch, "startOn" | "endOn">;
+}): Promise<StatutoryContributionRate["currency"][]> => {
+  const rows = await tx
+    .selectDistinct({ currency: statutoryRatesTable.currency })
+    .from(statutoryRatesTable)
+    .where(
+      and(
+        lte(statutoryRatesTable.startOn, batch.endOn),
+        or(isNull(statutoryRatesTable.endOn), gte(statutoryRatesTable.endOn, batch.startOn)),
+      ),
+    );
+
+  return rows.map(
+    (row) =>
+      RecordsSchema.Payroll.ContributionRatesSchema.SelectStatutoryContributionRatesSchema.pick({
+        currency: true,
+      }).parse(row).currency,
+  );
+};
+
 export const listBatchExchangeRates = async ({
   tx,
   batchId,
 }: {
   tx: Tx;
-  batchId: Payslip["batchId"];
-}): Promise<Pick<Payslip, "currency" | "exchangeRate">[]> => {
-  const rows = await tx
-    .selectDistinct({
-      currency: payslipsTable.currency,
-      exchangeRate: payslipsTable.exchangeRate,
-    })
-    .from(payslipsTable)
-    .where(eq(payslipsTable.batchId, batchId));
+  batchId: BatchExchangeRate["batchId"];
+}): Promise<Pick<BatchExchangeRate, "currency" | "exchangeRate">[]> => {
+  const rows = await selectMany({
+    tx,
+    table: batchExchangeRatesTable,
+    schema: RecordsSchema.Payroll.BatchExchangeRatesSchema.SelectBatchExchangeRatesSchema,
+    where: eq(batchExchangeRatesTable.batchId, batchId),
+  });
 
-  return rows.map((row) =>
-    RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.pick({
-      currency: true,
-      exchangeRate: true,
-    }).parse(row),
-  );
+  return rows.map(({ currency, exchangeRate }) => ({ currency, exchangeRate }));
 };
 
-export const countDraftPayslips = ({
+export const hasDraftPayslips = ({
   tx,
   batchId,
 }: {
   tx: Tx;
   batchId: SelectBatch["id"];
-}): Promise<number> =>
-  countMany({
+}): Promise<boolean> =>
+  existsMany({
     tx,
     table: payslipsTable,
     where: and(eq(payslipsTable.batchId, batchId), eq(payslipsTable.status, PayslipStatus.DRAFT)),
   });
+
+export const issueBatch = async ({
+  tx,
+  id,
+}: { tx: Tx } & Pick<SelectBatch, "id">): Promise<SelectBatch> => {
+  const batches = await updateMany({
+    tx,
+    table: batchesTable,
+    values: { status: BatchStatus.ISSUED },
+    returningSchema: RecordsSchema.Payroll.BatchesSchema.SelectBatchesSchema,
+    where: eq(batchesTable.id, id),
+  });
+
+  assertArrayExactlyOne(batches);
+
+  const [batch] = batches;
+  return batch;
+};

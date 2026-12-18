@@ -10,9 +10,11 @@ import {
 } from "@usenullish/nullish-schema/db";
 import { RecordsSchema } from "@usenullish/nullish-schema/records";
 import { ViewsSchema } from "@usenullish/nullish-schema/views";
-import { and, eq, gte, lt, ne, sql } from "drizzle-orm";
+import { and, eq, gte, lt, ne, sql, type SQLWrapper } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import * as z from "zod";
 import type { AnnualMaxSalaryContribution } from "./annual-max-salary";
+import { convertBetweenCurrencies } from "./_currency";
 import type { PayslipStatutoryContribution } from "./drafts";
 import { sumLines } from "./lines";
 
@@ -34,8 +36,11 @@ const IssuedEmployeePayslipSchema = z.strictObject({
 
 export type IssuedEmployeePayslip = z.infer<typeof IssuedEmployeePayslipSchema>;
 
+const currenciesTable = DbSchema.Core.Currencies.CurrenciesSchema;
+const draftCurrenciesTable = alias(currenciesTable, "draft_currencies");
 const employmentsTable = DbSchema.Payroll.Employments.EmploymentsSchema;
 const payslipsTable = DbSchema.Payroll.Payslips.PayslipsSchema;
+const draftsTable = alias(payslipsTable, "drafts");
 const payslipLinesTable = DbSchema.Payroll.Payslips.PayslipLinesSchema;
 const statutoryContributionsTable = DbSchema.Payroll.Payslips.PayslipStatutoryContributionsSchema;
 const statutoryContributionRatesTable =
@@ -55,7 +60,7 @@ export const listIssuedPayslips = async ({
   payslip,
 }: {
   tx: Tx;
-  payslip: Pick<PayslipStatutoryContribution["payslip"], "employeeId" | "startOn">;
+  payslip: Pick<PayslipStatutoryContribution["payslip"], "id" | "employeeId" | "startOn">;
 }): Promise<IssuedEmployeePayslip[]> => {
   // Each payslip has an employee row and an employer row, both with the same base, so reading only the employee's row gives that base once, without duplicates.
   const employeeBase = (contribution: StatutoryContribution) =>
@@ -85,23 +90,33 @@ export const listIssuedPayslips = async ({
     "unemployment_insurance_bases",
   );
 
+  const convertAmount = (amount: SQLWrapper) =>
+    convertBetweenCurrencies({
+      amount,
+      from: { exchangeRate: payslipsTable.exchangeRate, decimals: currenciesTable.decimals },
+      to: { exchangeRate: draftsTable.exchangeRate, decimals: draftCurrenciesTable.decimals },
+    });
+
   const rows = await tx
     .select({
       employmentId: payslipsTable.employmentId,
       bases: {
-        lines: sumLines(),
-        socialSecurity: sql`coalesce(max(${socialSecurityBases.base}), 0)`.mapWith(
+        lines: convertAmount(sumLines()).mapWith(payslipLinesTable.amount),
+        socialSecurity: convertAmount(sql`coalesce(max(${socialSecurityBases.base}), 0)`).mapWith(
           statutoryContributionsTable.base,
         ),
-        unemploymentInsurance: sql`coalesce(max(${unemploymentInsuranceBases.base}), 0)`.mapWith(
-          statutoryContributionsTable.base,
-        ),
+        unemploymentInsurance: convertAmount(
+          sql`coalesce(max(${unemploymentInsuranceBases.base}), 0)`,
+        ).mapWith(statutoryContributionsTable.base),
       },
       paysUnemploymentInsurance: statutoryScopeView.paysUnemploymentInsurance,
       hasRetireeExemption: statutoryScopeView.hasRetireeExemption,
     })
     .from(payslipsTable)
     .innerJoin(employmentsTable, eq(employmentsTable.id, payslipsTable.employmentId))
+    .innerJoin(currenciesTable, eq(currenciesTable.code, payslipsTable.currency))
+    .innerJoin(draftsTable, eq(draftsTable.id, payslip.id))
+    .innerJoin(draftCurrenciesTable, eq(draftCurrenciesTable.code, draftsTable.currency))
     .innerJoin(statutoryScopeView, eq(statutoryScopeView.payslipId, payslipsTable.id))
     .innerJoin(payslipLinesTable, eq(payslipLinesTable.payslipId, payslipsTable.id))
     .innerJoin(wageTypesTable, eq(wageTypesTable.id, payslipLinesTable.wageTypeId))
@@ -128,6 +143,9 @@ export const listIssuedPayslips = async ({
     )
     .groupBy(
       payslipsTable.id,
+      currenciesTable.code,
+      draftsTable.id,
+      draftCurrenciesTable.code,
       statutoryScopeView.paysUnemploymentInsurance,
       statutoryScopeView.hasRetireeExemption,
     );

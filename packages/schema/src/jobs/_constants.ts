@@ -7,13 +7,31 @@ export enum TriggeredJobKey {
   IssuePayslips = "issue-payslips",
   PayPayslips = "pay-payslips",
   IssueSalaryCertificates = "issue-salary-certificates",
+  PdfSalaryCertificates = "pdf-salary-certificates",
+  PdfPayslips = "pdf-payslips",
 }
 
 export enum MailJobType {
   SubscriptionTrialReminder = "subscription-trial-reminder",
 }
 
+export enum PdfSalaryCertificatesOutput {
+  // One PDF, one certificate per page
+  Joined = "joined",
+  // One PDF per certificate, in a zip
+  Split = "split",
+}
+
+export enum PdfPayslipsOutput {
+  // One PDF, one payslip per page
+  Joined = "joined",
+  // One PDF per payslip, in a zip
+  Split = "split",
+}
+
 export enum StoragePath {
   Invoices = "invoices",
   Organizations = "organizations",
+  SalaryCertificates = "salary-certificates",
+  Payslips = "payslips",
 }
