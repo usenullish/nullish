@@ -17,6 +17,9 @@ import { BatchesPayHandlers } from "./_batches+pay";
 import { BatchesPayJobsHandlers } from "./_batches+pay+jobs";
 import { SalaryCertificatesIssueJobsHandlers } from "./_organizations+payroll+salary-certificates+issue";
 import { SalaryCertificatesIssueJobsStateHandlers } from "./_organizations+payroll+salary-certificates+issue+jobs";
+import { SalaryCertificatesPdfGenerateHandlers } from "./_organizations+payroll+salary-certificates+pdf+generate";
+import { SalaryCertificatesPdfJobsHandlers } from "./_organizations+payroll+salary-certificates+pdf+jobs";
+import { SalaryCertificatesPdfDocumentsDownloadHandlers } from "./_organizations+payroll+salary-certificates+pdf+documents+download";
 import { BatchSummariesHandlers } from "./_payroll+batch-summaries";
 import { OrganizationBatchSummariesHandlers } from "./_organizations+payroll+batch-summaries";
 import { PayslipSummariesHandlers } from "./_batches+payslip-summaries";
@@ -163,6 +166,9 @@ const RESOURCES = [
   BatchesPayJobsHandlers,
   SalaryCertificatesIssueJobsHandlers,
   SalaryCertificatesIssueJobsStateHandlers,
+  SalaryCertificatesPdfGenerateHandlers,
+  SalaryCertificatesPdfJobsHandlers,
+  SalaryCertificatesPdfDocumentsDownloadHandlers,
   BatchSummariesHandlers,
   OrganizationBatchSummariesHandlers,
   PayslipSummariesHandlers,

@@ -1920,6 +1920,27 @@ interface Api {
       >;
     };
   };
+  SalaryCertificatesPdf: {
+    Server: {
+      PdfSalaryCertificatesResponse: z.input<
+        typeof ApiSchema.SalaryCertificatesPdf.PdfSalaryCertificatesResponseSchema
+      >;
+      PdfSalaryCertificatesJobStateResponse: z.input<
+        typeof ApiSchema.SalaryCertificatesPdf.PdfSalaryCertificatesJobStateResponseSchema
+      >;
+    };
+    Client: {
+      GeneratePdfSalaryCertificatesBody: z.infer<
+        typeof ApiSchema.SalaryCertificatesPdf.GeneratePdfSalaryCertificatesRequestSchema
+      >;
+      PdfSalaryCertificatesResponse: z.infer<
+        typeof ApiSchema.SalaryCertificatesPdf.PdfSalaryCertificatesResponseSchema
+      >;
+      PdfSalaryCertificatesJobStateResponse: z.infer<
+        typeof ApiSchema.SalaryCertificatesPdf.PdfSalaryCertificatesJobStateResponseSchema
+      >;
+    };
+  };
   MigrationsRun: {
     Server: {
       RunMigrationResponse: z.input<typeof ApiSchema.MigrationsRun.RunMigrationResponseSchema>;
