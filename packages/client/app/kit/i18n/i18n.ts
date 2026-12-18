@@ -818,7 +818,7 @@ const I18nDocument_templatesSchema = z.strictObject({
     delete_success: z.string(),
     delete_error: z.string(),
   }),
-  type: z.strictObject({ invoice: z.string() }),
+  type: z.strictObject({ invoice: z.string(), payslip: z.string() }),
 });
 
 const I18nTemplate_contentsSchema = z.strictObject({

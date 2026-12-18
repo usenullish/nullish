@@ -917,7 +917,8 @@
       "delete_error": "Die Dokumentvorlage konnte nicht gelöscht werden."
     },
     "type": {
-      "invoice": "Rechnung"
+      "invoice": "Rechnung",
+      "payslip": "Lohnabrechnung"
     }
   },
   "template_contents": {
