@@ -41,5 +41,6 @@ export * from "./services/individual-contribution-amount.change";
 export * from "./services/payslip-individual-contribution.update";
 export * from "./services/salary-certificate.issue";
 export * from "./services/salary-certificates-issue.jobs";
+export * from "./services/salary-certificates-print.jobs";
 export * from "./composites/wage-type-summaries";
 export * from "./composites/wage-types";

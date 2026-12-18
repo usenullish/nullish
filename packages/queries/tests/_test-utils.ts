@@ -2,6 +2,7 @@ import { assertNonNullish } from "@usenullish/nullish-common";
 import { type DbInstance, openDb } from "@usenullish/nullish-db";
 import {
   CivilStatus,
+  ContactType,
   DbSchema,
   LegalForm,
   LegalSex,
@@ -49,6 +50,27 @@ export const createOrganization = async ({ db }: { db: PostgresDbInstance }): Pr
   });
   assertNonNullish(org);
   return org.id;
+};
+
+export const createContact = async ({
+  db,
+  organizationId,
+}: {
+  db: PostgresDbInstance;
+  organizationId: string;
+}): Promise<string> => {
+  const [contact] = await db
+    .insert(DbSchema.Core.Contacts.OrganizationContactsSchema)
+    .values({
+      organizationId,
+      type: ContactType.PAYROLL,
+      lastName: "Meier",
+      firstName: "Petra",
+      phone: "+41440000000",
+    })
+    .returning();
+  assertNonNullish(contact);
+  return contact.id;
 };
 
 export const createEmployee = async ({

@@ -12,9 +12,13 @@ import {
   type SalaryCertificateTemplateData,
 } from "@usenullish/nullish-templates";
 import { getCurrency } from "@usenullish/nullish-queries";
-import { getOrganization, getBaseCurrency, listEmployees } from "@usenullish/nullish-queries";
 import {
+  getOrganization,
+  getBaseCurrency,
   getContact,
+  listEmployees,
+} from "@usenullish/nullish-queries";
+import {
   listEmploymentEntryExits,
   listSalaryCertificates,
   listSalaryCertificateAttributes,

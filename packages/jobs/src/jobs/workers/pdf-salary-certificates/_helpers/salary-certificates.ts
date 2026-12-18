@@ -1,8 +1,4 @@
-import {
-  assertArrayExactlyOne,
-  firstDayOfYearFromYear,
-  lastDayOfYearFromYear,
-} from "@usenullish/nullish-common";
+import { firstDayOfYearFromYear, lastDayOfYearFromYear } from "@usenullish/nullish-common";
 import { selectMany, type Tx } from "@usenullish/nullish-db";
 import { DbSchema, DbView } from "@usenullish/nullish-schema/db";
 import type { Jobs } from "@usenullish/nullish-schema/jobs";
@@ -12,34 +8,14 @@ import { and, eq, gte, inArray, isNull, lte, max, min, or, sql } from "drizzle-o
 import * as z from "zod";
 
 type Payload = Jobs["PdfSalaryCertificates"]["Payload"];
-type Contact = Records["Core"]["OrganizationContacts"]["Select"];
 type SalaryCertificate = Records["Payroll"]["SalaryCertificates"]["Select"];
 type SalaryCertificateAttributes = Records["Payroll"]["SalaryCertificateAttributes"]["Select"];
 type SalaryCertificateBox = Views["Payroll"]["SalaryCertificateBoxes"]["Select"];
 
-const contactsTable = DbSchema.Core.Contacts.OrganizationContactsSchema;
 const certificatesTable = DbSchema.Payroll.SalaryCertificates.SalaryCertificatesSchema;
 const attributesTable = DbSchema.Payroll.SalaryCertificates.SalaryCertificateAttributesSchema;
 const boxesView = DbView.Payroll.SalaryCertificateBoxes.SalaryCertificateBoxesView;
 const employmentsTable = DbSchema.Payroll.Employments.EmploymentsSchema;
-
-export const getContact = async ({
-  tx,
-  organizationId,
-  contactId,
-}: { tx: Tx } & Pick<Payload, "organizationId" | "contactId">): Promise<Contact> => {
-  const contacts = await selectMany({
-    tx,
-    table: contactsTable,
-    schema: RecordsSchema.Core.OrganizationContactsSchema.SelectOrganizationContactsSchema,
-    where: and(eq(contactsTable.organizationId, organizationId), eq(contactsTable.id, contactId)),
-  });
-
-  assertArrayExactlyOne(contacts, `The contact (ID ${contactId}) was not found.`);
-
-  const [contact] = contacts;
-  return contact;
-};
 
 export const listSalaryCertificates = ({
   tx,
