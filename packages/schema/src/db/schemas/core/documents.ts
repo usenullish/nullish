@@ -8,7 +8,7 @@ import { sql } from "drizzle-orm";
 import { organizationPolicies } from "../_policies";
 import { languageCode } from "../_language";
 
-export const documentType = CoreSchema.enum("document_type", DocumentType);
+export const documentType = CoreSchema.enum("document_type_v2", DocumentType);
 
 export const DocumentTemplatesSchema = CoreSchema.table(
   "document_templates",
