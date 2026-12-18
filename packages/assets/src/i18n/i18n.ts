@@ -3,7 +3,7 @@
  */
 import * as z from "zod";
 
-const I18nSharedLedgerSchema = z.strictObject({
+const I18nLexiconLedgerSchema = z.strictObject({
   accounts: z.strictObject({
     1: z.string(),
     2: z.string(),
@@ -242,7 +242,7 @@ const I18nSharedLedgerSchema = z.strictObject({
   }),
 });
 
-const I18nSharedPayrollSchema = z.strictObject({
+const I18nLexiconPayrollSchema = z.strictObject({
   wage_types: z.strictObject({
     1000: z.string(),
     1001: z.string(),
@@ -337,9 +337,9 @@ const I18nSharedPayrollSchema = z.strictObject({
   }),
 });
 
-export const I18nSharedSchema = z.strictObject({
-  ledger: I18nSharedLedgerSchema,
-  payroll: I18nSharedPayrollSchema,
+export const I18nLexiconSchema = z.strictObject({
+  ledger: I18nLexiconLedgerSchema,
+  payroll: I18nLexiconPayrollSchema,
 });
 
-export type I18nShared = z.infer<typeof I18nSharedSchema>;
+export type I18nLexicon = z.infer<typeof I18nLexiconSchema>;

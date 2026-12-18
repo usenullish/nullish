@@ -37,16 +37,16 @@ const generateTypes = async () => {
 
   const data = Object.entries(en).map(([key, values]) => ({
     key,
-    name: `I18nShared${key.charAt(0).toUpperCase()}${key.slice(1)}Schema`,
+    name: `I18nLexicon${key.charAt(0).toUpperCase()}${key.slice(1)}Schema`,
     values: mapValues(values),
   }));
 
-  const main = `\n\nexport const I18nSharedSchema = z.strictObject({${data.map(({ key, name }) => `${key}: ${name},`).join("")}});`;
+  const main = `\n\nexport const I18nLexiconSchema = z.strictObject({${data.map(({ key, name }) => `${key}: ${name},`).join("")}});`;
   const interfaces = data
     .map(({ name, values }) => `\n\nconst ${name} = z.strictObject({${values.join("")}})`)
     .join("");
 
-  const infer = `\n\nexport type I18nShared = z.infer<typeof I18nSharedSchema>;`;
+  const infer = `\n\nexport type I18nLexicon = z.infer<typeof I18nLexiconSchema>;`;
 
   const comment = `/**\n* Auto-generated definitions file ("bun i18n")\n*/\nimport * as z from "zod";`;
 

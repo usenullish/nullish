@@ -1,19 +1,19 @@
 import en from "./_assets/en.json";
-import { type I18nShared, I18nSharedSchema } from "./i18n";
-import type { SharedLanguages } from "./lang";
+import { type I18nLexicon, I18nLexiconSchema } from "./i18n";
+import type { LexiconLanguages } from "./lang";
 
-const enI18n = (): I18nShared => I18nSharedSchema.parse(en);
+export const enLexiconI18n = (): I18nLexicon => I18nLexiconSchema.parse(en);
 
-const frI18n = async (): Promise<I18nShared> =>
-  I18nSharedSchema.parse((await import("./_assets/fr.json")).default);
+const frI18n = async (): Promise<I18nLexicon> =>
+  I18nLexiconSchema.parse((await import("./_assets/fr.json")).default);
 
-const deI18n = async (): Promise<I18nShared> =>
-  I18nSharedSchema.parse((await import("./_assets/de.json")).default);
+const deI18n = async (): Promise<I18nLexicon> =>
+  I18nLexiconSchema.parse((await import("./_assets/de.json")).default);
 
-const itI18n = async (): Promise<I18nShared> =>
-  I18nSharedSchema.parse((await import("./_assets/it.json")).default);
+const itI18n = async (): Promise<I18nLexicon> =>
+  I18nLexiconSchema.parse((await import("./_assets/it.json")).default);
 
-export const loadSharedLanguage = ({ lang }: { lang: SharedLanguages }): Promise<I18nShared> => {
+export const loadLexiconLanguage = ({ lang }: { lang: LexiconLanguages }): Promise<I18nLexicon> => {
   switch (lang) {
     case "fr":
       return frI18n();
@@ -22,6 +22,6 @@ export const loadSharedLanguage = ({ lang }: { lang: SharedLanguages }): Promise
     case "it":
       return itI18n();
     default:
-      return Promise.resolve(enI18n());
+      return Promise.resolve(enLexiconI18n());
   }
 };
