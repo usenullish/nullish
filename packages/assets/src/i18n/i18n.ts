@@ -335,6 +335,16 @@ const I18nLexiconPayrollSchema = z.strictObject({
     6050: z.string(),
     6070: z.string(),
   }),
+  contributions: z.strictObject({
+    social_security: z.string(),
+    unemployment_insurance: z.string(),
+    family_allowance: z.string(),
+    occupational_accident_insurance: z.string(),
+    non_occupational_accident_insurance: z.string(),
+    sickness_insurance: z.string(),
+    supplementary_accident_insurance: z.string(),
+    occupational_pension: z.string(),
+  }),
 });
 
 export const I18nLexiconSchema = z.strictObject({

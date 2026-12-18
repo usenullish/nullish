@@ -48,7 +48,7 @@ export const NewInsurance = ({
       value: insurance.key,
       label: insuranceLabel(insurance),
     })),
-    { value: PENSION_INSURANCE, label: i18n.insurances.text.pension },
+    { value: PENSION_INSURANCE, label: i18n.lexicon.payroll.contributions.occupational_pension },
   ];
 
   const [selected, setSelected] = useState<Nullable<string>>(() =>

@@ -8,5 +8,5 @@ export const useInsuranceLabel = (): ((
   const { i18n } = useI18n();
 
   return ({ contribution, code }) =>
-    `${i18n.contributions.organization_contribution[contribution]}${isNullish(code) ? "" : ` · ${code}`}`;
+    `${i18n.lexicon.payroll.contributions[contribution]}${isNullish(code) ? "" : ` · ${code}`}`;
 };

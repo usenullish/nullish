@@ -17,11 +17,11 @@ export const ContributionRatesToolbar = ({ endsFrom }: { endsFrom: string }) => 
           options={[
             ...Object.values(StatutoryContribution).map((value) => ({
               value,
-              label: i18n.contributions.statutory_contribution[value],
+              label: i18n.lexicon.payroll.contributions[value],
             })),
             ...Object.values(OrganizationContribution).map((value) => ({
               value,
-              label: i18n.contributions.organization_contribution[value],
+              label: i18n.lexicon.payroll.contributions[value],
             })),
           ]}
         />
