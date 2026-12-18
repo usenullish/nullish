@@ -5,7 +5,7 @@ import { assertNonNullish, type Nullable } from "@usenullish/nullish-common";
 import { envDbUrl } from "@usenullish/nullish-env";
 import { ContactType, DbSchema, DefaultTemplateLanguage } from "@usenullish/nullish-schema/db";
 import { PdfSalaryCertificatesOutput, TriggeredJobKey } from "@usenullish/nullish-schema/jobs";
-import { JobsSalaryCertificatesPrintService } from "../../../src/payroll/services/salary-certificates-print.jobs";
+import { JobsSalaryCertificatesPdfService } from "../../../src/payroll/services/salary-certificates-pdf.jobs";
 import { EngineError } from "../../../src/errors";
 import {
   createOrganization,
@@ -22,7 +22,7 @@ const db = drizzle({ client });
 const JOB_ID = "33333333-3333-4333-8333-333333333333";
 const EMPLOYEE_ID = "44444444-4444-4444-8444-444444444444";
 
-describe("payroll/services/salary-certificates-print.jobs", () => {
+describe("payroll/services/salary-certificates-pdf.jobs", () => {
   let orgId: string;
   let otherOrgId: string;
 
@@ -43,7 +43,7 @@ describe("payroll/services/salary-certificates-print.jobs", () => {
   };
 
   const service = ({ userId = TEST_USER_ID }: { userId?: string } = {}) =>
-    JobsSalaryCertificatesPrintService.create({
+    JobsSalaryCertificatesPdfService.create({
       db,
       userId,
       organizationId: orgId,
@@ -83,11 +83,11 @@ describe("payroll/services/salary-certificates-print.jobs", () => {
     await client.close();
   });
 
-  describe("print", () => {
+  describe("generatePdf", () => {
     test("triggers the job with the contact", async () => {
       const contactId = await createContact();
 
-      const result = await service().print(args({ contactId }));
+      const result = await service().generatePdf(args({ contactId }));
 
       expect(result).toEqual({ status: "success", result: { jobId: JOB_ID } });
       expect(trigger).toHaveBeenCalledTimes(1);
@@ -100,7 +100,7 @@ describe("payroll/services/salary-certificates-print.jobs", () => {
     test("refuses a contact without a phone number", async () => {
       const contactId = await createContact({ phone: null });
 
-      const result = await service().print(args({ contactId }));
+      const result = await service().generatePdf(args({ contactId }));
 
       if (result.status === "success") {
         expect(true).toBeFalse();
@@ -113,7 +113,7 @@ describe("payroll/services/salary-certificates-print.jobs", () => {
     });
 
     test("refuses an unknown contact", async () => {
-      const result = await service().print(args({ contactId: TEST_MISSING_ID }));
+      const result = await service().generatePdf(args({ contactId: TEST_MISSING_ID }));
 
       expect(result.status).toBe("error");
       expect(trigger).not.toHaveBeenCalled();
@@ -122,7 +122,7 @@ describe("payroll/services/salary-certificates-print.jobs", () => {
     test("refuses a contact of another organization", async () => {
       const contactId = await createContact({ organizationId: otherOrgId });
 
-      const result = await service().print(args({ contactId }));
+      const result = await service().generatePdf(args({ contactId }));
 
       expect(result.status).toBe("error");
       expect(trigger).not.toHaveBeenCalled();
@@ -131,7 +131,7 @@ describe("payroll/services/salary-certificates-print.jobs", () => {
     test("refuses the same employee twice", async () => {
       const contactId = await createContact();
 
-      const result = await service().print(
+      const result = await service().generatePdf(
         args({ contactId, employeeIds: [EMPLOYEE_ID, EMPLOYEE_ID] }),
       );
 
@@ -142,7 +142,7 @@ describe("payroll/services/salary-certificates-print.jobs", () => {
     test("refuses a user who is not a member of the organization", async () => {
       const contactId = await createContact();
 
-      const result = await service({ userId: TEST_OTHER_USER_ID }).print(args({ contactId }));
+      const result = await service({ userId: TEST_OTHER_USER_ID }).generatePdf(args({ contactId }));
 
       expect(result.status).toBe("error");
       expect(trigger).not.toHaveBeenCalled();

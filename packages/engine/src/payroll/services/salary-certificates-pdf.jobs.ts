@@ -14,16 +14,17 @@ import { EngineError } from "../../errors";
 type Organization = Records["Core"]["Organizations"]["Select"];
 type UserId = Records["Auth"]["Users"]["Select"]["id"];
 type ScheduledJob = JobsType["Common"]["ScheduledJobs"];
-type PrintSalaryCertificatesArgs = Services["Payroll"]["PrintSalaryCertificates"]["Args"];
+type GeneratePdfSalaryCertificatesArgs =
+  Services["Payroll"]["GeneratePdfSalaryCertificates"]["Args"];
 
 class SalaryCertificatesContactWithoutPhoneError extends EngineError {}
 
-export type JobsSalaryCertificatesPrintServiceArgs = DbUserContextArgs & {
+export type JobsSalaryCertificatesPdfServiceArgs = DbUserContextArgs & {
   organizationId: Organization["id"];
   jobs: TriggerJobs;
 };
 
-export class JobsSalaryCertificatesPrintService extends ServiceContext {
+export class JobsSalaryCertificatesPdfService extends ServiceContext {
   readonly #organizationId: Organization["id"];
   readonly #jobs: TriggerJobs;
   readonly #userId: UserId;
@@ -33,7 +34,7 @@ export class JobsSalaryCertificatesPrintService extends ServiceContext {
     jobs,
     userId,
     ...rest
-  }: JobsSalaryCertificatesPrintServiceArgs) {
+  }: JobsSalaryCertificatesPdfServiceArgs) {
     super({ userId, ...rest });
 
     this.#organizationId = organizationId;
@@ -41,14 +42,14 @@ export class JobsSalaryCertificatesPrintService extends ServiceContext {
     this.#userId = userId;
   }
 
-  static create(args: JobsSalaryCertificatesPrintServiceArgs): JobsSalaryCertificatesPrintService {
+  static create(args: JobsSalaryCertificatesPdfServiceArgs): JobsSalaryCertificatesPdfService {
     return new this(args);
   }
 
-  print(args: PrintSalaryCertificatesArgs): Promise<Result<ScheduledJob>> {
+  generatePdf(args: GeneratePdfSalaryCertificatesArgs): Promise<Result<ScheduledJob>> {
     return tryCatch(async () => {
       const { contactId, ...rest } =
-        ServicesSchema.PayrollSchema.PrintSalaryCertificatesArgsSchema.parse(args);
+        ServicesSchema.PayrollSchema.GeneratePdfSalaryCertificatesArgsSchema.parse(args);
 
       return await this._withAuth(async (tx): Promise<ScheduledJob> => {
         // 1. Ensure the user has privileges to access the organization
@@ -101,7 +102,7 @@ export class JobsSalaryCertificatesPrintService extends ServiceContext {
   }: {
     tx: Tx;
     organization: Organization;
-  } & Pick<PrintSalaryCertificatesArgs, "contactId">): Promise<void> {
+  } & Pick<GeneratePdfSalaryCertificatesArgs, "contactId">): Promise<void> {
     const { phone } = await getContact({ tx, organizationId: organization.id, contactId });
 
     if (isNullish(phone)) {
