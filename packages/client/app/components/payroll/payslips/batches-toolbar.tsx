@@ -1,0 +1,45 @@
+import { Link } from "react-router";
+import { Plus } from "lucide-react";
+import { BatchStatus } from "@usenullish/nullish-schema/db";
+import { useOrganization } from "~/context/contexts/organization.context";
+import { WriteGuard } from "~/components/auth/guards/write-guard";
+import { FilterSelect, ListFilters } from "~/components/core/list-filters";
+import { Button } from "~/ui/components/button";
+import { useI18n } from "~/kit/i18n/i18n.context";
+import { PayrollPath } from "~/navigation";
+
+export const BatchesToolbar = () => {
+  const { i18n } = useI18n();
+  const organization = useOrganization();
+
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <ListFilters>
+        <FilterSelect
+          name="status"
+          label={i18n.core.label.status}
+          options={Object.values(BatchStatus).map((value) => ({
+            value,
+            label: i18n.payslips.status[value],
+          }))}
+        />
+      </ListFilters>
+
+      <WriteGuard>
+        <Button
+          nativeButton={false}
+          render={
+            <Link
+              to={PayrollPath.create({ organizationId: organization.id }).to({
+                path: "/payslips/new",
+              })}
+            />
+          }
+        >
+          <Plus />
+          {i18n.payslips.action.create}
+        </Button>
+      </WriteGuard>
+    </div>
+  );
+};

@@ -1,17 +1,16 @@
 import type { Route } from "./+types/orgs.$org-id.banking.$id";
 import { Navigate } from "react-router";
 import { isNullish } from "@usenullish/nullish-common";
-import { BankMovementStatus } from "@usenullish/nullish-schema/db";
 import { BankRelationsServer } from "~/context/server/bank-relations.server";
 import { BankMovementsServer } from "~/context/server/bank-movements.server";
 import { Pagination } from "~/components/core/pagination";
-import { FilterDate, FilterSelect, ListFilters } from "~/components/core/list-filters";
 import { MovementsTable } from "~/components/banking/movements/movements-table";
 import { BankRelationDetails } from "~/components/banking/details/bank-relation-details";
 import { BankingPath } from "~/navigation";
 import type { BreadcrumbHandle } from "~/kit/router/route-handle";
 import { useOrganization } from "~/context/contexts/organization.context";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { MovementsFilters } from "~/components/banking/movements/movements-filters";
 
 export const handle: BreadcrumbHandle = {
   breadcrumb: {
@@ -47,18 +46,7 @@ const BankMovementsPage = ({ loaderData }: Route.ComponentProps) => {
       <div className="flex flex-col gap-4">
         <h2 className="text-xs font-medium">{i18n.bank_movements.text.title}</h2>
 
-        <ListFilters>
-          <FilterSelect
-            name="status"
-            label={i18n.core.label.status}
-            options={Object.values(BankMovementStatus).map((value) => ({
-              value,
-              label: i18n.bank_movements.status[value],
-            }))}
-          />
-          <FilterDate name="bookedOnFrom" label={i18n.bank_movements.label.booked_from} />
-          <FilterDate name="bookedOnTo" label={i18n.bank_movements.label.booked_to} />
-        </ListFilters>
+        <MovementsFilters />
 
         <MovementsTable bankMovements={bankMovements} />
 
