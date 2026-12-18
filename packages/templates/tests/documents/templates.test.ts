@@ -255,8 +255,7 @@ describe("PDF_SALARY_CERTIFICATES_TEMPLATES", () => {
     test("renders the name and the phone of the contact", async () => {
       const html = await render([certificate]);
 
-      expect(html).toContain("Petra Meier");
-      expect(html).toContain("+41440000000");
+      expect(html).toContain(">Petra Meier, +41440000000<");
     });
 
     test("renders a contact without first name", async () => {
@@ -265,7 +264,7 @@ describe("PDF_SALARY_CERTIFICATES_TEMPLATES", () => {
         data: toSalaryCertificatesData({ certificates: [certificate], firstName: null }),
       });
 
-      expect(html).toContain(">Meier<");
+      expect(html).toContain(">Meier, +41440000000<");
       expect(html).not.toContain("null");
     });
 
