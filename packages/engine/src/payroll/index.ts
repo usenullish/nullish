@@ -29,7 +29,6 @@ export * from "./records/individual-contribution-amounts";
 export * from "./records/working-schedules";
 export * from "./records/salary-certificates";
 export * from "./records/salary-certificate-attributes";
-export * from "./records/salary-certificate-boxes";
 export * from "./services/position.change";
 export * from "./services/wage.change";
 export * from "./services/batch-draft.jobs";
