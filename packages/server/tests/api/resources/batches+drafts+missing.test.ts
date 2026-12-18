@@ -14,6 +14,7 @@ import { insertEmployment, ResourceTest, type TestUser, workingScheduleIdOf } fr
 import { TEST_JOB_ID, TestJobs, TestStorage } from "./_test-workers";
 
 const batches = DbSchema.Payroll.Batches.BatchesSchema;
+const batchExchangeRates = DbSchema.Payroll.BatchExchangeRates.BatchExchangeRatesSchema;
 const employees = DbSchema.Payroll.Employees.EmployeesSchema;
 const wages = DbSchema.Payroll.Wages.WagesSchema;
 const wageTypes = DbSchema.Payroll.WageTypes.WageTypesSchema;
@@ -113,6 +114,13 @@ describe("batch missing drafts", () => {
       .from(positions)
       .where(eq(positions.employmentId, employmentId));
     assertNonNullish(position);
+
+    if (currency !== "CHF") {
+      await context.db
+        .insert(batchExchangeRates)
+        .values({ organizationId: context.organizationId, batchId, currency, exchangeRate })
+        .onConflictDoNothing();
+    }
 
     await context.db.insert(payslips).values({
       organizationId: context.organizationId,

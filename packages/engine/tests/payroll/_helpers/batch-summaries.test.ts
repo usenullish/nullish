@@ -29,6 +29,7 @@ const db = drizzle({ client });
 type Batch = Records["Payroll"]["Batches"]["Select"];
 
 const batches = DbSchema.Payroll.Batches.BatchesSchema;
+const batchExchangeRates = DbSchema.Payroll.BatchExchangeRates.BatchExchangeRatesSchema;
 const employees = DbSchema.Payroll.Employees.EmployeesSchema;
 const positions = DbSchema.Payroll.Employments.PositionsSchema;
 const payslips = DbSchema.Payroll.Payslips.PayslipsSchema;
@@ -101,6 +102,13 @@ const createPayslip = async ({
     .from(positions)
     .where(eq(positions.employmentId, employmentId));
   assertNonNullish(position);
+
+  if (currency !== "CHF") {
+    await db
+      .insert(batchExchangeRates)
+      .values({ organizationId, batchId, currency, exchangeRate })
+      .onConflictDoNothing();
+  }
 
   const [payslip] = await db
     .insert(payslips)

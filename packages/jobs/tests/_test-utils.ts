@@ -45,6 +45,7 @@ const workingSchedules = DbSchema.Payroll.WorkingSchedules.WorkingSchedulesSchem
 const wageTypes = DbSchema.Payroll.WageTypes.WageTypesSchema;
 const wages = DbSchema.Payroll.Wages.WagesSchema;
 const batches = DbSchema.Payroll.Batches.BatchesSchema;
+const batchExchangeRates = DbSchema.Payroll.BatchExchangeRates.BatchExchangeRatesSchema;
 const payslips = DbSchema.Payroll.Payslips.PayslipsSchema;
 const individualContributionAmounts =
   DbSchema.Payroll.IndividualContributionAmounts.IndividualContributionAmountsSchema;
@@ -553,6 +554,13 @@ export const createPayslip = async ({
   currency?: string;
   exchangeRate?: number;
 }): Promise<string> => {
+  if (currency !== "CHF") {
+    await db
+      .insert(batchExchangeRates)
+      .values({ organizationId, batchId, currency, exchangeRate })
+      .onConflictDoNothing();
+  }
+
   const [row] = await db
     .insert(payslips)
     .values({
