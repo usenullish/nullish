@@ -1,4 +1,4 @@
-import { startTransition, useCallback, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router";
 import { Plus } from "lucide-react";
 import type { Api } from "@usenullish/nullish-schema/server";
@@ -7,6 +7,7 @@ import { useOrganization } from "~/context/contexts/organization.context";
 import { useCanWrite } from "~/context/hooks/memberships.hooks";
 import { Pagination } from "~/components/core/pagination";
 import { BatchTotals } from "~/components/payroll/payslips/batch-totals";
+import { usePayslipsSelection } from "~/components/payroll/payslips/_payslips-selection.hooks";
 import { PayslipsTable } from "~/components/payroll/payslips/payslips-table";
 import { PayPayslips } from "~/components/payroll/payslips/pay/pay-payslips";
 import { Badge } from "~/ui/components/badge";
@@ -32,42 +33,15 @@ export const BatchPayslips = ({
   const organization = useOrganization();
   const canWrite = useCanWrite({ organizationId: organization.id });
 
-  const [selection, setSelection] = useState<
-    ReadonlyMap<PayslipSummary["payslip"]["id"], PayslipSummary>
-  >(() => new Map());
+  const { selection, clear, toggle, toggleAll } = usePayslipsSelection({
+    payslipSummaries,
+    status: PayslipStatus.ISSUED,
+  });
   const [payOpen, setPayOpen] = useState(false);
-
-  const onPaid = useCallback(() => startTransition(() => setSelection(new Map())), []);
 
   const { batch } = batchSummary;
 
   const path = PayrollPath.create({ organizationId: organization.id });
-
-  const toggle = (summary: PayslipSummary) =>
-    startTransition(() =>
-      setSelection((current) => {
-        const next = new Map(current);
-        if (next.has(summary.payslip.id)) {
-          next.delete(summary.payslip.id);
-        } else {
-          next.set(summary.payslip.id, summary);
-        }
-        return next;
-      }),
-    );
-
-  const toggleAll = (checked: boolean) =>
-    startTransition(() =>
-      setSelection((current) => {
-        const next = new Map(current);
-        payslipSummaries
-          .filter(({ payslip }) => payslip.status === PayslipStatus.ISSUED)
-          .forEach((summary) =>
-            checked ? next.set(summary.payslip.id, summary) : next.delete(summary.payslip.id),
-          );
-        return next;
-      }),
-    );
 
   return (
     <div className="flex flex-col gap-4">
@@ -111,6 +85,7 @@ export const BatchPayslips = ({
 
       <PayslipsTable
         payslipSummaries={payslipSummaries}
+        selectableStatus={PayslipStatus.ISSUED}
         selectable={canWrite && batch.status === BatchStatus.ISSUED}
         selection={selection}
         onToggle={toggle}
@@ -127,7 +102,7 @@ export const BatchPayslips = ({
         bankRelations={bankRelations}
         open={payOpen}
         onOpenChange={setPayOpen}
-        onPaid={onPaid}
+        onPaid={clear}
       />
     </div>
   );

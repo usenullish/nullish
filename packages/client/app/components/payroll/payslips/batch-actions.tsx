@@ -60,6 +60,19 @@ export const BatchActions = ({
               >
                 {i18n.payslips.action.add_missing}
               </DropdownMenuItem>
+              {payslips.drafts > 0 && (
+                <DropdownMenuItem
+                  render={
+                    <Link
+                      to={PayrollPath.create({ organizationId: organization.id }).to({
+                        path: `/payslips/${batch.id}/carry-over`,
+                      })}
+                    />
+                  }
+                >
+                  {i18n.payslips.action.carry_over}
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem onClick={() => setDeleteOpen(true)}>
                 {i18n.core.action.delete}
               </DropdownMenuItem>

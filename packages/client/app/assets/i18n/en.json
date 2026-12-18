@@ -1915,19 +1915,23 @@
       "selected_payslips": "{count} payslips selected",
       "paying": "Paying the payslips…",
       "pay_failed": "The payslips could not be paid",
-      "paid": "All done, the payslips are paid"
+      "paid": "All done, the payslips are paid",
+      "carry_over_title": "Carry over {month}",
+      "carry_over_warning": "These payslips won't be booked in the journal. Are you sure you don't want them booked?"
     },
     "action": {
       "create": "Generate payslips",
       "add_missing": "Add missing",
       "add_missing_payslips": "Add missing payslips",
       "finalize": "Finalize",
-      "pay": "Pay"
+      "pay": "Pay",
+      "carry_over": "Carry over"
     },
     "state": {
       "creating": "Generating…",
       "finalizing": "Finalizing…",
-      "paying": "Paying…"
+      "paying": "Paying…",
+      "carrying_over": "Carrying over…"
     },
     "toast": {
       "create_error": "The payslips could not be generated.",
@@ -1937,7 +1941,8 @@
       "delete_payslip_success": "The payslip is deleted.",
       "delete_payslip_error": "The payslip could not be deleted.",
       "finalize_error": "The month could not be finalized.",
-      "pay_error": "The payment could not be recorded."
+      "pay_error": "The payment could not be recorded.",
+      "carry_over_error": "The payslips could not be carried over."
     },
     "label": {
       "month": "Month",
