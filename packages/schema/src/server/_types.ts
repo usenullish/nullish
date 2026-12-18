@@ -1899,6 +1899,21 @@ interface Api {
       >;
     };
   };
+  BatchesCarryOver: {
+    Server: {
+      CarryOverPayslipsResponse: z.input<
+        typeof ApiSchema.BatchesCarryOver.CarryOverPayslipsResponseSchema
+      >;
+    };
+    Client: {
+      CarryOverPayslipsBody: z.infer<
+        typeof ApiSchema.BatchesCarryOver.CarryOverPayslipsRequestSchema
+      >;
+      CarryOverPayslipsResponse: z.infer<
+        typeof ApiSchema.BatchesCarryOver.CarryOverPayslipsResponseSchema
+      >;
+    };
+  };
   SalaryCertificatesIssueJobs: {
     Server: {
       IssueSalaryCertificatesResponse: z.input<

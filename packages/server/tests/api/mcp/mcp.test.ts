@@ -181,6 +181,7 @@ const EXPECTED_TOOLS = [
   "get_issue_payslips_job",
   "pay_payslips",
   "get_pay_payslips_job",
+  "carry_over_payslips",
   "issue_salary_certificates",
   "get_issue_salary_certificates_job",
   "generate_salary_certificates_pdf",
@@ -433,6 +434,7 @@ describe("mcp", () => {
         "issue_payslips",
         "pay_payslip",
         "pay_payslips",
+        "carry_over_payslips",
         "issue_salary_certificate",
         "issue_salary_certificates",
       ].toSorted();
