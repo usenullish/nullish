@@ -44,14 +44,14 @@ describe("PdfPayslipsJob", () => {
   let batchId: string;
   let payslipIds: [string, ...string[]];
 
-  const print = ({ output }: Pick<Payload, "output">) =>
+  const print = (payload: Pick<Payload, "output"> & Partial<Payload>) =>
     job.run({
       payload: {
         userId: TEST_USER_ID,
         batchId,
         payslipIds,
         language: DefaultTemplateLanguage.DE,
-        output,
+        ...payload,
       },
     });
 
@@ -103,4 +103,24 @@ describe("PdfPayslipsJob", () => {
 
     expect(files.size).toBe(payslipIds.length);
   }, 30000);
+
+  test("writes an archive for a single payslip when split", async () => {
+    const [payslipId] = payslipIds;
+
+    const { documentId } = await print({
+      output: PdfPayslipsOutput.Split,
+      payslipIds: [payslipId],
+    });
+
+    const archive = new Bun.Archive(await documentFile(`${documentId}.tar.gz`).bytes());
+    const files = await archive.files();
+
+    expect([...files.keys()]).toEqual(["2026-03-1-Muster-Hans.pdf"]);
+  }, 30000);
+
+  test("throws when a payslip does not exist", async () => {
+    await expect(
+      print({ output: PdfPayslipsOutput.Joined, payslipIds: [crypto.randomUUID()] }),
+    ).rejects.toThrow("Some payslips do not exist in the batch");
+  });
 });

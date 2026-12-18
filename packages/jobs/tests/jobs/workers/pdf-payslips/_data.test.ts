@@ -276,6 +276,27 @@ describe("buildPayslipsTemplateData", () => {
     expect(data.gross).toBe("¥500,000");
   });
 
+  test("returns no country for an organization without one", () => {
+    const { organization: data } = build({ organization: { ...organization, country: null } });
+
+    expect(data.country).toBeNull();
+  });
+
+  test("returns the month in the language of the document", () => {
+    expect(build({ language: DefaultTemplateLanguage.FR }).month).toBe("mars 2026");
+  });
+
+  test("throws without payslip", () => {
+    expect(() =>
+      buildPayslipsTemplateData({
+        language: DefaultTemplateLanguage.EN,
+        organization,
+        lexicon,
+        payslips: [],
+      }),
+    ).toThrow();
+  });
+
   describe("lines", () => {
     test("separates the lines outside the gross salary", () => {
       const { lines, otherLines } = build({
@@ -302,6 +323,12 @@ describe("buildPayslipsTemplateData", () => {
       const { lines } = build({
         printable: { lines: [toLine({ kind: WageTypeKind.DEDUCTION, amount: 10_000n })] },
       });
+
+      expect(lines[0]?.amount).toBe("-$100.00");
+    });
+
+    test("returns the correction of a previous month as negative", () => {
+      const { lines } = build({ printable: { lines: [toLine({ amount: -10_000n })] } });
 
       expect(lines[0]?.amount).toBe("-$100.00");
     });
@@ -353,6 +380,23 @@ describe("buildPayslipsTemplateData", () => {
       });
 
       expect(deductions[0]?.rate).toBe("0.7345 %");
+    });
+
+    test("returns a refunded contribution as positive", () => {
+      const { deductions, totalDeductions } = build({
+        printable: { contributions: [toContribution({ base: -100_000n, amount: -5_300n })] },
+      });
+
+      expect(deductions[0]?.amount).toBe("$53.00");
+      expect(totalDeductions).toBe("$53.00");
+    });
+
+    test("returns the code of a contribution without name", () => {
+      const { deductions } = build({
+        printable: { contributions: [toContribution({ contribution: "custom" })] },
+      });
+
+      expect(deductions[0]?.name).toBe("custom");
     });
 
     test("sorts the statutory contributions first and the pension last", async () => {

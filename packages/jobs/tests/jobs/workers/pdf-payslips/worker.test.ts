@@ -39,12 +39,14 @@ const individualContributions = DbSchema.Payroll.Payslips.PayslipIndividualContr
 
 type Payload = Jobs["PdfPayslips"]["Payload"];
 
-const toAmount = (amount: bigint) =>
+const toCurrencyAmount = ({ amount, code }: { amount: bigint; code: string }) =>
   formatTemplateAmount({
     locale: DefaultTemplateLanguage.EN,
     amount,
-    currency: { code: "CHF", decimals: 2, type: CurrencyType.FIAT },
+    currency: { code, decimals: 2, type: CurrencyType.FIAT },
   });
+
+const toAmount = (amount: bigint) => toCurrencyAmount({ amount, code: "CHF" });
 
 describe("PdfPayslipsWorker", () => {
   let organizationId: string;
@@ -66,7 +68,9 @@ describe("PdfPayslipsWorker", () => {
     batchId = await createBatch({ db, organizationId });
   });
 
-  const createEmployeeWithPayslip = async (): Promise<{
+  const createEmployeeWithPayslip = async (
+    payslip: Pick<Parameters<typeof createPayslip>[0], "currency" | "exchangeRate"> = {},
+  ): Promise<{
     employeeId: string;
     employmentId: string;
     payslipId: string;
@@ -83,9 +87,26 @@ describe("PdfPayslipsWorker", () => {
       batchId,
       employmentId,
       positionId,
+      ...payslip,
     });
 
     return { employeeId, employmentId, payslipId };
+  };
+
+  const createSalary = async ({
+    payslipId,
+    unitPrice,
+  }: {
+    payslipId: string;
+    unitPrice: bigint;
+  }): Promise<void> => {
+    await db.insert(payslipLines).values({
+      organizationId,
+      payslipId,
+      wageTypeId: await wageTypeIdByCode({ db, organizationId, code: "1000" }),
+      quantity: 1,
+      unitPrice,
+    });
   };
 
   const prepare = ({ payslipIds, ...rest }: Pick<Payload, "payslipIds"> & Partial<Payload>) =>
@@ -192,6 +213,127 @@ describe("PdfPayslipsWorker", () => {
     expect(payslip?.employee.iban).toBe("CH93 0076 2011 6238 5295 7");
   });
 
+  test("returns the lines and the totals of each payslip apart", async () => {
+    const first = await createEmployeeWithPayslip();
+    const second = await createEmployeeWithPayslip();
+    await createSalary({ payslipId: first.payslipId, unitPrice: 500_000n });
+    await createSalary({ payslipId: second.payslipId, unitPrice: 700_000n });
+
+    const { data } = await prepareDocuments({ payslipIds: [first.payslipId, second.payslipId] });
+
+    expect(
+      data[0]?.data.nullish.payslips.map(({ gross, lines }) => ({
+        gross,
+        lines: lines.map(({ amount }) => amount),
+      })),
+    ).toEqual([
+      { gross: toAmount(500_000n), lines: [toAmount(500_000n)] },
+      { gross: toAmount(700_000n), lines: [toAmount(700_000n)] },
+    ]);
+  });
+
+  test("returns the amounts of each payslip in its own currency", async () => {
+    const chf = await createEmployeeWithPayslip();
+    const eur = await createEmployeeWithPayslip({ currency: "EUR", exchangeRate: 0.93 });
+    await createSalary({ payslipId: chf.payslipId, unitPrice: 500_000n });
+    await createSalary({ payslipId: eur.payslipId, unitPrice: 400_000n });
+
+    const { data } = await prepareDocuments({ payslipIds: [chf.payslipId, eur.payslipId] });
+
+    expect(
+      data[0]?.data.nullish.payslips.map(({ currency, gross }) => ({ currency, gross })),
+    ).toEqual([
+      { currency: "CHF", gross: toAmount(500_000n) },
+      { currency: "EUR", gross: toCurrencyAmount({ amount: 400_000n, code: "EUR" }) },
+    ]);
+  });
+
+  test("returns the two payslips of an employee in the month by date", async () => {
+    const employeeId = await createEmployee({ db, organizationId });
+    const employment = await createEmployment({ db, organizationId, employeeId });
+    const secondHalfId = await createPayslip({
+      db,
+      organizationId,
+      batchId,
+      ...employment,
+      startOn: new Date("2026-03-16"),
+    });
+    const firstHalfId = await createPayslip({
+      db,
+      organizationId,
+      batchId,
+      ...employment,
+      endOn: new Date("2026-03-15"),
+    });
+
+    const { data } = await prepareDocuments({
+      payslipIds: [secondHalfId, firstHalfId],
+      output: PdfPayslipsOutput.Split,
+    });
+
+    expect(
+      data.map(({ filename, data: { nullish } }) => ({
+        filename,
+        payslips: nullish.payslips.map(({ month, startOn }) => ({ month, startOn })),
+      })),
+    ).toEqual([
+      {
+        filename: "2026-03-1-Muster-Hans.pdf",
+        payslips: [{ month: null, startOn: "03/01/2026" }],
+      },
+      {
+        filename: "2026-03-2-Muster-Hans.pdf",
+        payslips: [{ month: null, startOn: "03/16/2026" }],
+      },
+    ]);
+  });
+
+  test("returns a payslip without lines, contributions and bank account", async () => {
+    const { payslipId } = await createEmployeeWithPayslip();
+
+    const { data } = await prepareDocuments({ payslipIds: [payslipId] });
+    const payslip = data[0]?.data.nullish.payslips[0];
+
+    expect(payslip).toMatchObject({
+      lines: [],
+      deductions: [],
+      otherLines: [],
+      gross: toAmount(0n),
+      toPay: toAmount(0n),
+    });
+    expect(payslip?.employee.iban).toBeNull();
+  });
+
+  test("returns the names in the language of the document", async () => {
+    const { payslipId } = await createEmployeeWithPayslip();
+    await createSalary({ payslipId, unitPrice: 500_000n });
+
+    const { data } = await prepareDocuments({
+      payslipIds: [payslipId],
+      language: DefaultTemplateLanguage.DE,
+    });
+    const payslip = data[0]?.data.nullish.payslips[0];
+
+    expect(payslip?.month).toBe("März 2026");
+    expect(payslip?.lines.map(({ name }) => name)).toEqual(["Monatslohn"]);
+  });
+
+  test.each([
+    { status: PayslipStatus.DRAFT, transitions: [] },
+    { status: PayslipStatus.ISSUED, transitions: [PayslipStatus.ISSUED] },
+    { status: PayslipStatus.PAID, transitions: [PayslipStatus.ISSUED, PayslipStatus.PAID] },
+  ])("returns the status $status", async ({ status, transitions }) => {
+    const { payslipId } = await createEmployeeWithPayslip();
+
+    for (const transition of transitions) {
+      await db.update(payslips).set({ status: transition }).where(eq(payslips.id, payslipId));
+    }
+
+    const { data } = await prepareDocuments({ payslipIds: [payslipId] });
+
+    expect(data[0]?.data.nullish.payslips[0]?.status).toBe(status);
+  });
+
   test.each(Object.values(DefaultTemplateLanguage))(
     "returns the template in %s",
     async (language) => {
@@ -219,6 +361,14 @@ describe("PdfPayslipsWorker", () => {
       status: "error",
       err: new Error(`Some payslips do not exist in the batch (ID ${otherBatchId})`),
     });
+  });
+
+  test("returns an error when one of the payslips does not exist", async () => {
+    const { payslipId } = await createEmployeeWithPayslip();
+
+    const { status } = await prepare({ payslipIds: [payslipId, crypto.randomUUID()] });
+
+    expect(status).toBe("error");
   });
 
   test("returns an error to a user outside the organization", async () => {
