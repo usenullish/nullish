@@ -208,7 +208,8 @@
     "working_schedules": "Working schedules",
     "employees": "Employees",
     "insurances": "Insurances",
-    "payslips": "Payslips"
+    "payslips": "Payslips",
+    "contacts": "Contacts"
   },
   "greeting": {
     "morning": "Good morning, {name}",
@@ -391,14 +392,17 @@
     },
     "label": {
       "last_name": "Last name",
-      "first_name": "First name"
+      "first_name": "First name",
+      "company_name": "Company",
+      "area": "Area"
     },
     "text": {
       "title": "Contacts",
       "empty": "No contact yet.",
       "edit_title": "Edit contact",
       "delete_title": "Delete {name}?",
-      "delete_description": "The contact is removed from the client. This action is irreversible."
+      "delete_description": "The contact is removed from the client. This action is irreversible.",
+      "delete_organization_description": "The contact is deleted. This action is irreversible."
     },
     "toast": {
       "create_success": "The contact is created.",
@@ -407,6 +411,10 @@
       "update_error": "The contact could not be saved.",
       "delete_success": "The contact is deleted.",
       "delete_error": "The contact could not be deleted."
+    },
+    "type": {
+      "general": "General",
+      "payroll": "Payroll"
     }
   },
   "invoices": {
