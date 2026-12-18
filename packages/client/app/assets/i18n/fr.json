@@ -917,7 +917,8 @@
       "delete_error": "Le modèle de document n'a pas pu être supprimé."
     },
     "type": {
-      "invoice": "Facture"
+      "invoice": "Facture",
+      "payslip": "Décompte de salaire"
     }
   },
   "template_contents": {
