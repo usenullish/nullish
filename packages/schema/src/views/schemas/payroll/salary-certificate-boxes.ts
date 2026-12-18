@@ -10,4 +10,5 @@ export const SelectSalaryCertificateBoxesView = createSelectSchema(
   salaryCertificateId: SelectSalaryCertificatesSchema.shape.id,
   box: SelectWageTypesSchema.shape.salaryCertificateBox.unwrap(),
   amount: refineCurrencyValue,
+  wageTypes: SelectWageTypesSchema.pick({ code: true, name: true }).array(),
 });

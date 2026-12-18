@@ -19,10 +19,7 @@ import {
   type SalaryCertificateTemplateData,
   SalaryCertificateTemplateDataSchema,
 } from "@usenullish/nullish-templates";
-import type {
-  EmploymentEntryExit,
-  SalaryCertificateWageType,
-} from "./_helpers/salary-certificates";
+import type { EmploymentEntryExit } from "./_helpers/salary-certificates";
 import { templateLocale } from "../_utils/format";
 
 type Organization = Records["Core"]["Organizations"]["Select"];
@@ -35,7 +32,6 @@ export interface PrintableSalaryCertificate extends SalaryCertificateSummary {
   employee: Employee;
   entryExit: EmploymentEntryExit;
   boxes: Box[];
-  wageTypes: SalaryCertificateWageType[];
 }
 
 export interface PrintableSalaryCertificates {
@@ -112,7 +108,6 @@ export const buildSalaryCertificatesTemplateData = ({
     employee,
     entryExit,
     boxes,
-    wageTypes,
   }: PrintableSalaryCertificate) => {
     // The totals add up the rounded boxes, so that box 8 and 11 match what the form shows
     const amounts = new Map(boxes.map(({ box, amount }) => [box, toWholeUnits(amount)]));
@@ -134,11 +129,17 @@ export const buildSalaryCertificatesTemplateData = ({
     };
 
     const toKind = (kindBox: SalaryCertificateBox): Nullable<string> => {
+      const wageTypes = boxes.find(({ box }) => box === kindBox)?.wageTypes;
+
+      if (isNullish(wageTypes)) {
+        return null;
+      }
+
       const names = wageTypes
-        .filter(({ box }) => box === kindBox)
+        .toSorted((a, b) => a.code.localeCompare(b.code))
         .map(({ code, name }) => name ?? wageTypeNames.get(code) ?? code);
 
-      return names.length === 0 ? null : [...new Set(names)].join(", ");
+      return [...new Set(names)].join(", ");
     };
 
     const markers = attributes?.markers ?? [];

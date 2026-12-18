@@ -19,7 +19,6 @@ import {
   listSalaryCertificates,
   listSalaryCertificateAttributes,
   listSalaryCertificateBoxes,
-  listSalaryCertificateWageTypes,
 } from "./_helpers/salary-certificates";
 import {
   buildSalaryCertificatesTemplateData,
@@ -141,10 +140,9 @@ export class PdfSalaryCertificatesWorker {
 
     const salaryCertificateIds = certificates.map(({ id }) => id);
 
-    const [attributes, boxes, wageTypes, employees, entryExits] = await Promise.all([
+    const [attributes, boxes, employees, entryExits] = await Promise.all([
       listSalaryCertificateAttributes({ tx, salaryCertificateIds }),
       listSalaryCertificateBoxes({ tx, salaryCertificateIds }),
-      listSalaryCertificateWageTypes({ tx, salaryCertificateIds }),
       // TODO: duplicates engine/src/payroll/_helpers/payslip-summaries.ts
       listEmployees({ tx, employeeIds }),
       listEmploymentEntryExits({ tx, year, employeeIds }),
@@ -167,9 +165,6 @@ export class PdfSalaryCertificatesWorker {
         employee,
         entryExit,
         boxes: boxes.filter(({ salaryCertificateId }) => salaryCertificateId === certificate.id),
-        wageTypes: wageTypes.filter(
-          ({ salaryCertificateId }) => salaryCertificateId === certificate.id,
-        ),
       };
     };
 
