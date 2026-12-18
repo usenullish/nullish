@@ -1,5 +1,6 @@
 export enum DocumentType {
   INVOICE = "invoice",
+  PAYSLIP = "payslip",
 }
 
 // TODO: the list of languages also exist in the client. We should likely refactor it though not sure where?
