@@ -11,11 +11,10 @@ import {
   tryCatch,
 } from "@usenullish/nullish-common";
 import type { DbAdminContext, Tx } from "@usenullish/nullish-db";
-import { getOrganization, listEmployees } from "@usenullish/nullish-queries";
+import { getOrganization, listCurrencies, listEmployees } from "@usenullish/nullish-queries";
 import { type Jobs, PdfPayslipsOutput } from "@usenullish/nullish-schema/jobs";
 import type { Records } from "@usenullish/nullish-schema/records";
 import { PDF_PAYSLIPS_TEMPLATES, type PayslipTemplateData } from "@usenullish/nullish-templates";
-import { listCurrencies } from "./_helpers/currencies";
 import {
   listEmployeeBankRelations,
   listEmployeeContributions,

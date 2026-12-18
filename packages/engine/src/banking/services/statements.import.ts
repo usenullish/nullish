@@ -13,8 +13,7 @@ import type { Services } from "@usenullish/nullish-schema/services";
 import { EngineError } from "../../errors";
 import { ServiceContext } from "../../_service/service";
 import { getBankRelation } from "../../core/_helpers/bank-relations";
-import { getCurrency } from "@usenullish/nullish-queries";
-import { listCurrencies } from "../../core/_helpers/currencies";
+import { getCurrency, listCurrencies } from "@usenullish/nullish-queries";
 import { parseCamt053 } from "../_helpers/camt";
 import { insertNotConflictingNewMovements, listImportedDedupeHashes } from "../_helpers/movements";
 import {
