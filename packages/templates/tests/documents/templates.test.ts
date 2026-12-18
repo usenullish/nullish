@@ -3,9 +3,15 @@ import {
   DefaultTemplateLanguage,
   InvoiceLineType,
   InvoiceStatus,
+  SALARY_CERTIFICATE_KIND_BOXES,
+  SalaryCertificateBox,
+  SalaryCertificateStatus,
 } from "@usenullish/nullish-schema/db";
-import { InvoiceTemplateDataSchema } from "../../src/documents/schemas";
-import { PDF_INVOICES_TEMPLATES } from "../../src/documents/templates";
+import { InvoiceTemplateDataSchema, SalaryCertificateTemplateDataSchema } from "../../src/documents/schemas";
+import {
+  PDF_INVOICES_TEMPLATES,
+  PDF_SALARY_CERTIFICATES_TEMPLATES,
+} from "../../src/documents/templates";
 import { renderHtmlTemplate } from "../../src/render";
 
 const data = InvoiceTemplateDataSchema.parse({
@@ -129,6 +135,132 @@ describe("PDF_INVOICES_TEMPLATES", () => {
 
       expect(html).toContain("Acme Inc.");
       expect(html).not.toContain("data-qr-bill");
+    });
+  });
+});
+
+const DRAFT_WATERMARKS = {
+  [DefaultTemplateLanguage.DE]: "Entwurf",
+  [DefaultTemplateLanguage.EN]: "Draft",
+  [DefaultTemplateLanguage.FR]: "Brouillon",
+  [DefaultTemplateLanguage.IT]: "Bozza",
+};
+
+const minimalCertificate = {
+  employee: {
+    firstName: "Anne",
+    lastName: "Muster",
+    socialInsuranceNumber: null,
+    careOf: null,
+    address: null,
+    postalCode: "8001",
+    city: "Zürich",
+    country: null,
+    bornOn: "31.05.1990",
+  },
+  year: 2026,
+  status: SalaryCertificateStatus.DRAFT,
+  startOn: "01.03.2026",
+  endOn: "31.12.2026",
+  issuedOn: "15.01.2027",
+  freeTransport: false,
+  canteenMeals: false,
+  standardExpenses: false,
+  boxes: Object.fromEntries(Object.values(SalaryCertificateBox).map((box) => [box, null])),
+  kinds: Object.fromEntries(SALARY_CERTIFICATE_KIND_BOXES.map((box) => [box, null])),
+  grossSalary: "0",
+  netSalary: "0",
+  otherBenefits: null,
+  remarks: null,
+};
+
+const certificate = {
+  ...minimalCertificate,
+  employee: { ...minimalCertificate.employee, socialInsuranceNumber: "756.1234.5678.97" },
+  status: SalaryCertificateStatus.ISSUED,
+  boxes: Object.fromEntries(
+    Object.values(SalaryCertificateBox).map((box) => [box, `amount-${box}`]),
+  ),
+  kinds: Object.fromEntries(SALARY_CERTIFICATE_KIND_BOXES.map((box) => [box, `kind-${box}`])),
+  grossSalary: "gross-salary",
+  netSalary: "net-salary",
+  otherBenefits: "Staff discount",
+  remarks: "Part-time",
+};
+
+const toSalaryCertificatesData = (
+  certificates: (typeof minimalCertificate | typeof certificate)[],
+) =>
+  SalaryCertificateTemplateDataSchema.parse({
+    nullish: {
+      organization: {
+        name: "Acme Inc.",
+        careOf: null,
+        address: null,
+        postalCode: null,
+        city: null,
+        country: null,
+        phone: null,
+      },
+      certificates,
+    },
+  });
+
+describe("PDF_SALARY_CERTIFICATES_TEMPLATES", () => {
+  test("has a template for each default language", () => {
+    expect(Object.keys(PDF_SALARY_CERTIFICATES_TEMPLATES).sort()).toEqual(
+      Object.values(DefaultTemplateLanguage).sort(),
+    );
+  });
+
+  describe.each(Object.values(DefaultTemplateLanguage))("%s", (language) => {
+    const template = PDF_SALARY_CERTIFICATES_TEMPLATES[language];
+
+    const render = (certificates: Parameters<typeof toSalaryCertificatesData>[0]) =>
+      renderHtmlTemplate({ template, data: toSalaryCertificatesData(certificates) });
+
+    test("is an HTML document in its language", () => {
+      expect(template).toContain(`<html lang="${language}"`);
+    });
+
+    test("renders every amount, kind and text of an issued certificate", async () => {
+      const html = await render([certificate]);
+
+      for (const box of Object.values(SalaryCertificateBox)) {
+        expect(html).toContain(`>amount-${box}<`);
+      }
+
+      for (const box of SALARY_CERTIFICATE_KIND_BOXES) {
+        expect(html).toContain(`>kind-${box}<`);
+      }
+
+      expect(html).toContain("Acme Inc.");
+      expect(html).toContain("Anne Muster");
+      expect(html).toContain("756.1234.5678.97");
+      expect(html).toContain(">gross-salary<");
+      expect(html).toContain(">net-salary<");
+      expect(html).toContain("Staff discount");
+      expect(html).toContain("Part-time");
+    });
+
+    test("renders the issue date without watermark on an issued certificate", async () => {
+      const html = await render([certificate]);
+
+      expect(html).toContain("15.01.2027");
+      expect(html).not.toContain(`>${DRAFT_WATERMARKS[language]}<`);
+    });
+
+    test("renders the watermark without issue date on a draft without optional data", async () => {
+      const html = await render([minimalCertificate]);
+
+      expect(html).toContain(`>${DRAFT_WATERMARKS[language]}<`);
+      expect(html).not.toContain("15.01.2027");
+    });
+
+    test("renders one page per certificate", async () => {
+      const html = await render([certificate, minimalCertificate]);
+
+      expect(html.match(/<article/g)).toHaveLength(2);
     });
   });
 });

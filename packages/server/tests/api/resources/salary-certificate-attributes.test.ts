@@ -186,6 +186,22 @@ describe("salary certificate attributes", () => {
       expect((await read(id))?.remarks).toBeNull();
     });
 
+    test("answers 400 for other benefits longer than two lines", async () => {
+      const { id } = await seed();
+      const row = await read(id);
+      assertNonNullish(row);
+
+      const response = await context.request({
+        path: `${rootPath}/${id}`,
+        method: "PATCH",
+        user: context.owner,
+        body: { version: row.version, otherBenefits: "x".repeat(151) },
+      });
+
+      expect(response.status).toBe(400);
+      expect((await read(id))?.otherBenefits).toBeNull();
+    });
+
     test("refuses a user outside the organization", async () => {
       const { id } = await seed();
       const row = await read(id);
