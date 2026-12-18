@@ -1915,19 +1915,23 @@
       "selected_payslips": "{count} Lohnabrechnungen ausgewählt",
       "paying": "Lohnabrechnungen werden bezahlt…",
       "pay_failed": "Die Lohnabrechnungen konnten nicht bezahlt werden",
-      "paid": "Erledigt, die Lohnabrechnungen sind bezahlt"
+      "paid": "Erledigt, die Lohnabrechnungen sind bezahlt",
+      "carry_over_title": "{month} übernehmen",
+      "carry_over_warning": "Diese Lohnabrechnungen werden nicht verbucht. Bist du sicher?"
     },
     "action": {
       "create": "Lohnabrechnungen erstellen",
       "add_missing": "Fehlende hinzufügen",
       "add_missing_payslips": "Fehlende Lohnabrechnungen hinzufügen",
       "finalize": "Abschliessen",
-      "pay": "Bezahlen"
+      "pay": "Bezahlen",
+      "carry_over": "Übernehmen"
     },
     "state": {
       "creating": "Wird erstellt…",
       "finalizing": "Wird abgeschlossen…",
-      "paying": "Wird bezahlt…"
+      "paying": "Wird bezahlt…",
+      "carrying_over": "Wird übernommen…"
     },
     "toast": {
       "create_error": "Die Lohnabrechnungen konnten nicht erstellt werden.",
@@ -1937,7 +1941,8 @@
       "delete_payslip_success": "Die Lohnabrechnung wurde gelöscht.",
       "delete_payslip_error": "Die Lohnabrechnung konnte nicht gelöscht werden.",
       "finalize_error": "Der Monat konnte nicht abgeschlossen werden.",
-      "pay_error": "Die Zahlung konnte nicht erfasst werden."
+      "pay_error": "Die Zahlung konnte nicht erfasst werden.",
+      "carry_over_error": "Die Lohnabrechnungen konnten nicht übernommen werden."
     },
     "label": {
       "month": "Monat",

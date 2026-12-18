@@ -192,6 +192,36 @@ export class ApiBatches extends AppApi {
     return ApiSchema.BatchesPay.PayPayslipsResponseSchema.parse(await response.json());
   };
 
+  carryOver = async ({
+    batchId,
+    body,
+  }: {
+    body: Api["BatchesCarryOver"]["Client"]["CarryOverPayslipsBody"];
+  } & ApiBatchesWritableArgs): Promise<
+    Api["BatchesCarryOver"]["Client"]["CarryOverPayslipsResponse"]
+  > => {
+    const response = await fetch(`${this.apiUrl}/payroll/batches/${batchId}/carry-over`, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: encodeJsonBody({
+        schema: ApiSchema.BatchesCarryOver.CarryOverPayslipsRequestSchema,
+        body,
+      }),
+    });
+
+    if (!response.ok) {
+      return await this.throwError({
+        response,
+        message: `Cannot post /payroll/batches/${batchId}/carry-over`,
+      });
+    }
+
+    return ApiSchema.BatchesCarryOver.CarryOverPayslipsResponseSchema.parse(await response.json());
+  };
+
   getPayJobState = async ({
     batchId,
     jobId,

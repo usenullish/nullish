@@ -1686,6 +1686,8 @@ const I18nPayslipsSchema = z.strictObject({
     paying: z.string(),
     pay_failed: z.string(),
     paid: z.string(),
+    carry_over_title: z.string(),
+    carry_over_warning: z.string(),
   }),
   action: z.strictObject({
     create: z.string(),
@@ -1693,8 +1695,14 @@ const I18nPayslipsSchema = z.strictObject({
     add_missing_payslips: z.string(),
     finalize: z.string(),
     pay: z.string(),
+    carry_over: z.string(),
   }),
-  state: z.strictObject({ creating: z.string(), finalizing: z.string(), paying: z.string() }),
+  state: z.strictObject({
+    creating: z.string(),
+    finalizing: z.string(),
+    paying: z.string(),
+    carrying_over: z.string(),
+  }),
   toast: z.strictObject({
     create_error: z.string(),
     batch_error: z.string(),
@@ -1704,6 +1712,7 @@ const I18nPayslipsSchema = z.strictObject({
     delete_payslip_error: z.string(),
     finalize_error: z.string(),
     pay_error: z.string(),
+    carry_over_error: z.string(),
   }),
   label: z.strictObject({
     month: z.string(),

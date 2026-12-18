@@ -1915,19 +1915,23 @@
       "selected_payslips": "{count} buste paga selezionate",
       "paying": "Pagamento delle buste paga…",
       "pay_failed": "Non è stato possibile pagare le buste paga",
-      "paid": "Fatto, le buste paga sono pagate"
+      "paid": "Fatto, le buste paga sono pagate",
+      "carry_over_title": "Riprendere {month}",
+      "carry_over_warning": "Queste buste paga non verranno contabilizzate. Confermi?"
     },
     "action": {
       "create": "Genera le buste paga",
       "add_missing": "Aggiungi mancanti",
       "add_missing_payslips": "Aggiungi le buste paga mancanti",
       "finalize": "Finalizza",
-      "pay": "Paga"
+      "pay": "Paga",
+      "carry_over": "Riprendi"
     },
     "state": {
       "creating": "Generazione…",
       "finalizing": "Finalizzazione…",
-      "paying": "Pagamento…"
+      "paying": "Pagamento…",
+      "carrying_over": "Ripresa…"
     },
     "toast": {
       "create_error": "Non è stato possibile generare le buste paga.",
@@ -1937,7 +1941,8 @@
       "delete_payslip_success": "La busta paga è stata eliminata.",
       "delete_payslip_error": "Non è stato possibile eliminare la busta paga.",
       "finalize_error": "Non è stato possibile finalizzare il mese.",
-      "pay_error": "Impossibile registrare il pagamento."
+      "pay_error": "Impossibile registrare il pagamento.",
+      "carry_over_error": "Non è stato possibile riprendere le buste paga."
     },
     "label": {
       "month": "Mese",

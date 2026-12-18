@@ -1915,19 +1915,23 @@
       "selected_payslips": "Décomptes sélectionnés : {count}",
       "paying": "Paiement des décomptes de salaire…",
       "pay_failed": "Les décomptes de salaire n'ont pas pu être payés",
-      "paid": "C'est fait, les décomptes de salaire sont payés"
+      "paid": "C'est fait, les décomptes de salaire sont payés",
+      "carry_over_title": "Reprendre {month}",
+      "carry_over_warning": "Ces décomptes de salaire ne seront pas comptabilisés. Tu confirmes ?"
     },
     "action": {
       "create": "Générer les décomptes de salaire",
       "add_missing": "Ajouter les manquants",
       "add_missing_payslips": "Ajouter les décomptes de salaire manquants",
       "finalize": "Finaliser",
-      "pay": "Payer"
+      "pay": "Payer",
+      "carry_over": "Reprendre"
     },
     "state": {
       "creating": "Génération…",
       "finalizing": "Finalisation…",
-      "paying": "Paiement…"
+      "paying": "Paiement…",
+      "carrying_over": "Reprise…"
     },
     "toast": {
       "create_error": "Les décomptes de salaire n'ont pas pu être générés.",
@@ -1937,7 +1941,8 @@
       "delete_payslip_success": "Le décompte de salaire est supprimé.",
       "delete_payslip_error": "Le décompte de salaire n'a pas pu être supprimé.",
       "finalize_error": "Le mois n'a pas pu être finalisé.",
-      "pay_error": "Le paiement n'a pas pu être enregistré."
+      "pay_error": "Le paiement n'a pas pu être enregistré.",
+      "carry_over_error": "Les décomptes de salaire n'ont pas pu être repris."
     },
     "label": {
       "month": "Mois",

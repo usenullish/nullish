@@ -124,6 +124,19 @@ export class BatchesService extends Service {
     });
   };
 
+  carryOver = async ({
+    batchId,
+    carryOver: body,
+  }: {
+    carryOver: Api["BatchesCarryOver"]["Client"]["CarryOverPayslipsBody"];
+  } & ApiBatchesWritableArgs): Promise<
+    Result<Api["BatchesCarryOver"]["Client"]["CarryOverPayslipsResponse"]>
+  > => {
+    return await tryCatch(async () => {
+      return await ApiBatches.create().carryOver({ batchId, body });
+    });
+  };
+
   getPayJobState = async ({
     batchId,
     jobId,
