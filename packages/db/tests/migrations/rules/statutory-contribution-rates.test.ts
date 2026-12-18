@@ -39,6 +39,7 @@ describe("statutory contribution rates", () => {
         endOn: new Date("2020-12-31"),
         payer: ContributionPayer.EMPLOYEE_AND_EMPLOYER,
         rate: 5.275,
+        currency: "CHF",
         ...values,
       })
       .returning();
@@ -73,6 +74,7 @@ describe("statutory contribution rates", () => {
       expect(row?.endOn).toEqual(new Date("2024-12-31"));
       expect(row?.payer).toBe(ContributionPayer.EMPLOYEE_AND_EMPLOYER);
       expect(row?.rate).toBe(5.3);
+      expect(row?.currency).toBe("CHF");
       expect(row?.annualMaxSalary).toBeNull();
       expect(row?.retireeAnnualExemption).toBe(1680000n);
       expect(row?.smallSalaryAnnualLimit).toBe(230000n);
@@ -86,6 +88,7 @@ describe("statutory contribution rates", () => {
 
       expect(row?.endOn).toBeNull();
       expect(row?.rate).toBe(5.3);
+      expect(row?.currency).toBe("CHF");
       expect(row?.retireeAnnualExemption).toBe(1680000n);
       expect(row?.smallSalaryAnnualLimit).toBe(250000n);
     });
@@ -99,6 +102,7 @@ describe("statutory contribution rates", () => {
       expect(row?.endOn).toEqual(new Date("2024-12-31"));
       expect(row?.payer).toBe(ContributionPayer.EMPLOYEE_AND_EMPLOYER);
       expect(row?.rate).toBe(1.1);
+      expect(row?.currency).toBe("CHF");
       expect(row?.annualMaxSalary).toBe(14820000n);
       expect(row?.retireeAnnualExemption).toBeNull();
       expect(row?.smallSalaryAnnualLimit).toBe(230000n);
@@ -112,6 +116,7 @@ describe("statutory contribution rates", () => {
 
       expect(row?.endOn).toBeNull();
       expect(row?.rate).toBe(1.1);
+      expect(row?.currency).toBe("CHF");
       expect(row?.annualMaxSalary).toBe(14820000n);
       expect(row?.smallSalaryAnnualLimit).toBe(250000n);
     });
