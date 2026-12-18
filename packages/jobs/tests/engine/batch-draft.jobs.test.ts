@@ -81,6 +81,12 @@ describe("JobsBatchDraftService", () => {
     return employmentId;
   };
 
+  const setBaseCurrency = (baseCurrency: string) =>
+    db
+      .update(accountingSettings)
+      .set({ baseCurrency })
+      .where(eq(accountingSettings.organizationId, organizationId));
+
   const payslipsOfBatch = (id: string = batchId) =>
     db.select().from(payslips).where(eq(payslips.batchId, id));
 
@@ -170,10 +176,7 @@ describe("JobsBatchDraftService", () => {
     });
 
     test("requires a rate for CHF when the base currency is EUR", async () => {
-      await db
-        .update(accountingSettings)
-        .set({ baseCurrency: "EUR" })
-        .where(eq(accountingSettings.organizationId, organizationId));
+      await setBaseCurrency("EUR");
       await hireWithSalary();
 
       const result = await service().draft({ exchangeRates: [] });
@@ -183,6 +186,33 @@ describe("JobsBatchDraftService", () => {
         result: { status: "rejected", exchangeRates: ["CHF"] },
       });
     });
+
+    test("requires a rate for CHF when the base currency and the wages are in EUR", async () => {
+      await setBaseCurrency("EUR");
+      await hireWithSalary({ currency: "EUR" });
+
+      const result = await service().draft({ exchangeRates: [] });
+
+      expect(result).toEqual({
+        status: "success",
+        result: { status: "rejected", exchangeRates: ["CHF"] },
+      });
+    });
+
+    test("queues with a rate for CHF when the base currency and the wages are in EUR", async () => {
+      await setBaseCurrency("EUR");
+      await hireWithSalary({ currency: "EUR" });
+
+      const result = await service().draft({
+        exchangeRates: [{ currency: "CHF", exchangeRate: 1.07 }],
+      });
+
+      expect(result).toMatchObject({ status: "success", result: { status: "queued" } });
+
+      const [payslip] = await waitFor(payslipsOfBatch, (current) => current.length === 1);
+
+      expect(payslip).toMatchObject({ currency: "EUR", exchangeRate: 1 });
+    }, 15000);
 
     test("requires no rate for the currency of wages outside the month", async () => {
       await hireWithSalary({ currency: "EUR", startOn: new Date("2026-04-01") });
@@ -339,6 +369,19 @@ describe("JobsBatchDraftService", () => {
       await waitFor(payslipsOfBatch, (current) => current.length === 1);
 
       await hireWithSalary();
+
+      const result = await service().addMissing({ exchangeRates: [] });
+
+      expect(result).toMatchObject({ status: "success", result: { status: "queued" } });
+    }, 15000);
+
+    test("reuses the rate for CHF of the batch when the base currency is EUR", async () => {
+      await setBaseCurrency("EUR");
+      await hireWithSalary({ currency: "EUR" });
+      await service().draft({ exchangeRates: [{ currency: "CHF", exchangeRate: 1.07 }] });
+      await waitFor(payslipsOfBatch, (current) => current.length === 1);
+
+      await hireWithSalary({ currency: "EUR" });
 
       const result = await service().addMissing({ exchangeRates: [] });
 

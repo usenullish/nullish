@@ -13,12 +13,15 @@ import { and, eq, gte, isNull, lte, or } from "drizzle-orm";
 type SelectBatch = Records["Payroll"]["Batches"]["Select"];
 type BatchExchangeRate = Records["Payroll"]["BatchExchangeRates"]["Select"];
 type Wage = Records["Payroll"]["Wages"]["Select"];
+type StatutoryContributionRate = Records["Payroll"]["StatutoryContributionRates"]["Select"];
 type FilterBatchSummaries = Composites["BatchSummaries"]["Filter"];
 
 const batchesTable = DbSchema.Payroll.Batches.BatchesSchema;
 const batchExchangeRatesTable = DbSchema.Payroll.BatchExchangeRates.BatchExchangeRatesSchema;
 const wagesTable = DbSchema.Payroll.Wages.WagesSchema;
 const payslipsTable = DbSchema.Payroll.Payslips.PayslipsSchema;
+const statutoryRatesTable =
+  DbSchema.Payroll.StatutoryContributionRates.StatutoryContributionRatesSchema;
 
 export const getBatch = async ({
   tx,
@@ -96,6 +99,31 @@ export const listWageCurrencies = async ({
     (row) =>
       RecordsSchema.Payroll.WagesSchema.SelectWagesSchema.pick({ currency: true }).parse(row)
         .currency,
+  );
+};
+
+export const listStatutoryRateCurrencies = async ({
+  tx,
+  batch,
+}: {
+  tx: Tx;
+  batch: Pick<SelectBatch, "startOn" | "endOn">;
+}): Promise<StatutoryContributionRate["currency"][]> => {
+  const rows = await tx
+    .selectDistinct({ currency: statutoryRatesTable.currency })
+    .from(statutoryRatesTable)
+    .where(
+      and(
+        lte(statutoryRatesTable.startOn, batch.endOn),
+        or(isNull(statutoryRatesTable.endOn), gte(statutoryRatesTable.endOn, batch.startOn)),
+      ),
+    );
+
+  return rows.map(
+    (row) =>
+      RecordsSchema.Payroll.ContributionRatesSchema.SelectStatutoryContributionRatesSchema.pick({
+        currency: true,
+      }).parse(row).currency,
   );
 };
 

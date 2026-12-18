@@ -18,6 +18,7 @@ import {
   getBatch,
   listBatchExchangeRates,
   listBatches,
+  listStatutoryRateCurrencies,
   listWageCurrencies,
 } from "../../../src/payroll/_helpers/batches";
 import {
@@ -413,6 +414,21 @@ describe("payroll/_helpers/batches", () => {
       await createWage({ employmentId: await createEmployment() });
 
       expect(await list()).toEqual(["CHF"]);
+    });
+  });
+
+  describe("listStatutoryRateCurrencies", () => {
+    const list = (batch: { startOn: Date; endOn: Date }) =>
+      db.transaction((tx) => listStatutoryRateCurrencies({ tx, batch }));
+
+    test("returns the currency of the rates of the month once", async () => {
+      expect(await list(march)).toEqual(["CHF"]);
+    });
+
+    test("skips the rates starting after the month", async () => {
+      const batch = { startOn: new Date("1990-03-01"), endOn: new Date("1990-03-31") };
+
+      expect(await list(batch)).toEqual([]);
     });
   });
 
