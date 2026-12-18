@@ -29,7 +29,7 @@ export class PdfArchiveGenerator {
 
     const pagesPath = join(path, basename(filename, ".tar.gz"));
 
-    const files: Record<string, Blob> = {};
+    const files: Record<string, ArrayBuffer> = {};
 
     for (const { html, filename: pageFilename } of documents) {
       // We render to storage to not overload the memory. Number of documents to be print
@@ -38,7 +38,7 @@ export class PdfArchiveGenerator {
 
       const { stream } = await storage.get({ key: join(pagesPath, pageFilename) });
 
-      files[pageFilename] = await new Response(stream).blob();
+      files[pageFilename] = await new Response(stream).arrayBuffer();
     }
 
     const archive = new Bun.Archive(files, { compress: "gzip" });
