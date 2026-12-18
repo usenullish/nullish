@@ -47,22 +47,6 @@ export const listPayslips = async ({
     ...queryArgs,
   });
 
-export const listPayslipsByIds = async ({
-  tx,
-  batchId,
-  ids,
-}: {
-  tx: Tx;
-  batchId: Payslip["batchId"];
-  ids: [Payslip["id"], ...Payslip["id"][]];
-}): Promise<Payslip[]> =>
-  await selectMany({
-    tx,
-    table: payslipsTable,
-    schema: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema,
-    where: and(eq(payslipsTable.batchId, batchId), inArray(payslipsTable.id, ids)),
-  });
-
 export const listPayslipsByBankRelations = async ({
   tx,
   organizationId,
