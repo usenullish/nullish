@@ -96,6 +96,8 @@ describe("issued organization contributions helpers", () => {
       salary = chf(10_000),
       contributions = [],
       issued = true,
+      currency = "CHF",
+      exchangeRate = 1,
     }: {
       employmentId: string;
       positionId: string;
@@ -103,6 +105,8 @@ describe("issued organization contributions helpers", () => {
       salary?: bigint;
       contributions?: { rateId: string; base: bigint }[];
       issued?: boolean;
+      currency?: string;
+      exchangeRate?: number;
     }) => {
       const payslipId = await createPayslip({
         db,
@@ -111,6 +115,8 @@ describe("issued organization contributions helpers", () => {
         employmentId,
         positionId,
         ...dates,
+        currency,
+        exchangeRate,
       });
       await db.insert(payslipLines).values({
         organizationId,
@@ -169,6 +175,39 @@ describe("issued organization contributions helpers", () => {
           code: "A1",
           bases: { lines: chf(20_000), contribution: chf(3_500) },
         },
+      ]);
+    });
+
+    test("adds up the amounts of earlier payslips in other currencies in the currency of the payslip", async () => {
+      const { employmentId, positionId } = await hire();
+      const rateId = await addRate();
+      await addPayslip({
+        employmentId,
+        positionId,
+        dates: january,
+        salary: 100_000n,
+        contributions: [{ rateId, base: 93_000n }],
+      });
+      await addPayslip({
+        employmentId,
+        positionId,
+        dates: february,
+        salary: 100_000n,
+        contributions: [{ rateId, base: 100_000n }],
+        currency: "EUR",
+        exchangeRate: 0.96,
+      });
+      const payslipId = await addPayslip({
+        employmentId,
+        positionId,
+        dates: march,
+        issued: false,
+        currency: "EUR",
+        exchangeRate: 0.93,
+      });
+
+      expect(await list(payslipId)).toEqual([
+        expect.objectContaining({ bases: { lines: 210_753n, contribution: 203_226n } }),
       ]);
     });
 

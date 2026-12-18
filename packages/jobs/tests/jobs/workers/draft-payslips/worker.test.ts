@@ -1045,6 +1045,66 @@ describe("DraftPayslipsWorker", () => {
       ]);
     });
 
+    test("converts the retiree exemption to the currency of the payslip", async () => {
+      const { employeeId, employmentId } = await hire();
+      await db
+        .update(employees)
+        .set({ bornOn: new Date("1961-02-28") })
+        .where(eq(employees.id, employeeId));
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: monthlySalaryId,
+        unitPrice: 600_000n,
+        currency: "EUR",
+      });
+
+      await draft({ exchangeRates: [{ currency: "EUR", exchangeRate: 0.93 }] });
+
+      expect(await basesOfEmployment(employmentId)).toEqual([449_463n]);
+    });
+
+    test("converts the yearly maximum salary of the ALV to the currency of the payslip", async () => {
+      const { employmentId } = await hire();
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: monthlySalaryId,
+        unitPrice: 5_000_000n,
+        currency: "EUR",
+      });
+
+      await draft({ exchangeRates: [{ currency: "EUR", exchangeRate: 0.93 }] });
+
+      const contributions = await contributionsOfEmployment(employmentId);
+      const basesOf = (type: StatutoryContribution) =>
+        contributions.filter(({ contribution }) => contribution === type).map(({ base }) => base);
+
+      expect(basesOf(StatutoryContribution.SOCIAL_SECURITY)).toEqual([5_000_000n, 5_000_000n]);
+      expect(basesOf(StatutoryContribution.UNEMPLOYMENT_INSURANCE)).toEqual([
+        3_983_871n,
+        3_983_871n,
+      ]);
+    });
+
+    test("converts the small salary limit to the currency of the payslip", async () => {
+      const { employmentId } = await hire();
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: monthlySalaryId,
+        unitPrice: 260_000n,
+        currency: "EUR",
+      });
+
+      await draft({ exchangeRates: [{ currency: "EUR", exchangeRate: 0.93 }] });
+
+      expect(await contributionsOfEmployment(employmentId)).toEqual([]);
+    });
+
     test("keeps the whole AHV/IV/EO base when the employee waives the retiree exemption", async () => {
       const employmentId = await hireRetiree();
       await db.insert(exemptionWaivers).values({
@@ -1559,6 +1619,48 @@ describe("DraftPayslipsWorker", () => {
           .from(organizationContributions)
           .where(eq(organizationContributions.payslipId, marchPayslip?.id ?? "")),
       ).toEqual([{ base: 350_000n, amount: 3_500n }]);
+    });
+
+    test("converts the yearly minimum and maximum of the rate to the currency of the payslip", async () => {
+      const hireInsured = async (unitPrice: bigint) => {
+        const { employmentId } = await hire();
+        await createWage({
+          db,
+          organizationId,
+          employmentId,
+          wageTypeId: monthlySalaryId,
+          unitPrice,
+          currency: "EUR",
+        });
+        await db.insert(employmentContributions).values({
+          organizationId,
+          employmentId,
+          contribution: OrganizationContribution.SICKNESS_INSURANCE,
+          code: "A2",
+        });
+        return employmentId;
+      };
+      await db.insert(organizationContributionRates).values({
+        organizationId,
+        contribution: OrganizationContribution.SICKNESS_INSURANCE,
+        code: "A2",
+        startOn: new Date("2026-01-01"),
+        payer: ContributionPayer.EMPLOYER,
+        rate: 1,
+        annualMinSalary: 9_900_000n,
+        annualMaxSalary: 30_000_000n,
+      });
+      const overMinimum = await hireInsured(3_000_000n);
+      const overMaximum = await hireInsured(9_000_000n);
+
+      await draft({ exchangeRates: [{ currency: "EUR", exchangeRate: 0.93 }] });
+
+      expect(await organizationContributionsOfEmployment(overMinimum)).toEqual([
+        expect.objectContaining({ base: 338_710n }),
+      ]);
+      expect(await organizationContributionsOfEmployment(overMaximum)).toEqual([
+        expect.objectContaining({ base: 5_403_226n }),
+      ]);
     });
 
     test("adds the FAK on the AHV/IV/EO base after the retiree exemption", async () => {
