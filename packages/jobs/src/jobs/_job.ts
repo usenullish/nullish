@@ -54,7 +54,7 @@ export abstract class Job<
     };
 
     this.#queue = new Queue(key, {
-      connection,
+      connection: { ...connection, max: 1 },
       defaultJobOptions: {
         attempts,
         backoff: {
