@@ -30,9 +30,9 @@ export const UpdateSalaryCertificatesSchema = createUpdateSchema(SalaryCertifica
   .partial()
   .required(UPDATE_REQUIRED_FIELDS);
 
-// Ziffern 14 and 15 of the Formular 11 have two lines each
+// Ziffern 14 and 15 of the Formular 11 have two lines each, those of 14 are shorter
 const refineSalaryCertificateAttributes = {
-  otherBenefits: z.string().trim().min(1).max(180).nullable(),
+  otherBenefits: z.string().trim().min(1).max(150).nullable(),
   remarks: z.string().trim().min(1).max(180).nullable(),
 };
 
