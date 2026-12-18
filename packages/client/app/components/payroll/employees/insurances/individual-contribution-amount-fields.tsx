@@ -98,7 +98,7 @@ export const IndividualContributionAmountFields = ({
         </Field>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-2 gap-4">
         <Field>
           <FieldLabel htmlFor={fieldId("amount")}>
             {i18n.insurances.label.amount} <span aria-hidden="true">*</span>
@@ -130,30 +130,30 @@ export const IndividualContributionAmountFields = ({
             onValueChange={(code) => setCurrency(code ?? currency)}
           />
         </Field>
-
-        <Field>
-          <FieldLabel htmlFor={fieldId("periodicity")}>
-            {i18n.insurances.label.periodicity} <span aria-hidden="true">*</span>
-          </FieldLabel>
-          <Select
-            items={periodicities}
-            name="periodicity"
-            defaultValue={amount?.periodicity ?? ContributionPeriodicity.MONTHLY}
-            required
-          >
-            <SelectTrigger id={fieldId("periodicity")} className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {periodicities.map(({ value, label }) => (
-                <SelectItem key={value} value={value}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
       </div>
+
+      <Field>
+        <FieldLabel htmlFor={fieldId("periodicity")}>
+          {i18n.insurances.label.periodicity} <span aria-hidden="true">*</span>
+        </FieldLabel>
+        <Select
+          items={periodicities}
+          name="periodicity"
+          defaultValue={amount?.periodicity ?? ContributionPeriodicity.MONTHLY}
+          required
+        >
+          <SelectTrigger id={fieldId("periodicity")} className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {periodicities.map(({ value, label }) => (
+              <SelectItem key={value} value={value}>
+                {label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </Field>
     </FieldGroup>
   );
 };
