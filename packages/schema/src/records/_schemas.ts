@@ -24,6 +24,7 @@ import * as AccountingSchema from "./schemas/core/accounting";
 import * as BankSchema from "./schemas/core/bank";
 import * as BillingSchema from "./schemas/core/billing";
 import * as DocumentsSchema from "./schemas/core/documents";
+import * as OrganizationContactsSchema from "./schemas/core/contacts";
 import * as LlmUsagesSchema from "./schemas/metering/llm-usages";
 import * as LlmReservationsSchema from "./schemas/metering/llm-reservations";
 import * as ConversationsSchema from "./schemas/chat/conversations";
@@ -75,6 +76,7 @@ const RecordsSchema = {
     BillingSchema,
     DocumentsSchema,
     BankSchema,
+    OrganizationContactsSchema,
   },
   Ledger: {
     PeriodsSchema,

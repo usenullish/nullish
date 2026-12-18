@@ -13,6 +13,7 @@ export * from "./core/billing";
 export * from "./core/rounding";
 export * from "./core/payroll";
 export * from "./core/documents";
+export * from "./core/contacts";
 
 export * from "./ledger/_schema";
 export * from "./ledger/accounts";
