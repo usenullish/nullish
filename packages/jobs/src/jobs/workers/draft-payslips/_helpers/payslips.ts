@@ -92,7 +92,7 @@ export const upsertBatchExchangeRates = async ({
     .onConflictDoUpdate({
       target: [batchId, currency],
       set: { exchangeRate: sql`excluded.exchange_rate` },
-      // The database refuses any update once the batch has payslips, even to the same rate
+      // The database refuses any update once payslips use the rate, even to the same rate
       setWhere: ne(exchangeRate, sql`excluded.exchange_rate`),
     });
 };
