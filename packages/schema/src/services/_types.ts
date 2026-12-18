@@ -85,6 +85,9 @@ interface Services {
     IssueSalaryCertificates: {
       Args: z.infer<typeof ServicesSchema.PayrollSchema.IssueSalaryCertificatesArgsSchema>;
     };
+    PrintSalaryCertificates: {
+      Args: z.infer<typeof ServicesSchema.PayrollSchema.PrintSalaryCertificatesArgsSchema>;
+    };
   };
 }
 
