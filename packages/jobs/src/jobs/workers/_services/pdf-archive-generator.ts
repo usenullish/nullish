@@ -18,7 +18,6 @@ export class PdfArchiveGenerator {
     return new this({ generator: await PdfGenerator.create() });
   }
 
-  // Each PDF is written to the storage first, so that the browser never renders every page at once
   async render({
     documents,
     output: { path, filename },
@@ -33,6 +32,8 @@ export class PdfArchiveGenerator {
     const files: Record<string, Blob> = {};
 
     for (const { html, filename: pageFilename } of documents) {
+      // We render to storage to not overload the memory. Number of documents to be print
+      // has/is capped by workers.
       await this.#generator.render({ html, output: { path: pagesPath, filename: pageFilename } });
 
       const { stream } = await storage.get({ key: join(pagesPath, pageFilename) });
