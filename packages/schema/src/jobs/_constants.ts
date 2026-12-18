@@ -8,6 +8,7 @@ export enum TriggeredJobKey {
   PayPayslips = "pay-payslips",
   IssueSalaryCertificates = "issue-salary-certificates",
   PdfSalaryCertificates = "pdf-salary-certificates",
+  PdfPayslips = "pdf-payslips",
 }
 
 export enum MailJobType {
@@ -21,8 +22,16 @@ export enum PdfSalaryCertificatesOutput {
   Split = "split",
 }
 
+export enum PdfPayslipsOutput {
+  // One PDF, one payslip per page
+  Joined = "joined",
+  // One PDF per payslip, in a zip
+  Split = "split",
+}
+
 export enum StoragePath {
   Invoices = "invoices",
   Organizations = "organizations",
   SalaryCertificates = "salary-certificates",
+  Payslips = "payslips",
 }

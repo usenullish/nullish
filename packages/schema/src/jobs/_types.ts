@@ -51,6 +51,11 @@ interface Jobs {
       typeof JobsSchema.PdfSalaryCertificatesSchema.PdfSalaryCertificatesJobStateSchema
     >;
   };
+  PdfPayslips: {
+    Payload: z.infer<typeof JobsSchema.PdfPayslipsSchema.PdfPayslipsPayloadSchema>;
+    Result: z.infer<typeof JobsSchema.PdfPayslipsSchema.PdfPayslipsResultSchema>;
+    State: z.infer<typeof JobsSchema.PdfPayslipsSchema.PdfPayslipsJobStateSchema>;
+  };
   PdfCleanup: {
     Payload: z.infer<typeof JobsSchema.PdfCleanupSchema.PdfCleanupPayloadSchema>;
     Result: z.infer<typeof JobsSchema.PdfCleanupSchema.PdfCleanupResultSchema>;
