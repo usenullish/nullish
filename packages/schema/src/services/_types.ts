@@ -88,6 +88,10 @@ interface Services {
     PrintSalaryCertificates: {
       Args: z.infer<typeof ServicesSchema.PayrollSchema.PrintSalaryCertificatesArgsSchema>;
     };
+    StreamSalaryCertificates: {
+      Args: z.infer<typeof ServicesSchema.PayrollSchema.StreamSalaryCertificatesArgsSchema>;
+      Result: z.infer<typeof ServicesSchema.PayrollSchema.StreamSalaryCertificatesResultSchema>;
+    };
   };
 }
 

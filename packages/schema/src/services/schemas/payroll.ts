@@ -1,5 +1,6 @@
 import * as z from "zod";
 import { JobsSchema } from "../../jobs";
+import { StorageSchema } from "../../storage";
 import { RecordsSchema } from "../../records";
 import { refineExchangeRate } from "../../db/_refine";
 import {
@@ -104,4 +105,13 @@ export const PrintSalaryCertificatesArgsSchema = z.strictObject({
       .refine((ids) => new Set(ids).size === ids.length, {
         message: "Employee ids must be unique",
       }),
+});
+
+export const StreamSalaryCertificatesArgsSchema = z.strictObject({
+  ...JobsSchema.PdfSalaryCertificatesSchema.PdfSalaryCertificatesResultSchema.shape,
+  output: JobsSchema.PdfSalaryCertificatesSchema.PdfSalaryCertificatesPayloadSchema.shape.output,
+});
+
+export const StreamSalaryCertificatesResultSchema = z.strictObject({
+  ...StorageSchema.StorageGetResultSchema.shape,
 });
