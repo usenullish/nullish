@@ -49,6 +49,7 @@ export * from "./payroll/bank";
 export * from "./payroll/employments";
 export * from "./payroll/working-schedules";
 export * from "./payroll/batches";
+export * from "./payroll/batch-exchange-rates";
 export * from "./payroll/payslips";
 export * from "./payroll/batch-journal";
 export * from "./payroll/payslip-journal";
