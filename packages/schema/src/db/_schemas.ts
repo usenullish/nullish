@@ -42,6 +42,7 @@ import * as BankSchema from "./schemas/core/bank";
 import * as BillingSchema from "./schemas/core/billing";
 import * as PayrollSchema from "./schemas/core/payroll";
 import * as DocumentsSchema from "./schemas/core/documents";
+import * as OrganizationContactsSchema from "./schemas/core/contacts";
 import * as UsersSchema from "./schemas/auth/users";
 import * as LlmUsagesSchema from "./schemas/metering/llm-usages";
 import * as LlmReservationsSchema from "./schemas/metering/llm-reservations";
@@ -77,6 +78,7 @@ const DbSchema = {
     Billing: BillingSchema,
     Payroll: PayrollSchema,
     Documents: DocumentsSchema,
+    Contacts: OrganizationContactsSchema,
   },
   Ledger: {
     Periods: PeriodsSchema,

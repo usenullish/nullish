@@ -82,6 +82,20 @@ interface Records {
       Insert: z.infer<typeof RecordsSchema.Core.BankSchema.InsertBankRelationsSchema>;
       Update: z.infer<typeof RecordsSchema.Core.BankSchema.UpdateBankRelationsSchema>;
     };
+    OrganizationContacts: {
+      Select: z.infer<
+        typeof RecordsSchema.Core.OrganizationContactsSchema.SelectOrganizationContactsSchema
+      >;
+      Insert: z.infer<
+        typeof RecordsSchema.Core.OrganizationContactsSchema.InsertOrganizationContactsSchema
+      >;
+      Update: z.infer<
+        typeof RecordsSchema.Core.OrganizationContactsSchema.UpdateOrganizationContactsSchema
+      >;
+      Filter: z.infer<
+        typeof RecordsSchema.Core.OrganizationContactsSchema.FilterOrganizationContactsSchema
+      >;
+    };
   };
   Ledger: {
     Periods: {

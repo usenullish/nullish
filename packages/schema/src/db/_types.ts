@@ -19,6 +19,7 @@ interface Db {
     BillingSettings: typeof DbSchema.Core.Billing.BillingSettingsSchema;
     DocumentTemplates: typeof DbSchema.Core.Documents.DocumentTemplatesSchema;
     TemplateContents: typeof DbSchema.Core.Documents.TemplateContentsSchema;
+    Contacts: typeof DbSchema.Core.Contacts.OrganizationContactsSchema;
     OrganizationMembers: typeof DbView.Core.OrganizationMembers.OrganizationMembersView;
   };
   Ledger: {
