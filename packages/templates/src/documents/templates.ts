@@ -1,8 +1,8 @@
 import type { DefaultTemplateLanguage } from "@usenullish/nullish-schema/db";
-import de from "../../documents/pdf-invoices/de.html" with { type: "text" };
-import en from "../../documents/pdf-invoices/en.html" with { type: "text" };
-import fr from "../../documents/pdf-invoices/fr.html" with { type: "text" };
-import it from "../../documents/pdf-invoices/it.html" with { type: "text" };
+import de from "../../documents/invoices/de.html" with { type: "text" };
+import en from "../../documents/invoices/en.html" with { type: "text" };
+import fr from "../../documents/invoices/fr.html" with { type: "text" };
+import it from "../../documents/invoices/it.html" with { type: "text" };
 import salaryCertificateDe from "../../documents/salary-certificates/de.html" with { type: "text" };
 import salaryCertificateEn from "../../documents/salary-certificates/en.html" with { type: "text" };
 import salaryCertificateFr from "../../documents/salary-certificates/fr.html" with { type: "text" };
