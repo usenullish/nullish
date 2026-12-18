@@ -50,4 +50,5 @@ export const UpdateOrganizationContactsSchema = createUpdateSchema(
 
 export const FilterOrganizationContactsSchema = z.strictObject({
   type: refineContactsEnums.type.optional(),
+  search: NotEmptyStringSchema.optional(),
 });

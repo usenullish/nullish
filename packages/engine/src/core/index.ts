@@ -1,6 +1,7 @@
 export * from "./records/accounting-settings";
 export * from "./records/bank-relations";
 export * from "./records/billing-settings";
+export * from "./records/contacts";
 export * from "./records/currencies";
 export * from "./records/memberships";
 export * from "./records/organization-members";
