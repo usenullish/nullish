@@ -5,7 +5,11 @@ import type { Records } from "@usenullish/nullish-schema/records";
 import type { Services } from "@usenullish/nullish-schema/services";
 import { JobsBatchService, type JobsBatchServiceArgs } from "./_batch.jobs";
 import { getAccountingSetting } from "../../core/_helpers/accounting-settings";
-import { listBatchExchangeRates, listWageCurrencies } from "../_helpers/batches";
+import {
+  listBatchExchangeRates,
+  listStatutoryRateCurrencies,
+  listWageCurrencies,
+} from "../_helpers/batches";
 
 type Batch = Records["Payroll"]["Batches"]["Select"];
 type Wage = Records["Payroll"]["Wages"]["Select"];
@@ -75,8 +79,9 @@ export class JobsBatchDraftService extends JobsBatchService {
     batch: Batch;
     exchangeRates: ExchangeRates;
   }): Promise<DraftPayslipsResult> {
-    // Reject without a rate for each currency of the month's wages other than the base currency,
-    // e.g. EUR for a March batch with wages in EUR, and return the missing ones
+    // Reject without a rate for each currency of the month's wages and of the statutory rates other
+    // than the base currency, e.g. EUR for a March batch with wages in EUR, or CHF for an
+    // organization in EUR, and return the missing ones
     const missing = await this.#listMissingExchangeRates({ tx, batch, exchangeRates });
 
     // Unlike e.g. the "open" assertion of the callers we send back a specific rejection to the client
@@ -104,12 +109,15 @@ export class JobsBatchDraftService extends JobsBatchService {
     batch: Batch;
     exchangeRates: ExchangeRates;
   }): Promise<Wage["currency"][]> {
-    const [currencies, { baseCurrency }] = await Promise.all([
+    const [wageCurrencies, statutoryCurrencies, { baseCurrency }] = await Promise.all([
       listWageCurrencies({ tx, organizationId: batch.organizationId, batch }),
+      listStatutoryRateCurrencies({ tx, batch }),
       getAccountingSetting({ tx, organizationId: batch.organizationId }),
     ]);
 
-    return currencies.filter(
+    const currencies = new Set([...wageCurrencies, ...statutoryCurrencies]);
+
+    return [...currencies].filter(
       (currency) =>
         currency !== baseCurrency && !exchangeRates.some((rate) => rate.currency === currency),
     );

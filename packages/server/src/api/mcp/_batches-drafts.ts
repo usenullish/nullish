@@ -31,7 +31,7 @@ export class McpToolsBatchesDrafts extends McpTools<BatchesDraftsArgs> {
       title: "generate_payslips",
       annotations: WRITE_TOOL,
       description:
-        "Queues the generation of the draft payslips of an open payroll batch: one per employment active in its month that has none yet, so calling it again only adds the missing ones. Returns status queued with a job whose state can be followed with get_generate_payslips_job, or status rejected with the currencies of the month's wages that need an exchange rate to the base currency (e.g. 1 EUR = 0.93 CHF is 0.93): call again with those rates in values.exchangeRates.",
+        "Queues the generation of the draft payslips of an open payroll batch: one per employment active in its month that has none yet, so calling it again only adds the missing ones. Returns status queued with a job whose state can be followed with get_generate_payslips_job, or status rejected with the currencies of the month's wages and of the statutory contribution rates that need an exchange rate to the base currency (e.g. 1 EUR = 0.93 CHF is 0.93): call again with those rates in values.exchangeRates.",
       inputSchema: z.strictObject({
         batchId: ApiSchema.Batches.BatchResponseSchema.shape.id,
         values: ApiSchema.BatchesDrafts.DraftPayslipsRequestSchema,
