@@ -4,6 +4,8 @@ import { type Result, withoutSpaces } from "@usenullish/nullish-common";
 import { OrganizationContactsService } from "~/lib/services/organization-contacts.services";
 import { readOrganizationContactFormFields } from "~/context/form/_organization-contact.form";
 
+export const CONTACT_TYPE_PARAM = "type";
+
 interface SubmitOrganizationContactArgs {
   formData: FormData;
   organizationId: Api["Organizations"]["Client"]["Organization"]["id"];

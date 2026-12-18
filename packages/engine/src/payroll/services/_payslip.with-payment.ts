@@ -84,7 +84,7 @@ export abstract class PayslipWithPaymentService extends ServiceContext {
     ...args
   }: Services["Payroll"]["PayPayslip"]["Args"] & { tx: Tx }): Promise<{
     payslip: Payslip;
-    journalEntryId: JournalEntry["id"];
+    journalEntryId: Nullable<JournalEntry["id"]>;
   }> {
     const payment = ServicesSchema.PayrollSchema.PayPayslipArgsSchema.parse(args);
 
@@ -138,35 +138,56 @@ export abstract class PayslipWithPaymentService extends ServiceContext {
       decimalsShift: baseCurrency.decimals - currency.decimals,
     });
 
-    // 7. Prepare the journal
-    const journal = this.#prepareJournal({
-      payslip,
-      payment,
-      payData,
-      validOn: validOn ?? new Date(),
-    });
+    // 7. Book the payment, unless there is nothing to pay: a posting cannot be zero
+    const journalEntryId =
+      toPayAmount === 0n
+        ? null
+        : await this.#bookPayment({
+            tx,
+            payslip,
+            payment,
+            payData,
+            validOn: validOn ?? new Date(),
+          });
 
-    // 8. Create the journal and postings
-    const {
-      entry: { id: journalEntryId },
-    } = await this.#createJournal({ tx, journal });
-
-    // 9. Link the journal with the payslip
-    await linkPayslipJournal({
-      tx,
-      organizationId,
-      payslipId: payslip.id,
-      journalEntryId,
-      entryType: PayslipJournalEntryType.PAYMENT,
-    });
-
-    // 10. Update the payslips tatus to paid
+    // 8. Update the payslips tatus to paid
     const paidPayslip = await this.#updatePayslipStatusToPaid({
       tx,
       payslipId: payslip.id,
     });
 
     return { payslip: paidPayslip, journalEntryId };
+  }
+
+  async #bookPayment({
+    tx,
+    ...rest
+  }: PreparePaymentPostingsArgs & {
+    tx: Tx;
+    validOn: JournalEntry["validOn"];
+  }): Promise<JournalEntry["id"]> {
+    const {
+      payslip: { id: payslipId, organizationId },
+    } = rest;
+
+    // 1. Prepare the journal
+    const journal = this.#prepareJournal(rest);
+
+    // 2. Create the journal and postings
+    const {
+      entry: { id: journalEntryId },
+    } = await this.#createJournal({ tx, journal });
+
+    // 3. Link the journal with the payslip
+    await linkPayslipJournal({
+      tx,
+      organizationId,
+      payslipId,
+      journalEntryId,
+      entryType: PayslipJournalEntryType.PAYMENT,
+    });
+
+    return journalEntryId;
   }
 
   #assertCurrency({

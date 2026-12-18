@@ -1981,14 +1981,30 @@
       "issuing_selected": "Lohnausweise werden ausgestellt…",
       "timeout": "Das dauert länger als erwartet. Schau gleich nochmals vorbei.",
       "no_selection": "Keine Mitarbeitenden ausgewählt, um den Lohnausweis auszustellen.",
-      "all_issued": "Die Lohnausweise der ausgewählten Personen sind bereits ausgestellt."
+      "all_issued": "Die Lohnausweise der ausgewählten Personen sind bereits ausgestellt.",
+      "print": "Lohnausweis drucken",
+      "print_selected_title": "Lohnausweise drucken",
+      "printed": "Der Lohnausweis ist bereit",
+      "print_failed": "Der Lohnausweis konnte nicht gedruckt werden",
+      "printed_selected": "Erledigt, die Lohnausweise sind bereit",
+      "print_selected_failed": "Die Lohnausweise konnten nicht gedruckt werden",
+      "printing_selected": "Lohnausweise werden gedruckt…",
+      "no_selection_print": "Keine Mitarbeitenden ausgewählt, um den Lohnausweis zu drucken.",
+      "no_certificates": "Die ausgewählten Personen haben keine Lohnausweise.",
+      "no_contact": "Um einen Lohnausweis zu drucken, braucht es einen Kontakt mit Telefonnummer.",
+      "selected_certificate": "{count} Lohnausweis.",
+      "selected_certificates": "{count} Lohnausweise."
     },
     "action": {
       "issue": "Ausstellen",
-      "issue_selected": "Lohnausweise ausstellen"
+      "issue_selected": "Lohnausweise ausstellen",
+      "print": "Drucken",
+      "print_selected": "Lohnausweise drucken",
+      "download": "Herunterladen"
     },
     "state": {
-      "issuing": "Wird ausgestellt…"
+      "issuing": "Wird ausgestellt…",
+      "printing": "Wird gedruckt…"
     },
     "label": {
       "year": "Jahr",
@@ -1996,7 +2012,9 @@
       "canteen_meals": "G · Kantinenverpflegung oder Lunch-Checks",
       "standard_expenses": "13.1.1 · Vom Kanton genehmigte Pauschalspesen",
       "other_benefits": "14 · Weitere Gehaltsnebenleistungen",
-      "remarks": "15 · Bemerkungen"
+      "remarks": "15 · Bemerkungen",
+      "contact": "Kontakt",
+      "output": "Dateien"
     },
     "status": {
       "draft": "Entwurf",
@@ -2005,11 +2023,18 @@
     "toast": {
       "update_error": "Der Lohnausweis konnte nicht gespeichert werden.",
       "issue_error": "Der Lohnausweis konnte nicht ausgestellt werden.",
-      "issue_selected_error": "Die Lohnausweise konnten nicht ausgestellt werden."
+      "issue_selected_error": "Die Lohnausweise konnten nicht ausgestellt werden.",
+      "print_error": "Der Lohnausweis konnte nicht gedruckt werden.",
+      "print_selected_error": "Die Lohnausweise konnten nicht gedruckt werden."
     },
     "wizard": {
       "issuing": "Ausstellung",
+      "printing": "Druck",
       "result": "Ergebnis"
+    },
+    "output": {
+      "joined": "Ein PDF für alle",
+      "split": "Ein PDF pro Person"
     }
   }
 }
