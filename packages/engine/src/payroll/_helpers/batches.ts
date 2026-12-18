@@ -11,11 +11,12 @@ import type { Composites } from "@usenullish/nullish-schema/composites";
 import { and, eq, gte, isNull, lte, or } from "drizzle-orm";
 
 type SelectBatch = Records["Payroll"]["Batches"]["Select"];
+type BatchExchangeRate = Records["Payroll"]["BatchExchangeRates"]["Select"];
 type Wage = Records["Payroll"]["Wages"]["Select"];
-type Payslip = Records["Payroll"]["Payslips"]["Select"];
 type FilterBatchSummaries = Composites["BatchSummaries"]["Filter"];
 
 const batchesTable = DbSchema.Payroll.Batches.BatchesSchema;
+const batchExchangeRatesTable = DbSchema.Payroll.BatchExchangeRates.BatchExchangeRatesSchema;
 const wagesTable = DbSchema.Payroll.Wages.WagesSchema;
 const payslipsTable = DbSchema.Payroll.Payslips.PayslipsSchema;
 
@@ -103,22 +104,16 @@ export const listBatchExchangeRates = async ({
   batchId,
 }: {
   tx: Tx;
-  batchId: Payslip["batchId"];
-}): Promise<Pick<Payslip, "currency" | "exchangeRate">[]> => {
-  const rows = await tx
-    .selectDistinct({
-      currency: payslipsTable.currency,
-      exchangeRate: payslipsTable.exchangeRate,
-    })
-    .from(payslipsTable)
-    .where(eq(payslipsTable.batchId, batchId));
+  batchId: BatchExchangeRate["batchId"];
+}): Promise<Pick<BatchExchangeRate, "currency" | "exchangeRate">[]> => {
+  const rows = await selectMany({
+    tx,
+    table: batchExchangeRatesTable,
+    schema: RecordsSchema.Payroll.BatchExchangeRatesSchema.SelectBatchExchangeRatesSchema,
+    where: eq(batchExchangeRatesTable.batchId, batchId),
+  });
 
-  return rows.map((row) =>
-    RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.pick({
-      currency: true,
-      exchangeRate: true,
-    }).parse(row),
-  );
+  return rows.map(({ currency, exchangeRate }) => ({ currency, exchangeRate }));
 };
 
 export const countDraftPayslips = ({
