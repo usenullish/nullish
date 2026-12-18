@@ -76,6 +76,7 @@ export class PdfPayslipsWorker {
     });
   }
 
+  // TODO: user can override the templates
   #template(): Html {
     return PDF_PAYSLIPS_TEMPLATES[this.#payload.language];
   }
