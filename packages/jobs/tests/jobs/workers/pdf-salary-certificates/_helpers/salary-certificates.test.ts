@@ -13,7 +13,6 @@ import {
   seedUser,
 } from "../../../../_test-utils";
 import {
-  listEmployees,
   listEmploymentEntryExits,
   listSalaryCertificateAttributes,
   listSalaryCertificates,
@@ -146,16 +145,6 @@ describe("salary certificates helpers", () => {
       expect(rows).toEqual([
         expect.objectContaining({ salaryCertificateId, remarks: "Part-time" }),
       ]);
-    });
-  });
-
-  describe("listEmployees", () => {
-    test("returns the employees of the ids only", async () => {
-      await createEmployee({ db, organizationId });
-
-      const rows = await db.transaction((tx) => listEmployees({ tx, employeeIds: [employeeId] }));
-
-      expect(rows.map(({ id }) => id)).toEqual([employeeId]);
     });
   });
 

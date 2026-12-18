@@ -1,15 +1,14 @@
 import { selectMany, type Tx } from "@usenullish/nullish-db";
+import { listEmployees } from "@usenullish/nullish-queries";
 import { DbSchema } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import { type Composites, CompositesSchema } from "@usenullish/nullish-schema/composites";
 import { inArray } from "drizzle-orm";
 
 type Payslip = Records["Payroll"]["Payslips"]["Select"];
-type Employment = Records["Payroll"]["Employments"]["Select"];
 type PayslipSummary = Composites["PayslipSummaries"]["Select"];
 
 const employmentsTable = DbSchema.Payroll.Employments.EmploymentsSchema;
-const employeesTable = DbSchema.Payroll.Employees.EmployeesSchema;
 const aggregatesTable = DbSchema.Payroll.PayslipAggregates.PayslipAggregatesSchema;
 
 const listEmployments = async ({
@@ -24,20 +23,6 @@ const listEmployments = async ({
     table: employmentsTable,
     schema: RecordsSchema.Payroll.EmploymentsSchema.SelectEmploymentsSchema,
     where: inArray(employmentsTable.id, employmentIds),
-  });
-
-const listEmployees = async ({
-  tx,
-  employeeIds,
-}: {
-  tx: Tx;
-  employeeIds: Employment["employeeId"][];
-}) =>
-  await selectMany({
-    tx,
-    table: employeesTable,
-    schema: RecordsSchema.Payroll.EmployeesSchema.SelectEmployeesSchema,
-    where: inArray(employeesTable.id, employeeIds),
   });
 
 const listAggregates = async ({ tx, payslipIds }: { tx: Tx; payslipIds: Payslip["id"][] }) =>
