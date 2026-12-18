@@ -15,6 +15,7 @@ import { setupJobQueuesDb } from "../../src/_setup";
 import { PdfSalaryCertificatesJob } from "../../src/jobs/pdf-salary-certificates";
 import { PdfGenerator } from "../../src/jobs/workers/_services/pdf-generator";
 import {
+  createContact,
   createEmployee,
   createEmployment,
   createOrganization,
@@ -46,6 +47,7 @@ class TestPdfSalaryCertificatesJob extends PdfSalaryCertificatesJob {
 describe("PdfSalaryCertificatesJob", () => {
   let job: TestPdfSalaryCertificatesJob;
   let organizationId: string;
+  let contactId: string;
   let employeeIds: [string, ...string[]];
 
   const createEmployeeWithCertificate = async (): Promise<string> => {
@@ -62,6 +64,7 @@ describe("PdfSalaryCertificatesJob", () => {
         organizationId,
         year: 2026,
         employeeIds,
+        contactId,
         language: DefaultTemplateLanguage.DE,
         ...payload,
       },
@@ -75,6 +78,7 @@ describe("PdfSalaryCertificatesJob", () => {
     await seedUser({ db });
 
     organizationId = await createOrganization({ db, withAddress: true });
+    contactId = await createContact({ db, organizationId });
     employeeIds = [await createEmployeeWithCertificate(), await createEmployeeWithCertificate()];
 
     await setupJobQueuesDb({ dbUrl });

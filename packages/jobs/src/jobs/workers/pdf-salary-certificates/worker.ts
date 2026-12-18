@@ -14,6 +14,7 @@ import {
 import { getCurrency } from "@usenullish/nullish-queries";
 import { getOrganization, getBaseCurrency, listEmployees } from "@usenullish/nullish-queries";
 import {
+  getContact,
   listEmploymentEntryExits,
   listSalaryCertificates,
   listSalaryCertificateAttributes,
@@ -74,6 +75,7 @@ export class PdfSalaryCertificatesWorker {
 
   #assemble({
     organization,
+    contact,
     currency,
     lexicon,
     certificates,
@@ -91,6 +93,7 @@ export class PdfSalaryCertificatesWorker {
       data: buildSalaryCertificatesTemplateData({
         language,
         organization,
+        contact,
         currency,
         lexicon,
         certificates: documentCertificates,
@@ -119,9 +122,13 @@ export class PdfSalaryCertificatesWorker {
   }
 
   async #load(tx: Tx): Promise<PrintableSalaryCertificates> {
-    const { organizationId, year, employeeIds } = this.#payload;
+    const { organizationId, contactId, year, employeeIds } = this.#payload;
 
     const organization = await getOrganization({ tx, id: organizationId });
+
+    const { firstName, lastName, phone } = await getContact({ tx, organizationId, contactId });
+
+    assertNonNullish(phone, `The contact (ID ${contactId}) has no phone number.`);
 
     const baseCurrency = await getBaseCurrency({ tx, organizationId });
     const currency = await getCurrency({ tx, code: baseCurrency });
@@ -166,6 +173,11 @@ export class PdfSalaryCertificatesWorker {
       };
     };
 
-    return { organization, currency, certificates: certificates.map(toPrintable) };
+    return {
+      organization,
+      contact: { firstName, lastName, phone },
+      currency,
+      certificates: certificates.map(toPrintable),
+    };
   }
 }

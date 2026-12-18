@@ -94,6 +94,7 @@ export const IssueSalaryCertificatesArgsSchema = z.strictObject({
 export const PrintSalaryCertificatesArgsSchema = z.strictObject({
   ...JobsSchema.PdfSalaryCertificatesSchema.PdfSalaryCertificatesPayloadSchema.pick({
     year: true,
+    contactId: true,
     language: true,
     output: true,
   }).shape,

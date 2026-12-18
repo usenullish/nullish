@@ -6,6 +6,7 @@ import { assertNonNullish, type Nullable } from "@usenullish/nullish-common";
 import { envDbUrl } from "@usenullish/nullish-env";
 import { DbSchema, SalaryCertificateStatus } from "@usenullish/nullish-schema/db";
 import {
+  createContact,
   createEmployee,
   createEmployment,
   createOrganization,
@@ -13,6 +14,7 @@ import {
   seedUser,
 } from "../../../../_test-utils";
 import {
+  getContact,
   listEmploymentEntryExits,
   listSalaryCertificateAttributes,
   listSalaryCertificates,
@@ -64,6 +66,34 @@ describe("salary certificates helpers", () => {
     assertNonNullish(row);
     return row.id;
   };
+
+  describe("getContact", () => {
+    const get = (contactId: string) =>
+      db.transaction((tx) => getContact({ tx, organizationId, contactId }));
+
+    test("returns the contact of the id", async () => {
+      const id = await createContact({ db, organizationId });
+      await createContact({ db, organizationId });
+
+      expect(await get(id)).toMatchObject({
+        id,
+        firstName: "Petra",
+        lastName: "Meier",
+        phone: "+41440000000",
+      });
+    });
+
+    test("throws for an unknown id", async () => {
+      await expect(get(crypto.randomUUID())).rejects.toThrow("was not found");
+    });
+
+    test("throws for a contact of another organization", async () => {
+      const otherOrganizationId = await createOrganization({ db, withAddress: false });
+      const id = await createContact({ db, organizationId: otherOrganizationId });
+
+      await expect(get(id)).rejects.toThrow("was not found");
+    });
+  });
 
   describe("listSalaryCertificates", () => {
     const list = (employeeIds: [string, ...string[]]) =>

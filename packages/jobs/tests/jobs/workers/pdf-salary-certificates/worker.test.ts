@@ -16,6 +16,7 @@ import { withDbContext } from "../../../../src/_db";
 import { PdfSalaryCertificatesWorker } from "../../../../src/jobs/workers/pdf-salary-certificates/worker";
 import {
   createBatch,
+  createContact,
   createEmployee,
   createEmployment,
   createOrganization,
@@ -39,6 +40,7 @@ type Payload = Jobs["PdfSalaryCertificates"]["Payload"];
 
 describe("PdfSalaryCertificatesWorker", () => {
   let organizationId: string;
+  let contactId: string;
 
   beforeAll(async () => {
     await resetDb({ db });
@@ -53,6 +55,7 @@ describe("PdfSalaryCertificatesWorker", () => {
 
   beforeEach(async () => {
     organizationId = await createOrganization({ db, withAddress: true });
+    contactId = await createContact({ db, organizationId });
   });
 
   const createEmployeeWithCertificate = async ({
@@ -86,6 +89,7 @@ describe("PdfSalaryCertificatesWorker", () => {
         payload: {
           userId: TEST_USER_ID,
           organizationId,
+          contactId,
           year: 2026,
           language: DefaultTemplateLanguage.EN,
           output: PdfSalaryCertificatesOutput.Joined,
@@ -160,6 +164,49 @@ describe("PdfSalaryCertificatesWorker", () => {
         expect(html).toContain("nullish.certificates");
       },
     );
+  });
+
+  describe("contact", () => {
+    test("returns the contact", async () => {
+      const { employeeId } = await createEmployeeWithCertificate({ firstName: "Anne" });
+
+      const { data } = await prepareDocuments({ employeeIds: [employeeId] });
+
+      expect(data[0]?.data.nullish.contact).toEqual({
+        firstName: "Petra",
+        lastName: "Meier",
+        phone: "+41440000000",
+      });
+    });
+
+    test("returns an error when the contact has no phone", async () => {
+      const { employeeId } = await createEmployeeWithCertificate({ firstName: "Anne" });
+
+      const result = await prepare({
+        employeeIds: [employeeId],
+        contactId: await createContact({ db, organizationId, phone: null }),
+      });
+
+      expect(result).toMatchObject({
+        status: "error",
+        err: expect.objectContaining({ message: expect.stringContaining("has no phone number") }),
+      });
+    });
+
+    test("returns an error for a contact of another organization", async () => {
+      const { employeeId } = await createEmployeeWithCertificate({ firstName: "Anne" });
+      const otherOrganizationId = await createOrganization({ db, withAddress: false });
+
+      const result = await prepare({
+        employeeIds: [employeeId],
+        contactId: await createContact({ db, organizationId: otherOrganizationId }),
+      });
+
+      expect(result).toMatchObject({
+        status: "error",
+        err: expect.objectContaining({ message: expect.stringContaining("was not found") }),
+      });
+    });
   });
 
   describe("certificate", () => {

@@ -46,6 +46,8 @@ const organization = {
   ...audit,
 };
 
+const contact = { firstName: "Petra", lastName: "Meier", phone: "+41440000000" };
+
 const currency = { code: "CHF", type: CurrencyType.FIAT, decimals: 2, ...audit };
 
 const employee = {
@@ -131,6 +133,7 @@ describe("buildSalaryCertificatesTemplateData", () => {
     buildSalaryCertificatesTemplateData({
       language: DefaultTemplateLanguage.EN,
       organization,
+      contact,
       currency,
       lexicon,
       certificates: [printable()],
@@ -160,7 +163,6 @@ describe("buildSalaryCertificatesTemplateData", () => {
         postalCode: "10001",
         city: "New York",
         country: { code: "US", name: "United States" },
-        phone: "+12125550100",
       });
     });
 
@@ -168,6 +170,16 @@ describe("buildSalaryCertificatesTemplateData", () => {
       const { nullish } = build({ organization: { ...organization, country: null } });
 
       expect(nullish.organization.country).toBeNull();
+    });
+  });
+
+  describe("contact", () => {
+    test("returns the name and the phone of the contact", () => {
+      expect(build().nullish.contact).toEqual({
+        firstName: "Petra",
+        lastName: "Meier",
+        phone: "+41440000000",
+      });
     });
   });
 

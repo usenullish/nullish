@@ -23,6 +23,7 @@ import type { EmploymentEntryExit } from "./_helpers/salary-certificates";
 import { templateLocale } from "../_utils/format";
 
 type Organization = Records["Core"]["Organizations"]["Select"];
+type Contact = SalaryCertificateTemplateData["nullish"]["contact"];
 type Employee = Records["Payroll"]["Employees"]["Select"];
 type Currency = Records["Core"]["Currencies"]["Select"];
 type SalaryCertificateSummary = Composites["SalaryCertificateSummaries"]["Select"];
@@ -36,6 +37,7 @@ export interface PrintableSalaryCertificate extends SalaryCertificateSummary {
 
 export interface PrintableSalaryCertificates {
   organization: Organization;
+  contact: Contact;
   currency: Currency;
   certificates: PrintableSalaryCertificate[];
 }
@@ -65,6 +67,7 @@ const DEDUCTION_BOXES = [...NET_SALARY_DEDUCTION_BOXES, SalaryCertificateBox.BOX
 export const buildSalaryCertificatesTemplateData = ({
   language,
   organization,
+  contact,
   currency,
   lexicon,
   certificates,
@@ -184,8 +187,8 @@ export const buildSalaryCertificatesTemplateData = ({
         postalCode: organization.postalCode,
         city: organization.city,
         country: toCountry(organization.country),
-        phone: organization.phone,
       },
+      contact,
       certificates: certificates.map(toCertificate),
     },
   });
