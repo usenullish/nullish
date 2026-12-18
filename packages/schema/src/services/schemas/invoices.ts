@@ -8,7 +8,7 @@ import { refineExchangeRate } from "../../db/_refine";
 export const PayInvoiceArgsSchema = z.strictObject({
   amount: z.bigint().gt(0n),
   currency: z.string().max(20),
-  exchangeRate: refineExchangeRate.gt(0).default(1),
+  exchangeRate: refineExchangeRate.default(1),
   validOn: z.date().nullable(),
   bankRelationId: RecordsSchema.Core.BankSchema.SelectBankRelationsSchema.shape.id
     .nullish()
