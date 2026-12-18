@@ -27,7 +27,7 @@ export const WageTypeSummariesTable = ({ summaries }: { summaries: WageTypeSumma
 
   const certificateBoxLabel = useCertificateBoxLabel();
 
-  const names = new Map(Object.entries(i18n.wage_types.names));
+  const names = new Map(Object.entries(i18n.lexicon.payroll.wage_types));
 
   const nameOf = ({ wageType: { code, name } }: WageTypeSummary): string =>
     name ?? names.get(code) ?? "";
