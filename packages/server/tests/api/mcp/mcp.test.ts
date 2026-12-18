@@ -183,6 +183,8 @@ const EXPECTED_TOOLS = [
   "get_pay_payslips_job",
   "issue_salary_certificates",
   "get_issue_salary_certificates_job",
+  "generate_salary_certificates_pdf",
+  "get_salary_certificates_pdf_job",
   "list_batch_summaries",
   "get_batch_summary",
   "list_payslip_summaries",
