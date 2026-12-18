@@ -850,17 +850,6 @@
       "delete_description": "Der Beitragssatz wird gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.",
       "contribution_rate": "Beitragssatz"
     },
-    "statutory_contribution": {
-      "social_security": "Sozialversicherungen (AHV/IV/EO)",
-      "unemployment_insurance": "Arbeitslosenversicherung (ALV)"
-    },
-    "organization_contribution": {
-      "family_allowance": "Familienzulagen (FAK)",
-      "occupational_accident_insurance": "Berufsunfall (BU)",
-      "non_occupational_accident_insurance": "Nichtberufsunfall (NBU)",
-      "sickness_insurance": "Krankentaggeld (KTG)",
-      "supplementary_accident_insurance": "UVG-Zusatzversicherung (UVGZ)"
-    },
     "payer": {
       "employee": "Arbeitnehmer",
       "employer": "Arbeitgeber",
@@ -1779,7 +1768,6 @@
       "no_employment": "Noch keine Anstellung. Erfasse zuerst eine, dann die Versicherungen.",
       "no_insurances": "Noch keine Versicherung {link}.",
       "no_insurances_link": "eingerichtet",
-      "pension": "Berufliche Vorsorge (BVG)",
       "empty": "Noch keine Versicherung.",
       "edit_title": "BVG-Betrag bearbeiten",
       "delete_title": "Diesen BVG-Betrag löschen?",

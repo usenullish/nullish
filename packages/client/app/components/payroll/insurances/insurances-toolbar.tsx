@@ -56,7 +56,7 @@ export const InsurancesToolbar = ({
   const contributionOptions = Object.values(OrganizationContribution).map((value) => ({
     value,
     label: replacePlaceholders(i18n.insurances.label.without, {
-      "{name}": i18n.contributions.organization_contribution[value],
+      "{name}": i18n.lexicon.payroll.contributions[value],
     }),
   }));
 

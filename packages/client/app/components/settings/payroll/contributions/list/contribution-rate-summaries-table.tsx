@@ -35,9 +35,7 @@ export const ContributionRateSummariesTable = ({
   const currencyCode = accountingSettings?.baseCurrency;
 
   const contributionOf = (summary: ContributionRateSummary): string =>
-    summary.type === ContributionRateType.ORGANIZATION
-      ? i18n.contributions.organization_contribution[summary.rate.contribution]
-      : i18n.contributions.statutory_contribution[summary.rate.contribution];
+    i18n.lexicon.payroll.contributions[summary.rate.contribution];
 
   const legalSexOf = (summary: ContributionRateSummary) =>
     summary.type === ContributionRateType.ORGANIZATION ? summary.rate.legalSex : null;

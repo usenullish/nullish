@@ -87,7 +87,7 @@ export const InsurancesTable = ({
             {amounts.map((amount) => (
               <TableRow key={amount.id}>
                 <TableCell>
-                  {i18n.insurances.text.pension}
+                  {i18n.lexicon.payroll.contributions.occupational_pension}
                   {isNullish(amount.code) ? null : ` · ${amount.code}`}
                 </TableCell>
                 <TableCell className="tabular-nums">{formatAmountPerPeriod(amount)}</TableCell>
