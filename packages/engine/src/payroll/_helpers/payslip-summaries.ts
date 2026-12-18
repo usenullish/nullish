@@ -1,5 +1,5 @@
 import { selectMany, type Tx } from "@usenullish/nullish-db";
-import { listEmployees } from "@usenullish/nullish-queries";
+import { listEmployees, listPayslipAggregates } from "@usenullish/nullish-queries";
 import { DbSchema } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import { type Composites, CompositesSchema } from "@usenullish/nullish-schema/composites";
@@ -9,7 +9,6 @@ type Payslip = Records["Payroll"]["Payslips"]["Select"];
 type PayslipSummary = Composites["PayslipSummaries"]["Select"];
 
 const employmentsTable = DbSchema.Payroll.Employments.EmploymentsSchema;
-const aggregatesTable = DbSchema.Payroll.PayslipAggregates.PayslipAggregatesSchema;
 
 const listEmployments = async ({
   tx,
@@ -25,14 +24,6 @@ const listEmployments = async ({
     where: inArray(employmentsTable.id, employmentIds),
   });
 
-const listAggregates = async ({ tx, payslipIds }: { tx: Tx; payslipIds: Payslip["id"][] }) =>
-  await selectMany({
-    tx,
-    table: aggregatesTable,
-    schema: RecordsSchema.Payroll.PayslipAggregatesSchema.SelectPayslipAggregatesSchema,
-    where: inArray(aggregatesTable.payslipId, payslipIds),
-  });
-
 export const loadPayslipSummaries = async ({
   tx,
   payslips,
@@ -42,7 +33,7 @@ export const loadPayslipSummaries = async ({
 }): Promise<PayslipSummary[]> => {
   const [employments, aggregates] = await Promise.all([
     listEmployments({ tx, employmentIds: payslips.map(({ employmentId }) => employmentId) }),
-    listAggregates({ tx, payslipIds: payslips.map(({ id }) => id) }),
+    listPayslipAggregates({ tx, payslipIds: payslips.map(({ id }) => id) }),
   ]);
 
   const employees = await listEmployees({

@@ -20,9 +20,7 @@ import {
   listEmployeeBankRelations,
   listEmployeeContributions,
   listEmployments,
-  listPayslipAggregates,
   listPayslipLines,
-  listPayslips,
   listWageTypes,
 } from "../../../../../src/jobs/workers/pdf-payslips/_helpers/payslips";
 import {
@@ -123,70 +121,6 @@ describe("payslips helpers", () => {
     assertNonNullish(row);
     return row.id;
   };
-
-  describe("listPayslips", () => {
-    const list = ({
-      payslipIds,
-      listBatchId = batchId,
-      userId,
-    }: {
-      payslipIds: string[];
-      listBatchId?: string;
-      userId?: string;
-    }) =>
-      execWithUser({
-        fn: (tx) => listPayslips({ tx, batchId: listBatchId, payslipIds }),
-        userId,
-      });
-
-    test("returns the payslips of the ids", async () => {
-      const rows = await list({ payslipIds: [first.payslipId, second.payslipId] });
-
-      expect(rows.map(({ id }) => id).toSorted()).toEqual(
-        [first.payslipId, second.payslipId].toSorted(),
-      );
-    });
-
-    test("ignores the other payslips of the batch", async () => {
-      const rows = await list({ payslipIds: [first.payslipId] });
-
-      expect(rows.map(({ id }) => id)).toEqual([first.payslipId]);
-    });
-
-    test("ignores a payslip of another batch", async () => {
-      const listBatchId = await createBatch({
-        db,
-        organizationId,
-        startOn: new Date("2026-04-01"),
-        endOn: new Date("2026-04-30"),
-      });
-
-      expect(await list({ payslipIds: [first.payslipId], listBatchId })).toEqual([]);
-    });
-
-    test("returns nothing to a user outside the organization", async () => {
-      expect(await list({ payslipIds: [first.payslipId], userId: TEST_OTHER_USER_ID })).toEqual([]);
-    });
-  });
-
-  describe("listPayslipAggregates", () => {
-    test("returns the totals of the payslips only", async () => {
-      await createLine({ payslipId: first.payslipId });
-      await createLine({ payslipId: first.payslipId, code: "6000", unitPrice: 10_000n });
-      await createLine({ payslipId: second.payslipId, unitPrice: 700_000n });
-
-      const rows = await execWithUser({
-        fn: (tx) => listPayslipAggregates({ tx, payslipIds: [first.payslipId] }),
-      });
-
-      expect(rows).toHaveLength(1);
-      expect(rows[0]).toMatchObject({
-        payslipId: first.payslipId,
-        grossAmount: 500_000n,
-        toPayAmount: 510_000n,
-      });
-    });
-  });
 
   describe("listPayslipLines", () => {
     const list = (payslipIds: string[]) =>

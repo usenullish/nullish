@@ -11,7 +11,13 @@ import {
   tryCatch,
 } from "@usenullish/nullish-common";
 import type { DbAdminContext, Tx } from "@usenullish/nullish-db";
-import { getOrganization, listCurrencies, listEmployees } from "@usenullish/nullish-queries";
+import {
+  getOrganization,
+  listCurrencies,
+  listEmployees,
+  listPayslipAggregates,
+  listPayslipsByIds,
+} from "@usenullish/nullish-queries";
 import { type Jobs, PdfPayslipsOutput } from "@usenullish/nullish-schema/jobs";
 import type { Records } from "@usenullish/nullish-schema/records";
 import { PDF_PAYSLIPS_TEMPLATES, type PayslipTemplateData } from "@usenullish/nullish-templates";
@@ -19,9 +25,7 @@ import {
   listEmployeeBankRelations,
   listEmployeeContributions,
   listEmployments,
-  listPayslipAggregates,
   listPayslipLines,
-  listPayslips,
   listWageTypes,
 } from "./_helpers/payslips";
 import {
@@ -137,7 +141,9 @@ export class PdfPayslipsWorker {
   async #load(tx: Tx): Promise<PrintablePayslips> {
     const { batchId, payslipIds } = this.#payload;
 
-    const payslips = await listPayslips({ tx, batchId, payslipIds });
+    assertArrayAtLeastOne(payslipIds);
+
+    const payslips = await listPayslipsByIds({ tx, batchId, ids: payslipIds });
 
     const [first] = payslips;
 
