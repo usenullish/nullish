@@ -91,6 +91,19 @@ export const countMany = async ({
   return row?.total ?? 0;
 };
 
+export const existsMany = async ({
+  tx,
+  table,
+  where,
+}: ReadStatementArgs & { where?: SQL }): Promise<boolean> => {
+  const rows = await tx
+    .select({ exists: sql`1` })
+    .from(table)
+    .where(where)
+    .limit(1);
+  return isArrayAtLeastOne(rows);
+};
+
 export async function insertMany<T, TTable extends AnyPgTable & { id: AnyPgColumn }>({
   tx,
   table,

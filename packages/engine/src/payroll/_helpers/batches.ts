@@ -4,11 +4,17 @@ import {
   isNullish,
   type Option,
 } from "@usenullish/nullish-common";
-import { type SelectManyFilterArgs, selectMany, type Tx, updateMany } from "@usenullish/nullish-db";
+import {
+  existsMany,
+  type SelectManyFilterArgs,
+  selectMany,
+  type Tx,
+  updateMany,
+} from "@usenullish/nullish-db";
 import { BatchStatus, DbSchema, PayslipStatus } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import type { Composites } from "@usenullish/nullish-schema/composites";
-import { and, eq, exists, gte, isNull, lte, or } from "drizzle-orm";
+import { and, eq, gte, isNull, lte, or } from "drizzle-orm";
 import type { LockStrength } from "drizzle-orm/pg-core";
 
 type SelectBatch = Records["Payroll"]["Batches"]["Select"];
@@ -147,30 +153,18 @@ export const listBatchExchangeRates = async ({
   return rows.map(({ currency, exchangeRate }) => ({ currency, exchangeRate }));
 };
 
-// TODO: extract existsMany or something and refactor similar patterns
-export const hasDraftPayslips = async ({
+export const hasDraftPayslips = ({
   tx,
   batchId,
 }: {
   tx: Tx;
   batchId: SelectBatch["id"];
-}): Promise<boolean> => {
-  const [result] = await tx
-    .select({
-      exists: exists(
-        tx
-          .select({ id: payslipsTable.id })
-          .from(payslipsTable)
-          .where(
-            and(eq(payslipsTable.batchId, batchId), eq(payslipsTable.status, PayslipStatus.DRAFT)),
-          ),
-      ).mapWith(Boolean),
-    })
-    .from(batchesTable)
-    .where(eq(batchesTable.id, batchId));
-
-  return result?.exists === true;
-};
+}): Promise<boolean> =>
+  existsMany({
+    tx,
+    table: payslipsTable,
+    where: and(eq(payslipsTable.batchId, batchId), eq(payslipsTable.status, PayslipStatus.DRAFT)),
+  });
 
 export const issueBatch = async ({
   tx,

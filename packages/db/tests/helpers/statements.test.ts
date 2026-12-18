@@ -8,6 +8,7 @@ import {
   advisoryXactLock,
   countMany,
   deleteMany,
+  existsMany,
   insertMany,
   selectAll,
   selectMany,
@@ -196,6 +197,38 @@ describe("statements integration tests", () => {
       const total = await db.transaction(async (tx) => countMany({ tx, table }));
 
       expect(total).toBe(0);
+    });
+  });
+
+  describe("existsMany", () => {
+    test("returns true with a row matching the where clause", async () => {
+      await db.insert(table).values([{ name: "alpha" }, { name: "beta" }]);
+
+      const exists = await db.transaction(async (tx) =>
+        existsMany({ tx, table, where: eq(table.name, "alpha") }),
+      );
+
+      expect(exists).toBe(true);
+    });
+
+    test("returns false when no row matches the where clause", async () => {
+      await db.insert(table).values({ name: "alpha" });
+
+      const exists = await db.transaction(async (tx) =>
+        existsMany({ tx, table, where: eq(table.name, "beta") }),
+      );
+
+      expect(exists).toBe(false);
+    });
+
+    test("returns true for any row without a where clause", async () => {
+      await db.insert(table).values([{ name: "alpha" }, { name: "beta" }]);
+
+      expect(await db.transaction(async (tx) => existsMany({ tx, table }))).toBe(true);
+    });
+
+    test("returns false when there are no rows", async () => {
+      expect(await db.transaction(async (tx) => existsMany({ tx, table }))).toBe(false);
     });
   });
 
