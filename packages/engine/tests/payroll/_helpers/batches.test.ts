@@ -13,9 +13,10 @@ import {
   WageRecurrence,
 } from "@usenullish/nullish-schema/db";
 import {
-  countDraftPayslips,
+  hasDraftPayslips,
   findBatch,
   getBatch,
+  issueBatch,
   listBatchExchangeRates,
   listBatches,
   listStatutoryRateCurrencies,
@@ -471,31 +472,30 @@ describe("payroll/_helpers/batches", () => {
     });
   });
 
-  describe("countDraftPayslips", () => {
-    const count = (batchId: string) => db.transaction((tx) => countDraftPayslips({ tx, batchId }));
+  describe("hasDraftPayslips", () => {
+    const hasDrafts = (batchId: string) =>
+      db.transaction((tx) => hasDraftPayslips({ tx, batchId }));
 
-    test("returns zero for a batch without payslips", async () => {
-      expect(await count(await insertBatch())).toBe(0);
+    const issuePayslip = (id: string) =>
+      db.update(payslips).set({ status: PayslipStatus.ISSUED }).where(eq(payslips.id, id));
+
+    test("returns false for a batch without payslips", async () => {
+      expect(await hasDrafts(await insertBatch())).toBe(false);
     });
 
-    test("counts the draft payslips of the batch", async () => {
+    test("returns true with a draft payslip next to an issued one", async () => {
       const batchId = await insertBatch();
       await insertPayslip({ batchId });
-      await insertPayslip({ batchId });
+      await issuePayslip(await insertPayslip({ batchId }));
 
-      expect(await count(batchId)).toBe(2);
+      expect(await hasDrafts(batchId)).toBe(true);
     });
 
-    test("skips the issued payslips", async () => {
+    test("returns false with only issued payslips", async () => {
       const batchId = await insertBatch();
-      await insertPayslip({ batchId });
-      const issuedId = await insertPayslip({ batchId });
-      await db
-        .update(payslips)
-        .set({ status: PayslipStatus.ISSUED })
-        .where(eq(payslips.id, issuedId));
+      await issuePayslip(await insertPayslip({ batchId }));
 
-      expect(await count(batchId)).toBe(1);
+      expect(await hasDrafts(batchId)).toBe(false);
     });
 
     test("skips the payslips of another batch", async () => {
@@ -510,7 +510,51 @@ describe("payroll/_helpers/batches", () => {
         endOn: new Date("2026-04-30"),
       });
 
-      expect(await count(batchId)).toBe(0);
+      expect(await hasDrafts(batchId)).toBe(false);
+    });
+  });
+
+  describe("issueBatch", () => {
+    const issue = (id: string) => db.transaction((tx) => issueBatch({ tx, id }));
+
+    const insertIssuedPayslip = async (batchId: string) => {
+      const payslipId = await insertPayslip({ batchId });
+      await db
+        .update(payslips)
+        .set({ status: PayslipStatus.ISSUED })
+        .where(eq(payslips.id, payslipId));
+    };
+
+    test("issues the batch", async () => {
+      const batchId = await insertBatch();
+      await insertIssuedPayslip(batchId);
+
+      expect(await issue(batchId)).toMatchObject({ id: batchId, status: BatchStatus.ISSUED });
+
+      const [row] = await db.select().from(batches).where(eq(batches.id, batchId));
+      expect(row?.status).toBe(BatchStatus.ISSUED);
+    });
+
+    test("leaves the other batches as they are", async () => {
+      const batchId = await insertBatch();
+      const otherId = await insertBatch();
+
+      await issue(batchId);
+
+      const [other] = await db.select().from(batches).where(eq(batches.id, otherId));
+      expect(other?.status).toBe(BatchStatus.DRAFT);
+    });
+
+    test("throws for a batch with a draft payslip", async () => {
+      const batchId = await insertBatch();
+      await insertIssuedPayslip(batchId);
+      await insertPayslip({ batchId });
+
+      expect(issue(batchId)).rejects.toThrow();
+    });
+
+    test("throws for a missing batch", async () => {
+      expect(issue(TEST_MISSING_ID)).rejects.toThrow();
     });
   });
 });

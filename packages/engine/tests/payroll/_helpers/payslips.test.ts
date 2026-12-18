@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
 import { asc, desc, eq } from "drizzle-orm";
@@ -13,6 +13,7 @@ import {
   listPayslipsByBankRelations,
   listPayslipsByIds,
   updatePayslip,
+  updatePayslipsStatus,
 } from "../../../src/payroll/_helpers/payslips";
 import {
   createOrganization,
@@ -405,6 +406,85 @@ describe("payroll/_helpers/payslips", () => {
           statuses: [PayslipStatus.ISSUED],
         }),
       ).toEqual([]);
+    });
+  });
+
+  describe("updatePayslipsStatus", () => {
+    let marchId: string;
+    let firstId: string;
+    let secondId: string;
+
+    const updateStatus = (args: Omit<Parameters<typeof updatePayslipsStatus>[0], "tx">) =>
+      db.transaction((tx) => updatePayslipsStatus({ tx, ...args }));
+
+    const draftToIssued = { from: PayslipStatus.DRAFT, to: PayslipStatus.ISSUED };
+    const issuedToPaid = { from: PayslipStatus.ISSUED, to: PayslipStatus.PAID };
+
+    const statusById = async (id: string) => (await get({ id })).status;
+
+    beforeEach(async () => {
+      const newOrganizationId = await createOrganization(db, TEST_USER_ID);
+      marchId = await insertBatch({ organizationId: newOrganizationId });
+      firstId = await createPayslip({
+        organizationId: newOrganizationId,
+        batchId: marchId,
+        lastName: "Muster",
+      });
+      secondId = await createPayslip({
+        organizationId: newOrganizationId,
+        batchId: marchId,
+        lastName: "Keller",
+      });
+    });
+
+    test("updates and returns the given payslips", async () => {
+      const updated = await updateStatus({
+        batchId: marchId,
+        ids: [firstId, secondId],
+        ...draftToIssued,
+      });
+
+      expect(updated.map(({ id }) => id).toSorted()).toEqual([firstId, secondId].toSorted());
+      expect(await statusById(firstId)).toBe(PayslipStatus.ISSUED);
+      expect(await statusById(secondId)).toBe(PayslipStatus.ISSUED);
+    });
+
+    test("leaves the payslips not given as they are", async () => {
+      await updateStatus({ batchId: marchId, ids: [firstId], ...draftToIssued });
+
+      expect(await statusById(secondId)).toBe(PayslipStatus.DRAFT);
+    });
+
+    test("skips the payslips in another status", async () => {
+      await updateStatus({ batchId: marchId, ids: [firstId], ...draftToIssued });
+
+      const updated = await updateStatus({
+        batchId: marchId,
+        ids: [firstId, secondId],
+        ...issuedToPaid,
+      });
+
+      expect(updated.map(({ id }) => id)).toEqual([firstId]);
+      expect(await statusById(firstId)).toBe(PayslipStatus.PAID);
+      expect(await statusById(secondId)).toBe(PayslipStatus.DRAFT);
+    });
+
+    test("skips the payslips of another batch", async () => {
+      expect(
+        await updateStatus({ batchId: emptyBatchId, ids: [firstId], ...draftToIssued }),
+      ).toEqual([]);
+      expect(await statusById(firstId)).toBe(PayslipStatus.DRAFT);
+    });
+
+    test("throws from draft to paid", async () => {
+      expect(
+        updateStatus({
+          batchId: marchId,
+          ids: [firstId],
+          from: PayslipStatus.DRAFT,
+          to: PayslipStatus.PAID,
+        }),
+      ).rejects.toThrow();
     });
   });
 });

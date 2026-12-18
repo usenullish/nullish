@@ -3,6 +3,7 @@ import { JobsSchema } from "../../jobs";
 import { StorageSchema } from "../../storage";
 import { RecordsSchema } from "../../records";
 import { refineExchangeRate } from "../../db/_refine";
+import { PayslipStatus } from "../../db/constants/payslips";
 import {
   ISSUE_SALARY_CERTIFICATES_MAX,
   PAY_PAYSLIPS_MAX,
@@ -76,6 +77,13 @@ export const PayPayslipsArgsSchema = z.strictObject({
     .min(1)
     .max(PAY_PAYSLIPS_MAX)
     .refine((ids) => new Set(ids).size === ids.length, { message: "Payslip ids must be unique" }),
+});
+
+export const CarryOverPayslipsArgsSchema = z.strictObject({
+  ...PayPayslipsArgsSchema.pick({ payslipIds: true }).shape,
+  status: z
+    .enum([PayslipStatus.ISSUED, PayslipStatus.PAID])
+    .describe("paid for payslips already paid, issued for payslips still to pay"),
 });
 
 export const IssueSalaryCertificatesArgsSchema = z.strictObject({

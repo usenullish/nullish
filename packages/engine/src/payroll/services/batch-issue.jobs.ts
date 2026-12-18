@@ -1,7 +1,7 @@
 import { type Result, tryCatch } from "@usenullish/nullish-common";
 import { type Jobs as JobsType, TriggeredJobKey } from "@usenullish/nullish-schema/jobs";
 import { EngineError } from "../../errors";
-import { countDraftPayslips } from "../_helpers/batches";
+import { hasDraftPayslips } from "../_helpers/batches";
 import { JobsBatchService, type JobsBatchServiceArgs } from "./_batch.jobs";
 
 type ScheduledJob = JobsType["Common"]["ScheduledJobs"];
@@ -24,9 +24,9 @@ export class JobsBatchIssueService extends JobsBatchService {
         const batch = await this._loadDraftBatch({ tx });
 
         // 2. Ensure there is something to issue
-        const drafts = await countDraftPayslips({ tx, batchId: batch.id });
+        const hasDrafts = await hasDraftPayslips({ tx, batchId: batch.id });
 
-        if (drafts === 0) {
+        if (!hasDrafts) {
           throw new BatchWithoutDraftError(`Batch ${batch.id} has no draft payslip to issue`);
         }
 
