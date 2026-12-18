@@ -356,6 +356,11 @@ interface Records {
       Insert: z.infer<typeof RecordsSchema.Payroll.BatchesSchema.InsertBatchesSchema>;
       Update: z.infer<typeof RecordsSchema.Payroll.BatchesSchema.UpdateBatchesSchema>;
     };
+    BatchExchangeRates: {
+      Select: z.infer<
+        typeof RecordsSchema.Payroll.BatchExchangeRatesSchema.SelectBatchExchangeRatesSchema
+      >;
+    };
     Payslips: {
       Select: z.infer<typeof RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema>;
       Insert: z.infer<typeof RecordsSchema.Payroll.PayslipsSchema.InsertPayslipsSchema>;

@@ -173,7 +173,7 @@ describe("batch missing drafts", () => {
     expect(jobs.triggered).toEqual([{ batchId, userId: context.owner.id, exchangeRates: [] }]);
   });
 
-  test("queues the drafting with the rates of the payslips of the batch", async () => {
+  test("queues the drafting with the rates of the batch", async () => {
     const batchId = await seed();
     await createPayslip({ batchId, currency: "EUR", exchangeRate: 0.93 });
     await createWage({ currency: "EUR" });
