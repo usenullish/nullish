@@ -196,6 +196,7 @@ const I18nNavigationSchema = z.strictObject({
   employees: z.string(),
   insurances: z.string(),
   payslips: z.string(),
+  contacts: z.string(),
 });
 
 const I18nGreetingSchema = z.strictObject({
@@ -356,13 +357,19 @@ const I18nClientsSchema = z.strictObject({
 const I18nContactsSchema = z.strictObject({
   action: z.strictObject({ create: z.string(), add: z.string() }),
   state: z.strictObject({ creating: z.string() }),
-  label: z.strictObject({ last_name: z.string(), first_name: z.string() }),
+  label: z.strictObject({
+    last_name: z.string(),
+    first_name: z.string(),
+    company_name: z.string(),
+    area: z.string(),
+  }),
   text: z.strictObject({
     title: z.string(),
     empty: z.string(),
     edit_title: z.string(),
     delete_title: z.string(),
     delete_description: z.string(),
+    delete_organization_description: z.string(),
   }),
   toast: z.strictObject({
     create_success: z.string(),
@@ -372,6 +379,7 @@ const I18nContactsSchema = z.strictObject({
     delete_success: z.string(),
     delete_error: z.string(),
   }),
+  type: z.strictObject({ general: z.string(), payroll: z.string() }),
 });
 
 const I18nInvoicesSchema = z.strictObject({
