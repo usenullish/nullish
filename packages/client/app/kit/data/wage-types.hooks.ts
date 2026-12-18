@@ -23,7 +23,7 @@ export const useWageTypeLabel = (): ((
 ) => string) => {
   const { i18n } = useI18n();
 
-  const names = useMemo(() => new Map(Object.entries(i18n.wage_types.names)), [i18n]);
+  const names = useMemo(() => new Map(Object.entries(i18n.lexicon.payroll.wage_types)), [i18n]);
 
   return useCallback(
     ({ code, name }) => {
@@ -40,7 +40,7 @@ export const useWageTypeName = (): ((
 ) => string) => {
   const { i18n } = useI18n();
 
-  const names = useMemo(() => new Map(Object.entries(i18n.wage_types.names)), [i18n]);
+  const names = useMemo(() => new Map(Object.entries(i18n.lexicon.payroll.wage_types)), [i18n]);
 
   return useCallback(({ code, name }) => name ?? names.get(code) ?? code, [names]);
 };

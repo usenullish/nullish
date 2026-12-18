@@ -52,7 +52,7 @@ export const WageTypeFields = ({
       checked ? [...current, value] : current.filter((contribution) => contribution !== value),
     );
 
-  const names = new Map(Object.entries(i18n.wage_types.names));
+  const names = new Map(Object.entries(i18n.lexicon.payroll.wage_types));
 
   const kinds = Object.values(WageTypeKind).map((value) => ({
     value,
