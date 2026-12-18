@@ -1,4 +1,5 @@
 import { useId } from "react";
+import type { Nullable } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { ContactType } from "@usenullish/nullish-schema/db";
 import { Field, FieldLabel } from "~/ui/components/field";
@@ -15,8 +16,10 @@ import { useI18n } from "~/kit/i18n/i18n.context";
 
 export const OrganizationContactFields = ({
   contact,
+  preselected,
 }: {
   contact?: Api["OrganizationContacts"]["Client"]["OrganizationContact"];
+  preselected?: Nullable<string>;
 }) => {
   const { i18n } = useI18n();
   const typeId = useId();
@@ -31,6 +34,8 @@ export const OrganizationContactFields = ({
     label: i18n.contacts.type[value],
   }));
 
+  const preselectedType = types.find(({ value }) => value === preselected)?.value;
+
   return (
     <>
       <Field>
@@ -38,7 +43,7 @@ export const OrganizationContactFields = ({
         <Select
           items={types}
           name="type"
-          defaultValue={contact?.type ?? ContactType.GENERAL}
+          defaultValue={contact?.type ?? preselectedType ?? ContactType.GENERAL}
           required
         >
           <SelectTrigger id={typeId} className="w-full">

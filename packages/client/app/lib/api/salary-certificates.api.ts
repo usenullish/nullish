@@ -115,4 +115,68 @@ export class ApiSalaryCertificates extends AppApi {
       result,
     );
   };
+
+  generatePdf = async ({
+    orgId,
+    body,
+  }: {
+    body: Api["SalaryCertificatesPdf"]["Client"]["GeneratePdfSalaryCertificatesBody"];
+  } & ApiOrganizationsWritableArgs): Promise<
+    Api["SalaryCertificatesPdf"]["Client"]["PdfSalaryCertificatesResponse"]
+  > => {
+    const response = await fetch(
+      `${this.apiUrl}/organizations/${orgId}/payroll/salary-certificates/pdf/generate`,
+      {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: encodeJsonBody({
+          schema: ApiSchema.SalaryCertificatesPdf.GeneratePdfSalaryCertificatesRequestSchema,
+          body,
+        }),
+      },
+    );
+
+    if (!response.ok) {
+      return await this.throwError({
+        response,
+        message: `Cannot post /organizations/${orgId}/payroll/salary-certificates/pdf/generate`,
+      });
+    }
+
+    const result = await response.json();
+
+    return ApiSchema.SalaryCertificatesPdf.PdfSalaryCertificatesResponseSchema.parse(result);
+  };
+
+  getPdfJobState = async ({
+    orgId,
+    jobId,
+  }: {
+    jobId: Api["SalaryCertificatesPdf"]["Client"]["PdfSalaryCertificatesResponse"]["jobId"];
+  } & ApiOrganizationsWritableArgs): Promise<
+    Api["SalaryCertificatesPdf"]["Client"]["PdfSalaryCertificatesJobStateResponse"]
+  > => {
+    const response = await fetch(
+      `${this.apiUrl}/organizations/${orgId}/payroll/salary-certificates/pdf/jobs/${jobId}`,
+      {
+        credentials: "include",
+      },
+    );
+
+    if (!response.ok) {
+      return await this.throwError({
+        response,
+        message: `Cannot get /organizations/${orgId}/payroll/salary-certificates/pdf/jobs/${jobId}`,
+      });
+    }
+
+    const result = await response.json();
+
+    return ApiSchema.SalaryCertificatesPdf.PdfSalaryCertificatesJobStateResponseSchema.parse(
+      result,
+    );
+  };
 }

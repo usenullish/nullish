@@ -1,3 +1,4 @@
+import type { Nullable } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { Button } from "~/ui/components/button";
 import { Field, FieldGroup } from "~/ui/components/field";
@@ -8,11 +9,13 @@ export const OrganizationContactForm = ({
   onAction,
   pending,
   contact,
+  preselected,
   texts: { title, submit, submitting },
 }: {
   onAction: (payload: FormData) => void;
   pending: boolean;
   contact?: Api["OrganizationContacts"]["Client"]["OrganizationContact"];
+  preselected?: Nullable<string>;
   texts: { title: string; submit: string; submitting: string };
 }) => (
   <form onSubmit={buildFormSubmit({ onAction })} className="mx-auto w-full max-w-2xl py-10">
@@ -21,7 +24,7 @@ export const OrganizationContactForm = ({
     <FieldGroup>
       <h1 className="text-xs font-medium">{title}</h1>
 
-      <OrganizationContactFields contact={contact} />
+      <OrganizationContactFields contact={contact} preselected={preselected} />
 
       <Field>
         <Button type="submit" disabled={pending}>

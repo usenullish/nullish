@@ -25,27 +25,41 @@ export const SalaryCertificateActions = ({
     <RecordActions
       record={certificate}
       items={
-        certificate.status === SalaryCertificateStatus.DRAFT && (
-          <WriteGuard>
-            {nonNullish(attributes) && (
-              <DropdownMenuItem
-                render={
-                  <Link
-                    to={PayrollPath.create({ organizationId: organization.id }).toEmployee({
-                      employeeId: employee.id,
-                      path: `/certificates/${attributes.id}/edit`,
-                    })}
-                  />
-                }
-              >
-                {i18n.core.action.edit}
+        <>
+          {certificate.status === SalaryCertificateStatus.DRAFT && (
+            <WriteGuard>
+              {nonNullish(attributes) && (
+                <DropdownMenuItem
+                  render={
+                    <Link
+                      to={PayrollPath.create({ organizationId: organization.id }).toEmployee({
+                        employeeId: employee.id,
+                        path: `/certificates/${attributes.id}/edit`,
+                      })}
+                    />
+                  }
+                >
+                  {i18n.core.action.edit}
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem onClick={() => setIssueOpen(true)}>
+                {i18n.salary_certificates.action.issue}
               </DropdownMenuItem>
-            )}
-            <DropdownMenuItem onClick={() => setIssueOpen(true)}>
-              {i18n.salary_certificates.action.issue}
-            </DropdownMenuItem>
-          </WriteGuard>
-        )
+            </WriteGuard>
+          )}
+          <DropdownMenuItem
+            render={
+              <Link
+                to={PayrollPath.create({ organizationId: organization.id }).toEmployee({
+                  employeeId: employee.id,
+                  path: `/certificates/${certificate.year}/pdf`,
+                })}
+              />
+            }
+          >
+            {i18n.salary_certificates.action.print}
+          </DropdownMenuItem>
+        </>
       }
     >
       <IssueSalaryCertificate

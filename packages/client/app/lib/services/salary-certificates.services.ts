@@ -52,4 +52,30 @@ export class SalaryCertificatesService extends Service {
       async () => await ApiSalaryCertificates.create().getIssueSelectedJobState({ orgId, jobId }),
     );
   };
+
+  generatePdf = async ({
+    orgId,
+    values: body,
+  }: {
+    values: Api["SalaryCertificatesPdf"]["Client"]["GeneratePdfSalaryCertificatesBody"];
+  } & ApiOrganizationsWritableArgs): Promise<
+    Result<Api["SalaryCertificatesPdf"]["Client"]["PdfSalaryCertificatesResponse"]>
+  > => {
+    return await tryCatch(
+      async () => await ApiSalaryCertificates.create().generatePdf({ orgId, body }),
+    );
+  };
+
+  getPdfJobState = async ({
+    orgId,
+    jobId,
+  }: {
+    jobId: Api["SalaryCertificatesPdf"]["Client"]["PdfSalaryCertificatesResponse"]["jobId"];
+  } & ApiOrganizationsWritableArgs): Promise<
+    Result<Api["SalaryCertificatesPdf"]["Client"]["PdfSalaryCertificatesJobStateResponse"]>
+  > => {
+    return await tryCatch(
+      async () => await ApiSalaryCertificates.create().getPdfJobState({ orgId, jobId }),
+    );
+  };
 }
