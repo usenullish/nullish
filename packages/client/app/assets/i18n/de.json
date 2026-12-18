@@ -1744,7 +1744,8 @@
       "paid_between": "{startOn} bis {endOn}"
     },
     "action": {
-      "add": "Lohn hinzufügen"
+      "add": "Lohn hinzufügen",
+      "add_quantity": "Menge hinzufügen"
     },
     "state": {
       "adding": "Wird hinzugefügt…"
