@@ -7,7 +7,11 @@ import {
   SalaryCertificateBox,
   SalaryCertificateStatus,
 } from "@usenullish/nullish-schema/db";
-import { InvoiceTemplateDataSchema, SalaryCertificateTemplateDataSchema } from "../../src/documents/schemas";
+import {
+  InvoiceTemplateDataSchema,
+  type SalaryCertificateTemplateData,
+  SalaryCertificateTemplateDataSchema,
+} from "../../src/documents/schemas";
 import {
   PDF_INVOICES_TEMPLATES,
   PDF_SALARY_CERTIFICATES_TEMPLATES,
@@ -188,9 +192,13 @@ const certificate = {
   remarks: "Part-time",
 };
 
-const toSalaryCertificatesData = (
-  certificates: (typeof minimalCertificate | typeof certificate)[],
-) =>
+const toSalaryCertificatesData = ({
+  certificates,
+  firstName = "Petra",
+}: {
+  certificates: (typeof minimalCertificate | typeof certificate)[];
+  firstName?: SalaryCertificateTemplateData["nullish"]["contact"]["firstName"];
+}) =>
   SalaryCertificateTemplateDataSchema.parse({
     nullish: {
       organization: {
@@ -200,9 +208,8 @@ const toSalaryCertificatesData = (
         postalCode: null,
         city: null,
         country: null,
-        phone: null,
       },
-      contact: { firstName: "Petra", lastName: "Meier", phone: "+41440000000" },
+      contact: { firstName, lastName: "Meier", phone: "+41440000000" },
       certificates,
     },
   });
@@ -217,8 +224,9 @@ describe("PDF_SALARY_CERTIFICATES_TEMPLATES", () => {
   describe.each(Object.values(DefaultTemplateLanguage))("%s", (language) => {
     const template = PDF_SALARY_CERTIFICATES_TEMPLATES[language];
 
-    const render = (certificates: Parameters<typeof toSalaryCertificatesData>[0]) =>
-      renderHtmlTemplate({ template, data: toSalaryCertificatesData(certificates) });
+    const render = (
+      certificates: Parameters<typeof toSalaryCertificatesData>[0]["certificates"],
+    ) => renderHtmlTemplate({ template, data: toSalaryCertificatesData({ certificates }) });
 
     test("is an HTML document in its language", () => {
       expect(template).toContain(`<html lang="${language}"`);
@@ -242,6 +250,23 @@ describe("PDF_SALARY_CERTIFICATES_TEMPLATES", () => {
       expect(html).toContain(">net-salary<");
       expect(html).toContain("Staff discount");
       expect(html).toContain("Part-time");
+    });
+
+    test("renders the name and the phone of the contact", async () => {
+      const html = await render([certificate]);
+
+      expect(html).toContain("Petra Meier");
+      expect(html).toContain("+41440000000");
+    });
+
+    test("renders a contact without first name", async () => {
+      const html = await renderHtmlTemplate({
+        template,
+        data: toSalaryCertificatesData({ certificates: [certificate], firstName: null }),
+      });
+
+      expect(html).toContain(">Meier<");
+      expect(html).not.toContain("null");
     });
 
     test("renders the issue date without watermark on an issued certificate", async () => {

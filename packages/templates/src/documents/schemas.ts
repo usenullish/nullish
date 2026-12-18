@@ -181,7 +181,7 @@ export const SalaryCertificateTemplateDataSchema = z.strictObject({
       name: SelectOrganizationsSchema.shape.name.describe(
         "Name of the organization issuing the salary certificates",
       ),
-      ...InsertOrganizationsSchema.pick({ ...ADDRESS_FIELDS, phone: true }).shape,
+      ...InsertOrganizationsSchema.pick(ADDRESS_FIELDS).shape,
       country: CountrySchema,
     }),
     contact: z.strictObject({

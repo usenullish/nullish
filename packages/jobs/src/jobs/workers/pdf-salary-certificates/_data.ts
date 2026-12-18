@@ -187,7 +187,6 @@ export const buildSalaryCertificatesTemplateData = ({
         postalCode: organization.postalCode,
         city: organization.city,
         country: toCountry(organization.country),
-        phone: organization.phone,
       },
       contact,
       certificates: certificates.map(toCertificate),

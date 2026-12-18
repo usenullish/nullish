@@ -163,7 +163,6 @@ describe("buildSalaryCertificatesTemplateData", () => {
         postalCode: "10001",
         city: "New York",
         country: { code: "US", name: "United States" },
-        phone: "+12125550100",
       });
     });
 
