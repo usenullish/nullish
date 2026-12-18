@@ -15,6 +15,7 @@ import {
   getOrganization,
   listCurrencies,
   listEmployees,
+  listEmployments,
   listPayslipAggregates,
   listPayslipsByIds,
 } from "@usenullish/nullish-queries";
@@ -24,7 +25,6 @@ import { PDF_PAYSLIPS_TEMPLATES, type PayslipTemplateData } from "@usenullish/nu
 import {
   listEmployeeBankRelations,
   listEmployeeContributions,
-  listEmployments,
   listPayslipLines,
   listWageTypes,
 } from "./_helpers/payslips";

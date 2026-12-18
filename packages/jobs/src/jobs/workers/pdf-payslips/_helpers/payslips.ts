@@ -13,13 +13,11 @@ import { and, asc, eq, inArray, ne } from "drizzle-orm";
 type Payload = Jobs["PdfPayslips"]["Payload"];
 type PayslipLine = Records["Payroll"]["PayslipLines"]["Select"];
 type PayslipContribution = Views["Payroll"]["PayslipContributions"]["Select"];
-type Employment = Records["Payroll"]["Employments"]["Select"];
 type EmployeeBankRelation = Records["Payroll"]["EmployeeBankRelations"]["Select"];
 type WageType = Records["Payroll"]["WageTypes"]["Select"];
 
 const linesTable = DbSchema.Payroll.Payslips.PayslipLinesSchema;
 const contributionsView = DbView.Payroll.PayslipContributions.PayslipContributionsView;
-const employmentsTable = DbSchema.Payroll.Employments.EmploymentsSchema;
 const bankRelationsTable = DbSchema.Payroll.BankRelations.EmployeeBankRelationsSchema;
 const wageTypesTable = DbSchema.Payroll.WageTypes.WageTypesSchema;
 
@@ -63,21 +61,6 @@ export const listWageTypes = ({
     table: wageTypesTable,
     schema: RecordsSchema.Payroll.WageTypesSchema.SelectWageTypesSchema,
     where: inArray(wageTypesTable.id, wageTypeIds),
-  });
-
-// TODO: to be extracted in queries same as engine (engine/src/payroll/_helpers/payslip-summaries.ts:14).
-export const listEmployments = ({
-  tx,
-  employmentIds,
-}: {
-  tx: Tx;
-  employmentIds: Employment["id"][];
-}): Promise<Employment[]> =>
-  selectMany({
-    tx,
-    table: employmentsTable,
-    schema: RecordsSchema.Payroll.EmploymentsSchema.SelectEmploymentsSchema,
-    where: inArray(employmentsTable.id, employmentIds),
   });
 
 export const listEmployeeBankRelations = ({
