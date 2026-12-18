@@ -1,6 +1,6 @@
 import * as z from "zod";
 import { RecordsSchema } from "@usenullish/nullish-schema/records";
-import { SalaryCertificateBox } from "@usenullish/nullish-schema/db";
+import { SALARY_CERTIFICATE_KIND_BOXES, SalaryCertificateBox } from "@usenullish/nullish-schema/db";
 
 const { InsertOrganizationsSchema, SelectOrganizationsSchema } =
   RecordsSchema.Core.OrganizationsSchema;
@@ -106,10 +106,24 @@ const SalaryCertificateBoxesSchema = z.strictObject(
         .string()
         .nullable()
         .describe(
-          `Amount of box ${box}, formatted with the base currency, a deduction as a positive amount, null without amount`,
+          `Amount of box ${box}, in whole units of the base currency without its code, e.g. 84'500, a deduction as a positive amount, null without amount`,
         ),
     ]),
   ) as Record<SalaryCertificateBox, z.ZodNullable<z.ZodString>>,
+);
+
+const SalaryCertificateKindsSchema = z.strictObject(
+  Object.fromEntries(
+    SALARY_CERTIFICATE_KIND_BOXES.map((box) => [
+      box,
+      z
+        .string()
+        .nullable()
+        .describe(
+          `Kind of the amount of box ${box}, the names of its wage types, e.g. Bonus, Commission, null without amount`,
+        ),
+    ]),
+  ) as Record<(typeof SALARY_CERTIFICATE_KIND_BOXES)[number], z.ZodNullable<z.ZodString>>,
 );
 
 const SalaryCertificateSchema = z.strictObject({
@@ -124,6 +138,9 @@ const SalaryCertificateSchema = z.strictObject({
     bornOn: z.string().describe("Birth date, formatted in the language of the document"),
   }),
   year: SelectSalaryCertificatesSchema.shape.year,
+  status: SelectSalaryCertificatesSchema.shape.status.describe(
+    "Status of the salary certificate: draft or issued",
+  ),
   startOn: z
     .string()
     .describe(
@@ -141,13 +158,14 @@ const SalaryCertificateSchema = z.strictObject({
     .boolean()
     .describe("Box 13.1.1: the travel, meals and lodging expenses are paid by a standard rate"),
   boxes: SalaryCertificateBoxesSchema,
+  kinds: SalaryCertificateKindsSchema,
   grossSalary: z
     .string()
-    .describe("Box 8: the gross salary, the sum of boxes 1 to 7, formatted with the base currency"),
+    .describe("Box 8: the gross salary, the sum of boxes 1 to 7, in whole units of the base currency without its code"),
   netSalary: z
     .string()
     .describe(
-      "Box 11: the net salary, the gross salary minus boxes 9 and 10, formatted with the base currency",
+      "Box 11: the net salary, the gross salary minus boxes 9 and 10, in whole units of the base currency without its code",
     ),
   otherBenefits: z
     .string()

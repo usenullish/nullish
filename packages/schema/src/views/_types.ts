@@ -42,6 +42,11 @@ interface Views {
         typeof ViewsSchema.Payroll.PayslipLinesContributionsView.FilterPayslipLinesContributionsView
       >;
     };
+    SalaryCertificateBoxes: {
+      Select: z.infer<
+        typeof ViewsSchema.Payroll.SalaryCertificateBoxesView.SelectSalaryCertificateBoxesView
+      >;
+    };
   };
 }
 

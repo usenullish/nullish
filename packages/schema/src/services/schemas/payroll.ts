@@ -2,7 +2,11 @@ import * as z from "zod";
 import { JobsSchema } from "../../jobs";
 import { RecordsSchema } from "../../records";
 import { refineExchangeRate } from "../../db/_refine";
-import { ISSUE_SALARY_CERTIFICATES_MAX, PAY_PAYSLIPS_MAX } from "../constants/payroll";
+import {
+  ISSUE_SALARY_CERTIFICATES_MAX,
+  PAY_PAYSLIPS_MAX,
+  PRINT_SALARY_CERTIFICATES_MAX,
+} from "../constants/payroll";
 
 export const DraftPayslipsResultSchema = z.discriminatedUnion("status", [
   z.strictObject({
@@ -85,4 +89,18 @@ export const IssueSalaryCertificatesArgsSchema = z.strictObject({
     .refine((ids) => new Set(ids).size === ids.length, {
       message: "Employee ids must be unique",
     }),
+});
+
+export const PrintSalaryCertificatesArgsSchema = z.strictObject({
+  ...JobsSchema.PdfSalaryCertificatesSchema.PdfSalaryCertificatesPayloadSchema.pick({
+    year: true,
+    language: true,
+    output: true,
+  }).shape,
+  employeeIds:
+    JobsSchema.PdfSalaryCertificatesSchema.PdfSalaryCertificatesPayloadSchema.shape.employeeIds
+      .max(PRINT_SALARY_CERTIFICATES_MAX)
+      .refine((ids) => new Set(ids).size === ids.length, {
+        message: "Employee ids must be unique",
+      }),
 });
