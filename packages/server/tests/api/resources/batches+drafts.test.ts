@@ -206,6 +206,17 @@ describe("batch drafts", () => {
     expect(jobs.triggered).toEqual([]);
   });
 
+  test.each([0, -0.93])("answers 400 for an exchange rate of %p", async (exchangeRate) => {
+    const response = await draft({
+      batchId: await seed(),
+      user: context.owner,
+      body: { exchangeRates: [{ currency: "EUR", exchangeRate }] },
+    });
+
+    expect(response.status).toBe(400);
+    expect(jobs.triggered).toEqual([]);
+  });
+
   test("answers 400 for an invalid batch id", async () => {
     const response = await draft({ batchId: "not-a-uuid", user: context.owner });
 

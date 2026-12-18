@@ -60,7 +60,7 @@ export const UpdateInsurancesResultSchema = z.strictObject({
 
 export const PayPayslipArgsSchema = z.strictObject({
   currency: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.shape.currency,
-  exchangeRate: refineExchangeRate.gt(0).default(1),
+  exchangeRate: refineExchangeRate.default(1),
   validOn: z.date().nullable(),
   bankRelationId: RecordsSchema.Core.BankSchema.SelectBankRelationsSchema.shape.id
     .nullish()

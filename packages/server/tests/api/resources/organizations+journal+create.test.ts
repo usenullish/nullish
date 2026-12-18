@@ -207,6 +207,18 @@ describe("journal create", () => {
     expect(response.status).toBe(400);
   });
 
+  test.each([0, -0.93])("answers 400 for an exchange rate of %p", async (exchangeRate) => {
+    const { entry, postings } = purchase();
+
+    const response = await request({
+      path: `/organizations/${organizationId}/accounting/journal`,
+      body: { entry, postings: postings.map((posting) => ({ ...posting, exchangeRate })) },
+      cookie,
+    });
+
+    expect(response.status).toBe(400);
+  });
+
   test("creates the entry with the VAT postings of its input tax posting", async () => {
     const response = await request({
       path: `/organizations/${organizationId}/accounting/journal`,
