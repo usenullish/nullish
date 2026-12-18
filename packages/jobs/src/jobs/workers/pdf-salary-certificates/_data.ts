@@ -1,14 +1,14 @@
 import {
   assertNonNullish,
-  formatAmount,
   formatDate,
   formatDecimal,
   isNullish,
   type Nullable,
 } from "@usenullish/nullish-common";
+import type { I18nLexicon } from "@usenullish/nullish-assets/i18n";
 import {
-  CurrencyType,
   type DefaultTemplateLanguage,
+  SALARY_CERTIFICATE_KIND_BOXES,
   SalaryCertificateBox,
   SalaryCertificateMarker,
 } from "@usenullish/nullish-schema/db";
@@ -19,7 +19,10 @@ import {
   type SalaryCertificateTemplateData,
   SalaryCertificateTemplateDataSchema,
 } from "@usenullish/nullish-templates";
-import type { EmploymentEntryExit } from "./_helpers/salary-certificates";
+import type {
+  EmploymentEntryExit,
+  SalaryCertificateWageType,
+} from "./_helpers/salary-certificates";
 import { templateLocale } from "../_utils/format";
 
 type Organization = Records["Core"]["Organizations"]["Select"];
@@ -32,6 +35,7 @@ export interface PrintableSalaryCertificate extends SalaryCertificateSummary {
   employee: Employee;
   entryExit: EmploymentEntryExit;
   boxes: Box[];
+  wageTypes: SalaryCertificateWageType[];
 }
 
 export interface PrintableSalaryCertificates {
@@ -66,9 +70,11 @@ export const buildSalaryCertificatesTemplateData = ({
   language,
   organization,
   currency,
+  lexicon,
   certificates,
 }: {
   language: DefaultTemplateLanguage;
+  lexicon: I18nLexicon;
 } & PrintableSalaryCertificates): SalaryCertificateTemplateData => {
   const locale = templateLocale({ language, country: organization.country });
 
@@ -98,12 +104,15 @@ export const buildSalaryCertificatesTemplateData = ({
   const toCountry = (code: Organization["country"] | Employee["country"]) =>
     isNullish(code) ? null : { code, name: countryNames.of(code) };
 
+  const wageTypeNames = new Map(Object.entries(lexicon.payroll.wage_types));
+
   const toCertificate = ({
     certificate,
     attributes,
     employee,
     entryExit,
     boxes,
+    wageTypes,
   }: PrintableSalaryCertificate) => {
     // The totals add up the rounded boxes, so that box 8 and 11 match what the form shows
     const amounts = new Map(boxes.map(({ box, amount }) => [box, toWholeUnits(amount)]));
@@ -122,6 +131,14 @@ export const buildSalaryCertificatesTemplateData = ({
       }
 
       return toAmount(DEDUCTION_BOXES.includes(box) ? -amount : amount);
+    };
+
+    const toKind = (kindBox: SalaryCertificateBox): Nullable<string> => {
+      const names = wageTypes
+        .filter(({ box }) => box === kindBox)
+        .map(({ code, name }) => name ?? wageTypeNames.get(code) ?? code);
+
+      return names.length === 0 ? null : [...new Set(names)].join(", ");
     };
 
     const markers = attributes?.markers ?? [];
@@ -149,6 +166,7 @@ export const buildSalaryCertificatesTemplateData = ({
       boxes: Object.fromEntries(
         Object.values(SalaryCertificateBox).map((box) => [box, toBoxAmount(box)]),
       ),
+      kinds: Object.fromEntries(SALARY_CERTIFICATE_KIND_BOXES.map((box) => [box, toKind(box)])),
       grossSalary: toAmount(grossSalary),
       netSalary: toAmount(netSalary),
       otherBenefits: attributes?.otherBenefits ?? null,

@@ -43,3 +43,16 @@ export enum SalaryCertificateBox {
   BOX_13_2_3 = "13.2.3", // Pauschalspesen: Übrige
   BOX_13_3 = "13.3", // Beiträge an die Weiterbildung
 }
+
+/**
+ * The boxes in which the kind of the amount (Art) must be stated.
+ * @see Wegleitung zum Ausfüllen des Lohnausweises bzw. der Rentenbescheinigung, Rz 26, 27, 28, 31, 54 and 58
+ */
+export const SALARY_CERTIFICATE_KIND_BOXES = [
+  SalaryCertificateBox.BOX_2_3,
+  SalaryCertificateBox.BOX_3,
+  SalaryCertificateBox.BOX_4,
+  SalaryCertificateBox.BOX_7,
+  SalaryCertificateBox.BOX_13_1_2,
+  SalaryCertificateBox.BOX_13_2_3,
+] as const;

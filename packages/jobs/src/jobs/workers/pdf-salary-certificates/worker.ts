@@ -1,3 +1,8 @@
+import {
+  type I18nLexicon,
+  LexiconLanguagesSchema,
+  loadLexiconLanguage,
+} from "@usenullish/nullish-assets/i18n";
 import { assertNonNullish, type Result, tryCatch } from "@usenullish/nullish-common";
 import type { DbAdminContext, Tx } from "@usenullish/nullish-db";
 import { type Jobs, PdfSalaryCertificatesOutput } from "@usenullish/nullish-schema/jobs";
@@ -14,6 +19,7 @@ import {
   listSalaryCertificates,
   listSalaryCertificateAttributes,
   listSalaryCertificateBoxes,
+  listSalaryCertificateWageTypes,
 } from "./_helpers/salary-certificates";
 import {
   buildSalaryCertificatesTemplateData,
@@ -52,7 +58,11 @@ export class PdfSalaryCertificatesWorker {
         fn: async (tx) => await this.#load(tx),
       });
 
-      const data = this.#assemble(certificates);
+      const lexicon = await loadLexiconLanguage({
+        lang: LexiconLanguagesSchema.parse(this.#payload.language),
+      });
+
+      const data = this.#assemble({ ...certificates, lexicon });
 
       const html = this.#template();
 
@@ -67,8 +77,9 @@ export class PdfSalaryCertificatesWorker {
   #assemble({
     organization,
     currency,
+    lexicon,
     certificates,
-  }: PrintableSalaryCertificates): SalaryCertificateDocument[] {
+  }: PrintableSalaryCertificates & { lexicon: I18nLexicon }): SalaryCertificateDocument[] {
     const { language, output, year } = this.#payload;
 
     const toDocument = ({
@@ -83,6 +94,7 @@ export class PdfSalaryCertificatesWorker {
         language,
         organization,
         currency,
+        lexicon,
         certificates: documentCertificates,
       }),
     });
@@ -129,9 +141,10 @@ export class PdfSalaryCertificatesWorker {
 
     const salaryCertificateIds = certificates.map(({ id }) => id);
 
-    const [attributes, boxes, employees, entryExits] = await Promise.all([
+    const [attributes, boxes, wageTypes, employees, entryExits] = await Promise.all([
       listSalaryCertificateAttributes({ tx, salaryCertificateIds }),
       listSalaryCertificateBoxes({ tx, salaryCertificateIds }),
+      listSalaryCertificateWageTypes({ tx, salaryCertificateIds }),
       // TODO: duplicates engine/src/payroll/_helpers/payslip-summaries.ts
       listEmployees({ tx, employeeIds }),
       listEmploymentEntryExits({ tx, year, employeeIds }),
@@ -154,6 +167,9 @@ export class PdfSalaryCertificatesWorker {
         employee,
         entryExit,
         boxes: boxes.filter(({ salaryCertificateId }) => salaryCertificateId === certificate.id),
+        wageTypes: wageTypes.filter(
+          ({ salaryCertificateId }) => salaryCertificateId === certificate.id,
+        ),
       };
     };
 

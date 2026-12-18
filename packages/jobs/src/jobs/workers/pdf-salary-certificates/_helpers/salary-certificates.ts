@@ -1,6 +1,11 @@
 import { firstDayOfYearFromYear, lastDayOfYearFromYear } from "@usenullish/nullish-common";
 import { selectMany, type Tx } from "@usenullish/nullish-db";
-import { DbSchema, DbView } from "@usenullish/nullish-schema/db";
+import {
+  DbSchema,
+  DbView,
+  PayslipStatus,
+  SALARY_CERTIFICATE_KIND_BOXES,
+} from "@usenullish/nullish-schema/db";
 import type { Jobs } from "@usenullish/nullish-schema/jobs";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import { type Views, ViewsSchema } from "@usenullish/nullish-schema/views";
@@ -18,6 +23,9 @@ const attributesTable = DbSchema.Payroll.SalaryCertificates.SalaryCertificateAtt
 const boxesView = DbView.Payroll.SalaryCertificateBoxes.SalaryCertificateBoxesView;
 const employeesTable = DbSchema.Payroll.Employees.EmployeesSchema;
 const employmentsTable = DbSchema.Payroll.Employments.EmploymentsSchema;
+const payslipsTable = DbSchema.Payroll.Payslips.PayslipsSchema;
+const linesTable = DbSchema.Payroll.Payslips.PayslipLinesSchema;
+const wageTypesTable = DbSchema.Payroll.WageTypes.WageTypesSchema;
 
 export const listSalaryCertificates = ({
   tx,
@@ -65,6 +73,56 @@ export const listSalaryCertificateBoxes = ({
     schema: ViewsSchema.Payroll.SalaryCertificateBoxesView.SelectSalaryCertificateBoxesView,
     where: inArray(boxesView.salaryCertificateId, salaryCertificateIds),
   });
+
+const { SelectWageTypesSchema } = RecordsSchema.Payroll.WageTypesSchema;
+
+export const SalaryCertificateWageTypeSchema = z.strictObject({
+  salaryCertificateId:
+    RecordsSchema.Payroll.SalaryCertificatesSchema.SelectSalaryCertificatesSchema.shape.id,
+  box: SelectWageTypesSchema.shape.salaryCertificateBox,
+  code: SelectWageTypesSchema.shape.code,
+  name: SelectWageTypesSchema.shape.name,
+});
+
+export type SalaryCertificateWageType = z.infer<typeof SalaryCertificateWageTypeSchema>;
+
+// The wage types behind the amounts of the salary_certificate_boxes view, for the boxes stating a kind
+export const listSalaryCertificateWageTypes = async ({
+  tx,
+  salaryCertificateIds,
+}: {
+  tx: Tx;
+  salaryCertificateIds: SalaryCertificate["id"][];
+}): Promise<SalaryCertificateWageType[]> => {
+  const rows = await tx
+    .selectDistinct({
+      salaryCertificateId: certificatesTable.id,
+      box: wageTypesTable.salaryCertificateBox,
+      code: wageTypesTable.code,
+      name: wageTypesTable.name,
+    })
+    .from(certificatesTable)
+    .innerJoin(employmentsTable, eq(employmentsTable.employeeId, certificatesTable.employeeId))
+    .innerJoin(
+      payslipsTable,
+      and(
+        eq(payslipsTable.employmentId, employmentsTable.id),
+        eq(certificatesTable.year, sql`extract(year from ${payslipsTable.startOn})`),
+      ),
+    )
+    .innerJoin(linesTable, eq(linesTable.payslipId, payslipsTable.id))
+    .innerJoin(wageTypesTable, eq(wageTypesTable.id, linesTable.wageTypeId))
+    .where(
+      and(
+        inArray(certificatesTable.id, salaryCertificateIds),
+        inArray(payslipsTable.status, [PayslipStatus.ISSUED, PayslipStatus.PAID]),
+        inArray(wageTypesTable.salaryCertificateBox, [...SALARY_CERTIFICATE_KIND_BOXES]),
+      ),
+    )
+    .orderBy(wageTypesTable.code);
+
+  return rows.map((row) => SalaryCertificateWageTypeSchema.parse(row));
+};
 
 export const listEmployees = ({
   tx,

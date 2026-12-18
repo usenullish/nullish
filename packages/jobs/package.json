@@ -11,8 +11,8 @@
     "check": "tsc"
   },
   "dependencies": {
-    "@usenullish/nullish-common": "workspace:*",
     "@usenullish/nullish-assets": "workspace:*",
+    "@usenullish/nullish-common": "workspace:*",
     "@usenullish/nullish-db": "workspace:*",
     "@usenullish/nullish-engine": "workspace:*",
     "@usenullish/nullish-env": "workspace:*",

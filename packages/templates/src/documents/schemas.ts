@@ -1,6 +1,6 @@
 import * as z from "zod";
 import { RecordsSchema } from "@usenullish/nullish-schema/records";
-import { SalaryCertificateBox } from "@usenullish/nullish-schema/db";
+import { SALARY_CERTIFICATE_KIND_BOXES, SalaryCertificateBox } from "@usenullish/nullish-schema/db";
 
 const { InsertOrganizationsSchema, SelectOrganizationsSchema } =
   RecordsSchema.Core.OrganizationsSchema;
@@ -112,6 +112,20 @@ const SalaryCertificateBoxesSchema = z.strictObject(
   ) as Record<SalaryCertificateBox, z.ZodNullable<z.ZodString>>,
 );
 
+const SalaryCertificateKindsSchema = z.strictObject(
+  Object.fromEntries(
+    SALARY_CERTIFICATE_KIND_BOXES.map((box) => [
+      box,
+      z
+        .string()
+        .nullable()
+        .describe(
+          `Kind of the amount of box ${box}, the names of its wage types, e.g. Bonus, Commission, null without amount`,
+        ),
+    ]),
+  ) as Record<(typeof SALARY_CERTIFICATE_KIND_BOXES)[number], z.ZodNullable<z.ZodString>>,
+);
+
 const SalaryCertificateSchema = z.strictObject({
   employee: z.strictObject({
     ...SelectEmployeesSchema.pick({
@@ -144,6 +158,7 @@ const SalaryCertificateSchema = z.strictObject({
     .boolean()
     .describe("Box 13.1.1: the travel, meals and lodging expenses are paid by a standard rate"),
   boxes: SalaryCertificateBoxesSchema,
+  kinds: SalaryCertificateKindsSchema,
   grossSalary: z
     .string()
     .describe("Box 8: the gross salary, the sum of boxes 1 to 7, in whole units of the base currency without its code"),
