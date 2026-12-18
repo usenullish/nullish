@@ -6,6 +6,7 @@ import {
   AccountType,
   castCurrencyValue,
   DbMaterializedView,
+  ContactType,
   DbSchema,
   DocumentType,
   InvoiceLineType,
@@ -202,6 +203,18 @@ export const createContact = async (db: TestDb, clientId: string): Promise<strin
       clientId,
       lastName: "Test Contact",
     })
+    .returning();
+  assertNonNullish(row);
+  return row.id;
+};
+
+export const createOrganizationContact = async (
+  db: TestDb,
+  organizationId: string,
+): Promise<string> => {
+  const [row] = await db
+    .insert(DbSchema.Core.Contacts.OrganizationContactsSchema)
+    .values({ organizationId, type: ContactType.GENERAL, lastName: "Test Contact" })
     .returning();
   assertNonNullish(row);
   return row.id;
