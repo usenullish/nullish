@@ -3,17 +3,20 @@ import {
   DefaultTemplateLanguage,
   InvoiceLineType,
   InvoiceStatus,
+  PayslipStatus,
   SALARY_CERTIFICATE_KIND_BOXES,
   SalaryCertificateBox,
   SalaryCertificateStatus,
 } from "@usenullish/nullish-schema/db";
 import {
   InvoiceTemplateDataSchema,
+  PayslipTemplateDataSchema,
   type SalaryCertificateTemplateData,
   SalaryCertificateTemplateDataSchema,
 } from "../../src/documents/schemas";
 import {
   PDF_INVOICES_TEMPLATES,
+  PDF_PAYSLIPS_TEMPLATES,
   PDF_SALARY_CERTIFICATES_TEMPLATES,
 } from "../../src/documents/templates";
 import { renderHtmlTemplate } from "../../src/render";
@@ -284,6 +287,138 @@ describe("PDF_SALARY_CERTIFICATES_TEMPLATES", () => {
 
     test("renders one page per certificate", async () => {
       const html = await render([certificate, minimalCertificate]);
+
+      expect(html.match(/<article/g)).toHaveLength(2);
+    });
+  });
+});
+
+const toPayslip = (status: PayslipStatus) => ({
+      employee: {
+        firstName: "Anne",
+        lastName: "Muster",
+        socialInsuranceNumber: "756.1234.5678.97",
+        careOf: null,
+        address: null,
+        postalCode: "8001",
+        city: "Zürich",
+        country: null,
+        iban: "CH93 0076 2011 6238 5295 7",
+      },
+        status,
+        month: "March 2026",
+        startOn: "01.03.2026",
+        endOn: "31.03.2026",
+        currency: "CHF",
+        gross: "gross-amount",
+        totalDeductions: "total-deductions",
+        net: "net-amount",
+        toPay: "to-pay",
+      lines: [
+        { name: "Monthly salary", quantity: "1", unitPrice: "line-price", amount: "line-amount" },
+      ],
+      deductions: [
+        { name: "AHV", base: "ahv-base", rate: "5.3 %", amount: "ahv-amount" },
+        { name: "BVG", base: null, rate: null, amount: "bvg-amount" },
+      ],
+      otherLines: [
+        { name: "Travel", quantity: "1", unitPrice: "travel-price", amount: "travel-amount" },
+      ],
+});
+
+const toPayslipData = (statuses: PayslipStatus[]) =>
+  PayslipTemplateDataSchema.parse({
+    nullish: {
+      organization: {
+        name: "Acme Inc.",
+        careOf: null,
+        address: null,
+        postalCode: null,
+        city: null,
+        country: null,
+        email: null,
+        phone: null,
+        website: null,
+      },
+      payslips: statuses.map(toPayslip),
+    },
+  });
+
+describe("PDF_PAYSLIPS_TEMPLATES", () => {
+  test("has a template for each default language", () => {
+    expect(Object.keys(PDF_PAYSLIPS_TEMPLATES).sort()).toEqual(
+      Object.values(DefaultTemplateLanguage).sort(),
+    );
+  });
+
+  describe.each(Object.values(DefaultTemplateLanguage))("%s", (language) => {
+    const template = PDF_PAYSLIPS_TEMPLATES[language];
+
+    test("is an HTML document in its language", () => {
+      expect(template).toContain(`<html lang="${language}"`);
+    });
+
+    test("renders an issued payslip without watermark", async () => {
+      const html = await renderHtmlTemplate({
+        template,
+        data: toPayslipData([PayslipStatus.ISSUED]),
+      });
+
+      for (const text of [
+        "Acme Inc.",
+        "Muster",
+        "756.1234.5678.97",
+        "CH93 0076 2011 6238 5295 7",
+        "March 2026",
+        "line-amount",
+        "ahv-base",
+        "5.3 %",
+        "ahv-amount",
+        "bvg-amount",
+        "travel-amount",
+        "gross-amount",
+        "total-deductions",
+        "net-amount",
+        "to-pay",
+      ]) {
+        expect(html).toContain(text);
+      }
+
+      expect(html).not.toContain("null");
+      expect(html).not.toContain(`>${DRAFT_WATERMARKS[language]}<`);
+    });
+
+    test("renders the watermark on a draft", async () => {
+      const html = await renderHtmlTemplate({
+        template,
+        data: toPayslipData([PayslipStatus.DRAFT]),
+      });
+
+      expect(html).toContain(`>${DRAFT_WATERMARKS[language]}<`);
+    });
+
+    test("renders the dates of a payslip without month", async () => {
+      const data = toPayslipData([PayslipStatus.ISSUED]);
+
+      const html = await renderHtmlTemplate({
+        template,
+        data: {
+          nullish: {
+            ...data.nullish,
+            payslips: data.nullish.payslips.map((payslip) => ({ ...payslip, month: null })),
+          },
+        },
+      });
+
+      expect(html).toContain("01.03.2026");
+      expect(html).toContain("31.03.2026");
+    });
+
+    test("renders one page per payslip", async () => {
+      const html = await renderHtmlTemplate({
+        template,
+        data: toPayslipData([PayslipStatus.ISSUED, PayslipStatus.DRAFT]),
+      });
 
       expect(html.match(/<article/g)).toHaveLength(2);
     });

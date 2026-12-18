@@ -198,3 +198,93 @@ export const SalaryCertificateTemplateDataSchema = z.strictObject({
 });
 
 export type SalaryCertificateTemplateData = z.infer<typeof SalaryCertificateTemplateDataSchema>;
+
+const { SelectPayslipsSchema } = RecordsSchema.Payroll.PayslipsSchema;
+
+const PayslipAmountSchema = z.string().describe("Amount with its currency, e.g. CHF 5'000.00");
+
+const PayslipLineSchema = z.strictObject({
+  name: z.string().describe("Name of the wage type in the language of the document"),
+  quantity: z.string().describe("Quantity, formatted in the language of the document"),
+  unitPrice: PayslipAmountSchema,
+  amount: PayslipAmountSchema.describe(
+    "Amount of the line, negative when it is deducted, with its currency, e.g. CHF 5'000.00",
+  ),
+});
+
+const PayslipDeductionSchema = z.strictObject({
+  name: z.string().describe("Name of the contribution in the language of the document"),
+  base: PayslipAmountSchema.nullable().describe(
+    "Salary the rate applies to, null for a fixed amount, e.g. the pension fund",
+  ),
+  rate: z
+    .string()
+    .nullable()
+    .describe("Rate in percent, e.g. 5.3 %, null for a fixed amount, e.g. the pension fund"),
+  amount: PayslipAmountSchema.describe(
+    "Amount deducted from the salary, negative, with its currency, e.g. CHF-265.00",
+  ),
+});
+
+const PayslipSchema = z.strictObject({
+  employee: z.strictObject({
+    ...SelectEmployeesSchema.pick({
+      firstName: true,
+      lastName: true,
+      socialInsuranceNumber: true,
+      ...ADDRESS_FIELDS,
+    }).shape,
+    country: CountrySchema,
+    iban: z
+      .string()
+      .nullable()
+      .describe(
+        "IBAN of the bank account the salary is paid to, formatted in groups of four, null without bank account",
+      ),
+  }),
+  status: SelectPayslipsSchema.shape.status.describe(
+    "Status of the payslip: draft, issued or paid",
+  ),
+  month: z
+    .string()
+    .nullable()
+    .describe(
+      "Month of the payslip, in the language of the document, e.g. March 2026, null when the payslip does not cover the whole month",
+    ),
+  startOn: z
+    .string()
+    .describe("First day of the payslip, formatted in the language of the document"),
+  endOn: z.string().describe("Last day of the payslip, formatted in the language of the document"),
+  currency: SelectPayslipsSchema.shape.currency,
+  gross: PayslipAmountSchema.describe("Gross salary, the sum of the lines"),
+  totalDeductions: PayslipAmountSchema.describe("Sum of the deductions, negative"),
+  net: PayslipAmountSchema.describe("Net salary, the gross salary minus the deductions"),
+  toPay: PayslipAmountSchema.describe("Amount to pay, the net salary plus the other lines"),
+  lines: z.array(PayslipLineSchema).describe("Lines counting in the gross salary"),
+  deductions: z
+    .array(PayslipDeductionSchema)
+    .describe("Contributions deducted from the salary of the employee"),
+  otherLines: z
+    .array(PayslipLineSchema)
+    .describe("Lines outside the gross salary, e.g. the expenses"),
+});
+
+export const PayslipTemplateDataSchema = z.strictObject({
+  nullish: z.strictObject({
+    organization: z.strictObject({
+      name: SelectOrganizationsSchema.shape.name.describe(
+        "Name of the organization issuing the payslip",
+      ),
+      ...InsertOrganizationsSchema.pick({
+        ...ADDRESS_FIELDS,
+        email: true,
+        phone: true,
+        website: true,
+      }).shape,
+      country: CountrySchema,
+    }),
+    payslips: z.array(PayslipSchema).min(1).describe("The payslips to print, one per page"),
+  }),
+});
+
+export type PayslipTemplateData = z.infer<typeof PayslipTemplateDataSchema>;

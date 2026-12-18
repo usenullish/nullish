@@ -9,6 +9,7 @@ import * as IssuePayslipsSchema from "./schemas/issue-payslips";
 import * as PayPayslipsSchema from "./schemas/pay-payslips";
 import * as IssueSalaryCertificatesSchema from "./schemas/issue-salary-certificates";
 import * as PdfSalaryCertificatesSchema from "./schemas/pdf-salary-certificates";
+import * as PdfPayslipsSchema from "./schemas/pdf-payslips";
 
 const JobsSchema = {
   PdfInvoicesSchema,
@@ -21,6 +22,7 @@ const JobsSchema = {
   PayPayslipsSchema,
   IssueSalaryCertificatesSchema,
   PdfSalaryCertificatesSchema,
+  PdfPayslipsSchema,
   CommonSchema,
 };
 

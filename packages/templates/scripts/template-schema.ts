@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import * as z from "zod";
 import {
   InvoiceTemplateDataSchema,
+  PayslipTemplateDataSchema,
   SalaryCertificateTemplateDataSchema,
 } from "../src/documents/schemas";
 import { mkdir } from "node:fs/promises";
@@ -27,4 +28,8 @@ await generateSchema({ schema: InvoiceTemplateDataSchema, folder: "invoices" });
 await generateSchema({
   schema: SalaryCertificateTemplateDataSchema,
   folder: "salary-certificates",
+});
+await generateSchema({
+  schema: PayslipTemplateDataSchema,
+  folder: "payslips",
 });
