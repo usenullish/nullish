@@ -208,7 +208,8 @@
     "working_schedules": "Modelli di orario",
     "employees": "Collaboratori",
     "insurances": "Assicurazioni",
-    "payslips": "Buste paga"
+    "payslips": "Buste paga",
+    "contacts": "Contatti"
   },
   "greeting": {
     "morning": "Buongiorno, {name}",
@@ -391,14 +392,17 @@
     },
     "label": {
       "last_name": "Cognome",
-      "first_name": "Nome"
+      "first_name": "Nome",
+      "company_name": "Azienda",
+      "area": "Ambito"
     },
     "text": {
       "title": "Contatti",
       "empty": "Ancora nessun contatto.",
       "edit_title": "Modifica contatto",
       "delete_title": "Eliminare {name}?",
-      "delete_description": "Il contatto viene rimosso dal cliente. Questa azione è irreversibile."
+      "delete_description": "Il contatto viene rimosso dal cliente. Questa azione è irreversibile.",
+      "delete_organization_description": "Il contatto viene eliminato. Questa azione è irreversibile."
     },
     "toast": {
       "create_success": "Il contatto è stato creato.",
@@ -407,6 +411,10 @@
       "update_error": "Impossibile salvare il contatto.",
       "delete_success": "Il contatto è stato eliminato.",
       "delete_error": "Non è stato possibile eliminare il contatto."
+    },
+    "type": {
+      "general": "Generale",
+      "payroll": "Gestione degli stipendi"
     }
   },
   "invoices": {

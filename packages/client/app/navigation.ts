@@ -173,6 +173,7 @@ export const NAVIGATION: NavigationGroup[] = [
 
 export const ORGANIZATION_TABS: NavigationItem[] = [
   { title: "details", path: "/settings/organization/details" },
+  { title: "contacts", path: "/settings/organization/contacts" },
   { title: "export", path: "/settings/organization/export" },
 ];
 

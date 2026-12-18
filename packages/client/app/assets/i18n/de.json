@@ -208,7 +208,8 @@
     "working_schedules": "Arbeitszeitmodelle",
     "employees": "Mitarbeitende",
     "insurances": "Versicherungen",
-    "payslips": "Lohnabrechnungen"
+    "payslips": "Lohnabrechnungen",
+    "contacts": "Kontakte"
   },
   "greeting": {
     "morning": "Guten Morgen, {name}",
@@ -391,14 +392,17 @@
     },
     "label": {
       "last_name": "Nachname",
-      "first_name": "Vorname"
+      "first_name": "Vorname",
+      "company_name": "Firma",
+      "area": "Bereich"
     },
     "text": {
       "title": "Kontakte",
       "empty": "Noch keine Kontakte.",
       "edit_title": "Kontakt bearbeiten",
       "delete_title": "{name} löschen?",
-      "delete_description": "Der Kontakt wird vom Kunden entfernt. Diese Aktion kann nicht rückgängig gemacht werden."
+      "delete_description": "Der Kontakt wird vom Kunden entfernt. Diese Aktion kann nicht rückgängig gemacht werden.",
+      "delete_organization_description": "Der Kontakt wird gelöscht. Diese Aktion kann nicht rückgängig gemacht werden."
     },
     "toast": {
       "create_success": "Der Kontakt ist erstellt.",
@@ -407,6 +411,10 @@
       "update_error": "Der Kontakt konnte nicht gespeichert werden.",
       "delete_success": "Der Kontakt wurde gelöscht.",
       "delete_error": "Der Kontakt konnte nicht gelöscht werden."
+    },
+    "type": {
+      "general": "Allgemein",
+      "payroll": "Lohnbuchhaltung"
     }
   },
   "invoices": {

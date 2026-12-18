@@ -208,7 +208,8 @@
     "working_schedules": "Horaires de travail",
     "employees": "Collaborateurs",
     "insurances": "Assurances",
-    "payslips": "Décomptes de salaire"
+    "payslips": "Décomptes de salaire",
+    "contacts": "Contacts"
   },
   "greeting": {
     "morning": "Bonjour, {name}",
@@ -391,14 +392,17 @@
     },
     "label": {
       "last_name": "Nom",
-      "first_name": "Prénom"
+      "first_name": "Prénom",
+      "company_name": "Entreprise",
+      "area": "Domaine"
     },
     "text": {
       "title": "Contacts",
       "empty": "Aucun contact pour l'instant.",
       "edit_title": "Modifier le contact",
       "delete_title": "Supprimer {name} ?",
-      "delete_description": "Le contact est retiré du client. Cette action est irréversible."
+      "delete_description": "Le contact est retiré du client. Cette action est irréversible.",
+      "delete_organization_description": "Le contact est supprimé. Cette action est irréversible."
     },
     "toast": {
       "create_success": "Le contact est créé.",
@@ -407,6 +411,10 @@
       "update_error": "Le contact n'a pas pu être enregistré.",
       "delete_success": "Le contact est supprimé.",
       "delete_error": "Le contact n'a pas pu être supprimé."
+    },
+    "type": {
+      "general": "Général",
+      "payroll": "Gestion des salaires"
     }
   },
   "invoices": {

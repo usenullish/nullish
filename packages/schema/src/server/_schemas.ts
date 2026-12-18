@@ -13,6 +13,7 @@ import * as JournalSummariesSchema from "./api/journal-summaries";
 import * as AuthSchema from "./api/auth";
 import * as ClientsSchema from "./api/clients";
 import * as ContactsSchema from "./api/clients+contacts";
+import * as OrganizationContactsSchema from "./api/organizations+contacts";
 import * as ClientBillingSettingsSchema from "./api/clients+billing+settings";
 import * as InvoicesSchema from "./api/invoices";
 import * as ClientSummariesSchema from "./api/client-summaries";
@@ -170,6 +171,7 @@ const ApiSchema = {
   Auth: AuthSchema,
   Clients: ClientsSchema,
   Contacts: ContactsSchema,
+  OrganizationContacts: OrganizationContactsSchema,
   ClientBillingSettings: ClientBillingSettingsSchema,
   ClientSummaries: ClientSummariesSchema,
   Invoices: InvoicesSchema,

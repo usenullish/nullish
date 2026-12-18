@@ -1,0 +1,33 @@
+import type { Api } from "@usenullish/nullish-schema/server";
+import { Button } from "~/ui/components/button";
+import { Field, FieldGroup } from "~/ui/components/field";
+import { OrganizationContactFields } from "~/components/settings/organizations/contacts/form/organization-contact-fields";
+import { buildFormSubmit } from "~/kit/utils/form.utils";
+
+export const OrganizationContactForm = ({
+  onAction,
+  pending,
+  contact,
+  texts: { title, submit, submitting },
+}: {
+  onAction: (payload: FormData) => void;
+  pending: boolean;
+  contact?: Api["OrganizationContacts"]["Client"]["OrganizationContact"];
+  texts: { title: string; submit: string; submitting: string };
+}) => (
+  <form onSubmit={buildFormSubmit({ onAction })} className="mx-auto w-full max-w-2xl py-10">
+    {contact !== undefined && <input type="hidden" name="version" value={contact.version} />}
+
+    <FieldGroup>
+      <h1 className="text-xs font-medium">{title}</h1>
+
+      <OrganizationContactFields contact={contact} />
+
+      <Field>
+        <Button type="submit" disabled={pending}>
+          {pending ? submitting : submit}
+        </Button>
+      </Field>
+    </FieldGroup>
+  </form>
+);

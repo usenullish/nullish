@@ -79,6 +79,7 @@ import { CustomPlansHandlers } from "./_subscription+custom-plans";
 import { DocumentTemplatesHandlers } from "./_organizations+document-templates";
 import { TemplateContentsHandlers } from "./_document-templates+contents";
 import { BankRelationsHandlers } from "./_organizations+bank-relations";
+import { OrganizationContactsHandlers } from "./_organizations+contacts";
 import { BankRelationsStatementsImportHandlers } from "./_bank-relations+statements+import";
 import { BankRelationsStatementsPreviewHandlers } from "./_bank-relations+statements+preview";
 import { BankRelationSummariesHandlers } from "./_organizations+bank-relation-summaries";
@@ -201,6 +202,7 @@ const RESOURCES = [
   CustomPlansHandlers,
   DocumentTemplatesHandlers,
   TemplateContentsHandlers,
+  OrganizationContactsHandlers,
   BankRelationsHandlers,
   BankRelationsStatementsImportHandlers,
   BankRelationsStatementsPreviewHandlers,
