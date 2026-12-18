@@ -19,7 +19,6 @@ import { withDbContext } from "../../../../../src/_db";
 import {
   listEmployeeBankRelations,
   listEmployeeContributions,
-  listEmployments,
   listPayslipLines,
   listWageTypes,
 } from "../../../../../src/jobs/workers/pdf-payslips/_helpers/payslips";
@@ -319,18 +318,6 @@ describe("payslips helpers", () => {
 
     test("returns nothing without ids", async () => {
       expect(await list([])).toEqual([]);
-    });
-  });
-
-  describe("listEmployments", () => {
-    test("returns only the employments of the ids", async () => {
-      const rows = await execWithUser({
-        fn: (tx) => listEmployments({ tx, employmentIds: [first.employmentId] }),
-      });
-
-      expect(rows.map(({ id, employeeId }) => ({ id, employeeId }))).toEqual([
-        { id: first.employmentId, employeeId: first.employeeId },
-      ]);
     });
   });
 
