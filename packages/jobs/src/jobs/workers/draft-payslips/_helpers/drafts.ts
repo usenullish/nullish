@@ -1,8 +1,10 @@
+import { assertNonNullish } from "@usenullish/nullish-common";
 import { selectMany, type Tx } from "@usenullish/nullish-db";
 import { baseCurrencySql } from "@usenullish/nullish-queries";
 import {
   DbSchema,
   DbView,
+  EXCHANGE_RATE_ONE,
   PayslipContributionPayer,
   StatutoryContribution,
   WageTypeContribution,
@@ -25,13 +27,13 @@ import {
   sql,
 } from "drizzle-orm";
 import * as z from "zod";
-import { convertToPayslipCurrency } from "./_currency";
+import { convertBetweenCurrencies, convertToPayslipCurrency } from "./_currency";
 import { sumLines } from "./lines";
 import {
   isOrganizationContributionStatutoryBase,
   isOrganizationContributionWageType,
 } from "./organization-contributions";
-import type { PgColumn } from "drizzle-orm/pg-core";
+import { alias, type PgColumn } from "drizzle-orm/pg-core";
 
 type Batch = Records["Payroll"]["Batches"]["Select"];
 type Employment = Records["Payroll"]["Employments"]["Select"];
@@ -151,12 +153,14 @@ const PayslipOrganizationContributionSchema = z.strictObject({
 export type PayslipOrganizationContribution = z.infer<typeof PayslipOrganizationContributionSchema>;
 
 const currenciesTable = DbSchema.Core.Currencies.CurrenciesSchema;
+const statutoryCurrenciesTable = alias(currenciesTable, "statutory_currencies");
 const accountingSettingsTable = DbSchema.Core.Accounting.AccountingSettingsSchema;
 const employmentsTable = DbSchema.Payroll.Employments.EmploymentsSchema;
 const positionsTable = DbSchema.Payroll.Employments.PositionsSchema;
 const bankRelationsTable = DbSchema.Payroll.BankRelations.EmployeeBankRelationsSchema;
 const wagesTable = DbSchema.Payroll.Wages.WagesSchema;
 const payslipsTable = DbSchema.Payroll.Payslips.PayslipsSchema;
+const batchExchangeRatesTable = DbSchema.Payroll.BatchExchangeRates.BatchExchangeRatesSchema;
 const individualContributionAmountsTable =
   DbSchema.Payroll.IndividualContributionAmounts.IndividualContributionAmountsSchema;
 const payslipLinesTable = DbSchema.Payroll.Payslips.PayslipLinesSchema;
@@ -371,6 +375,15 @@ export const listStatutoryContributions = async ({
     eq(statutoryScopeView.paysUnemploymentInsurance, true),
   );
 
+  const statutoryExchangeRate = sql`CASE WHEN ${statutoryContributionRatesTable.currency} = ${accountingSettingsTable.baseCurrency} THEN ${EXCHANGE_RATE_ONE} ELSE ${batchExchangeRatesTable.exchangeRate} END`;
+
+  const convertAmount = <T extends PgColumn>(amount: T) =>
+    convertBetweenCurrencies({
+      amount,
+      from: { exchangeRate: statutoryExchangeRate, decimals: statutoryCurrenciesTable.decimals },
+      to: { exchangeRate: payslipsTable.exchangeRate, decimals: currenciesTable.decimals },
+    }).mapWith(amount);
+
   const rows = await tx
     .select({
       organizationId: payslipsTable.organizationId,
@@ -386,16 +399,15 @@ export const listStatutoryContributions = async ({
         id: statutoryContributionRatesTable.id,
         contribution: statutoryContributionRatesTable.contribution,
         payer: statutoryContributionRatesTable.payer,
-        retireeAnnualExemption: convertToPayslipCurrency({
-          amount: statutoryContributionRatesTable.retireeAnnualExemption,
-        }),
-        annualMaxSalary: convertToPayslipCurrency({
-          amount: statutoryContributionRatesTable.annualMaxSalary,
-        }),
-        smallSalaryAnnualLimit: convertToPayslipCurrency({
-          amount: statutoryContributionRatesTable.smallSalaryAnnualLimit,
-        }),
+        retireeAnnualExemption: convertAmount(
+          statutoryContributionRatesTable.retireeAnnualExemption,
+        ),
+        annualMaxSalary: convertAmount(statutoryContributionRatesTable.annualMaxSalary),
+        smallSalaryAnnualLimit: convertAmount(
+          statutoryContributionRatesTable.smallSalaryAnnualLimit,
+        ),
       },
+      statutoryExchangeRate: statutoryExchangeRate.mapWith(batchExchangeRatesTable.exchangeRate),
       base: sumLines(),
       hasRetireeExemption: statutoryScopeView.hasRetireeExemption,
       hasSmallSalaryExemption: statutoryScopeView.hasSmallSalaryExemption,
@@ -406,10 +418,6 @@ export const listStatutoryContributions = async ({
     .innerJoin(
       accountingSettingsTable,
       eq(accountingSettingsTable.organizationId, payslipsTable.organizationId),
-    )
-    .innerJoin(
-      baseCurrencySql.table,
-      eq(baseCurrencySql.table.code, accountingSettingsTable.baseCurrency),
     )
     .innerJoin(
       statutoryScopeView,
@@ -424,6 +432,17 @@ export const listStatutoryContributions = async ({
         table: statutoryContributionRatesTable,
         range: { startOn: payslipsTable.endOn, endOn: payslipsTable.endOn },
       }),
+    )
+    .innerJoin(
+      statutoryCurrenciesTable,
+      eq(statutoryCurrenciesTable.code, statutoryContributionRatesTable.currency),
+    )
+    .leftJoin(
+      batchExchangeRatesTable,
+      and(
+        eq(batchExchangeRatesTable.batchId, payslipsTable.batchId),
+        eq(batchExchangeRatesTable.currency, statutoryContributionRatesTable.currency),
+      ),
     )
     .innerJoin(payslipLinesTable, eq(payslipLinesTable.payslipId, payslipsTable.id))
     .innerJoin(wageTypesTable, eq(wageTypesTable.id, payslipLinesTable.wageTypeId))
@@ -440,12 +459,22 @@ export const listStatutoryContributions = async ({
       employmentsTable.id,
       statutoryContributionRatesTable.id,
       currenciesTable.code,
-      baseCurrencySql.table.code,
+      statutoryCurrenciesTable.code,
+      accountingSettingsTable.baseCurrency,
+      batchExchangeRatesTable.exchangeRate,
       statutoryScopeView.hasRetireeExemption,
       statutoryScopeView.hasSmallSalaryExemption,
     );
 
-  return rows.map((row) => PayslipStatutoryContributionSchema.parse(row));
+  return rows.map(({ statutoryExchangeRate, ...row }) => {
+    // Without the rate the converted amounts are null, i.e. no maximum salary nor exemption
+    assertNonNullish(
+      statutoryExchangeRate,
+      `No exchange rate for the statutory amounts of payslip ${row.payslip.id}`,
+    );
+
+    return PayslipStatutoryContributionSchema.parse(row);
+  });
 };
 
 // For each payslip, the contributions of the employee and the employer added up (e.g. the AHV/IV/EO),

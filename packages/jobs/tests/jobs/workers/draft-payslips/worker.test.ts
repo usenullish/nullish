@@ -559,7 +559,7 @@ describe("DraftPayslipsWorker", () => {
         currency: "EUR",
       });
 
-      await draft();
+      await draft({ exchangeRates: [{ currency: "CHF", exchangeRate: 1.07 }] });
 
       const payslip = await payslipOfEmployment(employmentId);
       expect(payslip?.currency).toBe("EUR");
@@ -1195,6 +1195,94 @@ describe("DraftPayslipsWorker", () => {
       await draft({ exchangeRates: [{ currency: "EUR", exchangeRate: 0.93 }] });
 
       expect(await contributionsOfEmployment(employmentId)).toEqual([]);
+    });
+
+    describe("in an organization whose base currency is not CHF", () => {
+      const chf = { currency: "CHF", exchangeRate: 1.07 };
+
+      const hireWithSalary = async ({
+        unitPrice,
+        currency = "EUR",
+      }: {
+        unitPrice: bigint;
+        currency?: string;
+      }) => {
+        const { employeeId, employmentId } = await hire();
+        await createWage({
+          db,
+          organizationId,
+          employmentId,
+          wageTypeId: monthlySalaryId,
+          unitPrice,
+          currency,
+        });
+        return { employeeId, employmentId };
+      };
+
+      const unemploymentInsuranceBases = async (employmentId: string) =>
+        (await contributionsOfEmployment(employmentId))
+          .filter(
+            ({ contribution }) => contribution === StatutoryContribution.UNEMPLOYMENT_INSURANCE,
+          )
+          .map(({ base }) => base);
+
+      beforeEach(async () => {
+        await setBaseCurrency("EUR");
+      });
+
+      test("converts the yearly maximum salary of the ALV from CHF to the base currency", async () => {
+        const { employmentId } = await hireWithSalary({ unitPrice: 5_000_000n });
+
+        await draft({ exchangeRates: [chf] });
+
+        expect(await unemploymentInsuranceBases(employmentId)).toEqual([3_964_350n, 3_964_350n]);
+      });
+
+      test("keeps the yearly maximum salary of the ALV for a payslip in CHF", async () => {
+        const { employmentId } = await hireWithSalary({ unitPrice: 5_000_000n, currency: "CHF" });
+
+        await draft({ exchangeRates: [chf] });
+
+        expect(await unemploymentInsuranceBases(employmentId)).toEqual([3_705_000n, 3_705_000n]);
+      });
+
+      test("converts the yearly maximum salary of the ALV from CHF to another currency", async () => {
+        const { employmentId } = await hireWithSalary({ unitPrice: 5_000_000n, currency: "USD" });
+
+        await draft({ exchangeRates: [chf, { currency: "USD", exchangeRate: 0.9 }] });
+
+        expect(await unemploymentInsuranceBases(employmentId)).toEqual([4_404_833n, 4_404_833n]);
+      });
+
+      test("converts the retiree exemption from CHF", async () => {
+        const { employeeId, employmentId } = await hireWithSalary({ unitPrice: 600_000n });
+        await db
+          .update(employees)
+          .set({ bornOn: new Date("1961-02-28") })
+          .where(eq(employees.id, employeeId));
+
+        await draft({ exchangeRates: [chf] });
+
+        expect(await basesOfEmployment(employmentId)).toEqual([450_200n]);
+      });
+
+      test("converts the small salary limit from CHF", async () => {
+        const { employmentId } = await hireWithSalary({ unitPrice: 260_000n });
+
+        await draft({ exchangeRates: [chf] });
+
+        expect(await payslipOfEmployment(employmentId)).toBeDefined();
+        expect(await contributionsOfEmployment(employmentId)).toEqual([]);
+      });
+
+      test("fails without a rate for CHF", async () => {
+        await hireWithSalary({ unitPrice: 600_000n });
+
+        const result = await draft();
+
+        expect(result.status).toBe("error");
+        expect(await payslipsOfBatch()).toEqual([]);
+      });
     });
 
     test("keeps the whole AHV/IV/EO base when the employee waives the retiree exemption", async () => {
