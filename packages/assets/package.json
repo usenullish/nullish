@@ -1,0 +1,19 @@
+{
+  "name": "@usenullish/nullish-assets",
+  "private": true,
+  "type": "module",
+  "module": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./i18n": "./src/i18n/index.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "check": "tsc",
+    "i18n": "bun run ./scripts/i18n.ts && bunx oxfmt ./src/i18n/i18n.ts"
+  },
+  "dependencies": {
+    "@usenullish/nullish-common": "workspace:*",
+    "zod": "^4.6"
+  }
+}
