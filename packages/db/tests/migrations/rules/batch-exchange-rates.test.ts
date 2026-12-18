@@ -5,6 +5,7 @@ import { drizzle } from "drizzle-orm/bun-sql";
 import { envDbUrl } from "@usenullish/nullish-env";
 import { assertNonNullish } from "@usenullish/nullish-common";
 import {
+  accountingSettings,
   batches,
   batchExchangeRates,
   causeMessage,
@@ -13,6 +14,7 @@ import {
   createEmployment,
   createOrganization,
   createPayslip,
+  organizations,
   payslips,
   positionOf,
   resetDb,
@@ -59,13 +61,54 @@ describe("batch exchange rates", () => {
     return row.id;
   };
 
-  const addPayslip = async () =>
+  const addPayslip = async (
+    { currency, exchangeRate }: { currency: string; exchangeRate: number } = {
+      currency: "EUR",
+      exchangeRate: 0.93,
+    },
+  ) =>
     createPayslip(
       db,
       organizationId,
       await createEmployment(db, organizationId, await createEmployee(db, organizationId)),
-      { batchId },
+      { batchId, currency, exchangeRate },
     );
+
+  const chf = { currency: "CHF", exchangeRate: 1 };
+
+  const insertPayslip = async ({
+    currency,
+    exchangeRate,
+  }: {
+    currency: string;
+    exchangeRate: number;
+  }) => {
+    const employmentId = await createEmployment(
+      db,
+      organizationId,
+      await createEmployee(db, organizationId),
+    );
+
+    return db
+      .insert(payslips)
+      .values({
+        organizationId,
+        batchId,
+        employmentId,
+        positionId: (await positionOf(db, employmentId)).id,
+        startOn: new Date("2026-01-01"),
+        endOn: new Date("2026-01-31"),
+        currency,
+        exchangeRate,
+      })
+      .returning();
+  };
+
+  const setBaseCurrency = (baseCurrency: string) =>
+    db
+      .update(accountingSettings)
+      .set({ baseCurrency })
+      .where(eq(accountingSettings.organizationId, organizationId));
 
   const listRates = () =>
     db
@@ -127,34 +170,6 @@ describe("batch exchange rates", () => {
   });
 
   describe("check_payslips_same_exchange_rate_as_batch", () => {
-    const insertPayslip = async ({
-      currency,
-      exchangeRate,
-    }: {
-      currency: string;
-      exchangeRate: number;
-    }) => {
-      const employmentId = await createEmployment(
-        db,
-        organizationId,
-        await createEmployee(db, organizationId),
-      );
-
-      return db
-        .insert(payslips)
-        .values({
-          organizationId,
-          batchId,
-          employmentId,
-          positionId: (await positionOf(db, employmentId)).id,
-          startOn: new Date("2026-01-01"),
-          endOn: new Date("2026-01-31"),
-          currency,
-          exchangeRate,
-        })
-        .returning();
-    };
-
     test("accepts a payslip at the rate of its batch", async () => {
       await addRate();
 
@@ -214,28 +229,47 @@ describe("batch exchange rates", () => {
     });
 
     test("accepts a rate for a new currency in a batch with payslips", async () => {
-      await addPayslip();
+      await addPayslip(chf);
       await addRate();
 
       expect(await listRates()).toHaveLength(1);
     });
 
-    test("rejects changing a rate of a batch with payslips", async () => {
+    test("accepts changing a rate without payslips in its currency", async () => {
+      const id = await addRate();
+      await addPayslip(chf);
+
+      await updateRate(id);
+
+      expect(await listRates()).toEqual([{ currency: "EUR", exchangeRate: 0.96 }]);
+    });
+
+    test("rejects changing a rate with payslips in its currency", async () => {
       const id = await addRate();
       await addPayslip();
 
       const error = await updateRate(id).catch((e: unknown) => e);
 
-      expect(causeMessage(error)).toContain("cannot change once its batch has payslips");
+      expect(causeMessage(error)).toContain("cannot change once payslips of its batch use it");
     });
 
-    test("rejects deleting a rate of a batch with payslips", async () => {
+    test("rejects deleting a rate with payslips in its currency", async () => {
       const id = await addRate();
       await addPayslip();
 
       const error = await deleteRate(id).catch((e: unknown) => e);
 
-      expect(causeMessage(error)).toContain("cannot change once its batch has payslips");
+      expect(causeMessage(error)).toContain("cannot change once payslips of its batch use it");
+    });
+
+    test("rejects changing the rate of the currency of the statutory rates with payslips in another currency", async () => {
+      await setBaseCurrency("EUR");
+      const id = await addRate({ currency: "CHF", exchangeRate: 1.07 });
+      await insertPayslip({ currency: "EUR", exchangeRate: 1 });
+
+      const error = await updateRate(id).catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("cannot change once payslips of its batch use it");
     });
 
     test("deletes the rates with their batch", async () => {
@@ -243,6 +277,81 @@ describe("batch exchange rates", () => {
       await addPayslip();
 
       await db.delete(batches).where(eq(batches.id, batchId));
+
+      expect(await listRates()).toEqual([]);
+    });
+  });
+
+  describe("delete_unused_batch_exchange_rates", () => {
+    const deletePayslip = (id: string) => db.delete(payslips).where(eq(payslips.id, id));
+
+    test("deletes a rate with the last payslip in its currency while the batch has others", async () => {
+      await addPayslip(chf);
+      const first = await addPayslip();
+      const second = await addPayslip();
+
+      await deletePayslip(first);
+      expect(await listRates()).toEqual([{ currency: "EUR", exchangeRate: 0.93 }]);
+
+      await deletePayslip(second);
+      expect(await listRates()).toEqual([]);
+    });
+
+    test("keeps the rates of the currencies still used", async () => {
+      await addPayslip({ currency: "USD", exchangeRate: 0.8 });
+
+      await deletePayslip(await addPayslip());
+
+      expect(await listRates()).toEqual([{ currency: "USD", exchangeRate: 0.8 }]);
+    });
+
+    test("deletes the rates when all the payslips are deleted at once", async () => {
+      await addPayslip();
+      await addPayslip();
+
+      await db.delete(payslips).where(eq(payslips.batchId, batchId));
+
+      expect(await listRates()).toEqual([]);
+    });
+
+    test("keeps the rate of the currency of the statutory rates until the last payslip", async () => {
+      await setBaseCurrency("EUR");
+      await addRate({ currency: "CHF", exchangeRate: 1.07 });
+      const [first] = await insertPayslip({ currency: "EUR", exchangeRate: 1 });
+      const [second] = await insertPayslip({ currency: "CHF", exchangeRate: 1.07 });
+      assertNonNullish(first);
+      assertNonNullish(second);
+
+      await deletePayslip(second.id);
+      expect(await listRates()).toEqual([{ currency: "CHF", exchangeRate: 1.07 }]);
+
+      await deletePayslip(first.id);
+      expect(await listRates()).toEqual([]);
+    });
+
+    test("keeps the rates of another batch", async () => {
+      const otherBatchId = await createBatch(db, organizationId);
+      await addRate({ batchId: otherBatchId });
+
+      await deletePayslip(await addPayslip());
+
+      expect(
+        await db
+          .select()
+          .from(batchExchangeRates)
+          .where(eq(batchExchangeRates.batchId, otherBatchId)),
+      ).toHaveLength(1);
+    });
+
+    test("deletes an organization with payslips and rates", async () => {
+      await addPayslip();
+
+      await db
+        .update(organizations)
+        .set({ deletedAt: new Date(Date.now() - 31 * 24 * 60 * 60 * 1000) })
+        .where(eq(organizations.id, organizationId));
+
+      await db.delete(organizations).where(eq(organizations.id, organizationId));
 
       expect(await listRates()).toEqual([]);
     });
