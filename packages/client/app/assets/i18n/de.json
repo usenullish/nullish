@@ -1917,7 +1917,7 @@
       "pay_failed": "Die Lohnabrechnungen konnten nicht bezahlt werden",
       "paid": "Erledigt, die Lohnabrechnungen sind bezahlt",
       "carry_over_title": "{month} übernehmen",
-      "carry_over_warning": "Diese Lohnabrechnungen werden nicht verbucht. Möchtest du sie wirklich nicht verbuchen?"
+      "carry_over_warning": "Diese Lohnabrechnungen werden nicht verbucht. Bist du sicher?"
     },
     "action": {
       "create": "Lohnabrechnungen erstellen",

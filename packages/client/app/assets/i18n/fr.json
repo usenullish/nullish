@@ -1917,7 +1917,7 @@
       "pay_failed": "Les décomptes de salaire n'ont pas pu être payés",
       "paid": "C'est fait, les décomptes de salaire sont payés",
       "carry_over_title": "Reprendre {month}",
-      "carry_over_warning": "Ces décomptes de salaire ne seront pas comptabilisés. Es-tu sûr·e de ne pas vouloir les comptabiliser ?"
+      "carry_over_warning": "Ces décomptes de salaire ne seront pas comptabilisés. Tu confirmes ?"
     },
     "action": {
       "create": "Générer les décomptes de salaire",

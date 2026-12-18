@@ -22,7 +22,6 @@ export const PayslipsTable = ({
   payslipSummaries,
   selectable,
   selectableStatus,
-  withActions = true,
   selection,
   onToggle,
   onToggleAll,
@@ -30,7 +29,6 @@ export const PayslipsTable = ({
   payslipSummaries: PayslipSummary[];
   selectable: boolean;
   selectableStatus: PayslipSummary["payslip"]["status"];
-  withActions?: boolean;
   selection: ReadonlyMap<PayslipSummary["payslip"]["id"], PayslipSummary>;
   onToggle: (summary: PayslipSummary) => void;
   onToggleAll: (checked: boolean) => void;
@@ -65,7 +63,7 @@ export const PayslipsTable = ({
           <TableHead className="text-right">{i18n.payslips.label.gross}</TableHead>
           <TableHead className="text-right">{i18n.payslips.label.to_pay}</TableHead>
           <SortableHeader field="status" label={i18n.core.label.status} />
-          {withActions && <TableHead className="w-px" />}
+          <TableHead className="w-px" />
         </TableRow>
       </TableHeader>
 
@@ -110,11 +108,9 @@ export const PayslipsTable = ({
                     {i18n.payslips.status[payslip.status]}
                   </Badge>
                 </TableCell>
-                {withActions && (
-                  <TableCell className="w-px">
-                    <PayslipActions payslip={payslip} />
-                  </TableCell>
-                )}
+                <TableCell className="w-px">
+                  <PayslipActions payslip={payslip} />
+                </TableCell>
               </TableRow>
             );
           })

@@ -1917,7 +1917,7 @@
       "pay_failed": "The payslips could not be paid",
       "paid": "All done, the payslips are paid",
       "carry_over_title": "Carry over {month}",
-      "carry_over_warning": "These payslips won't be booked in the journal. Are you sure you don't want them booked?"
+      "carry_over_warning": "These payslips won't be booked in the journal. Are you sure?"
     },
     "action": {
       "create": "Generate payslips",

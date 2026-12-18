@@ -1917,7 +1917,7 @@
       "pay_failed": "Non è stato possibile pagare le buste paga",
       "paid": "Fatto, le buste paga sono pagate",
       "carry_over_title": "Riprendere {month}",
-      "carry_over_warning": "Queste buste paga non verranno contabilizzate. Vuoi davvero non contabilizzarle?"
+      "carry_over_warning": "Queste buste paga non verranno contabilizzate. Confermi?"
     },
     "action": {
       "create": "Genera le buste paga",
