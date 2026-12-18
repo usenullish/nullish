@@ -11,12 +11,10 @@ type Payload = Jobs["PdfSalaryCertificates"]["Payload"];
 type SalaryCertificate = Records["Payroll"]["SalaryCertificates"]["Select"];
 type SalaryCertificateAttributes = Records["Payroll"]["SalaryCertificateAttributes"]["Select"];
 type SalaryCertificateBox = Views["Payroll"]["SalaryCertificateBoxes"]["Select"];
-type Employee = Records["Payroll"]["Employees"]["Select"];
 
 const certificatesTable = DbSchema.Payroll.SalaryCertificates.SalaryCertificatesSchema;
 const attributesTable = DbSchema.Payroll.SalaryCertificates.SalaryCertificateAttributesSchema;
 const boxesView = DbView.Payroll.SalaryCertificateBoxes.SalaryCertificateBoxesView;
-const employeesTable = DbSchema.Payroll.Employees.EmployeesSchema;
 const employmentsTable = DbSchema.Payroll.Employments.EmploymentsSchema;
 
 export const listSalaryCertificates = ({
@@ -64,17 +62,6 @@ export const listSalaryCertificateBoxes = ({
     table: boxesView,
     schema: ViewsSchema.Payroll.SalaryCertificateBoxesView.SelectSalaryCertificateBoxesView,
     where: inArray(boxesView.salaryCertificateId, salaryCertificateIds),
-  });
-
-export const listEmployees = ({
-  tx,
-  employeeIds,
-}: { tx: Tx } & Pick<Payload, "employeeIds">): Promise<Employee[]> =>
-  selectMany({
-    tx,
-    table: employeesTable,
-    schema: RecordsSchema.Payroll.EmployeesSchema.SelectEmployeesSchema,
-    where: inArray(employeesTable.id, employeeIds),
   });
 
 export const EmploymentEntryExitSchema = z.strictObject({

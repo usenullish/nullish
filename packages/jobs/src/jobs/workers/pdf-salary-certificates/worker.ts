@@ -12,9 +12,8 @@ import {
   type SalaryCertificateTemplateData,
 } from "@usenullish/nullish-templates";
 import { getCurrency } from "@usenullish/nullish-queries";
-import { getOrganization, getBaseCurrency } from "@usenullish/nullish-queries";
+import { getOrganization, getBaseCurrency, listEmployees } from "@usenullish/nullish-queries";
 import {
-  listEmployees,
   listEmploymentEntryExits,
   listSalaryCertificates,
   listSalaryCertificateAttributes,
@@ -143,7 +142,6 @@ export class PdfSalaryCertificatesWorker {
     const [attributes, boxes, employees, entryExits] = await Promise.all([
       listSalaryCertificateAttributes({ tx, salaryCertificateIds }),
       listSalaryCertificateBoxes({ tx, salaryCertificateIds }),
-      // TODO: duplicates engine/src/payroll/_helpers/payslip-summaries.ts
       listEmployees({ tx, employeeIds }),
       listEmploymentEntryExits({ tx, year, employeeIds }),
     ]);
