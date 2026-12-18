@@ -917,7 +917,8 @@
       "delete_error": "Non è stato possibile eliminare il modello di documento."
     },
     "type": {
-      "invoice": "Fattura"
+      "invoice": "Fattura",
+      "payslip": "Busta paga"
     }
   },
   "template_contents": {

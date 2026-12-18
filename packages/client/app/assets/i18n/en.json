@@ -917,7 +917,8 @@
       "delete_error": "The document template could not be deleted."
     },
     "type": {
-      "invoice": "Invoice"
+      "invoice": "Invoice",
+      "payslip": "Payslip"
     }
   },
   "template_contents": {
