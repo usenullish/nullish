@@ -85,12 +85,12 @@ interface Services {
     IssueSalaryCertificates: {
       Args: z.infer<typeof ServicesSchema.PayrollSchema.IssueSalaryCertificatesArgsSchema>;
     };
-    PrintSalaryCertificates: {
-      Args: z.infer<typeof ServicesSchema.PayrollSchema.PrintSalaryCertificatesArgsSchema>;
+    GeneratePdfSalaryCertificates: {
+      Args: z.infer<typeof ServicesSchema.PayrollSchema.GeneratePdfSalaryCertificatesArgsSchema>;
     };
-    StreamSalaryCertificates: {
-      Args: z.infer<typeof ServicesSchema.PayrollSchema.StreamSalaryCertificatesArgsSchema>;
-      Result: z.infer<typeof ServicesSchema.PayrollSchema.StreamSalaryCertificatesResultSchema>;
+    PdfSalaryCertificatesStream: {
+      Args: z.infer<typeof ServicesSchema.PayrollSchema.PdfSalaryCertificatesStreamArgsSchema>;
+      Result: z.infer<typeof ServicesSchema.PayrollSchema.PdfSalaryCertificatesStreamResultSchema>;
     };
   };
 }

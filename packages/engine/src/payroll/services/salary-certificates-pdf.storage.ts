@@ -10,12 +10,12 @@ import { ServiceContext } from "../../_service/service";
 
 type Organization = Records["Core"]["Organizations"]["Select"];
 
-export type StorageSalaryCertificatesPrintServiceArgs = DbUserContextArgs & {
+export type StorageSalaryCertificatesPdfServiceArgs = DbUserContextArgs & {
   organizationId: Organization["id"];
   storage: Storage;
 };
 
-export class StorageSalaryCertificatesPrintService extends ServiceContext {
+export class StorageSalaryCertificatesPdfService extends ServiceContext {
   readonly #organizationId: Organization["id"];
   readonly #storage: Storage;
 
@@ -23,7 +23,7 @@ export class StorageSalaryCertificatesPrintService extends ServiceContext {
     organizationId,
     storage,
     ...rest
-  }: StorageSalaryCertificatesPrintServiceArgs) {
+  }: StorageSalaryCertificatesPdfServiceArgs) {
     super(rest);
 
     this.#organizationId = organizationId;
@@ -31,16 +31,16 @@ export class StorageSalaryCertificatesPrintService extends ServiceContext {
   }
 
   static create(
-    args: StorageSalaryCertificatesPrintServiceArgs,
-  ): StorageSalaryCertificatesPrintService {
+    args: StorageSalaryCertificatesPdfServiceArgs,
+  ): StorageSalaryCertificatesPdfService {
     return new this(args);
   }
 
   stream({
     documentId,
     output,
-  }: Services["Payroll"]["StreamSalaryCertificates"]["Args"]): Promise<
-    Result<Services["Payroll"]["StreamSalaryCertificates"]["Result"]>
+  }: Services["Payroll"]["PdfSalaryCertificatesStream"]["Args"]): Promise<
+    Result<Services["Payroll"]["PdfSalaryCertificatesStream"]["Result"]>
   > {
     return tryCatch(async () => {
       return await this._withAuth(async (tx) => {

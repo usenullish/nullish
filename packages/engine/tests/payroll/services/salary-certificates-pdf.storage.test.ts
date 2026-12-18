@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { envDbUrl } from "@usenullish/nullish-env";
 import { PdfSalaryCertificatesOutput, StoragePath } from "@usenullish/nullish-schema/jobs";
 import { Storage } from "@usenullish/nullish-storage";
-import { StorageSalaryCertificatesPrintService } from "../../../src/payroll/services/salary-certificates-print.storage";
+import { StorageSalaryCertificatesPdfService } from "../../../src/payroll/services/salary-certificates-pdf.storage";
 import {
   createOrganization,
   resetDb,
@@ -27,14 +27,14 @@ class TestStorage extends Storage {
   override delete = mock();
 }
 
-describe("payroll/services/salary-certificates-print.storage", () => {
+describe("payroll/services/salary-certificates-pdf.storage", () => {
   let orgId: string;
 
   const stream = ({
     userId = TEST_USER_ID,
     output = PdfSalaryCertificatesOutput.Joined,
   }: { userId?: string; output?: PdfSalaryCertificatesOutput } = {}) =>
-    StorageSalaryCertificatesPrintService.create({
+    StorageSalaryCertificatesPdfService.create({
       db,
       userId,
       organizationId: orgId,
