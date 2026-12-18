@@ -2,7 +2,7 @@ import { assertArrayExactlyOne } from "@usenullish/nullish-common";
 import { selectMany, type Tx } from "@usenullish/nullish-db";
 import { DbSchema } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 
 type SelectCurrencies = Records["Core"]["Currencies"]["Select"];
 
@@ -22,3 +22,17 @@ export const getCurrency = async ({
   const [currency] = currencies;
   return currency;
 };
+
+export const listCurrencies = ({
+  tx,
+  codes,
+}: {
+  tx: Tx;
+  codes: [SelectCurrencies["code"], ...SelectCurrencies["code"][]];
+}): Promise<SelectCurrencies[]> =>
+  selectMany({
+    tx,
+    table: DbSchema.Core.Currencies.CurrenciesSchema,
+    schema: RecordsSchema.Core.CurrenciesSchema.SelectCurrenciesSchema,
+    where: inArray(DbSchema.Core.Currencies.CurrenciesSchema.code, codes),
+  });
