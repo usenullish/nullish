@@ -16,6 +16,7 @@ export type RetireeExemptionContribution = {
 };
 
 const RetireePayslipSchema = z.strictObject({
+  id: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.shape.id,
   employeeId: RecordsSchema.Payroll.EmploymentsSchema.SelectEmploymentsSchema.shape.employeeId,
   startOn: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.shape.startOn,
   endOn: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema.shape.endOn,
@@ -38,6 +39,7 @@ export const getRetireePayslip = async ({
 }): Promise<RetireePayslip> => {
   const rows = await tx
     .select({
+      id: payslipsTable.id,
       employeeId: employmentsTable.employeeId,
       startOn: payslipsTable.startOn,
       endOn: payslipsTable.endOn,

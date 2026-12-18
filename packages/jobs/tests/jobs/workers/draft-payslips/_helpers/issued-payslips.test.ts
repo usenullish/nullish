@@ -122,6 +122,8 @@ describe("issued payslips helpers", () => {
     base,
     unemploymentInsuranceBase,
     issued = true,
+    currency = "CHF",
+    exchangeRate = 1,
   }: {
     employmentId: string;
     positionId: string;
@@ -130,6 +132,8 @@ describe("issued payslips helpers", () => {
     base?: bigint;
     unemploymentInsuranceBase?: bigint;
     issued?: boolean;
+    currency?: string;
+    exchangeRate?: number;
   }) => {
     const payslipId = await createPayslip({
       db,
@@ -138,6 +142,8 @@ describe("issued payslips helpers", () => {
       employmentId,
       positionId,
       ...dates,
+      currency,
+      exchangeRate,
     });
     await db.insert(payslipLines).values({
       organizationId,
@@ -173,15 +179,36 @@ describe("issued payslips helpers", () => {
       return run(tx);
     });
 
-  const issuedPayslipsOf = ({ employeeId }: { employeeId: string }) =>
-    asUser((tx) => listIssuedPayslips({ tx, payslip: { employeeId, ...march } }));
+  const issuedPayslipsBefore = ({
+    employeeId,
+    payslipId,
+  }: {
+    employeeId: string;
+    payslipId: string;
+  }) =>
+    asUser((tx) => listIssuedPayslips({ tx, payslip: { id: payslipId, employeeId, ...march } }));
+
+  const issuedPayslipsOf = async ({
+    employeeId,
+    ...draft
+  }: {
+    employeeId: string;
+    employmentId: string;
+    positionId: string;
+    currency?: string;
+    exchangeRate?: number;
+  }) =>
+    issuedPayslipsBefore({
+      employeeId,
+      payslipId: await addPayslip({ ...draft, dates: march, issued: false }),
+    });
 
   describe("listIssuedPayslips", () => {
     test("returns the base of an earlier issued payslip", async () => {
       const { employeeId, ...employment } = await hire();
       await addPayslip({ ...employment, dates: february });
 
-      expect(await issuedPayslipsOf({ employeeId })).toEqual([
+      expect(await issuedPayslipsOf({ employeeId, ...employment })).toEqual([
         {
           employmentId: employment.employmentId,
           bases: { lines: 100_000n, socialSecurity: 0n, unemploymentInsurance: 0n },
@@ -195,7 +222,7 @@ describe("issued payslips helpers", () => {
       const { employeeId, ...employment } = await hire();
       await addPayslip({ ...employment, dates: february, base: 300_000n });
 
-      expect(await issuedPayslipsOf({ employeeId })).toEqual([
+      expect(await issuedPayslipsOf({ employeeId, ...employment })).toEqual([
         expect.objectContaining({
           bases: { lines: 100_000n, socialSecurity: 300_000n, unemploymentInsurance: 0n },
         }),
@@ -206,9 +233,46 @@ describe("issued payslips helpers", () => {
       const { employeeId, ...employment } = await hire();
       await addPayslip({ ...employment, dates: february, unemploymentInsuranceBase: 90_000n });
 
-      expect(await issuedPayslipsOf({ employeeId })).toEqual([
+      expect(await issuedPayslipsOf({ employeeId, ...employment })).toEqual([
         expect.objectContaining({
           bases: { lines: 100_000n, socialSecurity: 0n, unemploymentInsurance: 90_000n },
+        }),
+      ]);
+    });
+
+    test("returns the amounts of an earlier payslip in CHF in the currency of the draft", async () => {
+      const { employeeId, ...employment } = await hire();
+      await addPayslip({
+        ...employment,
+        dates: february,
+        base: 100_000n,
+        unemploymentInsuranceBase: 93_000n,
+      });
+
+      expect(
+        await issuedPayslipsOf({ employeeId, ...employment, currency: "EUR", exchangeRate: 0.93 }),
+      ).toEqual([
+        expect.objectContaining({
+          bases: { lines: 107_527n, socialSecurity: 107_527n, unemploymentInsurance: 100_000n },
+        }),
+      ]);
+    });
+
+    test("converts an earlier payslip at its own rate", async () => {
+      const { employeeId, ...employment } = await hire();
+      await addPayslip({
+        ...employment,
+        dates: february,
+        base: 100_000n,
+        currency: "EUR",
+        exchangeRate: 0.96,
+      });
+
+      expect(
+        await issuedPayslipsOf({ employeeId, ...employment, currency: "EUR", exchangeRate: 0.93 }),
+      ).toEqual([
+        expect.objectContaining({
+          bases: { lines: 103_226n, socialSecurity: 103_226n, unemploymentInsurance: 0n },
         }),
       ]);
     });
@@ -217,7 +281,7 @@ describe("issued payslips helpers", () => {
       const { employeeId, ...employment } = await hire({ bornOn: new Date("1961-01-10") });
       await addPayslip({ ...employment, dates: february });
 
-      expect(await issuedPayslipsOf({ employeeId })).toEqual([
+      expect(await issuedPayslipsOf({ employeeId, ...employment })).toEqual([
         expect.objectContaining({ paysUnemploymentInsurance: false, hasRetireeExemption: true }),
       ]);
     });
@@ -226,14 +290,14 @@ describe("issued payslips helpers", () => {
       const { employeeId, ...employment } = await hire({ bornOn: new Date("2010-06-01") });
       await addPayslip({ ...employment, dates: february });
 
-      expect(await issuedPayslipsOf({ employeeId })).toEqual([]);
+      expect(await issuedPayslipsOf({ employeeId, ...employment })).toEqual([]);
     });
 
     test("skips the issued payslip of the same month", async () => {
       const { employeeId, ...employment } = await hire();
-      await addPayslip({ ...employment, dates: march });
+      const payslipId = await addPayslip({ ...employment, dates: march });
 
-      expect(await issuedPayslipsOf({ employeeId })).toEqual([]);
+      expect(await issuedPayslipsBefore({ employeeId, payslipId })).toEqual([]);
     });
 
     test("skips a later issued payslip", async () => {
@@ -243,7 +307,7 @@ describe("issued payslips helpers", () => {
         dates: { startOn: new Date("2026-04-01"), endOn: new Date("2026-04-30") },
       });
 
-      expect(await issuedPayslipsOf({ employeeId })).toEqual([]);
+      expect(await issuedPayslipsOf({ employeeId, ...employment })).toEqual([]);
     });
 
     test("returns the payslips of every employment of the employee", async () => {
@@ -252,14 +316,14 @@ describe("issued payslips helpers", () => {
       const { employeeId: _, ...second } = await hire({ employeeId, startOn: february.startOn });
       await addPayslip({ ...second, dates: february });
 
-      expect(await issuedPayslipsOf({ employeeId })).toHaveLength(2);
+      expect(await issuedPayslipsOf({ employeeId, ...second })).toHaveLength(2);
     });
 
     test("skips an earlier draft", async () => {
       const { employeeId, ...employment } = await hire();
       await addPayslip({ ...employment, dates: february, issued: false });
 
-      expect(await issuedPayslipsOf({ employeeId })).toEqual([]);
+      expect(await issuedPayslipsOf({ employeeId, ...employment })).toEqual([]);
     });
 
     test("skips a payslip of the previous year", async () => {
@@ -269,15 +333,15 @@ describe("issued payslips helpers", () => {
         dates: { startOn: new Date("2025-12-01"), endOn: new Date("2025-12-31") },
       });
 
-      expect(await issuedPayslipsOf({ employeeId })).toEqual([]);
+      expect(await issuedPayslipsOf({ employeeId, ...employment })).toEqual([]);
     });
 
     test("skips the payslips of another employee", async () => {
       const { employeeId: _, ...other } = await hire();
       await addPayslip({ ...other, dates: february });
-      const { employeeId } = await hire();
+      const employee = await hire();
 
-      expect(await issuedPayslipsOf({ employeeId })).toEqual([]);
+      expect(await issuedPayslipsOf(employee)).toEqual([]);
     });
   });
 

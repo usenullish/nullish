@@ -145,16 +145,25 @@ describe("IssuedPayslipsService", () => {
       .where(eq(payslips.id, payslipId));
   };
 
-  const marchPayslip = ({
+  const marchPayslip = async ({
     employeeId,
     employmentId,
+    positionId,
     startOn,
   }: {
     employeeId: string;
     employmentId: string;
+    positionId: string;
     startOn: Date;
   }) => ({
-    id: crypto.randomUUID(),
+    id: await createPayslip({
+      db,
+      organizationId,
+      batchId: await createBatch({ db, organizationId, ...march }),
+      employmentId,
+      positionId,
+      ...march,
+    }),
     employmentId,
     employeeId,
     ...march,
@@ -167,7 +176,7 @@ describe("IssuedPayslipsService", () => {
     base,
     hasSmallSalaryExemption = true,
   }: {
-    payslip: ReturnType<typeof marchPayslip>;
+    payslip: Awaited<ReturnType<typeof marchPayslip>>;
     contribution: StatutoryContribution;
     base: bigint;
     hasSmallSalaryExemption?: boolean;
@@ -192,7 +201,7 @@ describe("IssuedPayslipsService", () => {
     payslip,
     contributions,
   }: {
-    payslip: ReturnType<typeof marchPayslip>;
+    payslip: Awaited<ReturnType<typeof marchPayslip>>;
     contributions: ReturnType<typeof contribution>[];
   }) =>
     db.transaction(async (tx) => {
@@ -206,7 +215,7 @@ describe("IssuedPayslipsService", () => {
     base,
     hasSmallSalaryExemption,
   }: {
-    payslip: ReturnType<typeof marchPayslip>;
+    payslip: Awaited<ReturnType<typeof marchPayslip>>;
     base: bigint;
     hasSmallSalaryExemption?: boolean;
   }) =>
@@ -216,7 +225,7 @@ describe("IssuedPayslipsService", () => {
 
   test("charges nothing on a salary of the year under the small salary limit", async () => {
     const employment = await hire();
-    const payslip = marchPayslip(employment);
+    const payslip = await marchPayslip(employment);
 
     expect(
       await compute({ payslip, contributions: ahvAndAlv({ payslip, base: 100_000n }) }),
@@ -225,7 +234,7 @@ describe("IssuedPayslipsService", () => {
 
   test("charges a salary under the small salary limit without the small salary exemption", async () => {
     const employment = await hire();
-    const payslip = marchPayslip(employment);
+    const payslip = await marchPayslip(employment);
 
     expect(
       await compute({
@@ -241,7 +250,7 @@ describe("IssuedPayslipsService", () => {
   test("catches up the year in the month the salary goes above the small salary limit", async () => {
     const employment = await hire();
     await addIssuedPayslip({ ...employment, salary: 200_000n });
-    const payslip = marchPayslip(employment);
+    const payslip = await marchPayslip(employment);
 
     expect(
       await compute({ payslip, contributions: ahvAndAlv({ payslip, base: 100_000n }) }),
@@ -259,7 +268,7 @@ describe("IssuedPayslipsService", () => {
       socialSecurityBase: 2_000_000n,
       unemploymentInsuranceBase: 1_235_000n,
     });
-    const payslip = marchPayslip(employment);
+    const payslip = await marchPayslip(employment);
 
     expect(
       await compute({ payslip, contributions: ahvAndAlv({ payslip, base: 500_000n }) }),

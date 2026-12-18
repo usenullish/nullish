@@ -1,4 +1,5 @@
 import { selectMany, type Tx } from "@usenullish/nullish-db";
+import { baseCurrencySql } from "@usenullish/nullish-queries";
 import {
   DbSchema,
   DbView,
@@ -24,6 +25,7 @@ import {
   sql,
 } from "drizzle-orm";
 import * as z from "zod";
+import { convertToPayslipCurrency } from "./_currency";
 import { sumLines } from "./lines";
 import {
   isOrganizationContributionStatutoryBase,
@@ -148,6 +150,8 @@ const PayslipOrganizationContributionSchema = z.strictObject({
 
 export type PayslipOrganizationContribution = z.infer<typeof PayslipOrganizationContributionSchema>;
 
+const currenciesTable = DbSchema.Core.Currencies.CurrenciesSchema;
+const accountingSettingsTable = DbSchema.Core.Accounting.AccountingSettingsSchema;
 const employmentsTable = DbSchema.Payroll.Employments.EmploymentsSchema;
 const positionsTable = DbSchema.Payroll.Employments.PositionsSchema;
 const bankRelationsTable = DbSchema.Payroll.BankRelations.EmployeeBankRelationsSchema;
@@ -382,9 +386,15 @@ export const listStatutoryContributions = async ({
         id: statutoryContributionRatesTable.id,
         contribution: statutoryContributionRatesTable.contribution,
         payer: statutoryContributionRatesTable.payer,
-        retireeAnnualExemption: statutoryContributionRatesTable.retireeAnnualExemption,
-        annualMaxSalary: statutoryContributionRatesTable.annualMaxSalary,
-        smallSalaryAnnualLimit: statutoryContributionRatesTable.smallSalaryAnnualLimit,
+        retireeAnnualExemption: convertToPayslipCurrency({
+          amount: statutoryContributionRatesTable.retireeAnnualExemption,
+        }),
+        annualMaxSalary: convertToPayslipCurrency({
+          amount: statutoryContributionRatesTable.annualMaxSalary,
+        }),
+        smallSalaryAnnualLimit: convertToPayslipCurrency({
+          amount: statutoryContributionRatesTable.smallSalaryAnnualLimit,
+        }),
       },
       base: sumLines(),
       hasRetireeExemption: statutoryScopeView.hasRetireeExemption,
@@ -392,6 +402,15 @@ export const listStatutoryContributions = async ({
     })
     .from(payslipsTable)
     .innerJoin(employmentsTable, eq(employmentsTable.id, payslipsTable.employmentId))
+    .innerJoin(currenciesTable, eq(currenciesTable.code, payslipsTable.currency))
+    .innerJoin(
+      accountingSettingsTable,
+      eq(accountingSettingsTable.organizationId, payslipsTable.organizationId),
+    )
+    .innerJoin(
+      baseCurrencySql.table,
+      eq(baseCurrencySql.table.code, accountingSettingsTable.baseCurrency),
+    )
     .innerJoin(
       statutoryScopeView,
       and(
@@ -420,6 +439,8 @@ export const listStatutoryContributions = async ({
       payslipsTable.id,
       employmentsTable.id,
       statutoryContributionRatesTable.id,
+      currenciesTable.code,
+      baseCurrencySql.table.code,
       statutoryScopeView.hasRetireeExemption,
       statutoryScopeView.hasSmallSalaryExemption,
     );
@@ -527,13 +548,26 @@ const listOrganizationContributionsForWageTypes = async ({
         contribution: organizationContributionRatesTable.contribution,
         code: organizationContributionRatesTable.code,
         payer: organizationContributionRatesTable.payer,
-        annualMinSalary: organizationContributionRatesTable.annualMinSalary,
-        annualMaxSalary: organizationContributionRatesTable.annualMaxSalary,
+        annualMinSalary: convertToPayslipCurrency({
+          amount: organizationContributionRatesTable.annualMinSalary,
+        }),
+        annualMaxSalary: convertToPayslipCurrency({
+          amount: organizationContributionRatesTable.annualMaxSalary,
+        }),
       },
       base: sumLines(),
     })
     .from(payslipsTable)
     .innerJoin(employmentsTable, eq(employmentsTable.id, payslipsTable.employmentId))
+    .innerJoin(currenciesTable, eq(currenciesTable.code, payslipsTable.currency))
+    .innerJoin(
+      accountingSettingsTable,
+      eq(accountingSettingsTable.organizationId, payslipsTable.organizationId),
+    )
+    .innerJoin(
+      baseCurrencySql.table,
+      eq(baseCurrencySql.table.code, accountingSettingsTable.baseCurrency),
+    )
     .innerJoin(employeesTable, eq(employeesTable.id, employmentsTable.employeeId))
     .innerJoin(
       employmentContributionsTable,
@@ -550,7 +584,13 @@ const listOrganizationContributionsForWageTypes = async ({
       ),
     )
     .where(inArray(payslipsTable.id, payslipIds))
-    .groupBy(payslipsTable.id, employmentsTable.id, organizationContributionRatesTable.id);
+    .groupBy(
+      payslipsTable.id,
+      employmentsTable.id,
+      organizationContributionRatesTable.id,
+      currenciesTable.code,
+      baseCurrencySql.table.code,
+    );
 
   return rows.map((row) => PayslipOrganizationContributionSchema.parse(row));
 };
@@ -580,13 +620,26 @@ const listOrganizationContributionsForStatutory = async ({
         contribution: organizationContributionRatesTable.contribution,
         code: organizationContributionRatesTable.code,
         payer: organizationContributionRatesTable.payer,
-        annualMinSalary: organizationContributionRatesTable.annualMinSalary,
-        annualMaxSalary: organizationContributionRatesTable.annualMaxSalary,
+        annualMinSalary: convertToPayslipCurrency({
+          amount: organizationContributionRatesTable.annualMinSalary,
+        }),
+        annualMaxSalary: convertToPayslipCurrency({
+          amount: organizationContributionRatesTable.annualMaxSalary,
+        }),
       },
       base: payslipStatutoryContributionsTable.base,
     })
     .from(payslipsTable)
     .innerJoin(employmentsTable, eq(employmentsTable.id, payslipsTable.employmentId))
+    .innerJoin(currenciesTable, eq(currenciesTable.code, payslipsTable.currency))
+    .innerJoin(
+      accountingSettingsTable,
+      eq(accountingSettingsTable.organizationId, payslipsTable.organizationId),
+    )
+    .innerJoin(
+      baseCurrencySql.table,
+      eq(baseCurrencySql.table.code, accountingSettingsTable.baseCurrency),
+    )
     .innerJoin(employeesTable, eq(employeesTable.id, employmentsTable.employeeId))
     .innerJoin(
       employmentContributionsTable,
