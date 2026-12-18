@@ -1981,14 +1981,30 @@
       "issuing_selected": "Établissement des certificats…",
       "timeout": "Ça prend plus de temps que prévu. Réessaie dans un instant.",
       "no_selection": "Aucune personne sélectionnée pour établir le certificat.",
-      "all_issued": "Les certificats des personnes sélectionnées sont déjà établis."
+      "all_issued": "Les certificats des personnes sélectionnées sont déjà établis.",
+      "print": "Imprimer le certificat",
+      "print_selected_title": "Imprimer les certificats",
+      "printed": "Le certificat est prêt",
+      "print_failed": "Le certificat n'a pas pu être imprimé",
+      "printed_selected": "C'est fait, les certificats sont prêts",
+      "print_selected_failed": "Les certificats n'ont pas pu être imprimés",
+      "printing_selected": "Impression des certificats…",
+      "no_selection_print": "Aucune personne sélectionnée pour imprimer le certificat.",
+      "no_certificates": "Les personnes sélectionnées n'ont pas de certificat.",
+      "no_contact": "Pour imprimer un certificat, il faut un contact avec un numéro de téléphone.",
+      "selected_certificate": "{count} certificat.",
+      "selected_certificates": "{count} certificats."
     },
     "action": {
       "issue": "Établir",
-      "issue_selected": "Établir les certificats"
+      "issue_selected": "Établir les certificats",
+      "print": "Imprimer",
+      "print_selected": "Imprimer les certificats",
+      "download": "Télécharger"
     },
     "state": {
-      "issuing": "Établissement…"
+      "issuing": "Établissement…",
+      "printing": "Impression…"
     },
     "label": {
       "year": "Année",
@@ -1996,7 +2012,9 @@
       "canteen_meals": "G · Repas à la cantine ou chèques-repas",
       "standard_expenses": "13.1.1 · Frais forfaitaires approuvés par le canton",
       "other_benefits": "14 · Autres prestations salariales accessoires",
-      "remarks": "15 · Observations"
+      "remarks": "15 · Observations",
+      "contact": "Contact",
+      "output": "Fichiers"
     },
     "status": {
       "draft": "Brouillon",
@@ -2005,11 +2023,18 @@
     "toast": {
       "update_error": "Le certificat n'a pas pu être enregistré.",
       "issue_error": "Le certificat n'a pas pu être établi.",
-      "issue_selected_error": "Les certificats n'ont pas pu être établis."
+      "issue_selected_error": "Les certificats n'ont pas pu être établis.",
+      "print_error": "Le certificat n'a pas pu être imprimé.",
+      "print_selected_error": "Les certificats n'ont pas pu être imprimés."
     },
     "wizard": {
       "issuing": "Établissement",
+      "printing": "Impression",
       "result": "Résultat"
+    },
+    "output": {
+      "joined": "Un PDF pour tout le monde",
+      "split": "Un PDF par personne"
     }
   }
 }

@@ -27,6 +27,16 @@ export class OrganizationContactsServer extends ServerLoader {
     });
   }
 
+  async listAllOrganizationContacts(
+    args: LoaderFunctionArgs,
+  ): Promise<Option<Api["OrganizationContacts"]["Client"]["GetOrganizationContactsResponse"]>> {
+    return await this._loadNested({
+      args,
+      errorFallbackMsg: "Unexpected error while loading the organization contacts",
+      loaderWithOrgIdFn: this.#service.listAll,
+    });
+  }
+
   async getOrganizationContact(
     args: LoaderFunctionArgs,
   ): Promise<Option<Api["OrganizationContacts"]["Client"]["GetOrganizationContactResponse"]>> {

@@ -1,4 +1,5 @@
 import { useActionState } from "react";
+import type { Nullable } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { useNavigateBack } from "~/kit/router/navigate-back.hooks";
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
@@ -10,8 +11,10 @@ import { OrganizationPath } from "~/navigation";
 
 export const NewOrganizationContact = ({
   organizationId,
+  preselected,
 }: {
   organizationId: Api["Organizations"]["Client"]["Organization"]["id"];
+  preselected: Nullable<string>;
 }) => {
   const { i18n } = useI18n();
   const navigateBack = useNavigateBack();
@@ -41,6 +44,7 @@ export const NewOrganizationContact = ({
     <OrganizationContactForm
       onAction={onAction}
       pending={pending}
+      preselected={preselected}
       texts={{
         title: i18n.contacts.action.create,
         submit: i18n.contacts.action.create,

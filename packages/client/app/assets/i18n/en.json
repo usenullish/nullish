@@ -1981,14 +1981,30 @@
       "issuing_selected": "Issuing the certificates…",
       "timeout": "This takes longer than expected. Check again in a moment.",
       "no_selection": "No employees selected to issue the certificate.",
-      "all_issued": "The certificates of the selected employees are already issued."
+      "all_issued": "The certificates of the selected employees are already issued.",
+      "print": "Print certificate",
+      "print_selected_title": "Print certificates",
+      "printed": "The certificate is ready",
+      "print_failed": "The certificate could not be printed",
+      "printed_selected": "All done, the certificates are ready",
+      "print_selected_failed": "The certificates could not be printed",
+      "printing_selected": "Printing the certificates…",
+      "no_selection_print": "No employees selected to print the certificate.",
+      "no_certificates": "The selected employees have no certificates.",
+      "no_contact": "Printing a certificate needs a contact with a phone number.",
+      "selected_certificate": "{count} certificate.",
+      "selected_certificates": "{count} certificates."
     },
     "action": {
       "issue": "Issue",
-      "issue_selected": "Issue certificates"
+      "issue_selected": "Issue certificates",
+      "print": "Print",
+      "print_selected": "Print certificates",
+      "download": "Download"
     },
     "state": {
-      "issuing": "Issuing…"
+      "issuing": "Issuing…",
+      "printing": "Printing…"
     },
     "label": {
       "year": "Year",
@@ -1996,7 +2012,9 @@
       "canteen_meals": "G · Canteen meals or lunch checks",
       "standard_expenses": "13.1.1 · Standard expenses approved by the canton",
       "other_benefits": "14 · Other fringe benefits",
-      "remarks": "15 · Remarks"
+      "remarks": "15 · Remarks",
+      "contact": "Contact",
+      "output": "Files"
     },
     "status": {
       "draft": "Draft",
@@ -2005,11 +2023,18 @@
     "toast": {
       "update_error": "The certificate could not be saved.",
       "issue_error": "The certificate could not be issued.",
-      "issue_selected_error": "The certificates could not be issued."
+      "issue_selected_error": "The certificates could not be issued.",
+      "print_error": "The certificate could not be printed.",
+      "print_selected_error": "The certificates could not be printed."
     },
     "wizard": {
       "issuing": "Issue",
+      "printing": "Print",
       "result": "Result"
+    },
+    "output": {
+      "joined": "One PDF for everyone",
+      "split": "One PDF per person"
     }
   }
 }

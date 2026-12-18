@@ -34,6 +34,28 @@ export class OrganizationContactsService extends Service {
     });
   };
 
+  listAll = async ({
+    cookie,
+    orgId,
+  }: {
+    cookie: Cookie;
+  } & ApiOrganizationsGetByIdArgs): Promise<
+    Result<Api["OrganizationContacts"]["Client"]["GetOrganizationContactsResponse"]>
+  > => {
+    return await tryCatch(async () => {
+      const api = ApiOrganizationContactsSsr.create({ cookie });
+
+      const contacts = await this._listAll({
+        listFn: async (query) => {
+          const { data: contacts } = await api.list({ orgId, query });
+          return contacts;
+        },
+      });
+
+      return { data: contacts };
+    });
+  };
+
   getById = async ({
     cookie,
     id,

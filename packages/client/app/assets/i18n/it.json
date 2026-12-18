@@ -1981,14 +1981,30 @@
       "issuing_selected": "Emissione dei certificati…",
       "timeout": "Ci vuole più del previsto. Riprova tra un attimo.",
       "no_selection": "Nessuna persona selezionata per emettere il certificato.",
-      "all_issued": "I certificati delle persone selezionate sono già emessi."
+      "all_issued": "I certificati delle persone selezionate sono già emessi.",
+      "print": "Stampa il certificato",
+      "print_selected_title": "Stampare i certificati",
+      "printed": "Il certificato è pronto",
+      "print_failed": "Non è stato possibile stampare il certificato",
+      "printed_selected": "Fatto, i certificati sono pronti",
+      "print_selected_failed": "Non è stato possibile stampare i certificati",
+      "printing_selected": "Stampa dei certificati…",
+      "no_selection_print": "Nessuna persona selezionata per stampare il certificato.",
+      "no_certificates": "Le persone selezionate non hanno certificati.",
+      "no_contact": "Per stampare un certificato serve un contatto con un numero di telefono.",
+      "selected_certificate": "{count} certificato.",
+      "selected_certificates": "{count} certificati."
     },
     "action": {
       "issue": "Emetti",
-      "issue_selected": "Emetti i certificati"
+      "issue_selected": "Emetti i certificati",
+      "print": "Stampa",
+      "print_selected": "Stampa i certificati",
+      "download": "Scarica"
     },
     "state": {
-      "issuing": "Emissione…"
+      "issuing": "Emissione…",
+      "printing": "Stampa in corso…"
     },
     "label": {
       "year": "Anno",
@@ -1996,7 +2012,9 @@
       "canteen_meals": "G · Pasti alla mensa o buoni pasto",
       "standard_expenses": "13.1.1 · Spese forfettarie approvate dal cantone",
       "other_benefits": "14 · Altre prestazioni accessorie al salario",
-      "remarks": "15 · Osservazioni"
+      "remarks": "15 · Osservazioni",
+      "contact": "Contatto",
+      "output": "File"
     },
     "status": {
       "draft": "Bozza",
@@ -2005,11 +2023,18 @@
     "toast": {
       "update_error": "Impossibile salvare il certificato.",
       "issue_error": "Impossibile emettere il certificato.",
-      "issue_selected_error": "Impossibile emettere i certificati."
+      "issue_selected_error": "Impossibile emettere i certificati.",
+      "print_error": "Impossibile stampare il certificato.",
+      "print_selected_error": "Impossibile stampare i certificati."
     },
     "wizard": {
       "issuing": "Emissione",
+      "printing": "Stampa",
       "result": "Risultato"
+    },
+    "output": {
+      "joined": "Un PDF per tutti",
+      "split": "Un PDF per persona"
     }
   }
 }
