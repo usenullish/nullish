@@ -19,6 +19,7 @@ export const useWageValues = ({
   wage?: Pick<Wage, "quantity" | "unitPrice" | "currency">;
 }): {
   currency: Option<Currency["code"]>;
+  setCurrency: (currency: Option<Currency["code"]>) => void;
   decimals: Option<Currency["decimals"]>;
   values: WageValues;
   setValues: (values: WageValues) => void;
@@ -26,7 +27,9 @@ export const useWageValues = ({
   const accountingSettings = useAccountingSettings();
   const currencyDecimals = useCurrencyDecimals();
 
-  const currency = wage?.currency ?? accountingSettings?.baseCurrency;
+  const [currency, setCurrency] = useState<Option<Currency["code"]>>(
+    wage?.currency ?? accountingSettings?.baseCurrency,
+  );
   const decimals = currencyDecimals(currency);
 
   const [values, setValues] = useState<WageValues>({
@@ -37,5 +40,5 @@ export const useWageValues = ({
         : convertUlpsToString({ ulps: wage.unitPrice, decimals }),
   });
 
-  return { currency, decimals, values, setValues };
+  return { currency, setCurrency, decimals, values, setValues };
 };

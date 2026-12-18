@@ -17,6 +17,7 @@ import { useFormatAmount } from "~/kit/format/amount.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import type { useWageValues } from "~/components/payroll/employees/wages/_wage-values.hooks";
+import { CurrencyCombobox } from "~/components/core/currency-combobox";
 import { InputDate } from "~/components/core/input-date";
 import {
   Select,
@@ -167,6 +168,7 @@ export const WageDatesFields = ({
 
 export const WageFields = ({
   currency,
+  setCurrency,
   decimals,
   values,
   setValues,
@@ -178,10 +180,9 @@ export const WageFields = ({
 
   return (
     <FieldGroup>
-      <input type="hidden" name="currency" value={currency ?? ""} />
       {!isNullish(decimals) && <input type="hidden" name="decimals" value={decimals} />}
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <Field>
           <FieldLabel htmlFor={fieldId("quantity")}>
             {i18n.wages.label.quantity} <span aria-hidden="true">*</span>
@@ -201,7 +202,7 @@ export const WageFields = ({
 
         <Field>
           <FieldLabel htmlFor={fieldId("unitPrice")}>
-            {i18n.wages.label.unit_price} ({currency}) <span aria-hidden="true">*</span>
+            {i18n.wages.label.unit_price} <span aria-hidden="true">*</span>
           </FieldLabel>
           <Input
             id={fieldId("unitPrice")}
@@ -213,6 +214,18 @@ export const WageFields = ({
             value={values.unitPrice}
             onChange={({ target: { value } }) => setValues({ ...values, unitPrice: value })}
             required
+          />
+        </Field>
+
+        <Field>
+          <FieldLabel htmlFor={fieldId("currency")}>
+            {i18n.core.label.currency} <span aria-hidden="true">*</span>
+          </FieldLabel>
+          <CurrencyCombobox
+            id={fieldId("currency")}
+            name="currency"
+            value={currency}
+            onValueChange={(code) => setCurrency(code ?? currency)}
           />
         </Field>
       </div>
