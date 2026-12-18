@@ -36,6 +36,7 @@ import { DraftPayslipsWorker } from "../../../../src/jobs/workers/draft-payslips
 const client = new BunSQL(envDbUrl());
 const db = drizzle({ client });
 
+const batchExchangeRates = DbSchema.Payroll.BatchExchangeRates.BatchExchangeRatesSchema;
 const payslips = DbSchema.Payroll.Payslips.PayslipsSchema;
 const lines = DbSchema.Payroll.Payslips.PayslipLinesSchema;
 const individualContributions = DbSchema.Payroll.Payslips.PayslipIndividualContributionsSchema;
@@ -652,6 +653,97 @@ describe("DraftPayslipsWorker", () => {
 
       expect(result.status).toBe("error");
       expect(await payslipsOfBatch()).toHaveLength(0);
+    });
+  });
+
+  describe("exchange rates of the batch", () => {
+    const eur = { currency: "EUR", exchangeRate: 0.93 };
+
+    const ratesOfBatch = () =>
+      db
+        .select({
+          currency: batchExchangeRates.currency,
+          exchangeRate: batchExchangeRates.exchangeRate,
+        })
+        .from(batchExchangeRates)
+        .where(eq(batchExchangeRates.batchId, batchId));
+
+    const hireInEuros = async () => {
+      const { employmentId } = await hire();
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: monthlySalaryId,
+        currency: "EUR",
+      });
+    };
+
+    test("saves the given rates", async () => {
+      await hireInEuros();
+
+      await draft({ exchangeRates: [eur] });
+
+      expect(await ratesOfBatch()).toEqual([eur]);
+    });
+
+    test("saves the rate of a currency without payslips", async () => {
+      await hire();
+
+      await draft({ exchangeRates: [eur] });
+
+      expect(await ratesOfBatch()).toEqual([eur]);
+    });
+
+    test("saves no rate for the base currency", async () => {
+      await hire();
+
+      await draft({ exchangeRates: [{ currency: "CHF", exchangeRate: 1 }] });
+
+      expect(await ratesOfBatch()).toEqual([]);
+    });
+
+    test("keeps the rate for the payslips added later", async () => {
+      await hireInEuros();
+      await draft({ exchangeRates: [eur] });
+      await hireInEuros();
+
+      const result = await draft({ exchangeRates: [eur] });
+
+      expect(result.status).toBe("success");
+      expect(await payslipsOfBatch()).toHaveLength(2);
+      expect(await ratesOfBatch()).toEqual([eur]);
+    });
+
+    test("replaces the rate once the payslips of the batch are deleted", async () => {
+      await hireInEuros();
+      await draft({ exchangeRates: [eur] });
+      await db.delete(payslips).where(eq(payslips.batchId, batchId));
+
+      await draft({ exchangeRates: [{ ...eur, exchangeRate: 0.96 }] });
+
+      expect(await ratesOfBatch()).toEqual([{ ...eur, exchangeRate: 0.96 }]);
+    });
+
+    test("fails with another rate than the payslips of the batch", async () => {
+      await hireInEuros();
+      await draft({ exchangeRates: [eur] });
+      await hireInEuros();
+
+      const result = await draft({ exchangeRates: [{ ...eur, exchangeRate: 0.96 }] });
+
+      expect(result.status).toBe("error");
+      expect(await payslipsOfBatch()).toHaveLength(1);
+      expect(await ratesOfBatch()).toEqual([eur]);
+    });
+
+    test("saves no rate when the drafting fails", async () => {
+      await hireInEuros();
+
+      const result = await draft({ exchangeRates: [{ currency: "USD", exchangeRate: 0.8 }] });
+
+      expect(result.status).toBe("error");
+      expect(await ratesOfBatch()).toEqual([]);
     });
   });
 

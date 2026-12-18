@@ -37,6 +37,7 @@ import {
   insertPayslipStatutoryContributions,
   insertPayslipLines,
   insertPayslips,
+  upsertBatchExchangeRates,
   type InsertPayslipIndividualContributionValues,
   type InsertPayslipOrganizationContributionValues,
   type InsertPayslipStatutoryAdminCostValues,
@@ -109,12 +110,19 @@ export class DraftPayslipsWorker extends DbUserContext {
     batch: Batch;
     employments: [EmploymentToDraft, ...EmploymentToDraft[]];
   }): Promise<void> {
-    // 1. Generate the payslips draft
-    const drafts = await this.#buildDrafts({ tx, batch, employments });
+    // 1. Read the base currency of the organization
+    const baseCurrency = await getBaseCurrency({ tx, organizationId: batch.organizationId });
+
+    // 2. Save the exchange rates on the batch, which its payslips must match
+    // Note: only those of the currencies other than the base currency, whose rate is always 1
+    await this.#saveExchangeRates({ tx, batch, baseCurrency });
+
+    // 3. Generate the payslips draft
+    const drafts = await this.#buildDrafts({ tx, batch, employments, baseCurrency });
 
     const payslips = await insertPayslips({ tx, values: drafts });
 
-    // 2. Generate the lines for those drafted payslips
+    // 4. Generate the lines for those drafted payslips
     const payslipIds = payslips.map(({ id }) => id);
 
     assertArrayAtLeastOne(payslipIds);
@@ -131,7 +139,7 @@ export class DraftPayslipsWorker extends DbUserContext {
 
     createdAt = new Date(createdAt.getTime() + lines.length);
 
-    // 3. Generate the individual contributions
+    // 5. Generate the individual contributions
     const individualContributions = await this.#buildIndividualContributions({
       tx,
       payslipIds,
@@ -147,7 +155,7 @@ export class DraftPayslipsWorker extends DbUserContext {
 
     createdAt = new Date(createdAt.getTime() + individualContributions.length);
 
-    // 4. Generate the statutory contributions
+    // 6. Generate the statutory contributions
     const statutoryContributions = await this.#buildStatutoryContributions({
       tx,
       payslipIds,
@@ -163,7 +171,7 @@ export class DraftPayslipsWorker extends DbUserContext {
 
     createdAt = new Date(createdAt.getTime() + statutoryContributions.length);
 
-    // 5. Generate the admin costs of the statutory contributions
+    // 7. Generate the admin costs of the statutory contributions
     const statutoryAdminCosts = await this.#buildStatutoryAdminCosts({
       tx,
       payslipIds,
@@ -179,7 +187,7 @@ export class DraftPayslipsWorker extends DbUserContext {
 
     createdAt = new Date(createdAt.getTime() + statutoryAdminCosts.length);
 
-    // 6. Generate the organization contributions
+    // 8. Generate the organization contributions
     const organizationContributions = await this.#buildOrganizationContributions({
       tx,
       payslipIds,
@@ -194,23 +202,40 @@ export class DraftPayslipsWorker extends DbUserContext {
     }
   }
 
+  async #saveExchangeRates({
+    tx,
+    batch: { id: batchId, organizationId },
+    baseCurrency,
+  }: {
+    tx: Tx;
+    batch: Batch;
+    baseCurrency: InsertPayslipValues["currency"];
+  }): Promise<void> {
+    const exchangeRates = this.#exchangeRates
+      .filter(({ currency }) => currency !== baseCurrency)
+      .map((rate) => ({ organizationId, batchId, ...rate }));
+
+    if (isArrayAtLeastOne(exchangeRates)) {
+      await upsertBatchExchangeRates({ tx, values: exchangeRates });
+    }
+  }
+
   async #buildDrafts({
     tx,
     batch,
     employments,
+    baseCurrency,
   }: {
     tx: Tx;
     batch: Batch;
     employments: [EmploymentToDraft, ...EmploymentToDraft[]];
+    baseCurrency: InsertPayslipValues["currency"];
   }): Promise<[InsertPayslipValues, ...InsertPayslipValues[]]> {
     const employmentIds = employments.map(({ employment: { id } }) => id);
 
     assertArrayAtLeastOne(employmentIds);
 
-    const [wages, baseCurrency] = await Promise.all([
-      listBatchWages({ tx, employmentIds, batch }),
-      getBaseCurrency({ tx, organizationId: batch.organizationId }),
-    ]);
+    const wages = await listBatchWages({ tx, employmentIds, batch });
 
     const wagesByEmployment = Map.groupBy(wages, ({ employmentId }) => employmentId);
 
