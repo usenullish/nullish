@@ -329,6 +329,16 @@
       "6040": "Frais forfaitaires de représentation",
       "6050": "Frais forfaitaires de voiture",
       "6070": "Autres frais forfaitaires"
+    },
+    "contributions": {
+      "social_security": "Assurances sociales (AVS/AI/APG)",
+      "unemployment_insurance": "Assurance chômage (AC)",
+      "family_allowance": "Allocations familiales (CAF)",
+      "occupational_accident_insurance": "Accidents professionnels (AP)",
+      "non_occupational_accident_insurance": "Accidents non professionnels (ANP)",
+      "sickness_insurance": "Indemnités journalières maladie (IJM)",
+      "supplementary_accident_insurance": "Assurance complémentaire LAA (LAAC)",
+      "occupational_pension": "Prévoyance professionnelle (LPP)"
     }
   }
 }
