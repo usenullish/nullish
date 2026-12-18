@@ -315,6 +315,40 @@ describe("payroll/services/payslip.pay", () => {
     });
   });
 
+  describe("pay a payslip with nothing to pay", () => {
+    let payslipId: string;
+
+    beforeEach(async () => {
+      payslipId = await createDraftPayslip();
+
+      await db.delete(lines).where(eq(lines.payslipId, payslipId));
+
+      await db
+        .update(payslips)
+        .set({ status: PayslipStatus.ISSUED })
+        .where(eq(payslips.id, payslipId));
+    });
+
+    test("sets the payslip to paid without a journal entry", async () => {
+      expect(await readToPay(payslipId)).toBe(0n);
+
+      const result = await payService(payslipId).pay({
+        currency: "CHF",
+        exchangeRate: 1,
+        validOn: new Date("2026-03-25"),
+      });
+
+      expect(result.status === "success" && result.result.status).toBe(PayslipStatus.PAID);
+
+      const links = await db
+        .select()
+        .from(payslipJournalEntries)
+        .where(eq(payslipJournalEntries.payslipId, payslipId));
+
+      expect(links).toEqual([]);
+    });
+  });
+
   describe("pay in a foreign currency", () => {
     let payslipId: string;
 

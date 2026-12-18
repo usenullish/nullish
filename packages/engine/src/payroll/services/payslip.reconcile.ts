@@ -1,4 +1,4 @@
-import { type Result, tryCatch } from "@usenullish/nullish-common";
+import { assertNonNullish, type Result, tryCatch } from "@usenullish/nullish-common";
 import type { Tx } from "@usenullish/nullish-db";
 import { BankMovementStatus, EXCHANGE_RATE_ONE } from "@usenullish/nullish-schema/db";
 import { type Records } from "@usenullish/nullish-schema/records";
@@ -61,6 +61,13 @@ export class ReconcilePayslipService extends PayslipWithPaymentService {
           exchangeRate: EXCHANGE_RATE_ONE,
           validOn: movement.bookedOn,
         });
+
+        // We cannot really test this because a movement of 0 can't really exist
+        // So we should actually never hit that guard
+        assertNonNullish(
+          journalEntryId,
+          `Payslip ${this.#payslipId} has nothing to pay and cannot be reconciled`,
+        );
 
         // 4. Record a link between the movement and the journal entries
         await this.#recordMovement({
