@@ -53,6 +53,15 @@ const CONTRIBUTIONS: string[] = [
   ...Object.values(IndividualContribution),
 ];
 
+const coversWholeMonth = ({
+  startOn,
+  endOn,
+}: Pick<PrintablePayslip["payslip"], "startOn" | "endOn">): boolean => {
+  const lastDayOfMonth = Date.UTC(startOn.getUTCFullYear(), startOn.getUTCMonth() + 1, 0);
+
+  return startOn.getUTCDate() === 1 && endOn.getTime() === lastDayOfMonth;
+};
+
 export const buildPayslipsTemplateData = ({
   language,
   organization,
@@ -81,6 +90,13 @@ export const buildPayslipsTemplateData = ({
 
   const toCountry = (code: Organization["country"] | Employee["country"]) =>
     isNullish(code) ? null : { code, name: countryNames.of(code) };
+
+  const toMonth = (date: Date): string =>
+    new Intl.DateTimeFormat(locale, {
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(date);
 
   const wageTypeNames = new Map(Object.entries(lexicon.payroll.wage_types));
   const contributionNames = new Map(Object.entries(lexicon.payroll.contributions));
@@ -133,11 +149,7 @@ export const buildPayslipsTemplateData = ({
         iban: isNullish(bankRelation) ? null : formatIban(bankRelation.iban),
       },
       status: payslip.status,
-      month: new Intl.DateTimeFormat(locale, {
-        month: "long",
-        year: "numeric",
-        timeZone: "UTC",
-      }).format(payslip.startOn),
+      month: coversWholeMonth(payslip) ? toMonth(payslip.startOn) : null,
       startOn: formatDate({ locale, date: payslip.startOn }),
       endOn: formatDate({ locale, date: payslip.endOn }),
       currency: payslip.currency,

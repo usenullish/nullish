@@ -247,7 +247,10 @@ const PayslipSchema = z.strictObject({
   ),
   month: z
     .string()
-    .describe("Month of the payslip, in the language of the document, e.g. March 2026"),
+    .nullable()
+    .describe(
+      "Month of the payslip, in the language of the document, e.g. March 2026, null when the payslip does not cover the whole month",
+    ),
   startOn: z
     .string()
     .describe("First day of the payslip, formatted in the language of the document"),

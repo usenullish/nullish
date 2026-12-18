@@ -255,6 +255,19 @@ describe("buildPayslipsTemplateData", () => {
     });
   });
 
+  test.each([
+    { startOn: "2026-02-01", endOn: "2026-02-28", month: "February 2026" },
+    { startOn: "2026-12-01", endOn: "2026-12-31", month: "December 2026" },
+    { startOn: "2026-03-16", endOn: "2026-03-31", month: null },
+    { startOn: "2026-03-01", endOn: "2026-03-15", month: null },
+  ])("returns the month $month from $startOn to $endOn", ({ startOn, endOn, month }) => {
+    const data = build({
+      printable: { payslip: { ...payslip, startOn: new Date(startOn), endOn: new Date(endOn) } },
+    });
+
+    expect(data.month).toBe(month);
+  });
+
   test("formats the amounts with the decimals of the currency", () => {
     const data = build({
       printable: { currency: { ...currency, code: "JPY", decimals: 0 } },

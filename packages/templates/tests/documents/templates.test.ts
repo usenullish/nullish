@@ -397,6 +397,23 @@ describe("PDF_PAYSLIPS_TEMPLATES", () => {
       expect(html).toContain(`>${DRAFT_WATERMARKS[language]}<`);
     });
 
+    test("renders the dates of a payslip without month", async () => {
+      const data = toPayslipData([PayslipStatus.ISSUED]);
+
+      const html = await renderHtmlTemplate({
+        template,
+        data: {
+          nullish: {
+            ...data.nullish,
+            payslips: data.nullish.payslips.map((payslip) => ({ ...payslip, month: null })),
+          },
+        },
+      });
+
+      expect(html).toContain("01.03.2026");
+      expect(html).toContain("31.03.2026");
+    });
+
     test("renders one page per payslip", async () => {
       const html = await renderHtmlTemplate({
         template,
