@@ -40,6 +40,13 @@ interface Reports {
   Onboarding: {
     Result: z.infer<typeof ReportsSchema.OnboardingSchema.OnboardingResultSchema>;
   };
+  SalaryDeclaration: {
+    Args: z.infer<typeof ReportsSchema.SalaryDeclarationSchema.SalaryDeclarationArgsSchema>;
+    Result: z.infer<typeof ReportsSchema.SalaryDeclarationSchema.SalaryDeclarationResultSchema>;
+    SortField: z.infer<
+      typeof ReportsSchema.SalaryDeclarationSchema.SalaryDeclarationSortFieldSchema
+    >;
+  };
 }
 
 export type { Reports };
