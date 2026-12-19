@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
-import { PdfSalaryCertificatesOutput, StoragePath } from "@usenullish/nullish-schema/jobs";
+import { PdfOutput, StoragePath } from "@usenullish/nullish-schema/jobs";
 import { SalaryCertificatesPdfDocumentsDownloadHandlers } from "../../../src/api/resources/_organizations+payroll+salary-certificates+pdf+documents+download";
 import { addReviewer, ResourceTest, type TestUser } from "./_test-utils";
 import { TestJobs, TestStorage } from "./_test-workers";
@@ -31,7 +31,7 @@ describe("organization salary certificates PDF documents download", () => {
   const download = ({
     organizationId = context.organizationId,
     documentId,
-    output = PdfSalaryCertificatesOutput.Joined,
+    output = PdfOutput.Joined,
     user,
   }: {
     organizationId?: string;
@@ -64,7 +64,7 @@ describe("organization salary certificates PDF documents download", () => {
   test("downloads the split certificates as an archive", async () => {
     const response = await download({
       documentId: seed({ extension: "tar.gz" }),
-      output: PdfSalaryCertificatesOutput.Split,
+      output: PdfOutput.Split,
       user: context.owner,
     });
 

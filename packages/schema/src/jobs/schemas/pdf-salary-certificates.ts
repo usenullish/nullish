@@ -5,7 +5,7 @@ import { SelectSalaryCertificatesSchema } from "../../records/schemas/payroll/sa
 import { JobPayloadSchema } from "./common";
 import { createScheduledJobStateSchema } from "../_builders";
 import { DefaultTemplateLanguage } from "../../db/constants/documents";
-import { PdfSalaryCertificatesOutput } from "../_constants";
+import { PdfOutput } from "../_constants";
 
 export const PdfSalaryCertificatesPayloadSchema = z.strictObject({
   ...JobPayloadSchema.shape,
@@ -19,7 +19,7 @@ export const PdfSalaryCertificatesPayloadSchema = z.strictObject({
     .enum(DefaultTemplateLanguage)
     .describe("The language of the default template provided by Nullish"),
   output: z
-    .enum(PdfSalaryCertificatesOutput)
+    .enum(PdfOutput)
     .describe("One PDF with every certificate, or one PDF per certificate in a zip"),
 });
 

@@ -3,7 +3,7 @@ import type { Common } from "@usenullish/nullish-schema/primitives";
 import {
   type Jobs,
   JobsSchema,
-  PdfPayslipsOutput,
+  PdfOutput,
   StoragePath,
   TriggeredJobKey,
 } from "@usenullish/nullish-schema/jobs";
@@ -70,7 +70,7 @@ export class PdfPayslipsJob extends TriggeredJob<
 
     const path = join(StoragePath.Payslips, payload.batchId);
 
-    if (payload.output === PdfPayslipsOutput.Joined) {
+    if (payload.output === PdfOutput.Joined) {
       const [document] = documents;
 
       const generator = await PdfGenerator.create();

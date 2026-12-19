@@ -1,4 +1,4 @@
-import type { PdfSalaryCertificatesOutput } from "@usenullish/nullish-schema/jobs";
+import type { PdfOutput } from "@usenullish/nullish-schema/jobs";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { API_URL } from "~/env";
 import { Button } from "~/ui/components/button";
@@ -11,7 +11,7 @@ export const DownloadSalaryCertificates = ({
 }: {
   organizationId: Api["Organizations"]["Client"]["Organization"]["id"];
   documentId: string;
-  output: PdfSalaryCertificatesOutput;
+  output: PdfOutput;
 }) => {
   const { i18n } = useI18n();
 

@@ -2,7 +2,7 @@ import { Resource, type ResourceArgs, ResourceProvider } from "./_factories/reso
 import { isInvalidUuid } from "@usenullish/nullish-common";
 import { ApiSchema, ErrorCode } from "@usenullish/nullish-schema/server";
 import { StorageSalaryCertificatesPdfService } from "@usenullish/nullish-engine/payroll";
-import { PdfSalaryCertificatesOutput } from "@usenullish/nullish-schema/jobs";
+import { PdfOutput } from "@usenullish/nullish-schema/jobs";
 import { defineDownloadRoute } from "./_factories/download-route-config";
 import { errorResponse } from "../_errors";
 import { withRest } from "../guards/rest";
@@ -111,7 +111,7 @@ export class SalaryCertificatesPdfDocumentsDownloadHandlers extends Resource {
 
       const filename = `salary-certificates-${parentId}`;
 
-      if (output === PdfSalaryCertificatesOutput.Joined) {
+      if (output === PdfOutput.Joined) {
         context.header("Content-Type", "application/pdf");
         context.header("Content-Disposition", `inline; filename="${filename}.pdf"`);
       } else {

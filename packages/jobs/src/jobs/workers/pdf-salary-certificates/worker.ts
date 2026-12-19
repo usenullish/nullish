@@ -5,7 +5,7 @@ import {
 } from "@usenullish/nullish-assets/i18n";
 import { assertNonNullish, type Result, tryCatch } from "@usenullish/nullish-common";
 import type { DbAdminContext, Tx } from "@usenullish/nullish-db";
-import { type Jobs, PdfSalaryCertificatesOutput } from "@usenullish/nullish-schema/jobs";
+import { type Jobs, PdfOutput } from "@usenullish/nullish-schema/jobs";
 import type { Records } from "@usenullish/nullish-schema/records";
 import {
   PDF_SALARY_CERTIFICATES_TEMPLATES,
@@ -104,7 +104,7 @@ export class PdfSalaryCertificatesWorker {
       }),
     });
 
-    if (output === PdfSalaryCertificatesOutput.Joined) {
+    if (output === PdfOutput.Joined) {
       return [
         toDocument({
           filename: `${year}.pdf`,
