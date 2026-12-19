@@ -21,6 +21,7 @@ export class InvoicesPage extends OnboardingStepsPage {
   }
 
   async editDueOn({ dueOn }: { dueOn: string }): Promise<void> {
+    await this.click(testIds.invoices.actions);
     await this.click(testIds.invoices.edit);
 
     await expect(this.page).toHaveURL(/\/billing\/invoices\/[^/]+\/edit$/);
@@ -33,6 +34,7 @@ export class InvoicesPage extends OnboardingStepsPage {
   }
 
   async assertDueOn({ dueOn }: { dueOn: string }): Promise<void> {
+    await this.click(testIds.invoices.actions);
     await this.click(testIds.invoices.edit);
 
     await expect(this.page.getByTestId(testIds.invoices.dueOn)).toHaveValue(dueOn, TIMEOUT_AVERAGE);
@@ -61,15 +63,17 @@ export class InvoicesPage extends OnboardingStepsPage {
   }
 
   async openDraft(): Promise<void> {
+    await this.click(testIds.invoices.actions);
     await this.click(testIds.invoices.open);
     await this.click(`${testIds.invoices.open}-confirm`);
 
-    await expect(this.page.getByTestId(testIds.invoices.open)).toHaveCount(0);
+    await expect(this.page.getByTestId(`${testIds.invoices.open}-confirm`)).toHaveCount(0);
   }
 
   async copyInvoice(): Promise<void> {
     assertNonNullish(this.#invoiceUrl);
 
+    await this.click(testIds.invoices.actions);
     await this.click(testIds.invoices.copy);
     await this.click(`${testIds.invoices.copy}-confirm`);
 
@@ -78,6 +82,8 @@ export class InvoicesPage extends OnboardingStepsPage {
   }
 
   async assertDraftWithLine({ description }: { description: string }): Promise<void> {
+    await this.click(testIds.invoices.actions);
+
     await expect(this.page.getByTestId(testIds.invoices.edit)).toBeVisible(TIMEOUT_AVERAGE);
 
     const line = this.page.getByTestId(testIds.lines.line);
@@ -87,6 +93,9 @@ export class InvoicesPage extends OnboardingStepsPage {
   }
 
   async assertNotEditable(): Promise<void> {
+    await this.click(testIds.invoices.actions);
+
+    await expect(this.page.getByTestId(testIds.invoices.copy)).toBeVisible();
     await expect(this.page.getByTestId(testIds.invoices.edit)).toHaveCount(0);
   }
 

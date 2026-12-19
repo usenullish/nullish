@@ -2,18 +2,13 @@ import { useState } from "react";
 import { toLocalDateString } from "@usenullish/nullish-common";
 import { OrganizationContribution } from "@usenullish/nullish-schema/db";
 import type { Api } from "@usenullish/nullish-schema/server";
-import { ChevronDown, LoaderCircle, Save } from "lucide-react";
+import { LoaderCircle, Save } from "lucide-react";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import { FilterDate, FilterSelect, FilterText, ListFilters } from "~/components/core/list-filters";
+import { MoreActions } from "~/components/core/more-actions";
 import { Button } from "~/ui/components/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "~/ui/components/dropdown-menu";
+import { DropdownMenuItem, DropdownMenuSeparator } from "~/ui/components/dropdown-menu";
 import {
   buildUseInsureSelectionAction,
   buildUseRemoveSelectionAction,
@@ -86,24 +81,18 @@ export const InsurancesToolbar = ({
           {i18n.insurances.action.discard}
         </Button>
 
-        <DropdownMenu>
-          <DropdownMenuTrigger render={<Button variant="outline" />}>
-            {i18n.insurances.action.actions}
-            <ChevronDown />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="min-w-44">
-            <DropdownMenuItem onClick={() => setInsureOpen(true)}>
-              {i18n.insurances.action.insure_in}
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setRemoveOpen(true)}>
-              {i18n.insurances.action.remove_from}
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={onClearSelection}>
-              {i18n.insurances.action.clear_selection}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <MoreActions>
+          <DropdownMenuItem onClick={() => setInsureOpen(true)}>
+            {i18n.insurances.action.insure_in}
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => setRemoveOpen(true)}>
+            {i18n.insurances.action.remove_from}
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={onClearSelection}>
+            {i18n.insurances.action.clear_selection}
+          </DropdownMenuItem>
+        </MoreActions>
 
         <InsureSelection
           empty={selectedSummaries.length === 0}

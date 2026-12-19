@@ -2,6 +2,7 @@ import { startTransition, useCallback, useState } from "react";
 import { Link } from "react-router";
 import { Plus } from "lucide-react";
 import type { Api } from "@usenullish/nullish-schema/server";
+import { MoreActions } from "~/components/core/more-actions";
 import { Pagination } from "~/components/core/pagination";
 import { FilterText, ListFilters } from "~/components/core/list-filters";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
@@ -10,6 +11,7 @@ import { IssueSalaryCertificates } from "~/components/payroll/employees/list/iss
 import { PdfSalaryCertificates } from "~/components/payroll/employees/list/pdf-salary-certificates";
 import { useOrganization } from "~/context/contexts/organization.context";
 import { Button } from "~/ui/components/button";
+import { DropdownMenuItem, DropdownMenuSeparator } from "~/ui/components/dropdown-menu";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { PayrollPath } from "~/navigation";
 
@@ -31,7 +33,7 @@ export const EmployeesList = ({
   const [issueOpen, setIssueOpen] = useState(false);
   const [pdfOpen, setPdfOpen] = useState(false);
 
-  const onIssued = useCallback(() => startTransition(() => setSelection(new Map())), []);
+  const clearSelection = useCallback(() => startTransition(() => setSelection(new Map())), []);
 
   const toggle = (summary: EmployeeSummary) =>
     startTransition(() =>
@@ -80,13 +82,18 @@ export const EmployeesList = ({
               {i18n.employees.action.create}
             </Button>
 
-            <Button variant="secondary" onClick={() => setIssueOpen(true)}>
-              {i18n.salary_certificates.action.issue_selected}
-            </Button>
-
-            <Button variant="secondary" onClick={() => setPdfOpen(true)}>
-              {i18n.salary_certificates.action.print_selected}
-            </Button>
+            <MoreActions>
+              <DropdownMenuItem onClick={() => setIssueOpen(true)}>
+                {i18n.salary_certificates.action.issue_selected}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setPdfOpen(true)}>
+                {i18n.salary_certificates.action.print_selected}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={clearSelection}>
+                {i18n.insurances.action.clear_selection}
+              </DropdownMenuItem>
+            </MoreActions>
           </div>
         </WriteGuard>
       </div>
@@ -105,7 +112,7 @@ export const EmployeesList = ({
         employeeSummaries={[...selection.values()]}
         open={issueOpen}
         onOpenChange={setIssueOpen}
-        onIssued={onIssued}
+        onIssued={clearSelection}
       />
 
       <PdfSalaryCertificates
