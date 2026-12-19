@@ -371,6 +371,11 @@ interface Records {
         typeof RecordsSchema.Payroll.PayslipAggregatesSchema.SelectPayslipAggregatesSchema
       >;
     };
+    EmploymentAggregates: {
+      Select: z.infer<
+        typeof RecordsSchema.Payroll.EmploymentAggregatesSchema.SelectEmploymentAggregatesSchema
+      >;
+    };
     BatchJournal: {
       Select: z.infer<
         typeof RecordsSchema.Payroll.BatchJournalSchema.SelectBatchJournalEntriesSchema
