@@ -8,7 +8,6 @@ import {
 } from "@usenullish/nullish-common";
 import type { I18nLexicon } from "@usenullish/nullish-assets/i18n";
 import {
-  type DefaultTemplateLanguage,
   IndividualContribution,
   OrganizationContribution,
   QUANTITY_DECIMALS,
@@ -24,6 +23,7 @@ import { formatTemplateAmount, templateLocale } from "../_utils/format";
 type Organization = Records["Core"]["Organizations"]["Select"];
 type Employee = Records["Payroll"]["Employees"]["Select"];
 type Currency = Records["Core"]["Currencies"]["Select"];
+type TemplateContent = Records["Core"]["TemplateContents"]["Select"];
 type Contribution = Views["Payroll"]["PayslipContributions"]["Select"];
 
 export interface PrintablePayslipLine {
@@ -68,7 +68,7 @@ export const buildPayslipsTemplateData = ({
   lexicon,
   payslips,
 }: {
-  language: DefaultTemplateLanguage;
+  language: TemplateContent["language"];
   lexicon: I18nLexicon;
 } & PrintablePayslips): PayslipTemplateData => {
   const locale = templateLocale({ language, country: organization.country });

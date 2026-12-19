@@ -1,6 +1,6 @@
 import type { Jobs } from "@usenullish/nullish-schema/jobs";
 import type { Records } from "@usenullish/nullish-schema/records";
-import { assertNonNullish, isNullish, nonNullish, type Result } from "@usenullish/nullish-common";
+import { assertNonNullish, isNullish, nonNullish } from "@usenullish/nullish-common";
 import { InvoiceStatus } from "@usenullish/nullish-schema/db";
 import { withDbContext } from "../../../_db";
 import { buildQrBill } from "./_helpers/qr-bill";
@@ -14,22 +14,12 @@ import {
 import {
   DbBankRelations,
   DbCurrencies,
-  DbDocumentTemplates,
   DbOrganizations,
-  DbTemplateContents,
   DbVatRates,
 } from "@usenullish/nullish-engine/core";
-import type { DbAdminContext } from "@usenullish/nullish-db";
+import { PdfTemplate } from "../_services/pdf-template";
 
-type SelectTemplateContents = Records["Core"]["TemplateContents"]["Select"];
-type Html = SelectTemplateContents["html"];
-type Language = SelectTemplateContents["language"];
-type OrganizationId = Records["Core"]["DocumentTemplates"]["Select"]["organizationId"];
-
-interface Template {
-  html: Html;
-  language: Language;
-}
+type Html = Records["Core"]["TemplateContents"]["Select"]["html"];
 
 export class PdfInvoicesWorker {
   readonly #userId: Jobs["PdfInvoices"]["Payload"]["userId"];
@@ -72,9 +62,13 @@ export class PdfInvoicesWorker {
 
       const { invoice, amounts } = summary;
 
-      const templateResult = await this.#loadTemplate({
+      const templateResult = await PdfTemplate.create({
         dbContext,
+        userId: this.#userId,
+      }).load({
+        template: this.#template,
         organizationId: invoice.organizationId,
+        defaultTemplates: PDF_INVOICES_TEMPLATES,
       });
 
       if (templateResult.status === "error") {
@@ -237,61 +231,5 @@ export class PdfInvoicesWorker {
       html,
       data: templateData,
     };
-  }
-
-  async #loadTemplate({
-    dbContext,
-    organizationId,
-  }: {
-    dbContext: DbAdminContext;
-    organizationId: OrganizationId;
-  }): Promise<Result<Template>> {
-    if (this.#template.type === "default") {
-      const { language } = this.#template;
-      return { status: "success", result: { html: PDF_INVOICES_TEMPLATES[language], language } };
-    }
-
-    const { id } = this.#template;
-
-    const templateContentResult = await DbTemplateContents.create({
-      userId: this.#userId,
-      db: dbContext.connection,
-    }).find({ pKey: id });
-
-    if (templateContentResult.status === "error") {
-      return templateContentResult;
-    }
-
-    const { result: content } = templateContentResult;
-
-    assertNonNullish(
-      content,
-      `Unexpected error while preparing PDF: Template content (ID ${id}) not found.`,
-    );
-
-    // We load the document as well to ensure the organization of the template matches the one of the invoice
-    const templateDocumentResult = await DbDocumentTemplates.create({
-      userId: this.#userId,
-      db: dbContext.connection,
-    }).find({ pKey: content.templateId });
-
-    if (templateDocumentResult.status === "error") {
-      return templateDocumentResult;
-    }
-
-    const { result: document } = templateDocumentResult;
-
-    assertNonNullish(
-      document,
-      `Unexpected error while preparing PDF: Document for template (ID ${content.templateId}) not found.`,
-    );
-
-    if (document.organizationId !== organizationId) {
-      throw new Error(
-        `Unexpected error while preparing PDF: Template (ID ${content.templateId}) does not belong to the organization of invoice (ID ${this.#invoiceId}).`,
-      );
-    }
-
-    return { status: "success", result: { html: content.html, language: content.language } };
   }
 }

@@ -15,6 +15,7 @@ export enum MailJobType {
   SubscriptionTrialReminder = "subscription-trial-reminder",
 }
 
+// TODO: refactor common enum PdfOutput
 export enum PdfSalaryCertificatesOutput {
   // One PDF, one certificate per page
   Joined = "joined",

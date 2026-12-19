@@ -4,7 +4,7 @@ import { SQL as BunSQL } from "bun";
 import { join } from "node:path";
 import { rm } from "node:fs/promises";
 import { envDataDir, envDbUrl } from "@usenullish/nullish-env";
-import { DefaultTemplateLanguage } from "@usenullish/nullish-schema/db";
+import { DefaultTemplateLanguage, DocumentType } from "@usenullish/nullish-schema/db";
 import { type Jobs, PdfPayslipsOutput, StoragePath } from "@usenullish/nullish-schema/jobs";
 import type { Common } from "@usenullish/nullish-schema/primitives";
 import { setupJobQueuesDb } from "../../src/_setup";
@@ -16,6 +16,7 @@ import {
   createEmployment,
   createOrganization,
   createPayslip,
+  createTemplate,
   resetDb,
   seedUser,
   TEST_USER_ID,
@@ -41,6 +42,7 @@ class TestPdfPayslipsJob extends PdfPayslipsJob {
 
 describe("PdfPayslipsJob", () => {
   let job: TestPdfPayslipsJob;
+  let organizationId: string;
   let batchId: string;
   let payslipIds: [string, ...string[]];
 
@@ -50,7 +52,7 @@ describe("PdfPayslipsJob", () => {
         userId: TEST_USER_ID,
         batchId,
         payslipIds,
-        language: DefaultTemplateLanguage.DE,
+        template: { type: "default", language: DefaultTemplateLanguage.DE },
         ...payload,
       },
     });
@@ -62,7 +64,7 @@ describe("PdfPayslipsJob", () => {
     await resetDb({ db });
     await seedUser({ db });
 
-    const organizationId = await createOrganization({ db, withAddress: true });
+    organizationId = await createOrganization({ db, withAddress: true });
     batchId = await createBatch({ db, organizationId });
 
     const createEmployeePayslip = async (): Promise<string> => {
@@ -117,6 +119,47 @@ describe("PdfPayslipsJob", () => {
 
     expect([...files.keys()]).toEqual(["2026-03-1-Muster-Hans.pdf"]);
   }, 30000);
+
+  test("writes one PDF with a custom template", async () => {
+    const id = await createTemplate({
+      db,
+      organizationId,
+      type: DocumentType.PAYSLIP,
+      html: "<html><body>[% for payslip in nullish.payslips %]<p>[[ payslip.employee.lastName ]] [[ payslip.toPay ]]</p>[% endfor %]</body></html>",
+    });
+
+    const { documentId } = await print({
+      output: PdfPayslipsOutput.Joined,
+      template: { type: "custom", id },
+    });
+
+    const content = await documentFile(`${documentId}.pdf`).text();
+
+    expect(content).toStartWith("%PDF-");
+    expect(content.match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
+  }, 15000);
+
+  test("throws when the template belongs to another organization", async () => {
+    const otherOrganizationId = await createOrganization({ db, withAddress: true });
+    const id = await createTemplate({
+      db,
+      organizationId: otherOrganizationId,
+      type: DocumentType.PAYSLIP,
+    });
+
+    await expect(
+      print({ output: PdfPayslipsOutput.Joined, template: { type: "custom", id } }),
+    ).rejects.toThrow("does not belong to the organization");
+  });
+
+  test("throws when the template content does not exist", async () => {
+    await expect(
+      print({
+        output: PdfPayslipsOutput.Joined,
+        template: { type: "custom", id: crypto.randomUUID() },
+      }),
+    ).rejects.toThrow("Template content");
+  });
 
   test("throws when a payslip does not exist", async () => {
     await expect(

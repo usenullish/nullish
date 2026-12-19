@@ -2,12 +2,14 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:tes
 import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
 import { eq } from "drizzle-orm";
+import { enLexiconI18n } from "@usenullish/nullish-assets/i18n";
 import { envDbUrl } from "@usenullish/nullish-env";
 import {
   ContributionAmountMethod,
   CurrencyType,
   DbSchema,
   DefaultTemplateLanguage,
+  DocumentType,
   PayslipContributionPayer,
   PayslipStatus,
 } from "@usenullish/nullish-schema/db";
@@ -23,6 +25,7 @@ import {
   createIndividualContributionAmount,
   createOrganization,
   createPayslip,
+  createTemplate,
   resetDb,
   seedUser,
   TEST_OTHER_USER_ID,
@@ -115,7 +118,7 @@ describe("PdfPayslipsWorker", () => {
         payload: {
           userId: TEST_USER_ID,
           batchId,
-          language: DefaultTemplateLanguage.EN,
+          template: { type: "default", language: DefaultTemplateLanguage.EN },
           output: PdfPayslipsOutput.Joined,
           payslipIds,
           ...rest,
@@ -310,7 +313,7 @@ describe("PdfPayslipsWorker", () => {
 
     const { data } = await prepareDocuments({
       payslipIds: [payslipId],
-      language: DefaultTemplateLanguage.DE,
+      template: { type: "default", language: DefaultTemplateLanguage.DE },
     });
     const payslip = data[0]?.data.nullish.payslips[0];
 
@@ -339,12 +342,102 @@ describe("PdfPayslipsWorker", () => {
     async (language) => {
       const { payslipId } = await createEmployeeWithPayslip();
 
-      const { html } = await prepareDocuments({ payslipIds: [payslipId], language });
+      const { html } = await prepareDocuments({
+        payslipIds: [payslipId],
+        template: { type: "default", language },
+      });
 
       expect(html).toContain(`<html lang="${language}"`);
       expect(html).toContain("nullish.payslips");
     },
   );
+
+  describe("custom template", () => {
+    const html = "<html><body>[[ nullish.organization.name ]]</body></html>";
+
+    const createPayslipTemplate = (
+      template: Partial<Omit<Parameters<typeof createTemplate>[0], "db">> = {},
+    ): Promise<string> =>
+      createTemplate({ db, organizationId, type: DocumentType.PAYSLIP, html, ...template });
+
+    test("returns the HTML of the template content", async () => {
+      const { payslipId } = await createEmployeeWithPayslip();
+      const id = await createPayslipTemplate();
+
+      const result = await prepareDocuments({
+        payslipIds: [payslipId],
+        template: { type: "custom", id },
+      });
+
+      expect(result.html).toBe(html);
+    });
+
+    test("returns the data in the language of the template content", async () => {
+      const { payslipId } = await createEmployeeWithPayslip();
+      await createSalary({ payslipId, unitPrice: 500_000n });
+      const id = await createPayslipTemplate({ language: "de" });
+
+      const { data } = await prepareDocuments({
+        payslipIds: [payslipId],
+        template: { type: "custom", id },
+      });
+      const payslip = data[0]?.data.nullish.payslips[0];
+
+      expect(payslip?.month).toBe("März 2026");
+      expect(payslip?.lines.map(({ name }) => name)).toEqual(["Monatslohn"]);
+    });
+
+    test("returns the names in English in a language without translations", async () => {
+      const { payslipId } = await createEmployeeWithPayslip();
+      await createSalary({ payslipId, unitPrice: 500_000n });
+      const id = await createPayslipTemplate({ language: "es" });
+
+      const { data } = await prepareDocuments({
+        payslipIds: [payslipId],
+        template: { type: "custom", id },
+      });
+      const payslip = data[0]?.data.nullish.payslips[0];
+
+      expect(payslip?.month).toBe("marzo de 2026");
+      expect(payslip?.lines.map(({ name }) => name)).toEqual([
+        enLexiconI18n().payroll.wage_types["1000"],
+      ]);
+    });
+
+    test("returns an error when the template content does not exist", async () => {
+      const { payslipId } = await createEmployeeWithPayslip();
+      const id = crypto.randomUUID();
+
+      const result = await prepare({
+        payslipIds: [payslipId],
+        template: { type: "custom", id },
+      });
+
+      expect(result).toMatchObject({
+        status: "error",
+        err: { message: expect.stringContaining(`Template content (ID ${id}) not found`) },
+      });
+    });
+
+    test("returns an error for a template of another organization", async () => {
+      const { payslipId } = await createEmployeeWithPayslip();
+      const id = await createPayslipTemplate({
+        organizationId: await createOrganization({ db, withAddress: false }),
+      });
+
+      const result = await prepare({
+        payslipIds: [payslipId],
+        template: { type: "custom", id },
+      });
+
+      expect(result).toMatchObject({
+        status: "error",
+        err: {
+          message: expect.stringContaining("does not belong to the organization"),
+        },
+      });
+    });
+  });
 
   test("returns an error for a payslip of another batch", async () => {
     const { payslipId } = await createEmployeeWithPayslip();
