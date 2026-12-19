@@ -6,6 +6,7 @@ import {
   IncomeStatementReport,
 } from "@usenullish/nullish-engine/ledger";
 import { VatDeclarationReport } from "@usenullish/nullish-engine/core";
+import { SalaryDeclarationReport } from "@usenullish/nullish-engine/payroll";
 import {
   ApiSchema,
   CommonSchema,
@@ -33,6 +34,7 @@ export class McpToolsReports extends McpTools {
     this.#registerGetAccountLedger();
     this.#registerGetActiveAccounts();
     this.#registerGetVatDeclaration();
+    this.#registerGetSalaryDeclaration();
   }
 
   override registerWriteTools() {}
@@ -175,6 +177,34 @@ export class McpToolsReports extends McpTools {
         return this.mapResult(result, (declaration) =>
           encodeWithCodecs({
             schema: ApiSchema.VatReports.GenerateVatDeclarationResponseSchema,
+            value: declaration,
+          }),
+        );
+      },
+    });
+  }
+
+  #registerGetSalaryDeclaration() {
+    this.registerTool({
+      title: "get_salary_declaration",
+      annotations: READ_ONLY_TOOL,
+      description:
+        "Returns the salaries of a year that an organization declares to the AHV: one line per employment with the salary subject to AHV/IV/EO, two when the employee retires during the year and keeps working, and the totals subject to AHV/IV/EO, ALV1 (up to the yearly maximum salary), ALV2 (above it) and FAK, always over the whole year, whatever the page. Only the issued and paid payslips count. Amounts are expressed in the smallest unit of the base currency.",
+      inputSchema: z.strictObject({
+        organizationId: ApiSchema.Organizations.OrganizationSchema.shape.id,
+        year: ApiSchema.SalaryDeclaration.GetSalaryDeclarationRequestSchema.shape.year,
+        query: CommonSchema.Query.ListQuerySchema,
+      }),
+      outputSchema: toJsonSchema(ApiSchema.SalaryDeclaration.GetSalaryDeclarationResponseSchema),
+      fn: async ({ organizationId, year, query }) => {
+        const result = await SalaryDeclarationReport.create({
+          ...this._args,
+          organizationId,
+        }).list({ year, ...query });
+
+        return this.mapResult(result, (declaration) =>
+          encodeWithCodecs({
+            schema: ApiSchema.SalaryDeclaration.GetSalaryDeclarationResponseSchema,
             value: declaration,
           }),
         );
