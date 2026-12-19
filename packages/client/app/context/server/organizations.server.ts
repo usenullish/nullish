@@ -112,6 +112,22 @@ export class OrganizationsServer extends ServerLoader {
     });
   }
 
+  async listReportsSalaryDeclaration({
+    args,
+    query,
+  }: {
+    args: LoaderFunctionArgs;
+    query: Api["SalaryDeclaration"]["Client"]["GetSalaryDeclarationQuery"];
+  }): Promise<Option<Api["SalaryDeclaration"]["Client"]["GetSalaryDeclarationResponse"]>> {
+    return await this._loadListNested({
+      args,
+      errorFallbackMsg: "Unexpected error while loading the salary declaration of the organization",
+      defaultSort: { field: "lastName", direction: "asc" },
+      loaderWithOrgIdFn: (params) =>
+        this.#reportsService.listSalaryDeclaration({ ...params, ...query }),
+    });
+  }
+
   async getReportsOnboarding(
     args: LoaderFunctionArgs,
   ): Promise<Option<Api["Onboarding"]["Client"]["GetOnboardingResponse"]>> {

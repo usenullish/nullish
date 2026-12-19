@@ -209,6 +209,7 @@
     "employees": "Mitarbeitende",
     "insurances": "Versicherungen",
     "payslips": "Lohnabrechnungen",
+    "salary_declaration": "Lohndeklaration",
     "contacts": "Kontakte"
   },
   "greeting": {
@@ -2052,6 +2053,21 @@
     "output": {
       "joined": "Ein PDF für alle",
       "split": "Ein PDF pro Person"
+    }
+  },
+  "salary_declaration": {
+    "text": {
+      "empty": "Keine Lohnabrechnungen in diesem Jahr ausgestellt."
+    },
+    "label": {
+      "year": "Jahr",
+      "start_on": "Von",
+      "end_on": "Bis",
+      "salary": "AHV-Lohn",
+      "social_security": "AHV/IV/EO-pflichtig",
+      "unemployment_insurance": "ALV1-pflichtig",
+      "unemployment_insurance_above_max": "ALV2-pflichtig",
+      "family_allowance": "FAK-pflichtig"
     }
   }
 }

@@ -4,6 +4,7 @@ import {
   BookOpen,
   CreditCard,
   DatabaseArrowUp,
+  FileCheck,
   FileText,
   IdCard,
   Landmark,
@@ -118,6 +119,11 @@ export const NAVIGATION: NavigationGroup[] = [
       { title: "employees", path: "/payroll/employees", icon: IdCard },
       { title: "insurances", path: "/payroll/insurances", icon: ShieldCheck },
       { title: "payslips", path: "/payroll/payslips", icon: Banknote },
+      {
+        title: "salary_declaration",
+        path: "/payroll/reports/salary-declaration",
+        icon: FileCheck,
+      },
     ],
   },
   {

@@ -113,6 +113,23 @@ export class OrganizationsReportsService extends Service {
     });
   };
 
+  listSalaryDeclaration = async ({
+    cookie,
+    ...rest
+  }: {
+    cookie: Cookie;
+  } & ApiOrganizationsGetByIdArgs &
+    Api["SalaryDeclaration"]["Client"]["GetSalaryDeclarationQuery"] &
+    ApiListArgs): Promise<
+    Result<Api["SalaryDeclaration"]["Client"]["GetSalaryDeclarationResponse"]>
+  > => {
+    return await tryCatch(async () => {
+      return await ApiOrganizationsReportsSsr.create({
+        cookie,
+      }).listSalaryDeclaration(rest);
+    });
+  };
+
   getOnboarding = async ({
     cookie,
     orgId,
