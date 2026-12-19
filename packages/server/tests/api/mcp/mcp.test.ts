@@ -281,6 +281,7 @@ const EXPECTED_TOOLS = [
   "get_account_ledger",
   "get_active_accounts",
   "get_vat_declaration",
+  "get_salary_declaration",
   "list_docs",
   "get_docs_page",
 ];
@@ -1130,6 +1131,30 @@ describe("mcp", () => {
       );
 
       expect(balances.result.isError).toBeFalsy();
+    });
+  });
+
+  describe("salary declaration", () => {
+    test("returns the declaration of a year without salaries", async () => {
+      const { result } = await callTool<{ lines: unknown[]; totals: Record<string, unknown> }>({
+        name: "get_salary_declaration",
+        args: {
+          organizationId: reportOrgId,
+          year: 2026,
+          query: { ...LIST_QUERY, sort: "lastName" },
+        },
+      });
+
+      expect(result.isError).toBeFalsy();
+      expect(result.structuredContent?.result).toEqual({
+        lines: [],
+        totals: {
+          socialSecurity: { __bigint__: "0" },
+          unemploymentInsurance: { __bigint__: "0" },
+          unemploymentInsuranceAboveMax: { __bigint__: "0" },
+          familyAllowance: { __bigint__: "0" },
+        },
+      });
     });
   });
 

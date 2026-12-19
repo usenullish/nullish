@@ -133,6 +133,16 @@ interface Api {
       >;
     };
   };
+  SalaryDeclaration: {
+    Client: {
+      GetSalaryDeclarationQuery: z.infer<
+        typeof ApiSchema.SalaryDeclaration.GetSalaryDeclarationQuerySchema
+      >;
+      GetSalaryDeclarationResponse: z.infer<
+        typeof ApiSchema.SalaryDeclaration.GetSalaryDeclarationResponseSchema
+      >;
+    };
+  };
   VatSettings: {
     Server: {
       GetVatSettingsRequest: z.input<typeof ApiSchema.VatSettings.GetVatSettingsRequestSchema>;
