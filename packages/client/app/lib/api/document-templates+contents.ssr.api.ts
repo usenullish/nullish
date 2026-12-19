@@ -27,7 +27,7 @@ export class ApiTemplateContentsSsr extends ApiSsr {
     Api["TemplateContents"]["Client"]["GetTemplateContentsResponse"]
   > => {
     const response = await fetch(
-      `${this.apiUrl}/billing/document-templates/${id}/contents?${this.listSearchParams({ query, filters: { values: filters, schema: ApiSchema.TemplateContents.GetTemplateContentsFiltersQuerySchema } })}`,
+      `${this.apiUrl}/document-templates/${id}/contents?${this.listSearchParams({ query, filters: { values: filters, schema: ApiSchema.TemplateContents.GetTemplateContentsFiltersQuerySchema } })}`,
       {
         headers: {
           ...this.cookieHeader(),
@@ -38,7 +38,7 @@ export class ApiTemplateContentsSsr extends ApiSsr {
     if (!response.ok) {
       return await this.throwError({
         response,
-        message: `Cannot get /billing/document-templates/${id}/contents`,
+        message: `Cannot get /document-templates/${id}/contents`,
       });
     }
 

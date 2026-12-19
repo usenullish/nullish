@@ -191,7 +191,7 @@
     "methods": "Methods",
     "billing": "Billing",
     "rates": "Rates",
-    "document_templates": "Document templates",
+    "document_templates": "Templates",
     "details": "Details",
     "bank_relations": "Bank accounts",
     "organizations": "Organizations",
@@ -887,34 +887,34 @@
   },
   "document_templates": {
     "action": {
-      "create": "Create document template"
+      "create": "Create template"
     },
     "state": {
       "creating": "Creating…"
     },
     "label": {
       "html": "HTML template",
-      "document_template": "Document template",
+      "document_template": "Template",
       "default_template": "Default template",
       "select_template": "Select a template",
       "select_language": "Select a language"
     },
     "text": {
-      "create_title": "Create a document template",
-      "edit_title": "Edit document template",
-      "details": "Document template details",
+      "create_title": "Create a template",
+      "edit_title": "Edit template",
+      "details": "Template details",
       "keep_current": "Leave empty to keep the current template.",
-      "empty": "No document template yet.",
+      "empty": "No template yet.",
       "delete_title": "Delete {name}?",
-      "delete_description": "The document template and all its languages are deleted. This action is irreversible."
+      "delete_description": "The template and all its languages are deleted. This action is irreversible."
     },
     "toast": {
-      "create_success": "The document template is created.",
-      "create_error": "The document template could not be created.",
-      "update_success": "The document template is saved.",
-      "update_error": "The document template could not be saved.",
-      "delete_success": "The document template is deleted.",
-      "delete_error": "The document template could not be deleted."
+      "create_success": "The template is created.",
+      "create_error": "The template could not be created.",
+      "update_success": "The template is saved.",
+      "update_error": "The template could not be saved.",
+      "delete_success": "The template is deleted.",
+      "delete_error": "The template could not be deleted."
     },
     "type": {
       "invoice": "Invoice",

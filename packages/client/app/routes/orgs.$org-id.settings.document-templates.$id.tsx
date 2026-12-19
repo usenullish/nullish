@@ -1,4 +1,4 @@
-import type { Route } from "./+types/orgs.$org-id.billing.settings_.document-templates.$id";
+import type { Route } from "./+types/orgs.$org-id.settings.document-templates.$id";
 import { isNullish } from "@usenullish/nullish-common";
 import { Navigate, Outlet } from "react-router";
 import { NonNullishDocumentTemplateContext } from "~/context/contexts/document-template.context";

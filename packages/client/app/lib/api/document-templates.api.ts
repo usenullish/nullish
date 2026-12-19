@@ -23,7 +23,7 @@ export class ApiDocumentTemplates extends AppApi {
   } & ApiDocumentTemplatesWritableArgs): Promise<
     Api["DocumentTemplates"]["Client"]["UpdateDocumentTemplateResponse"]
   > => {
-    const response = await fetch(`${this.apiUrl}/billing/document-templates/${templateId}`, {
+    const response = await fetch(`${this.apiUrl}/document-templates/${templateId}`, {
       method: "PATCH",
       credentials: "include",
       headers: {
@@ -38,7 +38,7 @@ export class ApiDocumentTemplates extends AppApi {
     if (!response.ok) {
       return await this.throwError({
         response,
-        message: `Cannot patch /billing/document-templates/${templateId}`,
+        message: `Cannot patch /document-templates/${templateId}`,
       });
     }
 
@@ -55,25 +55,22 @@ export class ApiDocumentTemplates extends AppApi {
   } & ApiOrganizationsWritableArgs): Promise<
     Api["DocumentTemplates"]["Client"]["CreateDocumentTemplateResponse"]
   > => {
-    const response = await fetch(
-      `${this.apiUrl}/organizations/${orgId}/billing/document-templates`,
-      {
-        method: "POST",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: encodeJsonBody({
-          schema: ApiSchema.DocumentTemplates.CreateDocumentTemplateRequestSchema,
-          body,
-        }),
+    const response = await fetch(`${this.apiUrl}/organizations/${orgId}/document-templates`, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
       },
-    );
+      body: encodeJsonBody({
+        schema: ApiSchema.DocumentTemplates.CreateDocumentTemplateRequestSchema,
+        body,
+      }),
+    });
 
     if (!response.ok) {
       return await this.throwError({
         response,
-        message: `Cannot post /organizations/${orgId}/billing/document-templates`,
+        message: `Cannot post /organizations/${orgId}/document-templates`,
       });
     }
 
@@ -83,7 +80,7 @@ export class ApiDocumentTemplates extends AppApi {
   };
 
   delete = async ({ templateId }: ApiDocumentTemplatesWritableArgs): Promise<void> => {
-    const response = await fetch(`${this.apiUrl}/billing/document-templates/${templateId}`, {
+    const response = await fetch(`${this.apiUrl}/document-templates/${templateId}`, {
       method: "DELETE",
       credentials: "include",
     });
@@ -91,7 +88,7 @@ export class ApiDocumentTemplates extends AppApi {
     if (!response.ok) {
       return await this.throwError({
         response,
-        message: `Cannot delete /billing/document-templates/${templateId}`,
+        message: `Cannot delete /document-templates/${templateId}`,
       });
     }
   };
