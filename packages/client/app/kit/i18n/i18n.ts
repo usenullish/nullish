@@ -403,10 +403,6 @@ const I18nInvoicesSchema = z.strictObject({
     issue_date: z.string(),
     due_date: z.string(),
     pdf: z.string(),
-    document_template: z.string(),
-    default_template: z.string(),
-    select_template: z.string(),
-    select_language: z.string(),
     bank_relation: z.string(),
     issued_from: z.string(),
     issued_to: z.string(),
@@ -800,7 +796,13 @@ const I18nAdmin_costsSchema = z.strictObject({
 const I18nDocument_templatesSchema = z.strictObject({
   action: z.strictObject({ create: z.string() }),
   state: z.strictObject({ creating: z.string() }),
-  label: z.strictObject({ html: z.string() }),
+  label: z.strictObject({
+    html: z.string(),
+    document_template: z.string(),
+    default_template: z.string(),
+    select_template: z.string(),
+    select_language: z.string(),
+  }),
   text: z.strictObject({
     create_title: z.string(),
     edit_title: z.string(),
@@ -1676,6 +1678,13 @@ const I18nPayslipsSchema = z.strictObject({
     paid: z.string(),
     carry_over_title: z.string(),
     carry_over_warning: z.string(),
+    print: z.string(),
+    print_selected_title: z.string(),
+    printed: z.string(),
+    print_failed: z.string(),
+    printed_selected: z.string(),
+    print_selected_failed: z.string(),
+    printing_selected: z.string(),
   }),
   action: z.strictObject({
     create: z.string(),
@@ -1684,12 +1693,15 @@ const I18nPayslipsSchema = z.strictObject({
     finalize: z.string(),
     pay: z.string(),
     carry_over: z.string(),
+    print: z.string(),
+    download: z.string(),
   }),
   state: z.strictObject({
     creating: z.string(),
     finalizing: z.string(),
     paying: z.string(),
     carrying_over: z.string(),
+    printing: z.string(),
   }),
   toast: z.strictObject({
     create_error: z.string(),
@@ -1701,6 +1713,8 @@ const I18nPayslipsSchema = z.strictObject({
     finalize_error: z.string(),
     pay_error: z.string(),
     carry_over_error: z.string(),
+    print_error: z.string(),
+    print_selected_error: z.string(),
   }),
   label: z.strictObject({
     month: z.string(),
@@ -1713,6 +1727,7 @@ const I18nPayslipsSchema = z.strictObject({
     year: z.string(),
     bank_relation: z.string(),
     default_bank_relation: z.string(),
+    output: z.string(),
   }),
   status: z.strictObject({ draft: z.string(), issued: z.string(), paid: z.string() }),
   wizard: z.strictObject({
@@ -1723,7 +1738,10 @@ const I18nPayslipsSchema = z.strictObject({
     finalization: z.string(),
     payment: z.string(),
     booking: z.string(),
+    template: z.string(),
+    printing: z.string(),
   }),
+  output: z.strictObject({ joined: z.string(), split: z.string() }),
 });
 
 const I18nSalary_certificatesSchema = z.strictObject({

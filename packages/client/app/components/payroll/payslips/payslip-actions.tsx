@@ -50,6 +50,17 @@ export const PayslipActions = ({
               </DropdownMenuItem>
             </WriteGuard>
           )}
+          <DropdownMenuItem
+            render={
+              <Link
+                to={PayrollPath.create({ organizationId: organization.id }).to({
+                  path: `/payslips/${payslip.batchId}/${payslip.id}/pdf`,
+                })}
+              />
+            }
+          >
+            {i18n.payslips.action.print}
+          </DropdownMenuItem>
           {payslip.status === PayslipStatus.DRAFT && (
             <WriteGuard>
               <DropdownMenuItem onClick={() => setDeleteOpen(true)}>

@@ -55,13 +55,23 @@ export const PayslipDetails = ({
           </Badge>
         </div>
 
-        {payslip.status === PayslipStatus.ISSUED && (
-          <WriteGuard>
-            <Button nativeButton={false} render={<Link to={`${payslipPath}/pay`} />}>
-              {i18n.payslips.action.pay}
-            </Button>
-          </WriteGuard>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {payslip.status === PayslipStatus.ISSUED && (
+            <WriteGuard>
+              <Button nativeButton={false} render={<Link to={`${payslipPath}/pay`} />}>
+                {i18n.payslips.action.pay}
+              </Button>
+            </WriteGuard>
+          )}
+
+          <Button
+            variant="outline"
+            nativeButton={false}
+            render={<Link to={`${payslipPath}/pdf`} />}
+          >
+            {i18n.payslips.action.print}
+          </Button>
+        </div>
       </div>
 
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-xs">

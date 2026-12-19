@@ -438,10 +438,6 @@
       "issue_date": "Data di emissione",
       "due_date": "Data di scadenza",
       "pdf": "PDF",
-      "document_template": "Modello di documento",
-      "default_template": "Modello predefinito",
-      "select_template": "Seleziona un modello",
-      "select_language": "Seleziona una lingua",
       "bank_relation": "Conto bancario",
       "issued_from": "Emesse dal",
       "issued_to": "Emesse al",
@@ -897,7 +893,11 @@
       "creating": "Creazione…"
     },
     "label": {
-      "html": "Modello HTML"
+      "html": "Modello HTML",
+      "document_template": "Modello di documento",
+      "default_template": "Modello predefinito",
+      "select_template": "Seleziona un modello",
+      "select_language": "Seleziona una lingua"
     },
     "text": {
       "create_title": "Crea un modello di documento",
@@ -1906,7 +1906,14 @@
       "pay_failed": "Non è stato possibile pagare le buste paga",
       "paid": "Fatto, le buste paga sono pagate",
       "carry_over_title": "Riprendere {month}",
-      "carry_over_warning": "Queste buste paga non verranno contabilizzate. Confermi?"
+      "carry_over_warning": "Queste buste paga non verranno contabilizzate. Confermi?",
+      "print": "Stampa la busta paga",
+      "print_selected_title": "Stampare le buste paga",
+      "printed": "La busta paga è pronta",
+      "print_failed": "Non è stato possibile stampare la busta paga",
+      "printed_selected": "Fatto, le buste paga sono pronte",
+      "print_selected_failed": "Non è stato possibile stampare le buste paga",
+      "printing_selected": "Stampa delle buste paga…"
     },
     "action": {
       "create": "Genera le buste paga",
@@ -1914,13 +1921,16 @@
       "add_missing_payslips": "Aggiungi le buste paga mancanti",
       "finalize": "Finalizza",
       "pay": "Paga",
-      "carry_over": "Riprendi"
+      "carry_over": "Riprendi",
+      "print": "Stampa",
+      "download": "Scarica"
     },
     "state": {
       "creating": "Generazione…",
       "finalizing": "Finalizzazione…",
       "paying": "Pagamento…",
-      "carrying_over": "Ripresa…"
+      "carrying_over": "Ripresa…",
+      "printing": "Stampa in corso…"
     },
     "toast": {
       "create_error": "Non è stato possibile generare le buste paga.",
@@ -1931,7 +1941,9 @@
       "delete_payslip_error": "Non è stato possibile eliminare la busta paga.",
       "finalize_error": "Non è stato possibile finalizzare il mese.",
       "pay_error": "Impossibile registrare il pagamento.",
-      "carry_over_error": "Non è stato possibile riprendere le buste paga."
+      "carry_over_error": "Non è stato possibile riprendere le buste paga.",
+      "print_error": "Impossibile stampare la busta paga.",
+      "print_selected_error": "Impossibile stampare le buste paga."
     },
     "label": {
       "month": "Mese",
@@ -1943,7 +1955,8 @@
       "drafts": "Bozze",
       "year": "Anno",
       "bank_relation": "Conto bancario",
-      "default_bank_relation": "Conto bancario predefinito"
+      "default_bank_relation": "Conto bancario predefinito",
+      "output": "File"
     },
     "status": {
       "draft": "Bozza",
@@ -1957,7 +1970,13 @@
       "result": "Risultato",
       "finalization": "Finalizzazione",
       "payment": "Pagamento",
-      "booking": "Contabilizzazione"
+      "booking": "Contabilizzazione",
+      "template": "Modello",
+      "printing": "Stampa"
+    },
+    "output": {
+      "joined": "Un PDF per tutti",
+      "split": "Un PDF per busta paga"
     }
   },
   "salary_certificates": {

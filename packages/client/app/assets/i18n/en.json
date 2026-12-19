@@ -438,10 +438,6 @@
       "issue_date": "Issue date",
       "due_date": "Due date",
       "pdf": "PDF",
-      "document_template": "Document template",
-      "default_template": "Default template",
-      "select_template": "Select a template",
-      "select_language": "Select a language",
       "bank_relation": "Bank account",
       "issued_from": "Issued from",
       "issued_to": "Issued to",
@@ -897,7 +893,11 @@
       "creating": "Creating…"
     },
     "label": {
-      "html": "HTML template"
+      "html": "HTML template",
+      "document_template": "Document template",
+      "default_template": "Default template",
+      "select_template": "Select a template",
+      "select_language": "Select a language"
     },
     "text": {
       "create_title": "Create a document template",
@@ -1906,7 +1906,14 @@
       "pay_failed": "The payslips could not be paid",
       "paid": "All done, the payslips are paid",
       "carry_over_title": "Carry over {month}",
-      "carry_over_warning": "These payslips won't be booked in the journal. Are you sure?"
+      "carry_over_warning": "These payslips won't be booked in the journal. Are you sure?",
+      "print": "Print payslip",
+      "print_selected_title": "Print payslips",
+      "printed": "The payslip is ready",
+      "print_failed": "The payslip could not be printed",
+      "printed_selected": "All done, the payslips are ready",
+      "print_selected_failed": "The payslips could not be printed",
+      "printing_selected": "Printing the payslips…"
     },
     "action": {
       "create": "Generate payslips",
@@ -1914,13 +1921,16 @@
       "add_missing_payslips": "Add missing payslips",
       "finalize": "Finalize",
       "pay": "Pay",
-      "carry_over": "Carry over"
+      "carry_over": "Carry over",
+      "print": "Print",
+      "download": "Download"
     },
     "state": {
       "creating": "Generating…",
       "finalizing": "Finalizing…",
       "paying": "Paying…",
-      "carrying_over": "Carrying over…"
+      "carrying_over": "Carrying over…",
+      "printing": "Printing…"
     },
     "toast": {
       "create_error": "The payslips could not be generated.",
@@ -1931,7 +1941,9 @@
       "delete_payslip_error": "The payslip could not be deleted.",
       "finalize_error": "The month could not be finalized.",
       "pay_error": "The payment could not be recorded.",
-      "carry_over_error": "The payslips could not be carried over."
+      "carry_over_error": "The payslips could not be carried over.",
+      "print_error": "The payslip could not be printed.",
+      "print_selected_error": "The payslips could not be printed."
     },
     "label": {
       "month": "Month",
@@ -1943,7 +1955,8 @@
       "drafts": "Drafts",
       "year": "Year",
       "bank_relation": "Bank account",
-      "default_bank_relation": "Default bank account"
+      "default_bank_relation": "Default bank account",
+      "output": "Files"
     },
     "status": {
       "draft": "Draft",
@@ -1957,7 +1970,13 @@
       "result": "Result",
       "finalization": "Finalization",
       "payment": "Payment",
-      "booking": "Booking"
+      "booking": "Booking",
+      "template": "Template",
+      "printing": "Print"
+    },
+    "output": {
+      "joined": "One PDF for everyone",
+      "split": "One PDF per payslip"
     }
   },
   "salary_certificates": {
