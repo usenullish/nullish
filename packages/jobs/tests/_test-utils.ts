@@ -203,17 +203,21 @@ export const createTemplate = async ({
   db,
   organizationId,
   language = "en",
+  type = DocumentType.INVOICE,
+  html = "<html><body>Invoice [[ nullish.invoice.number ]] [% if nullish.qrBill %][[ nullish.qrBill | raw ]][% endif %]</body></html>",
 }: {
   db: TestDb;
   organizationId: string;
   language?: string;
+  type?: DocumentType;
+  html?: string;
 }): Promise<string> => {
   const [template] = await db
     .insert(documentTemplates)
     .values({
       organizationId,
-      type: DocumentType.INVOICE,
-      name: `Invoice ${crypto.randomUUID()}`,
+      type,
+      name: `Template ${crypto.randomUUID()}`,
     })
     .returning();
   assertNonNullish(template);
@@ -224,7 +228,7 @@ export const createTemplate = async ({
       organizationId: template.organizationId,
       templateId: template.id,
       language,
-      html: "<html><body>Invoice [[ nullish.invoice.number ]] [% if nullish.qrBill %][[ nullish.qrBill | raw ]][% endif %]</body></html>",
+      html,
     })
     .returning();
   assertNonNullish(content);
