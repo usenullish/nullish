@@ -198,6 +198,7 @@ const I18nNavigationSchema = z.strictObject({
   payslips: z.string(),
   salary_declaration: z.string(),
   contacts: z.string(),
+  salary: z.string(),
 });
 
 const I18nGreetingSchema = z.strictObject({
@@ -1809,7 +1810,7 @@ const I18nSalary_certificatesSchema = z.strictObject({
 });
 
 const I18nSalary_declarationSchema = z.strictObject({
-  text: z.strictObject({ empty: z.string() }),
+  text: z.strictObject({ empty: z.string(), empty_insurance: z.string() }),
   label: z.strictObject({
     year: z.string(),
     start_on: z.string(),
@@ -1819,7 +1820,21 @@ const I18nSalary_declarationSchema = z.strictObject({
     unemployment_insurance: z.string(),
     unemployment_insurance_above_max: z.string(),
     family_allowance: z.string(),
+    insured_salary: z.string(),
   }),
+  insurance: z.strictObject({
+    accident_insurance: z.string(),
+    supplementary_accident_insurance: z.string(),
+    sickness_insurance: z.string(),
+  }),
+  contribution: z.strictObject({
+    family_allowance: z.string(),
+    occupational_accident_insurance: z.string(),
+    non_occupational_accident_insurance: z.string(),
+    sickness_insurance: z.string(),
+    supplementary_accident_insurance: z.string(),
+  }),
+  employees_count: z.strictObject({ female: z.string(), male: z.string() }),
 });
 
 export const I18nSchema = z.strictObject({

@@ -122,6 +122,7 @@ export const NAVIGATION: NavigationGroup[] = [
       {
         title: "salary_declaration",
         path: "/payroll/reports/salary-declaration",
+        match: "/payroll/reports",
         icon: FileCheck,
       },
     ],
@@ -209,6 +210,11 @@ export const PAYROLL_TABS: NavigationItem[] = [
   { title: "contributions", path: "/payroll/settings/contributions" },
   { title: "wage_types", path: "/payroll/settings/wage-types" },
   { title: "working_schedules", path: "/payroll/settings/working-schedules" },
+];
+
+export const PAYROLL_REPORTS_TABS: NavigationItem[] = [
+  { title: "salary", path: "/payroll/reports/salary-declaration" },
+  { title: "insurances", path: "/payroll/reports/insurance-declaration" },
 ];
 
 export class OrganizationPath {

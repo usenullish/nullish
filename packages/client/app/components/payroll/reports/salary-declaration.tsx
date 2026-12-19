@@ -3,7 +3,7 @@ import type { Api } from "@usenullish/nullish-schema/server";
 import { Pagination } from "~/components/core/pagination";
 import { SalaryDeclarationTable } from "~/components/payroll/reports/salary-declaration-table";
 import { SalaryDeclarationTotals } from "~/components/payroll/reports/salary-declaration-totals";
-import { SalaryDeclarationYear } from "~/components/payroll/reports/salary-declaration-year";
+import { DeclarationYear } from "~/components/payroll/reports/declaration-year";
 
 export const SalaryDeclaration = ({
   year,
@@ -14,7 +14,7 @@ export const SalaryDeclaration = ({
 }) => (
   <div className="flex flex-col gap-4">
     <div>
-      <SalaryDeclarationYear year={year} />
+      <DeclarationYear year={year} />
     </div>
 
     {nonNullish(declaration) && (

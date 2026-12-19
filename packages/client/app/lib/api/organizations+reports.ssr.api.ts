@@ -228,6 +228,43 @@ export class ApiOrganizationsReportsSsr extends ApiSsr {
     );
   };
 
+  listInsuranceDeclaration = async ({
+    orgId,
+    query,
+    year,
+    insurance,
+  }: ApiOrganizationsGetByIdArgs &
+    Api["InsuranceDeclaration"]["Client"]["GetInsuranceDeclarationQuery"] &
+    ApiListArgs): Promise<
+    Api["InsuranceDeclaration"]["Client"]["GetInsuranceDeclarationResponse"]
+  > => {
+    const searchParams = new URLSearchParams([
+      ...this.listSearchParams({ query }),
+      ["year", `${year}`],
+      ["insurance", insurance],
+    ]);
+
+    const response = await fetch(
+      `${this.apiUrl}/organizations/${orgId}/payroll/reports/insurance-declaration?${searchParams}`,
+      {
+        headers: {
+          ...this.cookieHeader(),
+        },
+      },
+    );
+
+    if (!response.ok) {
+      return await this.throwError({
+        response,
+        message: `Cannot get /organizations/${orgId}/payroll/reports/insurance-declaration`,
+      });
+    }
+
+    return ApiSchema.InsuranceDeclaration.GetInsuranceDeclarationResponseSchema.parse(
+      await response.json(),
+    );
+  };
+
   getOnboarding = async ({
     orgId,
   }: ApiOrganizationsGetByIdArgs): Promise<

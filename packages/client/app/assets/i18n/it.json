@@ -210,7 +210,8 @@
     "insurances": "Assicurazioni",
     "payslips": "Buste paga",
     "salary_declaration": "Dichiarazione dei salari",
-    "contacts": "Contatti"
+    "contacts": "Contatti",
+    "salary": "Salario"
   },
   "greeting": {
     "morning": "Buongiorno, {name}",
@@ -2057,7 +2058,8 @@
   },
   "salary_declaration": {
     "text": {
-      "empty": "Nessuna busta paga emessa quest'anno."
+      "empty": "Nessuna busta paga emessa quest'anno.",
+      "empty_insurance": "Nessun salario assicurato quest'anno."
     },
     "label": {
       "year": "Anno",
@@ -2067,7 +2069,24 @@
       "social_security": "Soggetto ad AVS/AI/IPG",
       "unemployment_insurance": "Soggetto ad AD1",
       "unemployment_insurance_above_max": "Soggetto ad AD2",
-      "family_allowance": "Soggetto a CAF"
+      "family_allowance": "Soggetto a CAF",
+      "insured_salary": "Salario assicurato"
+    },
+    "insurance": {
+      "accident_insurance": "Assicurazione contro gli infortuni (LAINF)",
+      "supplementary_accident_insurance": "Assicurazione complementare LAINF (LAINFC)",
+      "sickness_insurance": "Indennità giornaliera di malattia (IGM)"
+    },
+    "contribution": {
+      "family_allowance": "CAF",
+      "occupational_accident_insurance": "IP",
+      "non_occupational_accident_insurance": "INP",
+      "sickness_insurance": "IGM",
+      "supplementary_accident_insurance": "LAINFC"
+    },
+    "employees_count": {
+      "female": "Numero di donne",
+      "male": "Numero di uomini"
     }
   }
 }
