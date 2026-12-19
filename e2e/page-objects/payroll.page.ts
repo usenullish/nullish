@@ -5,7 +5,13 @@ import type { OrganizationContribution } from "../../packages/schema/src/db/cons
 import type { WageTypeContribution } from "../../packages/schema/src/db/constants/wage-types";
 import { TIMEOUT_AVERAGE } from "../_e2e.constants";
 
+const RATE_LIMIT_WINDOW_MS = 60_000;
+
 export class PayrollPage extends PayslipsPage {
+  async waitForRateLimit(): Promise<void> {
+    await this.page.waitForTimeout(RATE_LIMIT_WINDOW_MS);
+  }
+
   async assertSalaryDeclaration({
     year,
     lastNames,
