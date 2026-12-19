@@ -73,7 +73,12 @@ describe("issued organization contributions helpers", () => {
     const addRate = async ({
       contribution = OrganizationContribution.SICKNESS_INSURANCE,
       code = "A1",
-    }: { contribution?: OrganizationContribution; code?: Nullable<string> } = {}) => {
+      payer = ContributionPayer.EMPLOYEE_AND_EMPLOYER,
+    }: {
+      contribution?: OrganizationContribution;
+      code?: Nullable<string>;
+      payer?: ContributionPayer;
+    } = {}) => {
       const [rate] = await db
         .insert(organizationContributionRates)
         .values({
@@ -81,7 +86,7 @@ describe("issued organization contributions helpers", () => {
           contribution,
           code,
           startOn: new Date("2026-01-01"),
-          payer: ContributionPayer.EMPLOYEE_AND_EMPLOYER,
+          payer,
           rate: 1,
           annualMaxSalary: chf(300_000),
         })
@@ -103,7 +108,7 @@ describe("issued organization contributions helpers", () => {
       positionId: string;
       dates: { startOn: Date; endOn: Date };
       salary?: bigint;
-      contributions?: { rateId: string; base: bigint }[];
+      contributions?: { rateId: string; base: bigint; payers?: PayslipContributionPayer[] }[];
       issued?: boolean;
       currency?: string;
       exchangeRate?: number;
@@ -125,9 +130,13 @@ describe("issued organization contributions helpers", () => {
         quantity: 1,
         unitPrice: salary,
       });
-      for (const { rateId, base } of contributions) {
+      for (const {
+        rateId,
+        base,
+        payers = [PayslipContributionPayer.EMPLOYEE, PayslipContributionPayer.EMPLOYER],
+      } of contributions) {
         await db.insert(organizationContributions).values(
-          [PayslipContributionPayer.EMPLOYEE, PayslipContributionPayer.EMPLOYER].map((payer) => ({
+          payers.map((payer) => ({
             organizationId,
             payslipId,
             organizationContributionRateId: rateId,
@@ -175,6 +184,56 @@ describe("issued organization contributions helpers", () => {
           code: "A1",
           bases: { lines: chf(20_000), contribution: chf(3_500) },
         },
+      ]);
+    });
+
+    test("counts the lines and the base once when the employee and the employer have their own rate", async () => {
+      const { employmentId, positionId } = await hire();
+      const employeeRateId = await addRate({ payer: ContributionPayer.EMPLOYEE });
+      const employerRateId = await addRate({ payer: ContributionPayer.EMPLOYER });
+      await addPayslip({
+        employmentId,
+        positionId,
+        dates: february,
+        contributions: [
+          {
+            rateId: employeeRateId,
+            base: chf(1_750),
+            payers: [PayslipContributionPayer.EMPLOYEE],
+          },
+          {
+            rateId: employerRateId,
+            base: chf(1_750),
+            payers: [PayslipContributionPayer.EMPLOYER],
+          },
+        ],
+      });
+      const payslipId = await addPayslip({ employmentId, positionId, dates: march, issued: false });
+
+      expect(await list(payslipId)).toEqual([
+        expect.objectContaining({
+          code: "A1",
+          bases: { lines: chf(10_000), contribution: chf(1_750) },
+        }),
+      ]);
+    });
+
+    test("counts the lines once when the bases of the employee and the employer differ", async () => {
+      const { employmentId, positionId } = await hire();
+      const rateId = await addRate();
+      await addPayslip({
+        employmentId,
+        positionId,
+        dates: february,
+        contributions: [
+          { rateId, base: chf(1_750), payers: [PayslipContributionPayer.EMPLOYEE] },
+          { rateId, base: chf(1_500), payers: [PayslipContributionPayer.EMPLOYER] },
+        ],
+      });
+      const payslipId = await addPayslip({ employmentId, positionId, dates: march, issued: false });
+
+      expect(await list(payslipId)).toEqual([
+        expect.objectContaining({ bases: { lines: chf(10_000), contribution: chf(1_750) } }),
       ]);
     });
 

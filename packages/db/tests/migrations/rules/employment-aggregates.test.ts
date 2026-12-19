@@ -104,9 +104,13 @@ describe("employment aggregates", () => {
   const createRate = async ({
     contribution,
     code = null,
+    payer = ContributionPayer.EMPLOYEE_AND_EMPLOYER,
+    rate: percentage = 1,
   }: {
     contribution: OrganizationContribution;
     code?: Nullable<string>;
+    payer?: ContributionPayer;
+    rate?: number;
   }) => {
     const [rate] = await db
       .insert(organizationContributionRates)
@@ -115,8 +119,8 @@ describe("employment aggregates", () => {
         contribution,
         code,
         startOn: new Date("2026-01-01"),
-        payer: ContributionPayer.EMPLOYEE_AND_EMPLOYER,
-        rate: 1,
+        payer,
+        rate: percentage,
       })
       .returning();
     assertNonNullish(rate);
@@ -127,13 +131,15 @@ describe("employment aggregates", () => {
     payslipId,
     rateId,
     base,
+    payers = BOTH_PAYERS,
   }: {
     payslipId: string;
     rateId: string;
     base: bigint;
+    payers?: PayslipContributionPayer[];
   }) => {
     await db.insert(payslipOrganizationContributions).values(
-      BOTH_PAYERS.map((payer) => ({
+      payers.map((payer) => ({
         organizationId,
         payslipId,
         organizationContributionRateId: rateId,
@@ -224,6 +230,40 @@ describe("employment aggregates", () => {
           base: 700000n,
           amount: 14000n,
         },
+      ]);
+    });
+
+    test("adds the base once when the employee and the employer have their own rate", async () => {
+      const contribution = OrganizationContribution.SICKNESS_INSURANCE;
+      const employeeRateId = await createRate({
+        contribution,
+        code: "A1",
+        payer: ContributionPayer.EMPLOYEE,
+        rate: 1,
+      });
+      const employerRateId = await createRate({
+        contribution,
+        code: "A1",
+        payer: ContributionPayer.EMPLOYER,
+        rate: 2,
+      });
+      const payslipId = await createPayslip(db, organizationId, employmentId, JANUARY);
+      await addOrganizationContribution({
+        payslipId,
+        rateId: employeeRateId,
+        base: 500000n,
+        payers: [PayslipContributionPayer.EMPLOYEE],
+      });
+      await addOrganizationContribution({
+        payslipId,
+        rateId: employerRateId,
+        base: 500000n,
+        payers: [PayslipContributionPayer.EMPLOYER],
+      });
+      await issue(payslipId);
+
+      expect(await listAggregates()).toMatchObject([
+        { contribution, code: "A1", base: 500000n, amount: 15000n },
       ]);
     });
 
