@@ -3,7 +3,7 @@ import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
 import { join } from "node:path";
 import { envDbUrl } from "@usenullish/nullish-env";
-import { PdfSalaryCertificatesOutput, StoragePath } from "@usenullish/nullish-schema/jobs";
+import { PdfOutput, StoragePath } from "@usenullish/nullish-schema/jobs";
 import { Storage } from "@usenullish/nullish-storage";
 import { StorageSalaryCertificatesPdfService } from "../../../src/payroll/services/salary-certificates-pdf.storage";
 import {
@@ -32,8 +32,8 @@ describe("payroll/services/salary-certificates-pdf.storage", () => {
 
   const stream = ({
     userId = TEST_USER_ID,
-    output = PdfSalaryCertificatesOutput.Joined,
-  }: { userId?: string; output?: PdfSalaryCertificatesOutput } = {}) =>
+    output = PdfOutput.Joined,
+  }: { userId?: string; output?: PdfOutput } = {}) =>
     StorageSalaryCertificatesPdfService.create({
       db,
       userId,
@@ -58,8 +58,8 @@ describe("payroll/services/salary-certificates-pdf.storage", () => {
   });
 
   test.each([
-    [PdfSalaryCertificatesOutput.Joined, "pdf"],
-    [PdfSalaryCertificatesOutput.Split, "tar.gz"],
+    [PdfOutput.Joined, "pdf"],
+    [PdfOutput.Split, "tar.gz"],
   ])("streams the %s certificates from the %s of the organization", async (output, extension) => {
     const result = await stream({ output });
 

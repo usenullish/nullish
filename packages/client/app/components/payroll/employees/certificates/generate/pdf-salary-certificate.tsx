@@ -1,5 +1,5 @@
 import { useActionState } from "react";
-import { PdfSalaryCertificatesOutput } from "@usenullish/nullish-schema/jobs";
+import { PdfOutput } from "@usenullish/nullish-schema/jobs";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { buildUsePdfSalaryCertificatesAction } from "~/context/form/pdf-salary-certificates.form";
@@ -46,7 +46,7 @@ export const PdfSalaryCertificate = ({
 
   return (
     <form onSubmit={buildFormSubmit({ onAction })} className="mx-auto w-full max-w-2xl py-10">
-      <input type="hidden" name="output" value={PdfSalaryCertificatesOutput.Joined} />
+      <input type="hidden" name="output" value={PdfOutput.Joined} />
 
       <FieldGroup>
         <PdfSalaryCertificatesFields contacts={contacts} />

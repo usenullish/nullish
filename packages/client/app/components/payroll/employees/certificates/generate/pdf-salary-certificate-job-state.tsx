@@ -1,7 +1,7 @@
 import { isNullish } from "@usenullish/nullish-common";
 import { ViewTransition } from "react";
 import { Check } from "lucide-react";
-import { PdfSalaryCertificatesOutput } from "@usenullish/nullish-schema/jobs";
+import { PdfOutput } from "@usenullish/nullish-schema/jobs";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { SalaryCertificatesService } from "~/lib/services/salary-certificates.services";
 import { DownloadSalaryCertificates } from "~/components/payroll/employees/certificates/generate/download-salary-certificates";
@@ -35,7 +35,7 @@ export const PdfSalaryCertificateJobState = ({
             <DownloadSalaryCertificates
               organizationId={organizationId}
               documentId={state.result.documentId}
-              output={PdfSalaryCertificatesOutput.Joined}
+              output={PdfOutput.Joined}
             />
           </div>
         </ViewTransition>
