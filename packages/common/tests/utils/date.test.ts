@@ -1,9 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import {
+  earliestDate,
   firstDayOfYear,
   firstDayOfYearFromYear,
   lastDayOfYear,
   lastDayOfYearFromYear,
+  latestDate,
   monthIndex,
 } from "../../src/utils/date";
 
@@ -66,5 +68,29 @@ describe("firstDayOfYearFromYear", () => {
 describe("lastDayOfYearFromYear", () => {
   test("returns the 31st of December of the year", () => {
     expect(lastDayOfYearFromYear(2026)).toEqual(new Date("2026-12-31"));
+  });
+});
+
+describe("earliestDate", () => {
+  test("returns the earliest of the dates", () => {
+    expect(
+      earliestDate([new Date("2026-06-01"), new Date("2026-03-01"), new Date("2026-12-31")]),
+    ).toEqual(new Date("2026-03-01"));
+  });
+
+  test("returns a single date", () => {
+    expect(earliestDate([new Date("2026-06-01")])).toEqual(new Date("2026-06-01"));
+  });
+});
+
+describe("latestDate", () => {
+  test("returns the latest of the dates", () => {
+    expect(
+      latestDate([new Date("2026-06-01"), new Date("2026-12-31"), new Date("2026-03-01")]),
+    ).toEqual(new Date("2026-12-31"));
+  });
+
+  test("returns a single date", () => {
+    expect(latestDate([new Date("2026-06-01")])).toEqual(new Date("2026-06-01"));
   });
 });

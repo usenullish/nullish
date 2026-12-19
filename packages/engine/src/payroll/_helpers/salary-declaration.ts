@@ -1,9 +1,5 @@
 import type { Tx } from "@usenullish/nullish-db";
-import {
-  assertNonNullish,
-  firstDayOfYearFromYear,
-  lastDayOfYearFromYear,
-} from "@usenullish/nullish-common";
+import { assertNonNullish, earliestDate, latestDate } from "@usenullish/nullish-common";
 import {
   castCurrencyValue,
   DbSchema,
@@ -14,6 +10,7 @@ import {
 import type { Records } from "@usenullish/nullish-schema/records";
 import { type Reports, ReportsSchema } from "@usenullish/nullish-schema/reports";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { employmentDatesInYear } from "./_declaration";
 
 type EmploymentAggregate = Records["Payroll"]["EmploymentAggregates"]["Select"];
 type SalaryDeclarationLine = Reports["SalaryDeclaration"]["Result"]["lines"][number];
@@ -35,15 +32,9 @@ const sortColumns = {
   base: aggregatesTable.base,
 } satisfies Record<SalaryDeclarationSortField, unknown>;
 
-const earliest = (dates: [Date, ...Date[]]): Date =>
-  new Date(Math.min(...dates.map((date) => date.getTime())));
-
-const latest = (dates: [Date, ...Date[]]): Date =>
-  new Date(Math.max(...dates.map((date) => date.getTime())));
-
 // The month the employee retires is still before the retirement
 const lineDates = ({
-  employment: { startOn, endOn },
+  employment,
   retiresOn,
   year,
   afterRetirement,
@@ -54,20 +45,19 @@ const lineDates = ({
   SalaryDeclarationLine,
   "startOn" | "endOn"
 > => {
-  const firstDay = latest([startOn, firstDayOfYearFromYear(year)]);
-  const lastDay = earliest([endOn ?? lastDayOfYearFromYear(year), lastDayOfYearFromYear(year)]);
+  const { startOn: firstDay, endOn: lastDay } = employmentDatesInYear({ employment, year });
 
   const retirementYear = retiresOn.getUTCFullYear();
   const nextMonth = retiresOn.getUTCMonth() + 1;
 
   return afterRetirement
     ? {
-        startOn: latest([firstDay, new Date(Date.UTC(retirementYear, nextMonth, 1))]),
+        startOn: latestDate([firstDay, new Date(Date.UTC(retirementYear, nextMonth, 1))]),
         endOn: lastDay,
       }
     : {
         startOn: firstDay,
-        endOn: earliest([lastDay, new Date(Date.UTC(retirementYear, nextMonth, 0))]),
+        endOn: earliestDate([lastDay, new Date(Date.UTC(retirementYear, nextMonth, 0))]),
       };
 };
 
