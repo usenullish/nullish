@@ -30,6 +30,7 @@ export * from "./records/working-schedules";
 export * from "./records/salary-certificates";
 export * from "./records/salary-certificate-attributes";
 export * from "./reports/salary-declaration";
+export * from "./reports/insurance-declaration";
 export * from "./services/position.change";
 export * from "./services/wage.change";
 export * from "./services/batch-draft.jobs";
