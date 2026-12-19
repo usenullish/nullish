@@ -2,7 +2,7 @@ import { InvoicesService } from "~/lib/services/invoices.services";
 import type { UseActionStateFn } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import { emptyStringToNull, type Result } from "@usenullish/nullish-common";
-import { DEFAULT_TEMPLATE } from "~/context/constants/templates.constants";
+import { readPdfTemplate } from "~/context/form/pdf-template.form";
 
 interface SubmitInvoiceArgs {
   formData: FormData;
@@ -41,10 +41,7 @@ const submitGeneratePdfInvoice = async ({
   invoiceId,
 }: SubmitInvoiceArgs): Promise<Result<Api["Invoices"]["Client"]["PdfInvoiceResponse"]>> => {
   const args = FormPdfInvoiceSchema.parse({
-    template:
-      formData.get("template") === DEFAULT_TEMPLATE
-        ? { type: DEFAULT_TEMPLATE, language: formData.get("language") }
-        : { type: "custom", id: formData.get("templateId") },
+    template: readPdfTemplate(formData),
     bankRelationId: formData.get("bankRelationId"),
   });
 

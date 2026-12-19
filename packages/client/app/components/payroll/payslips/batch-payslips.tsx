@@ -11,6 +11,7 @@ import { usePayslipsSelection } from "~/components/payroll/payslips/_payslips-se
 import { PayslipsTable } from "~/components/payroll/payslips/payslips-table";
 import { CarryOverPayslips } from "~/components/payroll/payslips/carry-over-payslips";
 import { PayPayslips } from "~/components/payroll/payslips/pay/pay-payslips";
+import { PrintPayslips } from "~/components/payroll/payslips/print/print-payslips";
 import { Badge } from "~/ui/components/badge";
 import { Button } from "~/ui/components/button";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
@@ -24,10 +25,14 @@ export const BatchPayslips = ({
   batchSummary,
   payslipSummaries,
   bankRelations,
+  templates,
+  contents,
 }: {
   batchSummary: Api["BatchSummaries"]["Client"]["BatchSummary"];
   payslipSummaries: PayslipSummary[];
   bankRelations: Api["BankRelations"]["Client"]["GetBankRelationsResponse"]["data"];
+  templates: Api["DocumentTemplates"]["Client"]["GetDocumentTemplatesResponse"]["data"];
+  contents: Api["TemplateContents"]["Client"]["GetTemplateContentsResponse"]["data"];
 }) => {
   const { i18n } = useI18n();
   const formatMonth = useFormatMonth();
@@ -36,21 +41,40 @@ export const BatchPayslips = ({
 
   const { batch } = batchSummary;
 
-  const selectableStatus =
-    batch.status === BatchStatus.DRAFT ? PayslipStatus.DRAFT : PayslipStatus.ISSUED;
+  const [selectingPrint, setSelectingPrint] = useState(false);
+
+  const selectableStatuses = selectingPrint
+    ? Object.values(PayslipStatus)
+    : [batch.status === BatchStatus.DRAFT ? PayslipStatus.DRAFT : PayslipStatus.ISSUED];
 
   const { selection, clear, toggle, toggleAll } = usePayslipsSelection({
     payslipSummaries,
-    status: selectableStatus,
+    statuses: selectableStatuses,
   });
   const [payOpen, setPayOpen] = useState(false);
   const [selectingCarryOver, setSelectingCarryOver] = useState(false);
   const [carryOverOpen, setCarryOverOpen] = useState(false);
+  const [printOpen, setPrintOpen] = useState(false);
 
   const endCarryOver = () => {
     clear();
     setSelectingCarryOver(false);
   };
+
+  const endPrint = () => {
+    clear();
+    setSelectingPrint(false);
+  };
+
+  const printButton = (
+    <Button
+      variant="secondary"
+      disabled={payslipSummaries.length === 0}
+      onClick={() => setSelectingPrint(true)}
+    >
+      {i18n.payslips.action.print}
+    </Button>
+  );
 
   const path = PayrollPath.create({ organizationId: organization.id });
 
@@ -63,6 +87,19 @@ export const BatchPayslips = ({
             {i18n.payslips.status[batch.status]}
           </Badge>
         </div>
+
+        {selectingPrint && (
+          <WriteGuard>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button disabled={selection.size === 0} onClick={() => setPrintOpen(true)}>
+                {i18n.core.action.continue}
+              </Button>
+              <Button variant="outline" onClick={endPrint}>
+                {i18n.core.action.cancel}
+              </Button>
+            </div>
+          </WriteGuard>
+        )}
 
         {batch.status === BatchStatus.DRAFT && selectingCarryOver && (
           <WriteGuard>
@@ -77,7 +114,7 @@ export const BatchPayslips = ({
           </WriteGuard>
         )}
 
-        {batch.status === BatchStatus.DRAFT && !selectingCarryOver && (
+        {batch.status === BatchStatus.DRAFT && !selectingCarryOver && !selectingPrint && (
           <WriteGuard>
             <div className="flex flex-wrap items-center gap-2">
               {batchSummary.payslips.drafts > 0 && (
@@ -101,23 +138,30 @@ export const BatchPayslips = ({
                   {i18n.payslips.action.carry_over}
                 </Button>
               )}
+              {printButton}
             </div>
           </WriteGuard>
         )}
 
-        {batch.status === BatchStatus.ISSUED && (
+        {batch.status !== BatchStatus.DRAFT && !selectingPrint && (
           <WriteGuard>
-            <Button onClick={() => setPayOpen(true)}>{i18n.payslips.action.pay}</Button>
+            <div className="flex flex-wrap items-center gap-2">
+              {batch.status === BatchStatus.ISSUED && (
+                <Button onClick={() => setPayOpen(true)}>{i18n.payslips.action.pay}</Button>
+              )}
+              {printButton}
+            </div>
           </WriteGuard>
         )}
       </div>
 
       <PayslipsTable
         payslipSummaries={payslipSummaries}
-        selectableStatus={selectableStatus}
+        selectableStatuses={selectableStatuses}
         selectable={
           canWrite &&
-          (batch.status === BatchStatus.ISSUED ||
+          (selectingPrint ||
+            batch.status === BatchStatus.ISSUED ||
             (batch.status === BatchStatus.DRAFT && selectingCarryOver))
         }
         selection={selection}
@@ -144,6 +188,16 @@ export const BatchPayslips = ({
         open={carryOverOpen}
         onOpenChange={setCarryOverOpen}
         onCarriedOver={endCarryOver}
+      />
+
+      <PrintPayslips
+        batch={batch}
+        payslipIds={[...selection.keys()]}
+        templates={templates}
+        contents={contents}
+        open={printOpen}
+        onOpenChange={setPrintOpen}
+        onPrinted={endPrint}
       />
     </div>
   );

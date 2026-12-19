@@ -438,10 +438,6 @@
       "issue_date": "Rechnungsdatum",
       "due_date": "Fälligkeitsdatum",
       "pdf": "PDF",
-      "document_template": "Dokumentvorlage",
-      "default_template": "Standardvorlage",
-      "select_template": "Vorlage auswählen",
-      "select_language": "Sprache auswählen",
       "bank_relation": "Bankkonto",
       "issued_from": "Ausgestellt ab",
       "issued_to": "Ausgestellt bis",
@@ -897,7 +893,11 @@
       "creating": "Wird erstellt…"
     },
     "label": {
-      "html": "HTML-Vorlage"
+      "html": "HTML-Vorlage",
+      "document_template": "Dokumentvorlage",
+      "default_template": "Standardvorlage",
+      "select_template": "Vorlage auswählen",
+      "select_language": "Sprache auswählen"
     },
     "text": {
       "create_title": "Dokumentvorlage erstellen",
@@ -1906,7 +1906,14 @@
       "pay_failed": "Die Lohnabrechnungen konnten nicht bezahlt werden",
       "paid": "Erledigt, die Lohnabrechnungen sind bezahlt",
       "carry_over_title": "{month} übernehmen",
-      "carry_over_warning": "Diese Lohnabrechnungen werden nicht verbucht. Bist du sicher?"
+      "carry_over_warning": "Diese Lohnabrechnungen werden nicht verbucht. Bist du sicher?",
+      "print": "Lohnabrechnung drucken",
+      "print_selected_title": "Lohnabrechnungen drucken",
+      "printed": "Die Lohnabrechnung ist bereit",
+      "print_failed": "Die Lohnabrechnung konnte nicht gedruckt werden",
+      "printed_selected": "Erledigt, die Lohnabrechnungen sind bereit",
+      "print_selected_failed": "Die Lohnabrechnungen konnten nicht gedruckt werden",
+      "printing_selected": "Lohnabrechnungen werden gedruckt…"
     },
     "action": {
       "create": "Lohnabrechnungen erstellen",
@@ -1914,13 +1921,16 @@
       "add_missing_payslips": "Fehlende Lohnabrechnungen hinzufügen",
       "finalize": "Abschliessen",
       "pay": "Bezahlen",
-      "carry_over": "Übernehmen"
+      "carry_over": "Übernehmen",
+      "print": "Drucken",
+      "download": "Herunterladen"
     },
     "state": {
       "creating": "Wird erstellt…",
       "finalizing": "Wird abgeschlossen…",
       "paying": "Wird bezahlt…",
-      "carrying_over": "Wird übernommen…"
+      "carrying_over": "Wird übernommen…",
+      "printing": "Wird gedruckt…"
     },
     "toast": {
       "create_error": "Die Lohnabrechnungen konnten nicht erstellt werden.",
@@ -1931,7 +1941,9 @@
       "delete_payslip_error": "Die Lohnabrechnung konnte nicht gelöscht werden.",
       "finalize_error": "Der Monat konnte nicht abgeschlossen werden.",
       "pay_error": "Die Zahlung konnte nicht erfasst werden.",
-      "carry_over_error": "Die Lohnabrechnungen konnten nicht übernommen werden."
+      "carry_over_error": "Die Lohnabrechnungen konnten nicht übernommen werden.",
+      "print_error": "Die Lohnabrechnung konnte nicht gedruckt werden.",
+      "print_selected_error": "Die Lohnabrechnungen konnten nicht gedruckt werden."
     },
     "label": {
       "month": "Monat",
@@ -1943,7 +1955,8 @@
       "drafts": "Entwürfe",
       "year": "Jahr",
       "bank_relation": "Bankkonto",
-      "default_bank_relation": "Standard-Bankkonto"
+      "default_bank_relation": "Standard-Bankkonto",
+      "output": "Dateien"
     },
     "status": {
       "draft": "Entwurf",
@@ -1957,7 +1970,13 @@
       "result": "Ergebnis",
       "finalization": "Abschluss",
       "payment": "Zahlung",
-      "booking": "Verbuchung"
+      "booking": "Verbuchung",
+      "template": "Vorlage",
+      "printing": "Druck"
+    },
+    "output": {
+      "joined": "Ein PDF für alle",
+      "split": "Ein PDF pro Lohnabrechnung"
     }
   },
   "salary_certificates": {

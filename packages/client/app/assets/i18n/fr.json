@@ -438,10 +438,6 @@
       "issue_date": "Date d'émission",
       "due_date": "Date d'échéance",
       "pdf": "PDF",
-      "document_template": "Modèle de document",
-      "default_template": "Modèle par défaut",
-      "select_template": "Choisir un modèle",
-      "select_language": "Choisir une langue",
       "bank_relation": "Compte bancaire",
       "issued_from": "Émises du",
       "issued_to": "Émises au",
@@ -897,7 +893,11 @@
       "creating": "Création…"
     },
     "label": {
-      "html": "Modèle HTML"
+      "html": "Modèle HTML",
+      "document_template": "Modèle de document",
+      "default_template": "Modèle par défaut",
+      "select_template": "Choisir un modèle",
+      "select_language": "Choisir une langue"
     },
     "text": {
       "create_title": "Créer un modèle de document",
@@ -1906,7 +1906,14 @@
       "pay_failed": "Les décomptes de salaire n'ont pas pu être payés",
       "paid": "C'est fait, les décomptes de salaire sont payés",
       "carry_over_title": "Reprendre {month}",
-      "carry_over_warning": "Ces décomptes de salaire ne seront pas comptabilisés. Tu confirmes ?"
+      "carry_over_warning": "Ces décomptes de salaire ne seront pas comptabilisés. Tu confirmes ?",
+      "print": "Imprimer le décompte de salaire",
+      "print_selected_title": "Imprimer les décomptes de salaire",
+      "printed": "Le décompte de salaire est prêt",
+      "print_failed": "Le décompte de salaire n'a pas pu être imprimé",
+      "printed_selected": "C'est fait, les décomptes de salaire sont prêts",
+      "print_selected_failed": "Les décomptes de salaire n'ont pas pu être imprimés",
+      "printing_selected": "Impression des décomptes de salaire…"
     },
     "action": {
       "create": "Générer les décomptes de salaire",
@@ -1914,13 +1921,16 @@
       "add_missing_payslips": "Ajouter les décomptes de salaire manquants",
       "finalize": "Finaliser",
       "pay": "Payer",
-      "carry_over": "Reprendre"
+      "carry_over": "Reprendre",
+      "print": "Imprimer",
+      "download": "Télécharger"
     },
     "state": {
       "creating": "Génération…",
       "finalizing": "Finalisation…",
       "paying": "Paiement…",
-      "carrying_over": "Reprise…"
+      "carrying_over": "Reprise…",
+      "printing": "Impression…"
     },
     "toast": {
       "create_error": "Les décomptes de salaire n'ont pas pu être générés.",
@@ -1931,7 +1941,9 @@
       "delete_payslip_error": "Le décompte de salaire n'a pas pu être supprimé.",
       "finalize_error": "Le mois n'a pas pu être finalisé.",
       "pay_error": "Le paiement n'a pas pu être enregistré.",
-      "carry_over_error": "Les décomptes de salaire n'ont pas pu être repris."
+      "carry_over_error": "Les décomptes de salaire n'ont pas pu être repris.",
+      "print_error": "Le décompte de salaire n'a pas pu être imprimé.",
+      "print_selected_error": "Les décomptes de salaire n'ont pas pu être imprimés."
     },
     "label": {
       "month": "Mois",
@@ -1943,7 +1955,8 @@
       "drafts": "Brouillons",
       "year": "Année",
       "bank_relation": "Compte bancaire",
-      "default_bank_relation": "Compte bancaire par défaut"
+      "default_bank_relation": "Compte bancaire par défaut",
+      "output": "Fichiers"
     },
     "status": {
       "draft": "Brouillon",
@@ -1957,7 +1970,13 @@
       "result": "Résultat",
       "finalization": "Finalisation",
       "payment": "Paiement",
-      "booking": "Comptabilisation"
+      "booking": "Comptabilisation",
+      "template": "Modèle",
+      "printing": "Impression"
+    },
+    "output": {
+      "joined": "Un PDF pour tout le monde",
+      "split": "Un PDF par décompte"
     }
   },
   "salary_certificates": {

@@ -3,22 +3,27 @@ import { Navigate } from "react-router";
 import { isNullish } from "@usenullish/nullish-common";
 import { BatchSummariesServer } from "~/context/server/batch-summaries.server";
 import { PayslipSummariesServer } from "~/context/server/batches+payslip-summaries.server";
+import { loadPdfTemplates } from "~/context/loaders/pdf-templates.loader.server";
 import { BankRelationsServer } from "~/context/server/bank-relations.server";
 import { useOrganization } from "~/context/contexts/organization.context";
 import { BatchPayslips } from "~/components/payroll/payslips/batch-payslips";
 import { PayrollPath } from "~/navigation";
 
 export const loader = async (args: Route.LoaderArgs) => {
-  const [batchSummary, payslipSummaries, bankRelations] = await Promise.all([
-    BatchSummariesServer.create().getBatchSummary(args),
-    PayslipSummariesServer.create().listPayslipSummariesByBatchId(args),
-    BankRelationsServer.create().listAllBankRelations(args),
-  ]);
+  const [batchSummary, payslipSummaries, bankRelations, { templates, contents }] =
+    await Promise.all([
+      BatchSummariesServer.create().getBatchSummary(args),
+      PayslipSummariesServer.create().listPayslipSummariesByBatchId(args),
+      BankRelationsServer.create().listAllBankRelations(args),
+      loadPdfTemplates(args),
+    ]);
 
   return {
     batchSummary: batchSummary?.batchSummary,
     payslipSummaries: payslipSummaries?.data ?? [],
     bankRelations: bankRelations?.data ?? [],
+    templates: templates?.data ?? [],
+    contents: contents?.data ?? [],
   };
 };
 
@@ -26,7 +31,7 @@ export const loader = async (args: Route.LoaderArgs) => {
 const PayrollBatchPage = ({ loaderData }: Route.ComponentProps) => {
   const organization = useOrganization();
 
-  const { batchSummary, payslipSummaries, bankRelations } = loaderData;
+  const { batchSummary, payslipSummaries, bankRelations, templates, contents } = loaderData;
 
   if (isNullish(batchSummary)) {
     return (
@@ -42,6 +47,8 @@ const PayrollBatchPage = ({ loaderData }: Route.ComponentProps) => {
       batchSummary={batchSummary}
       payslipSummaries={payslipSummaries}
       bankRelations={bankRelations}
+      templates={templates}
+      contents={contents}
     />
   );
 };
