@@ -34,6 +34,8 @@ export * from "./services/wage.change";
 export * from "./services/batch-draft.jobs";
 export * from "./services/batch-issue.jobs";
 export * from "./services/batch-pay.jobs";
+export * from "./services/batch-pdf.jobs";
+export * from "./services/batch-pdf.storage";
 export * from "./services/payslips.carry-over";
 export * from "./services/payslip.pay";
 export * from "./services/payslip.reconcile";

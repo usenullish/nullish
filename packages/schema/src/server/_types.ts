@@ -1899,6 +1899,23 @@ interface Api {
       >;
     };
   };
+  BatchesPdf: {
+    Server: {
+      PdfPayslipsResponse: z.input<typeof ApiSchema.BatchesPdf.PdfPayslipsResponseSchema>;
+      PdfPayslipsJobStateResponse: z.input<
+        typeof ApiSchema.BatchesPdf.PdfPayslipsJobStateResponseSchema
+      >;
+    };
+    Client: {
+      GeneratePdfPayslipsBody: z.infer<
+        typeof ApiSchema.BatchesPdf.GeneratePdfPayslipsRequestSchema
+      >;
+      PdfPayslipsResponse: z.infer<typeof ApiSchema.BatchesPdf.PdfPayslipsResponseSchema>;
+      PdfPayslipsJobStateResponse: z.infer<
+        typeof ApiSchema.BatchesPdf.PdfPayslipsJobStateResponseSchema
+      >;
+    };
+  };
   BatchesCarryOver: {
     Server: {
       CarryOverPayslipsResponse: z.input<
