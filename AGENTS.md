@@ -39,17 +39,17 @@ Dependencies flow top to bottom. A package never imports from a package below it
 
 The app is split into modules: core (no prefix), accounting, billing and banking, later payroll and others. A module owns its REST paths, its client routes and its settings.
 
-| Module     | REST and client prefix | Database schema | Covers                                                                   |
-| ---------- | ---------------------- | --------------- | ------------------------------------------------------------------------ |
-| core       | none                   | `core`          | Organizations, members, invitations, general settings and team           |
-| accounting | `/accounting`          | `ledger`        | Accounts, system accounts, periods, journal, reports, VAT                |
-| billing    | `/billing`             | `billing`       | Clients, contacts, invoices, lines, document templates, billing settings |
-| banking    | `/banking`             | `banking`       | Bank relations, statements, movements                                    |
+| Module     | REST and client prefix | Database schema | Covers                                                                             |
+| ---------- | ---------------------- | --------------- | ---------------------------------------------------------------------------------- |
+| core       | none                   | `core`          | Organizations, members, invitations, document templates, general settings and team |
+| accounting | `/accounting`          | `ledger`        | Accounts, system accounts, periods, journal, reports, VAT                          |
+| billing    | `/billing`             | `billing`       | Clients, contacts, invoices, lines, billing settings                               |
+| banking    | `/banking`             | `banking`       | Bank relations, statements, movements                                              |
 
 Two schemas sit outside the modules: `subscription` (plans, products, prices, the subscription of each organization and its references at the payment provider) and `instance` (the limits of the whole instance). The subscription has its own REST paths (`/subscription/…`, `/organizations/{organizationId}/payments/…`, `/organizations/{organizationId}/subscription-summaries`) and client routes (`/orgs/:orgId/subscription/…`). The payment provider calls `/payments/stripe/webhook`.
 
 - REST paths start with the prefix after the organization, e.g. `/organizations/{organizationId}/billing/invoices`. MCP tool names have no prefix.
-- Client routes follow the same prefix, e.g. `/orgs/:orgId/billing/invoices`, and the settings of a module live under it: `/billing/settings`, `/banking/settings`, `/accounting/settings` and `/accounting/vat`. The general `/settings` only holds the organization, the team lives under `/team`.
+- Client routes follow the same prefix, e.g. `/orgs/:orgId/billing/invoices`, and the settings of a module live under it: `/billing/settings`, `/banking/settings`, `/accounting/settings` and `/accounting/vat`. The general `/settings` only holds the organization and the document templates, the team lives under `/team`.
 - The settings tables (VAT, billing settings, bank relations, document templates) are still in `core`.
 
 ## Conventions
