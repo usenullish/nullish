@@ -10,8 +10,7 @@ import { ResourceTest, testCreate, testDelete, testGet, testList, testUpdate } f
 describe("document template contents", () => {
   const context = ResourceTest.init({ resource: TemplateContentsHandlers });
 
-  const childPath = (templateId: string): string =>
-    `/billing/document-templates/${templateId}/contents`;
+  const childPath = (templateId: string): string => `/document-templates/${templateId}/contents`;
 
   const parent = (): Promise<string> => createDocumentTemplate(context.db, context.organizationId);
   const seed = (templateId: string): Promise<string> =>
