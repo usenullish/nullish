@@ -4,7 +4,7 @@ import { SQL as BunSQL } from "bun";
 import { assertNonNullish, type Nullable } from "@usenullish/nullish-common";
 import { envDbUrl } from "@usenullish/nullish-env";
 import { ContactType, DbSchema, DefaultTemplateLanguage } from "@usenullish/nullish-schema/db";
-import { PdfSalaryCertificatesOutput, TriggeredJobKey } from "@usenullish/nullish-schema/jobs";
+import { PdfOutput, TriggeredJobKey } from "@usenullish/nullish-schema/jobs";
 import { JobsSalaryCertificatesPdfService } from "../../../src/payroll/services/salary-certificates-pdf.jobs";
 import { EngineError } from "../../../src/errors";
 import {
@@ -61,7 +61,7 @@ describe("payroll/services/salary-certificates-pdf.jobs", () => {
     employeeIds,
     contactId,
     language: DefaultTemplateLanguage.DE,
-    output: PdfSalaryCertificatesOutput.Joined,
+    output: PdfOutput.Joined,
   });
 
   beforeAll(async () => {

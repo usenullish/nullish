@@ -1,7 +1,7 @@
 import { startTransition, useActionState, useCallback, useId, useRef, useState } from "react";
 import { isNullish, nonNullish, type Nullable, type Option } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
-import { PdfSalaryCertificatesOutput } from "@usenullish/nullish-schema/jobs";
+import { PdfOutput } from "@usenullish/nullish-schema/jobs";
 import { PDF_SALARY_CERTIFICATES_MAX } from "@usenullish/nullish-schema/services";
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { buildUsePdfSalaryCertificatesAction } from "~/context/form/pdf-salary-certificates.form";
@@ -56,9 +56,7 @@ export const PdfSalaryCertificates = ({
   const years = [...new Set(certificateYears)].toSorted((a, b) => b.localeCompare(a));
 
   const [year, setYear] = useState<Nullable<string>>(null);
-  const [output, setOutput] = useState<PdfSalaryCertificatesOutput>(
-    PdfSalaryCertificatesOutput.Joined,
-  );
+  const [output, setOutput] = useState<PdfOutput>(PdfOutput.Joined);
   const [queued, setQueued] = useState<Option<PdfSalaryCertificatesResponse>>(undefined);
   const [jobState, setJobState] = useState<Option<JobState>>(undefined);
 
@@ -68,7 +66,7 @@ export const PdfSalaryCertificates = ({
     .filter(({ certificates }) => certificates.some(({ year }) => `${year}` === selectedYear))
     .map(({ employee: { id } }) => id);
 
-  const outputs = Object.values(PdfSalaryCertificatesOutput).map((value) => ({
+  const outputs = Object.values(PdfOutput).map((value) => ({
     value,
     label: i18n.salary_certificates.output[value],
   }));
@@ -202,8 +200,8 @@ export const PdfSalaryCertificates = ({
                   items={outputs}
                   name="output"
                   value={output}
-                  onValueChange={(value: Nullable<PdfSalaryCertificatesOutput>) =>
-                    startTransition(() => setOutput(value ?? PdfSalaryCertificatesOutput.Joined))
+                  onValueChange={(value: Nullable<PdfOutput>) =>
+                    startTransition(() => setOutput(value ?? PdfOutput.Joined))
                   }
                   required
                 >

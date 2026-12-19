@@ -2,7 +2,7 @@ import * as z from "zod";
 import { JobPayloadSchema } from "./common";
 import { PayPayslipsPayloadSchema } from "./pay-payslips";
 import { createScheduledJobStateSchema } from "../_builders";
-import { PdfPayslipsOutput } from "../_constants";
+import { PdfOutput } from "../_constants";
 import { PdfTemplateSchema } from "./_template";
 
 export const PdfPayslipsPayloadSchema = z.strictObject({
@@ -10,7 +10,7 @@ export const PdfPayslipsPayloadSchema = z.strictObject({
   ...PayPayslipsPayloadSchema.pick({ batchId: true, payslipIds: true }).shape,
   template: PdfTemplateSchema,
   output: z
-    .enum(PdfPayslipsOutput)
+    .enum(PdfOutput)
     .describe("One PDF with every payslip, or one PDF per payslip in a zip"),
 });
 

@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { rm } from "node:fs/promises";
 import { envDataDir, envDbUrl } from "@usenullish/nullish-env";
 import { DefaultTemplateLanguage, DocumentType } from "@usenullish/nullish-schema/db";
-import { type Jobs, PdfPayslipsOutput, StoragePath } from "@usenullish/nullish-schema/jobs";
+import { type Jobs, PdfOutput, StoragePath } from "@usenullish/nullish-schema/jobs";
 import type { Common } from "@usenullish/nullish-schema/primitives";
 import { setupJobQueuesDb } from "../../src/_setup";
 import { PdfPayslipsJob } from "../../src/jobs/pdf-payslips";
@@ -88,7 +88,7 @@ describe("PdfPayslipsJob", () => {
   });
 
   test("writes one PDF with one page per payslip when joined", async () => {
-    const { documentId } = await print({ output: PdfPayslipsOutput.Joined });
+    const { documentId } = await print({ output: PdfOutput.Joined });
 
     const content = await documentFile(`${documentId}.pdf`).text();
 
@@ -98,7 +98,7 @@ describe("PdfPayslipsJob", () => {
   }, 15000);
 
   test("writes an archive with one PDF per payslip when split", async () => {
-    const { documentId } = await print({ output: PdfPayslipsOutput.Split });
+    const { documentId } = await print({ output: PdfOutput.Split });
 
     const archive = new Bun.Archive(await documentFile(`${documentId}.tar.gz`).bytes());
     const files = await archive.files();
@@ -110,7 +110,7 @@ describe("PdfPayslipsJob", () => {
     const [payslipId] = payslipIds;
 
     const { documentId } = await print({
-      output: PdfPayslipsOutput.Split,
+      output: PdfOutput.Split,
       payslipIds: [payslipId],
     });
 
@@ -129,7 +129,7 @@ describe("PdfPayslipsJob", () => {
     });
 
     const { documentId } = await print({
-      output: PdfPayslipsOutput.Joined,
+      output: PdfOutput.Joined,
       template: { type: "custom", id },
     });
 
@@ -148,14 +148,14 @@ describe("PdfPayslipsJob", () => {
     });
 
     await expect(
-      print({ output: PdfPayslipsOutput.Joined, template: { type: "custom", id } }),
+      print({ output: PdfOutput.Joined, template: { type: "custom", id } }),
     ).rejects.toThrow("does not belong to the organization");
   });
 
   test("throws when the template content does not exist", async () => {
     await expect(
       print({
-        output: PdfPayslipsOutput.Joined,
+        output: PdfOutput.Joined,
         template: { type: "custom", id: crypto.randomUUID() },
       }),
     ).rejects.toThrow("Template content");
@@ -163,7 +163,7 @@ describe("PdfPayslipsJob", () => {
 
   test("throws when a payslip does not exist", async () => {
     await expect(
-      print({ output: PdfPayslipsOutput.Joined, payslipIds: [crypto.randomUUID()] }),
+      print({ output: PdfOutput.Joined, payslipIds: [crypto.randomUUID()] }),
     ).rejects.toThrow("Some payslips do not exist in the batch");
   });
 });

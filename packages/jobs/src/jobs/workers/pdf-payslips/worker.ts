@@ -19,7 +19,7 @@ import {
   listPayslipAggregates,
   listPayslipsByIds,
 } from "@usenullish/nullish-queries";
-import { type Jobs, PdfPayslipsOutput } from "@usenullish/nullish-schema/jobs";
+import { type Jobs, PdfOutput } from "@usenullish/nullish-schema/jobs";
 import type { Records } from "@usenullish/nullish-schema/records";
 import { PDF_PAYSLIPS_TEMPLATES, type PayslipTemplateData } from "@usenullish/nullish-templates";
 import { PdfTemplate } from "../_services/pdf-template";
@@ -126,7 +126,7 @@ export class PdfPayslipsWorker {
         a.payslip.startOn.getTime() - b.payslip.startOn.getTime(),
     );
 
-    if (output === PdfPayslipsOutput.Joined) {
+    if (output === PdfOutput.Joined) {
       return [
         toDocument({
           filename: `${batchId}.pdf`,

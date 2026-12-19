@@ -13,7 +13,7 @@ import {
   PayslipContributionPayer,
   PayslipStatus,
 } from "@usenullish/nullish-schema/db";
-import { type Jobs, PdfPayslipsOutput } from "@usenullish/nullish-schema/jobs";
+import { type Jobs, PdfOutput } from "@usenullish/nullish-schema/jobs";
 import { withDbContext } from "../../../../src/_db";
 import { formatTemplateAmount } from "../../../../src/jobs/workers/_utils/format";
 import { PdfPayslipsWorker } from "../../../../src/jobs/workers/pdf-payslips/worker";
@@ -119,7 +119,7 @@ describe("PdfPayslipsWorker", () => {
           userId: TEST_USER_ID,
           batchId,
           template: { type: "default", language: DefaultTemplateLanguage.EN },
-          output: PdfPayslipsOutput.Joined,
+          output: PdfOutput.Joined,
           payslipIds,
           ...rest,
         },
@@ -152,7 +152,7 @@ describe("PdfPayslipsWorker", () => {
 
     const { data } = await prepareDocuments({
       payslipIds: [second.payslipId, first.payslipId],
-      output: PdfPayslipsOutput.Split,
+      output: PdfOutput.Split,
     });
 
     expect(data.map(({ filename }) => filename)).toEqual([
@@ -271,7 +271,7 @@ describe("PdfPayslipsWorker", () => {
 
     const { data } = await prepareDocuments({
       payslipIds: [secondHalfId, firstHalfId],
-      output: PdfPayslipsOutput.Split,
+      output: PdfOutput.Split,
     });
 
     expect(
