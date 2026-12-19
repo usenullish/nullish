@@ -9,7 +9,7 @@ describe("organization document templates", () => {
   const context = ResourceTest.init({ resource: DocumentTemplatesHandlers });
 
   const childPath = (organizationId: string): string =>
-    `/organizations/${organizationId}/billing/document-templates`;
+    `/organizations/${organizationId}/document-templates`;
 
   const seed = (organizationId: string): Promise<string> =>
     createDocumentTemplate(context.db, organizationId);
@@ -22,7 +22,7 @@ describe("organization document templates", () => {
   const item = {
     context,
     schema,
-    rootPath: "/billing/document-templates",
+    rootPath: "/document-templates",
     resourceKey: "template",
     seed,
   };
