@@ -64,7 +64,7 @@ export const GeneratePayslipsMonth = ({
 
   return (
     <GeneratePayslipsStep
-      organizationId={organizationId}
+      closeTo={payslipsPath({ organizationId })}
       title={i18n.payslips.action.create}
       current="payslips"
       withRates={false}

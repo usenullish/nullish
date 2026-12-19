@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { Plus } from "lucide-react";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { BatchStatus, PayslipStatus } from "@usenullish/nullish-schema/db";
 import { useOrganization } from "~/context/contexts/organization.context";
 import { useCanWrite } from "~/context/hooks/memberships.hooks";
+import { MoreActions } from "~/components/core/more-actions";
 import { Pagination } from "~/components/core/pagination";
 import { BatchTotals } from "~/components/payroll/payslips/batch-totals";
 import { usePayslipsSelection } from "~/components/payroll/payslips/_payslips-selection.hooks";
@@ -14,6 +14,7 @@ import { PayPayslips } from "~/components/payroll/payslips/pay/pay-payslips";
 import { PrintPayslips } from "~/components/payroll/payslips/print/print-payslips";
 import { Badge } from "~/ui/components/badge";
 import { Button } from "~/ui/components/button";
+import { DropdownMenuItem } from "~/ui/components/dropdown-menu";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useFormatMonth } from "~/kit/format/date.hooks";
@@ -73,18 +74,6 @@ export const BatchPayslips = ({
     }
   };
 
-  const printButton = (
-    <Button
-      variant="secondary"
-      disabled={payslipSummaries.length === 0}
-      onClick={() =>
-        batch.status === BatchStatus.DRAFT ? setSelectingPrint(true) : setPrintOpen(true)
-      }
-    >
-      {i18n.payslips.action.print}
-    </Button>
-  );
-
   const path = PayrollPath.create({ organizationId: organization.id });
 
   return (
@@ -134,20 +123,25 @@ export const BatchPayslips = ({
                   {i18n.payslips.action.finalize}
                 </Button>
               )}
-              <Button
-                variant="secondary"
-                nativeButton={false}
-                render={<Link to={path.to({ path: `/payslips/${batch.id}/add-missing` })} />}
-              >
-                <Plus />
-                {i18n.payslips.action.add_missing_payslips}
-              </Button>
-              {batchSummary.payslips.drafts > 0 && (
-                <Button variant="secondary" onClick={() => setSelectingCarryOver(true)}>
-                  {i18n.payslips.action.carry_over}
-                </Button>
-              )}
-              {printButton}
+              <MoreActions>
+                <DropdownMenuItem
+                  render={<Link to={path.to({ path: `/payslips/${batch.id}/add-missing` })} />}
+                >
+                  {i18n.payslips.action.add_missing_payslips}
+                </DropdownMenuItem>
+                {batchSummary.payslips.drafts > 0 && (
+                  <DropdownMenuItem onClick={() => setSelectingCarryOver(true)}>
+                    {i18n.payslips.action.carry_over}
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuItem
+                  onClick={() =>
+                    payslipSummaries.length === 0 ? setPrintOpen(true) : setSelectingPrint(true)
+                  }
+                >
+                  {i18n.payslips.action.print}
+                </DropdownMenuItem>
+              </MoreActions>
             </div>
           </WriteGuard>
         )}
@@ -158,7 +152,13 @@ export const BatchPayslips = ({
               {batch.status === BatchStatus.ISSUED && (
                 <Button onClick={() => setPayOpen(true)}>{i18n.payslips.action.pay}</Button>
               )}
-              {printButton}
+              <Button
+                variant="secondary"
+                disabled={payslipSummaries.length === 0}
+                onClick={() => setPrintOpen(true)}
+              >
+                {i18n.payslips.action.print}
+              </Button>
             </div>
           </WriteGuard>
         )}

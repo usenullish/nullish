@@ -102,6 +102,7 @@ export class ClientsPage extends OnboardingStepsPage {
   }
 
   async assertPdfBankRelation({ name }: { name: string }): Promise<void> {
+    await this.click(testIds.invoices.actions);
     await this.click(testIds.invoices.pdf);
 
     await expect(this.page).toHaveURL(/\/billing\/invoices\/[0-9a-f-]{36}\/pdf$/);

@@ -1787,7 +1787,6 @@
     "action": {
       "add": "Ajouter une assurance",
       "discard": "Annuler les changements",
-      "actions": "Actions",
       "insure_in": "Assurer dans…",
       "remove_from": "Retirer de…",
       "clear_selection": "Vider la sélection",
