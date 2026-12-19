@@ -1,6 +1,7 @@
 import { expect, type Locator } from "@playwright/test";
 import { EmployeesPage } from "./employees.page";
 import { testIds } from "../../packages/client/app/kit/tests/test-ids.constants";
+import { ExemptionWaiverType } from "../../packages/schema/src/db/constants/contributions";
 import { TIMEOUT_AVERAGE } from "../_e2e.constants";
 
 const INSURANCES_URL = /\/payroll\/insurances$/;
@@ -79,6 +80,9 @@ export class PayrollInsurancesPage extends EmployeesPage {
     await this.click(testIds.exemptions.add);
 
     await expect(this.page).toHaveURL(/\/exemptions\/new$/);
+
+    await this.click(testIds.exemptions.type);
+    await this.click(`${testIds.exemptions.type}-${ExemptionWaiverType.SMALL_SALARY}`);
 
     await this.click(testIds.exemptions.startYear);
     await this.click(`${testIds.exemptions.startYear}-${startYear}`);

@@ -115,12 +115,16 @@ export const ExemptionWaiverForm = ({
             disabled={waiver !== undefined}
             required
           >
-            <SelectTrigger id={typeId} className="w-full">
+            <SelectTrigger id={typeId} className="w-full" {...testId(testIds.exemptions.type)}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               {types.map(({ value, label }) => (
-                <SelectItem key={value} value={value}>
+                <SelectItem
+                  key={value}
+                  value={value}
+                  {...testId(`${testIds.exemptions.type}-${value}`)}
+                >
                   {label}
                 </SelectItem>
               ))}

@@ -282,6 +282,7 @@ export const testIds = {
   },
   exemptions: {
     add: "link-exemption-add",
+    type: "btn-exemption-type",
     startYear: "btn-exemption-start-year",
     submit: "btn-exemption-submit",
     waiver: "text-exemption-waiver",
