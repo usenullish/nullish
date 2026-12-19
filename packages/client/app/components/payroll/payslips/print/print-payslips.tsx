@@ -99,6 +99,8 @@ export const PrintPayslips = ({
 
   const processing = nonNullish(queued) && isNullish(jobState);
 
+  const empty = payslipIds.length === 0;
+
   const submitRef = useRef<HTMLButtonElement>(null);
 
   const current = processing ? "printing" : nonNullish(jobState) ? "result" : "template";
@@ -118,14 +120,18 @@ export const PrintPayslips = ({
       initialFocus={submitRef}
       steps={steps}
       current={current}
-      empty={false}
+      empty={empty}
       title={i18n.payslips.text.print_selected_title}
-      description={replacePlaceholders(
-        payslipIds.length === 1
-          ? i18n.payslips.text.selected_payslip
-          : i18n.payslips.text.selected_payslips,
-        { "{count}": `${payslipIds.length}` },
-      )}
+      description={
+        empty
+          ? i18n.payslips.text.no_selection_print
+          : replacePlaceholders(
+              payslipIds.length === 1
+                ? i18n.payslips.text.selected_payslip
+                : i18n.payslips.text.selected_payslips,
+              { "{count}": `${payslipIds.length}` },
+            )
+      }
       queued={queued}
       jobState={({ jobId }) => (
         <PrintPayslipsJobState batchId={batch.id} jobId={jobId} onDone={onDone} />
@@ -149,36 +155,40 @@ export const PrintPayslips = ({
             <input key={id} type="hidden" name="payslipIds" value={id} />
           ))}
 
-          <PdfTemplateFields
-            type={DocumentType.PAYSLIP}
-            templates={templates}
-            contents={contents}
-            language={organization.language ?? i18n.lang}
-          />
+          {!empty && (
+            <>
+              <PdfTemplateFields
+                type={DocumentType.PAYSLIP}
+                templates={templates}
+                contents={contents}
+                language={organization.language ?? i18n.lang}
+              />
 
-          <Field>
-            <FieldLabel htmlFor={outputId}>{i18n.payslips.label.output}</FieldLabel>
-            <Select
-              items={outputs}
-              name="output"
-              value={output}
-              onValueChange={(value: Nullable<PdfOutput>) =>
-                startTransition(() => setOutput(value ?? PdfOutput.Joined))
-              }
-              required
-            >
-              <SelectTrigger id={outputId} className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {outputs.map(({ value, label }) => (
-                  <SelectItem key={value} value={value}>
-                    {label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
+              <Field>
+                <FieldLabel htmlFor={outputId}>{i18n.payslips.label.output}</FieldLabel>
+                <Select
+                  items={outputs}
+                  name="output"
+                  value={output}
+                  onValueChange={(value: Nullable<PdfOutput>) =>
+                    startTransition(() => setOutput(value ?? PdfOutput.Joined))
+                  }
+                  required
+                >
+                  <SelectTrigger id={outputId} className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {outputs.map(({ value, label }) => (
+                      <SelectItem key={value} value={value}>
+                        {label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </Field>
+            </>
+          )}
 
           <DialogFooter>
             <DialogClose render={<Button variant="outline" disabled={pending} />}>
@@ -187,7 +197,7 @@ export const PrintPayslips = ({
             <Button
               ref={submitRef}
               type="submit"
-              disabled={pending || payslipIds.length > PDF_PAYSLIPS_MAX}
+              disabled={pending || empty || payslipIds.length > PDF_PAYSLIPS_MAX}
             >
               {pending ? i18n.payslips.state.printing : i18n.payslips.action.print}
             </Button>

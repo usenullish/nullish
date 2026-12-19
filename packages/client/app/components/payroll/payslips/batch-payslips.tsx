@@ -43,9 +43,10 @@ export const BatchPayslips = ({
 
   const [selectingPrint, setSelectingPrint] = useState(false);
 
-  const selectableStatuses = selectingPrint
-    ? Object.values(PayslipStatus)
-    : [batch.status === BatchStatus.DRAFT ? PayslipStatus.DRAFT : PayslipStatus.ISSUED];
+  const selectableStatuses =
+    batch.status === BatchStatus.DRAFT && !selectingPrint
+      ? [PayslipStatus.DRAFT]
+      : Object.values(PayslipStatus);
 
   const { selection, clear, toggle, toggleAll } = usePayslipsSelection({
     payslipSummaries,
@@ -66,11 +67,19 @@ export const BatchPayslips = ({
     setSelectingPrint(false);
   };
 
+  const onPrinted = () => {
+    if (selectingPrint) {
+      endPrint();
+    }
+  };
+
   const printButton = (
     <Button
       variant="secondary"
       disabled={payslipSummaries.length === 0}
-      onClick={() => setSelectingPrint(true)}
+      onClick={() =>
+        batch.status === BatchStatus.DRAFT ? setSelectingPrint(true) : setPrintOpen(true)
+      }
     >
       {i18n.payslips.action.print}
     </Button>
@@ -143,7 +152,7 @@ export const BatchPayslips = ({
           </WriteGuard>
         )}
 
-        {batch.status !== BatchStatus.DRAFT && !selectingPrint && (
+        {batch.status !== BatchStatus.DRAFT && (
           <WriteGuard>
             <div className="flex flex-wrap items-center gap-2">
               {batch.status === BatchStatus.ISSUED && (
@@ -159,10 +168,7 @@ export const BatchPayslips = ({
         payslipSummaries={payslipSummaries}
         selectableStatuses={selectableStatuses}
         selectable={
-          canWrite &&
-          (selectingPrint ||
-            batch.status === BatchStatus.ISSUED ||
-            (batch.status === BatchStatus.DRAFT && selectingCarryOver))
+          canWrite && (batch.status !== BatchStatus.DRAFT || selectingCarryOver || selectingPrint)
         }
         selection={selection}
         onToggle={toggle}
@@ -175,7 +181,9 @@ export const BatchPayslips = ({
 
       <PayPayslips
         batch={batch}
-        payslipSummaries={[...selection.values()]}
+        payslipSummaries={[...selection.values()].filter(
+          ({ payslip }) => payslip.status === PayslipStatus.ISSUED,
+        )}
         bankRelations={bankRelations}
         open={payOpen}
         onOpenChange={setPayOpen}
@@ -197,7 +205,7 @@ export const BatchPayslips = ({
         contents={contents}
         open={printOpen}
         onOpenChange={setPrintOpen}
-        onPrinted={endPrint}
+        onPrinted={onPrinted}
       />
     </div>
   );
