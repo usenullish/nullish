@@ -209,6 +209,7 @@
     "employees": "Employees",
     "insurances": "Insurances",
     "payslips": "Payslips",
+    "salary_declaration": "Salary declaration",
     "contacts": "Contacts"
   },
   "greeting": {
@@ -2052,6 +2053,21 @@
     "output": {
       "joined": "One PDF for everyone",
       "split": "One PDF per person"
+    }
+  },
+  "salary_declaration": {
+    "text": {
+      "empty": "No payslips issued this year."
+    },
+    "label": {
+      "year": "Year",
+      "start_on": "From",
+      "end_on": "Until",
+      "salary": "AHV salary",
+      "social_security": "Subject to AHV/IV/EO",
+      "unemployment_insurance": "Subject to ALV1",
+      "unemployment_insurance_above_max": "Subject to ALV2",
+      "family_allowance": "Subject to FAK"
     }
   }
 }

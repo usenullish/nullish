@@ -209,6 +209,7 @@
     "employees": "Collaboratori",
     "insurances": "Assicurazioni",
     "payslips": "Buste paga",
+    "salary_declaration": "Dichiarazione dei salari",
     "contacts": "Contatti"
   },
   "greeting": {
@@ -2052,6 +2053,21 @@
     "output": {
       "joined": "Un PDF per tutti",
       "split": "Un PDF per persona"
+    }
+  },
+  "salary_declaration": {
+    "text": {
+      "empty": "Nessuna busta paga emessa quest'anno."
+    },
+    "label": {
+      "year": "Anno",
+      "start_on": "Dal",
+      "end_on": "Al",
+      "salary": "Salario AVS",
+      "social_security": "Soggetto ad AVS/AI/IPG",
+      "unemployment_insurance": "Soggetto ad AD1",
+      "unemployment_insurance_above_max": "Soggetto ad AD2",
+      "family_allowance": "Soggetto a CAF"
     }
   }
 }

@@ -209,6 +209,7 @@
     "employees": "Collaborateurs",
     "insurances": "Assurances",
     "payslips": "Décomptes de salaire",
+    "salary_declaration": "Déclaration des salaires",
     "contacts": "Contacts"
   },
   "greeting": {
@@ -2052,6 +2053,21 @@
     "output": {
       "joined": "Un PDF pour tout le monde",
       "split": "Un PDF par personne"
+    }
+  },
+  "salary_declaration": {
+    "text": {
+      "empty": "Aucun décompte de salaire émis cette année."
+    },
+    "label": {
+      "year": "Année",
+      "start_on": "Du",
+      "end_on": "Au",
+      "salary": "Salaire AVS",
+      "social_security": "Soumis à l'AVS/AI/APG",
+      "unemployment_insurance": "Soumis à l'AC1",
+      "unemployment_insurance_above_max": "Soumis à l'AC2",
+      "family_allowance": "Soumis à la CAF"
     }
   }
 }

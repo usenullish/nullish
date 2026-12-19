@@ -196,6 +196,7 @@ const I18nNavigationSchema = z.strictObject({
   employees: z.string(),
   insurances: z.string(),
   payslips: z.string(),
+  salary_declaration: z.string(),
   contacts: z.string(),
 });
 
@@ -1807,6 +1808,20 @@ const I18nSalary_certificatesSchema = z.strictObject({
   output: z.strictObject({ joined: z.string(), split: z.string() }),
 });
 
+const I18nSalary_declarationSchema = z.strictObject({
+  text: z.strictObject({ empty: z.string() }),
+  label: z.strictObject({
+    year: z.string(),
+    start_on: z.string(),
+    end_on: z.string(),
+    salary: z.string(),
+    social_security: z.string(),
+    unemployment_insurance: z.string(),
+    unemployment_insurance_above_max: z.string(),
+    family_allowance: z.string(),
+  }),
+});
+
 export const I18nSchema = z.strictObject({
   core: I18nCoreSchema,
   auth: I18nAuthSchema,
@@ -1855,6 +1870,7 @@ export const I18nSchema = z.strictObject({
   payslip_contributions: I18nPayslip_contributionsSchema,
   payslips: I18nPayslipsSchema,
   salary_certificates: I18nSalary_certificatesSchema,
+  salary_declaration: I18nSalary_declarationSchema,
 });
 
 export type I18n = z.infer<typeof I18nSchema>;
