@@ -28,6 +28,7 @@ import { McpToolsBatches } from "./_batches";
 import { McpToolsBatchesDrafts } from "./_batches-drafts";
 import { McpToolsBatchesIssue } from "./_batches-issue";
 import { McpToolsBatchesPay } from "./_batches-pay";
+import { McpToolsBatchesPdf } from "./_batches-pdf";
 import { McpToolsBatchesCarryOver } from "./_batches-carry-over";
 import { McpToolsSalaryCertificatesIssue } from "./_salary-certificates-issue";
 import { McpToolsSalaryCertificatesPdf } from "./_salary-certificates-pdf";
@@ -137,6 +138,7 @@ export class McpHandler {
       McpToolsBatchesDrafts.create({ server, args: { ...args, jobs }, readOnly }),
       McpToolsBatchesIssue.create({ server, args: { ...args, jobs }, readOnly }),
       McpToolsBatchesPay.create({ server, args: { ...args, jobs }, readOnly }),
+      McpToolsBatchesPdf.create({ server, args: { ...args, jobs }, readOnly }),
       McpToolsBatchesCarryOver.create({ server, args, readOnly }),
       McpToolsSalaryCertificatesIssue.create({ server, args: { ...args, jobs }, readOnly }),
       McpToolsSalaryCertificatesPdf.create({ server, args: { ...args, jobs }, readOnly }),

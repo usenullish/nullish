@@ -181,6 +181,8 @@ const EXPECTED_TOOLS = [
   "get_issue_payslips_job",
   "pay_payslips",
   "get_pay_payslips_job",
+  "generate_payslips_pdf",
+  "get_payslips_pdf_job",
   "carry_over_payslips",
   "issue_salary_certificates",
   "get_issue_salary_certificates_job",
