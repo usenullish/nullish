@@ -165,6 +165,7 @@ export const NAVIGATION: NavigationGroup[] = [
         path: "/payroll/settings/contributions",
         match: "/payroll/settings",
       },
+      { title: "document_templates", path: "/settings/document-templates" },
     ],
   },
   SUBSCRIPTION_NAVIGATION_GROUP,
@@ -183,7 +184,6 @@ export const SUBSCRIPTION_TABS: NavigationItem[] = [
 
 export const BILLING_TABS: NavigationItem[] = [
   { title: "settings", path: "/billing/settings/general" },
-  { title: "document_templates", path: "/billing/settings/document-templates" },
 ];
 
 export const ACCOUNTING_TABS: NavigationItem[] = [

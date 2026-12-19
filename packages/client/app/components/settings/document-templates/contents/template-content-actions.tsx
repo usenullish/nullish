@@ -5,7 +5,7 @@ import { DropdownMenuItem } from "~/ui/components/dropdown-menu";
 import { RecordActions } from "~/components/core/record-actions";
 import { DeleteTemplateContent } from "~/components/settings/document-templates/contents/delete-template-content";
 import { useOrganization } from "~/context/contexts/organization.context";
-import { BillingPath } from "~/navigation";
+import { OrganizationPath } from "~/navigation";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
 
@@ -29,7 +29,7 @@ export const TemplateContentActions = ({
             <DropdownMenuItem
               render={
                 <Link
-                  to={BillingPath.create({
+                  to={OrganizationPath.create({
                     organizationId: organization.id,
                   }).toSettings({
                     path: `/document-templates/${templateId}/contents/${content.id}/edit`,

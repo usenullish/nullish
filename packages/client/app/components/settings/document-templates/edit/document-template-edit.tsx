@@ -7,7 +7,7 @@ import { buildUseDocumentTemplateEditAction } from "~/context/form/document-temp
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
 import { useActionWithNotifyError } from "~/kit/data/form.hooks";
-import { BillingPath } from "~/navigation";
+import { OrganizationPath } from "~/navigation";
 
 export const DocumentTemplateEdit = ({
   template,
@@ -44,7 +44,7 @@ export const DocumentTemplateEdit = ({
   if (state.name === "ready") {
     return (
       <Navigate
-        to={BillingPath.create({ organizationId }).toSettings({
+        to={OrganizationPath.create({ organizationId }).toSettings({
           path: `/document-templates/${template.id}`,
         })}
       />

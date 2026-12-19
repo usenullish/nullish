@@ -4,7 +4,7 @@ import { useOrganization } from "~/context/contexts/organization.context";
 import { FilterSelect, ListFilters } from "~/components/core/list-filters";
 import { Button } from "~/ui/components/button";
 import { DocumentType } from "@usenullish/nullish-schema/db";
-import { BillingPath } from "~/navigation";
+import { OrganizationPath } from "~/navigation";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
 
@@ -30,7 +30,7 @@ export const DocumentTemplatesToolbar = () => {
           nativeButton={false}
           render={
             <Link
-              to={BillingPath.create({
+              to={OrganizationPath.create({
                 organizationId: organization.id,
               }).toSettings({ path: "/document-templates/new" })}
             />
