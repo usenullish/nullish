@@ -1913,7 +1913,8 @@
       "print_failed": "The payslip could not be printed",
       "printed_selected": "All done, the payslips are ready",
       "print_selected_failed": "The payslips could not be printed",
-      "printing_selected": "Printing the payslips…"
+      "printing_selected": "Printing the payslips…",
+      "no_selection_print": "No payslip selected to print."
     },
     "action": {
       "create": "Generate payslips",
