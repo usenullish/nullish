@@ -5,7 +5,7 @@ import type { ScheduledJobState, TriggerJobs } from "./_trigger";
 interface Jobs {
   PdfInvoices: {
     Payload: z.infer<typeof JobsSchema.PdfInvoicesSchema.PdfInvoicePayloadSchema>;
-    Template: z.infer<typeof JobsSchema.PdfInvoicesSchema.PdfInvoiceTemplateSchema>;
+    Template: z.infer<typeof JobsSchema.TemplateSchema.PdfTemplateSchema>;
     Result: z.infer<typeof JobsSchema.PdfInvoicesSchema.PdfInvoiceResultSchema>;
     State: z.infer<typeof JobsSchema.PdfInvoicesSchema.PdfInvoiceJobStateSchema>;
   };
