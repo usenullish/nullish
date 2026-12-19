@@ -25,25 +25,22 @@ export class ApiTemplateContents extends AppApi {
   } & ApiDocumentTemplatesWritableArgs): Promise<
     Api["TemplateContents"]["Client"]["CreateTemplateContentResponse"]
   > => {
-    const response = await fetch(
-      `${this.apiUrl}/billing/document-templates/${templateId}/contents`,
-      {
-        method: "POST",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: encodeJsonBody({
-          schema: ApiSchema.TemplateContents.CreateTemplateContentRequestSchema,
-          body,
-        }),
+    const response = await fetch(`${this.apiUrl}/document-templates/${templateId}/contents`, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
       },
-    );
+      body: encodeJsonBody({
+        schema: ApiSchema.TemplateContents.CreateTemplateContentRequestSchema,
+        body,
+      }),
+    });
 
     if (!response.ok) {
       return await this.throwError({
         response,
-        message: `Cannot post /billing/document-templates/${templateId}/contents`,
+        message: `Cannot post /document-templates/${templateId}/contents`,
       });
     }
 

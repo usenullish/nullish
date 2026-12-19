@@ -1,4 +1,4 @@
-import type { Route } from "./+types/orgs.$org-id.billing.settings.document-templates._index";
+import type { Route } from "./+types/orgs.$org-id.settings.document-templates._index";
 import { DocumentTemplatesServer } from "~/context/server/document-templates.server";
 import { Pagination } from "~/components/core/pagination";
 import { DocumentTemplatesTable } from "~/components/settings/document-templates/list/document-templates-table";

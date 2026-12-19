@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { Button } from "~/ui/components/button";
 import { useOrganization } from "~/context/contexts/organization.context";
-import { BillingPath } from "~/navigation";
+import { OrganizationPath } from "~/navigation";
 import { DeleteDocumentTemplate } from "~/components/settings/document-templates/delete/delete-document-template";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
@@ -34,7 +34,7 @@ export const DocumentTemplateDetails = ({
               nativeButton={false}
               render={
                 <Link
-                  to={BillingPath.create({
+                  to={OrganizationPath.create({
                     organizationId: organization.id,
                   }).toSettings({ path: `/document-templates/${template.id}/edit` })}
                 />
@@ -55,7 +55,7 @@ export const DocumentTemplateDetails = ({
           onOpenChange={setDeleteOpen}
           onDeleted={async () => {
             await navigate(
-              BillingPath.create({ organizationId: organization.id }).toSettings({
+              OrganizationPath.create({ organizationId: organization.id }).toSettings({
                 path: "/document-templates",
               }),
             );

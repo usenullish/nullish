@@ -21,7 +21,7 @@ export class ApiDocumentTemplatesSsr extends ApiSsr {
   }: ApiDocumentTemplatesGetByIdArgs): Promise<
     Api["DocumentTemplates"]["Client"]["GetDocumentTemplateResponse"]
   > => {
-    const response = await fetch(`${this.apiUrl}/billing/document-templates/${id}`, {
+    const response = await fetch(`${this.apiUrl}/document-templates/${id}`, {
       headers: {
         ...this.cookieHeader(),
       },
@@ -30,7 +30,7 @@ export class ApiDocumentTemplatesSsr extends ApiSsr {
     if (!response.ok) {
       return await this.throwError({
         response,
-        message: `Cannot get /billing/document-templates/${id}`,
+        message: `Cannot get /document-templates/${id}`,
       });
     }
 
@@ -48,7 +48,7 @@ export class ApiDocumentTemplatesSsr extends ApiSsr {
     Api["DocumentTemplates"]["Client"]["GetDocumentTemplatesResponse"]
   > => {
     const response = await fetch(
-      `${this.apiUrl}/organizations/${orgId}/billing/document-templates?${this.listSearchParams({ query, filters: { values: filters, schema: ApiSchema.DocumentTemplates.GetDocumentTemplatesFiltersQuerySchema } })}`,
+      `${this.apiUrl}/organizations/${orgId}/document-templates?${this.listSearchParams({ query, filters: { values: filters, schema: ApiSchema.DocumentTemplates.GetDocumentTemplatesFiltersQuerySchema } })}`,
       {
         headers: {
           ...this.cookieHeader(),
@@ -59,7 +59,7 @@ export class ApiDocumentTemplatesSsr extends ApiSsr {
     if (!response.ok) {
       return await this.throwError({
         response,
-        message: `Cannot get /organizations/${orgId}/billing/document-templates`,
+        message: `Cannot get /organizations/${orgId}/document-templates`,
       });
     }
 

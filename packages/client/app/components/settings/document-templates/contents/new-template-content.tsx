@@ -8,7 +8,7 @@ import type { ApiDocumentTemplatesWritableArgs } from "~/lib/api/_document-templ
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
 import { useActionWithNotifyError } from "~/kit/data/form.hooks";
-import { BillingPath } from "~/navigation";
+import { OrganizationPath } from "~/navigation";
 
 export const NewTemplateContent = ({
   templateId,
@@ -42,7 +42,7 @@ export const NewTemplateContent = ({
   if (state.name === "ready") {
     return (
       <Navigate
-        to={BillingPath.create({ organizationId }).toSettings({
+        to={OrganizationPath.create({ organizationId }).toSettings({
           path: `/document-templates/${templateId}`,
         })}
       />

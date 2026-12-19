@@ -1687,6 +1687,7 @@ const I18nPayslipsSchema = z.strictObject({
     printed_selected: z.string(),
     print_selected_failed: z.string(),
     printing_selected: z.string(),
+    no_selection_print: z.string(),
   }),
   action: z.strictObject({
     create: z.string(),

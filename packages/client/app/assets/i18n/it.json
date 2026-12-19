@@ -1915,7 +1915,8 @@
       "print_failed": "Non è stato possibile stampare la busta paga",
       "printed_selected": "Fatto, le buste paga sono pronte",
       "print_selected_failed": "Non è stato possibile stampare le buste paga",
-      "printing_selected": "Stampa delle buste paga…"
+      "printing_selected": "Stampa delle buste paga…",
+      "no_selection_print": "Nessuna busta paga selezionata da stampare."
     },
     "action": {
       "create": "Genera le buste paga",

@@ -1915,7 +1915,8 @@
       "print_failed": "Le décompte de salaire n'a pas pu être imprimé",
       "printed_selected": "C'est fait, les décomptes de salaire sont prêts",
       "print_selected_failed": "Les décomptes de salaire n'ont pas pu être imprimés",
-      "printing_selected": "Impression des décomptes de salaire…"
+      "printing_selected": "Impression des décomptes de salaire…",
+      "no_selection_print": "Aucun décompte sélectionné à imprimer."
     },
     "action": {
       "create": "Générer les décomptes de salaire",

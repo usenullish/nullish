@@ -30,12 +30,12 @@ const route = {
 
 const childRoute = {
   ...route,
-  path: "/organizations/{parentId}/billing/document-templates",
+  path: "/organizations/{parentId}/document-templates",
 } as const;
 
 const rootRoute = {
   ...route,
-  path: "/billing/document-templates",
+  path: "/document-templates",
 } as const;
 
 const listRoute = defineListRoute({
