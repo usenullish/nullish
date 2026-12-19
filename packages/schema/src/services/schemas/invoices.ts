@@ -31,7 +31,7 @@ export const UncollectibleInvoiceArgsSchema = z.strictObject({
 });
 
 export const GeneratePdfInvoiceArgsSchema = z.strictObject({
-  template: JobsSchema.PdfInvoicesSchema.PdfInvoiceTemplateSchema,
+  template: JobsSchema.TemplateSchema.PdfTemplateSchema,
   bankRelationId: RecordsSchema.Core.BankSchema.SelectBankRelationsSchema.shape.id
     .nullish()
     .describe("The bank relation printed on the document, one of the organization of the invoice"),
