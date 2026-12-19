@@ -1,19 +1,12 @@
-import { useActionState, useState } from "react";
-import { toLocalDateString } from "@usenullish/nullish-common";
+import { useActionState } from "react";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { useNavigateBack } from "~/kit/router/navigate-back.hooks";
-import { Button } from "~/ui/components/button";
-import { Field, FieldGroup } from "~/ui/components/field";
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { buildUseIndividualContributionAmountEditAction } from "~/context/form/individual-contribution-amount-edit.form";
-import {
-  IndividualContributionAmountDatesFields,
-  IndividualContributionAmountFields,
-} from "~/components/payroll/employees/insurances/individual-contribution-amount-fields";
+import { IndividualContributionAmountForm } from "~/components/payroll/employees/insurances/individual-contribution-amount-form";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
 import { useActionWithNotifyError } from "~/kit/data/form.hooks";
-import { buildFormSubmit } from "~/kit/utils/form.utils";
 
 export const IndividualContributionAmountEdit = ({
   amount,
@@ -27,10 +20,6 @@ export const IndividualContributionAmountEdit = ({
   const navigateBack = useNavigateBack();
 
   const editAction = buildUseIndividualContributionAmountEditAction({ amount });
-
-  const [startOn, setStartOn] = useState(toLocalDateString(amount.startOn));
-
-  const newPeriod = startOn > toLocalDateString(amount.startOn);
 
   const editWithToastAction = useActionWithNotifyError({
     action: async (prevState, formData) => {
@@ -53,26 +42,15 @@ export const IndividualContributionAmountEdit = ({
   );
 
   return (
-    <form onSubmit={buildFormSubmit({ onAction })} className="mx-auto w-full max-w-2xl py-10">
-      <input type="hidden" name="version" value={amount.version} />
-
-      <FieldGroup>
-        <h1 className="text-xs font-medium">{i18n.insurances.text.edit_title}</h1>
-
-        <IndividualContributionAmountFields amount={amount} payerAndCodeDisabled={newPeriod} />
-
-        <IndividualContributionAmountDatesFields
-          amount={amount}
-          onStartOnChange={setStartOn}
-          endOnDisabled={newPeriod}
-        />
-
-        <Field>
-          <Button type="submit" disabled={pending}>
-            {pending ? i18n.core.state.saving : i18n.core.action.save}
-          </Button>
-        </Field>
-      </FieldGroup>
-    </form>
+    <IndividualContributionAmountForm
+      onAction={onAction}
+      pending={pending}
+      amount={amount}
+      texts={{
+        title: i18n.insurances.text.edit_title,
+        submit: i18n.core.action.save,
+        submitting: i18n.core.state.saving,
+      }}
+    />
   );
 };

@@ -1780,7 +1780,8 @@
       "remove_title": "Rimuovi un'assicurazione",
       "remove_description": "L'assicurazione non si applica più alle persone selezionate.",
       "no_selection": "Nessun dipendente selezionato.",
-      "no_contribution_rate": "Prima di assicurare qualcuno: quali assicurazioni hai stipulato?"
+      "no_contribution_rate": "Prima di assicurare qualcuno: quali assicurazioni hai stipulato?",
+      "none_left": "Tutte le assicurazioni sono già state aggiunte."
     },
     "action": {
       "add": "Aggiungi un'assicurazione",
@@ -1790,7 +1791,8 @@
       "remove_from": "Rimuovi da…",
       "clear_selection": "Annulla selezione",
       "remove": "Rimuovi",
-      "set_up_contributions": "Configura i contributi"
+      "set_up_contributions": "Configura i contributi",
+      "add_amount": "Aggiungi un importo LPP"
     },
     "state": {
       "adding": "Aggiunta…",

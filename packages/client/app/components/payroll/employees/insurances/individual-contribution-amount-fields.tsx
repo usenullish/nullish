@@ -28,10 +28,10 @@ type IndividualContributionAmount =
 
 export const IndividualContributionAmountFields = ({
   amount,
-  payerAndCodeDisabled = false,
+  payerDisabled = false,
 }: {
   amount?: IndividualContributionAmount;
-  payerAndCodeDisabled?: boolean;
+  payerDisabled?: boolean;
 }) => {
   const { i18n } = useI18n();
   const accountingSettings = useAccountingSettings();
@@ -62,41 +62,29 @@ export const IndividualContributionAmountFields = ({
       />
       {!isNullish(decimals) && <input type="hidden" name="decimals" value={decimals} />}
 
-      <div className="grid grid-cols-2 gap-4">
-        <Field>
-          <FieldLabel htmlFor={fieldId("payer")}>
-            {i18n.contributions.label.payer} <span aria-hidden="true">*</span>
-          </FieldLabel>
-          <Select
-            items={payers}
-            name="payer"
-            defaultValue={amount?.payer ?? ContributionPayer.EMPLOYEE_AND_EMPLOYER}
-            disabled={payerAndCodeDisabled}
-            required
-          >
-            <SelectTrigger id={fieldId("payer")} className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {payers.map(({ value, label }) => (
-                <SelectItem key={value} value={value}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
-
-        <Field>
-          <FieldLabel htmlFor={fieldId("code")}>{i18n.insurances.label.code}</FieldLabel>
-          <Input
-            id={fieldId("code")}
-            name="code"
-            defaultValue={amount?.code ?? undefined}
-            disabled={payerAndCodeDisabled}
-          />
-        </Field>
-      </div>
+      <Field>
+        <FieldLabel htmlFor={fieldId("payer")}>
+          {i18n.contributions.label.payer} <span aria-hidden="true">*</span>
+        </FieldLabel>
+        <Select
+          items={payers}
+          name="payer"
+          defaultValue={amount?.payer ?? ContributionPayer.EMPLOYEE_AND_EMPLOYER}
+          disabled={payerDisabled}
+          required
+        >
+          <SelectTrigger id={fieldId("payer")} className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {payers.map(({ value, label }) => (
+              <SelectItem key={value} value={value}>
+                {label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </Field>
 
       <div className="grid grid-cols-2 gap-4">
         <Field>
@@ -198,5 +186,23 @@ export const IndividualContributionAmountDatesFields = ({
         />
       </Field>
     </div>
+  );
+};
+
+export const IndividualContributionAmountCodeField = ({
+  amount,
+  disabled = false,
+}: {
+  amount?: Pick<IndividualContributionAmount, "code">;
+  disabled?: boolean;
+}) => {
+  const { i18n } = useI18n();
+  const id = useId();
+
+  return (
+    <Field>
+      <FieldLabel htmlFor={id}>{i18n.insurances.label.code}</FieldLabel>
+      <Input id={id} name="code" defaultValue={amount?.code ?? undefined} disabled={disabled} />
+    </Field>
   );
 };

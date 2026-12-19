@@ -1780,7 +1780,8 @@
       "remove_title": "Versicherung entfernen",
       "remove_description": "Die Versicherung gilt nicht mehr für die ausgewählten Personen.",
       "no_selection": "Keine Mitarbeitenden ausgewählt.",
-      "no_contribution_rate": "Bevor jemand versichert wird: Welche Versicherungen hast du abgeschlossen?"
+      "no_contribution_rate": "Bevor jemand versichert wird: Welche Versicherungen hast du abgeschlossen?",
+      "none_left": "Alle Versicherungen sind bereits hinzugefügt."
     },
     "action": {
       "add": "Versicherung hinzufügen",
@@ -1790,7 +1791,8 @@
       "remove_from": "Entfernen aus…",
       "clear_selection": "Auswahl aufheben",
       "remove": "Entfernen",
-      "set_up_contributions": "Beiträge einrichten"
+      "set_up_contributions": "Beiträge einrichten",
+      "add_amount": "BVG-Betrag hinzufügen"
     },
     "state": {
       "adding": "Wird hinzugefügt…",

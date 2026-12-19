@@ -1,7 +1,7 @@
-import { useActionState, useId, useState } from "react";
+import { useActionState, useId } from "react";
 import type { To } from "react-router";
+import type { Api } from "@usenullish/nullish-schema/server";
 import { useNavigateBack } from "~/kit/router/navigate-back.hooks";
-import type { Nullable } from "@usenullish/nullish-common";
 import { Button } from "~/ui/components/button";
 import { Field, FieldGroup, FieldLabel } from "~/ui/components/field";
 import {
@@ -12,16 +12,12 @@ import {
   SelectValue,
 } from "~/ui/components/select";
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
+import { buildUseNewInsuranceAction, INSURANCE_PARAM } from "~/context/form/new-insurance.form";
 import {
-  buildUseNewInsuranceAction,
-  INSURANCE_PARAM,
-  type Insurance,
-  PENSION_INSURANCE,
-} from "~/context/form/new-insurance.form";
-import {
-  IndividualContributionAmountDatesFields,
-  IndividualContributionAmountFields,
-} from "~/components/payroll/employees/insurances/individual-contribution-amount-fields";
+  availableInsurances,
+  insurancesFromRates,
+} from "~/components/payroll/employees/insurances/_insurances";
+import { NoInsurances } from "~/components/payroll/employees/insurances/no-insurances";
 import { useInsuranceLabel } from "~/components/payroll/employees/insurances/_insurance-label.hooks";
 import type { ApiWithEmploymentIdArgs } from "~/lib/api/_employees";
 import { useI18n } from "~/kit/i18n/i18n.context";
@@ -30,12 +26,12 @@ import { buildFormSubmit } from "~/kit/utils/form.utils";
 
 export const NewInsurance = ({
   employmentId,
-  insurances,
-  preselected,
+  rates,
+  contributions,
   fallback,
 }: ApiWithEmploymentIdArgs & {
-  insurances: Insurance[];
-  preselected: Nullable<string>;
+  rates: Api["ContributionRateSummaries"]["Client"]["ContributionRateSummary"][];
+  contributions: Api["EmploymentContributions"]["Client"]["EmploymentContribution"][];
   fallback: To;
 }) => {
   const { i18n } = useI18n();
@@ -43,17 +39,13 @@ export const NewInsurance = ({
   const navigateBack = useNavigateBack();
   const id = useId();
 
-  const options = [
-    ...insurances.map((insurance) => ({
-      value: insurance.key,
-      label: insuranceLabel(insurance),
-    })),
-    { value: PENSION_INSURANCE, label: i18n.lexicon.payroll.contributions.occupational_pension },
-  ];
+  const allInsurances = insurancesFromRates(rates);
+  const insurances = availableInsurances({ insurances: allInsurances, contributions });
 
-  const [selected, setSelected] = useState<Nullable<string>>(() =>
-    options.some(({ value }) => value === preselected) ? preselected : null,
-  );
+  const options = insurances.map((insurance) => ({
+    value: insurance.key,
+    label: insuranceLabel(insurance),
+  }));
 
   const newAction = buildUseNewInsuranceAction({ employmentId, insurances });
 
@@ -72,6 +64,20 @@ export const NewInsurance = ({
 
   const [, onAction, pending] = useActionState<FormState, FormData>(createAction, INIT_FORM_STATE);
 
+  if (insurances.length === 0) {
+    return (
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-5 py-10">
+        <h1 className="text-xs font-medium">{i18n.insurances.action.add}</h1>
+
+        {allInsurances.length === 0 ? (
+          <NoInsurances />
+        ) : (
+          <p className="text-xs text-muted-foreground">{i18n.insurances.text.none_left}</p>
+        )}
+      </div>
+    );
+  }
+
   return (
     <form onSubmit={buildFormSubmit({ onAction })} className="mx-auto w-full max-w-2xl py-10">
       <FieldGroup>
@@ -81,13 +87,7 @@ export const NewInsurance = ({
           <FieldLabel htmlFor={id}>
             {i18n.insurances.label.insurance} <span aria-hidden="true">*</span>
           </FieldLabel>
-          <Select
-            items={options}
-            name={INSURANCE_PARAM}
-            value={selected}
-            onValueChange={(value: Nullable<string>) => setSelected(value)}
-            required
-          >
+          <Select items={options} name={INSURANCE_PARAM} required>
             <SelectTrigger id={id} className="w-full">
               <SelectValue placeholder={i18n.insurances.label.choose} />
             </SelectTrigger>
@@ -100,14 +100,6 @@ export const NewInsurance = ({
             </SelectContent>
           </Select>
         </Field>
-
-        {selected === PENSION_INSURANCE && (
-          <>
-            <IndividualContributionAmountFields />
-
-            <IndividualContributionAmountDatesFields />
-          </>
-        )}
 
         <Field>
           <Button type="submit" disabled={pending}>

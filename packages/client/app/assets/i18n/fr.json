@@ -1780,7 +1780,8 @@
       "remove_title": "Retirer une assurance",
       "remove_description": "L'assurance ne s'applique plus aux personnes sélectionnées.",
       "no_selection": "Aucun·e employé·e sélectionné·e.",
-      "no_contribution_rate": "Avant d'assurer qui que ce soit : quelles assurances as-tu conclues ?"
+      "no_contribution_rate": "Avant d'assurer qui que ce soit : quelles assurances as-tu conclues ?",
+      "none_left": "Toutes les assurances sont déjà ajoutées."
     },
     "action": {
       "add": "Ajouter une assurance",
@@ -1790,7 +1791,8 @@
       "remove_from": "Retirer de…",
       "clear_selection": "Vider la sélection",
       "remove": "Retirer",
-      "set_up_contributions": "Configurer les cotisations"
+      "set_up_contributions": "Configurer les cotisations",
+      "add_amount": "Ajouter un montant LPP"
     },
     "state": {
       "adding": "Ajout…",
