@@ -3,8 +3,8 @@
 --
 -- Nothing is ever subtracted: an issued payslip cannot be changed, deleted or issued again.
 --
--- The employee and the employer have a row each with the same base: the base counts once, their
--- amounts are added together.
+-- The employee and the employer have a row each with the same base, at the same rate or each at their
+-- own: the base counts once, their amounts are added together.
 --
 -- ⚠️ SECURITY DEFINER: this function runs with full database rights, not the user's, because
 -- users can only read payroll.employment_aggregates.
@@ -37,8 +37,8 @@ BEGIN
     NEW.end_on >= date_trunc('month', v_retires_on) + interval '1 month',
     contributions.contribution::payroll.employment_aggregate_contribution,
     contributions.code,
-    sum(round(contributions.base * NEW.exchange_rate * power(10::numeric, bc.decimals - c.decimals))),
-    sum(round(contributions.amount * NEW.exchange_rate * power(10::numeric, bc.decimals - c.decimals)))
+    round(contributions.base * NEW.exchange_rate * power(10::numeric, bc.decimals - c.decimals)),
+    round(contributions.amount * NEW.exchange_rate * power(10::numeric, bc.decimals - c.decimals))
   FROM (
     SELECT
       r.contribution::text AS contribution,
@@ -48,7 +48,7 @@ BEGIN
     FROM payroll.statutory_contributions s
     JOIN payroll.statutory_contribution_rates r ON r.id = s.statutory_contribution_rate_id
     WHERE s.payslip_id = NEW.id
-    GROUP BY r.id
+    GROUP BY r.contribution
     UNION ALL
     SELECT
       r.contribution::text AS contribution,
@@ -58,12 +58,11 @@ BEGIN
     FROM payroll.organization_contributions o
     JOIN payroll.organization_contribution_rates r ON r.id = o.organization_contribution_rate_id
     WHERE o.payslip_id = NEW.id
-    GROUP BY r.id
+    GROUP BY r.contribution, r.code
   ) AS contributions
   JOIN core.accounting_settings a ON a.organization_id = NEW.organization_id
   JOIN core.currencies bc ON bc.code = a.base_currency
   JOIN core.currencies c ON c.code = NEW.currency
-  GROUP BY contributions.contribution, contributions.code
   ON CONFLICT (employment_id, year, after_retirement, contribution, code)
   DO UPDATE SET
     base = aggregates.base + EXCLUDED.base,
