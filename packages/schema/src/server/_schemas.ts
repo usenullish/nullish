@@ -102,6 +102,7 @@ import * as OnboardingSchema from "./api/organizations+reports+onboarding";
 import * as IncomeStatementView from "./api/organizations+reports+income-statement";
 import * as VatReportsSchema from "./api/organizations+reports+vat";
 import * as SalaryDeclarationSchema from "./api/organizations+reports+salary-declaration";
+import * as InsuranceDeclarationSchema from "./api/organizations+reports+insurance-declaration";
 import * as ChatSchema from "./api/chat";
 import * as ConversationsSchema from "./api/chat+conversations";
 import * as MessagesSchema from "./api/chat+conversations+messages";
@@ -221,6 +222,7 @@ const ApiSchema = {
   IncomeStatement: IncomeStatementView,
   VatReports: VatReportsSchema,
   SalaryDeclaration: SalaryDeclarationSchema,
+  InsuranceDeclaration: InsuranceDeclarationSchema,
   Chat: ChatSchema,
   Conversations: ConversationsSchema,
   Messages: MessagesSchema,

@@ -210,7 +210,8 @@
     "insurances": "Insurances",
     "payslips": "Payslips",
     "salary_declaration": "Salary declaration",
-    "contacts": "Contacts"
+    "contacts": "Contacts",
+    "salary": "Salary"
   },
   "greeting": {
     "morning": "Good morning, {name}",
@@ -1787,7 +1788,6 @@
     "action": {
       "add": "Add an insurance",
       "discard": "Discard",
-      "actions": "Actions",
       "insure_in": "Insure in…",
       "remove_from": "Remove from…",
       "clear_selection": "Clear selection",
@@ -2057,7 +2057,8 @@
   },
   "salary_declaration": {
     "text": {
-      "empty": "No payslips issued this year."
+      "empty": "No payslips issued this year.",
+      "empty_insurance": "No insured salaries this year."
     },
     "label": {
       "year": "Year",
@@ -2067,7 +2068,24 @@
       "social_security": "Subject to AHV/IV/EO",
       "unemployment_insurance": "Subject to ALV1",
       "unemployment_insurance_above_max": "Subject to ALV2",
-      "family_allowance": "Subject to FAK"
+      "family_allowance": "Subject to FAK",
+      "insured_salary": "Insured salary"
+    },
+    "insurance": {
+      "accident_insurance": "Accident insurance (UVG)",
+      "supplementary_accident_insurance": "Supplementary accident insurance (UVGZ)",
+      "sickness_insurance": "Sickness daily allowance (KTG)"
+    },
+    "contribution": {
+      "family_allowance": "FAK",
+      "occupational_accident_insurance": "BU",
+      "non_occupational_accident_insurance": "NBU",
+      "sickness_insurance": "KTG",
+      "supplementary_accident_insurance": "UVGZ"
+    },
+    "employees_count": {
+      "female": "Number of women",
+      "male": "Number of men"
     }
   }
 }

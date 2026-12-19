@@ -8,10 +8,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/ui/components/select";
-import { SALARY_DECLARATION_YEAR_KEY } from "~/context/constants/salary-declaration.constants";
+import { DECLARATION_YEAR_KEY } from "~/context/constants/declaration.constants";
 import { useI18n } from "~/kit/i18n/i18n.context";
 
-export const SalaryDeclarationYear = ({ year }: { year: number }) => {
+export const DeclarationYear = ({ year }: { year: number }) => {
   const { i18n } = useI18n();
   const [, setSearchParams] = useSearchParams();
 
@@ -34,9 +34,9 @@ export const SalaryDeclarationYear = ({ year }: { year: number }) => {
             params.delete("offset");
 
             if (isNullish(value)) {
-              params.delete(SALARY_DECLARATION_YEAR_KEY);
+              params.delete(DECLARATION_YEAR_KEY);
             } else {
-              params.set(SALARY_DECLARATION_YEAR_KEY, value);
+              params.set(DECLARATION_YEAR_KEY, value);
             }
 
             return params;

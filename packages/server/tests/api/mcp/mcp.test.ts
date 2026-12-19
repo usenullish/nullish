@@ -282,6 +282,7 @@ const EXPECTED_TOOLS = [
   "get_active_accounts",
   "get_vat_declaration",
   "get_salary_declaration",
+  "get_insurance_declaration",
   "list_docs",
   "get_docs_page",
 ];
@@ -1155,6 +1156,23 @@ describe("mcp", () => {
           familyAllowance: { __bigint__: "0" },
         },
       });
+    });
+  });
+
+  describe("insurance declaration", () => {
+    test("returns the declaration of a year without insured salaries", async () => {
+      const { result } = await callTool<{ lines: unknown[]; totals: unknown[] }>({
+        name: "get_insurance_declaration",
+        args: {
+          organizationId: reportOrgId,
+          year: 2026,
+          insurance: "accident_insurance",
+          query: { ...LIST_QUERY, sort: "lastName" },
+        },
+      });
+
+      expect(result.isError).toBeFalsy();
+      expect(result.structuredContent?.result).toEqual({ lines: [], totals: [] });
     });
   });
 

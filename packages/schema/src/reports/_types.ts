@@ -47,6 +47,13 @@ interface Reports {
       typeof ReportsSchema.SalaryDeclarationSchema.SalaryDeclarationSortFieldSchema
     >;
   };
+  InsuranceDeclaration: {
+    Args: z.infer<typeof ReportsSchema.InsuranceDeclarationSchema.InsuranceDeclarationArgsSchema>;
+    Result: z.infer<
+      typeof ReportsSchema.InsuranceDeclarationSchema.InsuranceDeclarationResultSchema
+    >;
+    SortField: Reports["SalaryDeclaration"]["SortField"];
+  };
 }
 
 export type { Reports };

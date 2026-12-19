@@ -210,7 +210,8 @@
     "insurances": "Versicherungen",
     "payslips": "Lohnabrechnungen",
     "salary_declaration": "Lohndeklaration",
-    "contacts": "Kontakte"
+    "contacts": "Kontakte",
+    "salary": "Lohn"
   },
   "greeting": {
     "morning": "Guten Morgen, {name}",
@@ -1787,7 +1788,6 @@
     "action": {
       "add": "Versicherung hinzufügen",
       "discard": "Verwerfen",
-      "actions": "Aktionen",
       "insure_in": "Versichern in…",
       "remove_from": "Entfernen aus…",
       "clear_selection": "Auswahl aufheben",
@@ -2057,7 +2057,8 @@
   },
   "salary_declaration": {
     "text": {
-      "empty": "Keine Lohnabrechnungen in diesem Jahr ausgestellt."
+      "empty": "Keine Lohnabrechnungen in diesem Jahr ausgestellt.",
+      "empty_insurance": "Keine versicherten Löhne in diesem Jahr."
     },
     "label": {
       "year": "Jahr",
@@ -2067,7 +2068,24 @@
       "social_security": "AHV/IV/EO-pflichtig",
       "unemployment_insurance": "ALV1-pflichtig",
       "unemployment_insurance_above_max": "ALV2-pflichtig",
-      "family_allowance": "FAK-pflichtig"
+      "family_allowance": "FAK-pflichtig",
+      "insured_salary": "Versicherter Lohn"
+    },
+    "insurance": {
+      "accident_insurance": "Unfallversicherung (UVG)",
+      "supplementary_accident_insurance": "UVG-Zusatzversicherung (UVGZ)",
+      "sickness_insurance": "Krankentaggeld (KTG)"
+    },
+    "contribution": {
+      "family_allowance": "FAK",
+      "occupational_accident_insurance": "BU",
+      "non_occupational_accident_insurance": "NBU",
+      "sickness_insurance": "KTG",
+      "supplementary_accident_insurance": "UVGZ"
+    },
+    "employees_count": {
+      "female": "Anzahl Frauen",
+      "male": "Anzahl Männer"
     }
   }
 }
