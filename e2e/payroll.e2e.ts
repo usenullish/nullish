@@ -263,8 +263,6 @@ test("creates an employee paid by the hour", async () => {
 test("creates an employee without employment and deletes it", async () => {
   const payrollPage = getPayrollPage();
 
-  await payrollPage.waitForRateLimit();
-
   await payrollPage.startEmployee(tom);
   await payrollPage.skipEmployeeBankRelation();
   await payrollPage.finishEmployeeLater();
@@ -332,8 +330,6 @@ test("adds and edits the pension of an employee", async () => {
 
 test("shows the insurance of the employee on the insurances page", async () => {
   const payrollPage = getPayrollPage();
-
-  await payrollPage.waitForRateLimit();
 
   await payrollPage.openInsurances();
 
@@ -487,8 +483,6 @@ test("adds the pension of an employee from the insurances page", async () => {
 
 test("generates the payslips of January with the exchange rate of the month", async () => {
   const payrollPage = getPayrollPage();
-
-  await payrollPage.waitForRateLimit();
 
   await payrollPage.generatePayslips({ month: 1, exchangeRate });
 
@@ -674,8 +668,6 @@ test("deletes a draft and adds it again", async () => {
 test("finalizes the month", async () => {
   const payrollPage = getPayrollPage();
 
-  await payrollPage.waitForRateLimit();
-
   await payrollPage.finalizeBatch();
 
   await payrollPage.assertBatch({
@@ -790,8 +782,6 @@ test("declares the insured salaries", async () => {
 test("generates February without the employee who left", async () => {
   const payrollPage = getPayrollPage();
 
-  await payrollPage.waitForRateLimit();
-
   await payrollPage.generatePayslips({ month: 2, exchangeRate });
 
   await payrollPage.assertBatch({
@@ -840,8 +830,6 @@ test("generates March and deletes it", async () => {
 
 test("edits the salary certificate of the employee who left", async () => {
   const payrollPage = getPayrollPage();
-
-  await payrollPage.waitForRateLimit();
 
   await payrollPage.openEmployee(lena);
   await payrollPage.openEmployeeTab({ tab: "certificates" });
