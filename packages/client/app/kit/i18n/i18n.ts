@@ -1579,6 +1579,7 @@ const I18nInsurancesSchema = z.strictObject({
     clear_selection: z.string(),
     remove: z.string(),
     set_up_contributions: z.string(),
+    add_amount: z.string(),
   }),
   state: z.strictObject({ adding: z.string(), removing: z.string() }),
   label: z.strictObject({

@@ -1790,7 +1790,8 @@
       "remove_from": "Entfernen aus…",
       "clear_selection": "Auswahl aufheben",
       "remove": "Entfernen",
-      "set_up_contributions": "Beiträge einrichten"
+      "set_up_contributions": "Beiträge einrichten",
+      "add_amount": "BVG-Betrag hinzufügen"
     },
     "state": {
       "adding": "Wird hinzugefügt…",

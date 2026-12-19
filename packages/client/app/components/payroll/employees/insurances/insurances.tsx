@@ -6,9 +6,13 @@ import { useOrganization } from "~/context/contexts/organization.context";
 import { useEmployee } from "~/context/contexts/employee.context";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
 import { FilterSelect, ListFilters } from "~/components/core/list-filters";
+import { AddInsuranceMenu } from "~/components/payroll/employees/insurances/add-insurance-menu";
 import { NoInsurances } from "~/components/payroll/employees/insurances/no-insurances";
 import { InsurancesTable } from "~/components/payroll/employees/insurances/insurances-table";
-import { insurancesFromRates } from "~/components/payroll/employees/insurances/_insurances";
+import {
+  availableInsurances,
+  insurancesFromRates,
+} from "~/components/payroll/employees/insurances/_insurances";
 import { Button } from "~/ui/components/button";
 import { PayrollPath } from "~/navigation";
 import { useI18n } from "~/kit/i18n/i18n.context";
@@ -66,10 +70,7 @@ export const Insurances = ({
         </ListFilters>
 
         <WriteGuard>
-          <Button nativeButton={false} render={<Link to={employeePath("/insurances/new")} />}>
-            <Plus />
-            {i18n.insurances.action.add}
-          </Button>
+          <AddInsuranceMenu insurances={availableInsurances({ insurances, contributions })} />
         </WriteGuard>
       </div>
 
