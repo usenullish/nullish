@@ -112,6 +112,7 @@ import type { App } from "../types/app";
 import { OrganizationsReports } from "./_organizations+reports";
 import { OrganizationsReportsVat } from "./_organizations+reports+vat";
 import { OrganizationsReportsSalaryDeclaration } from "./_organizations+reports+salary-declaration";
+import { OrganizationsReportsInsuranceDeclaration } from "./_organizations+reports+insurance-declaration";
 import { OrganizationsReportsAccountLedger } from "./_organizations+reports+account-ledger";
 import { OrganizationsReportsActiveAccounts } from "./_organizations+reports+active-accounts";
 import { OrganizationsReportsOnboarding } from "./_organizations+reports+onboarding";
@@ -258,6 +259,7 @@ const RESOURCES = [
   OrganizationsReports,
   OrganizationsReportsVat,
   OrganizationsReportsSalaryDeclaration,
+  OrganizationsReportsInsuranceDeclaration,
   OrganizationsReportsAccountLedger,
   OrganizationsReportsActiveAccounts,
   OrganizationsReportsOnboarding,

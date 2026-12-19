@@ -143,6 +143,16 @@ interface Api {
       >;
     };
   };
+  InsuranceDeclaration: {
+    Client: {
+      GetInsuranceDeclarationQuery: z.infer<
+        typeof ApiSchema.InsuranceDeclaration.GetInsuranceDeclarationQuerySchema
+      >;
+      GetInsuranceDeclarationResponse: z.infer<
+        typeof ApiSchema.InsuranceDeclaration.GetInsuranceDeclarationResponseSchema
+      >;
+    };
+  };
   VatSettings: {
     Server: {
       GetVatSettingsRequest: z.input<typeof ApiSchema.VatSettings.GetVatSettingsRequestSchema>;
