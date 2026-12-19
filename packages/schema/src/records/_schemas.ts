@@ -54,6 +54,7 @@ import * as PayslipsSchema from "./schemas/payroll/payslips";
 import * as BatchJournalSchema from "./schemas/payroll/batch-journal";
 import * as PayslipJournalSchema from "./schemas/payroll/payslip-journal";
 import * as PayslipAggregatesSchema from "./schemas/payroll/payslip-aggregates";
+import * as EmploymentAggregatesSchema from "./schemas/payroll/employment-aggregates";
 import * as EmploymentContributionsSchema from "./schemas/payroll/employment-contributions";
 import * as ExemptionWaiversSchema from "./schemas/payroll/exemption-waivers";
 import * as SalaryCertificatesSchema from "./schemas/payroll/salary-certificates";
@@ -143,6 +144,7 @@ const RecordsSchema = {
     BatchExchangeRatesSchema,
     PayslipsSchema,
     PayslipAggregatesSchema,
+    EmploymentAggregatesSchema,
     BatchJournalSchema,
     PayslipJournalSchema,
   },

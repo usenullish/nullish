@@ -30,6 +30,15 @@ export enum OrganizationContribution {
 }
 
 /**
+ * The contributions calculated on a salary, whose bases are summed per employment and year. The
+ * individual contributions have none, their amounts are set per person.
+ */
+export const EmploymentAggregateContribution = {
+  ...StatutoryContribution,
+  ...OrganizationContribution,
+} as const;
+
+/**
  * Where each organization contribution takes its base from:
  * - the lines whose wage type is subject to a given contribution, e.g. the KTG on the lines subject
  *   to the KTG;
