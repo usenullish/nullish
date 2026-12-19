@@ -95,6 +95,13 @@ interface Services {
       Args: z.infer<typeof ServicesSchema.PayrollSchema.PdfSalaryCertificatesStreamArgsSchema>;
       Result: z.infer<typeof ServicesSchema.PayrollSchema.PdfSalaryCertificatesStreamResultSchema>;
     };
+    GeneratePdfPayslips: {
+      Args: z.infer<typeof ServicesSchema.PayrollSchema.GeneratePdfPayslipsArgsSchema>;
+    };
+    PdfPayslipsStream: {
+      Args: z.infer<typeof ServicesSchema.PayrollSchema.PdfPayslipsStreamArgsSchema>;
+      Result: z.infer<typeof ServicesSchema.PayrollSchema.PdfPayslipsStreamResultSchema>;
+    };
   };
 }
 

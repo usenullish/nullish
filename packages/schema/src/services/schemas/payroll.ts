@@ -7,6 +7,7 @@ import { PayslipStatus } from "../../db/constants/payslips";
 import {
   ISSUE_SALARY_CERTIFICATES_MAX,
   PAY_PAYSLIPS_MAX,
+  PDF_PAYSLIPS_MAX,
   PDF_SALARY_CERTIFICATES_MAX,
 } from "../constants/payroll";
 
@@ -121,5 +122,24 @@ export const PdfSalaryCertificatesStreamArgsSchema = z.strictObject({
 });
 
 export const PdfSalaryCertificatesStreamResultSchema = z.strictObject({
+  ...StorageSchema.StorageGetResultSchema.shape,
+});
+
+export const GeneratePdfPayslipsArgsSchema = z.strictObject({
+  ...JobsSchema.PdfPayslipsSchema.PdfPayslipsPayloadSchema.pick({
+    template: true,
+    output: true,
+  }).shape,
+  payslipIds: JobsSchema.PdfPayslipsSchema.PdfPayslipsPayloadSchema.shape.payslipIds
+    .max(PDF_PAYSLIPS_MAX)
+    .refine((ids) => new Set(ids).size === ids.length, { message: "Payslip ids must be unique" }),
+});
+
+export const PdfPayslipsStreamArgsSchema = z.strictObject({
+  ...JobsSchema.PdfPayslipsSchema.PdfPayslipsResultSchema.shape,
+  output: JobsSchema.PdfPayslipsSchema.PdfPayslipsPayloadSchema.shape.output,
+});
+
+export const PdfPayslipsStreamResultSchema = z.strictObject({
   ...StorageSchema.StorageGetResultSchema.shape,
 });
