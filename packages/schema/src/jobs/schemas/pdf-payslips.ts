@@ -9,9 +9,7 @@ export const PdfPayslipsPayloadSchema = z.strictObject({
   ...JobPayloadSchema.shape,
   ...PayPayslipsPayloadSchema.pick({ batchId: true, payslipIds: true }).shape,
   template: PdfTemplateSchema,
-  output: z
-    .enum(PdfOutput)
-    .describe("One PDF with every payslip, or one PDF per payslip in a zip"),
+  output: z.enum(PdfOutput).describe("One PDF with every payslip, or one PDF per payslip in a zip"),
 });
 
 export const PdfPayslipsResultSchema = z.strictObject({
