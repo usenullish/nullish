@@ -43,6 +43,10 @@ Services and API wrappers declare their methods as arrow properties (`list = asy
 - `FilterSelect` shows "Label: All" when nothing is picked. Word the label and the options so that it reads naturally, e.g. "Employees: All" and "Employees: Without FAK", not "Not insured in: All".
 - A page that needs settings first (a working schedule, contribution rates, …) wraps its content in a guard showing a short text and a button to the settings page instead (`WorkingScheduleGuard`, `ContributionRatesGuard`).
 
+## Buttons
+
+- In a toolbar, the primary button comes first. With more than two buttons, only the primary one stays a button and the others go in the `⋮` menu next to it (`MoreActions`, `components/core/more-actions.tsx`). Exception: "Discard" stays a button next to "Save".
+
 ## Forms
 
 - Every submit, dialogs included, goes through a form action: `buildUseXAction` in `app/context/form` takes plain data (ids, lists), never callbacks, reads the fields from the `FormData` and returns a `FormState`. The component wraps it in `useActionWithNotifyError`, passes it to `useActionState` and submits with `onSubmit={buildFormSubmit({ onAction })}`. No hand-written async `onSubmit`.
