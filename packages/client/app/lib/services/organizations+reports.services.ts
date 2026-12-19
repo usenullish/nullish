@@ -130,6 +130,23 @@ export class OrganizationsReportsService extends Service {
     });
   };
 
+  listInsuranceDeclaration = async ({
+    cookie,
+    ...rest
+  }: {
+    cookie: Cookie;
+  } & ApiOrganizationsGetByIdArgs &
+    Api["InsuranceDeclaration"]["Client"]["GetInsuranceDeclarationQuery"] &
+    ApiListArgs): Promise<
+    Result<Api["InsuranceDeclaration"]["Client"]["GetInsuranceDeclarationResponse"]>
+  > => {
+    return await tryCatch(async () => {
+      return await ApiOrganizationsReportsSsr.create({
+        cookie,
+      }).listInsuranceDeclaration(rest);
+    });
+  };
+
   getOnboarding = async ({
     cookie,
     orgId,

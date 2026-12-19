@@ -210,7 +210,8 @@
     "insurances": "Assurances",
     "payslips": "Décomptes de salaire",
     "salary_declaration": "Déclaration des salaires",
-    "contacts": "Contacts"
+    "contacts": "Contacts",
+    "salary": "Salaire"
   },
   "greeting": {
     "morning": "Bonjour, {name}",
@@ -2056,7 +2057,8 @@
   },
   "salary_declaration": {
     "text": {
-      "empty": "Aucun décompte de salaire émis cette année."
+      "empty": "Aucun décompte de salaire émis cette année.",
+      "empty_insurance": "Aucun salaire assuré cette année."
     },
     "label": {
       "year": "Année",
@@ -2066,7 +2068,24 @@
       "social_security": "Soumis à l'AVS/AI/APG",
       "unemployment_insurance": "Soumis à l'AC1",
       "unemployment_insurance_above_max": "Soumis à l'AC2",
-      "family_allowance": "Soumis à la CAF"
+      "family_allowance": "Soumis à la CAF",
+      "insured_salary": "Salaire assuré"
+    },
+    "insurance": {
+      "accident_insurance": "Assurance-accidents (LAA)",
+      "supplementary_accident_insurance": "Assurance complémentaire LAA (LAAC)",
+      "sickness_insurance": "Indemnités journalières maladie (IJM)"
+    },
+    "contribution": {
+      "family_allowance": "CAF",
+      "occupational_accident_insurance": "AP",
+      "non_occupational_accident_insurance": "ANP",
+      "sickness_insurance": "IJM",
+      "supplementary_accident_insurance": "LAAC"
+    },
+    "employees_count": {
+      "female": "Nombre de femmes",
+      "male": "Nombre d'hommes"
     }
   }
 }
