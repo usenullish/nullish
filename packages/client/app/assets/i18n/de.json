@@ -1913,7 +1913,8 @@
       "print_failed": "Die Lohnabrechnung konnte nicht gedruckt werden",
       "printed_selected": "Erledigt, die Lohnabrechnungen sind bereit",
       "print_selected_failed": "Die Lohnabrechnungen konnten nicht gedruckt werden",
-      "printing_selected": "Lohnabrechnungen werden gedruckt…"
+      "printing_selected": "Lohnabrechnungen werden gedruckt…",
+      "no_selection_print": "Keine Lohnabrechnung zum Drucken ausgewählt."
     },
     "action": {
       "create": "Lohnabrechnungen erstellen",
