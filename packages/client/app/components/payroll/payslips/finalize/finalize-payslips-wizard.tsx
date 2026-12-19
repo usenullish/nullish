@@ -72,7 +72,7 @@ export const FinalizePayslipsWizard = ({
   };
 
   return (
-    <WizardLayout title={i18n.payslips.action.finalize} closeTo={payslipsPath({ organizationId })}>
+    <WizardLayout title={i18n.payslips.action.finalize} closeTo={batchTo}>
       <WizardProgress
         current={current}
         steps={FINALIZE_PAYSLIPS_STEPS.map((key) => ({ key, label: labels[key] }))}
