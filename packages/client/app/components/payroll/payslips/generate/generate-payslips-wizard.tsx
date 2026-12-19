@@ -98,7 +98,7 @@ export const GeneratePayslipsWizard = ({
 
   return (
     <GeneratePayslipsStep
-      organizationId={organizationId}
+      closeTo={mode === "add-missing" ? batchTo : payslipsPath({ organizationId })}
       title={
         mode === "add-missing"
           ? i18n.payslips.action.add_missing_payslips

@@ -1788,7 +1788,6 @@
     "action": {
       "add": "Versicherung hinzufügen",
       "discard": "Verwerfen",
-      "actions": "Aktionen",
       "insure_in": "Versichern in…",
       "remove_from": "Entfernen aus…",
       "clear_selection": "Auswahl aufheben",

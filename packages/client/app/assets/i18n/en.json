@@ -1788,7 +1788,6 @@
     "action": {
       "add": "Add an insurance",
       "discard": "Discard",
-      "actions": "Actions",
       "insure_in": "Insure in…",
       "remove_from": "Remove from…",
       "clear_selection": "Clear selection",

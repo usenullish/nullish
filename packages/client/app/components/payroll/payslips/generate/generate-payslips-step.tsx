@@ -23,14 +23,14 @@ export const generatePayslipsPath = ({
 }): string => PayrollPath.create({ organizationId }).to({ path: `/payslips/${batchId}/generate` });
 
 export const GeneratePayslipsStep = ({
-  organizationId,
+  closeTo,
   title,
   current,
   withRates,
   intro,
   children,
 }: {
-  organizationId: OrganizationId;
+  closeTo: string;
   title: string;
   current: GeneratePayslipsStepKey;
   withRates: boolean;
@@ -40,7 +40,7 @@ export const GeneratePayslipsStep = ({
   const { i18n } = useI18n();
 
   return (
-    <WizardLayout title={title} closeTo={payslipsPath({ organizationId })}>
+    <WizardLayout title={title} closeTo={closeTo}>
       <WizardProgress
         current={current}
         steps={GENERATE_PAYSLIPS_STEPS.filter((key) => withRates || key !== "rates").map((key) => ({
