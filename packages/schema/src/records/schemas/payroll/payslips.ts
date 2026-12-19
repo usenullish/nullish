@@ -78,6 +78,15 @@ export const SelectPayslipStatutoryContributionsSchema = createSelectSchema(
   refinePayslipContributions,
 );
 
+export const InsertPayslipStatutoryContributionsSchema = createInsertSchema(
+  PayslipStatutoryContributionsSchema,
+  refinePayslipContributions,
+).omit({
+  ...ORGANIZATION_ID_OMIT_FIELD,
+  ...INSERT_OMIT_FIELDS,
+  amount: true,
+});
+
 export const UpdatePayslipStatutoryContributionsSchema = createUpdateSchema(
   PayslipStatutoryContributionsSchema,
   refinePayslipContributions,
@@ -91,6 +100,15 @@ export const SelectPayslipOrganizationContributionsSchema = createSelectSchema(
   refinePayslipContributions,
 );
 
+export const InsertPayslipOrganizationContributionsSchema = createInsertSchema(
+  PayslipOrganizationContributionsSchema,
+  refinePayslipContributions,
+).omit({
+  ...ORGANIZATION_ID_OMIT_FIELD,
+  ...INSERT_OMIT_FIELDS,
+  amount: true,
+});
+
 export const UpdatePayslipOrganizationContributionsSchema = createUpdateSchema(
   PayslipOrganizationContributionsSchema,
   refinePayslipContributions,
@@ -103,6 +121,15 @@ export const SelectPayslipStatutoryAdminCostsSchema = createSelectSchema(
   PayslipStatutoryAdminCostsSchema,
   refinePayslipContributions,
 );
+
+export const InsertPayslipStatutoryAdminCostsSchema = createInsertSchema(
+  PayslipStatutoryAdminCostsSchema,
+  refinePayslipContributions,
+).omit({
+  ...ORGANIZATION_ID_OMIT_FIELD,
+  ...INSERT_OMIT_FIELDS,
+  amount: true,
+});
 
 export const UpdatePayslipStatutoryAdminCostsSchema = createUpdateSchema(
   PayslipStatutoryAdminCostsSchema,
@@ -122,6 +149,14 @@ export const SelectPayslipIndividualContributionsSchema = createSelectSchema(
   PayslipIndividualContributionsSchema,
   refinePayslipIndividualContributions,
 );
+
+export const InsertPayslipIndividualContributionsSchema = createInsertSchema(
+  PayslipIndividualContributionsSchema,
+  { ...refinePayslipIndividualContributions, amount: refineCurrencyValue.optional() },
+).omit({
+  ...ORGANIZATION_ID_OMIT_FIELD,
+  ...INSERT_OMIT_FIELDS,
+});
 
 export const UpdatePayslipIndividualContributionsSchema = createUpdateSchema(
   PayslipIndividualContributionsSchema,

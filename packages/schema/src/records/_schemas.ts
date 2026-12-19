@@ -23,6 +23,7 @@ import * as MovementJournalSchema from "./schemas/banking/movement-journal";
 import * as AccountingSchema from "./schemas/core/accounting";
 import * as BankSchema from "./schemas/core/bank";
 import * as BillingSchema from "./schemas/core/billing";
+import * as PayrollSchema from "./schemas/core/payroll";
 import * as DocumentsSchema from "./schemas/core/documents";
 import * as OrganizationContactsSchema from "./schemas/core/contacts";
 import * as LlmUsagesSchema from "./schemas/metering/llm-usages";
@@ -76,6 +77,7 @@ const RecordsSchema = {
     CurrenciesSchema,
     AccountingSchema,
     BillingSchema,
+    PayrollSchema,
     DocumentsSchema,
     BankSchema,
     OrganizationContactsSchema,

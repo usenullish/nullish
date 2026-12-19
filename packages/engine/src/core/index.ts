@@ -6,6 +6,7 @@ export * from "./records/currencies";
 export * from "./records/memberships";
 export * from "./records/organization-members";
 export * from "./records/organizations";
+export * from "./records/payroll-settings";
 export * from "./records/vat-rates";
 export * from "./records/vat-settings";
 export * from "./records/vat-methods";

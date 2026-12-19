@@ -10,16 +10,19 @@ import { StatutoryAdminCostRatesResponseSchema } from "./statutory-admin-cost-ra
 const { SelectStatutoryContributionRatesSchema, SelectOrganizationContributionRatesSchema } =
   RecordsSchema.Payroll.ContributionRatesSchema;
 
+export const StatutoryContributionRateResponseSchema =
+  SelectStatutoryContributionRatesSchema.extend({
+    startOn: DateCodec,
+    endOn: DateCodec.nullable(),
+    annualMaxSalary: BigIntCodec.nullable(),
+    retireeAnnualExemption: BigIntCodec.nullable(),
+    smallSalaryAnnualLimit: BigIntCodec.nullable(),
+  });
+
 export const ContributionRateSummarySchema = z.discriminatedUnion("type", [
   z.strictObject({
     type: z.literal(ContributionRateType.STATUTORY),
-    rate: SelectStatutoryContributionRatesSchema.extend({
-      startOn: DateCodec,
-      endOn: DateCodec.nullable(),
-      annualMaxSalary: BigIntCodec.nullable(),
-      retireeAnnualExemption: BigIntCodec.nullable(),
-      smallSalaryAnnualLimit: BigIntCodec.nullable(),
-    }),
+    rate: StatutoryContributionRateResponseSchema,
   }),
   z.strictObject({
     type: z.literal(ContributionRateType.ORGANIZATION),

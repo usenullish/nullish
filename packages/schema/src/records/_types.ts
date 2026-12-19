@@ -65,6 +65,10 @@ interface Records {
       Insert: z.infer<typeof RecordsSchema.Core.BillingSchema.InsertBillingSettingsSchema>;
       Update: z.infer<typeof RecordsSchema.Core.BillingSchema.UpdateBillingSettingsSchema>;
     };
+    PayrollSettings: {
+      Select: z.infer<typeof RecordsSchema.Core.PayrollSchema.SelectPayrollSettingsSchema>;
+      Insert: z.infer<typeof RecordsSchema.Core.PayrollSchema.InsertPayrollSettingsSchema>;
+    };
     DocumentTemplates: {
       Select: z.infer<typeof RecordsSchema.Core.DocumentsSchema.SelectDocumentTemplatesSchema>;
       Insert: z.infer<typeof RecordsSchema.Core.DocumentsSchema.InsertDocumentTemplatesSchema>;
@@ -360,6 +364,9 @@ interface Records {
       Select: z.infer<
         typeof RecordsSchema.Payroll.BatchExchangeRatesSchema.SelectBatchExchangeRatesSchema
       >;
+      Insert: z.infer<
+        typeof RecordsSchema.Payroll.BatchExchangeRatesSchema.InsertBatchExchangeRatesSchema
+      >;
     };
     Payslips: {
       Select: z.infer<typeof RecordsSchema.Payroll.PayslipsSchema.SelectPayslipsSchema>;
@@ -400,6 +407,9 @@ interface Records {
       Select: z.infer<
         typeof RecordsSchema.Payroll.PayslipsSchema.SelectPayslipStatutoryContributionsSchema
       >;
+      Insert: z.infer<
+        typeof RecordsSchema.Payroll.PayslipsSchema.InsertPayslipStatutoryContributionsSchema
+      >;
       Update: z.infer<
         typeof RecordsSchema.Payroll.PayslipsSchema.UpdatePayslipStatutoryContributionsSchema
       >;
@@ -407,6 +417,9 @@ interface Records {
     PayslipOrganizationContributions: {
       Select: z.infer<
         typeof RecordsSchema.Payroll.PayslipsSchema.SelectPayslipOrganizationContributionsSchema
+      >;
+      Insert: z.infer<
+        typeof RecordsSchema.Payroll.PayslipsSchema.InsertPayslipOrganizationContributionsSchema
       >;
       Update: z.infer<
         typeof RecordsSchema.Payroll.PayslipsSchema.UpdatePayslipOrganizationContributionsSchema
@@ -416,6 +429,9 @@ interface Records {
       Select: z.infer<
         typeof RecordsSchema.Payroll.PayslipsSchema.SelectPayslipIndividualContributionsSchema
       >;
+      Insert: z.infer<
+        typeof RecordsSchema.Payroll.PayslipsSchema.InsertPayslipIndividualContributionsSchema
+      >;
       Update: z.infer<
         typeof RecordsSchema.Payroll.PayslipsSchema.UpdatePayslipIndividualContributionsSchema
       >;
@@ -423,6 +439,9 @@ interface Records {
     PayslipStatutoryAdminCosts: {
       Select: z.infer<
         typeof RecordsSchema.Payroll.PayslipsSchema.SelectPayslipStatutoryAdminCostsSchema
+      >;
+      Insert: z.infer<
+        typeof RecordsSchema.Payroll.PayslipsSchema.InsertPayslipStatutoryAdminCostsSchema
       >;
       Update: z.infer<
         typeof RecordsSchema.Payroll.PayslipsSchema.UpdatePayslipStatutoryAdminCostsSchema

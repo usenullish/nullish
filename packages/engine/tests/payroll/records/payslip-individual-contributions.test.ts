@@ -24,7 +24,10 @@ import {
   PayslipContributionPayer,
   PayslipStatus,
 } from "@usenullish/nullish-schema/db";
-import { DbPayslipIndividualContributions } from "../../../src/payroll/records/payslip-individual-contributions";
+import {
+  DbCollectionPayslipIndividualContributions,
+  DbPayslipIndividualContributions,
+} from "../../../src/payroll/records/payslip-individual-contributions";
 import { EngineError } from "../../../src/errors";
 import {
   createOrganization,
@@ -178,6 +181,69 @@ describe("payroll/records/payslip-individual-contributions", () => {
       const result = await store(TEST_OTHER_USER_ID).find({ pKey: id });
 
       expect(result.status === "success" && result.result).toBeUndefined();
+    });
+  });
+
+  describe("list", () => {
+    const list = ({
+      userId = TEST_USER_ID,
+      foreignKeyId = orgId,
+    }: { userId?: string; foreignKeyId?: string } = {}) =>
+      DbCollectionPayslipIndividualContributions.create({ db, userId, foreignKeyId }).list({
+        pagination: { limit: 100, offset: 0 },
+        sort: { field: "createdAt", direction: "asc" },
+      });
+
+    test("returns the contributions of the organization", async () => {
+      const { id } = await insertContribution();
+
+      const result = await list();
+
+      if (result.status === "error") {
+        throw result.err;
+      }
+
+      expect(result.result.data.map(({ id }) => id)).toContain(id);
+    });
+
+    test("returns none of the contributions of another organization", async () => {
+      await insertContribution();
+
+      const result = await list({ foreignKeyId: await createOrganization(db, TEST_USER_ID) });
+
+      expect(result).toEqual({ status: "success", result: { data: [] } });
+    });
+
+    test("returns nothing to a user outside the organization", async () => {
+      await insertContribution();
+
+      const result = await list({ userId: TEST_OTHER_USER_ID });
+
+      expect(result).toEqual({ status: "success", result: { data: [] } });
+    });
+  });
+
+  describe("insert", () => {
+    test("is not supported", async () => {
+      const result = await DbCollectionPayslipIndividualContributions.create({
+        db,
+        userId: TEST_USER_ID,
+        foreignKeyId: orgId,
+      }).insert({
+        values: {
+          payslipId,
+          individualContributionAmountId: amountId,
+          payer: PayslipContributionPayer.EMPLOYEE,
+          amountMethod: ContributionAmountMethod.CALCULATED,
+        },
+      });
+
+      if (result.status === "success") {
+        expect(true).toBeFalse();
+        return;
+      }
+
+      expect(result.err).toBeInstanceOf(EngineError);
     });
   });
 

@@ -1,14 +1,31 @@
 import { type Option, type Result } from "@usenullish/nullish-common";
 import { type Db, DbSchema } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
-import type { DbDeletableStore, DbStore, DbStoreInitArgs } from "../../store";
+import type {
+  DbDeletableStore,
+  DbStore,
+  DbStoreInitArgs,
+  DbCollectionStore,
+  DbCollectionStoreInitArgs,
+  DbListResult,
+  DbListWithCountArgs,
+} from "../../store";
+import { DbCollectionRecordsById } from "../../_records/collection-records-by-id";
+import type { DbRecordsSortField } from "../../_records/records";
 import { DbRecordsById } from "../../_records/records-by-id";
 import { EngineError } from "../../errors";
 
 type SelectPayslipIndividualContributions =
   Records["Payroll"]["PayslipIndividualContributions"]["Select"];
+type InsertPayslipIndividualContributions =
+  Records["Payroll"]["PayslipIndividualContributions"]["Insert"];
 type UpdatePayslipIndividualContributions =
   Records["Payroll"]["PayslipIndividualContributions"]["Update"];
+type PayslipIndividualContributionsSortField = DbRecordsSortField<
+  Db["Payroll"]["PayslipIndividualContributions"]
+>;
+
+type SelectOrganizations = Records["Core"]["Organizations"]["Select"];
 
 export class DbPayslipIndividualContributions
   extends DbRecordsById<Db["Payroll"]["PayslipIndividualContributions"]>
@@ -65,5 +82,51 @@ export class DbPayslipIndividualContributions
       returningSchema:
         RecordsSchema.Payroll.PayslipsSchema.SelectPayslipIndividualContributionsSchema,
     });
+  }
+}
+
+export class DbCollectionPayslipIndividualContributions
+  extends DbCollectionRecordsById<
+    Db["Payroll"]["PayslipIndividualContributions"],
+    SelectOrganizations["id"]
+  >
+  implements
+    DbCollectionStore<
+      SelectPayslipIndividualContributions,
+      InsertPayslipIndividualContributions,
+      PayslipIndividualContributionsSortField
+    >
+{
+  private constructor(args: DbCollectionStoreInitArgs<SelectOrganizations["id"]>) {
+    super({
+      ...args,
+      table: DbSchema.Payroll.Payslips.PayslipIndividualContributionsSchema,
+      foreignKeyColumn:
+        DbSchema.Payroll.Payslips.PayslipIndividualContributionsSchema.organizationId,
+    });
+  }
+
+  static create(
+    args: DbCollectionStoreInitArgs<SelectOrganizations["id"]>,
+  ): DbCollectionPayslipIndividualContributions {
+    return new this(args);
+  }
+
+  list(
+    args: DbListWithCountArgs<PayslipIndividualContributionsSortField>,
+  ): Promise<Result<DbListResult<SelectPayslipIndividualContributions>>> {
+    return this._queryWithForeignKeyId({
+      schema: RecordsSchema.Payroll.PayslipsSchema.SelectPayslipIndividualContributionsSchema,
+      ...args,
+    });
+  }
+
+  async insert(_args: {
+    values: InsertPayslipIndividualContributions;
+  }): Promise<Result<SelectPayslipIndividualContributions>> {
+    return {
+      status: "error",
+      err: new EngineError("Inserting payslip individual contributions is not supported."),
+    };
   }
 }
