@@ -9,10 +9,7 @@ import { FilterSelect, ListFilters } from "~/components/core/list-filters";
 import { AddInsuranceMenu } from "~/components/payroll/employees/insurances/add-insurance-menu";
 import { NoInsurances } from "~/components/payroll/employees/insurances/no-insurances";
 import { InsurancesTable } from "~/components/payroll/employees/insurances/insurances-table";
-import {
-  availableInsurances,
-  insurancesFromRates,
-} from "~/components/payroll/employees/insurances/_insurances";
+import { insurancesFromRates } from "~/components/payroll/employees/insurances/_insurances";
 import { Button } from "~/ui/components/button";
 import { PayrollPath } from "~/navigation";
 import { useI18n } from "~/kit/i18n/i18n.context";
@@ -70,7 +67,7 @@ export const Insurances = ({
         </ListFilters>
 
         <WriteGuard>
-          <AddInsuranceMenu insurances={availableInsurances({ insurances, contributions })} />
+          <AddInsuranceMenu />
         </WriteGuard>
       </div>
 

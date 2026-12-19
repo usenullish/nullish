@@ -1,6 +1,5 @@
 import { Link } from "react-router";
 import { Plus } from "lucide-react";
-import type { Insurance } from "~/context/form/new-insurance.form";
 import { Button } from "~/ui/components/button";
 import {
   DropdownMenu,
@@ -13,7 +12,7 @@ import { useOrganization } from "~/context/contexts/organization.context";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { PayrollPath } from "~/navigation";
 
-export const AddInsuranceMenu = ({ insurances }: { insurances: Insurance[] }) => {
+export const AddInsuranceMenu = () => {
   const { i18n } = useI18n();
   const organization = useOrganization();
   const employee = useEmployee();
@@ -32,11 +31,9 @@ export const AddInsuranceMenu = ({ insurances }: { insurances: Insurance[] }) =>
       </DropdownMenuTrigger>
 
       <DropdownMenuContent className="min-w-44" align="end">
-        {insurances.length > 0 && (
-          <DropdownMenuItem render={<Link to={employeePath("/insurances/new")} />}>
-            {i18n.insurances.label.insurance}
-          </DropdownMenuItem>
-        )}
+        <DropdownMenuItem render={<Link to={employeePath("/insurances/new")} />}>
+          {i18n.insurances.label.insurance}
+        </DropdownMenuItem>
         <DropdownMenuItem render={<Link to={employeePath("/insurances/pension/new")} />}>
           {i18n.lexicon.payroll.contributions.occupational_pension}
         </DropdownMenuItem>

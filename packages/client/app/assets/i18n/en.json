@@ -1780,7 +1780,8 @@
       "remove_title": "Remove an insurance",
       "remove_description": "The insurance no longer applies to the selected people.",
       "no_selection": "No employee selected.",
-      "no_contribution_rate": "Before anyone gets insured: which insurances did you take out?"
+      "no_contribution_rate": "Before anyone gets insured: which insurances did you take out?",
+      "none_left": "All insurances are already added."
     },
     "action": {
       "add": "Add an insurance",

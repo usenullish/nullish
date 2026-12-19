@@ -1780,7 +1780,8 @@
       "remove_title": "Versicherung entfernen",
       "remove_description": "Die Versicherung gilt nicht mehr für die ausgewählten Personen.",
       "no_selection": "Keine Mitarbeitenden ausgewählt.",
-      "no_contribution_rate": "Bevor jemand versichert wird: Welche Versicherungen hast du abgeschlossen?"
+      "no_contribution_rate": "Bevor jemand versichert wird: Welche Versicherungen hast du abgeschlossen?",
+      "none_left": "Alle Versicherungen sind bereits hinzugefügt."
     },
     "action": {
       "add": "Versicherung hinzufügen",
