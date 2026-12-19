@@ -103,7 +103,15 @@ export const testIds = {
     create: "btn-line-create",
     line: "text-line",
   },
+  currency: {
+    exchangeRate: "input-currency-exchange-rate",
+  },
+  journal: {
+    posting: "text-journal-posting",
+  },
   bankRelations: {
+    actions: "btn-bank-relation-actions",
+    open: "link-bank-relation-open",
     name: "input-bank-relation-name",
     iban: "input-bank-relation-iban",
     account: "input-bank-relation-account",
@@ -119,6 +127,10 @@ export const testIds = {
   },
   bankMovements: {
     details: "card-bank-movement-details",
+    payslip: "card-bank-movement-payslip",
+    account: "card-bank-movement-account",
+    bookPayslip: "btn-bank-movement-book-payslip",
+    ignore: "btn-bank-movement-ignore",
   },
   invitations: {
     email: "input-invitation-email",

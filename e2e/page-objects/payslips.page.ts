@@ -10,7 +10,7 @@ const PAYSLIP_URL = /\/payroll\/payslips\/[0-9a-f-]{36}\/[0-9a-f-]{36}$/;
 
 const TIMEOUT_JOB = { timeout: 60_000 };
 
-const toCents = (text: string): number => Number(text.replace(/[^\d-]/g, ""));
+export const toCents = (text: string): number => Number(text.replace(/[^\d-]/g, ""));
 
 export class PayslipsPage extends PayrollInsurancesPage {
   async openBatches(): Promise<void> {
@@ -215,10 +215,12 @@ export class PayslipsPage extends PayrollInsurancesPage {
     await expect(this.page).toHaveURL(PAYSLIP_URL);
   }
 
-  async payPayslip(): Promise<void> {
+  async payPayslip({ exchangeRate }: { exchangeRate: string }): Promise<void> {
     await this.click(testIds.payslips.pay);
 
     await expect(this.page).toHaveURL(/\/pay$/);
+
+    await this.page.getByTestId(testIds.currency.exchangeRate).fill(exchangeRate);
 
     await this.click(testIds.payslips.submitPay);
 

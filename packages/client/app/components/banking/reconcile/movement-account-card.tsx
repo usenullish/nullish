@@ -17,6 +17,8 @@ import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
 import { useActionWithNotifyError } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 type BankMovement = Api["BankMovements"]["Client"]["BankMovement"];
 type VatRate = Api["VatRates"]["Client"]["VatRate"];
@@ -70,7 +72,7 @@ export const MovementAccountCard = ({
   );
 
   return (
-    <Card>
+    <Card {...testId(testIds.bankMovements.account)}>
       <form onSubmit={buildFormSubmit({ onAction })}>
         <CardContent className="grid grid-cols-1 gap-6 md:grid-cols-[1fr_auto_1fr]">
           <div className="flex flex-col gap-3">
@@ -82,6 +84,7 @@ export const MovementAccountCard = ({
                 variant="ghost"
                 disabled={pending}
                 onClick={() => setIgnoreOpen(true)}
+                {...testId(testIds.bankMovements.ignore)}
               >
                 {i18n.bank_movements.action.ignore}
               </Button>

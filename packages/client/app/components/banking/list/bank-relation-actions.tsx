@@ -9,6 +9,8 @@ import { useOrganization } from "~/context/contexts/organization.context";
 import { BankingPath } from "~/navigation";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const BankRelationActions = ({
   bankRelation,
@@ -23,6 +25,7 @@ export const BankRelationActions = ({
   return (
     <RecordActions
       record={bankRelation}
+      testId={testIds.bankRelations.actions}
       items={
         <>
           <DropdownMenuItem
@@ -33,6 +36,7 @@ export const BankRelationActions = ({
                 })}
               />
             }
+            {...testId(testIds.bankRelations.open)}
           >
             {i18n.core.action.open}
           </DropdownMenuItem>

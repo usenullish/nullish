@@ -1,5 +1,6 @@
 import { test } from "@playwright/test";
 import { initTestSuite } from "./_test-suite";
+import type { JournalEntry } from "./page-objects/journal.page";
 import { PayrollPage } from "./page-objects/payroll.page";
 import {
   ContributionPayer,
@@ -81,6 +82,77 @@ const tom = {
 };
 
 const insured = [anna.lastName, marco.lastName, lena.lastName, petra.lastName];
+
+const payslipExchangeRate = Number(exchangeRate);
+const paymentExchangeRate = "0.94";
+
+const issueEntry: JournalEntry = {
+  reference: "Payslips issued",
+  postings: [
+    { account: "5000", debitInCents: 1_160_000 },
+    { account: "5002", debitInCents: 100_000 },
+    { account: "5700", debitInCents: 84_645 },
+    { account: "5710", debitInCents: 15_120 },
+    { account: "5720", debitInCents: 50_000 },
+    { account: "5730", debitInCents: 3_360 },
+    { account: "2270", creditInCents: 100_000 },
+    { account: "2271", creditInCents: 165_285 },
+    { account: "2272", creditInCents: 15_120 },
+    { account: "2273", creditInCents: 15_360 },
+    { account: "2274", creditInCents: 3_500 },
+    { account: "1091", creditInCents: 1_113_860 },
+    { account: "5000", debitInCents: 500_000, exchangeRate: payslipExchangeRate },
+    { account: "5700", debitInCents: 33_590, exchangeRate: payslipExchangeRate },
+    { account: "5710", debitInCents: 6_000, exchangeRate: payslipExchangeRate },
+    { account: "5730", debitInCents: 500, exchangeRate: payslipExchangeRate },
+    { account: "2271", creditInCents: 65_590, exchangeRate: payslipExchangeRate },
+    { account: "2272", creditInCents: 6_000, exchangeRate: payslipExchangeRate },
+    { account: "2273", creditInCents: 5_500, exchangeRate: payslipExchangeRate },
+    { account: "2274", creditInCents: 2_500, exchangeRate: payslipExchangeRate },
+    { account: "1091", creditInCents: 460_500, exchangeRate: payslipExchangeRate },
+  ],
+};
+
+const annaPaymentEntry: JournalEntry = {
+  reference: "Payslip payment Bank movement",
+  postings: [
+    { account: "1091", debitInCents: 614_700 },
+    { account: "1020", creditInCents: 614_700 },
+  ],
+};
+
+const lenaPaymentEntry: JournalEntry = {
+  reference: "Payslip payment",
+  postings: [
+    { account: "1091", debitInCents: 443_000 },
+    { account: "1020", creditInCents: 443_000 },
+  ],
+};
+
+const petraPaymentEntry: JournalEntry = {
+  reference: "Payslip payment",
+  postings: [
+    { account: "1091", debitInCents: 56_160 },
+    { account: "1020", creditInCents: 56_160 },
+  ],
+};
+
+const marcoPaymentEntry: JournalEntry = {
+  reference: "Payslip payment",
+  postings: [
+    { account: "1091", debitInCents: 460_500, exchangeRate: payslipExchangeRate },
+    { account: "1020", creditInCents: 460_500, exchangeRate: Number(paymentExchangeRate) },
+    { account: "6949", debitInCents: 4_605 },
+  ],
+};
+
+const januaryEntries = [
+  issueEntry,
+  annaPaymentEntry,
+  lenaPaymentEntry,
+  petraPaymentEntry,
+  marcoPaymentEntry,
+];
 
 test("signs up and creates an organization", async () => {
   const payrollPage = getPayrollPage();
@@ -228,6 +300,7 @@ test("creates a foreign employee paid in euros", async () => {
 
   await payrollPage.createEmployee({
     employee: marco,
+    bankRelation: { name: "Italian account", iban: "IT60X0542811101000000123456" },
     startOn,
     activityRate: "80",
     wage: { wageTypeCode: "1000", unitPrice: "5000", currency: "EUR" },
@@ -678,16 +751,53 @@ test("finalizes the month", async () => {
   });
 });
 
-test("pays a single payslip", async () => {
+test("books the salaries and contributions of the month", async () => {
   const payrollPage = getPayrollPage();
 
-  await payrollPage.openPayslip(anna);
+  await payrollPage.assertJournal({ entries: [issueEntry] });
+});
 
-  await payrollPage.assertPayslipStatus({ status: "Issued" });
+test("imports the statement with the payments of the salaries", async () => {
+  const payrollPage = getPayrollPage();
 
-  await payrollPage.payPayslip();
+  await payrollPage.openBankRelation();
 
-  await payrollPage.assertPayslipStatus({ status: "Paid" });
+  await payrollPage.uploadStatementOfYear({ file: "salaries.camt053.xml", year });
+
+  await payrollPage.importStatement();
+});
+
+test("pays a payslip with its bank movement", async () => {
+  const payrollPage = getPayrollPage();
+
+  await payrollPage.bookPayslipMovement({ bankReference: "SALARY-MUSTER" });
+});
+
+test("ignores the bank movement of a salary in euros", async () => {
+  const payrollPage = getPayrollPage();
+
+  await payrollPage.ignoreLastMovement({ bankReference: "SALARY-ROSSI" });
+});
+
+test("pays only the payslip of the reconciled movement", async () => {
+  const payrollPage = getPayrollPage();
+
+  await payrollPage.openBatch({ month: "January" });
+
+  await payrollPage.assertPayslip({
+    lastName: anna.lastName,
+    status: "Paid",
+    grossInCents: 700_000,
+    toPayInCents: 614_700,
+  });
+  await payrollPage.assertPayslip({
+    lastName: marco.lastName,
+    status: "Issued",
+    grossInCents: 500_000,
+    toPayInCents: 460_500,
+  });
+
+  await payrollPage.assertJournal({ entries: [issueEntry, annaPaymentEntry] });
 });
 
 test("refuses to pay different currencies together", async () => {
@@ -729,12 +839,20 @@ test("pays the selected payslips", async () => {
   });
 });
 
-test("closes the month with the last payment", async () => {
+test("pays the salary in euros by hand at another exchange rate", async () => {
   const payrollPage = getPayrollPage();
 
   await payrollPage.openPayslip(marco);
 
-  await payrollPage.payPayslip();
+  await payrollPage.assertPayslipStatus({ status: "Issued" });
+
+  await payrollPage.payPayslip({ exchangeRate: paymentExchangeRate });
+
+  await payrollPage.assertPayslipStatus({ status: "Paid" });
+});
+
+test("closes the month with the last payment", async () => {
+  const payrollPage = getPayrollPage();
 
   await payrollPage.openBatch({ month: "January" });
 
@@ -744,6 +862,12 @@ test("closes the month with the last payment", async () => {
     grossInCents: 1_725_000,
     toPayInCents: 1_542_125,
   });
+});
+
+test("books the payments and the exchange rate loss", async () => {
+  const payrollPage = getPayrollPage();
+
+  await payrollPage.assertJournal({ entries: januaryEntries });
 });
 
 test("declares the salaries", async () => {
@@ -803,6 +927,12 @@ test("carries over February as paid", async () => {
     grossInCents: 1_125_000,
     toPayInCents: 1_007_025,
   });
+});
+
+test("books nothing for the month carried over", async () => {
+  const payrollPage = getPayrollPage();
+
+  await payrollPage.assertJournal({ entries: januaryEntries });
 });
 
 test("declares the salaries carried over", async () => {

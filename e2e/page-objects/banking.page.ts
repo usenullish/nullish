@@ -1,4 +1,5 @@
 import { expect } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { OnboardingPage } from "./onboarding.page";
 import { testIds } from "../../packages/client/app/kit/tests/test-ids.constants";
@@ -45,6 +46,23 @@ export class BankingPage extends OnboardingPage {
     await this.click(testIds.bankRelations.uploadFile);
   }
 
+  async uploadStatementOfYear({ file, year }: { file: string; year: number }): Promise<void> {
+    const template = await readFile(join(FIXTURES, file), "utf8");
+
+    await this.click(testIds.bankRelations.upload);
+
+    await this.page
+      .getByTestId(testIds.bankRelations.file)
+      .locator("input[type=file]")
+      .setInputFiles({
+        name: file,
+        mimeType: "text/xml",
+        buffer: Buffer.from(template.replaceAll("{{year}}", `${year}`)),
+      });
+
+    await this.click(testIds.bankRelations.uploadFile);
+  }
+
   async assertStatementPreview({
     movements,
     received,
@@ -80,5 +98,30 @@ export class BankingPage extends OnboardingPage {
       bankReference,
       TIMEOUT_AVERAGE,
     );
+  }
+
+  async bookPayslipMovement({ bankReference }: { bankReference: string }): Promise<void> {
+    const movement = this.page
+      .getByTestId(testIds.bankMovements.payslip)
+      .filter({ hasText: bankReference });
+
+    await expect(movement).toBeVisible(TIMEOUT_AVERAGE);
+
+    await movement.getByTestId(testIds.bankMovements.bookPayslip).click();
+
+    await expect(movement).toHaveCount(0, TIMEOUT_AVERAGE);
+  }
+
+  async ignoreLastMovement({ bankReference }: { bankReference: string }): Promise<void> {
+    const movement = this.page
+      .getByTestId(testIds.bankMovements.account)
+      .filter({ hasText: bankReference });
+
+    await expect(movement).toBeVisible(TIMEOUT_AVERAGE);
+
+    await movement.getByTestId(testIds.bankMovements.ignore).click();
+    await this.click(`${testIds.bankMovements.ignore}-confirm`);
+
+    await expect(this.page).toHaveURL(/\/banking\/[0-9a-f-]{36}\?status=unreconciled$/);
   }
 }

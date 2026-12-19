@@ -1,11 +1,11 @@
 import { expect } from "@playwright/test";
-import { PayslipsPage } from "./payslips.page";
+import { JournalPage } from "./journal.page";
 import { testIds } from "../../packages/client/app/kit/tests/test-ids.constants";
 import type { OrganizationContribution } from "../../packages/schema/src/db/constants/contributions";
 import type { WageTypeContribution } from "../../packages/schema/src/db/constants/wage-types";
 import { TIMEOUT_AVERAGE } from "../_e2e.constants";
 
-export class PayrollPage extends PayslipsPage {
+export class PayrollPage extends JournalPage {
   async assertSalaryDeclaration({
     year,
     lastNames,

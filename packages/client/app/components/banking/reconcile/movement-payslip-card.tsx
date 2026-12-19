@@ -11,6 +11,8 @@ import { Separator } from "~/ui/components/separator";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useActionWithNotifyError } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 type BankMovement = Api["BankMovements"]["Client"]["BankMovement"];
 
@@ -49,7 +51,7 @@ export const MovementPayslipCard = ({
   const [, onAction, pending] = useActionState<FormState, FormData>(bookAction, INIT_FORM_STATE);
 
   return (
-    <Card>
+    <Card {...testId(testIds.bankMovements.payslip)}>
       <CardContent className="grid grid-cols-1 gap-6 md:grid-cols-[1fr_auto_1fr]">
         <div className="flex flex-col gap-3">
           <MovementDetails movement={movement} />
@@ -95,7 +97,11 @@ export const MovementPayslipCard = ({
             </Button>
 
             <form onSubmit={buildFormSubmit({ onAction })}>
-              <Button type="submit" disabled={pending}>
+              <Button
+                type="submit"
+                disabled={pending}
+                {...testId(testIds.bankMovements.bookPayslip)}
+              >
                 {pending
                   ? i18n.bank_movements.state.booking
                   : i18n.bank_movements.action.book_payment}
