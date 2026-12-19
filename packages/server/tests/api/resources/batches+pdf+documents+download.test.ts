@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, test } from "bun:test";
+import { beforeEach, describe, expect, test } from "bun:test";
 import { join } from "node:path";
 import { assertNonNullish } from "@usenullish/nullish-common";
 import { DbSchema } from "@usenullish/nullish-schema/db";
@@ -19,7 +19,7 @@ describe("batch PDF documents download", () => {
 
   let batchId: string;
 
-  beforeAll(async () => {
+  beforeEach(async () => {
     const [batch] = await context.db
       .insert(batches)
       .values({
