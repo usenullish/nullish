@@ -9,6 +9,8 @@ import { useOrganization } from "~/context/contexts/organization.context";
 import { PayrollPath } from "~/navigation";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const BatchActions = ({
   batch,
@@ -21,6 +23,7 @@ export const BatchActions = ({
   return (
     <RecordActions
       record={batch}
+      testId={testIds.batches.actions}
       items={
         <>
           <DropdownMenuItem
@@ -31,6 +34,7 @@ export const BatchActions = ({
                 })}
               />
             }
+            {...testId(testIds.batches.open)}
           >
             {i18n.core.action.open}
           </DropdownMenuItem>
@@ -60,7 +64,10 @@ export const BatchActions = ({
               >
                 {i18n.payslips.action.add_missing}
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setDeleteOpen(true)}>
+              <DropdownMenuItem
+                onClick={() => setDeleteOpen(true)}
+                {...testId(testIds.batches.delete)}
+              >
                 {i18n.core.action.delete}
               </DropdownMenuItem>
             </WriteGuard>

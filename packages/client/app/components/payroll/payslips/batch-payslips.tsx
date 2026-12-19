@@ -19,6 +19,8 @@ import { WriteGuard } from "~/components/auth/guards/write-guard";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useFormatMonth } from "~/kit/format/date.hooks";
 import { PayrollPath } from "~/navigation";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 type PayslipSummary = Api["PayslipSummaries"]["Client"]["PayslipSummary"];
 
@@ -81,7 +83,10 @@ export const BatchPayslips = ({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <h1 className="text-xs font-medium">{formatMonth(batch.startOn)}</h1>
-          <Badge variant={batch.status === BatchStatus.DRAFT ? "outline" : "secondary"}>
+          <Badge
+            variant={batch.status === BatchStatus.DRAFT ? "outline" : "secondary"}
+            {...testId(testIds.batches.status)}
+          >
             {i18n.payslips.status[batch.status]}
           </Badge>
         </div>
@@ -89,7 +94,11 @@ export const BatchPayslips = ({
         {selectingPrint && (
           <WriteGuard>
             <div className="flex flex-wrap items-center gap-2">
-              <Button disabled={selection.size === 0} onClick={() => setPrintOpen(true)}>
+              <Button
+                disabled={selection.size === 0}
+                onClick={() => setPrintOpen(true)}
+                {...testId(testIds.batches.continue)}
+              >
                 {i18n.core.action.continue}
               </Button>
               <Button variant="outline" onClick={endPrint}>
@@ -102,7 +111,11 @@ export const BatchPayslips = ({
         {batch.status === BatchStatus.DRAFT && selectingCarryOver && (
           <WriteGuard>
             <div className="flex flex-wrap items-center gap-2">
-              <Button disabled={selection.size === 0} onClick={() => setCarryOverOpen(true)}>
+              <Button
+                disabled={selection.size === 0}
+                onClick={() => setCarryOverOpen(true)}
+                {...testId(testIds.batches.continue)}
+              >
                 {i18n.core.action.continue}
               </Button>
               <Button variant="outline" onClick={endCarryOver}>
@@ -119,18 +132,23 @@ export const BatchPayslips = ({
                 <Button
                   nativeButton={false}
                   render={<Link to={path.to({ path: `/payslips/${batch.id}/finalize` })} />}
+                  {...testId(testIds.batches.finalize)}
                 >
                   {i18n.payslips.action.finalize}
                 </Button>
               )}
-              <MoreActions>
+              <MoreActions testId={testIds.batches.moreActions}>
                 <DropdownMenuItem
                   render={<Link to={path.to({ path: `/payslips/${batch.id}/add-missing` })} />}
+                  {...testId(testIds.batches.addMissing)}
                 >
                   {i18n.payslips.action.add_missing_payslips}
                 </DropdownMenuItem>
                 {batchSummary.payslips.drafts > 0 && (
-                  <DropdownMenuItem onClick={() => setSelectingCarryOver(true)}>
+                  <DropdownMenuItem
+                    onClick={() => setSelectingCarryOver(true)}
+                    {...testId(testIds.batches.carryOver)}
+                  >
                     {i18n.payslips.action.carry_over}
                   </DropdownMenuItem>
                 )}
@@ -138,6 +156,7 @@ export const BatchPayslips = ({
                   onClick={() =>
                     payslipSummaries.length === 0 ? setPrintOpen(true) : setSelectingPrint(true)
                   }
+                  {...testId(testIds.batches.print)}
                 >
                   {i18n.payslips.action.print}
                 </DropdownMenuItem>
@@ -150,12 +169,15 @@ export const BatchPayslips = ({
           <WriteGuard>
             <div className="flex flex-wrap items-center gap-2">
               {batch.status === BatchStatus.ISSUED && (
-                <Button onClick={() => setPayOpen(true)}>{i18n.payslips.action.pay}</Button>
+                <Button onClick={() => setPayOpen(true)} {...testId(testIds.batches.pay)}>
+                  {i18n.payslips.action.pay}
+                </Button>
               )}
               <Button
                 variant="secondary"
                 disabled={payslipSummaries.length === 0}
                 onClick={() => setPrintOpen(true)}
+                {...testId(testIds.batches.print)}
               >
                 {i18n.payslips.action.print}
               </Button>

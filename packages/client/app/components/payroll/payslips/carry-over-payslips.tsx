@@ -30,6 +30,8 @@ import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import { useFormatMonth } from "~/kit/format/date.hooks";
 import { useActionWithNotifyError } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const CarryOverPayslips = ({
   batch,
@@ -126,7 +128,11 @@ export const CarryOverPayslips = ({
               <DialogClose render={<Button variant="outline" disabled={pending} />}>
                 {i18n.core.action.cancel}
               </DialogClose>
-              <Button type="submit" disabled={pending || payslipIds.length > PAY_PAYSLIPS_MAX}>
+              <Button
+                type="submit"
+                disabled={pending || payslipIds.length > PAY_PAYSLIPS_MAX}
+                {...testId(`${testIds.batches.carryOver}-confirm`)}
+              >
                 {pending ? i18n.payslips.state.carrying_over : i18n.payslips.action.carry_over}
               </Button>
             </DialogFooter>

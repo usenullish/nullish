@@ -12,6 +12,8 @@ import { useOrganization } from "~/context/contexts/organization.context";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useActionWithNotifyError } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const PrintPayslip = ({
   payslipSummary: { payslip, employee },
@@ -53,7 +55,7 @@ export const PrintPayslip = ({
         />
 
         <Field>
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" disabled={pending} {...testId(testIds.payslips.submitPrint)}>
             {pending ? i18n.payslips.state.printing : i18n.payslips.action.print}
           </Button>
         </Field>

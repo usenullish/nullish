@@ -16,6 +16,8 @@ import { useI18n } from "~/kit/i18n/i18n.context";
 import { type FormState, INIT_FORM_STATE, type UseActionStateFn } from "~/context/form/form";
 import { useActionWithNotifyError } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const RemoveSelection = ({
   empty,
@@ -59,7 +61,7 @@ export const RemoveSelection = ({
           <FieldGroup>
             <DialogHeader>
               <DialogTitle>{i18n.insurances.text.remove_title}</DialogTitle>
-              <DialogDescription>
+              <DialogDescription {...testId(testIds.insurances.selection)}>
                 {empty
                   ? i18n.insurances.text.no_selection
                   : i18n.insurances.text.remove_description}
@@ -81,10 +83,17 @@ export const RemoveSelection = ({
             )}
 
             <DialogFooter>
-              <DialogClose render={<Button variant="outline" disabled={pending} />}>
+              <DialogClose
+                render={<Button variant="outline" disabled={pending} />}
+                {...testId(testIds.insurances.cancel)}
+              >
                 {i18n.core.action.cancel}
               </DialogClose>
-              <Button type="submit" disabled={empty || pending}>
+              <Button
+                type="submit"
+                disabled={empty || pending}
+                {...testId(`${testIds.insurances.remove}-confirm`)}
+              >
                 {pending ? i18n.insurances.state.removing : i18n.insurances.action.remove}
               </Button>
             </DialogFooter>

@@ -14,6 +14,8 @@ import {
 } from "~/components/payroll/reports/declaration-employee";
 import { useAccountingSettings } from "~/context/contexts/accounting-settings.context";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const SalaryDeclarationTable = ({
   lines,
@@ -39,7 +41,10 @@ export const SalaryDeclarationTable = ({
           </TableRow>
         ) : (
           lines.map(({ employmentId, employee, startOn, endOn, afterRetirement, base }) => (
-            <TableRow key={`${employmentId}-${afterRetirement}`}>
+            <TableRow
+              key={`${employmentId}-${afterRetirement}`}
+              {...testId(testIds.declarations.line)}
+            >
               <DeclarationEmployeeCells employee={employee} startOn={startOn} endOn={endOn} />
               <TableCell className="text-right tabular-nums">
                 <Amount amount={base} currencyCode={accountingSettings?.baseCurrency} />

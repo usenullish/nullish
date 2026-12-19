@@ -1,6 +1,8 @@
 import type { Api } from "@usenullish/nullish-schema/server";
 import { Amount } from "~/components/core/amount";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const BatchTotals = ({
   batchSummary: { payslips, baseCurrency, totals },
@@ -18,12 +20,12 @@ export const BatchTotals = ({
       <dd className="text-right">{payslips.drafts}</dd>
 
       <dt className="text-muted-foreground">{i18n.payslips.label.gross}</dt>
-      <dd className="text-right">
+      <dd className="text-right" {...testId(testIds.batches.gross)}>
         <Amount amount={totals.gross} currencyCode={baseCurrency} />
       </dd>
 
       <dt className="text-muted-foreground">{i18n.payslips.label.to_pay}</dt>
-      <dd className="text-right">
+      <dd className="text-right" {...testId(testIds.batches.toPay)}>
         <Amount amount={totals.toPay} currencyCode={baseCurrency} />
       </dd>
     </dl>

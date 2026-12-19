@@ -7,6 +7,8 @@ import {
 } from "~/ui/components/select";
 import type { InsuranceWithRates } from "~/context/form/update-insurances.form";
 import { useInsuranceLabel } from "~/components/payroll/employees/insurances/_insurance-label.hooks";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const InsuranceSelect = ({
   id,
@@ -28,12 +30,16 @@ export const InsuranceSelect = ({
 
   return (
     <Select items={items} name="insurance" value={value} onValueChange={onValueChange} required>
-      <SelectTrigger id={id} className="w-full">
+      <SelectTrigger id={id} className="w-full" {...testId(testIds.insurances.selectionInsurance)}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
         {items.map(({ value, label }) => (
-          <SelectItem key={value} value={value}>
+          <SelectItem
+            key={value}
+            value={value}
+            {...testId(`${testIds.insurances.selectionInsurance}-${value}`)}
+          >
             {label}
           </SelectItem>
         ))}

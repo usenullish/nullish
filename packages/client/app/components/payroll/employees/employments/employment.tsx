@@ -13,6 +13,8 @@ import { Button } from "~/ui/components/button";
 import { PayrollPath } from "~/navigation";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useFormatDate } from "~/kit/format/date.hooks";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const Employment = ({
   employment,
@@ -85,6 +87,7 @@ export const Employment = ({
                 variant="outline"
                 nativeButton={false}
                 render={<Link to={employeePath(`/employments/${employment.id}/end`)} />}
+                {...testId(testIds.employments.end)}
               >
                 {i18n.employments.action.end}
               </Button>

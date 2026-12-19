@@ -6,6 +6,8 @@ import { WizardProgress } from "~/components/layout/wizard-progress";
 import { Button } from "~/ui/components/button";
 import { PayrollPath } from "~/navigation";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 const EMPLOYEE_WIZARD_STEPS = ["employee", "bank", "employment", "wages"] as const;
 
@@ -71,6 +73,7 @@ export const EmployeeWizardStep = ({
             variant="ghost"
             nativeButton={false}
             render={<Link to={skipTo.to} state={skipTo.state} />}
+            {...testId(testIds.employees.skip)}
           >
             {skipLabel ?? i18n.core.action.skip}
           </Button>

@@ -21,6 +21,8 @@ import { useFormatMonth } from "~/kit/format/date.hooks";
 import { useActionWithNotifyError } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 import { PayrollPath } from "~/navigation";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 type Batch = Api["Batches"]["Client"]["Batch"];
 type BatchSummary = Api["BatchSummaries"]["Client"]["BatchSummary"];
@@ -141,7 +143,7 @@ const FinalizePayslipsAction = ({
     <form onSubmit={buildFormSubmit({ onAction })}>
       <FieldGroup>
         <Field>
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" disabled={pending} {...testId(testIds.batches.submitFinalize)}>
             {pending ? i18n.payslips.state.finalizing : i18n.payslips.action.finalize}
           </Button>
         </Field>
@@ -174,7 +176,11 @@ const FinalizePayslipsSucceeded = ({ batchTo }: { batchTo: string }) => {
         </h2>
       </ViewTransition>
 
-      <Button nativeButton={false} render={<Link to={batchTo} />}>
+      <Button
+        nativeButton={false}
+        render={<Link to={batchTo} />}
+        {...testId(testIds.batches.openFinalized)}
+      >
         {i18n.core.action.open}
       </Button>
     </div>

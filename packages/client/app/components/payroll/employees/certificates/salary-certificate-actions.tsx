@@ -11,6 +11,8 @@ import { useI18n } from "~/kit/i18n/i18n.context";
 import { useOrganization } from "~/context/contexts/organization.context";
 import { useEmployee } from "~/context/contexts/employee.context";
 import { PayrollPath } from "~/navigation";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const SalaryCertificateActions = ({
   certificate,
@@ -24,6 +26,7 @@ export const SalaryCertificateActions = ({
   return (
     <RecordActions
       record={certificate}
+      testId={testIds.salaryCertificates.actions}
       items={
         <>
           {certificate.status === SalaryCertificateStatus.DRAFT && (
@@ -38,11 +41,15 @@ export const SalaryCertificateActions = ({
                       })}
                     />
                   }
+                  {...testId(testIds.salaryCertificates.edit)}
                 >
                   {i18n.core.action.edit}
                 </DropdownMenuItem>
               )}
-              <DropdownMenuItem onClick={() => setIssueOpen(true)}>
+              <DropdownMenuItem
+                onClick={() => setIssueOpen(true)}
+                {...testId(testIds.salaryCertificates.issue)}
+              >
                 {i18n.salary_certificates.action.issue}
               </DropdownMenuItem>
             </WriteGuard>
@@ -56,6 +63,7 @@ export const SalaryCertificateActions = ({
                 })}
               />
             }
+            {...testId(testIds.salaryCertificates.print)}
           >
             {i18n.salary_certificates.action.print}
           </DropdownMenuItem>

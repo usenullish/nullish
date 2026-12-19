@@ -21,6 +21,8 @@ import { useI18n } from "~/kit/i18n/i18n.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import { useActionWithNotifyError } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 type EmployeeSummary = Api["EmployeeSummaries"]["Client"]["EmployeeSummary"];
 type IssueSalaryCertificatesResponse =
@@ -198,6 +200,7 @@ export const IssueSalaryCertificates = ({
                 isNullish(selectedYear) ||
                 employeeSummaries.length > ISSUE_SALARY_CERTIFICATES_MAX
               }
+              {...testId(testIds.salaryCertificates.submitIssueSelected)}
             >
               {pending
                 ? i18n.salary_certificates.state.issuing

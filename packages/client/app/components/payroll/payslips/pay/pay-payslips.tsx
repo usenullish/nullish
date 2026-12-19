@@ -16,6 +16,8 @@ import { useI18n } from "~/kit/i18n/i18n.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import { useActionWithNotifyError } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 type Batch = Api["Batches"]["Client"]["Batch"];
 type PayslipSummary = Api["PayslipSummaries"]["Client"]["PayslipSummary"];
@@ -171,6 +173,7 @@ export const PayPayslips = ({
               ref={submitRef}
               type="submit"
               disabled={pending || empty || payslipSummaries.length > PAY_PAYSLIPS_MAX}
+              {...testId(testIds.batches.submitPay)}
             >
               {pending ? i18n.payslips.state.paying : i18n.payslips.action.pay}
             </Button>

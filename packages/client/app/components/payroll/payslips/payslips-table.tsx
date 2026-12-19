@@ -15,6 +15,8 @@ import { PayslipActions } from "~/components/payroll/payslips/payslip-actions";
 import { useFormatDate } from "~/kit/format/date.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { Checkbox } from "~/ui/components/checkbox";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 type PayslipSummary = Api["PayslipSummaries"]["Client"]["PayslipSummary"];
 
@@ -56,6 +58,7 @@ export const PayslipsTable = ({
                 indeterminate={someSelected && !allSelected}
                 disabled={selectables.length === 0}
                 onCheckedChange={onToggleAll}
+                {...testId(testIds.payslips.selectAll)}
               />
             </TableHead>
           )}
@@ -82,13 +85,18 @@ export const PayslipsTable = ({
             const checked = isSelected(summary);
 
             return (
-              <TableRow key={payslip.id} data-state={checked ? "selected" : undefined}>
+              <TableRow
+                key={payslip.id}
+                data-state={checked ? "selected" : undefined}
+                {...testId(testIds.payslips.payslip)}
+              >
                 {selectable && (
                   <TableCell className="w-px">
                     <Checkbox
                       checked={checked}
                       disabled={!selectableStatuses.includes(payslip.status)}
                       onCheckedChange={() => onToggle(summary)}
+                      {...testId(testIds.payslips.select)}
                     />
                   </TableCell>
                 )}

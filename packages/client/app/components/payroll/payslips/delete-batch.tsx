@@ -4,6 +4,7 @@ import { BatchesService } from "~/lib/services/batches.services";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import { useFormatMonth } from "~/kit/format/date.hooks";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const DeleteBatch = ({
   batch,
@@ -30,6 +31,7 @@ export const DeleteBatch = ({
       }}
       open={open}
       onOpenChange={onOpenChange}
+      testId={`${testIds.batches.delete}-confirm`}
     />
   );
 };

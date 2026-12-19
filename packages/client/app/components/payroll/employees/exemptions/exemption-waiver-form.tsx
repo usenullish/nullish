@@ -17,6 +17,8 @@ import {
 } from "~/components/payroll/employees/exemptions/_exemptions";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 const toYearOptions = (years: number[]) =>
   years.map((year) => ({ value: `${year}`, label: `${year}` }));
@@ -141,12 +143,20 @@ export const ExemptionWaiverForm = ({
               }}
               required
             >
-              <SelectTrigger id={startYearId} className="w-full">
+              <SelectTrigger
+                id={startYearId}
+                className="w-full"
+                {...testId(testIds.exemptions.startYear)}
+              >
                 <SelectValue placeholder={i18n.exemptions.label.choose} />
               </SelectTrigger>
               <SelectContent>
                 {startYears.map(({ value, label }) => (
-                  <SelectItem key={value} value={value}>
+                  <SelectItem
+                    key={value}
+                    value={value}
+                    {...testId(`${testIds.exemptions.startYear}-${value}`)}
+                  >
                     {label}
                   </SelectItem>
                 ))}
@@ -184,7 +194,7 @@ export const ExemptionWaiverForm = ({
         </div>
 
         <Field>
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" disabled={pending} {...testId(testIds.exemptions.submit)}>
             {pending ? submitting : submit}
           </Button>
         </Field>
