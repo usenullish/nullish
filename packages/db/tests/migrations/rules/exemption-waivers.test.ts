@@ -307,6 +307,19 @@ describe("exemption waivers", () => {
     });
   });
 
+  describe("check_exemption_waivers_type_immutable", () => {
+    test("rejects changing the type of a waiver", async () => {
+      const [row] = await insertWaiver({});
+      assertNonNullish(row);
+
+      expect(
+        causeMessage(
+          await updateWaiver({ id: row.id, values: { type: ExemptionWaiverType.SMALL_SALARY } }),
+        ),
+      ).toContain("type cannot be changed once set");
+    });
+  });
+
   test("deletes the waivers with their employment", async () => {
     await insertWaiver({});
 
