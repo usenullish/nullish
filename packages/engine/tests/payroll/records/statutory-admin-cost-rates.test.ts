@@ -226,10 +226,10 @@ describe("statutory-admin-cost-rates", () => {
       const result = await collectionStore.insert({
         values: {
           contribution: StatutoryContribution.SOCIAL_SECURITY,
-          payer: ContributionPayer.EMPLOYEE,
+          payer: ContributionPayer.EMPLOYER,
           rate: 0.5,
-          startOn: new Date("2026-01-01"),
-          endOn: new Date("2026-12-31"),
+          startOn: new Date("2025-01-01"),
+          endOn: new Date("2025-12-31"),
         },
       });
 
@@ -240,18 +240,20 @@ describe("statutory-admin-cost-rates", () => {
 
       expect(result.result.organizationId).toBe(orgId);
       expect(result.result.contribution).toBe(StatutoryContribution.SOCIAL_SECURITY);
-      expect(result.result.payer).toBe(ContributionPayer.EMPLOYEE);
+      expect(result.result.payer).toBe(ContributionPayer.EMPLOYER);
       expect(result.result.rate).toBe(0.5);
-      expect(result.result.startOn).toEqual(new Date("2026-01-01"));
-      expect(result.result.endOn).toEqual(new Date("2026-12-31"));
+      expect(result.result.startOn).toEqual(new Date("2025-01-01"));
+      expect(result.result.endOn).toEqual(new Date("2025-12-31"));
       expect(result.result.version).toBe(1);
     });
 
     test("leaves the end empty", async () => {
+      await store.delete({ pKey: rateId });
+
       const result = await collectionStore.insert({
         values: {
           contribution: StatutoryContribution.SOCIAL_SECURITY,
-          payer: ContributionPayer.EMPLOYEE,
+          payer: ContributionPayer.EMPLOYER,
           rate: 0.8,
           startOn: new Date("2026-01-01"),
         },
@@ -299,9 +301,10 @@ describe("statutory-admin-cost-rates", () => {
         const result = await outsiderStore.insert({
           values: {
             contribution: StatutoryContribution.SOCIAL_SECURITY,
-            payer: ContributionPayer.EMPLOYEE,
+            payer: ContributionPayer.EMPLOYER,
             rate: 0.8,
-            startOn: new Date("2026-01-01"),
+            startOn: new Date("2025-01-01"),
+            endOn: new Date("2025-12-31"),
           },
         });
 
