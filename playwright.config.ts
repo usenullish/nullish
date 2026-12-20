@@ -11,6 +11,9 @@ const SUITES: Record<string, { serverScript?: string; match: string[] }> = {
     serverScript: "e2e:stripe",
     match: ["stripe/**/*.e2e.ts"],
   },
+  upgrade: {
+    match: ["upgrade/**/*.e2e.ts"],
+  },
 };
 
 const SUITE = process.env.E2E_SUITE !== undefined ? SUITES[process.env.E2E_SUITE] : undefined;
