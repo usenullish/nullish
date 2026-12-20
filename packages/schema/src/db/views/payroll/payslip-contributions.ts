@@ -1,6 +1,9 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import type { AnyPgColumn, QueryBuilder } from "drizzle-orm/pg-core";
-import { PayslipContributionType } from "../../constants/contributions";
+import {
+  type PayslipContributionPayer,
+  PayslipContributionType,
+} from "../../constants/contributions";
 import {
   IndividualContributionAmountsSchema,
   OrganizationContributionRatesSchema,
@@ -27,6 +30,9 @@ const contributionType = (type: PayslipContributionType) =>
   castText<PayslipContributionType>(type).as("type");
 
 const contribution = (column: AnyPgColumn) => castText(column).as("contribution");
+
+const payer = (column: AnyPgColumn) =>
+  sql<PayslipContributionPayer>`${column}::text::payroll.payslip_contribution_payer`.as("payer");
 
 const statutorySelect = (qb: QueryBuilder) =>
   qb
@@ -117,7 +123,7 @@ const adminCostSelect = (qb: QueryBuilder) =>
       organizationId: PayslipStatutoryAdminCostsSchema.organizationId,
       payslipId: PayslipStatutoryAdminCostsSchema.payslipId,
       contribution: contribution(StatutoryAdminCostRatesSchema.contribution),
-      payer: PayslipStatutoryAdminCostsSchema.payer,
+      payer: payer(PayslipStatutoryAdminCostsSchema.payer),
       amountMethod: noAmountMethod(),
       rate: rate(StatutoryAdminCostRatesSchema.rate),
       base: base(PayslipStatutoryAdminCostsSchema.base),

@@ -118,6 +118,15 @@ export enum ContributionPayer {
 }
 
 /**
+ * Who pays an admin cost rate: in Switzerland, only the employer.
+ *
+ * @see AHV/IV Merkblatt 2.01, Lohnbeiträge an die AHV, die IV und die EO, Ziffer 3
+ */
+export const ContributionAdminPayer = {
+  EMPLOYER: ContributionPayer.EMPLOYER,
+} as const;
+
+/**
  * Who pays a contribution row of a payslip: the employee or the employer, never both.
  *
  * ContributionPayer also has "employee and employer", for a rate entered once for both, e.g. the
@@ -128,6 +137,15 @@ export enum PayslipContributionPayer {
   EMPLOYEE = "employee",
   EMPLOYER = "employer",
 }
+
+/**
+ * Who pays the admin costs of a payslip: in Switzerland, only the employer.
+ *
+ * @see AHV/IV Merkblatt 2.01, Lohnbeiträge an die AHV, die IV und die EO, Ziffer 3
+ */
+export const PayslipAdminContributionPayer = {
+  EMPLOYER: PayslipContributionPayer.EMPLOYER,
+} as const;
 
 export enum PayslipContributionType {
   STATUTORY = "statutory",
