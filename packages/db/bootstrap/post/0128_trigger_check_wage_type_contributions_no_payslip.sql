@@ -22,5 +22,6 @@ END;
 $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER enforce_wage_type_contributions_no_payslip
-AFTER INSERT OR UPDATE OF wage_type_id, contribution OR DELETE ON payroll.wage_type_contributions FOR EACH ROW
+AFTER INSERT OR UPDATE OF wage_type_id,
+contribution OR DELETE ON payroll.wage_type_contributions FOR EACH ROW
 EXECUTE FUNCTION payroll.check_wage_type_contributions_no_payslip ();
