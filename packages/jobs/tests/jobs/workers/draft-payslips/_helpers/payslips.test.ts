@@ -9,6 +9,7 @@ import {
   ContributionPayer,
   DbSchema,
   OrganizationContribution,
+  PayslipAdminContributionPayer,
   PayslipContributionPayer,
   PayslipStatus,
   StatutoryContribution,
@@ -640,7 +641,7 @@ describe("payslips helpers", () => {
       organizationId,
       payslipId: id,
       statutoryAdminCostRateId: rateId,
-      payer: PayslipContributionPayer.EMPLOYER,
+      payer: PayslipAdminContributionPayer.EMPLOYER,
       base: 63_600n,
     });
 
