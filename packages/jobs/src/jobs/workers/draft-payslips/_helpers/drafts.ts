@@ -2,6 +2,7 @@ import { assertNonNullish } from "@usenullish/nullish-common";
 import { selectMany, type Tx } from "@usenullish/nullish-db";
 import { baseCurrencySql } from "@usenullish/nullish-queries";
 import {
+  castText,
   DbSchema,
   DbView,
   EXCHANGE_RATE_ONE,
@@ -516,7 +517,10 @@ export const listStatutoryAdminCosts = async ({
       statutoryAdminCostRatesTable,
       and(
         eq(statutoryAdminCostRatesTable.organizationId, payslipsTable.organizationId),
-        eq(statutoryAdminCostRatesTable.contribution, statutoryContributionRatesTable.contribution),
+        eq(
+          castText(statutoryAdminCostRatesTable.contribution),
+          castText(statutoryContributionRatesTable.contribution),
+        ),
         overlaps({
           table: statutoryAdminCostRatesTable,
           range: { startOn: payslipsTable.endOn, endOn: payslipsTable.endOn },
