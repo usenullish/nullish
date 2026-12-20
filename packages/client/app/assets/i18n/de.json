@@ -2083,9 +2083,13 @@
       "sickness_insurance": "KTG",
       "supplementary_accident_insurance": "UVGZ"
     },
+    "employee_count": {
+      "female": "{count} Frau",
+      "male": "{count} Mann"
+    },
     "employees_count": {
-      "female": "Anzahl Frauen",
-      "male": "Anzahl Männer"
+      "female": "{count} Frauen",
+      "male": "{count} Männer"
     }
   }
 }

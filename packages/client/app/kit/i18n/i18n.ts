@@ -1833,6 +1833,7 @@ const I18nSalary_declarationSchema = z.strictObject({
     sickness_insurance: z.string(),
     supplementary_accident_insurance: z.string(),
   }),
+  employee_count: z.strictObject({ female: z.string(), male: z.string() }),
   employees_count: z.strictObject({ female: z.string(), male: z.string() }),
 });
 

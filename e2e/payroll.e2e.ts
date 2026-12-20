@@ -932,14 +932,10 @@ test("declares the insured salaries", async () => {
       },
     ],
     totals: [
-      { label: "BU, Women", value: 1_260_000 },
-      { label: "BU, Men", value: 465_000 },
-      { label: "Number of women", value: 3 },
-      { label: "Number of men", value: 1 },
-      { label: "NBU, Women", value: 1_200_000 },
-      { label: "NBU, Men", value: 465_000 },
-      { label: "Number of women", value: 2 },
-      { label: "Number of men", value: 1 },
+      { label: "BU, 3 women", value: 1_260_000 },
+      { label: "BU, 1 man", value: 465_000 },
+      { label: "NBU, 2 women", value: 1_200_000 },
+      { label: "NBU, 1 man", value: 465_000 },
     ],
   });
 
@@ -953,10 +949,7 @@ test("declares the insured salaries", async () => {
         salaryInCents: 700_000,
       },
     ],
-    totals: [
-      { label: "UVGZ · 1, Women", value: 700_000 },
-      { label: "Number of women", value: 1 },
-    ],
+    totals: [{ label: "UVGZ · 1, 1 woman", value: 700_000 }],
   });
 
   await payrollPage.assertInsuranceDeclaration({
@@ -975,10 +968,8 @@ test("declares the insured salaries", async () => {
       },
     ],
     totals: [
-      { label: "KTG · A1, Women", value: 700_000 },
-      { label: "KTG · A1, Men", value: 465_000 },
-      { label: "Number of women", value: 1 },
-      { label: "Number of men", value: 1 },
+      { label: "KTG · A1, 1 woman", value: 700_000 },
+      { label: "KTG · A1, 1 man", value: 465_000 },
     ],
   });
 });
