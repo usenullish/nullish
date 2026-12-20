@@ -50,6 +50,20 @@ describe("system wage types", () => {
     });
   });
 
+  describe("check_organization_immutable", () => {
+    test("rejects changing organization_id once set", async () => {
+      const otherOrganizationId = await createOrganization(db);
+
+      const error = await db
+        .update(systemWageTypes)
+        .set({ organizationId: otherOrganizationId })
+        .where(eq(systemWageTypes.organizationId, organizationId))
+        .catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("organization_id cannot be changed once set");
+    });
+  });
+
   describe("check_system_wage_types_wage_type", () => {
     test("rejects moving a system wage type to a wage type of another organization", async () => {
       const otherOrganizationId = await createOrganization(db);
