@@ -19,6 +19,7 @@ import {
   createOrganization,
   createPayslip,
   employees,
+  employments,
   organizations,
   payslipLines,
   payslips,
@@ -857,6 +858,58 @@ describe("salary certificates", () => {
       });
 
       expect(typeof payslipId).toBe("string");
+    });
+  });
+
+  describe("check_employments_salary_certificate_issued", () => {
+    const updateEmployment = (
+      values: Partial<Pick<typeof employments.$inferInsert, "startOn" | "endOn">>,
+    ) =>
+      db
+        .update(employments)
+        .set(values)
+        .where(eq(employments.id, employmentId))
+        .returning()
+        .catch((e: unknown) => e);
+
+    test("accepts an end in the year of a draft certificate", async () => {
+      await issueJanuary();
+
+      expect(await updateEmployment({ endOn: new Date("2026-11-30") })).toMatchObject([
+        { endOn: new Date("2026-11-30") },
+      ]);
+    });
+
+    describe("with an issued certificate", () => {
+      beforeEach(async () => {
+        await setSocialInsuranceNumber();
+        await issueDecember();
+        await issueCertificateOf();
+      });
+
+      test("rejects an end in the year of the certificate", async () => {
+        expect(causeMessage(await updateEmployment({ endOn: new Date("2026-11-30") }))).toContain(
+          "cannot change in a year whose salary certificate is issued",
+        );
+      });
+
+      test("rejects a start in the year of the certificate", async () => {
+        expect(causeMessage(await updateEmployment({ startOn: new Date("2026-02-01") }))).toContain(
+          "cannot change in a year whose salary certificate is issued",
+        );
+      });
+
+      test("accepts an end on the last day of the year of the certificate", async () => {
+        expect(await updateEmployment({ endOn: new Date("2026-12-31") })).toMatchObject([
+          { endOn: new Date("2026-12-31") },
+        ]);
+      });
+
+      test("accepts an end in the next year", async () => {
+        expect(await updateEmployment({ endOn: new Date("2027-03-31") })).toMatchObject([
+          { endOn: new Date("2027-03-31") },
+        ]);
+      });
     });
   });
 
