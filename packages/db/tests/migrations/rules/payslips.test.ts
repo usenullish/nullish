@@ -362,6 +362,31 @@ describe("payslips", () => {
 
       expect(causeMessage(error)).toContain("is issued and cannot be modified");
     });
+
+    test("accepts moving a draft to another batch", async () => {
+      const payslipId = await createPayslip(db, organizationId, employmentId);
+      const batchId = await createBatch(db, organizationId);
+
+      const [row] = await db
+        .update(payslips)
+        .set({ batchId })
+        .where(eq(payslips.id, payslipId))
+        .returning();
+
+      expect(row?.batchId).toBe(batchId);
+    });
+
+    test("rejects moving an issued payslip to another batch", async () => {
+      const payslipId = await issuedPayslip();
+
+      const error = await db
+        .update(payslips)
+        .set({ batchId: await createBatch(db, organizationId) })
+        .where(eq(payslips.id, payslipId))
+        .catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("is issued and cannot be modified");
+    });
   });
 
   describe("check_payslip_deletable_only_if_draft", () => {
