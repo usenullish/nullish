@@ -6,8 +6,13 @@ import { sql } from "drizzle-orm";
 import { auditFields } from "../_audit";
 import { organizationPolicies } from "../_policies";
 import { date } from "../_temporal";
-import { statutoryContribution } from "./statutory-contribution-rates";
 import { contributionRateFields } from "./contributions";
+import { StatutoryAdminCostContribution } from "../../constants/contributions";
+
+export const statutoryAdminCostContribution = PayrollSchema.enum(
+  "statutory_admin_cost_contribution",
+  StatutoryAdminCostContribution,
+);
 
 /**
  * The rates the fund of an organization charges for its administration on a statutory
@@ -23,7 +28,7 @@ export const StatutoryAdminCostRatesSchema = PayrollSchema.table(
   {
     id: primaryKey(),
     organizationId: organizationIdReference(),
-    contribution: statutoryContribution().notNull(),
+    contribution: statutoryAdminCostContribution().notNull(),
     startOn: date().notNull(),
     endOn: date(),
     ...contributionRateFields(),

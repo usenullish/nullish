@@ -14,6 +14,16 @@ export enum StatutoryContribution {
 }
 
 /**
+ * The statutory contributions the fund of an organization charges admin costs on: the AHV/IV/EO
+ * only (there are none on the ALV).
+ *
+ * @see AHV/IV Merkblatt 2.08, Beiträge an die Arbeitslosenversicherung, Ziffer 7
+ */
+export const StatutoryAdminCostContribution = {
+  SOCIAL_SECURITY: StatutoryContribution.SOCIAL_SECURITY,
+} as const;
+
+/**
  * The contributions whose rates are set by the contracts of the organization with its fund and
  * insurers.
  *
