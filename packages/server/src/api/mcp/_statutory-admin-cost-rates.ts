@@ -95,7 +95,7 @@ export class McpToolsStatutoryAdminCostRates extends McpTools {
       title: "create_statutory_admin_cost_rate",
       annotations: WRITE_TOOL,
       description:
-        "Creates an admin cost rate of the organization on a statutory contribution, e.g. 2.55 % charged by the compensation fund on the AHV/IV/EO contributions of each payslip, employee and employer together, paid by the employer. Two rates of the same contribution and payer cannot overlap in time, and a rate cannot change while payslips use it.",
+        "Creates an admin cost rate of the organization on a statutory contribution, e.g. 2.55 % charged by the compensation fund on the AHV/IV/EO contributions of each payslip, employee and employer together. The payer must always be the employer. Two rates of the same contribution cannot overlap in time, and a rate cannot change while payslips use it.",
       inputSchema: z.strictObject({
         organizationId: ApiSchema.Organizations.OrganizationSchema.shape.id,
         values: ApiSchema.StatutoryAdminCostRates.CreateStatutoryAdminCostRateRequestSchema,
@@ -121,7 +121,7 @@ export class McpToolsStatutoryAdminCostRates extends McpTools {
       title: "update_statutory_admin_cost_rate",
       annotations: UPDATE_TOOL,
       description:
-        "Updates an admin cost rate of the organization. The current version must be provided for optimistic locking. A rate used by payslips cannot change, and its dates must cover their last day.",
+        "Updates an admin cost rate of the organization. The current version must be provided for optimistic locking. The payer must always be the employer. A rate used by payslips cannot change, and its dates must cover their last day.",
       inputSchema: z.strictObject({
         id: ApiSchema.StatutoryAdminCostRates.GetStatutoryAdminCostRatesRequestSchema.shape.id,
         values: ApiSchema.StatutoryAdminCostRates.UpdateStatutoryAdminCostRateRequestSchema,
