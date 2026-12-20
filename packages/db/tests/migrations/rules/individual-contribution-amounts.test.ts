@@ -171,6 +171,25 @@ describe("individual contribution amounts", () => {
     });
   });
 
+  describe("check_individual_contribution_amounts_employment_immutable", () => {
+    test("rejects moving an amount to another employment", async () => {
+      const [row] = await insertAmount({});
+      const otherEmploymentId = await createEmployment(
+        db,
+        organizationId,
+        await createEmployee(db, organizationId),
+      );
+
+      const error = await db
+        .update(individualContributionAmounts)
+        .set({ employmentId: otherEmploymentId })
+        .where(eq(individualContributionAmounts.id, row?.id ?? ""))
+        .catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("employment_id cannot be changed once set");
+    });
+  });
+
   test("deletes the amounts with their employment", async () => {
     await insertAmount({});
 

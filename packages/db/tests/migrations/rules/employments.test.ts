@@ -65,6 +65,21 @@ describe("employments", () => {
     });
   });
 
+  describe("check_employments_employee_immutable", () => {
+    test("rejects moving an employment to another employee", async () => {
+      const employmentId = await createEmployment(db, organizationId, employeeId);
+      const otherEmployeeId = await createEmployee(db, organizationId);
+
+      const error = await db
+        .update(employments)
+        .set({ employeeId: otherEmployeeId })
+        .where(eq(employments.id, employmentId))
+        .catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("employee_id cannot be changed once set");
+    });
+  });
+
   describe("check_employments_exempt_no_payslip", () => {
     const updateEmployment = ({
       employmentId,
