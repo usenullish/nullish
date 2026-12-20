@@ -14,7 +14,8 @@ BEGIN
 
   IF payslip_status != 'draft' THEN
     RAISE EXCEPTION 'Payslip % is % and its rows cannot be modified',
-      COALESCE(NEW.payslip_id, OLD.payslip_id), payslip_status;
+      COALESCE(NEW.payslip_id, OLD.payslip_id), payslip_status
+      USING ERRCODE = 'R0001';
   END IF;
 
   IF TG_OP = 'DELETE' THEN
