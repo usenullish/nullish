@@ -875,8 +875,15 @@ test("declares the salaries", async () => {
 
   await payrollPage.assertSalaryDeclaration({
     year,
-    lastNames: insured,
+    lines: [
+      { lastName: lena.lastName, salaryInCents: 500_000 },
+      { lastName: petra.lastName, salaryInCents: 60_000 },
+      { lastName: anna.lastName, salaryInCents: 700_000 },
+      { lastName: marco.lastName, salaryInCents: 465_000 },
+    ],
     socialSecurityInCents: 1_725_000,
+    unemploymentInsuranceInCents: 1_725_000,
+    unemploymentInsuranceAboveMaxInCents: 0,
     familyAllowanceInCents: 1_725_000,
   });
 });
@@ -887,19 +894,92 @@ test("declares the insured salaries", async () => {
   await payrollPage.assertInsuranceDeclaration({
     year,
     insurance: WageTypeContribution.ACCIDENT_INSURANCE,
-    lastNames: [...insured, anna.lastName, marco.lastName, lena.lastName],
+    lines: [
+      {
+        lastName: lena.lastName,
+        insurance: names.occupationalAccident,
+        salaryInCents: 500_000,
+      },
+      {
+        lastName: lena.lastName,
+        insurance: names.nonOccupationalAccident,
+        salaryInCents: 500_000,
+      },
+      {
+        lastName: petra.lastName,
+        insurance: names.occupationalAccident,
+        salaryInCents: 60_000,
+      },
+      {
+        lastName: anna.lastName,
+        insurance: names.occupationalAccident,
+        salaryInCents: 700_000,
+      },
+      {
+        lastName: anna.lastName,
+        insurance: names.nonOccupationalAccident,
+        salaryInCents: 700_000,
+      },
+      {
+        lastName: marco.lastName,
+        insurance: names.occupationalAccident,
+        salaryInCents: 465_000,
+      },
+      {
+        lastName: marco.lastName,
+        insurance: names.nonOccupationalAccident,
+        salaryInCents: 465_000,
+      },
+    ],
+    totals: [
+      { label: "BU, Women", value: 1_260_000 },
+      { label: "BU, Men", value: 465_000 },
+      { label: "Number of women", value: 3 },
+      { label: "Number of men", value: 1 },
+      { label: "NBU, Women", value: 1_200_000 },
+      { label: "NBU, Men", value: 465_000 },
+      { label: "Number of women", value: 2 },
+      { label: "Number of men", value: 1 },
+    ],
   });
 
   await payrollPage.assertInsuranceDeclaration({
     year,
     insurance: OrganizationContribution.SUPPLEMENTARY_ACCIDENT_INSURANCE,
-    lastNames: [anna.lastName],
+    lines: [
+      {
+        lastName: anna.lastName,
+        insurance: `${names.supplementaryAccident} · 1`,
+        salaryInCents: 700_000,
+      },
+    ],
+    totals: [
+      { label: "UVGZ · 1, Women", value: 700_000 },
+      { label: "Number of women", value: 1 },
+    ],
   });
 
   await payrollPage.assertInsuranceDeclaration({
     year,
     insurance: OrganizationContribution.SICKNESS_INSURANCE,
-    lastNames: [anna.lastName, marco.lastName],
+    lines: [
+      {
+        lastName: anna.lastName,
+        insurance: `${names.sickness} · A1`,
+        salaryInCents: 700_000,
+      },
+      {
+        lastName: marco.lastName,
+        insurance: `${names.sickness} · A1`,
+        salaryInCents: 465_000,
+      },
+    ],
+    totals: [
+      { label: "KTG · A1, Women", value: 700_000 },
+      { label: "KTG · A1, Men", value: 465_000 },
+      { label: "Number of women", value: 1 },
+      { label: "Number of men", value: 1 },
+    ],
   });
 });
 
@@ -940,8 +1020,15 @@ test("declares the salaries carried over", async () => {
 
   await payrollPage.assertSalaryDeclaration({
     year,
-    lastNames: insured,
+    lines: [
+      { lastName: lena.lastName, salaryInCents: 500_000 },
+      { lastName: petra.lastName, salaryInCents: 120_000 },
+      { lastName: anna.lastName, salaryInCents: 1_300_000 },
+      { lastName: marco.lastName, salaryInCents: 930_000 },
+    ],
     socialSecurityInCents: 2_850_000,
+    unemploymentInsuranceInCents: 2_850_000,
+    unemploymentInsuranceAboveMaxInCents: 0,
     familyAllowanceInCents: 2_850_000,
   });
 });
