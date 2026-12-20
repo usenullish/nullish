@@ -915,6 +915,76 @@ describe("salary certificates", () => {
     });
   });
 
+  describe("check_employments_added_or_deleted_salary_certificate_issued", () => {
+    const endEmployment = (endOn: Date) =>
+      db.update(employments).set({ endOn }).where(eq(employments.id, employmentId));
+
+    beforeEach(async () => {
+      await setSocialInsuranceNumber();
+    });
+
+    describe("adding an employment", () => {
+      const createReentry = (startOn: Date) =>
+        createEmployment(db, organizationId, employeeId, { startOn }).catch((e: unknown) => e);
+
+      beforeEach(async () => {
+        await endEmployment(new Date("2026-06-30"));
+        await issuePayslip({ startOn: new Date("2026-06-01"), endOn: new Date("2026-06-30") });
+      });
+
+      test("accepts a re-entry in the year of a draft certificate", async () => {
+        expect(typeof (await createReentry(new Date("2026-10-01")))).toBe("string");
+      });
+
+      test("rejects a re-entry in the year of an issued certificate", async () => {
+        await issueCertificateOf();
+
+        expect(causeMessage(await createReentry(new Date("2026-10-01")))).toContain(
+          "cannot be added or deleted in a year whose salary certificate is issued",
+        );
+      });
+
+      test("accepts a re-entry in the year after an issued certificate", async () => {
+        await issueCertificateOf();
+
+        expect(typeof (await createReentry(new Date("2027-01-01")))).toBe("string");
+      });
+    });
+
+    describe("deleting an employment without payslips", () => {
+      const deleteEmployment = () =>
+        db
+          .delete(employments)
+          .where(eq(employments.id, employmentId))
+          .returning()
+          .catch((e: unknown) => e);
+
+      beforeEach(async () => {
+        await endEmployment(new Date("2026-03-31"));
+        const reentryEmploymentId = await createEmployment(db, organizationId, employeeId, {
+          startOn: new Date("2026-09-01"),
+        });
+        await issuePayslip({
+          startOn: new Date("2026-12-01"),
+          endOn: new Date("2026-12-31"),
+          payslipEmploymentId: reentryEmploymentId,
+        });
+      });
+
+      test("accepts it in the year of a draft certificate", async () => {
+        expect(await deleteEmployment()).toHaveLength(1);
+      });
+
+      test("rejects it in the year of an issued certificate", async () => {
+        await issueCertificateOf();
+
+        expect(causeMessage(await deleteEmployment())).toContain(
+          "cannot be added or deleted in a year whose salary certificate is issued",
+        );
+      });
+    });
+  });
+
   describe("check_system_wage_types_salary_certificate_issued", () => {
     const isSocialSecurity = () =>
       and(
