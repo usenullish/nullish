@@ -1411,15 +1411,12 @@ describe("drafts helpers", () => {
       return payslipId;
     };
 
-    const addAdminCostRate = async ({
-      contribution = StatutoryContribution.SOCIAL_SECURITY,
-      endOn = null,
-    }: { contribution?: StatutoryContribution; endOn?: Nullable<Date> } = {}) => {
+    const addAdminCostRate = async ({ endOn = null }: { endOn?: Nullable<Date> } = {}) => {
       const [rate] = await db
         .insert(statutoryAdminCostRates)
         .values({
           organizationId,
-          contribution,
+          contribution: StatutoryContribution.SOCIAL_SECURITY,
           startOn: new Date("2026-01-01"),
           endOn,
           payer: ContributionPayer.EMPLOYER,
@@ -1456,11 +1453,32 @@ describe("drafts helpers", () => {
       expect(await list({ payslipIds: [payslipId] })).toEqual([]);
     });
 
-    test("skips an admin cost rate of another contribution", async () => {
+    test("leaves the unemployment insurance out of the base", async () => {
       const payslipId = await payslipWithSocialSecurity();
-      await addAdminCostRate({ contribution: StatutoryContribution.UNEMPLOYMENT_INSURANCE });
+      await addAdminCostRate();
+      const [unemploymentRate] = await db
+        .select({ id: statutoryContributionRates.id })
+        .from(statutoryContributionRates)
+        .where(
+          and(
+            eq(
+              statutoryContributionRates.contribution,
+              StatutoryContribution.UNEMPLOYMENT_INSURANCE,
+            ),
+            isNull(statutoryContributionRates.endOn),
+          ),
+        );
+      await db.insert(statutoryContributions).values({
+        organizationId,
+        payslipId,
+        statutoryContributionRateId: unemploymentRate?.id ?? "",
+        payer: PayslipContributionPayer.EMPLOYEE,
+        base: 600_000n,
+      });
 
-      expect(await list({ payslipIds: [payslipId] })).toEqual([]);
+      const adminCosts = await list({ payslipIds: [payslipId] });
+
+      expect(adminCosts.map(({ base }) => base)).toEqual([63_600n]);
     });
 
     test("skips the payslips not given", async () => {
