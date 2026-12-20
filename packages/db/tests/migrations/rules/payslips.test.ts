@@ -1148,22 +1148,6 @@ describe("payslips", () => {
       });
     });
 
-    test("keeps the aggregates of an issued payslip when its wage type changes", async () => {
-      const payslipId = await createPayslip(db, organizationId, employmentId);
-      await insertLine({ payslipId, unitPrice: 700000n });
-      await setStatus(payslipId, PayslipStatus.ISSUED);
-
-      await db
-        .update(wageTypes)
-        .set({ inGrossSalary: false })
-        .where(eq(wageTypes.id, monthlySalaryId));
-
-      expect(await aggregatesOf(payslipId)).toMatchObject({
-        grossAmount: 700000n,
-        toPayAmount: 700000n,
-      });
-    });
-
     test("recomputes the amount to pay when the payer of a contribution changes", async () => {
       const payslipId = await createPayslip(db, organizationId, employmentId);
       await insertLine({ payslipId, unitPrice: 700000n });
@@ -1358,10 +1342,66 @@ describe("payslips", () => {
     });
   });
 
+  describe("check_wage_types_editable", () => {
+    const updateWageType = (
+      values: Partial<Pick<typeof wageTypes.$inferInsert, "kind" | "name" | "inGrossSalary">>,
+    ) => db.update(wageTypes).set(values).where(eq(wageTypes.id, monthlySalaryId)).returning();
+
+    test("rejects changing the kind of a wage type used by an issued payslip", async () => {
+      const payslipId = await createPayslip(db, organizationId, employmentId);
+      await insertLine({ payslipId });
+      await setStatus(payslipId, PayslipStatus.ISSUED);
+
+      const error = await updateWageType({ kind: WageTypeKind.DEDUCTION }).catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("is used by an issued payslip");
+    });
+
+    test("rejects moving a wage type used by an issued payslip out of the gross salary", async () => {
+      const payslipId = await createPayslip(db, organizationId, employmentId);
+      await insertLine({ payslipId });
+      await setStatus(payslipId, PayslipStatus.ISSUED);
+
+      const error = await updateWageType({ inGrossSalary: false }).catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("is used by an issued payslip");
+    });
+
+    test("accepts changing the kind of a wage type used by a draft only", async () => {
+      const payslipId = await createPayslip(db, organizationId, employmentId);
+      await insertLine({ payslipId });
+
+      const [row] = await updateWageType({ kind: WageTypeKind.DEDUCTION });
+
+      expect(row?.kind).toBe(WageTypeKind.DEDUCTION);
+    });
+
+    test("accepts changing the kind of a wage type no line of an issued payslip uses", async () => {
+      await issuedPayslip();
+
+      const [row] = await updateWageType({ kind: WageTypeKind.DEDUCTION });
+
+      expect(row?.kind).toBe(WageTypeKind.DEDUCTION);
+    });
+
+    test("accepts changing the name of a wage type used by an issued payslip", async () => {
+      const payslipId = await createPayslip(db, organizationId, employmentId);
+      await insertLine({ payslipId });
+      await setStatus(payslipId, PayslipStatus.ISSUED);
+
+      const [row] = await updateWageType({ name: "Fixlohn" });
+
+      expect(row?.name).toBe("Fixlohn");
+    });
+  });
+
   describe("check_organization_contribution_rates_no_payslip", () => {
     const updateRate = (
       values: Partial<
-        Pick<typeof organizationContributionRates.$inferInsert, "rate" | "startOn" | "endOn">
+        Pick<
+          typeof organizationContributionRates.$inferInsert,
+          "contribution" | "code" | "rate" | "startOn" | "endOn"
+        >
       >,
     ) =>
       db
@@ -1396,6 +1436,54 @@ describe("payslips", () => {
       const [row] = await updateRate({ rate: 1.1 });
 
       expect(row?.rate).toBe(1.1);
+    });
+
+    test("rejects changing the contribution of a rate used by a draft", async () => {
+      await createPayslipWithRate();
+
+      const error = await updateRate({
+        contribution: OrganizationContribution.FAMILY_ALLOWANCE,
+      }).catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("cannot be changed while payslips use it");
+    });
+
+    test("rejects changing the contribution of a rate used by an issued payslip", async () => {
+      await setStatus(await createPayslipWithRate(), PayslipStatus.ISSUED);
+
+      const error = await updateRate({
+        contribution: OrganizationContribution.FAMILY_ALLOWANCE,
+      }).catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("cannot be changed while payslips use it");
+    });
+
+    test("accepts changing the contribution of a rate no payslip uses", async () => {
+      const [row] = await updateRate({ contribution: OrganizationContribution.FAMILY_ALLOWANCE });
+
+      expect(row?.contribution).toBe(OrganizationContribution.FAMILY_ALLOWANCE);
+    });
+
+    test("rejects changing the code of a rate used by a draft", async () => {
+      await createPayslipWithRate();
+
+      const error = await updateRate({ code: "A2" }).catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("cannot be changed while payslips use it");
+    });
+
+    test("rejects changing the code of a rate used by an issued payslip", async () => {
+      await setStatus(await createPayslipWithRate(), PayslipStatus.ISSUED);
+
+      const error = await updateRate({ code: "A2" }).catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("cannot be changed while payslips use it");
+    });
+
+    test("accepts changing the code of a rate no payslip uses", async () => {
+      const [row] = await updateRate({ code: "A2" });
+
+      expect(row?.code).toBe("A2");
     });
 
     test("rejects an end before the last day of a draft", async () => {

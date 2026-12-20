@@ -6,8 +6,10 @@ import { envDbUrl } from "@usenullish/nullish-env";
 import { assertNonNullish } from "@usenullish/nullish-common";
 import {
   PayslipStatus,
+  SalaryCertificateBox,
   SalaryCertificateMarker,
   SalaryCertificateStatus,
+  WageTypeKind,
 } from "@usenullish/nullish-schema/db";
 import {
   causeMessage,
@@ -18,11 +20,14 @@ import {
   createPayslip,
   employees,
   organizations,
+  payslipLines,
   payslips,
   resetDb,
   salaryCertificateAttributes,
   salaryCertificates,
   seedUsers,
+  wageTypeByCode,
+  wageTypes,
 } from "../_test-utils";
 
 const client = new BunSQL(envDbUrl());
@@ -839,6 +844,86 @@ describe("salary certificates", () => {
       });
 
       expect(typeof payslipId).toBe("string");
+    });
+  });
+
+  describe("check_wage_types_editable", () => {
+    const issueDecemberWithLine = async () => {
+      const { id: wageTypeId } = await wageTypeByCode(db, organizationId, "1000");
+      const payslipId = await createPayslip(db, organizationId, employmentId, {
+        startOn: new Date("2026-12-01"),
+        endOn: new Date("2026-12-31"),
+      });
+      await db
+        .insert(payslipLines)
+        .values({ organizationId, payslipId, wageTypeId, quantity: 1, unitPrice: 700000n });
+      await db
+        .update(payslips)
+        .set({ status: PayslipStatus.ISSUED })
+        .where(eq(payslips.id, payslipId));
+    };
+
+    const updateWageType = async ({
+      code,
+      ...values
+    }: { code: string } & Partial<
+      Pick<typeof wageTypes.$inferInsert, "kind" | "salaryCertificateBox">
+    >) => {
+      const { id } = await wageTypeByCode(db, organizationId, code);
+
+      return db
+        .update(wageTypes)
+        .set(values)
+        .where(eq(wageTypes.id, id))
+        .returning()
+        .catch((e: unknown) => e);
+    };
+
+    beforeEach(async () => {
+      await setSocialInsuranceNumber();
+      await issueDecemberWithLine();
+    });
+
+    test("rejects changing the box of a wage type used by an issued certificate", async () => {
+      await issueCertificateOf();
+
+      expect(
+        causeMessage(
+          await updateWageType({ code: "1000", salaryCertificateBox: SalaryCertificateBox.BOX_3 }),
+        ),
+      ).toContain("is used by an issued salary certificate");
+    });
+
+    test("accepts changing the box of a wage type used by a draft certificate", async () => {
+      expect(
+        await updateWageType({ code: "1000", salaryCertificateBox: SalaryCertificateBox.BOX_3 }),
+      ).toMatchObject([{ salaryCertificateBox: SalaryCertificateBox.BOX_3 }]);
+    });
+
+    test("accepts changing the box of a wage type an issued certificate does not count", async () => {
+      await issueCertificateOf();
+
+      expect(
+        await updateWageType({ code: "1200", salaryCertificateBox: SalaryCertificateBox.BOX_3 }),
+      ).toMatchObject([{ salaryCertificateBox: SalaryCertificateBox.BOX_3 }]);
+    });
+
+    test("rejects changing the box of a system wage type once a certificate is issued", async () => {
+      await issueCertificateOf();
+
+      expect(
+        causeMessage(
+          await updateWageType({ code: "5010", salaryCertificateBox: SalaryCertificateBox.BOX_3 }),
+        ),
+      ).toContain("is used by an issued salary certificate");
+    });
+
+    test("rejects changing the kind of a system wage type once a certificate is issued", async () => {
+      await issueCertificateOf();
+
+      expect(
+        causeMessage(await updateWageType({ code: "5010", kind: WageTypeKind.EARNING })),
+      ).toContain("is used by an issued salary certificate");
     });
   });
 });
