@@ -11,6 +11,7 @@ import {
   ContributionAmountMethod,
   ContributionPayer,
   EXCHANGE_RATE_ONE,
+  PayslipAdminContributionPayer,
   PayslipContributionPayer,
   type PostgresDbInstance,
   WageRecurrence,
@@ -507,15 +508,13 @@ export class DraftPayslipsWorker extends DbUserContext {
   }): Promise<InsertPayslipStatutoryAdminCostValues[]> {
     const adminCosts = await listStatutoryAdminCosts({ tx, payslipIds });
 
-    return adminCosts.flatMap(({ organizationId, payslipId, rate, base }) =>
-      this.#mapPayers(rate).map((payer) => ({
-        organizationId,
-        payslipId,
-        statutoryAdminCostRateId: rate.id,
-        payer,
-        base,
-      })),
-    );
+    return adminCosts.map(({ organizationId, payslipId, rate, base }) => ({
+      organizationId,
+      payslipId,
+      statutoryAdminCostRateId: rate.id,
+      payer: PayslipAdminContributionPayer.EMPLOYER,
+      base,
+    }));
   }
 
   async #buildOrganizationContributions({
