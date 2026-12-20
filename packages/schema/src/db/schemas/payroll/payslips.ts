@@ -215,7 +215,7 @@ export const PayslipIndividualContributionsSchema = PayrollSchema.table(
 /**
  * The admin costs of a payslip, at the rate the fund of the organization charges on a statutory
  * contribution, e.g. 2.55 % of the AHV/IV/EO contributions of the payslip, employee and employer
- * together, one row per payer.
+ * together.
  */
 export const PayslipStatutoryAdminCostsSchema = PayrollSchema.table(
   "statutory_admin_costs",
