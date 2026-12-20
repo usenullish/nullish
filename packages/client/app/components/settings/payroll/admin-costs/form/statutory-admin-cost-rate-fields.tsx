@@ -1,7 +1,10 @@
 import { useId } from "react";
 import { isNullish, toLocalDateString } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
-import { ContributionPayer, StatutoryAdminCostContribution } from "@usenullish/nullish-schema/db";
+import {
+  ContributionAdminPayer,
+  StatutoryAdminCostContribution,
+} from "@usenullish/nullish-schema/db";
 import { Field, FieldLabel } from "~/ui/components/field";
 import { Input } from "~/ui/components/input";
 import {
@@ -24,7 +27,6 @@ export const StatutoryAdminCostRateFields = ({
   const { i18n } = useI18n();
 
   const contributionId = useId();
-  const payerId = useId();
   const rateId = useId();
   const startOnId = useId();
   const endOnId = useId();
@@ -37,13 +39,10 @@ export const StatutoryAdminCostRateFields = ({
   const contribution = rate?.contribution ?? StatutoryAdminCostContribution.SOCIAL_SECURITY;
   const singleContribution = contributions.length === 1;
 
-  const payers = [ContributionPayer.EMPLOYEE, ContributionPayer.EMPLOYER].map((value) => ({
-    value,
-    label: i18n.contributions.payer[value],
-  }));
-
   return (
     <div className="flex flex-col gap-5">
+      <input type="hidden" name="payer" value={ContributionAdminPayer.EMPLOYER} />
+
       <Field>
         <FieldLabel htmlFor={contributionId}>
           {i18n.contributions.label.contribution} <span aria-hidden="true">*</span>
@@ -69,47 +68,22 @@ export const StatutoryAdminCostRateFields = ({
         </Select>
       </Field>
 
-      <div className="grid grid-cols-2 gap-4">
-        <Field>
-          <FieldLabel htmlFor={payerId}>
-            {i18n.contributions.label.payer} <span aria-hidden="true">*</span>
-          </FieldLabel>
-          <Select
-            items={payers}
-            name="payer"
-            defaultValue={rate?.payer ?? ContributionPayer.EMPLOYER}
-            required
-          >
-            <SelectTrigger id={payerId} className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {payers.map(({ value, label }) => (
-                <SelectItem key={value} value={value}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
-
-        <Field>
-          <FieldLabel htmlFor={rateId}>
-            {i18n.contributions.label.rate_percent} <span aria-hidden="true">*</span>
-          </FieldLabel>
-          <Input
-            id={rateId}
-            name="rate"
-            type="number"
-            className={NO_SPIN_BUTTON_CLASS}
-            step="0.0001"
-            min="0"
-            defaultValue={rate?.rate}
-            required
-            {...testId(testIds.adminCosts.rate)}
-          />
-        </Field>
-      </div>
+      <Field>
+        <FieldLabel htmlFor={rateId}>
+          {i18n.contributions.label.rate_percent} <span aria-hidden="true">*</span>
+        </FieldLabel>
+        <Input
+          id={rateId}
+          name="rate"
+          type="number"
+          className={NO_SPIN_BUTTON_CLASS}
+          step="0.0001"
+          min="0"
+          defaultValue={rate?.rate}
+          required
+          {...testId(testIds.adminCosts.rate)}
+        />
+      </Field>
 
       <div className="grid grid-cols-2 gap-4">
         <Field>
