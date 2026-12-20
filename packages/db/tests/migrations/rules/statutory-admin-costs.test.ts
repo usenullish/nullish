@@ -112,22 +112,6 @@ describe("statutory admin costs", () => {
       );
     });
 
-    test("accepts a rate of the employee and one of the employer", async () => {
-      await insertRate({});
-
-      const [row] = await insertRate({ payer: ContributionPayer.EMPLOYEE });
-
-      expect(row?.payer).toBe(ContributionPayer.EMPLOYEE);
-    });
-
-    test("rejects a rate of the employee and the employer while a rate of the employer runs", async () => {
-      await insertRate({});
-
-      expect(
-        causeMessage(await errorOf({ payer: ContributionPayer.EMPLOYEE_AND_EMPLOYER })),
-      ).toContain("statutory_admin_cost_rates_no_overlap");
-    });
-
     test("accepts the same rate in another organization", async () => {
       await insertRate({});
       const otherOrganizationId = await createOrganization(db);
@@ -160,6 +144,43 @@ describe("statutory admin costs", () => {
 
     expect(causeMessage(error)).toContain(
       "invalid input value for enum payroll.statutory_admin_cost_contribution",
+    );
+  });
+
+  test("rejects a rate paid by the employee", async () => {
+    const error = await db
+      .insert(statutoryAdminCostRates)
+      .values({
+        organizationId,
+        contribution: StatutoryAdminCostContribution.SOCIAL_SECURITY,
+        startOn: new Date("2026-01-01"),
+        payer: sql`'employee'`,
+        rate: 2.55,
+      })
+      .catch((e: unknown) => e);
+
+    expect(causeMessage(error)).toContain(
+      "invalid input value for enum payroll.contribution_admin_payer",
+    );
+  });
+
+  test("rejects admin costs of a payslip paid by the employee", async () => {
+    const statutoryAdminCostRateId = await insertRateId();
+    const payslipId = await createPayslip(db, organizationId, employmentId);
+
+    const error = await db
+      .insert(payslipStatutoryAdminCosts)
+      .values({
+        organizationId,
+        payslipId,
+        statutoryAdminCostRateId,
+        payer: sql`'employee'`,
+        base: 100000n,
+      })
+      .catch((e: unknown) => e);
+
+    expect(causeMessage(error)).toContain(
+      "invalid input value for enum payroll.payslip_admin_contribution_payer",
     );
   });
 
