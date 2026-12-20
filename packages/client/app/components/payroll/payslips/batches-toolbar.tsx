@@ -7,6 +7,8 @@ import { FilterSelect, ListFilters } from "~/components/core/list-filters";
 import { Button } from "~/ui/components/button";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { PayrollPath } from "~/navigation";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const BatchesToolbar = () => {
   const { i18n } = useI18n();
@@ -35,6 +37,7 @@ export const BatchesToolbar = () => {
               })}
             />
           }
+          {...testId(testIds.batches.generate)}
         >
           <Plus />
           {i18n.payslips.action.create}

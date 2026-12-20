@@ -11,6 +11,8 @@ import { useLocale } from "~/kit/locale/locale.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { isNullish, nonNullish } from "@usenullish/nullish-common";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const BatchMonthFields = ({ batch }: { batch?: Api["Batches"]["Client"]["Batch"] }) => {
   const { i18n } = useI18n();
@@ -47,12 +49,16 @@ export const BatchMonthFields = ({ batch }: { batch?: Api["Batches"]["Client"]["
           disabled={nonNullish(batch)}
           required
         >
-          <SelectTrigger id={monthId} className="w-full">
+          <SelectTrigger id={monthId} className="w-full" {...testId(testIds.batches.month)}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             {months.map(({ value, label }) => (
-              <SelectItem key={value} value={value}>
+              <SelectItem
+                key={value}
+                value={value}
+                {...testId(`${testIds.batches.month}-${value}`)}
+              >
                 {label}
               </SelectItem>
             ))}

@@ -16,6 +16,8 @@ import { EmployeeAvatar } from "~/components/payroll/employees/employee-avatar";
 import { EmploymentStatus } from "~/components/payroll/employees/list/employment-status";
 import { Checkbox } from "~/ui/components/checkbox";
 import { useCanWrite } from "~/context/hooks/memberships.hooks";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 type EmployeeSummary = Api["EmployeeSummaries"]["Client"]["EmployeeSummary"];
 
@@ -78,10 +80,18 @@ export const EmployeesTable = ({
             const checked = isSelected(summary);
 
             return (
-              <TableRow key={employee.id} data-state={checked ? "selected" : undefined}>
+              <TableRow
+                key={employee.id}
+                data-state={checked ? "selected" : undefined}
+                {...testId(testIds.employees.employee)}
+              >
                 {canWrite && (
                   <TableCell className="w-px">
-                    <Checkbox checked={checked} onCheckedChange={() => onToggle(summary)} />
+                    <Checkbox
+                      checked={checked}
+                      onCheckedChange={() => onToggle(summary)}
+                      {...testId(testIds.employees.select)}
+                    />
                   </TableCell>
                 )}
                 <TableCell className="w-px">

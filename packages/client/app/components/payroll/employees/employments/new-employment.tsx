@@ -14,6 +14,8 @@ import { useNotify } from "~/kit/notifications/notify.hook";
 import { useActionWithNotifyError } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 import { PayrollPath } from "~/navigation";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 const TAB_CLASS = "h-full flex-none group-data-horizontal/tabs:after:-bottom-px";
 
@@ -94,7 +96,7 @@ export const NewEmployment = ({
         </div>
 
         <Field>
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" disabled={pending} {...testId(testIds.employments.create)}>
             {pending ? i18n.employments.state.adding : i18n.employments.action.add}
           </Button>
         </Field>

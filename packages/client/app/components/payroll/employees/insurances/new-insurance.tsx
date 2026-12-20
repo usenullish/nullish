@@ -23,6 +23,8 @@ import type { ApiWithEmploymentIdArgs } from "~/lib/api/_employees";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useActionWithNotifyError } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const NewInsurance = ({
   employmentId,
@@ -88,12 +90,20 @@ export const NewInsurance = ({
             {i18n.insurances.label.insurance} <span aria-hidden="true">*</span>
           </FieldLabel>
           <Select items={options} name={INSURANCE_PARAM} required>
-            <SelectTrigger id={id} className="w-full">
+            <SelectTrigger
+              id={id}
+              className="w-full"
+              {...testId(testIds.employeeInsurances.insurance)}
+            >
               <SelectValue placeholder={i18n.insurances.label.choose} />
             </SelectTrigger>
             <SelectContent>
               {options.map(({ value, label }) => (
-                <SelectItem key={value} value={value}>
+                <SelectItem
+                  key={value}
+                  value={value}
+                  {...testId(`${testIds.employeeInsurances.insurance}-${value}`)}
+                >
                   {label}
                 </SelectItem>
               ))}
@@ -102,7 +112,7 @@ export const NewInsurance = ({
         </Field>
 
         <Field>
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" disabled={pending} {...testId(testIds.employeeInsurances.create)}>
             {pending ? i18n.insurances.state.adding : i18n.insurances.action.add}
           </Button>
         </Field>

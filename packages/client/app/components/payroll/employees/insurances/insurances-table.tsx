@@ -16,6 +16,8 @@ import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useFormatDate } from "~/kit/format/date.hooks";
 import { useFormatAmount } from "~/kit/format/amount.hooks";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 type IndividualContributionAmount =
   Api["IndividualContributionAmounts"]["Client"]["IndividualContributionAmount"];
@@ -73,7 +75,7 @@ export const InsurancesTable = ({
         ) : (
           <>
             {contributions.map((contribution) => (
-              <TableRow key={contribution.id}>
+              <TableRow key={contribution.id} {...testId(testIds.employeeInsurances.contribution)}>
                 <TableCell>{insuranceLabel(contribution)}</TableCell>
                 <TableCell />
                 <TableCell />
@@ -85,7 +87,7 @@ export const InsurancesTable = ({
             ))}
 
             {amounts.map((amount) => (
-              <TableRow key={amount.id}>
+              <TableRow key={amount.id} {...testId(testIds.pensions.pension)}>
                 <TableCell>
                   {i18n.lexicon.payroll.contributions.occupational_pension}
                   {isNullish(amount.code) ? null : ` · ${amount.code}`}

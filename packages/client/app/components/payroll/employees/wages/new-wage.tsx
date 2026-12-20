@@ -20,6 +20,8 @@ import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
 import { useActionWithNotifyError } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const NewWage = ({
   employmentId,
@@ -84,7 +86,7 @@ export const NewWage = ({
         <WagePaid {...wageValues} recurrence={recurrence} />
 
         <Field>
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" disabled={pending} {...testId(testIds.wages.create)}>
             {pending ? i18n.wages.state.adding : i18n.wages.action.add}
           </Button>
         </Field>

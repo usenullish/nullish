@@ -13,6 +13,8 @@ import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
 import { useActionWithNotifyError } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const PayslipContributionEdit = ({
   editAction,
@@ -78,11 +80,12 @@ export const PayslipContributionEdit = ({
               isNullish(decimals) ? undefined : convertUlpsToString({ ulps: value, decimals })
             }
             required
+            {...testId(testIds.payslipContributions.value)}
           />
         </Field>
 
         <Field>
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" disabled={pending} {...testId(testIds.payslipContributions.save)}>
             {pending ? i18n.core.state.saving : i18n.core.action.save}
           </Button>
         </Field>

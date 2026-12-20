@@ -25,6 +25,8 @@ import { useI18n } from "~/kit/i18n/i18n.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import { useActionWithNotifyError } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 type PdfPayslipsResponse = Api["BatchesPdf"]["Client"]["PdfPayslipsResponse"];
 type JobState = Api["BatchesPdf"]["Client"]["PdfPayslipsJobStateResponse"];
@@ -198,6 +200,7 @@ export const PrintPayslips = ({
               ref={submitRef}
               type="submit"
               disabled={pending || empty || payslipIds.length > PDF_PAYSLIPS_MAX}
+              {...testId(testIds.batches.submitPrint)}
             >
               {pending ? i18n.payslips.state.printing : i18n.payslips.action.print}
             </Button>

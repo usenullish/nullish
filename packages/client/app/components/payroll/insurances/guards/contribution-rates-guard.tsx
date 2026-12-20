@@ -8,6 +8,8 @@ import { Button } from "~/ui/components/button";
 import { PayrollPath } from "~/navigation";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const ContributionRatesGuard = ({
   rates,
@@ -37,6 +39,7 @@ export const ContributionRatesGuard = ({
               })}
             />
           }
+          {...testId(testIds.contributionRates.setUp)}
         >
           <Settings />
           {i18n.insurances.action.set_up_contributions}

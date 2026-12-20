@@ -11,6 +11,8 @@ import {
 } from "~/components/payroll/employees/insurances/individual-contribution-amount-fields";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 const TAB_CLASS = "h-full flex-none group-data-horizontal/tabs:after:-bottom-px";
 
@@ -68,7 +70,7 @@ export const IndividualContributionAmountForm = ({
         </div>
 
         <Field>
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" disabled={pending} {...testId(testIds.pensions.submit)}>
             {pending ? submitting : submit}
           </Button>
         </Field>

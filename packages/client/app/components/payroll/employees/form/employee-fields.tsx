@@ -20,6 +20,8 @@ import { CountryCombobox } from "~/components/core/country-combobox";
 import { LanguageCombobox } from "~/components/core/language-combobox";
 import { EMAIL_PLACEHOLDER, PHONE_PLACEHOLDER } from "~/components/core/communication-fields";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 const SWITZERLAND = "CH";
 
@@ -82,6 +84,7 @@ export const EmployeeFields = ({
               defaultValue={employee?.firstName}
               autoComplete="off"
               required
+              {...testId(testIds.employees.firstName)}
             />
           </Field>
 
@@ -95,6 +98,7 @@ export const EmployeeFields = ({
               defaultValue={employee?.lastName}
               autoComplete="off"
               required
+              {...testId(testIds.employees.lastName)}
             />
           </Field>
         </div>
@@ -105,12 +109,20 @@ export const EmployeeFields = ({
               {i18n.employees.label.legal_sex} <Required />
             </FieldLabel>
             <Select items={legalSexes} name="legalSex" defaultValue={employee?.legalSex} required>
-              <SelectTrigger id={fieldId("legalSex")} className="w-full">
+              <SelectTrigger
+                id={fieldId("legalSex")}
+                className="w-full"
+                {...testId(testIds.employees.legalSex)}
+              >
                 <SelectValue placeholder={i18n.employees.label.select_legal_sex} />
               </SelectTrigger>
               <SelectContent>
                 {legalSexes.map(({ value, label }) => (
-                  <SelectItem key={value} value={value}>
+                  <SelectItem
+                    key={value}
+                    value={value}
+                    {...testId(`${testIds.employees.legalSex}-${value}`)}
+                  >
                     {label}
                   </SelectItem>
                 ))}
@@ -128,6 +140,7 @@ export const EmployeeFields = ({
               defaultValue={isNullish(employee) ? undefined : toLocalDateString(employee.bornOn)}
               type="date"
               required
+              {...testId(testIds.employees.bornOn)}
             />
           </Field>
         </div>
@@ -143,6 +156,7 @@ export const EmployeeFields = ({
             defaultValue={employee?.socialInsuranceNumber ?? undefined}
             placeholder="756.1234.5678.97"
             autoComplete="off"
+            {...testId(testIds.employees.socialInsuranceNumber)}
           />
         </Field>
       </FieldSet>
@@ -150,7 +164,7 @@ export const EmployeeFields = ({
       <FieldSet className="mt-4">
         <FieldLegend>{i18n.employees.label.nationality_and_civil_status}</FieldLegend>
 
-        <Field>
+        <Field {...testId(testIds.employees.nationality)}>
           <FieldLabel htmlFor={fieldId("nationality")}>
             {i18n.employees.label.nationality} <Required />
           </FieldLabel>
@@ -173,12 +187,20 @@ export const EmployeeFields = ({
               defaultValue={employee?.residenceCategory ?? undefined}
               required
             >
-              <SelectTrigger id={fieldId("residenceCategory")} className="w-full">
+              <SelectTrigger
+                id={fieldId("residenceCategory")}
+                className="w-full"
+                {...testId(testIds.employees.residenceCategory)}
+              >
                 <SelectValue placeholder={i18n.employees.label.select_residence_category} />
               </SelectTrigger>
               <SelectContent>
                 {residenceCategories.map(({ value, label }) => (
-                  <SelectItem key={value} value={value}>
+                  <SelectItem
+                    key={value}
+                    value={value}
+                    {...testId(`${testIds.employees.residenceCategory}-${value}`)}
+                  >
                     {label}
                   </SelectItem>
                 ))}
@@ -252,6 +274,7 @@ export const EmployeeFields = ({
             name="address"
             defaultValue={employee?.address ?? undefined}
             autoComplete="street-address"
+            {...testId(testIds.employees.address)}
           />
         </Field>
 
@@ -266,6 +289,7 @@ export const EmployeeFields = ({
               autoComplete="postal-code"
               defaultValue={employee?.postalCode}
               required
+              {...testId(testIds.employees.postalCode)}
             />
           </Field>
 
@@ -279,6 +303,7 @@ export const EmployeeFields = ({
               defaultValue={employee?.city}
               autoComplete="address-level2"
               required
+              {...testId(testIds.employees.city)}
             />
           </Field>
         </div>

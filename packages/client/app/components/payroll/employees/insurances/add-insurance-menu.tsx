@@ -11,6 +11,8 @@ import { useEmployee } from "~/context/contexts/employee.context";
 import { useOrganization } from "~/context/contexts/organization.context";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { PayrollPath } from "~/navigation";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const AddInsuranceMenu = () => {
   const { i18n } = useI18n();
@@ -25,16 +27,22 @@ export const AddInsuranceMenu = () => {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button />}>
+      <DropdownMenuTrigger render={<Button />} {...testId(testIds.employeeInsurances.add)}>
         <Plus />
         {i18n.core.action.add}
       </DropdownMenuTrigger>
 
       <DropdownMenuContent className="min-w-44" align="end">
-        <DropdownMenuItem render={<Link to={employeePath("/insurances/new")} />}>
+        <DropdownMenuItem
+          render={<Link to={employeePath("/insurances/new")} />}
+          {...testId(testIds.employeeInsurances.addInsurance)}
+        >
           {i18n.insurances.label.insurance}
         </DropdownMenuItem>
-        <DropdownMenuItem render={<Link to={employeePath("/insurances/pension/new")} />}>
+        <DropdownMenuItem
+          render={<Link to={employeePath("/insurances/pension/new")} />}
+          {...testId(testIds.employeeInsurances.addPension)}
+        >
           {i18n.lexicon.payroll.contributions.occupational_pension}
         </DropdownMenuItem>
       </DropdownMenuContent>

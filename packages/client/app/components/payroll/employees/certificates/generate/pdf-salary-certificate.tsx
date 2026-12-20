@@ -10,6 +10,8 @@ import { Field, FieldGroup } from "~/ui/components/field";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useActionWithNotifyError } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const PdfSalaryCertificate = ({
   organizationId,
@@ -52,7 +54,11 @@ export const PdfSalaryCertificate = ({
         <PdfSalaryCertificatesFields contacts={contacts} />
 
         <Field>
-          <Button type="submit" disabled={pending}>
+          <Button
+            type="submit"
+            disabled={pending}
+            {...testId(testIds.salaryCertificates.submitPrint)}
+          >
             {pending
               ? i18n.salary_certificates.state.printing
               : i18n.salary_certificates.action.print}

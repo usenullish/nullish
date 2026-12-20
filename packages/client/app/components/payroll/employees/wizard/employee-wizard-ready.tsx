@@ -13,6 +13,8 @@ import type { Api } from "@usenullish/nullish-schema/server";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import { PayrollPath } from "~/navigation";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 interface ReadyAction {
   key: string;
@@ -99,6 +101,7 @@ export const EmployeeWizardReady = ({
             <Link
               to={to}
               className="group flex items-center gap-3 px-4 py-3 text-xs transition-colors hover:bg-primary/5"
+              {...testId(`${testIds.employees.ready}-${key}`)}
             >
               <Icon className="size-4 text-primary" />
 

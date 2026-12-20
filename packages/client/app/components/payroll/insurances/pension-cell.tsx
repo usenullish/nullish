@@ -9,6 +9,8 @@ import { useFormatAmount } from "~/kit/format/amount.hooks";
 import { Button } from "~/ui/components/button";
 import { TableCell } from "~/ui/components/table";
 import { useInsurancePensionPath } from "~/components/payroll/insurances/_insurance-pension-path.hooks";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 type InsuranceSummary = Api["InsuranceSummaries"]["Client"]["InsuranceSummary"];
 type IndividualContributionAmount =
@@ -51,6 +53,7 @@ export const PensionCell = ({
           nativeButton={false}
           {...focus}
           render={<Link to={pensionPath(summary)} />}
+          {...testId(testIds.insurances.pension)}
         >
           <Plus />
           {i18n.core.action.add}
@@ -65,6 +68,7 @@ export const PensionCell = ({
             aria-label={i18n.core.action.edit}
             {...focus}
             render={<Link to={pensionPath(summary)} />}
+            {...testId(testIds.insurances.pension)}
           >
             <Pencil />
           </Button>

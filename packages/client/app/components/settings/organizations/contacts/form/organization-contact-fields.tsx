@@ -13,6 +13,8 @@ import {
 } from "~/ui/components/select";
 import { EMAIL_PLACEHOLDER, PHONE_PLACEHOLDER } from "~/components/core/communication-fields";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const OrganizationContactFields = ({
   contact,
@@ -67,6 +69,7 @@ export const OrganizationContactFields = ({
             name="firstName"
             autoComplete="given-name"
             defaultValue={contact?.firstName ?? undefined}
+            {...testId(testIds.organizationContacts.firstName)}
           />
         </Field>
 
@@ -80,6 +83,7 @@ export const OrganizationContactFields = ({
             autoComplete="family-name"
             defaultValue={contact?.lastName}
             required
+            {...testId(testIds.organizationContacts.lastName)}
           />
         </Field>
       </div>
@@ -115,6 +119,7 @@ export const OrganizationContactFields = ({
           autoComplete="tel"
           placeholder={PHONE_PLACEHOLDER}
           defaultValue={contact?.phone ?? undefined}
+          {...testId(testIds.organizationContacts.phone)}
         />
       </Field>
     </>

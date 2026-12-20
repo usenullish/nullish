@@ -2,6 +2,7 @@ import type { Api } from "@usenullish/nullish-schema/server";
 import { DeleteRecord } from "~/components/core/delete-record";
 import { PayslipsService } from "~/lib/services/payslips.services";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const DeletePayslip = ({
   payslip,
@@ -25,6 +26,7 @@ export const DeletePayslip = ({
       }}
       open={open}
       onOpenChange={onOpenChange}
+      testId={`${testIds.payslips.delete}-confirm`}
     />
   );
 };

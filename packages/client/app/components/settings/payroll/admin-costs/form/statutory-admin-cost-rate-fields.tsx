@@ -13,6 +13,8 @@ import {
 } from "~/ui/components/select";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { NO_SPIN_BUTTON_CLASS } from "~/kit/utils/input.utils";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const StatutoryAdminCostRateFields = ({
   rate,
@@ -99,6 +101,7 @@ export const StatutoryAdminCostRateFields = ({
             min="0"
             defaultValue={rate?.rate}
             required
+            {...testId(testIds.adminCosts.rate)}
           />
         </Field>
       </div>
@@ -114,6 +117,7 @@ export const StatutoryAdminCostRateFields = ({
             type="date"
             defaultValue={isNullish(rate) ? undefined : toLocalDateString(rate.startOn)}
             required
+            {...testId(testIds.adminCosts.startOn)}
           />
         </Field>
 
