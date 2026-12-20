@@ -450,6 +450,41 @@ describe("payslips", () => {
       expect(causeMessage(error)).toContain("is issued and its rows cannot be modified");
     });
 
+    const moveLine = async ({ from, to }: { from: string; to: string }) =>
+      db
+        .update(payslipLines)
+        .set({ payslipId: to })
+        .where(eq(payslipLines.payslipId, from))
+        .returning()
+        .catch((e: unknown) => e);
+
+    test("rejects moving a line of an issued payslip to a draft", async () => {
+      const payslipId = await createPayslip(db, organizationId, employmentId);
+      await insertLine({ payslipId });
+      await setStatus(payslipId, PayslipStatus.ISSUED);
+      const draftId = await createPayslip(db, organizationId, employmentId, {
+        startOn: new Date("2026-02-01"),
+        endOn: new Date("2026-02-28"),
+      });
+
+      expect(causeMessage(await moveLine({ from: payslipId, to: draftId }))).toContain(
+        "is issued and its rows cannot be modified",
+      );
+    });
+
+    test("rejects moving a line of a draft to an issued payslip", async () => {
+      const payslipId = await issuedPayslip();
+      const draftId = await createPayslip(db, organizationId, employmentId, {
+        startOn: new Date("2026-02-01"),
+        endOn: new Date("2026-02-28"),
+      });
+      await insertLine({ payslipId: draftId });
+
+      expect(causeMessage(await moveLine({ from: draftId, to: payslipId }))).toContain(
+        "is issued and its rows cannot be modified",
+      );
+    });
+
     test("rejects deleting a statutory contribution of an issued payslip", async () => {
       const payslipId = await createPayslip(db, organizationId, employmentId);
       const [contribution] = await insertStatutoryContribution({ payslipId });
