@@ -9,7 +9,7 @@ import { date } from "../_temporal";
 import { currencyValue } from "../_currency";
 import { legalSex } from "./employees";
 import { OrganizationContribution } from "../../constants/contributions";
-import { contributionRateFields } from "./contributions";
+import { contributionPayerFields, contributionRateFields } from "./contributions";
 
 export const organizationContribution = PayrollSchema.enum(
   "organization_contribution",
@@ -45,6 +45,7 @@ export const OrganizationContributionRatesSchema = PayrollSchema.table(
     legalSex: legalSex(),
     startOn: date().notNull(),
     endOn: date(),
+    ...contributionPayerFields(),
     ...contributionRateFields(),
     // The range of the salary insured, e.g. up to CHF 300,000 for the sickness insurance
     annualMinSalary: currencyValue(),

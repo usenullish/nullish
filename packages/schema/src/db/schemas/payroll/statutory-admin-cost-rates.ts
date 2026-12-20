@@ -6,7 +6,7 @@ import { sql } from "drizzle-orm";
 import { auditFields } from "../_audit";
 import { organizationPolicies } from "../_policies";
 import { date } from "../_temporal";
-import { contributionRateFields } from "./contributions";
+import { contributionAdminPayerFields, contributionRateFields } from "./contributions";
 import { StatutoryAdminCostContribution } from "../../constants/contributions";
 
 export const statutoryAdminCostContribution = PayrollSchema.enum(
@@ -31,6 +31,7 @@ export const StatutoryAdminCostRatesSchema = PayrollSchema.table(
     contribution: statutoryAdminCostContribution().notNull(),
     startOn: date().notNull(),
     endOn: date(),
+    ...contributionAdminPayerFields(),
     ...contributionRateFields(),
     ...auditFields(),
   },

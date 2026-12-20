@@ -6,7 +6,7 @@ import { readonlyPolicies } from "../_policies";
 import { date } from "../_temporal";
 import { currencyValue } from "../_currency";
 import { currencyCodeReference } from "../core/currencies";
-import { contributionRateFields } from "./contributions";
+import { contributionPayerFields, contributionRateFields } from "./contributions";
 import { StatutoryContribution } from "../../constants/contributions";
 
 export const statutoryContribution = PayrollSchema.enum(
@@ -26,6 +26,7 @@ export const StatutoryContributionRatesSchema = PayrollSchema.table(
     contribution: statutoryContribution().notNull(),
     startOn: date().notNull(),
     endOn: date(),
+    ...contributionPayerFields(),
     ...contributionRateFields(),
     // e.g. CHF 148,200 for the ALV (ALV-Höchstlohn, Swissdec ELM 6.0.1, Kap. 8.1, printed p. 78)
     annualMaxSalary: currencyValue(),

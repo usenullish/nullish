@@ -15,7 +15,11 @@ import { organizationContributionRateIdReference } from "./organization-contribu
 import { statutoryContributionRateIdReference } from "./statutory-contribution-rates";
 import { individualContributionAmountIdReference } from "./individual-contribution-amounts";
 import { statutoryAdminCostRateIdReference } from "./statutory-admin-cost-rates";
-import { ContributionAmountMethod, PayslipContributionPayer } from "../../constants/contributions";
+import {
+  ContributionAmountMethod,
+  PayslipAdminContributionPayer,
+  PayslipContributionPayer,
+} from "../../constants/contributions";
 import { PayslipStatus } from "../../constants/payslips";
 import { QUANTITY_DECIMALS } from "../../constants/invoices";
 import { currencyFields } from "../_monetary";
@@ -25,6 +29,11 @@ export const payslipStatus = PayrollSchema.enum("payslip_status", PayslipStatus)
 export const payslipContributionPayer = PayrollSchema.enum(
   "payslip_contribution_payer",
   PayslipContributionPayer,
+);
+
+export const payslipAdminContributionPayer = PayrollSchema.enum(
+  "payslip_admin_contribution_payer",
+  PayslipAdminContributionPayer,
 );
 
 export const contributionAmountMethod = PayrollSchema.enum(
@@ -98,8 +107,17 @@ export const PayslipLinesSchema = PayrollSchema.table(
   ],
 );
 
-const contributionFields = () => ({
+// Contribution paid by employee, employer or both
+const contributionPayerFields = () => ({
   payer: payslipContributionPayer().notNull(),
+});
+
+// Admin contribution paid by employer only
+const contributionAdminPayerFields = () => ({
+  payer: payslipAdminContributionPayer().notNull(),
+});
+
+const contributionAmountFields = () => ({
   // The salary the rate applies to, e.g. the AHV salary, which the maximum salaries of the following
   // months and the yearly declaration add up.
   // - AHV row: base = 4,500.00 (the salary), rate 5.3 %, amount = 238.50
@@ -125,7 +143,8 @@ export const PayslipStatutoryContributionsSchema = PayrollSchema.table(
     organizationId: organizationIdReference(),
     payslipId: payslipIdCascadeReference(),
     statutoryContributionRateId: statutoryContributionRateIdReference(),
-    ...contributionFields(),
+    ...contributionPayerFields(),
+    ...contributionAmountFields(),
     ...auditFields(),
   },
   (table) => [
@@ -150,7 +169,8 @@ export const PayslipOrganizationContributionsSchema = PayrollSchema.table(
     organizationId: organizationIdReference(),
     payslipId: payslipIdCascadeReference(),
     organizationContributionRateId: organizationContributionRateIdReference(),
-    ...contributionFields(),
+    ...contributionPayerFields(),
+    ...contributionAmountFields(),
     ...auditFields(),
   },
   (table) => [
@@ -204,7 +224,8 @@ export const PayslipStatutoryAdminCostsSchema = PayrollSchema.table(
     organizationId: organizationIdReference(),
     payslipId: payslipIdCascadeReference(),
     statutoryAdminCostRateId: statutoryAdminCostRateIdReference(),
-    ...contributionFields(),
+    ...contributionAdminPayerFields(),
+    ...contributionAmountFields(),
     ...auditFields(),
   },
   (table) => [
