@@ -58,6 +58,20 @@ describe("batches", () => {
       .returning()
       .catch((e: unknown) => e);
 
+  describe("check_organization_immutable", () => {
+    test("rejects changing organization_id once set", async () => {
+      const otherOrganizationId = await createOrganization(db);
+
+      const error = await db
+        .update(batches)
+        .set({ organizationId: otherOrganizationId })
+        .where(eq(batches.id, batchId))
+        .catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("organization_id cannot be changed once set");
+    });
+  });
+
   describe("check_batches_dates", () => {
     const moveToFebruary = () =>
       db
