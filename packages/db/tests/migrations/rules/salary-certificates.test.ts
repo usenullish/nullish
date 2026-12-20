@@ -9,6 +9,7 @@ import {
   SalaryCertificateBox,
   SalaryCertificateMarker,
   SalaryCertificateStatus,
+  SystemWageTypePurpose,
   WageTypeKind,
 } from "@usenullish/nullish-schema/db";
 import {
@@ -27,6 +28,7 @@ import {
   salaryCertificateAttributes,
   salaryCertificates,
   seedUsers,
+  systemWageTypes,
   wageTypeByCode,
   wageTypes,
 } from "../_test-utils";
@@ -910,6 +912,61 @@ describe("salary certificates", () => {
           { endOn: new Date("2027-03-31") },
         ]);
       });
+    });
+  });
+
+  describe("check_system_wage_types_salary_certificate_issued", () => {
+    const isSocialSecurity = () =>
+      and(
+        eq(systemWageTypes.organizationId, organizationId),
+        eq(systemWageTypes.purpose, SystemWageTypePurpose.SOCIAL_SECURITY_CONTRIBUTION),
+      );
+
+    const replaceSystemWageType = async () => {
+      const { id: wageTypeId } = await wageTypeByCode(db, organizationId, "1000");
+
+      return db
+        .update(systemWageTypes)
+        .set({ wageTypeId })
+        .where(isSocialSecurity())
+        .returning()
+        .catch((e: unknown) => e);
+    };
+
+    const deleteSystemWageType = () =>
+      db
+        .delete(systemWageTypes)
+        .where(isSocialSecurity())
+        .returning()
+        .catch((e: unknown) => e);
+
+    beforeEach(async () => {
+      await setSocialInsuranceNumber();
+      await issueDecember();
+    });
+
+    test("accepts replacing a system wage type while the certificate is a draft", async () => {
+      expect(await replaceSystemWageType()).toHaveLength(1);
+    });
+
+    test("accepts deleting a system wage type while the certificate is a draft", async () => {
+      expect(await deleteSystemWageType()).toHaveLength(1);
+    });
+
+    test("rejects replacing a system wage type once a certificate is issued", async () => {
+      await issueCertificateOf();
+
+      expect(causeMessage(await replaceSystemWageType())).toContain(
+        "is used by an issued salary certificate and cannot be replaced or deleted",
+      );
+    });
+
+    test("rejects deleting a system wage type once a certificate is issued", async () => {
+      await issueCertificateOf();
+
+      expect(causeMessage(await deleteSystemWageType())).toContain(
+        "is used by an issued salary certificate and cannot be replaced or deleted",
+      );
     });
   });
 
