@@ -301,6 +301,38 @@ describe("statutory admin costs", () => {
         "organization_id must match the parent payroll.payslips",
       );
     });
+
+    test("rejects admin costs at a rate of another organization", async () => {
+      const payslipId = await createPayslip(db, organizationId, employmentId);
+      const otherOrganizationId = await createOrganization(db);
+      const statutoryAdminCostRateId = await insertRateId({ organizationId: otherOrganizationId });
+
+      const error = await insertAdminCosts({ payslipId, statutoryAdminCostRateId }).catch(
+        (e: unknown) => e,
+      );
+
+      expect(causeMessage(error)).toContain(
+        "organization_id must match the payroll.statutory_admin_cost_rates",
+      );
+    });
+  });
+
+  describe("check_payslip_currency_no_rows", () => {
+    test("rejects changing the currency of a draft that has admin costs", async () => {
+      const statutoryAdminCostRateId = await insertRateId();
+      const payslipId = await createPayslip(db, organizationId, employmentId);
+      await insertAdminCosts({ payslipId, statutoryAdminCostRateId });
+
+      const error = await db
+        .update(payslips)
+        .set({ currency: "EUR", exchangeRate: 0.93 })
+        .where(eq(payslips.id, payslipId))
+        .catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain(
+        "cannot be changed once it has lines, contributions or admin costs",
+      );
+    });
   });
 
   describe("compute_statutory_admin_costs_amount", () => {
