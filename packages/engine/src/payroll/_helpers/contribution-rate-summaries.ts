@@ -1,5 +1,5 @@
 import type { SelectManyFilterArgs, Tx } from "@usenullish/nullish-db";
-import { DbSchema } from "@usenullish/nullish-schema/db";
+import { castText, DbSchema } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import { type Composites, ContributionRateType } from "@usenullish/nullish-schema/composites";
 import { isNullish, type Nullable, type Option } from "@usenullish/nullish-common";
@@ -61,7 +61,7 @@ export const listContributionRateSummaries = async ({
       contribution: sql<Contribution>`${organizationRates.contribution}::text`,
       code: sql<OrganizationContributionRate["code"]>`${organizationRates.code}`,
       legalSex: sql<OrganizationContributionRate["legalSex"]>`${organizationRates.legalSex}::text`,
-      payer: organizationRates.payer,
+      payer: castText<StatutoryContributionRate["payer"]>(organizationRates.payer).as("payer"),
       rate: organizationRates.rate,
       currency: sql<Nullable<StatutoryContributionRate["currency"]>>`NULL::text`.as("currency"),
       annualMinSalary: organizationRates.annualMinSalary,
@@ -106,7 +106,7 @@ export const listContributionRateSummaries = async ({
       contribution: sql<Contribution>`${statutoryRates.contribution}::text`.as("contribution"),
       code: sql<OrganizationContributionRate["code"]>`NULL`.as("code"),
       legalSex: sql<OrganizationContributionRate["legalSex"]>`NULL`.as("legal_sex"),
-      payer: statutoryRates.payer,
+      payer: castText<StatutoryContributionRate["payer"]>(statutoryRates.payer).as("payer"),
       rate: statutoryRates.rate,
       currency: sql<Nullable<StatutoryContributionRate["currency"]>>`${statutoryRates.currency}`.as(
         "currency",
@@ -142,7 +142,7 @@ export const listContributionRateSummaries = async ({
       contribution: sql<Contribution>`${adminCostRates.contribution}::text`.as("contribution"),
       code: sql<OrganizationContributionRate["code"]>`NULL`.as("code"),
       legalSex: sql<OrganizationContributionRate["legalSex"]>`NULL`.as("legal_sex"),
-      payer: adminCostRates.payer,
+      payer: castText<StatutoryContributionRate["payer"]>(adminCostRates.payer).as("payer"),
       rate: adminCostRates.rate,
       currency: sql<Nullable<StatutoryContributionRate["currency"]>>`NULL`.as("currency"),
       annualMinSalary: sql<OrganizationContributionRate["annualMinSalary"]>`NULL`.as(

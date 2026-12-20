@@ -8,7 +8,12 @@ import {
   PayslipStatutoryContributionsSchema,
   PayslipsSchema,
 } from "../../../db/schemas/payroll/payslips";
-import { ContributionAmountMethod, PayslipContributionPayer, PayslipStatus } from "../../../db";
+import {
+  ContributionAmountMethod,
+  PayslipAdminContributionPayer,
+  PayslipContributionPayer,
+  PayslipStatus,
+} from "../../../db";
 import { refineCurrencyValue, refineExchangeRate } from "../../../db/_refine";
 import {
   INSERT_OMIT_FIELDS,
@@ -117,14 +122,20 @@ export const UpdatePayslipOrganizationContributionsSchema = createUpdateSchema(
   .partial()
   .required(UPDATE_REQUIRED_FIELDS);
 
+const refinePayslipStatutoryAdminCosts = {
+  payer: z.enum(PayslipAdminContributionPayer),
+  base: refineCurrencyValue,
+  amount: refineCurrencyValue,
+};
+
 export const SelectPayslipStatutoryAdminCostsSchema = createSelectSchema(
   PayslipStatutoryAdminCostsSchema,
-  refinePayslipContributions,
+  refinePayslipStatutoryAdminCosts,
 );
 
 export const InsertPayslipStatutoryAdminCostsSchema = createInsertSchema(
   PayslipStatutoryAdminCostsSchema,
-  refinePayslipContributions,
+  refinePayslipStatutoryAdminCosts,
 ).omit({
   ...ORGANIZATION_ID_OMIT_FIELD,
   ...INSERT_OMIT_FIELDS,
@@ -133,7 +144,7 @@ export const InsertPayslipStatutoryAdminCostsSchema = createInsertSchema(
 
 export const UpdatePayslipStatutoryAdminCostsSchema = createUpdateSchema(
   PayslipStatutoryAdminCostsSchema,
-  refinePayslipContributions,
+  refinePayslipStatutoryAdminCosts,
 )
   .omit({ ...UPDATE_PAYSLIP_CONTRIBUTIONS_OMIT_FIELDS, statutoryAdminCostRateId: true })
   .partial()

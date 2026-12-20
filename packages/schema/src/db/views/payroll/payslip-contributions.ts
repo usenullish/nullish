@@ -1,4 +1,4 @@
-import { eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import type { AnyPgColumn, QueryBuilder } from "drizzle-orm/pg-core";
 import {
   type PayslipContributionPayer,
@@ -31,8 +31,7 @@ const contributionType = (type: PayslipContributionType) =>
 
 const contribution = (column: AnyPgColumn) => castText(column).as("contribution");
 
-const payer = (column: AnyPgColumn) =>
-  sql<PayslipContributionPayer>`${column}::text::payroll.payslip_contribution_payer`.as("payer");
+const payer = (column: AnyPgColumn) => castText<PayslipContributionPayer>(column).as("payer");
 
 const statutorySelect = (qb: QueryBuilder) =>
   qb
@@ -42,7 +41,7 @@ const statutorySelect = (qb: QueryBuilder) =>
       organizationId: PayslipStatutoryContributionsSchema.organizationId,
       payslipId: PayslipStatutoryContributionsSchema.payslipId,
       contribution: contribution(StatutoryContributionRatesSchema.contribution),
-      payer: PayslipStatutoryContributionsSchema.payer,
+      payer: payer(PayslipStatutoryContributionsSchema.payer),
       amountMethod: noAmountMethod(),
       rate: rate(StatutoryContributionRatesSchema.rate),
       base: base(PayslipStatutoryContributionsSchema.base),
@@ -69,7 +68,7 @@ const organizationSelect = (qb: QueryBuilder) =>
       organizationId: PayslipOrganizationContributionsSchema.organizationId,
       payslipId: PayslipOrganizationContributionsSchema.payslipId,
       contribution: contribution(OrganizationContributionRatesSchema.contribution),
-      payer: PayslipOrganizationContributionsSchema.payer,
+      payer: payer(PayslipOrganizationContributionsSchema.payer),
       amountMethod: noAmountMethod(),
       rate: rate(OrganizationContributionRatesSchema.rate),
       base: base(PayslipOrganizationContributionsSchema.base),
@@ -96,7 +95,7 @@ const individualSelect = (qb: QueryBuilder) =>
       organizationId: PayslipIndividualContributionsSchema.organizationId,
       payslipId: PayslipIndividualContributionsSchema.payslipId,
       contribution: contribution(IndividualContributionAmountsSchema.contribution),
-      payer: PayslipIndividualContributionsSchema.payer,
+      payer: payer(PayslipIndividualContributionsSchema.payer),
       amountMethod: amountMethod(PayslipIndividualContributionsSchema.amountMethod),
       rate: noRate(),
       base: noBase(),
