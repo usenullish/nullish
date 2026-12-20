@@ -377,6 +377,9 @@ export const testIds = {
   declarations: {
     line: "text-declaration-line",
     socialSecurity: "text-declaration-social-security",
+    unemploymentInsurance: "text-declaration-unemployment-insurance",
+    unemploymentInsuranceAboveMax: "text-declaration-unemployment-insurance-above-max",
     familyAllowance: "text-declaration-family-allowance",
+    insuranceTotals: "text-declaration-insurance-totals",
   },
 } as const satisfies TestIds;

@@ -23,14 +23,14 @@ export const SalaryDeclarationTotals = ({
       <dt className="text-muted-foreground">
         {i18n.salary_declaration.label.unemployment_insurance}
       </dt>
-      <dd className="text-right">
+      <dd className="text-right" {...testId(testIds.declarations.unemploymentInsurance)}>
         <Amount amount={unemploymentInsurance} currencyCode={currency} />
       </dd>
 
       <dt className="text-muted-foreground">
         {i18n.salary_declaration.label.unemployment_insurance_above_max}
       </dt>
-      <dd className="text-right">
+      <dd className="text-right" {...testId(testIds.declarations.unemploymentInsuranceAboveMax)}>
         <Amount amount={unemploymentInsuranceAboveMax} currencyCode={currency} />
       </dd>
 

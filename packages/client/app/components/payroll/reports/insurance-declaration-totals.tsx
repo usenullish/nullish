@@ -5,6 +5,8 @@ import { Amount } from "~/components/core/amount";
 import { insuranceKey } from "~/components/payroll/employees/insurances/_insurances";
 import { useAccountingSettings } from "~/context/contexts/accounting-settings.context";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const InsuranceDeclarationTotals = ({
   totals,
@@ -15,7 +17,10 @@ export const InsuranceDeclarationTotals = ({
   const insurances = [...Map.groupBy(totals, insuranceKey)];
 
   return (
-    <dl className="ml-auto grid grid-cols-[auto_auto] gap-x-4 gap-y-1 px-2 text-xs tabular-nums">
+    <dl
+      className="ml-auto grid grid-cols-[auto_auto] gap-x-4 gap-y-1 px-2 text-xs tabular-nums"
+      {...testId(testIds.declarations.insuranceTotals)}
+    >
       {insurances.map(([key, insuranceTotals]) => (
         <Fragment key={key}>
           {insuranceTotals.map(({ contribution, code, legalSex, base }) => (
