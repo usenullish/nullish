@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
 import { SQL as BunSQL } from "bun";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { envDbUrl } from "@usenullish/nullish-env";
 import { assertNonNullish } from "@usenullish/nullish-common";
@@ -8,7 +8,7 @@ import {
   ContributionPayer,
   PayslipContributionPayer,
   PayslipStatus,
-  StatutoryContribution,
+  StatutoryAdminCostContribution,
 } from "@usenullish/nullish-schema/db";
 import {
   causeMessage,
@@ -35,7 +35,7 @@ describe("statutory admin costs", () => {
       .insert(statutoryAdminCostRates)
       .values({
         organizationId,
-        contribution: StatutoryContribution.SOCIAL_SECURITY,
+        contribution: StatutoryAdminCostContribution.SOCIAL_SECURITY,
         startOn: new Date("2026-01-01"),
         payer: ContributionPayer.EMPLOYER,
         rate: 2.55,
@@ -125,16 +125,6 @@ describe("statutory admin costs", () => {
       ).toContain("statutory_admin_cost_rates_no_overlap");
     });
 
-    test("accepts a rate of another contribution at the same time", async () => {
-      await insertRate({});
-
-      const [row] = await insertRate({
-        contribution: StatutoryContribution.UNEMPLOYMENT_INSURANCE,
-      });
-
-      expect(row?.contribution).toBe(StatutoryContribution.UNEMPLOYMENT_INSURANCE);
-    });
-
     test("accepts the same rate in another organization", async () => {
       await insertRate({});
       const otherOrganizationId = await createOrganization(db);
@@ -151,6 +141,23 @@ describe("statutory admin costs", () => {
 
       expect(Number(row?.rate)).toBe(2.4);
     });
+  });
+
+  test("rejects a rate on the unemployment insurance", async () => {
+    const error = await db
+      .insert(statutoryAdminCostRates)
+      .values({
+        organizationId,
+        contribution: sql`'unemployment_insurance'`,
+        startOn: new Date("2026-01-01"),
+        payer: ContributionPayer.EMPLOYER,
+        rate: 2.55,
+      })
+      .catch((e: unknown) => e);
+
+    expect(causeMessage(error)).toContain(
+      "invalid input value for enum payroll.statutory_admin_cost_contribution",
+    );
   });
 
   describe("checks", () => {

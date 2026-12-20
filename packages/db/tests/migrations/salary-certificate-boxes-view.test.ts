@@ -16,6 +16,7 @@ import {
   PayslipContributionPayer,
   PayslipStatus,
   SalaryCertificateBox,
+  StatutoryAdminCostContribution,
   StatutoryContribution,
   SubscriptionStatus,
 } from "@usenullish/nullish-schema/db";
@@ -181,7 +182,7 @@ describe("payroll.salary_certificate_boxes", () => {
       .insert(statutoryAdminCostRates)
       .values({
         organizationId,
-        contribution: StatutoryContribution.SOCIAL_SECURITY,
+        contribution: StatutoryAdminCostContribution.SOCIAL_SECURITY,
         startOn: new Date("2026-01-01"),
         payer:
           payer === PayslipContributionPayer.EMPLOYEE
