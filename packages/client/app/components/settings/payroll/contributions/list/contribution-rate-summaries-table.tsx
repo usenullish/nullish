@@ -18,6 +18,8 @@ import { useAccountingSettings } from "~/context/contexts/accounting-settings.co
 import { useFormatDate } from "~/kit/format/date.hooks";
 import { useFormatNumber } from "~/kit/format/number.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 type ContributionRateSummary =
   Api["ContributionRateSummaries"]["Client"]["ContributionRateSummary"];
@@ -69,7 +71,7 @@ export const ContributionRateSummariesTable = ({
           const legalSex = legalSexOf(summary);
 
           return (
-            <TableRow key={rate.id}>
+            <TableRow key={rate.id} {...testId(testIds.contributionRates.summary)}>
               <TableCell className="whitespace-normal">
                 <span className="flex flex-wrap items-center gap-2">
                   {contributionOf(summary)}

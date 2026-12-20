@@ -17,6 +17,8 @@ import { useI18n } from "~/kit/i18n/i18n.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import { useActionWithNotifyError } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const IssueSalaryCertificate = ({
   certificate: { id, version, year },
@@ -73,7 +75,11 @@ export const IssueSalaryCertificate = ({
 
           <AlertDialogFooter>
             <AlertDialogCancel disabled={pending}>{i18n.core.action.cancel}</AlertDialogCancel>
-            <AlertDialogAction type="submit" disabled={pending}>
+            <AlertDialogAction
+              type="submit"
+              disabled={pending}
+              {...testId(`${testIds.salaryCertificates.issue}-confirm`)}
+            >
               {pending
                 ? i18n.salary_certificates.state.issuing
                 : i18n.salary_certificates.action.issue}

@@ -8,6 +8,8 @@ import { useAccountingSettings } from "~/context/contexts/accounting-settings.co
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { EXCHANGE_RATE_DECIMALS } from "@usenullish/nullish-schema/db";
 import { NO_SPIN_BUTTON_CLASS } from "~/kit/utils/input.utils";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const CurrencyFields = ({
   defaultCurrency,
@@ -69,6 +71,7 @@ export const CurrencyFields = ({
           disabled={base}
           onChange={($event) => setExchangeRate($event.target.value)}
           required
+          {...testId(testIds.currency.exchangeRate)}
         />
       </Field>
     </div>

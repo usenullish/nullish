@@ -27,6 +27,8 @@ import { useCurrencyDecimals } from "~/kit/data/currencies.hooks";
 import { amountStep } from "~/kit/utils/amount.utils";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { NO_SPIN_BUTTON_CLASS } from "~/kit/utils/input.utils";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 type ContributionRate =
   Api["OrganizationContributionRates"]["Client"]["OrganizationContributionRate"];
@@ -100,12 +102,20 @@ export const ContributionRateFields = ({
             defaultValue={rate?.contribution}
             required
           >
-            <SelectTrigger id={contributionId} className="w-full">
+            <SelectTrigger
+              id={contributionId}
+              className="w-full"
+              {...testId(testIds.contributionRates.contribution)}
+            >
               <SelectValue placeholder={i18n.contributions.label.select_contribution} />
             </SelectTrigger>
             <SelectContent>
               {contributions.map(({ value, label }) => (
-                <SelectItem key={value} value={value}>
+                <SelectItem
+                  key={value}
+                  value={value}
+                  {...testId(`${testIds.contributionRates.contribution}-${value}`)}
+                >
                   {label}
                 </SelectItem>
               ))}
@@ -124,12 +134,20 @@ export const ContributionRateFields = ({
               defaultValue={rate?.payer ?? ContributionPayer.EMPLOYER}
               required
             >
-              <SelectTrigger id={payerId} className="w-full">
+              <SelectTrigger
+                id={payerId}
+                className="w-full"
+                {...testId(testIds.contributionRates.payer)}
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 {payers.map(({ value, label }) => (
-                  <SelectItem key={value} value={value}>
+                  <SelectItem
+                    key={value}
+                    value={value}
+                    {...testId(`${testIds.contributionRates.payer}-${value}`)}
+                  >
                     {label}
                   </SelectItem>
                 ))}
@@ -150,6 +168,7 @@ export const ContributionRateFields = ({
               min="0"
               defaultValue={rate?.rate}
               required
+              {...testId(testIds.contributionRates.rate)}
             />
           </Field>
         </div>
@@ -165,6 +184,7 @@ export const ContributionRateFields = ({
               type="date"
               defaultValue={isNullish(rate) ? undefined : toLocalDateString(rate.startOn)}
               required
+              {...testId(testIds.contributionRates.startOn)}
             />
           </Field>
 
@@ -186,7 +206,12 @@ export const ContributionRateFields = ({
         <div className="grid grid-cols-2 gap-4">
           <Field>
             <FieldLabel htmlFor={codeId}>{i18n.core.label.code}</FieldLabel>
-            <Input id={codeId} name="code" defaultValue={rate?.code ?? undefined} />
+            <Input
+              id={codeId}
+              name="code"
+              defaultValue={rate?.code ?? undefined}
+              {...testId(testIds.contributionRates.code)}
+            />
           </Field>
 
           <Field>
@@ -219,6 +244,7 @@ export const ContributionRateFields = ({
               step={amountStep(decimals)}
               min="0"
               defaultValue={toAmountInput({ amount: rate?.annualMinSalary, decimals })}
+              {...testId(testIds.contributionRates.annualMinSalary)}
             />
           </Field>
 
@@ -234,6 +260,7 @@ export const ContributionRateFields = ({
               step={amountStep(decimals)}
               min="0"
               defaultValue={toAmountInput({ amount: rate?.annualMaxSalary, decimals })}
+              {...testId(testIds.contributionRates.annualMaxSalary)}
             />
           </Field>
         </div>

@@ -4,6 +4,8 @@ import { useOrganization } from "~/context/contexts/organization.context";
 import { Tabs, TabsList, TabsTrigger } from "~/ui/components/tabs";
 import { PayrollPath } from "~/navigation";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const EmployeeTabs = () => {
   const { i18n } = useI18n();
@@ -55,7 +57,13 @@ export const EmployeeTabs = () => {
     <Tabs value={pathname}>
       <TabsList variant="line">
         {tabs.map(({ key, path, label }) => (
-          <TabsTrigger key={key} value={path} nativeButton={false} render={<Link to={path} />}>
+          <TabsTrigger
+            key={key}
+            value={path}
+            nativeButton={false}
+            render={<Link to={path} />}
+            {...testId(`${testIds.employees.tab}-${key}`)}
+          >
             {label}
           </TabsTrigger>
         ))}

@@ -18,6 +18,8 @@ import { useI18n } from "~/kit/i18n/i18n.context";
 import { usePayslipLineContributionLabel } from "~/components/payroll/payslips/_payslip-line-contribution-label.hooks";
 import { useFormatNumber } from "~/kit/format/number.hooks";
 import { PayslipContributionActions } from "~/components/payroll/payslips/payslip-contribution-actions";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 type PayslipLineContributionSummary =
   Api["PayslipLineContributionSummaries"]["Client"]["PayslipLineContributionSummary"];
@@ -91,7 +93,10 @@ export const PayslipLinesTable = ({
               const employeeAmount = signedEmployeeAmount(summary);
 
               return (
-                <TableRow key={summary.employee.id ?? summary.employer.id}>
+                <TableRow
+                  key={summary.employee.id ?? summary.employer.id}
+                  {...testId(testIds.payslips.line)}
+                >
                   <TableCell>{label(summary)}</TableCell>
                   <TableCell className="tabular-nums">{summary.quantity}</TableCell>
                   <TableCell className="tabular-nums">

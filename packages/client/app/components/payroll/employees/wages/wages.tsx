@@ -12,6 +12,8 @@ import type { WageTypeSummary } from "~/components/payroll/employees/wages/wage-
 import { Button } from "~/ui/components/button";
 import { PayrollPath } from "~/navigation";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const Wages = ({
   employment,
@@ -70,7 +72,11 @@ export const Wages = ({
         </ListFilters>
 
         <WriteGuard>
-          <Button nativeButton={false} render={<Link to={employeePath("/wages/new")} />}>
+          <Button
+            nativeButton={false}
+            render={<Link to={employeePath("/wages/new")} />}
+            {...testId(testIds.wages.add)}
+          >
             <Plus />
             {i18n.wages.action.add}
           </Button>

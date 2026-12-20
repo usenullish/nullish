@@ -4,6 +4,8 @@ import type { Api } from "@usenullish/nullish-schema/server";
 import { Field, FieldLabel } from "~/ui/components/field";
 import { Input } from "~/ui/components/input";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 const IBAN_PLACEHOLDER = "CH93 0076 2011 6238 5295 7";
 
@@ -23,7 +25,14 @@ export const EmployeeBankRelationFields = ({
     <>
       <Field>
         <FieldLabel htmlFor={nameId}>{i18n.core.label.name}</FieldLabel>
-        <Input id={nameId} name="name" defaultValue={bankRelation?.name} autoFocus required />
+        <Input
+          id={nameId}
+          name="name"
+          defaultValue={bankRelation?.name}
+          autoFocus
+          required
+          {...testId(testIds.employeeBankRelations.name)}
+        />
       </Field>
 
       <Field>
@@ -35,6 +44,7 @@ export const EmployeeBankRelationFields = ({
           onChange={($event) => setIban($event.target.value)}
           placeholder={IBAN_PLACEHOLDER}
           required
+          {...testId(testIds.employeeBankRelations.iban)}
         />
       </Field>
 

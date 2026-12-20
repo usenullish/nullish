@@ -11,6 +11,8 @@ import { buildUseSalaryCertificateAttributesEditAction } from "~/context/form/sa
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useActionWithNotifyError } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 const preventEnter = ($event: KeyboardEvent<HTMLTextAreaElement>) => {
   if ($event.key === "Enter") {
@@ -103,11 +105,12 @@ export const SalaryCertificateAttributesEdit = ({
             rows={2}
             onKeyDown={preventEnter}
             defaultValue={attributes.remarks ?? undefined}
+            {...testId(testIds.salaryCertificates.remarks)}
           />
         </Field>
 
         <Field>
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" disabled={pending} {...testId(testIds.salaryCertificates.save)}>
             {pending ? i18n.core.state.saving : i18n.core.action.save}
           </Button>
         </Field>

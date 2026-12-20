@@ -3,6 +3,8 @@ import type { Api } from "@usenullish/nullish-schema/server";
 import { API_URL } from "~/env";
 import { Button } from "~/ui/components/button";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const DownloadSalaryCertificates = ({
   organizationId,
@@ -26,6 +28,7 @@ export const DownloadSalaryCertificates = ({
           rel="noopener noreferrer"
         />
       }
+      {...testId(testIds.salaryCertificates.download)}
     >
       {i18n.salary_certificates.action.download}
     </Button>

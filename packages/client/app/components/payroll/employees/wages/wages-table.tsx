@@ -19,6 +19,8 @@ import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import { useFormatDate } from "~/kit/format/date.hooks";
 import { useFormatAmount } from "~/kit/format/amount.hooks";
 import { useWageTypeName } from "~/kit/data/wage-types.hooks";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 type Wage = Api["Wages"]["Client"]["Wage"];
 
@@ -84,7 +86,7 @@ export const WagesTable = ({
             </TableRow>
           ) : (
             wages.map((wage) => (
-              <TableRow key={wage.id}>
+              <TableRow key={wage.id} {...testId(testIds.wages.wage)}>
                 <TableCell>{wageTypeOf(wage)}</TableCell>
                 <TableCell className="text-right tabular-nums">{formatWageAmount(wage)}</TableCell>
                 <TableCell>{paidOf(wage)}</TableCell>

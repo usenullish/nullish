@@ -16,6 +16,8 @@ import {
 } from "~/context/form/update-insurances.form";
 import { InsureSelection } from "~/components/payroll/insurances/insure-selection";
 import { RemoveSelection } from "~/components/payroll/insurances/remove-selection";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 type InsuranceSummary = Api["InsuranceSummaries"]["Client"]["InsuranceSummary"];
 
@@ -72,24 +74,42 @@ export const InsurancesToolbar = ({
       </ListFilters>
 
       <div className="flex flex-wrap items-center gap-2">
-        <Button disabled={changes === 0 || pending} onClick={() => void onSave()}>
+        <Button
+          disabled={changes === 0 || pending}
+          onClick={() => void onSave()}
+          {...testId(testIds.insurances.save)}
+        >
           {pending ? <LoaderCircle className="animate-spin" /> : <Save />}
           {pending ? i18n.core.state.saving : i18n.core.action.save}
         </Button>
 
-        <Button variant="outline" disabled={changes === 0 || pending} onClick={onDiscard}>
+        <Button
+          variant="outline"
+          disabled={changes === 0 || pending}
+          onClick={onDiscard}
+          {...testId(testIds.insurances.discard)}
+        >
           {i18n.insurances.action.discard}
         </Button>
 
-        <MoreActions>
-          <DropdownMenuItem onClick={() => setInsureOpen(true)}>
+        <MoreActions testId={testIds.insurances.moreActions}>
+          <DropdownMenuItem
+            onClick={() => setInsureOpen(true)}
+            {...testId(testIds.insurances.insure)}
+          >
             {i18n.insurances.action.insure_in}
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => setRemoveOpen(true)}>
+          <DropdownMenuItem
+            onClick={() => setRemoveOpen(true)}
+            {...testId(testIds.insurances.remove)}
+          >
             {i18n.insurances.action.remove_from}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem onClick={onClearSelection}>
+          <DropdownMenuItem
+            onClick={onClearSelection}
+            {...testId(testIds.insurances.clearSelection)}
+          >
             {i18n.insurances.action.clear_selection}
           </DropdownMenuItem>
         </MoreActions>

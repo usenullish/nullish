@@ -12,6 +12,8 @@ import { Badge } from "~/ui/components/badge";
 import { Pagination } from "~/components/core/pagination";
 import { SalaryCertificateActions } from "~/components/payroll/employees/certificates/salary-certificate-actions";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const SalaryCertificatesTable = ({
   certificateSummaries,
@@ -40,7 +42,7 @@ export const SalaryCertificatesTable = ({
             </TableRow>
           ) : (
             certificateSummaries.map(({ certificate, attributes }) => (
-              <TableRow key={certificate.id}>
+              <TableRow key={certificate.id} {...testId(testIds.salaryCertificates.certificate)}>
                 <TableCell className="tabular-nums">{certificate.year}</TableCell>
                 <TableCell>
                   <Badge

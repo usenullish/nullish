@@ -28,6 +28,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/ui/components/select";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 type Wage = Api["Wages"]["Client"]["Wage"];
 
@@ -57,7 +59,7 @@ export const WageTypeField = ({
   const id = useId();
 
   return (
-    <Field>
+    <Field {...testId(testIds.wages.wageType)}>
       <FieldLabel htmlFor={id}>
         {i18n.wages.label.wage_type} <span aria-hidden="true">*</span>
       </FieldLabel>
@@ -105,12 +107,16 @@ export const WageRecurrenceField = ({
         onValueChange={(value) => onRecurrenceChange(value as WageRecurrence)}
         required
       >
-        <SelectTrigger id={id} className="w-full">
+        <SelectTrigger id={id} className="w-full" {...testId(testIds.wages.recurrence)}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
           {recurrences.map(({ value, label }) => (
-            <SelectItem key={value} value={value}>
+            <SelectItem
+              key={value}
+              value={value}
+              {...testId(`${testIds.wages.recurrence}-${value}`)}
+            >
               {label}
             </SelectItem>
           ))}
@@ -149,6 +155,7 @@ export const WageDatesFields = ({
           defaultValue={isNullish(wage) ? undefined : toLocalDateString(wage.startOn)}
           onChange={({ target: { value } }) => onStartOnChange?.(value)}
           required
+          {...testId(testIds.wages.startOn)}
         />
       </Field>
 
@@ -201,10 +208,11 @@ export const WageFields = ({
             value={values.unitPrice}
             onChange={({ target: { value } }) => setValues({ ...values, unitPrice: value })}
             required
+            {...testId(testIds.wages.unitPrice)}
           />
         </Field>
 
-        <Field>
+        <Field {...testId(testIds.wages.currency)}>
           <FieldLabel htmlFor={fieldId("currency")}>
             {i18n.core.label.currency} <span aria-hidden="true">*</span>
           </FieldLabel>
@@ -232,12 +240,18 @@ export const WageFields = ({
             value={values.quantity}
             onChange={({ target: { value } }) => setValues({ ...values, quantity: value })}
             required
+            {...testId(testIds.wages.quantity)}
           />
         </Field>
       ) : (
         <div>
           <input type="hidden" name="quantity" value={values.quantity} />
-          <Button type="button" variant="outline" onClick={() => setWithQuantity(true)}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setWithQuantity(true)}
+            {...testId(testIds.wages.addQuantity)}
+          >
             <Plus />
             {i18n.wages.action.add_quantity}
           </Button>

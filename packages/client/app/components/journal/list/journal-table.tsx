@@ -24,6 +24,8 @@ import { useOrganization } from "~/context/contexts/organization.context";
 import { AccountingPath } from "~/navigation";
 import { useFormatDate } from "~/kit/format/date.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 import { nonNullish, shortenWithMiddleEllipsis } from "@usenullish/nullish-common";
 
 type JournalSummary = Api["JournalSummaries"]["Client"]["JournalSummary"];
@@ -77,6 +79,7 @@ export const JournalTable = ({ journalSummaries }: { journalSummaries: JournalSu
                   <TableRow
                     key={posting.id}
                     className={cn("group", i < postings.length - 1 && "border-b-0")}
+                    {...testId(testIds.journal.posting)}
                   >
                     <TableCell className="tabular-nums">
                       {first ? (
