@@ -6,8 +6,12 @@ import { envDbUrl } from "@usenullish/nullish-env";
 import { CivilStatus } from "@usenullish/nullish-schema/db";
 import {
   createEmployee,
+  createEmployeePayslip,
   createEmployment,
+  createJournalEntry,
   createOrganization,
+  createPayslipJournalEntry,
+  createPeriod,
   employeeBankRelations,
   employees,
   employments,
@@ -100,6 +104,21 @@ describe("audit.logs of payroll", () => {
       const [log] = await logsOf(id);
 
       expect(log?.table_name).toBe("positions");
+      expect(log?.organization_id).toBe(organizationId);
+      expect(log?.operation).toBe("insert");
+    });
+  });
+
+  describe("payroll.payslip_journal_entries", () => {
+    test("records the creation of a link between a payslip and a journal entry", async () => {
+      await createPeriod(db, organizationId, { startOn: new Date("2026-01-01") });
+      const journalEntryId = await createJournalEntry(db, organizationId, new Date("2026-01-31"));
+      const payslipId = await createEmployeePayslip(db, organizationId);
+
+      const [log] = await logsOf(await createPayslipJournalEntry(db, payslipId, journalEntryId));
+
+      expect(log?.table_schema).toBe("payroll");
+      expect(log?.table_name).toBe("payslip_journal_entries");
       expect(log?.organization_id).toBe(organizationId);
       expect(log?.operation).toBe("insert");
     });
