@@ -2083,9 +2083,13 @@
       "sickness_insurance": "IJM",
       "supplementary_accident_insurance": "LAAC"
     },
+    "employee_count": {
+      "female": "{count} femme",
+      "male": "{count} homme"
+    },
     "employees_count": {
-      "female": "Nombre de femmes",
-      "male": "Nombre d'hommes"
+      "female": "{count} femmes",
+      "male": "{count} hommes"
     }
   }
 }

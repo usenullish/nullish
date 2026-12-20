@@ -2083,9 +2083,13 @@
       "sickness_insurance": "IGM",
       "supplementary_accident_insurance": "LAINFC"
     },
+    "employee_count": {
+      "female": "{count} donna",
+      "male": "{count} uomo"
+    },
     "employees_count": {
-      "female": "Numero di donne",
-      "male": "Numero di uomini"
+      "female": "{count} donne",
+      "male": "{count} uomini"
     }
   }
 }
