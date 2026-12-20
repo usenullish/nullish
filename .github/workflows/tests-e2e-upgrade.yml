@@ -1,0 +1,66 @@
+name: E2E Upgrade Tests
+
+on:
+  pull_request:
+    paths:
+      - "packages/db/migrations/**"
+      - "e2e/upgrade/**"
+      - ".github/workflows/tests-e2e-upgrade.yml"
+  workflow_dispatch:
+
+jobs:
+  e2e-upgrade:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: username
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: nullish
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U username -d nullish"
+          --health-interval 5s
+
+      mailpit:
+        image: axllent/mailpit:v1.30.5@sha256:b868afa176bfd6cce2323ea316cd99ccad77915e51e595748f6d786700ecf109
+        ports:
+          - 1025:1025
+          - 8025:8025
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Switch to the previous release
+        run: git checkout "$(git tag --list 'v*' --sort=-v:refname | head -n 1)"
+
+      - name: Prepare the previous release
+        uses: ./.github/actions/prepare-e2e
+
+      - name: Fill the database with the previous release
+        run: bun run e2e:ci
+
+      - name: Switch back to the current code
+        run: git checkout "$GITHUB_SHA"
+
+      - name: Prepare
+        uses: ./.github/actions/prepare-e2e
+
+      - name: Find the user of the previous release
+        run: |
+          EMAIL=$(NODE_ENV=development bun run --env-file=.env.e2e packages/cli/src/index.ts user list --organizations | grep "E2E Invoices Organization" | grep -oE "e2e-[0-9a-f-]+@example.com")
+          echo "E2E_UPGRADE_EMAIL=$EMAIL" >> "$GITHUB_ENV"
+
+      - name: Run tests
+        run: bun run e2e:upgrade:ci
+
+      - name: Upload results on failure
+        uses: ./.github/actions/upload-e2e-results
+        if: ${{ failure() }}
