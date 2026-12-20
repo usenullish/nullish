@@ -1322,7 +1322,9 @@ describe("payslips", () => {
         .where(eq(payslips.id, payslipId))
         .catch((e: unknown) => e);
 
-      expect(causeMessage(error)).toContain("cannot be changed once it has lines or contributions");
+      expect(causeMessage(error)).toContain(
+        "cannot be changed once it has lines, contributions or admin costs",
+      );
     });
 
     test("accepts changing the currency of a draft without lines or contributions", async () => {
@@ -1639,7 +1641,7 @@ describe("payslips", () => {
           .catch((e: unknown) => e);
 
         expect(causeMessage(error)).toContain(
-          "cannot be changed once it has lines or contributions",
+          "cannot be changed once it has lines, contributions or admin costs",
         );
       });
     });
