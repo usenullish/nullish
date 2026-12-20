@@ -43,3 +43,19 @@ export const ExportStatementsSchema = withAuditFieldsCodecs(
 export const ExportMovementJournalEntriesSchema = withAuditFieldsCodecs(
   RecordsSchema.Banking.MovementJournalSchema.SelectMovementJournalEntriesSchema,
 );
+
+export const ExportPayrollSettingsSchema = withAuditFieldsCodecs(
+  RecordsSchema.Core.PayrollSchema.SelectPayrollSettingsSchema,
+);
+
+export const ExportBatchExchangeRatesSchema = withAuditFieldsCodecs(
+  RecordsSchema.Payroll.BatchExchangeRatesSchema.SelectBatchExchangeRatesSchema,
+);
+
+export const ExportBatchJournalEntriesSchema = withAuditFieldsCodecs(
+  RecordsSchema.Payroll.BatchJournalSchema.SelectBatchJournalEntriesSchema,
+);
+
+export const ExportPayslipJournalEntriesSchema = withAuditFieldsCodecs(
+  RecordsSchema.Payroll.PayslipJournalSchema.SelectPayslipJournalEntriesSchema,
+);

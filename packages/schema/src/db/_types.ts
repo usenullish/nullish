@@ -17,6 +17,7 @@ interface Db {
     AccountingSettings: typeof DbSchema.Core.Accounting.AccountingSettingsSchema;
     BankRelations: typeof DbSchema.Core.Bank.BankRelationsSchema;
     BillingSettings: typeof DbSchema.Core.Billing.BillingSettingsSchema;
+    PayrollSettings: typeof DbSchema.Core.Payroll.PayrollSettingsSchema;
     DocumentTemplates: typeof DbSchema.Core.Documents.DocumentTemplatesSchema;
     TemplateContents: typeof DbSchema.Core.Documents.TemplateContentsSchema;
     Contacts: typeof DbSchema.Core.Contacts.OrganizationContactsSchema;
@@ -60,8 +61,12 @@ interface Db {
     StatutoryAdminCostRates: typeof DbSchema.Payroll.StatutoryAdminCostRates.StatutoryAdminCostRatesSchema;
     IndividualContributionAmounts: typeof DbSchema.Payroll.IndividualContributionAmounts.IndividualContributionAmountsSchema;
     OrganizationContributionRates: typeof DbSchema.Payroll.OrganizationContributionRates.OrganizationContributionRatesSchema;
+    StatutoryContributionRates: typeof DbSchema.Payroll.StatutoryContributionRates.StatutoryContributionRatesSchema;
     Batches: typeof DbSchema.Payroll.Batches.BatchesSchema;
+    BatchExchangeRates: typeof DbSchema.Payroll.BatchExchangeRates.BatchExchangeRatesSchema;
+    BatchJournal: typeof DbSchema.Payroll.BatchJournal.BatchJournalEntriesSchema;
     Payslips: typeof DbSchema.Payroll.Payslips.PayslipsSchema;
+    PayslipJournal: typeof DbSchema.Payroll.PayslipJournal.PayslipJournalEntriesSchema;
     PayslipLines: typeof DbSchema.Payroll.Payslips.PayslipLinesSchema;
     PayslipStatutoryContributions: typeof DbSchema.Payroll.Payslips.PayslipStatutoryContributionsSchema;
     PayslipOrganizationContributions: typeof DbSchema.Payroll.Payslips.PayslipOrganizationContributionsSchema;
