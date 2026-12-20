@@ -3,16 +3,19 @@
 -- rate is added instead, after the end of the previous one. For the same reason, its dates must keep
 -- covering these payslips: a payslip uses the rate valid on its last day. E.g. a rate used by the
 -- payslip of January 2026 cannot end on the 31st of December 2025, but can on the 31st of January.
+-- Nor can its contribution change, since the payslips read it from the rate, e.g. BU into NBU, or its
+-- code, since the yearly totals of the employments are kept per code, e.g. KTG A1 renamed A2 in July
+-- would be declared as two contracts.
 CREATE OR REPLACE FUNCTION payroll.check_organization_contribution_rates_no_payslip () RETURNS TRIGGER AS $$
 BEGIN
-  IF NEW.rate != OLD.rate
+  IF (NEW.contribution, NEW.code, NEW.rate) IS DISTINCT FROM (OLD.contribution, OLD.code, OLD.rate)
      AND EXISTS (
        SELECT 1
        FROM payroll.organization_contributions c
        WHERE c.organization_contribution_rate_id = OLD.id
      )
   THEN
-    RAISE EXCEPTION 'The rate % cannot be changed while payslips use it', OLD.id
+    RAISE EXCEPTION 'The contribution, the code and the percentage of the rate % cannot be changed while payslips use it', OLD.id
       USING ERRCODE = 'R0001';
   END IF;
 
