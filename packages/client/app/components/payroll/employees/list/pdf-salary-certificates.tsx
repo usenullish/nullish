@@ -8,6 +8,7 @@ import { buildUsePdfSalaryCertificatesAction } from "~/context/form/pdf-salary-c
 import { PdfSalaryCertificatesJobState } from "~/components/payroll/employees/list/pdf-salary-certificates-job-state";
 import { DownloadSalaryCertificates } from "~/components/payroll/employees/certificates/generate/download-salary-certificates";
 import { PdfSalaryCertificatesFields } from "~/components/payroll/employees/certificates/generate/pdf-salary-certificates-fields";
+import { AddPayrollContact } from "~/components/payroll/employees/certificates/add-payroll-contact";
 import { JobWizardDialog } from "~/components/layout/job-wizard-dialog";
 import { Button } from "~/ui/components/button";
 import { DialogClose, DialogFooter } from "~/ui/components/dialog";
@@ -110,7 +111,9 @@ export const PdfSalaryCertificates = ({
 
   const processing = nonNullish(queued) && isNullish(jobState);
 
-  const empty = years.length === 0 || contacts.length === 0;
+  const missingContact = years.length > 0 && contacts.length === 0;
+
+  const empty = years.length === 0 || missingContact;
 
   const submitRef = useRef<HTMLButtonElement>(null);
 
@@ -129,7 +132,7 @@ export const PdfSalaryCertificates = ({
       ? i18n.salary_certificates.text.no_selection_print
       : years.length === 0
         ? i18n.salary_certificates.text.no_certificates
-        : contacts.length === 0
+        : missingContact
           ? i18n.salary_certificates.text.no_contact
           : replacePlaceholders(
               employeeIds.length === 1
@@ -226,16 +229,20 @@ export const PdfSalaryCertificates = ({
             <DialogClose render={<Button variant="outline" disabled={pending} />}>
               {i18n.core.action.cancel}
             </DialogClose>
-            <Button
-              ref={submitRef}
-              type="submit"
-              disabled={pending || empty || employeeIds.length > PDF_SALARY_CERTIFICATES_MAX}
-              {...testId(testIds.salaryCertificates.submitPrintSelected)}
-            >
-              {pending
-                ? i18n.salary_certificates.state.printing
-                : i18n.salary_certificates.action.print}
-            </Button>
+            {missingContact ? (
+              <AddPayrollContact />
+            ) : (
+              <Button
+                ref={submitRef}
+                type="submit"
+                disabled={pending || empty || employeeIds.length > PDF_SALARY_CERTIFICATES_MAX}
+                {...testId(testIds.salaryCertificates.submitPrintSelected)}
+              >
+                {pending
+                  ? i18n.salary_certificates.state.printing
+                  : i18n.salary_certificates.action.print}
+              </Button>
+            )}
           </DialogFooter>
         </FieldGroup>
       </form>

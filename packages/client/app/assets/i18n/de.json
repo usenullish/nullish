@@ -2009,7 +2009,7 @@
       "printing_selected": "Lohnausweise werden gedruckt…",
       "no_selection_print": "Keine Mitarbeitenden ausgewählt, um den Lohnausweis zu drucken.",
       "no_certificates": "Die ausgewählten Personen haben keine Lohnausweise.",
-      "no_contact": "Um einen Lohnausweis zu drucken, braucht es einen Kontakt mit Telefonnummer.",
+      "no_contact": "Um Lohnausweise zu drucken, braucht deine Organisation einen Kontakt mit Telefonnummer.",
       "selected_certificate": "{count} Lohnausweis.",
       "selected_certificates": "{count} Lohnausweise."
     },

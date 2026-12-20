@@ -5,6 +5,8 @@ import { readDecimalsFormField } from "~/context/form/_decimals.form";
 export const FormContributionRateFieldsSchema = z.strictObject({
   code: emptyStringToNull(z.string().nullable()),
   rate: z.coerce.number(),
+  annualMinSalary: z.bigint().nullable(),
+  annualMaxSalary: z.bigint().nullable(),
   startOn: z.coerce.date(),
   endOn: emptyStringToNull(z.coerce.date().nullable()),
 });

@@ -2009,7 +2009,7 @@
       "printing_selected": "Stampa dei certificati…",
       "no_selection_print": "Nessuna persona selezionata per stampare il certificato.",
       "no_certificates": "Le persone selezionate non hanno certificati.",
-      "no_contact": "Per stampare un certificato serve un contatto con un numero di telefono.",
+      "no_contact": "Per stampare i certificati, la tua organizzazione ha bisogno di un contatto con un numero di telefono.",
       "selected_certificate": "{count} certificato.",
       "selected_certificates": "{count} certificati."
     },
