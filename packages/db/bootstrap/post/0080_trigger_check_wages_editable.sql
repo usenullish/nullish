@@ -27,6 +27,7 @@ BEGIN
     OR NEW.employment_id IS DISTINCT FROM OLD.employment_id
     OR NEW.wage_type_id IS DISTINCT FROM OLD.wage_type_id
     OR NEW.start_on IS DISTINCT FROM OLD.start_on
+    OR NEW.recurrence IS DISTINCT FROM OLD.recurrence
     OR NEW.quantity IS DISTINCT FROM OLD.quantity
     OR NEW.unit_price IS DISTINCT FROM OLD.unit_price
     OR NEW.currency IS DISTINCT FROM OLD.currency
