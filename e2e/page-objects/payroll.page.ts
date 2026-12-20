@@ -1,31 +1,67 @@
 import { expect } from "@playwright/test";
 import { JournalPage } from "./journal.page";
+import { toCents } from "./payslips.page";
 import { testIds } from "../../packages/client/app/kit/tests/test-ids.constants";
 import type { OrganizationContribution } from "../../packages/schema/src/db/constants/contributions";
 import type { WageTypeContribution } from "../../packages/schema/src/db/constants/wage-types";
 import { TIMEOUT_AVERAGE } from "../_e2e.constants";
 
+interface SalaryDeclarationLine {
+  lastName: string;
+  salaryInCents: number;
+}
+
+interface InsuranceDeclarationLine extends SalaryDeclarationLine {
+  insurance: string;
+}
+
+interface InsuranceDeclarationTotal {
+  label: string;
+  value: number;
+}
+
 export class PayrollPage extends JournalPage {
   async assertSalaryDeclaration({
     year,
-    lastNames,
+    lines,
     socialSecurityInCents,
+    unemploymentInsuranceInCents,
+    unemploymentInsuranceAboveMaxInCents,
     familyAllowanceInCents,
   }: {
     year: number;
-    lastNames: string[];
+    lines: SalaryDeclarationLine[];
     socialSecurityInCents: number;
+    unemploymentInsuranceInCents: number;
+    unemploymentInsuranceAboveMaxInCents: number;
     familyAllowanceInCents: number;
   }): Promise<void> {
     await this.page.goto(
       `${this.organizationPath}/payroll/reports/salary-declaration?year=${year}`,
     );
 
-    await this.#assertDeclarationLines({ lastNames });
+    await expect
+      .poll(async () => {
+        const rows = await this.#declarationRows();
+
+        return rows.map((cells) => ({
+          lastName: cells[1],
+          salaryInCents: toCents(cells.at(-1) ?? ""),
+        }));
+      }, TIMEOUT_AVERAGE)
+      .toEqual(lines);
 
     await this.assertAmount({
       testId: testIds.declarations.socialSecurity,
       cents: socialSecurityInCents,
+    });
+    await this.assertAmount({
+      testId: testIds.declarations.unemploymentInsurance,
+      cents: unemploymentInsuranceInCents,
+    });
+    await this.assertAmount({
+      testId: testIds.declarations.unemploymentInsuranceAboveMax,
+      cents: unemploymentInsuranceAboveMaxInCents,
     });
     await this.assertAmount({
       testId: testIds.declarations.familyAllowance,
@@ -36,17 +72,40 @@ export class PayrollPage extends JournalPage {
   async assertInsuranceDeclaration({
     year,
     insurance,
-    lastNames,
+    lines,
+    totals,
   }: {
     year: number;
     insurance: OrganizationContribution | WageTypeContribution;
-    lastNames: string[];
+    lines: InsuranceDeclarationLine[];
+    totals: InsuranceDeclarationTotal[];
   }): Promise<void> {
     await this.page.goto(
       `${this.organizationPath}/payroll/reports/insurance-declaration?year=${year}&insurance=${insurance}`,
     );
 
-    await this.#assertDeclarationLines({ lastNames });
+    await expect
+      .poll(async () => {
+        const rows = await this.#declarationRows();
+
+        return rows.map((cells) => ({
+          lastName: cells[1],
+          insurance: cells.at(-2),
+          salaryInCents: toCents(cells.at(-1) ?? ""),
+        }));
+      }, TIMEOUT_AVERAGE)
+      .toEqual(lines);
+
+    await expect
+      .poll(async () => {
+        const insuranceTotals = this.page.getByTestId(testIds.declarations.insuranceTotals);
+
+        const labels = await insuranceTotals.locator("dt").allInnerTexts();
+        const values = await insuranceTotals.locator("dd").allInnerTexts();
+
+        return labels.map((label, i) => ({ label, value: toCents(values[i] ?? "") }));
+      }, TIMEOUT_AVERAGE)
+      .toEqual(totals);
   }
 
   async editSalaryCertificate({ remarks }: { remarks: string }): Promise<void> {
@@ -87,15 +146,9 @@ export class PayrollPage extends JournalPage {
     await this.assertPdf({ testId: testIds.salaryCertificates.download });
   }
 
-  async #assertDeclarationLines({ lastNames }: { lastNames: string[] }): Promise<void> {
-    const lines = this.page.getByTestId(testIds.declarations.line);
+  async #declarationRows(): Promise<string[][]> {
+    const lines = await this.page.getByTestId(testIds.declarations.line).all();
 
-    await expect(lines).toHaveCount(lastNames.length, TIMEOUT_AVERAGE);
-
-    for (const lastName of new Set(lastNames)) {
-      await expect(lines.filter({ hasText: lastName })).toHaveCount(
-        lastNames.filter((name) => name === lastName).length,
-      );
-    }
+    return await Promise.all(lines.map((line) => line.getByRole("cell").allInnerTexts()));
   }
 }
