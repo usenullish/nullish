@@ -250,8 +250,8 @@ describe("statutory-admin-cost-rates", () => {
     test("leaves the end empty", async () => {
       const result = await collectionStore.insert({
         values: {
-          contribution: StatutoryContribution.UNEMPLOYMENT_INSURANCE,
-          payer: ContributionPayer.EMPLOYER,
+          contribution: StatutoryContribution.SOCIAL_SECURITY,
+          payer: ContributionPayer.EMPLOYEE,
           rate: 0.8,
           startOn: new Date("2026-01-01"),
         },
@@ -298,8 +298,8 @@ describe("statutory-admin-cost-rates", () => {
 
         const result = await outsiderStore.insert({
           values: {
-            contribution: StatutoryContribution.UNEMPLOYMENT_INSURANCE,
-            payer: ContributionPayer.EMPLOYER,
+            contribution: StatutoryContribution.SOCIAL_SECURITY,
+            payer: ContributionPayer.EMPLOYEE,
             rate: 0.8,
             startOn: new Date("2026-01-01"),
           },

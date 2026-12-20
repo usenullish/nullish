@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { isNullish, toLocalDateString } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
-import { ContributionPayer, StatutoryContribution } from "@usenullish/nullish-schema/db";
+import { ContributionPayer, StatutoryAdminCostContribution } from "@usenullish/nullish-schema/db";
 import { Field, FieldLabel } from "~/ui/components/field";
 import { Input } from "~/ui/components/input";
 import {
@@ -29,10 +29,13 @@ export const StatutoryAdminCostRateFields = ({
   const startOnId = useId();
   const endOnId = useId();
 
-  const contributions = Object.values(StatutoryContribution).map((value) => ({
+  const contributions = Object.values(StatutoryAdminCostContribution).map((value) => ({
     value,
     label: i18n.lexicon.payroll.contributions[value],
   }));
+
+  const contribution = rate?.contribution ?? StatutoryAdminCostContribution.SOCIAL_SECURITY;
+  const singleContribution = contributions.length === 1;
 
   const payers = [ContributionPayer.EMPLOYEE, ContributionPayer.EMPLOYER].map((value) => ({
     value,
@@ -45,10 +48,12 @@ export const StatutoryAdminCostRateFields = ({
         <FieldLabel htmlFor={contributionId}>
           {i18n.contributions.label.contribution} <span aria-hidden="true">*</span>
         </FieldLabel>
+        {singleContribution && <input type="hidden" name="contribution" value={contribution} />}
         <Select
           items={contributions}
           name="contribution"
-          defaultValue={rate?.contribution ?? StatutoryContribution.SOCIAL_SECURITY}
+          defaultValue={contribution}
+          disabled={singleContribution}
           required
         >
           <SelectTrigger id={contributionId} className="w-full">
