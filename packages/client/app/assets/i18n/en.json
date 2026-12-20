@@ -2009,7 +2009,7 @@
       "printing_selected": "Printing the certificates…",
       "no_selection_print": "No employees selected to print the certificate.",
       "no_certificates": "The selected employees have no certificates.",
-      "no_contact": "Printing a certificate needs a contact with a phone number.",
+      "no_contact": "To print certificates, your organization needs a contact with a phone number.",
       "selected_certificate": "{count} certificate.",
       "selected_certificates": "{count} certificates."
     },
