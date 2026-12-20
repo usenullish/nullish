@@ -1646,14 +1646,31 @@ describe("payslips", () => {
       });
     });
 
-    describe("check_individual_contribution_amounts_no_draft_payslip", () => {
+    describe("check_individual_contribution_amounts_no_payslip", () => {
+      const updateDates = (
+        values: Partial<
+          Pick<typeof individualContributionAmounts.$inferInsert, "startOn" | "endOn">
+        >,
+      ) =>
+        db
+          .update(individualContributionAmounts)
+          .set(values)
+          .where(eq(individualContributionAmounts.id, individualContributionAmountId))
+          .returning();
+
       test("rejects changing an amount used by a draft", async () => {
         const payslipId = await createPayslip(db, organizationId, employmentId);
         await insertIndividualContribution({ payslipId });
 
         const error = await setIndividualContributionAmount(30000n).catch((e: unknown) => e);
 
-        expect(causeMessage(error)).toContain("cannot be changed while draft payslips use it");
+        expect(causeMessage(error)).toContain("cannot be changed while payslips use it");
+      });
+
+      test("accepts changing an amount no payslip uses", async () => {
+        const [row] = await setIndividualContributionAmount(30000n);
+
+        expect(row?.amount).toBe(30000n);
       });
 
       test("accepts changing an amount a draft only uses for a manual contribution", async () => {
@@ -1669,14 +1686,47 @@ describe("payslips", () => {
         expect(row?.amount).toBe(30000n);
       });
 
-      test("accepts changing an amount once its payslip is issued", async () => {
+      test("rejects changing an amount used by an issued payslip", async () => {
         const payslipId = await createPayslip(db, organizationId, employmentId);
         await insertIndividualContribution({ payslipId });
         await setStatus(payslipId, PayslipStatus.ISSUED);
 
-        const [row] = await setIndividualContributionAmount(30000n);
+        const error = await setIndividualContributionAmount(30000n).catch((e: unknown) => e);
 
-        expect(row?.amount).toBe(30000n);
+        expect(causeMessage(error)).toContain("cannot be changed while payslips use it");
+      });
+
+      test("rejects a start after the last day of an issued payslip", async () => {
+        const payslipId = await createPayslip(db, organizationId, employmentId);
+        await insertIndividualContribution({ payslipId });
+        await setStatus(payslipId, PayslipStatus.ISSUED);
+
+        const error = await updateDates({ startOn: new Date("2026-02-01") }).catch(
+          (e: unknown) => e,
+        );
+
+        expect(causeMessage(error)).toContain("must overlap the payslips which use it");
+      });
+
+      test("rejects an end before the first day of a draft", async () => {
+        const payslipId = await createPayslip(db, organizationId, employmentId, {
+          startOn: new Date("2026-02-01"),
+          endOn: new Date("2026-02-28"),
+        });
+        await insertIndividualContribution({ payslipId });
+
+        const error = await updateDates({ endOn: new Date("2026-01-31") }).catch((e: unknown) => e);
+
+        expect(causeMessage(error)).toContain("must overlap the payslips which use it");
+      });
+
+      test("accepts an end within the dates of a payslip", async () => {
+        const payslipId = await createPayslip(db, organizationId, employmentId);
+        await insertIndividualContribution({ payslipId });
+
+        const [row] = await updateDates({ endOn: new Date("2026-01-15") });
+
+        expect(row?.endOn).toEqual(new Date("2026-01-15"));
       });
     });
 
