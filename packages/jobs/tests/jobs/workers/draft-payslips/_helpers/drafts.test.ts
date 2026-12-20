@@ -1220,12 +1220,19 @@ describe("drafts helpers", () => {
     });
 
     test("returns nothing for an employment exempt from the statutory contributions", async () => {
-      const { employmentId, payslipId } = await draftPayslip();
-      await addLine({ payslipId });
+      const { employmentId, positionId } = await hire();
       await db
         .update(employments)
         .set({ statutoryContributionsExempt: true })
         .where(eq(employments.id, employmentId));
+      const payslipId = await createPayslip({
+        db,
+        organizationId,
+        batchId: await createBatch({ db, organizationId }),
+        employmentId,
+        positionId,
+      });
+      await addLine({ payslipId });
 
       expect(await list({ payslipIds: [payslipId] })).toEqual([]);
     });
