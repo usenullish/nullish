@@ -16,6 +16,8 @@ import {
 } from "~/components/payroll/reports/declaration-employee";
 import { useAccountingSettings } from "~/context/contexts/accounting-settings.context";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const InsuranceDeclarationTable = ({
   lines,
@@ -45,7 +47,10 @@ export const InsuranceDeclarationTable = ({
           </TableRow>
         ) : (
           lines.map(({ employmentId, employee, startOn, endOn, contribution, code, base }) => (
-            <TableRow key={`${employmentId}-${insuranceKey({ contribution, code })}`}>
+            <TableRow
+              key={`${employmentId}-${insuranceKey({ contribution, code })}`}
+              {...testId(testIds.declarations.line)}
+            >
               <DeclarationEmployeeCells employee={employee} startOn={startOn} endOn={endOn} />
               <TableCell className="whitespace-normal">
                 {insuranceLabel({ contribution, code })}

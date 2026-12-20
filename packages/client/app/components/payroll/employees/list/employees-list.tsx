@@ -14,6 +14,8 @@ import { Button } from "~/ui/components/button";
 import { DropdownMenuItem, DropdownMenuSeparator } from "~/ui/components/dropdown-menu";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { PayrollPath } from "~/navigation";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 type EmployeeSummary = Api["EmployeeSummaries"]["Client"]["EmployeeSummary"];
 
@@ -77,20 +79,30 @@ export const EmployeesList = ({
                   })}
                 />
               }
+              {...testId(testIds.employees.add)}
             >
               <Plus />
               {i18n.employees.action.create}
             </Button>
 
-            <MoreActions>
-              <DropdownMenuItem onClick={() => setIssueOpen(true)}>
+            <MoreActions testId={testIds.employees.moreActions}>
+              <DropdownMenuItem
+                onClick={() => setIssueOpen(true)}
+                {...testId(testIds.employees.issueCertificates)}
+              >
                 {i18n.salary_certificates.action.issue_selected}
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setPdfOpen(true)}>
+              <DropdownMenuItem
+                onClick={() => setPdfOpen(true)}
+                {...testId(testIds.employees.printCertificates)}
+              >
                 {i18n.salary_certificates.action.print_selected}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={clearSelection}>
+              <DropdownMenuItem
+                onClick={clearSelection}
+                {...testId(testIds.employees.clearSelection)}
+              >
                 {i18n.insurances.action.clear_selection}
               </DropdownMenuItem>
             </MoreActions>

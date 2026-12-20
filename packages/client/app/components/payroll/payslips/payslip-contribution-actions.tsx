@@ -22,6 +22,8 @@ import { DeleteRecord } from "~/components/core/delete-record";
 import { type AuditedRecord, RecordDetails } from "~/components/core/record-details";
 import { payslipContributionRecords } from "~/components/payroll/payslips/_payslip-contribution-records";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 type PayslipLineContributionSummary =
   Api["PayslipLineContributionSummaries"]["Client"]["PayslipLineContributionSummary"];
@@ -69,6 +71,7 @@ export const PayslipContributionActions = ({
           render={
             <Button variant="ghost" size="icon-sm" aria-label={i18n.core.action.more_actions} />
           }
+          {...testId(testIds.payslipContributions.actions)}
         >
           <MoreHorizontal />
         </DropdownMenuTrigger>
@@ -77,12 +80,15 @@ export const PayslipContributionActions = ({
           {editable && (
             <WriteGuard>
               <DropdownMenuSub>
-                <DropdownMenuSubTrigger>{i18n.core.action.edit}</DropdownMenuSubTrigger>
+                <DropdownMenuSubTrigger {...testId(testIds.payslipContributions.edit)}>
+                  {i18n.core.action.edit}
+                </DropdownMenuSubTrigger>
                 <DropdownMenuSubContent>
                   {shares.map(({ payer, record: { id } }) => (
                     <DropdownMenuItem
                       key={id}
                       render={<Link to={`${payslipPath}/${records.segment}/${id}/edit`} />}
+                      {...testId(`${testIds.payslipContributions.edit}-${payer}`)}
                     >
                       {i18n.contributions.payer[payer]}
                     </DropdownMenuItem>

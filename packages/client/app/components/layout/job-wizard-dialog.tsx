@@ -18,6 +18,8 @@ import {
 } from "~/ui/components/dialog";
 import { FieldGroup } from "~/ui/components/field";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export interface JobWizardDialogResult {
   status: string;
@@ -92,7 +94,7 @@ export const JobWizardDialog = <Key extends string>({
 
               {result?.status === "completed" && (
                 <ViewTransition>
-                  <p className="text-center font-medium">
+                  <p className="text-center font-medium" {...testId(testIds.jobs.succeeded)}>
                     <Check className="mr-2 inline size-4 align-text-bottom" />
                     {succeeded}
                   </p>
@@ -121,7 +123,7 @@ export const JobWizardDialog = <Key extends string>({
 
           {nonNullish(result) && (
             <DialogFooter>
-              <DialogClose render={<Button variant="outline" />}>
+              <DialogClose render={<Button variant="outline" />} {...testId(testIds.jobs.close)}>
                 {i18n.core.action.close}
               </DialogClose>
               {result.status === "completed" && action}

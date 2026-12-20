@@ -3,6 +3,8 @@ import { Button } from "~/ui/components/button";
 import { Field, FieldGroup } from "~/ui/components/field";
 import { StatutoryAdminCostRateFields } from "~/components/settings/payroll/admin-costs/form/statutory-admin-cost-rate-fields";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const StatutoryAdminCostRateForm = ({
   onAction,
@@ -24,7 +26,7 @@ export const StatutoryAdminCostRateForm = ({
       <StatutoryAdminCostRateFields rate={rate} />
 
       <Field>
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" disabled={pending} {...testId(testIds.adminCosts.submit)}>
           {pending ? submitting : submit}
         </Button>
       </Field>

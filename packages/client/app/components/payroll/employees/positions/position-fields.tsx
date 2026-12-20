@@ -16,6 +16,8 @@ import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import { NO_SPIN_BUTTON_CLASS } from "~/kit/utils/input.utils";
 import { useFormatWeeklyHours, useWorkingScheduleLabel } from "~/kit/data/working-schedules.hooks";
 import { InputDate } from "~/components/core/input-date";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 const DEFAULT_ACTIVITY_RATE = 100;
 
@@ -118,12 +120,20 @@ export const PositionFields = ({
           onValueChange={(value) => setWorkingTime(value as WorkingTime)}
           required
         >
-          <SelectTrigger id={fieldId("workingTime")} className="w-full">
+          <SelectTrigger
+            id={fieldId("workingTime")}
+            className="w-full"
+            {...testId(testIds.positions.workingTime)}
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             {workingTimes.map(({ value, label }) => (
-              <SelectItem key={value} value={value}>
+              <SelectItem
+                key={value}
+                value={value}
+                {...testId(`${testIds.positions.workingTime}-${value}`)}
+              >
                 {label}
               </SelectItem>
             ))}
@@ -178,6 +188,7 @@ export const PositionFields = ({
                 value={activityRate}
                 onChange={({ target: { value } }) => setActivityRate(value)}
                 required
+                {...testId(testIds.positions.activityRate)}
               />
               {nonNullish(scheduleWeeklyHours) && activityRate !== "" && (
                 <FieldDescription className="tabular-nums">

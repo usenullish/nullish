@@ -22,6 +22,8 @@ import { NO_SPIN_BUTTON_CLASS } from "~/kit/utils/input.utils";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { CurrencyCombobox } from "~/components/core/currency-combobox";
 import { InputDate } from "~/components/core/input-date";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 type IndividualContributionAmount =
   Api["IndividualContributionAmounts"]["Client"]["IndividualContributionAmount"];
@@ -104,6 +106,7 @@ export const IndividualContributionAmountFields = ({
                 : convertUlpsToString({ ulps: amount.amount, decimals })
             }
             required
+            {...testId(testIds.pensions.amount)}
           />
         </Field>
 
@@ -172,6 +175,7 @@ export const IndividualContributionAmountDatesFields = ({
           defaultValue={isNullish(amount) ? undefined : toLocalDateString(amount.startOn)}
           onChange={({ target: { value } }) => onStartOnChange?.(value)}
           required
+          {...testId(testIds.pensions.startOn)}
         />
       </Field>
 

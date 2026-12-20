@@ -3,6 +3,7 @@ import { DeleteRecord } from "~/components/core/delete-record";
 import { OrganizationContributionRatesService } from "~/lib/services/organization-contribution-rates.services";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const DeleteContributionRate = ({
   rate,
@@ -28,6 +29,7 @@ export const DeleteContributionRate = ({
       }}
       open={open}
       onOpenChange={onOpenChange}
+      testId={`${testIds.contributionRates.delete}-confirm`}
     />
   );
 };

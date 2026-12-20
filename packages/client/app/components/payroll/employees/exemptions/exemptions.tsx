@@ -9,6 +9,8 @@ import { ExemptionWaiversTable } from "~/components/payroll/employees/exemptions
 import { Button } from "~/ui/components/button";
 import { PayrollPath } from "~/navigation";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const Exemptions = ({
   employment,
@@ -46,7 +48,11 @@ export const Exemptions = ({
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-end gap-2">
         <WriteGuard>
-          <Button nativeButton={false} render={<Link to={employeePath("/exemptions/new")} />}>
+          <Button
+            nativeButton={false}
+            render={<Link to={employeePath("/exemptions/new")} />}
+            {...testId(testIds.exemptions.add)}
+          >
             <Plus />
             {i18n.exemptions.action.add}
           </Button>
