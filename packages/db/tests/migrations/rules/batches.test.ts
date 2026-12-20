@@ -72,6 +72,25 @@ describe("batches", () => {
     });
   });
 
+  describe("check_new_batch_is_draft", () => {
+    test.each([BatchStatus.ISSUED, BatchStatus.PAID])(
+      "rejects a batch created as %s",
+      async (status) => {
+        const error = await db
+          .insert(batches)
+          .values({
+            organizationId,
+            startOn: new Date("2026-02-01"),
+            endOn: new Date("2026-02-28"),
+            status,
+          })
+          .catch((e: unknown) => e);
+
+        expect(causeMessage(error)).toContain("New batches must be created with status draft");
+      },
+    );
+  });
+
   describe("check_batches_dates", () => {
     const moveToFebruary = () =>
       db
