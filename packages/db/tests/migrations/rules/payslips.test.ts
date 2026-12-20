@@ -776,17 +776,19 @@ describe("payslips", () => {
       expect(result).not.toBeInstanceOf(Error);
     });
 
-    test.each([{ unitPrice: 750000n }, { quantity: 2 }, { startOn: new Date("2026-01-02") }])(
-      "rejects changing %p once its payslip is issued",
-      async (values) => {
-        const wageId = await createWage(db, organizationId, employmentId, monthlySalaryId);
-        await issuedPayslip();
+    test.each([
+      { unitPrice: 750000n },
+      { quantity: 2 },
+      { startOn: new Date("2026-01-02") },
+      { recurrence: WageRecurrence.ONE_TIME, endOn: new Date("2026-01-01") },
+    ])("rejects changing %p once its payslip is issued", async (values) => {
+      const wageId = await createWage(db, organizationId, employmentId, monthlySalaryId);
+      await issuedPayslip();
 
-        expect(causeMessage(await updateWage({ wageId, values }))).toContain(
-          "An issued payslip covers the wage",
-        );
-      },
-    );
+      expect(causeMessage(await updateWage({ wageId, values }))).toContain(
+        "An issued payslip covers the wage",
+      );
+    });
 
     test("rejects deleting a wage once its payslip is issued", async () => {
       const wageId = await createWage(db, organizationId, employmentId, monthlySalaryId);
