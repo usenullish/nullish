@@ -696,6 +696,19 @@ describe("salary certificates", () => {
         expect(causeMessage(await updateAttributes())).toContain("cannot change once it is issued");
       });
 
+      test("rejects moving the attributes to a draft certificate", async () => {
+        const [draft] = await insertCertificate({ year: 2027 });
+        assertNonNullish(draft);
+
+        const error = await db
+          .update(salaryCertificateAttributes)
+          .set({ salaryCertificateId: draft.id })
+          .where(eq(salaryCertificateAttributes.salaryCertificateId, (await certificateOf()).id))
+          .catch((e: unknown) => e);
+
+        expect(causeMessage(error)).toContain("cannot change once it is issued");
+      });
+
       test("rejects a deletion of the attributes", async () => {
         const error = await db
           .delete(salaryCertificateAttributes)
