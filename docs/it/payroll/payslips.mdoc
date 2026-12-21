@@ -1,0 +1,71 @@
+---
+title: Buste paga
+description: Genera le buste paga di un mese, controllale, finalizzale, pagale e stampale in PDF.
+head:
+  - tag: title
+    content: "Buste paga: generare, registrare e pagare | nullish"
+---
+
+Versi i salari ogni mese, e funziona sempre allo stesso modo: generare, controllare, finalizzare, pagare.
+
+## Generare il mese
+
+{% steps %}
+
+1. Vai su **Stipendi → Buste paga** e scegli **Genera le buste paga**.
+
+2. Scegli il **Mese** e l'**Anno**.
+
+{% /steps %}
+
+Ottieni una bozza per ogni persona impiegata in quel mese, in base al suo salario e alle sue assicurazioni. Se qualcuno è pagato in valuta estera, nullish ti chiede prima il tasso di cambio del mese.
+
+{% aside type="tip" %}
+Finalizza un mese prima di generare il successivo. Per i massimi annui e le esenzioni contano solo le buste paga finalizzate, non le bozze.
+{% /aside %}
+
+## Controllare
+
+Apri il mese, poi una busta paga. Vedi ogni riga del salario e ogni contributo, con la quota del dipendente e quella del datore di lavoro. In alto:
+
+- **Lordo**: il salario prima delle deduzioni.
+- **Da pagare**: quello che riceve la persona.
+
+## Correggere una bozza
+
+Controllando, magari ti accorgi di aver dimenticato qualcosa, ad es. il bonus di Anna. Nessun problema: finché è una bozza, nulla è registrato e puoi ancora correggerla.
+
+Una busta paga nasce da quello che hai inserito per la persona, quindi lo aggiungi lì. Elimina la bozza di Anna, aggiungi il bonus al suo salario, poi torna al mese e scegli **Aggiungi le buste paga mancanti**: nullish genera di nuovo la sua busta paga, questa volta con il bonus. Le altre non cambiano.
+
+Puoi anche adattare un contributo, ad es. se Tom ha iniziato il 15 e la tua cassa pensione addebita solo metà del mese. Questo lo fai direttamente sulla busta paga: scegli **Modifica** nel menu del contributo e inserisci l'importo.
+
+## Finalizzare
+
+Quando è tutto giusto, scegli **Finalizza**. Tutte le bozze del mese diventano **Emesse** e il mese viene registrato nel giornale, con la data del suo ultimo giorno: i salari, i contributi dei dipendenti e del datore di lavoro e quello che resta da versare.
+
+{% aside type="caution" %}
+Una busta paga finalizzata non si può più modificare né eliminare. Trovi un errore dopo? Correggilo con il salario del mese successivo, ad es. con il genere **Correzione del salario**.
+{% /aside %}
+
+## Pagare
+
+Versa i salari dalla tua banca, come sempre. Poi registrali in uno di questi due modi:
+
+- **Con l'estratto conto**: [importalo](/it/banking/import-statements/) e scegli **Riconcilia**. Se importo e conto corrispondono, nullish ti propone la busta paga sotto **Associati a una busta paga**. Scegli **Contabilizza il pagamento**.
+- **A mano**: sulla pagina del mese, seleziona le buste paga e scegli **Paga**, poi inserisci la data e il conto bancario.
+
+Con l'ultima busta paga pagata, anche il mese risulta pagato.
+
+## Stampare
+
+Scegli **Stampa** su una busta paga, o sul mese per più di una: **Un PDF per tutti** o **Un PDF per busta paga**.
+
+{% aside %}
+nullish non invia (ancora) le buste paga. Consegnale come fai di solito.
+{% /aside %}
+
+## Cosa viene registrato
+
+I salari vanno sul conto del loro genere di salario, di solito `5000`, e quello che resta da versare su `1091`. Per ogni contributo, la quota del datore di lavoro va su un conto di costi, e il totale che devi all'assicurazione su un altro conto. Li trovi tutti sotto [Conti di sistema](/it/accounting/chart-of-accounts/#conti-di-sistema).
+
+Pagare una busta paga azzera `1091`. Quando paghi la fattura di un'assicurazione, registrala sul conto su cui la devi, ad es. `2271` per la tua cassa di compensazione.

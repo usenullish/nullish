@@ -1,0 +1,55 @@
+---
+title: Löhne einrichten
+description: Versicherungssätze eingeben, Mitarbeitende erfassen und wählen, wer wofür versichert ist.
+---
+
+Die Löhne von Hand einzurichten braucht etwas Zeit, aber du machst es nur einmal. Danach passt du nur noch die Sätze an, wenn sie sich ändern, meistens im Januar.
+
+Leg dir vor dem Start die Versicherungspolicen, das Schreiben deiner Ausgleichskasse und die Arbeitsverträge bereit: Darin steht alles, was du brauchst.
+
+{% aside type="tip" %}
+Du möchtest es lieber automatisieren? Nutz die [API](/de/developers/api/) oder lass es deine eigene KI über [MCP](/de/developers/mcp/) erledigen.
+{% /aside %}
+
+{% aside %}
+Du hast dieses Jahr schon Löhne mit einer anderen Software bezahlt? Richte alles ab dem 1. Januar ein und folge dann [Löhne während des Jahres wechseln](/de/migration/payroll/).
+{% /aside %}
+
+## 1. Versicherungssätze eingeben
+
+Geh zu **Einstellungen → Löhne → Beiträge**. AHV/IV/EO und ALV sind schon da, mit dem Hinweis **Gesetzlich festgelegt**. Die anderen hängen von deinen Verträgen ab. Du erfasst sie mit **Hinzufügen → Beitragssatz**:
+
+| Beitrag                       | Wo du den Satz findest                   | Bezahlt meist                |
+| ----------------------------- | ---------------------------------------- | ---------------------------- |
+| Familienzulagen (FAK)         | Deine Familienausgleichskasse            | Arbeitgeber                  |
+| Berufsunfall (BU)             | Police deiner Unfallversicherung         | Arbeitgeber                  |
+| Nichtberufsunfall (NBU)       | Police deiner Unfallversicherung         | Arbeitnehmer                 |
+| Krankentaggeld (KTG)          | Police deiner Krankentaggeldversicherung | Arbeitnehmer und Arbeitgeber |
+| UVG-Zusatzversicherung (UVGZ) | Deine Police, falls du eine hast         | Je nach Police               |
+
+Mit **Arbeitnehmer und Arbeitgeber** bezahlen beide je den Satz, den du eingibst. Kostet dein KTG insgesamt 1,2 % und ihr teilt es hälftig, gib 0,6 % ein.
+
+Bei einigen Sätzen musst du auch **Erweitert** öffnen:
+
+- **KTG**: Der Satz ist oft für Frauen und Männer verschieden. Erfasse dann je einen Satz und wähle unter **Gilt für**, für wen er ist.
+- **BU und NBU**: Gib 148200 als **Max. Jahreslohn** ein, weil die Unfallversicherung nur Löhne bis CHF 148'200 pro Jahr deckt.
+
+Deine Ausgleichskasse verrechnet zusätzlich Verwaltungskosten. Erfasse sie mit **Hinzufügen → Verwaltungskosten**. Sind sie als Anteil der Beiträge angegeben, [rechne sie zuerst um](/de/payroll/insurances/#worauf-die-beiträge-berechnet-werden).
+
+## 2. Festlegen, was Vollzeit heisst
+
+Erfasse unter **Einstellungen → Löhne → Arbeitszeitmodelle** deine Wochenstunden, z. B. 42 Stunden. Ohne Arbeitszeitmodell kannst du keine Anstellung hinzufügen.
+
+## 3. Mitarbeitende erfassen
+
+Geh zu **Löhne → Mitarbeitende** und wähle **Mitarbeitende hinzufügen**. nullish führt dich durch Angaben, Bankkonto, Anstellung und Lohn. Siehe [Mitarbeitende](/de/payroll/employees/).
+
+## 4. Versicherungen ankreuzen
+
+Geh zu **Löhne → Versicherungen**: eine Zeile pro Person, eine Spalte pro Versicherung. Kreuz an, was für wen gilt, erfasse die BVG-Beträge und wähle **Speichern**.
+
+{% aside type="caution" %}
+Am Anfang ist niemand versichert. Ist ein Beitrag nicht angekreuzt, fehlt er auf der Lohnabrechnung, auch die FAK.
+{% /aside %}
+
+Das war's, du kannst jetzt deine ersten [Lohnabrechnungen](/de/payroll/payslips/) erstellen.

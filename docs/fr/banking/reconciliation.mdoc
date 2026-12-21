@@ -19,6 +19,10 @@ Quand un client paie une facture QR, le paiement contient la référence de la f
 - Si le client a payé trop, nullish l'indique comme **Payé en trop** et comptabilise la différence.
 - Mauvaise pioche ? Choisis **Pas cette facture** et comptabilise le mouvement sur un compte.
 
+## Paiements associés à un décompte de salaire
+
+Quand tu verses un salaire, nullish reconnaît le paiement à son montant et au compte bancaire de la personne, et te propose le décompte sous **Associés à un décompte de salaire**. Choisis **Comptabiliser** pour l'enregistrer, ou **Pas ce décompte** s'il s'agit d'autre chose.
+
 ## Mouvements à comptabiliser sur un compte
 
 Tout le reste se trouve sous **À comptabiliser sur un compte** :
@@ -28,15 +32,15 @@ Tout le reste se trouve sous **À comptabiliser sur un compte** :
 3. Choisis un **Taux de TVA** si la TVA s'applique.
 4. Choisis **Comptabiliser**.
 
-## Un paiement de facture non associé
+## Un paiement non associé
 
-Un client paie parfois sans la référence QR, par exemple avec un simple virement. nullish ne sait alors pas quelle facture il règle et liste le mouvement sous **À comptabiliser sur un compte**. Pour marquer la facture comme payée :
+Un client paie parfois sans la référence QR, par exemple avec un simple virement. Ou tu as versé un salaire sur un autre compte bancaire que celui de la personne. nullish ne sait alors pas à quoi correspond le paiement et liste le mouvement sous **À comptabiliser sur un compte**. Pour marquer la facture ou le décompte de salaire comme payé :
 
 1. Choisis **Ignorer** sur le mouvement.
-2. Ouvre la facture, choisis **Payer** et saisis la date, le compte bancaire et le montant du paiement.
+2. Ouvre la facture ou le décompte, choisis **Payer** et saisis les données du paiement.
 
 {% aside type="caution" %}
-Tu as déjà comptabilisé le paiement sur un compte ? La facture est toujours ouverte, et **Payer** comptabiliserait le paiement une deuxième fois. Annule d'abord cette écriture par une extourne dans le [journal](/fr/accounting/journal/) : une nouvelle écriture avec les mêmes comptes et le même montant, débit et crédit inversés. Puis choisis **Payer** sur la facture.
+Tu as déjà comptabilisé le paiement sur un compte ? La facture ou le décompte est toujours ouvert, et **Payer** comptabiliserait le paiement une deuxième fois. Annule d'abord cette écriture par une extourne dans le [journal](/fr/accounting/journal/) : une nouvelle écriture avec les mêmes comptes et le même montant, débit et crédit inversés. Puis choisis **Payer**.
 {% /aside %}
 
 ## Ignorer un mouvement

@@ -1,0 +1,71 @@
+---
+title: Décomptes de salaire
+description: Génère les décomptes de salaire d'un mois, contrôle-les, finalise-les, paie-les et imprime-les en PDF.
+head:
+  - tag: title
+    content: "Décomptes de salaire : générer, comptabiliser, payer | nullish"
+---
+
+Tu verses des salaires chaque mois, et ça se passe toujours de la même façon : générer, contrôler, finaliser, payer.
+
+## Générer le mois
+
+{% steps %}
+
+1. Va dans **Salaires → Décomptes de salaire** et choisis **Générer les décomptes de salaire**.
+
+2. Choisis le **Mois** et l'**Année**.
+
+{% /steps %}
+
+Tu obtiens un brouillon pour chaque personne employée ce mois-là, à partir de son salaire et de ses assurances. Si quelqu'un est payé en devise étrangère, nullish te demande d'abord le taux de change du mois.
+
+{% aside type="tip" %}
+Finalise un mois avant de générer le suivant. Les maximums annuels et les exemptions ne tiennent compte que des décomptes finalisés, pas des brouillons.
+{% /aside %}
+
+## Contrôler
+
+Ouvre le mois, puis un décompte. Tu vois chaque ligne du salaire et chaque cotisation, avec la part de l'employé et celle de l'employeur. Tout en haut :
+
+- **Brut** : le salaire avant les déductions.
+- **À payer** : ce que la personne reçoit.
+
+## Corriger un brouillon
+
+En contrôlant, tu remarques peut-être que tu as oublié quelque chose, p. ex. le bonus d'Anna. Pas de souci : tant que c'est un brouillon, rien n'est comptabilisé et tu peux encore le corriger.
+
+Un décompte est créé à partir de ce que tu as saisi pour la personne, c'est donc là que tu l'ajoutes. Supprime le brouillon d'Anna, ajoute le bonus à son salaire, puis reviens sur le mois et choisis **Ajouter les décomptes de salaire manquants** : nullish génère à nouveau son décompte, cette fois avec le bonus. Les autres ne changent pas.
+
+Tu peux aussi ajuster une cotisation, p. ex. si Tom a commencé le 15 et que ta caisse de pension ne compte que la moitié du mois. Ça se fait directement sur le décompte : choisis **Modifier** dans le menu de la cotisation et saisis le montant.
+
+## Finaliser
+
+Quand tout est juste, choisis **Finaliser**. Tous les brouillons du mois deviennent **Émis** et le mois est comptabilisé dans ton journal, à son dernier jour : les salaires, les cotisations des employés et de l'employeur, et ce qu'il reste à verser.
+
+{% aside type="caution" %}
+Un décompte finalisé ne peut plus être modifié ni supprimé. Tu trouves une erreur après coup ? Corrige-la avec le salaire du mois suivant, p. ex. avec le genre **Correction de salaire**.
+{% /aside %}
+
+## Payer
+
+Verse les salaires depuis ta banque, comme d'habitude. Saisis-les ensuite de l'une de ces deux façons :
+
+- **Avec ton relevé bancaire** : [importe-le](/fr/banking/import-statements/) et choisis **Rapprocher**. Quand le montant et le compte correspondent, nullish te propose le décompte sous **Associés à un décompte de salaire**. Choisis **Comptabiliser**.
+- **À la main** : sur la page du mois, sélectionne les décomptes et choisis **Payer**, puis indique la date et le compte bancaire.
+
+Une fois le dernier décompte payé, le mois est **Payé**.
+
+## Imprimer
+
+Choisis **Imprimer** sur un décompte, ou sur le mois pour plusieurs à la fois : **Un PDF pour tout le monde** ou **Un PDF par décompte**.
+
+{% aside %}
+nullish n'envoie pas (encore) les décomptes. Transmets-les comme tu le fais d'habitude.
+{% /aside %}
+
+## Ce qui est comptabilisé
+
+Les salaires vont sur le compte de leur genre de salaire, en général `5000`, et ce qu'il reste à verser sur `1091`. Pour chaque cotisation, la part de l'employeur va sur un compte de charges, et le total que tu dois à l'assurance sur un autre compte. Tu les trouves tous sous [Comptes système](/fr/accounting/chart-of-accounts/#comptes-système).
+
+Payer un décompte solde `1091`. Quand tu paies la facture d'une assurance, comptabilise-la sur le compte où tu la dois, p. ex. `2271` pour ta caisse de compensation.

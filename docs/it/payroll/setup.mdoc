@@ -1,0 +1,55 @@
+---
+title: Configurare gli stipendi
+description: Inserisci le aliquote delle tue assicurazioni, aggiungi i collaboratori e scegli chi è assicurato per cosa.
+---
+
+Configurare gli stipendi a mano richiede un po' di tempo, ma lo fai una volta sola. Dopo, adatti solo le aliquote quando cambiano, di solito a gennaio.
+
+Prima di iniziare, prendi le polizze assicurative, la lettera della tua cassa di compensazione e i contratti di lavoro: c'è dentro tutto quello che ti serve.
+
+{% aside type="tip" %}
+Preferisci automatizzare? Usa l'[API](/it/developers/api/) o lascia fare alla tua IA tramite [MCP](/it/developers/mcp/).
+{% /aside %}
+
+{% aside %}
+Quest'anno hai già versato salari con un altro software? Configura tutto dal 1° gennaio, poi segui [Cambiare a metà anno](/it/migration/payroll/).
+{% /aside %}
+
+## 1. Inserisci le aliquote delle assicurazioni
+
+Vai su **Impostazioni → Stipendi → Contributi**. AVS/AI/IPG e AD ci sono già, con la dicitura **Fissati per legge**. Gli altri dipendono dai tuoi contratti e li aggiungi con **Aggiungi → Aliquota di contributo**:
+
+| Contributo                                 | Dove trovi l'aliquota                        | Di solito lo paga             |
+| ------------------------------------------ | -------------------------------------------- | ----------------------------- |
+| Assegni familiari (CAF)                    | La tua cassa per gli assegni familiari       | Datore di lavoro              |
+| Infortuni professionali (IP)               | La polizza della tua assicurazione infortuni | Datore di lavoro              |
+| Infortuni non professionali (INP)          | La polizza della tua assicurazione infortuni | Dipendente                    |
+| Indennità giornaliera di malattia (IGM)    | La polizza della tua assicurazione malattia  | Dipendente e datore di lavoro |
+| Assicurazione complementare LAINF (LAINFC) | La tua polizza, se ne hai una                | Dipende dalla polizza         |
+
+Con **Dipendente e datore di lavoro**, ognuno dei due paga l'aliquota che inserisci. Se la tua IGM costa l'1,2 % in totale, divisa a metà, inserisci 0,6 %.
+
+Per alcune aliquote devi anche aprire **Avanzate**:
+
+- **IGM**: l'aliquota è spesso diversa per donne e uomini. In quel caso aggiungine una per ciascuno e scegli per chi vale sotto **Si applica a**.
+- **IP e INP**: inserisci 148200 sotto **Salario annuo max.**, perché l'assicurazione infortuni copre i salari solo fino a CHF 148'200 all'anno.
+
+La tua cassa di compensazione fattura anche le spese amministrative. Aggiungile con **Aggiungi → Spese amministrative**. Se sono indicate in percentuale dei contributi, [convertile prima](/it/payroll/insurances/#su-cosa-si-calcolano-i-contributi).
+
+## 2. Definisci il tempo pieno
+
+Sotto **Impostazioni → Stipendi → Modelli di orario**, aggiungi le tue ore settimanali, ad es. 42 ore. Te ne serve uno per poter aggiungere un impiego.
+
+## 3. Aggiungi i collaboratori
+
+Vai su **Stipendi → Collaboratori** e scegli **Aggiungi un collaboratore**. nullish ti guida tra dati, conto bancario, impiego e salario. Vedi [Collaboratori](/it/payroll/employees/).
+
+## 4. Spunta le loro assicurazioni
+
+Vai su **Stipendi → Assicurazioni**: una riga per persona, una colonna per assicurazione. Spunta quello che vale per ognuno, aggiungi gli importi LPP e scegli **Salva**.
+
+{% aside type="caution" %}
+All'inizio nessuno è assicurato. Un contributo non spuntato non compare sulla busta paga, CAF compresa.
+{% /aside %}
+
+Fatto, ora puoi generare le tue prime [buste paga](/it/payroll/payslips/).

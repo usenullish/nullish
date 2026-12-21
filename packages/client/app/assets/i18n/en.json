@@ -1756,7 +1756,7 @@
     },
     "recurrence": {
       "recurring": "Regularly",
-      "one_time": "Once"
+      "one_time": "One time"
     },
     "toast": {
       "create_success": "The pay is added.",

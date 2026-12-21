@@ -1,0 +1,134 @@
+---
+title: Assicurazioni e contributi
+description: Come nullish calcola i contributi AVS, AD, CAF, dell'assicurazione infortuni, dell'indennità di malattia e della cassa pensione, esenzioni comprese.
+head:
+  - tag: title
+    content: "Contributi AVS, AD, LPP, LAINF e IGM | nullish"
+---
+
+## Introduzione
+
+Quando versi un salario in Svizzera, una parte va alle assicurazioni: per la pensione, gli infortuni, la malattia o la disoccupazione.
+
+Questi pagamenti si chiamano contributi. Alcune assicurazioni sono gestite dallo Stato, con le stesse aliquote per tutti. Altre sono contratti che firmi con un'assicurazione o una cassa pensione, e le loro aliquote variano. A seconda dell'assicurazione li paga il dipendente, tu come datore di lavoro, o entrambi.
+
+| Assicurazione                          | Abbreviazione | A cosa serve                                                                                   |
+| -------------------------------------- | ------------- | ---------------------------------------------------------------------------------------------- |
+| Assicurazioni sociali                  | AVS/AI/IPG    | Rendite di vecchiaia e invalidità, reddito durante il servizio militare o un congedo parentale |
+| Assicurazione contro la disoccupazione | AD            | Un reddito per chi perde il lavoro                                                             |
+| Assegni familiari                      | CAF           | Gli assegni per i figli e di formazione per i genitori                                         |
+| Infortuni professionali                | IP            | Gli infortuni sul lavoro                                                                       |
+| Infortuni non professionali            | INP           | Gli infortuni nel tempo libero                                                                 |
+| Assicurazione complementare LAINF      | LAINFC        | Quello che le due precedenti non coprono, ad es. una parte di un salario alto                  |
+| Indennità giornaliera di malattia      | IGM           | Il salario di chi è malato per un certo periodo                                                |
+| Previdenza professionale               | LPP           | Una seconda rendita oltre all'AVS, presso una cassa pensione                                   |
+
+Per questo ci sono due cose da configurare prima di poter versare i salari:
+
+- **Le aliquote**, sotto **Impostazioni → Stipendi → Contributi**.
+- **Chi è assicurato per cosa**, sotto **Stipendi → Assicurazioni**.
+
+## Le aliquote
+
+Alcune aliquote ci sono già all'inizio, le altre le aggiungi tu.
+
+### Fissati per legge
+
+nullish configura queste aliquote per te:
+
+| Contributo | Dipendente | Datore di lavoro | Su                                     |
+| ---------- | ---------- | ---------------- | -------------------------------------- |
+| AVS/AI/IPG | 5,3 %      | 5,3 %            | Tutto il salario                       |
+| AD         | 1,1 %      | 1,1 %            | Il salario fino a CHF 148'200 all'anno |
+
+Partono dal 1° gennaio dopo il 17° compleanno. L'AD finisce con il mese in cui la persona raggiunge l'età di pensionamento: 65 anni per gli uomini, tra 64 e 65 per le donne a seconda dell'anno di nascita.
+
+{% aside %}
+Qualcuno non li deve in Svizzera, ad es. perché è assicurato all'estero? Spunta **Esente dai contributi legali** quando aggiungi il suo impiego. Non si può più cambiare quando ci sono buste paga.
+{% /aside %}
+
+### Le tue assicurazioni
+
+Le aliquote CAF, IP, INP, IGM e LAINFC le inserisci tu.
+
+Sotto **Avanzate**, un'aliquota può avere anche:
+
+- **Si applica a**: donne o uomini, se la tua assicurazione ha aliquote diverse.
+- **Salario annuo min.** e **Salario annuo max.**: conta solo il salario tra i due, ad es. da 148'200 a 300'000 per un'assicurazione complementare.
+- **Codice**: per distinguere due contratti della stessa assicurazione.
+
+### Una nuova aliquota
+
+Una nuova aliquota da gennaio? Termina quella attuale al 31 dicembre e aggiungi la nuova dal 1° gennaio. Un'aliquota già usata su buste paga non si può cambiare. I collaboratori restano assicurati, non c'è nulla da spuntare di nuovo.
+
+## Chi è assicurato per cosa
+
+Un'aliquota vale solo per i collaboratori che scegli. AVS e AD si applicano automaticamente, ma per le altre all'inizio nessuno è assicurato.
+
+Vai su **Stipendi → Assicurazioni**: c'è una riga per persona e una colonna per assicurazione. Spunta quello che vale per ognuno e scegli **Salva**. Per più persone insieme, selezionale e scegli **Assicura in…** o **Rimuovi da…**.
+
+{% aside type="tip" %}
+Qualcuno lavora meno di 8 ore alla settimana per te? È assicurato solo contro gli infortuni professionali: spunta IP e lascia vuoto INP.
+{% /aside %}
+
+### Cassa pensione (LPP)
+
+La tua cassa pensione calcola il contributo di ogni persona e ti comunica l'importo. Aggiungilo nella colonna LPP, **Al mese** o **All'anno**.
+
+Se dipendente e datore di lavoro pagano lo stesso importo, ne basta uno: con **Dipendente e datore di lavoro**, lo paga ognuno dei due. Altrimenti aggiungi un importo per ciascuno.
+
+## Come viene contato il salario
+
+### I mesi hanno 30 giorni
+
+Ogni mese conta 30 giorni. Chi inizia il 15 marzo con un salario di 6'000 è pagato per 16 giorni: 6'000 × 16 / 30 = 3'200. Lo stesso vale per un aumento a metà mese.
+
+### I massimi valgono sull'anno
+
+Il massimo annuo non viene diviso in dodici mesi separati. nullish confronta il salario da gennaio con il massimo fino a quel giorno.
+
+Per esempio, una persona guadagna 10'000 al mese e a giugno riceve un bonus di 14'000. Quel mese, da solo, supera di molto un dodicesimo del massimo, cioè 12'350. Ma da gennaio fanno 74'000, e il massimo fino a fine giugno è di 74'100. L'AD si calcola quindi su tutto il bonus.
+
+Per chi inizia durante l'anno, il massimo conta dal suo primo giorno.
+
+### Gli importi sono arrotondati a 5 centesimi
+
+Ogni riga e ogni contributo di una busta paga sono arrotondati a 5 centesimi. Le buste paga in valuta estera sono arrotondate al centesimo.
+
+## Salari esigui
+
+Fino a CHF 2'500 all'anno presso lo stesso datore di lavoro, AVS e AD sono dovute solo se la persona lo chiede. nullish non deduce quindi nulla finché il salario da gennaio resta sotto questo limite. La busta paga che lo supera recupera i mesi precedenti, perché a quel punto tutto il salario è soggetto ai contributi.
+
+Alcune persone pagano dal primo franco:
+
+- chi lo ha chiesto;
+- chi lavora nell'arte, nella cultura o nei media, ad es. per una compagnia di danza o di teatro, un'orchestra, una radio, un museo o uno studio di design, dove lo impone la legge.
+
+Per loro, apri la scheda **Esenzioni** e scegli **Rinunciare a un'esenzione → Salario esiguo**, prima della prima busta paga dell'anno.
+
+## Lavorare dopo il pensionamento
+
+Dal mese dopo l'età di pensionamento, i primi CHF 1'400 al mese, cioè CHF 16'800 all'anno, sono esenti da AVS. nullish li deduce per ogni mese in cui la persona è impiegata, anche per i mesi senza salario.
+
+Chi vuole può pagare i contributi su tutto il salario, ad es. per migliorare la propria rendita. Scegli **Rinunciare a un'esenzione → Franchigia per pensionati** nella scheda **Esenzioni**, prima della prima busta paga dell'anno.
+
+## Su cosa si calcolano i contributi
+
+Non tutto quello che versi a qualcuno conta per ogni assicurazione: le spese rimborsate, per esempio, non contano per nessuna. Lo decide il [genere di salario](/it/payroll/wage-types/).
+
+| Contributo       | Calcolato su                                                            |
+| ---------------- | ----------------------------------------------------------------------- |
+| AVS/AI/IPG       | Tutto il salario                                                        |
+| AD               | Il salario, fino a un massimo                                           |
+| CAF              | Il salario soggetto ad AVS                                              |
+| IP, INP e LAINFC | I generi di salario soggetti all'assicurazione infortuni                |
+| IGM              | I generi di salario soggetti all'indennità di malattia                  |
+| LPP              | Un importo stabilito dalla tua cassa pensione, diviso per 12 se è annuo |
+
+Le spese amministrative della tua cassa di compensazione si calcolano sul salario soggetto ad AVS. Se la cassa le indica in percentuale dei contributi, convertile prima di inserire l'aliquota: il 3 % del 10,6 % dà un'aliquota dello 0,318 %.
+
+In pochi casi rari, [correggi la bozza](/it/payroll/payslips/#correggere-una-bozza) tu:
+
+- **LPP**: il mese viene sempre addebitato per intero, anche se la persona arriva o parte durante il mese, o in quel mese non ha salario. Se la tua cassa pensione addebita meno, cambia l'importo.
+- **AVS di una persona che lavora dopo il pensionamento e negli ultimi mesi dell'anno non ha salario**: CHF 1'400 al mese sono esenti da AVS, anche nei mesi senza salario. Abbassa la base AVS della sua ultima busta paga per tenere conto di quei mesi.
+- **AD di qualcuno con un salario esiguo che se ne va e torna nello stesso anno**: se in totale guadagna più di CHF 2'500, aggiungi il salario del primo impiego alla base AD.
