@@ -144,6 +144,19 @@ export class PayrollSettingsPage extends OnboardingStepsPage {
     await expect(this.#contributionRate({ name })).toContainText(`${rate} %`, TIMEOUT_AVERAGE);
   }
 
+  async assertContributionRateMaxSalary({
+    name,
+    maxSalary,
+  }: {
+    name: string;
+    maxSalary: string | RegExp;
+  }): Promise<void> {
+    await expect(this.#contributionRate({ name }).getByRole("cell").nth(4)).toHaveText(
+      maxSalary,
+      TIMEOUT_AVERAGE,
+    );
+  }
+
   async assertNoContributionRate({ name }: { name: string }): Promise<void> {
     await expect(this.#contributionRate({ name })).toHaveCount(0, TIMEOUT_AVERAGE);
   }
