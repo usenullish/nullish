@@ -222,6 +222,7 @@ export const testIds = {
   },
   employees: {
     add: "link-employee-add",
+    limitReached: "text-employee-limit-reached",
     firstName: "input-employee-first-name",
     lastName: "input-employee-last-name",
     legalSex: "btn-employee-legal-sex",
@@ -381,5 +382,8 @@ export const testIds = {
     unemploymentInsuranceAboveMax: "text-declaration-unemployment-insurance-above-max",
     familyAllowance: "text-declaration-family-allowance",
     insuranceTotals: "text-declaration-insurance-totals",
+  },
+  toasts: {
+    details: "btn-toast-details",
   },
 } as const satisfies TestIds;

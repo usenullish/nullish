@@ -1537,6 +1537,8 @@
     "text": {
       "empty": "No employees yet.",
       "no_working_schedule": "Before the team arrives: how many hours make a full-time week?",
+      "limit_reached": "Your plan allows {max} employees.",
+      "not_included": "Your plan does not include employees.",
       "details": "Employee",
       "edit_title": "Edit employee",
       "delete_title": "Delete {name}?",

@@ -1537,6 +1537,8 @@
     "text": {
       "empty": "Nessun collaboratore per ora.",
       "no_working_schedule": "Prima che arrivi il team: quante ore conta una settimana a tempo pieno?",
+      "limit_reached": "Il tuo piano consente {max} collaboratori.",
+      "not_included": "Il tuo piano non comprende collaboratori.",
       "details": "Collaboratore",
       "edit_title": "Modifica collaboratore",
       "delete_title": "Eliminare {name}?",
