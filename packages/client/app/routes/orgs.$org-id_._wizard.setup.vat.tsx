@@ -1,4 +1,4 @@
-import type { Route } from "./+types/orgs.$org-id_.setup.vat";
+import type { Route } from "./+types/orgs.$org-id_._wizard.setup.vat";
 import { Navigate } from "react-router";
 import { isNullish, nonNullish } from "@usenullish/nullish-common";
 import { SetupVat } from "~/components/settings/organizations/setup/setup-vat";

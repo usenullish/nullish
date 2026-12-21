@@ -1,4 +1,9 @@
 export const PAYMENTS_SEED = {
+  expiredTrialRecords: {
+    employeeId: "a1b2c3d4-0000-4000-8000-000000000001",
+    batchId: "a1b2c3d4-0000-4000-8000-000000000002",
+    migrationId: "a1b2c3d4-0000-4000-8000-000000000003",
+  },
   user: {
     name: "E2E Payments",
     email: "e2e-payments@example.com",

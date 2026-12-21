@@ -24,4 +24,4 @@ const maximumLabel = (maximum: Nullable<number>): string =>
   isNullish(maximum) ? "unlimited" : String(maximum);
 
 export const rulesLabel = (rules: Option<InstanceRules>): string =>
-  `Max organizations: ${maximumLabel(rules?.maxOrganizations ?? null)}\nMax members: ${maximumLabel(rules?.maxMembers ?? null)}`;
+  `Max organizations: ${maximumLabel(rules?.maxOrganizations ?? null)}\nMax members: ${maximumLabel(rules?.maxMembers ?? null)}\nMax employees: ${maximumLabel(rules?.maxEmployees ?? null)}`;

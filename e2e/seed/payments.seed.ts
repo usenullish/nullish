@@ -6,6 +6,7 @@ import {
   LegalForm,
   LegalSex,
   MembershipRole,
+  MigrationProvider,
   SubscriptionStatus,
 } from "../../packages/schema/src/db";
 import type { Records } from "../../packages/schema/src/records";
@@ -53,6 +54,45 @@ const updateSubscription = async ({
     .update(subscriptions)
     .set(subscription)
     .where(eq(subscriptions.organizationId, organizationId));
+};
+
+const addExpiredTrialRecords = async ({
+  organizationId,
+  userId,
+}: {
+  organizationId: OrganizationId;
+  userId: UserId;
+}): Promise<void> => {
+  const { employeeId, batchId, migrationId } = PAYMENTS_SEED.expiredTrialRecords;
+
+  await db.insert(DbSchema.Payroll.Employees.EmployeesSchema).values({
+    id: employeeId,
+    organizationId,
+    firstName: "Anne",
+    lastName: "Muster",
+    legalSex: LegalSex.FEMALE,
+    bornOn: new Date("1990-01-01"),
+    nationality: "CH",
+    civilStatus: CivilStatus.SINGLE,
+    postalCode: "3000",
+    city: "Bern",
+    country: "CH",
+    language: "de",
+  });
+
+  await db.insert(DbSchema.Payroll.Batches.BatchesSchema).values({
+    id: batchId,
+    organizationId,
+    startOn: new Date("2026-01-01"),
+    endOn: new Date("2026-01-31"),
+  });
+
+  await db.insert(DbSchema.Migration.Migrations.MigrationsSchema).values({
+    id: migrationId,
+    organizationId,
+    userId,
+    provider: MigrationProvider.BEXIO,
+  });
 };
 
 const addMember = async ({
@@ -112,6 +152,8 @@ try {
     userId,
     ...PAYMENTS_SEED.organizations.expiredTrial,
   });
+
+  await addExpiredTrialRecords({ organizationId: expiredTrialId, userId });
 
   await updateSubscription({
     organizationId: expiredTrialId,

@@ -67,6 +67,7 @@ Services and API wrappers declare their methods as arrow properties (`list = asy
 
 - The server's settings (`SettingsCache`, read once per client process and held in `SettingsContext`) tell whether the payments are enabled. Without them (`settings.payments.enabled` false), nothing about the subscription is shown: no menu, no plans, no link in the banners. A client started before the server's Stripe keys were set keeps the old settings until it restarts.
 - The organization route (`orgs.$org-id.tsx`) loads the subscription summary into `SubscriptionContext` (`useSubscription()`). `SubscriptionGuard` shows `OrganizationLocked` instead of the organization once it is locked. The organization layout shows the trial, grace and deleted banners.
+- The full-screen pages of an organization (wizards, setup) sit outside its layout, under `orgs.$org-id_._wizard.tsx`, which provides the same `SubscriptionContext` and `SubscriptionGuard`. Name a new one `orgs.$org-id_._wizard.….tsx`.
 - The plans (`/subscription/plans`) and the success page (`/subscription/success`) sit outside the organization layout, so that the admins of a locked organization can still pick a plan. The success page polls the subscription until the webhook has activated it.
 
 ## Legal
