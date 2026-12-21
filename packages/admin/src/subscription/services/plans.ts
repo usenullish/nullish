@@ -20,6 +20,7 @@ type Plan = Records["Subscription"]["Plans"]["Select"];
 
 export type PlanWithRules = Plan & {
   maxMembers: Nullable<Records["Subscription"]["PlanRules"]["Select"]["maxMembers"]>;
+  maxEmployees: Records["Subscription"]["PlanRules"]["Select"]["maxEmployees"];
 };
 
 export class PlansService extends AdminServiceContext {
@@ -34,14 +35,19 @@ export class PlansService extends AdminServiceContext {
   list(): Promise<Result<PlanWithRules[]>> {
     return this._withDbContext(async (tx) => {
       const rows = await tx
-        .select({ plan: plans, maxMembers: planRules.maxMembers })
+        .select({
+          plan: plans,
+          maxMembers: planRules.maxMembers,
+          maxEmployees: planRules.maxEmployees,
+        })
         .from(plans)
         .leftJoin(planRules, eq(planRules.id, plans.planRulesId))
         .orderBy(asc(plans.expiresAt));
 
-      return rows.map(({ plan, maxMembers }) => ({
+      return rows.map(({ plan, maxMembers, maxEmployees }) => ({
         ...RecordsSchema.Subscription.PlansSchema.SelectPlansSchema.parse(plan),
         maxMembers,
+        maxEmployees,
       }));
     });
   }

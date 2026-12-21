@@ -28,7 +28,7 @@ describe("PlansService", () => {
   test("inserts a plan with its rules", async () => {
     const result = await service.insert({
       plan: { provider: SubscriptionProvider.STRIPE },
-      rules: { maxMembers: 3 },
+      rules: { maxMembers: 3, maxEmployees: 5 },
     });
 
     if (result.status === "error") {
@@ -45,6 +45,37 @@ describe("PlansService", () => {
     const [rules] = await db.select().from(planRules).where(eq(planRules.id, planRulesId));
 
     expect(rules?.maxMembers).toBe(3);
+    expect(rules?.maxEmployees).toBe(5);
+  });
+
+  test("lists a plan with its rules", async () => {
+    const inserted = await service.insert({
+      plan: { provider: SubscriptionProvider.STRIPE },
+      rules: { maxMembers: 3, maxEmployees: 5 },
+    });
+
+    if (inserted.status === "error") {
+      expect(true).toBeFalse();
+      return;
+    }
+
+    insertedIds.push(inserted.result.id);
+
+    const { planRulesId } = inserted.result;
+    assertNonNullish(planRulesId);
+    insertedPlanRulesIds.push(planRulesId);
+
+    const result = await service.list();
+
+    if (result.status === "error") {
+      expect(true).toBeFalse();
+      return;
+    }
+
+    const plan = result.result.find(({ id }) => id === inserted.result.id);
+
+    expect(plan?.maxMembers).toBe(3);
+    expect(plan?.maxEmployees).toBe(5);
   });
 
   test("inserts a plan without rules", async () => {
