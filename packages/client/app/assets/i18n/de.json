@@ -1421,7 +1421,7 @@
       "domain": "Eigene Domain",
       "support": "Priorisierter Support",
       "organizations": "Bis zu 10 Organisationen",
-      "users": "Bis zu 100 Benutzer",
+      "users": "Bis zu 50 Benutzer",
       "employees": "Bis zu 100 Mitarbeitende"
     },
     "on_prem_features": {

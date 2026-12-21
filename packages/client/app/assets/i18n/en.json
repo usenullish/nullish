@@ -1421,7 +1421,7 @@
       "domain": "Custom domain",
       "support": "Priority support",
       "organizations": "Up to 10 organizations",
-      "users": "Up to 100 users",
+      "users": "Up to 50 users",
       "employees": "Up to 100 employees"
     },
     "on_prem_features": {
