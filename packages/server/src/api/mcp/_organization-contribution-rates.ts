@@ -97,7 +97,7 @@ export class McpToolsOrganizationContributionRates extends McpTools {
       title: "create_organization_contribution_rate",
       annotations: WRITE_TOOL,
       description:
-        "Creates a contribution rate of the organization's contracts with its fund and insurers. The rate is a percentage of the salary, paid by the employer or the employee. A rate can be limited to a legal sex, to a contract code (e.g. A1) and to a range of yearly salaries. Two rates of the same contribution, payer, code and legal sex cannot overlap in time.",
+        "Creates a contribution rate of the organization's contracts with its fund and insurers. The rate is a percentage of the salary, paid by the employer or the employee. A rate can be limited to a legal sex, to a contract code (e.g. A1) and to a range of yearly salaries. Two rates of the same contribution, payer, code and legal sex cannot overlap in time. For the occupational and non-occupational accident insurance, set annualMaxSalary to the one of the current unemployment insurance rate (see list_contribution_rate_summaries): it is not set by default.",
       inputSchema: z.strictObject({
         organizationId: ApiSchema.Organizations.OrganizationSchema.shape.id,
         values:
