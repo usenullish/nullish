@@ -1,0 +1,113 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "6469833a-ce52-4e5b-a96c-dd8268eae5a7",
+  "prevIds": ["a1cf7dde-b2b6-41c8-81e3-70871a35776f"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "instance", "instance_rules", "max_employees"],
+      "writes": [
+        "s|col|instance.instance_rules.max_employees",
+        "n|col|instance.instance_rules.max_employees",
+        "e|col|instance.instance_rules.max_employees"
+      ],
+      "reads": ["n|tbl|instance.instance_rules", "n|sch|instance"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "subscription", "plan_rules", "max_employees"],
+      "writes": [
+        "s|col|subscription.plan_rules.max_employees",
+        "n|col|subscription.plan_rules.max_employees",
+        "e|col|subscription.plan_rules.max_employees"
+      ],
+      "reads": ["n|tbl|subscription.plan_rules", "n|sch|subscription"]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": ["table", "instance", "instance_rules"],
+      "writes": [
+        "s|ck|instance.instance_rules.instance_rules_max_employees_positive",
+        "n|ck|instance.instance_rules.instance_rules_max_employees_positive",
+        "e|ck|instance.instance_rules.instance_rules_max_employees_positive",
+        "n|con|instance.instance_rules.instance_rules_max_employees_positive"
+      ],
+      "reads": [
+        "n|tbl|instance.instance_rules",
+        "n|sch|instance",
+        "n|col|instance.instance_rules.max_employees"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": ["table", "subscription", "plan_rules"],
+      "writes": [
+        "s|ck|subscription.plan_rules.plan_rules_max_employees_positive",
+        "n|ck|subscription.plan_rules.plan_rules_max_employees_positive",
+        "e|ck|subscription.plan_rules.plan_rules_max_employees_positive",
+        "n|con|subscription.plan_rules.plan_rules_max_employees_positive"
+      ],
+      "reads": [
+        "n|tbl|subscription.plan_rules",
+        "n|sch|subscription",
+        "n|col|subscription.plan_rules.max_employees"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "instance",
+        "table": "instance_rules",
+        "name": "max_employees",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "subscription",
+        "table": "plan_rules",
+        "name": "max_employees",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "instance",
+        "table": "instance_rules",
+        "name": "instance_rules_max_employees_positive",
+        "value": "\"max_employees\" >= 1",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "subscription",
+        "table": "plan_rules",
+        "name": "plan_rules_max_employees_positive",
+        "value": "\"max_employees\" >= 1",
+        "entityType": "checks"
+      }
+    }
+  ]
+}
