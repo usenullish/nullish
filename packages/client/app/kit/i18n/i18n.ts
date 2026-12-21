@@ -1246,10 +1246,12 @@ const I18nSubscriptionSchema = z.strictObject({
     invoices: z.string(),
     banking: z.string(),
     vat: z.string(),
+    payroll: z.string(),
     ai_assistant: z.string(),
     mcp_api: z.string(),
     organizations: z.string(),
     users: z.string(),
+    employees: z.string(),
   }),
   instance_features: z.strictObject({
     cloud: z.string(),
@@ -1258,6 +1260,7 @@ const I18nSubscriptionSchema = z.strictObject({
     support: z.string(),
     organizations: z.string(),
     users: z.string(),
+    employees: z.string(),
   }),
   on_prem_features: z.strictObject({
     cloud: z.string(),
@@ -1272,6 +1275,7 @@ const I18nSubscriptionSchema = z.strictObject({
     admins_only: z.string(),
     no_plans: z.string(),
     vat_excluded: z.string(),
+    payroll_not_certified: z.string(),
     per_month_billed_yearly: z.string(),
     cloud_description: z.string(),
     instance_description: z.string(),

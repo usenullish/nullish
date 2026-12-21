@@ -1408,10 +1408,12 @@
       "invoices": "Invoices",
       "banking": "Banking",
       "vat": "VAT",
+      "payroll": "Payroll",
       "ai_assistant": "AI assistant",
       "mcp_api": "MCP + API",
       "organizations": "1 organization",
-      "users": "3 users"
+      "users": "3 users",
+      "employees": "5 employees"
     },
     "instance_features": {
       "cloud": "Everything in Cloud",
@@ -1419,7 +1421,8 @@
       "domain": "Custom domain",
       "support": "Priority support",
       "organizations": "Up to 10 organizations",
-      "users": "Up to 100 users"
+      "users": "Up to 100 users",
+      "employees": "Up to 100 employees"
     },
     "on_prem_features": {
       "cloud": "Everything in Cloud",
@@ -1434,6 +1437,7 @@
       "admins_only": "Only the admins of the organization can pick a plan.",
       "no_plans": "No plan available for now.",
       "vat_excluded": "All prices excluding VAT.",
+      "payroll_not_certified": "Payroll not certified by Swissdec.",
       "per_month_billed_yearly": "/ month, billed yearly",
       "cloud_description": "For freelancers and small businesses",
       "instance_description": "For more sovereignty and performance",

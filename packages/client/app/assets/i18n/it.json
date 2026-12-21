@@ -1408,10 +1408,12 @@
       "invoices": "Fatture",
       "banking": "Banca",
       "vat": "IVA",
+      "payroll": "Stipendi",
       "ai_assistant": "Assistente IA",
       "mcp_api": "MCP + API",
       "organizations": "1 organizzazione",
-      "users": "3 utenti"
+      "users": "3 utenti",
+      "employees": "5 collaboratori"
     },
     "instance_features": {
       "cloud": "Tutto di Cloud",
@@ -1419,7 +1421,8 @@
       "domain": "Dominio personalizzato",
       "support": "Supporto prioritario",
       "organizations": "Fino a 10 organizzazioni",
-      "users": "Fino a 100 utenti"
+      "users": "Fino a 100 utenti",
+      "employees": "Fino a 100 collaboratori"
     },
     "on_prem_features": {
       "cloud": "Tutto di Cloud",
@@ -1434,6 +1437,7 @@
       "admins_only": "Solo gli admin dell'organizzazione possono scegliere un piano.",
       "no_plans": "Nessun piano disponibile per ora.",
       "vat_excluded": "Tutti i prezzi IVA esclusa.",
+      "payroll_not_certified": "Gestione degli stipendi non certificata Swissdec.",
       "per_month_billed_yearly": "/ mese, fatturato annualmente",
       "cloud_description": "Per freelance e piccole imprese",
       "instance_description": "Per più sovranità e prestazioni",
