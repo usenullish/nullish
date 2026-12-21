@@ -5,10 +5,8 @@ import { GeneratePayslipsWizard } from "~/components/payroll/payslips/generate/g
 import { payslipsPath } from "~/components/payroll/payslips/generate/generate-payslips-step";
 import { BatchSummariesServer } from "~/context/server/batch-summaries.server";
 import { AccountingSettingsServer } from "~/context/server/accounting+settings.server";
-import { useOrganizations } from "~/context/contexts/organizations.context";
-import { NonNullishOrganizationContext } from "~/context/contexts/organization.context";
+import { useOrganization } from "~/context/contexts/organization.context";
 import { AccountingSettingsContext } from "~/context/contexts/accounting-settings.context";
-import { UnscopedPath } from "~/navigation";
 
 export const loader = async (args: Route.LoaderArgs) => {
   const [batchSummary, accountingSettings] = await Promise.all([
@@ -23,13 +21,8 @@ export const loader = async (args: Route.LoaderArgs) => {
 };
 
 // /orgs/:orgId/payroll/payslips/:id/generate
-const GeneratePayslipsBatchPage = ({ loaderData, params }: Route.ComponentProps) => {
-  const organizations = useOrganizations();
-  const organization = organizations?.find(({ id }) => id === params["org-id"]);
-
-  if (isNullish(organization)) {
-    return <Navigate to={UnscopedPath.create().toOrganizations()} replace />;
-  }
+const GeneratePayslipsBatchPage = ({ loaderData }: Route.ComponentProps) => {
+  const organization = useOrganization();
 
   const { batch } = loaderData;
 
@@ -38,11 +31,9 @@ const GeneratePayslipsBatchPage = ({ loaderData, params }: Route.ComponentProps)
   }
 
   return (
-    <NonNullishOrganizationContext.Provider value={organization}>
-      <AccountingSettingsContext.Provider value={loaderData.accountingSettings}>
-        <GeneratePayslipsWizard organizationId={organization.id} batch={batch} mode="generate" />
-      </AccountingSettingsContext.Provider>
-    </NonNullishOrganizationContext.Provider>
+    <AccountingSettingsContext.Provider value={loaderData.accountingSettings}>
+      <GeneratePayslipsWizard organizationId={organization.id} batch={batch} mode="generate" />
+    </AccountingSettingsContext.Provider>
   );
 };
 

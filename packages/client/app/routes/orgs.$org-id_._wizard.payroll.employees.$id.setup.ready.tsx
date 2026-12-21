@@ -7,8 +7,7 @@ import { employeesPath } from "~/components/payroll/employees/wizard/employee-wi
 import { EmployeesServer } from "~/context/server/employees.server";
 import { WizardLayout } from "~/components/layout/wizard-layout";
 import { useI18n } from "~/kit/i18n/i18n.context";
-import { useOrganizations } from "~/context/contexts/organizations.context";
-import { UnscopedPath } from "~/navigation";
+import { useOrganization } from "~/context/contexts/organization.context";
 
 export const loader = async (args: Route.LoaderArgs) => {
   const [employee, { employment, wages }] = await Promise.all([
@@ -20,14 +19,9 @@ export const loader = async (args: Route.LoaderArgs) => {
 };
 
 // /orgs/:orgId/payroll/employees/:id/setup/ready
-const EmployeeReadyPage = ({ loaderData, params }: Route.ComponentProps) => {
+const EmployeeReadyPage = ({ loaderData }: Route.ComponentProps) => {
   const { i18n } = useI18n();
-  const organizations = useOrganizations();
-  const organization = organizations?.find(({ id }) => id === params["org-id"]);
-
-  if (isNullish(organization)) {
-    return <Navigate to={UnscopedPath.create().toOrganizations()} replace />;
-  }
+  const organization = useOrganization();
 
   const employee = loaderData.employee?.employee;
 
