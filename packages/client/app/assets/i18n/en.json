@@ -1891,6 +1891,7 @@
       "failed": "The payslips could not be generated",
       "generated": "All done, the payslips are ready",
       "month_title": "Which month are you paying?",
+      "still_draft": "There are still drafts in {year}.",
       "missing_title": "Anyone left out in {month}?",
       "rates_title": "Which exchange rates apply?",
       "delete_title": "Delete {month}?",

@@ -319,6 +319,7 @@ export const testIds = {
   batches: {
     generate: "link-batch-generate",
     month: "btn-batch-month",
+    draftAlert: "text-batch-draft-alert",
     exchangeRate: "input-batch-exchange-rate",
     submit: "btn-batch-submit",
     openGenerated: "link-batch-open-generated",

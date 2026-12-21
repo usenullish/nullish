@@ -1891,6 +1891,7 @@
       "failed": "Non è stato possibile generare le buste paga",
       "generated": "Fatto, le buste paga sono pronte",
       "month_title": "Quale mese stai pagando?",
+      "still_draft": "Ci sono ancora bozze nel {year}.",
       "missing_title": "Manca qualcuno a {month}?",
       "rates_title": "Quali tassi di cambio si applicano?",
       "delete_title": "Eliminare {month}?",

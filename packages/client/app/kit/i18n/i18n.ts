@@ -1662,6 +1662,7 @@ const I18nPayslipsSchema = z.strictObject({
     failed: z.string(),
     generated: z.string(),
     month_title: z.string(),
+    still_draft: z.string(),
     missing_title: z.string(),
     rates_title: z.string(),
     delete_title: z.string(),

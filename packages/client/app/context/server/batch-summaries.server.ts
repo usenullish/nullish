@@ -1,6 +1,7 @@
 import type { LoaderFunctionArgs } from "react-router";
 import { ServerLoader } from "~/context/server/_server";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
+import { BatchStatus } from "@usenullish/nullish-schema/db";
 import type { Option } from "@usenullish/nullish-common";
 import { BatchSummariesService } from "~/lib/services/batch-summaries.services";
 
@@ -18,13 +19,13 @@ export class BatchSummariesServer extends ServerLoader {
   async listBatchSummaries(
     args: LoaderFunctionArgs,
   ): Promise<Option<Api["BatchSummaries"]["Client"]["GetBatchSummariesResponse"]>> {
-    return await this._loadListNested({
-      args,
-      errorFallbackMsg: "Unexpected error while loading the payroll batches",
-      defaultSort: { field: "startOn", direction: "desc" },
-      filtersSchema: ApiSchema.BatchSummaries.GetBatchSummariesFiltersQuerySchema,
-      loaderWithOrgIdFn: this.#service.list,
-    });
+    return await this.#listBatchSummaries({ args });
+  }
+
+  async listDraftBatchSummaries(
+    args: LoaderFunctionArgs,
+  ): Promise<Option<Api["BatchSummaries"]["Client"]["GetBatchSummariesResponse"]>> {
+    return await this.#listBatchSummaries({ args, filters: { status: BatchStatus.DRAFT } });
   }
 
   async getBatchSummary(
@@ -37,6 +38,30 @@ export class BatchSummariesServer extends ServerLoader {
         missingId: "Missing batch ID",
       },
       loaderWithIdsFn: this.#service.getById,
+    });
+  }
+
+  async #listBatchSummaries({
+    args,
+    filters,
+  }: {
+    args: LoaderFunctionArgs;
+    filters?: Api["BatchSummaries"]["Client"]["GetBatchSummariesFilters"];
+  }): Promise<Option<Api["BatchSummaries"]["Client"]["GetBatchSummariesResponse"]>> {
+    return await this._loadListNested({
+      args,
+      errorFallbackMsg: "Unexpected error while loading the payroll batches",
+      defaultSort: { field: "startOn", direction: "desc" },
+      filtersSchema: ApiSchema.BatchSummaries.GetBatchSummariesFiltersQuerySchema,
+      loaderWithOrgIdFn: async (params) =>
+        await this.#service.list({
+          ...params,
+          filters: {
+            ...params.filters,
+            year: params.filters?.year ?? new Date().getFullYear(),
+            ...filters,
+          },
+        }),
     });
   }
 }

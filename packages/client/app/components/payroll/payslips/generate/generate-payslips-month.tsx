@@ -1,11 +1,13 @@
-import { useActionState } from "react";
-import { Navigate, useNavigate } from "react-router";
+import { useActionState, useState } from "react";
+import { Navigate, useNavigate, useSearchParams } from "react-router";
+import { isNullish, nonNullish, type Nullable, type Option } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { buildUseNewBatchAction } from "~/context/form/new-batch.form";
 import { buildUseGeneratePayslipsAction } from "~/context/form/generate-payslips.form";
 import { useCanWrite } from "~/context/hooks/memberships.hooks";
 import { BatchMonthFields } from "~/components/payroll/payslips/generate/batch-month-fields";
+import { DraftBatchAlert } from "~/components/payroll/payslips/generate/draft-batch-alert";
 import { GeneratePayslipsForm } from "~/components/payroll/payslips/generate/generate-payslips-form";
 import {
   GeneratePayslipsStep,
@@ -20,13 +22,34 @@ type CreateBatchResponse = Api["Batches"]["Client"]["CreateBatchResponse"];
 
 export const GeneratePayslipsMonth = ({
   organizationId,
+  draftBatchSummary,
 }: {
   organizationId: Api["Organizations"]["Client"]["Organization"]["id"];
+  draftBatchSummary: Option<Api["BatchSummaries"]["Client"]["BatchSummary"]>;
 }) => {
   const { i18n } = useI18n();
   const navigate = useNavigate();
   const { notifyError } = useNotify();
   const canWrite = useCanWrite({ organizationId });
+
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [defaultYear] = useState(() => searchParams.get("year"));
+
+  const setYear = (year: Nullable<string>) =>
+    setSearchParams(
+      (previous) => {
+        const params = new URLSearchParams(previous);
+
+        if (isNullish(year)) {
+          params.delete("year");
+        } else {
+          params.set("year", year);
+        }
+
+        return params;
+      },
+      { replace: true, preventScrollReset: true },
+    );
 
   const newBatchAction = useActionWithNotifyError<CreateBatchResponse>({
     action: buildUseNewBatchAction({ organizationId }),
@@ -69,9 +92,10 @@ export const GeneratePayslipsMonth = ({
       current="payslips"
       withRates={false}
       intro={i18n.payslips.text.month_title}
+      alert={nonNullish(draftBatchSummary) && <DraftBatchAlert batch={draftBatchSummary.batch} />}
     >
       <GeneratePayslipsForm onAction={onAction} pending={pending}>
-        <BatchMonthFields />
+        <BatchMonthFields defaultYear={defaultYear} onYearChange={setYear} />
       </GeneratePayslipsForm>
     </GeneratePayslipsStep>
   );
