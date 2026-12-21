@@ -24,11 +24,13 @@ describe("InstanceRulesService", () => {
   });
 
   test("inserts the instance rules", async () => {
-    const result = await service.upsert({ rules: { maxOrganizations: 10, maxMembers: 100 } });
+    const result = await service.upsert({
+      rules: { maxOrganizations: 10, maxMembers: 100, maxEmployees: 50 },
+    });
 
     expect(result).toEqual({
       status: "success",
-      result: { id: 1, maxOrganizations: 10, maxMembers: 100, maxEmployees: null },
+      result: { id: 1, maxOrganizations: 10, maxMembers: 100, maxEmployees: 50 },
     });
     expect(await service.get()).toEqual(result);
   });

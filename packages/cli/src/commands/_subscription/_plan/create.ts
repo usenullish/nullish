@@ -41,6 +41,23 @@ const promptPlanMaxMembers = async (): Promise<Nullable<number>> => {
   return isEmptyString(maxMembers) ? null : Number(maxMembers);
 };
 
+const promptPlanMaxEmployees = async (): Promise<Nullable<number>> => {
+  const maxEmployees = await text({
+    message: "How many employees can an organization have?",
+    placeholder: "e.g. 5, empty for no employees",
+    validate: (input) =>
+      isEmptyString(input) || /^[1-9]\d*$/.test(input ?? "")
+        ? undefined
+        : "Enter a number of employees, at least 1.",
+  });
+
+  if (isCancel(maxEmployees)) {
+    cancel();
+  }
+
+  return isEmptyString(maxEmployees) ? null : Number(maxEmployees);
+};
+
 export const subscriptionPlanCreate = async (_args?: string[]) => {
   console.log();
   intro(lime("nullish"));
@@ -51,6 +68,8 @@ export const subscriptionPlanCreate = async (_args?: string[]) => {
 
   const maxMembers = provider === SubscriptionProvider.CUSTOM ? null : await promptPlanMaxMembers();
 
+  const maxEmployees = isNullish(maxMembers) ? null : await promptPlanMaxEmployees();
+
   const expiresAt = await promptPlanExpiresAt({ message: "Until when can the plan be given?" });
 
   await withDbContext(async (dbContext) => {
@@ -60,7 +79,7 @@ export const subscriptionPlanCreate = async (_args?: string[]) => {
         expiresAt: expiresAt ?? null,
         provider,
       },
-      rules: isNullish(maxMembers) ? undefined : { maxMembers },
+      rules: isNullish(maxMembers) ? undefined : { maxMembers, maxEmployees },
     });
 
     if (result.status === "error") {
@@ -70,6 +89,6 @@ export const subscriptionPlanCreate = async (_args?: string[]) => {
       });
     }
 
-    note(planLabel({ ...result.result, maxMembers }), "Plan created.");
+    note(planLabel({ ...result.result, maxMembers, maxEmployees }), "Plan created.");
   });
 };
