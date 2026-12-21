@@ -1421,7 +1421,7 @@
       "domain": "Domaine personnalisé",
       "support": "Support prioritaire",
       "organizations": "Jusqu’à 10 organisations",
-      "users": "Jusqu’à 100 utilisateurs",
+      "users": "Jusqu’à 50 utilisateurs",
       "employees": "Jusqu'à 100 employés"
     },
     "on_prem_features": {
