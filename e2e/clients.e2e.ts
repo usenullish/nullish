@@ -18,6 +18,8 @@ const editedBillingSettings = { paymentTermDays: "45", accountCode: "3600" };
 test("signs up and creates an organization", async () => {
   const clientsPage = getClientsPage();
 
+  await clientsPage.gotoSignUp();
+
   await clientsPage.signUp({
     name: "E2E User",
     email: `e2e-${crypto.randomUUID()}@example.com`,

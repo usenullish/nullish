@@ -4,7 +4,7 @@ import { testIds } from "../../packages/client/app/kit/tests/test-ids.constants"
 import { consumeLink } from "../_mailpit";
 
 export class SignUpPage extends AppPage {
-  override async goto(): Promise<void> {
+  async gotoSignUp(): Promise<void> {
     await this.page.goto("/sign-up");
   }
 

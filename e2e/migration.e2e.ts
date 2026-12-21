@@ -12,6 +12,8 @@ const getMigrationPage = initTestSuite(MigrationPage);
 test("onboards a new user with an organization subject to VAT", async () => {
   const migrationPage = getMigrationPage();
 
+  await migrationPage.gotoSignUp();
+
   await migrationPage.signUp({
     name: "E2E User",
     email: `e2e-${crypto.randomUUID()}@example.com`,
