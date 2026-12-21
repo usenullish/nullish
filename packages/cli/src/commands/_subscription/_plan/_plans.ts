@@ -30,9 +30,11 @@ export const planLabel = ({
   trialDays,
   expiresAt,
   provider,
+  planRulesId,
   maxMembers,
-}: Plan & Partial<Pick<PlanWithRules, "maxMembers">>): string =>
-  `${id} (trial: ${trialDays ?? "none"}, ends: ${expiresAt?.toISOString().slice(0, 10) ?? "never"}, provider: ${provider}${maxMembers === undefined ? "" : `, members: ${maxMembers ?? "unlimited"}`})`;
+  maxEmployees,
+}: Plan & Partial<Pick<PlanWithRules, "maxMembers" | "maxEmployees">>): string =>
+  `${id} (trial: ${trialDays ?? "none"}, ends: ${expiresAt?.toISOString().slice(0, 10) ?? "never"}, provider: ${provider}${maxMembers === undefined ? "" : `, members: ${maxMembers ?? "unlimited"}`}${maxEmployees === undefined ? "" : `, employees: ${maxEmployees ?? (planRulesId === null ? "unlimited" : "none")}`})`;
 
 export const promptPlanProvider = async (): Promise<Plan["provider"]> => {
   const provider = await select<Plan["provider"]>({
