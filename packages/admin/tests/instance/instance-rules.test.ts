@@ -28,7 +28,7 @@ describe("InstanceRulesService", () => {
 
     expect(result).toEqual({
       status: "success",
-      result: { id: 1, maxOrganizations: 10, maxMembers: 100 },
+      result: { id: 1, maxOrganizations: 10, maxMembers: 100, maxEmployees: null },
     });
     expect(await service.get()).toEqual(result);
   });
@@ -40,7 +40,7 @@ describe("InstanceRulesService", () => {
 
     expect(result).toEqual({
       status: "success",
-      result: { id: 1, maxOrganizations: 20, maxMembers: null },
+      result: { id: 1, maxOrganizations: 20, maxMembers: null, maxEmployees: null },
     });
   });
 
