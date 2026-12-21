@@ -21,10 +21,12 @@ export const SubscriptionRulesSchema = z.strictObject({
     max: RecordsSchema.Subscription.PlanRulesSchema.SelectPlanRulesSchema.shape.maxMembers,
     remaining: z.int().nonnegative(),
   }),
-  employees: z.strictObject({
-    max: RecordsSchema.Subscription.PlanRulesSchema.SelectPlanRulesSchema.shape.maxEmployees,
-    remaining: z.int().nonnegative(),
-  }),
+  employees: z
+    .strictObject({
+      max: RecordsSchema.Subscription.PlanRulesSchema.SelectPlanRulesSchema.shape.maxEmployees.unwrap(),
+      remaining: z.int().nonnegative(),
+    })
+    .nullable(),
 });
 
 export const SubscriptionPlanSchema = RecordsSchema.Subscription.PlansSchema.SelectPlansSchema.pick(

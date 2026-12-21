@@ -89,7 +89,9 @@ export const listSubscriptionSummaries = async ({
             ? null
             : {
                 members: { max: maxMembers, remaining: remainingMembers },
-                employees: { max: maxEmployees, remaining: remainingEmployees },
+                employees: isNullish(maxEmployees)
+                  ? null
+                  : { max: maxEmployees, remaining: remainingEmployees },
               },
         },
         product: isNullish(product.name) ? null : product,

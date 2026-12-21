@@ -186,12 +186,12 @@ describe("subscription/_helpers/subscription-summaries", () => {
       organizationId = await createOrganization(db, TEST_USER_ID);
     });
 
-    test("returns none remaining for rules without a maximum", async () => {
+    test("returns no employees for rules without a maximum", async () => {
       await usePlan({ maxEmployees: null });
 
       const [summary] = await list(organizationId);
 
-      expect(summary?.plan.rules?.employees).toEqual({ max: null, remaining: 0 });
+      expect(summary?.plan.rules?.employees).toBeNull();
     });
 
     test("returns the remaining employees below the maximum", async () => {
