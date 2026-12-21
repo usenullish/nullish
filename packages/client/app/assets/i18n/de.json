@@ -1891,6 +1891,7 @@
       "failed": "Die Lohnabrechnungen konnten nicht erstellt werden",
       "generated": "Erledigt, die Lohnabrechnungen sind bereit",
       "month_title": "Welchen Monat zahlst du aus?",
+      "still_draft": "Es gibt noch Entwürfe im Jahr {year}.",
       "missing_title": "Wurde im {month} jemand vergessen?",
       "rates_title": "Welche Wechselkurse gelten?",
       "delete_title": "{month} löschen?",
