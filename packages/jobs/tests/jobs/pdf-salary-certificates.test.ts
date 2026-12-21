@@ -5,11 +5,7 @@ import { join } from "node:path";
 import { rm } from "node:fs/promises";
 import { envDataDir, envDbUrl } from "@usenullish/nullish-env";
 import { DbSchema, DefaultTemplateLanguage } from "@usenullish/nullish-schema/db";
-import {
-  type Jobs,
-  PdfSalaryCertificatesOutput,
-  StoragePath,
-} from "@usenullish/nullish-schema/jobs";
+import { type Jobs, PdfOutput, StoragePath } from "@usenullish/nullish-schema/jobs";
 import type { Common } from "@usenullish/nullish-schema/primitives";
 import { setupJobQueuesDb } from "../../src/_setup";
 import { PdfSalaryCertificatesJob } from "../../src/jobs/pdf-salary-certificates";
@@ -97,7 +93,7 @@ describe("PdfSalaryCertificatesJob", () => {
   });
 
   test("writes one PDF when joined", async () => {
-    const { documentId } = await print({ output: PdfSalaryCertificatesOutput.Joined });
+    const { documentId } = await print({ output: PdfOutput.Joined });
 
     const content = await documentFile(`${documentId}.pdf`).text();
 
@@ -106,7 +102,7 @@ describe("PdfSalaryCertificatesJob", () => {
   }, 15000);
 
   test("prints one A4 page per certificate when joined", async () => {
-    const { documentId } = await print({ output: PdfSalaryCertificatesOutput.Joined });
+    const { documentId } = await print({ output: PdfOutput.Joined });
 
     const content = await documentFile(`${documentId}.pdf`).text();
 
@@ -114,7 +110,7 @@ describe("PdfSalaryCertificatesJob", () => {
   }, 15000);
 
   test("writes an archive with one PDF per certificate when split", async () => {
-    const { documentId } = await print({ output: PdfSalaryCertificatesOutput.Split });
+    const { documentId } = await print({ output: PdfOutput.Split });
 
     const archive = new Bun.Archive(await documentFile(`${documentId}.tar.gz`).bytes());
     const files = await archive.files();
@@ -124,7 +120,7 @@ describe("PdfSalaryCertificatesJob", () => {
   }, 30000);
 
   test("throws when an employee has no certificate of the year", async () => {
-    await expect(print({ output: PdfSalaryCertificatesOutput.Joined, year: 2025 })).rejects.toThrow(
+    await expect(print({ output: PdfOutput.Joined, year: 2025 })).rejects.toThrow(
       "Some employees have no salary certificate of 2025",
     );
   });

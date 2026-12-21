@@ -8,6 +8,8 @@ import { useInsuranceLabel } from "~/components/payroll/employees/insurances/_in
 import { EmploymentContributionsService } from "~/lib/services/employments+contributions.services";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const InsuranceActions = ({
   contribution,
@@ -22,9 +24,13 @@ export const InsuranceActions = ({
   return (
     <RecordActions
       record={contribution}
+      testId={testIds.employeeInsurances.actions}
       items={
         <WriteGuard>
-          <DropdownMenuItem onClick={() => setDeleteOpen(true)}>
+          <DropdownMenuItem
+            onClick={() => setDeleteOpen(true)}
+            {...testId(testIds.employeeInsurances.delete)}
+          >
             {i18n.core.action.delete}
           </DropdownMenuItem>
         </WriteGuard>
@@ -42,6 +48,7 @@ export const InsuranceActions = ({
         }}
         open={deleteOpen}
         onOpenChange={setDeleteOpen}
+        testId={`${testIds.employeeInsurances.delete}-confirm`}
       />
     </RecordActions>
   );

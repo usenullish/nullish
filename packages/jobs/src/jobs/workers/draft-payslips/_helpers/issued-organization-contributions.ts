@@ -1,7 +1,7 @@
 import type { Tx } from "@usenullish/nullish-db";
 import { DbSchema, PayslipStatus } from "@usenullish/nullish-schema/db";
 import { RecordsSchema } from "@usenullish/nullish-schema/records";
-import { and, eq, gte, inArray, lt, ne, sql, type SQLWrapper } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, lt, ne, sql, type SQLWrapper } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import * as z from "zod";
 import { convertBetweenCurrencies } from "./_currency";
@@ -47,14 +47,34 @@ export const listIssuedOrganizationContributions = async ({
   tx: Tx;
   payslipIds: PayslipIds;
 }): Promise<IssuedOrganizationContribution[]> => {
-  // Each contribution has a row per payer with the same base, so it is read once per contribution
+  // The employee and the employer each have a row with the same base, so only one of them is read
   const bases = tx
-    .selectDistinct({
-      payslipId: organizationContributionsTable.payslipId,
-      rateId: organizationContributionsTable.organizationContributionRateId,
-      base: organizationContributionsTable.base,
-    })
+    .selectDistinctOn(
+      [
+        organizationContributionsTable.payslipId,
+        organizationContributionRatesTable.contribution,
+        organizationContributionRatesTable.code,
+      ],
+      {
+        payslipId: organizationContributionsTable.payslipId,
+        rateId: organizationContributionsTable.organizationContributionRateId,
+        base: organizationContributionsTable.base,
+      },
+    )
     .from(organizationContributionsTable)
+    .innerJoin(
+      organizationContributionRatesTable,
+      eq(
+        organizationContributionRatesTable.id,
+        organizationContributionsTable.organizationContributionRateId,
+      ),
+    )
+    .orderBy(
+      organizationContributionsTable.payslipId,
+      organizationContributionRatesTable.contribution,
+      organizationContributionRatesTable.code,
+      desc(organizationContributionsTable.base),
+    )
     .as("bases");
 
   const issuedContributions = tx

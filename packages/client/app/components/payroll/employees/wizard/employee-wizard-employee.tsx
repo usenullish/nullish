@@ -1,5 +1,6 @@
 import { Navigate } from "react-router";
 import type { Api } from "@usenullish/nullish-schema/server";
+import { EmployeesLimitAlert } from "~/components/payroll/employees/new/employees-limit-alert";
 import { NewEmployee } from "~/components/payroll/employees/new/new-employee";
 import {
   EmployeeWizardStep,
@@ -25,6 +26,7 @@ export const EmployeeWizardEmployee = ({
       organizationId={organizationId}
       current="employee"
       next={i18n.employees.wizard_next.employee}
+      alert={<EmployeesLimitAlert className="mb-2" />}
     >
       <NewEmployee organizationId={organizationId} />
     </EmployeeWizardStep>

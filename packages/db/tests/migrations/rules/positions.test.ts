@@ -156,6 +156,24 @@ describe("positions", () => {
     });
   });
 
+  describe("check_positions_employment_immutable", () => {
+    test("rejects moving a position to another employment", async () => {
+      const otherEmploymentId = await createEmployment(
+        db,
+        organizationId,
+        await createEmployee(db, organizationId),
+      );
+
+      const error = await db
+        .update(positions)
+        .set({ employmentId: otherEmploymentId })
+        .where(eq(positions.id, positionId))
+        .catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("employment_id cannot be changed once set");
+    });
+  });
+
   describe("check_positions_editable", () => {
     let payslipId: string;
 

@@ -25,7 +25,28 @@ export const listSubscriptionSummaries = async ({
   const rows = await tx
     .select({
       subscription: subscriptions,
-      plan: { provider: plans.provider, maxMembers: planRules.maxMembers },
+      plan: {
+        provider: plans.provider,
+        maxMembers: planRules.maxMembers,
+        remainingMembers: sql<number>`greatest(
+            coalesce(${planRules.maxMembers}, 0) - (
+              SELECT count(*)
+              FROM core.organization_members m
+              WHERE m.organization_id = ${subscriptions.organizationId}
+            ),
+            0
+          )::integer`,
+        maxEmployees: planRules.maxEmployees,
+        remainingEmployees: sql<number>`greatest(
+            coalesce(${planRules.maxEmployees}, 0) - (
+              SELECT count(*)
+              FROM payroll.employees e
+              WHERE e.organization_id = ${subscriptions.organizationId}
+                AND payroll.is_still_employed(e.id)
+            ),
+            0
+          )::integer`,
+      },
       product: {
         name: sql<Nullable<string>>`coalesce(${externalProducts.name}, ${customProducts.name})`,
       },
@@ -49,13 +70,33 @@ export const listSubscriptionSummaries = async ({
     .limit(limit)
     .offset(offset);
 
-  return rows.map(({ subscription, plan: { provider, maxMembers }, product, status, expiresAt }) =>
-    CompositesSchema.SubscriptionSummariesSchema.SelectSubscriptionSummariesSchema.parse({
+  return rows.map(
+    ({
       subscription,
-      plan: { provider, rules: isNullish(maxMembers) ? null : { maxMembers } },
-      product: isNullish(product.name) ? null : product,
-      organization:
-        status === OrganizationSubscriptionStatus.LOCKED ? { status } : { status, expiresAt },
-    }),
+      plan: { provider, maxMembers, remainingMembers, maxEmployees, remainingEmployees },
+      product,
+      status,
+      expiresAt,
+    }) =>
+      CompositesSchema.SubscriptionSummariesSchema.SelectSubscriptionSummariesSchema.parse({
+        subscription,
+        plan: {
+          provider,
+          // max_members is required in plan_rules for historical reasons, but also because the creator of an
+          // organization is its first member: rules without members would prevent creating one (chicken and egg).
+          // A missing value therefore means the plan has no rules.
+          rules: isNullish(maxMembers)
+            ? null
+            : {
+                members: { max: maxMembers, remaining: remainingMembers },
+                employees: isNullish(maxEmployees)
+                  ? null
+                  : { max: maxEmployees, remaining: remainingEmployees },
+              },
+        },
+        product: isNullish(product.name) ? null : product,
+        organization:
+          status === OrganizationSubscriptionStatus.LOCKED ? { status } : { status, expiresAt },
+      }),
   );
 };

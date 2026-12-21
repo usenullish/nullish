@@ -14,6 +14,16 @@ export enum StatutoryContribution {
 }
 
 /**
+ * The statutory contributions the fund of an organization charges admin costs on: the AHV/IV/EO
+ * only (there are none on the ALV).
+ *
+ * @see AHV/IV Merkblatt 2.08, Beiträge an die Arbeitslosenversicherung, Ziffer 7
+ */
+export const StatutoryAdminCostContribution = {
+  SOCIAL_SECURITY: StatutoryContribution.SOCIAL_SECURITY,
+} as const;
+
+/**
  * The contributions whose rates are set by the contracts of the organization with its fund and
  * insurers.
  *
@@ -28,6 +38,15 @@ export enum OrganizationContribution {
   SICKNESS_INSURANCE = "sickness_insurance", // KTG
   SUPPLEMENTARY_ACCIDENT_INSURANCE = "supplementary_accident_insurance", // UVGZ
 }
+
+/**
+ * The contributions calculated on a salary, whose bases are summed per employment and year. The
+ * individual contributions have none, their amounts are set per person.
+ */
+export const EmploymentAggregateContribution = {
+  ...StatutoryContribution,
+  ...OrganizationContribution,
+} as const;
 
 /**
  * Where each organization contribution takes its base from:
@@ -99,6 +118,15 @@ export enum ContributionPayer {
 }
 
 /**
+ * Who pays an admin cost rate: in Switzerland, only the employer.
+ *
+ * @see AHV/IV Merkblatt 2.01, Lohnbeiträge an die AHV, die IV und die EO, Ziffer 3
+ */
+export const ContributionAdminPayer = {
+  EMPLOYER: ContributionPayer.EMPLOYER,
+} as const;
+
+/**
  * Who pays a contribution row of a payslip: the employee or the employer, never both.
  *
  * ContributionPayer also has "employee and employer", for a rate entered once for both, e.g. the
@@ -109,6 +137,15 @@ export enum PayslipContributionPayer {
   EMPLOYEE = "employee",
   EMPLOYER = "employer",
 }
+
+/**
+ * Who pays the admin costs of a payslip: in Switzerland, only the employer.
+ *
+ * @see AHV/IV Merkblatt 2.01, Lohnbeiträge an die AHV, die IV und die EO, Ziffer 3
+ */
+export const PayslipAdminContributionPayer = {
+  EMPLOYER: PayslipContributionPayer.EMPLOYER,
+} as const;
 
 export enum PayslipContributionType {
   STATUTORY = "statutory",

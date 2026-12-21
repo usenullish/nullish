@@ -23,6 +23,8 @@ import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import { useFormatMonth } from "~/kit/format/date.hooks";
 import { useActionWithNotifyError } from "~/kit/data/form.hooks";
 import { PayrollPath } from "~/navigation";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 type Batch = Api["Batches"]["Client"]["Batch"];
 type DraftPayslipsResponse = Api["BatchesDrafts"]["Client"]["DraftPayslipsResponse"];
@@ -98,7 +100,7 @@ export const GeneratePayslipsWizard = ({
 
   return (
     <GeneratePayslipsStep
-      organizationId={organizationId}
+      closeTo={mode === "add-missing" ? batchTo : payslipsPath({ organizationId })}
       title={
         mode === "add-missing"
           ? i18n.payslips.action.add_missing_payslips
@@ -197,7 +199,11 @@ const GeneratePayslipsSucceeded = ({ batchTo }: { batchTo: string }) => {
         </h2>
       </ViewTransition>
 
-      <Button nativeButton={false} render={<Link to={batchTo} />}>
+      <Button
+        nativeButton={false}
+        render={<Link to={batchTo} />}
+        {...testId(testIds.batches.openGenerated)}
+      >
         {i18n.core.action.open}
       </Button>
     </div>

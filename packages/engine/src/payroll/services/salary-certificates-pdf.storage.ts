@@ -1,7 +1,7 @@
 import { getOrganization } from "@usenullish/nullish-queries";
 import type { DbUserContextArgs } from "@usenullish/nullish-db";
 import { type Result, tryCatch } from "@usenullish/nullish-common";
-import { PdfSalaryCertificatesOutput, StoragePath } from "@usenullish/nullish-schema/jobs";
+import { PdfOutput, StoragePath } from "@usenullish/nullish-schema/jobs";
 import type { Records } from "@usenullish/nullish-schema/records";
 import type { Services } from "@usenullish/nullish-schema/services";
 import type { Storage } from "@usenullish/nullish-storage";
@@ -48,7 +48,7 @@ export class StorageSalaryCertificatesPdfService extends ServiceContext {
         const organization = await getOrganization({ tx, id: this.#organizationId });
 
         // 2. Retrieve the document
-        const extension = output === PdfSalaryCertificatesOutput.Joined ? "pdf" : "tar.gz";
+        const extension = output === PdfOutput.Joined ? "pdf" : "tar.gz";
 
         return await this.#storage.get({
           key: join(StoragePath.SalaryCertificates, organization.id, `${documentId}.${extension}`),

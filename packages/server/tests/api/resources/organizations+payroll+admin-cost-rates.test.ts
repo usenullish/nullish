@@ -76,7 +76,18 @@ describe("organization payroll admin cost rates", () => {
 
   testDelete(item);
 
-  test("refuses a rate overlapping another of the same contribution and payer", async () => {
+  test("refuses a rate paid by the employee", async () => {
+    const response = await context.request({
+      path: childPath(context.organizationId),
+      method: "POST",
+      user: context.owner,
+      body: { ...values(), payer: ContributionPayer.EMPLOYEE },
+    });
+
+    expect(response.status).toBe(400);
+  });
+
+  test("refuses a rate overlapping another of the same contribution", async () => {
     const body = values();
 
     const first = await context.request({

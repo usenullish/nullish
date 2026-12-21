@@ -14,7 +14,7 @@ import { eq } from "drizzle-orm";
 import { assertNonNullish } from "@usenullish/nullish-common";
 import { envDbUrl } from "@usenullish/nullish-env";
 import { CivilStatus, DbSchema, LegalSex, PayslipStatus } from "@usenullish/nullish-schema/db";
-import { DbPayslips } from "../../../src/payroll/records/payslips";
+import { DbCollectionPayslips, DbPayslips } from "../../../src/payroll/records/payslips";
 import { EngineError } from "../../../src/errors";
 import {
   createOrganization,
@@ -132,6 +132,64 @@ describe("payroll/records/payslips", () => {
       const result = await store(TEST_OTHER_USER_ID).find({ pKey: payslipId });
 
       expect(result.status === "success" && result.result).toBeUndefined();
+    });
+  });
+
+  describe("list", () => {
+    const list = ({
+      userId = TEST_USER_ID,
+      foreignKeyId = orgId,
+    }: { userId?: string; foreignKeyId?: string } = {}) =>
+      DbCollectionPayslips.create({ db, userId, foreignKeyId }).list({
+        pagination: { limit: 100, offset: 0 },
+        sort: { field: "createdAt", direction: "asc" },
+      });
+
+    test("returns the payslips of the organization", async () => {
+      const result = await list();
+
+      if (result.status === "error") {
+        throw result.err;
+      }
+
+      expect(result.result.data.map(({ id }) => id)).toContain(payslipId);
+    });
+
+    test("returns none of the payslips of another organization", async () => {
+      const result = await list({ foreignKeyId: await createOrganization(db, TEST_USER_ID) });
+
+      expect(result).toEqual({ status: "success", result: { data: [] } });
+    });
+
+    test("returns nothing to a user outside the organization", async () => {
+      const result = await list({ userId: TEST_OTHER_USER_ID });
+
+      expect(result).toEqual({ status: "success", result: { data: [] } });
+    });
+  });
+
+  describe("insert", () => {
+    test("is not supported", async () => {
+      const result = await DbCollectionPayslips.create({
+        db,
+        userId: TEST_USER_ID,
+        foreignKeyId: orgId,
+      }).insert({
+        values: {
+          batchId: crypto.randomUUID(),
+          employmentId: crypto.randomUUID(),
+          positionId: crypto.randomUUID(),
+          ...march,
+          currency: "CHF",
+        },
+      });
+
+      if (result.status === "success") {
+        expect(true).toBeFalse();
+        return;
+      }
+
+      expect(result.err).toBeInstanceOf(EngineError);
     });
   });
 

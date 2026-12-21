@@ -10,9 +10,19 @@ import {
 import { useLocale } from "~/kit/locale/locale.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import type { Api } from "@usenullish/nullish-schema/server";
-import { isNullish, nonNullish } from "@usenullish/nullish-common";
+import { isNullish, nonNullish, type Nullable } from "@usenullish/nullish-common";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
-export const BatchMonthFields = ({ batch }: { batch?: Api["Batches"]["Client"]["Batch"] }) => {
+export const BatchMonthFields = ({
+  batch,
+  defaultYear,
+  onYearChange,
+}: {
+  batch?: Api["Batches"]["Client"]["Batch"];
+  defaultYear?: Nullable<string>;
+  onYearChange?: (year: Nullable<string>) => void;
+}) => {
   const { i18n } = useI18n();
   const locale = useLocale();
   const monthId = useId();
@@ -34,7 +44,7 @@ export const BatchMonthFields = ({ batch }: { batch?: Api["Batches"]["Client"]["
   ).map((year) => ({ value: `${year}`, label: `${year}` }));
 
   const month = `${isNullish(batch) ? today.getMonth() + 1 : batch.startOn.getUTCMonth() + 1}`;
-  const year = `${isNullish(batch) ? today.getFullYear() : batch.startOn.getUTCFullYear()}`;
+  const year = `${isNullish(batch) ? (defaultYear ?? today.getFullYear()) : batch.startOn.getUTCFullYear()}`;
 
   return (
     <div className="grid grid-cols-2 gap-4">
@@ -47,12 +57,16 @@ export const BatchMonthFields = ({ batch }: { batch?: Api["Batches"]["Client"]["
           disabled={nonNullish(batch)}
           required
         >
-          <SelectTrigger id={monthId} className="w-full">
+          <SelectTrigger id={monthId} className="w-full" {...testId(testIds.batches.month)}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             {months.map(({ value, label }) => (
-              <SelectItem key={value} value={value}>
+              <SelectItem
+                key={value}
+                value={value}
+                {...testId(`${testIds.batches.month}-${value}`)}
+              >
                 {label}
               </SelectItem>
             ))}
@@ -62,7 +76,14 @@ export const BatchMonthFields = ({ batch }: { batch?: Api["Batches"]["Client"]["
 
       <Field>
         <FieldLabel htmlFor={yearId}>{i18n.payslips.label.year}</FieldLabel>
-        <Select items={years} name="year" defaultValue={year} disabled={nonNullish(batch)} required>
+        <Select
+          items={years}
+          name="year"
+          defaultValue={year}
+          onValueChange={onYearChange}
+          disabled={nonNullish(batch)}
+          required
+        >
           <SelectTrigger id={yearId} className="w-full">
             <SelectValue />
           </SelectTrigger>

@@ -3,11 +3,15 @@ title: MCP
 description: Branche ton propre agent IA sur nullish via MCP.
 ---
 
-nullish met ses actions à disposition comme outils MCP, les mêmes que ceux de son assistant intégré. Branche n'importe quel agent ou client compatible MCP, que ce soit Claude, ChatGPT ou le tien, et tiens ta compta depuis là.
+nullish met ses actions à disposition comme outils MCP, les mêmes que ceux de son assistant intégré. Branche n'importe quel agent ou client compatible MCP, que ce soit [Claude Code](/fr/integrations/claude-code/), [Codex](/fr/integrations/codex/), [Grok Build](/fr/integrations/grok-build/) ou le tien, et tiens ta compta depuis là.
 
 - Serveur : `https://api.nullish.ch/mcp`
 - Transport : HTTP streamable
 - Authentification : une clé API, comme bearer token
+
+{% aside type="caution" %}
+Ton agent envoie ce qu'il lit dans nullish à son fournisseur, qui peut le traiter hors de Suisse. Ce sont ses conditions qui s'appliquent, pas les nôtres.
+{% /aside %}
 
 ## Créer une clé API
 

@@ -22,16 +22,16 @@ describe("instance_rules", () => {
   test("allows rules without any maximum", async () => {
     const [rules] = await db.insert(instanceRules).values({}).returning();
 
-    expect(rules).toEqual({ id: 1, maxOrganizations: null, maxMembers: null });
+    expect(rules).toEqual({ id: 1, maxOrganizations: null, maxMembers: null, maxEmployees: null });
   });
 
-  test("allows rules with one organization and one member", async () => {
+  test("allows rules with one organization, one member and one employee", async () => {
     const [rules] = await db
       .insert(instanceRules)
-      .values({ maxOrganizations: 1, maxMembers: 1 })
+      .values({ maxOrganizations: 1, maxMembers: 1, maxEmployees: 1 })
       .returning();
 
-    expect(rules).toEqual({ id: 1, maxOrganizations: 1, maxMembers: 1 });
+    expect(rules).toEqual({ id: 1, maxOrganizations: 1, maxMembers: 1, maxEmployees: 1 });
   });
 
   test("rejects a second row", async () => {
@@ -61,5 +61,14 @@ describe("instance_rules", () => {
       .catch((e: unknown) => e);
 
     expect(causeMessage(error)).toContain("instance_rules_max_members_positive");
+  });
+
+  test.each([0, -1])("rejects rules with %d employees", async (maxEmployees) => {
+    const error = await db
+      .insert(instanceRules)
+      .values({ maxEmployees })
+      .catch((e: unknown) => e);
+
+    expect(causeMessage(error)).toContain("instance_rules_max_employees_positive");
   });
 });

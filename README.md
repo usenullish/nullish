@@ -15,7 +15,7 @@
 
 ## ⭐️ Description
 
-[nullish](https://nullish.ch) is an accounting app for Switzerland, with all the boring stuff, like invoices, QR-bills, bank reconciliation, VAT and year-end closing, plus an assistant you can talk to.
+[nullish](https://nullish.ch) is an accounting app for Switzerland, with all the boring stuff, like invoices, QR-bills, bank reconciliation, VAT, payroll and year-end closing, plus an assistant you can talk to.
 
 It is open source and self-hostable.
 
@@ -27,6 +27,7 @@ It is open source and self-hostable.
 - 🧾 Billing [[Docs](https://nullish.ch/en/billing/)]
 - 🏦 Banking [[Docs](https://nullish.ch/en/banking/)]
 - 📒 Accounting [[Docs](https://nullish.ch/en/accounting/)]
+- 💸 Payroll [[Docs](https://nullish.ch/en/payroll/)]
 - 📦 Migration [[Docs](https://nullish.ch/en/migration/)]
 - 🔌 REST API [[Docs](https://nullish.ch/en/developers/api/)]
 - 🤖 MCP [[Docs](https://nullish.ch/en/developers/mcp/)]

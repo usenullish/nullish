@@ -50,9 +50,8 @@ const contribution = (column: SQLWrapper) => castText<Nullable<string>>(column).
 const noContribution = () => castText<Nullable<string>>(sql`NULL`).as("contribution");
 
 const payer = (column: SQLWrapper) =>
-  sql<Nullable<PayslipContributionPayer>>`${column}`.as("payer");
-const noPayer = () =>
-  sql<Nullable<PayslipContributionPayer>>`NULL::payroll.payslip_contribution_payer`.as("payer");
+  castText<Nullable<PayslipContributionPayer>>(column).as("payer");
+const noPayer = () => castText<Nullable<PayslipContributionPayer>>(sql`NULL`).as("payer");
 
 const linesSelect = (qb: QueryBuilder) =>
   qb

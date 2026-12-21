@@ -81,8 +81,6 @@ describe("check_employments_organization", () => {
       .where(eq(employments.id, employmentId))
       .catch((e: unknown) => e);
 
-    expect(causeMessage(error)).toContain(
-      "organization_id must match the parent payroll.employees",
-    );
+    expect(causeMessage(error)).toContain("employee_id cannot be changed once set");
   });
 });

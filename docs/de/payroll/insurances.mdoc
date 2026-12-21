@@ -1,0 +1,134 @@
+---
+title: Versicherungen und Beiträge
+description: Wie nullish die Beiträge an AHV, ALV, FAK, Unfallversicherung, Krankentaggeld und Pensionskasse berechnet, inklusive Befreiungen.
+head:
+  - tag: title
+    content: "Beiträge an AHV, ALV, BVG, UVG und KTG | nullish"
+---
+
+## Einführung
+
+Wenn du in der Schweiz einen Lohn bezahlst, geht ein Teil davon an Versicherungen: für die Pensionierung, für Unfälle, Krankheit oder Arbeitslosigkeit.
+
+Diese Zahlungen heissen Beiträge. Einige Versicherungen führt der Staat, mit den gleichen Sätzen für alle. Andere sind Verträge, die du mit einer Versicherung oder einer Pensionskasse abschliesst, und ihre Sätze sind unterschiedlich. Je nach Versicherung bezahlt sie der Arbeitnehmer, du als Arbeitgeber oder beide.
+
+| Versicherung             | Abkürzung | Wofür                                                                                     |
+| ------------------------ | --------- | ----------------------------------------------------------------------------------------- |
+| Sozialversicherungen     | AHV/IV/EO | Alters- und Invalidenrenten, Einkommen während Militärdienst oder Mutter- und Vaterschaft |
+| Arbeitslosenversicherung | ALV       | Einkommen für Menschen, die ihre Stelle verlieren                                         |
+| Familienzulagen          | FAK       | Kinder- und Ausbildungszulagen für Eltern                                                 |
+| Berufsunfall             | BU        | Unfälle bei der Arbeit                                                                    |
+| Nichtberufsunfall        | NBU       | Unfälle in der Freizeit                                                                   |
+| UVG-Zusatzversicherung   | UVGZ      | Was die beiden oben nicht decken, z. B. einen Teil eines hohen Lohns                      |
+| Krankentaggeld           | KTG       | Den Lohn, wenn jemand länger krank ist                                                    |
+| Berufliche Vorsorge      | BVG       | Eine zweite Rente neben der AHV, bei einer Pensionskasse                                  |
+
+Deshalb richtest du zwei Dinge ein, bevor du Löhne bezahlen kannst:
+
+- **Die Sätze**, unter **Einstellungen → Löhne → Beiträge**.
+- **Wer wofür versichert ist**, unter **Löhne → Versicherungen**.
+
+## Die Sätze
+
+Einige Sätze sind am Anfang schon da, die anderen erfasst du selbst.
+
+### Gesetzlich festgelegt
+
+Diese Sätze richtet nullish für dich ein:
+
+| Beitrag   | Arbeitnehmer | Arbeitgeber | Auf                               |
+| --------- | ------------ | ----------- | --------------------------------- |
+| AHV/IV/EO | 5,3 %        | 5,3 %       | Dem ganzen Lohn                   |
+| ALV       | 1,1 %        | 1,1 %       | Dem Lohn bis CHF 148'200 pro Jahr |
+
+Sie beginnen am 1. Januar nach dem 17. Geburtstag. Die ALV endet mit dem Monat, in dem jemand das Rentenalter erreicht: 65 für Männer, für Frauen je nach Jahrgang zwischen 64 und 65.
+
+{% aside %}
+Jemand schuldet sie in der Schweiz nicht, z. B. weil die Person im Ausland versichert ist? Kreuz **Von den gesetzlichen Beiträgen befreit** an, wenn du die Anstellung erfasst. Sobald es Lohnabrechnungen gibt, lässt sich das nicht mehr ändern.
+{% /aside %}
+
+### Deine eigenen Versicherungen
+
+Die Sätze für FAK, BU, NBU, KTG und UVGZ gibst du ein.
+
+Unter **Erweitert** kann ein Satz zusätzlich haben:
+
+- **Gilt für**: Frauen oder Männer, falls deine Versicherung verschiedene Sätze hat.
+- **Min. Jahreslohn** und **Max. Jahreslohn**: Nur der Lohn dazwischen zählt, z. B. von 148'200 bis 300'000 für eine Zusatzversicherung.
+- **Code**: um zwei Verträge derselben Versicherung zu unterscheiden.
+
+### Ein neuer Satz
+
+Ab Januar gilt ein neuer Satz? Beende den aktuellen am 31. Dezember und erfasse den neuen ab dem 1. Januar. Ein Satz, der schon auf Lohnabrechnungen steht, lässt sich nicht ändern. Die Mitarbeitenden bleiben versichert, du musst nichts neu ankreuzen.
+
+## Wer wofür versichert ist
+
+Ein Satz gilt nur für die Mitarbeitenden, die du auswählst. AHV und ALV werden automatisch abgezogen, bei den anderen ist am Anfang niemand versichert.
+
+Geh zu **Löhne → Versicherungen**: Dort gibt es eine Zeile pro Person und eine Spalte pro Versicherung. Kreuz an, was für wen gilt, und wähle **Speichern**. Für mehrere Personen auf einmal wählst du sie aus und dann **Versichern in…** oder **Entfernen aus…**.
+
+{% aside type="tip" %}
+Jemand arbeitet weniger als 8 Stunden pro Woche für dich? Dann ist die Person nur gegen Berufsunfälle versichert: Kreuz BU an und lass NBU leer.
+{% /aside %}
+
+### Pensionskasse (BVG)
+
+Deine Pensionskasse berechnet den Beitrag jeder Person und teilt dir den Betrag mit. Erfasse ihn in der Spalte BVG, **Pro Monat** oder **Pro Jahr**.
+
+Bezahlen beide Seiten gleich viel, reicht ein Betrag: Mit **Arbeitnehmer und Arbeitgeber** bezahlen ihn beide je einmal. Sonst erfasst du für jede Seite einen eigenen.
+
+## Wie der Lohn gezählt wird
+
+### Monate haben 30 Tage
+
+Jeder Monat zählt 30 Tage. Wer am 15. März mit einem Lohn von 6'000 anfängt, bekommt 16 Tage bezahlt: 6'000 × 16 / 30 = 3'200. Dasselbe gilt für eine Lohnerhöhung mitten im Monat.
+
+### Maxima gelten über das ganze Jahr
+
+Das Jahresmaximum wird nicht in zwölf einzelne Monate zerlegt. nullish vergleicht den Lohn seit Januar mit dem Maximum bis zu diesem Tag.
+
+Ein Beispiel: Jemand verdient 10'000 pro Monat und erhält im Juni einen Bonus von 14'000. Dieser Monat allein liegt weit über einem Zwölftel des Maximums, also 12'350. Seit Januar sind es aber 74'000, und das Maximum bis Ende Juni beträgt 74'100. Die ALV wird deshalb auf dem ganzen Bonus berechnet.
+
+Fängt jemand während des Jahres an, zählt das Maximum ab dem ersten Tag.
+
+### Beträge werden auf 5 Rappen gerundet
+
+Jede Zeile und jeder Beitrag einer Lohnabrechnung wird auf 5 Rappen gerundet. Lohnabrechnungen in Fremdwährung werden auf den Cent gerundet.
+
+## Geringfügige Löhne
+
+Bis CHF 2'500 pro Jahr beim gleichen Arbeitgeber sind AHV und ALV nur geschuldet, wenn die angestellte Person es verlangt. nullish zieht deshalb nichts ab, solange der Lohn seit Januar darunter liegt. Die Lohnabrechnung, die den Betrag überschreitet, holt die früheren Monate nach, denn dann ist der ganze Lohn beitragspflichtig.
+
+Bei manchen gelten die Beiträge ab dem ersten Franken:
+
+- wer es verlangt hat;
+- wer in Kunst, Kultur oder Medien arbeitet, z. B. für eine Tanz- oder Theatergruppe, ein Orchester, ein Radio, ein Museum oder ein Designstudio. Dort schreibt es das Gesetz vor.
+
+Öffne für sie den Tab **Befreiungen** und wähle **Auf eine Befreiung verzichten → Geringfügiger Lohn**, vor der ersten Lohnabrechnung des Jahres.
+
+## Arbeiten nach der Pensionierung
+
+Ab dem Monat nach dem Rentenalter sind die ersten CHF 1'400 pro Monat, also CHF 16'800 pro Jahr, AHV-frei. nullish zieht sie für jeden Monat ab, in dem die Person angestellt ist, auch für Monate ohne Lohn.
+
+Wer will, kann auf dem ganzen Lohn Beiträge bezahlen, z. B. um die eigene Rente zu verbessern. Wähle dafür im Tab **Befreiungen** **Auf eine Befreiung verzichten → Rentnerfreibetrag**, vor der ersten Lohnabrechnung des Jahres.
+
+## Worauf die Beiträge berechnet werden
+
+Nicht alles, was du jemandem bezahlst, zählt für jede Versicherung: Vergütete Spesen zum Beispiel zählen für keine. Das bestimmt die [Lohnart](/de/payroll/wage-types/).
+
+| Beitrag          | Berechnet auf                                                                           |
+| ---------------- | --------------------------------------------------------------------------------------- |
+| AHV/IV/EO        | Dem ganzen Lohn                                                                         |
+| ALV              | Dem Lohn bis zu einem Maximum                                                           |
+| FAK              | Dem AHV-pflichtigen Lohn                                                                |
+| BU, NBU und UVGZ | Den Lohnarten, die für die Unfallversicherung zählen                                    |
+| KTG              | Den Lohnarten, die für das Krankentaggeld zählen                                        |
+| BVG              | Einem Betrag, den deine Pensionskasse festlegt, geteilt durch 12, wenn er pro Jahr gilt |
+
+Die Verwaltungskosten deiner Ausgleichskasse werden auf dem AHV-pflichtigen Lohn berechnet. Gibt deine Kasse sie als Anteil der Beiträge an, rechne sie um, bevor du den Satz eingibst: 3 % von 10,6 % ergeben einen Satz von 0,318 %.
+
+In ein paar seltenen Fällen [korrigierst du den Entwurf](/de/payroll/payslips/#einen-entwurf-korrigieren) selbst:
+
+- **BVG**: Es wird immer der ganze Monat verrechnet, auch wenn jemand während des Monats kommt oder geht oder in diesem Monat keinen Lohn hat. Verrechnet deine Pensionskasse weniger, ändere den Betrag.
+- **AHV, wenn jemand nach der Pensionierung arbeitet und in den letzten Monaten des Jahres keinen Lohn hat**: CHF 1'400 pro Monat sind AHV-frei, auch in den Monaten ohne Lohn. Senk die AHV-Basis auf der letzten Lohnabrechnung, um diese Monate zu berücksichtigen.
+- **ALV, wenn jemand mit einem geringfügigen Lohn geht und im gleichen Jahr zurückkommt**: Verdient die Person insgesamt mehr als CHF 2'500, zähl den Lohn der ersten Anstellung zur ALV-Basis dazu.

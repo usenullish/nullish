@@ -7,6 +7,8 @@ import { PayslipPaymentFields } from "~/components/payroll/payslips/pay/payslip-
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const PayPayslipForm = ({
   payslipSummary: { payslip, employee, aggregates },
@@ -41,7 +43,7 @@ export const PayPayslipForm = ({
         <CurrencyFields defaultCurrency={payslip.currency} />
 
         <Field>
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" disabled={pending} {...testId(testIds.payslips.submitPay)}>
             {pending ? i18n.payslips.state.paying : i18n.payslips.action.pay}
           </Button>
         </Field>

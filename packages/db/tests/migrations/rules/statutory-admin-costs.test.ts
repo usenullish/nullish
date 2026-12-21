@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
 import { SQL as BunSQL } from "bun";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { envDbUrl } from "@usenullish/nullish-env";
 import { assertNonNullish } from "@usenullish/nullish-common";
@@ -8,7 +8,7 @@ import {
   ContributionPayer,
   PayslipContributionPayer,
   PayslipStatus,
-  StatutoryContribution,
+  StatutoryAdminCostContribution,
 } from "@usenullish/nullish-schema/db";
 import {
   causeMessage,
@@ -35,7 +35,7 @@ describe("statutory admin costs", () => {
       .insert(statutoryAdminCostRates)
       .values({
         organizationId,
-        contribution: StatutoryContribution.SOCIAL_SECURITY,
+        contribution: StatutoryAdminCostContribution.SOCIAL_SECURITY,
         startOn: new Date("2026-01-01"),
         payer: ContributionPayer.EMPLOYER,
         rate: 2.55,
@@ -78,6 +78,9 @@ describe("statutory admin costs", () => {
       .returning()
       .catch((e: unknown) => e);
 
+  const issue = (payslipId: string) =>
+    db.update(payslips).set({ status: PayslipStatus.ISSUED }).where(eq(payslips.id, payslipId));
+
   beforeAll(async () => {
     await resetDb(db);
     await seedUsers(db);
@@ -109,32 +112,6 @@ describe("statutory admin costs", () => {
       );
     });
 
-    test("accepts a rate of the employee and one of the employer", async () => {
-      await insertRate({});
-
-      const [row] = await insertRate({ payer: ContributionPayer.EMPLOYEE });
-
-      expect(row?.payer).toBe(ContributionPayer.EMPLOYEE);
-    });
-
-    test("rejects a rate of the employee and the employer while a rate of the employer runs", async () => {
-      await insertRate({});
-
-      expect(
-        causeMessage(await errorOf({ payer: ContributionPayer.EMPLOYEE_AND_EMPLOYER })),
-      ).toContain("statutory_admin_cost_rates_no_overlap");
-    });
-
-    test("accepts a rate of another contribution at the same time", async () => {
-      await insertRate({});
-
-      const [row] = await insertRate({
-        contribution: StatutoryContribution.UNEMPLOYMENT_INSURANCE,
-      });
-
-      expect(row?.contribution).toBe(StatutoryContribution.UNEMPLOYMENT_INSURANCE);
-    });
-
     test("accepts the same rate in another organization", async () => {
       await insertRate({});
       const otherOrganizationId = await createOrganization(db);
@@ -151,6 +128,60 @@ describe("statutory admin costs", () => {
 
       expect(Number(row?.rate)).toBe(2.4);
     });
+  });
+
+  test("rejects a rate on the unemployment insurance", async () => {
+    const error = await db
+      .insert(statutoryAdminCostRates)
+      .values({
+        organizationId,
+        contribution: sql`'unemployment_insurance'`,
+        startOn: new Date("2026-01-01"),
+        payer: ContributionPayer.EMPLOYER,
+        rate: 2.55,
+      })
+      .catch((e: unknown) => e);
+
+    expect(causeMessage(error)).toContain(
+      "invalid input value for enum payroll.statutory_admin_cost_contribution",
+    );
+  });
+
+  test("rejects a rate paid by the employee", async () => {
+    const error = await db
+      .insert(statutoryAdminCostRates)
+      .values({
+        organizationId,
+        contribution: StatutoryAdminCostContribution.SOCIAL_SECURITY,
+        startOn: new Date("2026-01-01"),
+        payer: sql`'employee'`,
+        rate: 2.55,
+      })
+      .catch((e: unknown) => e);
+
+    expect(causeMessage(error)).toContain(
+      "invalid input value for enum payroll.contribution_admin_payer",
+    );
+  });
+
+  test("rejects admin costs of a payslip paid by the employee", async () => {
+    const statutoryAdminCostRateId = await insertRateId();
+    const payslipId = await createPayslip(db, organizationId, employmentId);
+
+    const error = await db
+      .insert(payslipStatutoryAdminCosts)
+      .values({
+        organizationId,
+        payslipId,
+        statutoryAdminCostRateId,
+        payer: sql`'employee'`,
+        base: 100000n,
+      })
+      .catch((e: unknown) => e);
+
+    expect(causeMessage(error)).toContain(
+      "invalid input value for enum payroll.payslip_admin_contribution_payer",
+    );
   });
 
   describe("checks", () => {
@@ -182,28 +213,95 @@ describe("statutory admin costs", () => {
     });
   });
 
-  describe("check_statutory_admin_cost_rates_no_draft_payslip", () => {
-    test("rejects changing a rate used by a draft payslip", async () => {
+  describe("check_statutory_admin_cost_rates_no_payslip", () => {
+    const updateDates = ({
+      id,
+      ...dates
+    }: { id: string } & Partial<
+      Pick<typeof statutoryAdminCostRates.$inferInsert, "startOn" | "endOn">
+    >) =>
+      db
+        .update(statutoryAdminCostRates)
+        .set(dates)
+        .where(eq(statutoryAdminCostRates.id, id))
+        .returning()
+        .catch((e: unknown) => e);
+
+    const insertUsedRateId = async () => {
       const statutoryAdminCostRateId = await insertRateId();
       const payslipId = await createPayslip(db, organizationId, employmentId);
       await insertAdminCosts({ payslipId, statutoryAdminCostRateId });
+      return { statutoryAdminCostRateId, payslipId };
+    };
+
+    test("rejects changing a rate used by a draft payslip", async () => {
+      const { statutoryAdminCostRateId } = await insertUsedRateId();
 
       expect(causeMessage(await updateRate({ id: statutoryAdminCostRateId, rate: 3 }))).toContain(
-        "cannot be changed while draft payslips use it",
+        "cannot be changed while payslips use it",
       );
     });
 
-    test("accepts changing a rate used by no draft payslip", async () => {
-      const statutoryAdminCostRateId = await insertRateId();
-      const payslipId = await createPayslip(db, organizationId, employmentId);
-      await insertAdminCosts({ payslipId, statutoryAdminCostRateId });
-      await db
-        .update(payslips)
-        .set({ status: PayslipStatus.ISSUED })
-        .where(eq(payslips.id, payslipId));
+    test("rejects changing a rate used by an issued payslip", async () => {
+      const { statutoryAdminCostRateId, payslipId } = await insertUsedRateId();
+      await issue(payslipId);
 
-      expect(await updateRate({ id: statutoryAdminCostRateId, rate: 3 })).toMatchObject([
-        { rate: 3 },
+      expect(causeMessage(await updateRate({ id: statutoryAdminCostRateId, rate: 3 }))).toContain(
+        "cannot be changed while payslips use it",
+      );
+    });
+
+    test("accepts changing a rate used by no payslip", async () => {
+      const id = await insertRateId();
+
+      expect(await updateRate({ id, rate: 3 })).toMatchObject([{ rate: 3 }]);
+    });
+
+    test("rejects an end before the last day of a draft payslip", async () => {
+      const { statutoryAdminCostRateId } = await insertUsedRateId();
+
+      expect(
+        causeMessage(
+          await updateDates({ id: statutoryAdminCostRateId, endOn: new Date("2026-01-30") }),
+        ),
+      ).toContain("must cover the payslips which use it");
+    });
+
+    test("rejects an end before the last day of an issued payslip", async () => {
+      const { statutoryAdminCostRateId, payslipId } = await insertUsedRateId();
+      await issue(payslipId);
+
+      expect(
+        causeMessage(
+          await updateDates({ id: statutoryAdminCostRateId, endOn: new Date("2026-01-30") }),
+        ),
+      ).toContain("must cover the payslips which use it");
+    });
+
+    test("rejects a start after the last day of a payslip", async () => {
+      const { statutoryAdminCostRateId } = await insertUsedRateId();
+
+      expect(
+        causeMessage(
+          await updateDates({ id: statutoryAdminCostRateId, startOn: new Date("2026-02-01") }),
+        ),
+      ).toContain("must cover the payslips which use it");
+    });
+
+    test("accepts an end on the last day of a payslip", async () => {
+      const { statutoryAdminCostRateId } = await insertUsedRateId();
+
+      expect(
+        await updateDates({ id: statutoryAdminCostRateId, endOn: new Date("2026-01-31") }),
+      ).toMatchObject([{ endOn: new Date("2026-01-31") }]);
+    });
+
+    test("accepts any dates for a rate used by no payslip", async () => {
+      const id = await insertRateId();
+      await createPayslip(db, organizationId, employmentId);
+
+      expect(await updateDates({ id, endOn: new Date("2026-01-15") })).toMatchObject([
+        { endOn: new Date("2026-01-15") },
       ]);
     });
   });
@@ -222,6 +320,38 @@ describe("statutory admin costs", () => {
 
       expect(causeMessage(error)).toContain(
         "organization_id must match the parent payroll.payslips",
+      );
+    });
+
+    test("rejects admin costs at a rate of another organization", async () => {
+      const payslipId = await createPayslip(db, organizationId, employmentId);
+      const otherOrganizationId = await createOrganization(db);
+      const statutoryAdminCostRateId = await insertRateId({ organizationId: otherOrganizationId });
+
+      const error = await insertAdminCosts({ payslipId, statutoryAdminCostRateId }).catch(
+        (e: unknown) => e,
+      );
+
+      expect(causeMessage(error)).toContain(
+        "organization_id must match the payroll.statutory_admin_cost_rates",
+      );
+    });
+  });
+
+  describe("check_payslip_currency_no_rows", () => {
+    test("rejects changing the currency of a draft that has admin costs", async () => {
+      const statutoryAdminCostRateId = await insertRateId();
+      const payslipId = await createPayslip(db, organizationId, employmentId);
+      await insertAdminCosts({ payslipId, statutoryAdminCostRateId });
+
+      const error = await db
+        .update(payslips)
+        .set({ currency: "EUR", exchangeRate: 0.93 })
+        .where(eq(payslips.id, payslipId))
+        .catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain(
+        "cannot be changed once it has lines, contributions or admin costs",
       );
     });
   });
@@ -258,9 +388,6 @@ describe("statutory admin costs", () => {
   });
 
   describe("check_payslip_row_editable", () => {
-    const issue = (payslipId: string) =>
-      db.update(payslips).set({ status: PayslipStatus.ISSUED }).where(eq(payslips.id, payslipId));
-
     test("rejects admin costs on an issued payslip", async () => {
       const statutoryAdminCostRateId = await insertRateId();
       const payslipId = await createPayslip(db, organizationId, employmentId);

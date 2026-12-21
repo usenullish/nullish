@@ -58,6 +58,39 @@ describe("batches", () => {
       .returning()
       .catch((e: unknown) => e);
 
+  describe("check_organization_immutable", () => {
+    test("rejects changing organization_id once set", async () => {
+      const otherOrganizationId = await createOrganization(db);
+
+      const error = await db
+        .update(batches)
+        .set({ organizationId: otherOrganizationId })
+        .where(eq(batches.id, batchId))
+        .catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("organization_id cannot be changed once set");
+    });
+  });
+
+  describe("check_new_batch_is_draft", () => {
+    test.each([BatchStatus.ISSUED, BatchStatus.PAID])(
+      "rejects a batch created as %s",
+      async (status) => {
+        const error = await db
+          .insert(batches)
+          .values({
+            organizationId,
+            startOn: new Date("2026-02-01"),
+            endOn: new Date("2026-02-28"),
+            status,
+          })
+          .catch((e: unknown) => e);
+
+        expect(causeMessage(error)).toContain("New batches must be created with status draft");
+      },
+    );
+  });
+
   describe("check_batches_dates", () => {
     const moveToFebruary = () =>
       db

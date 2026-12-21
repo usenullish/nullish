@@ -1,7 +1,7 @@
 import { createInsertSchema, createSelectSchema, createUpdateSchema } from "drizzle-orm/zod";
 import * as z from "zod";
 import { StatutoryAdminCostRatesSchema } from "../../../db/schemas/payroll/statutory-admin-cost-rates";
-import { ContributionPayer, StatutoryContribution } from "../../../db";
+import { ContributionAdminPayer, StatutoryAdminCostContribution } from "../../../db";
 import {
   INSERT_OMIT_FIELDS,
   ORGANIZATION_ID_OMIT_FIELD,
@@ -11,8 +11,8 @@ import {
 
 // Drizzle does not correctly infer the enum
 const refineStatutoryAdminCostRatesEnums = {
-  contribution: z.enum(StatutoryContribution),
-  payer: z.enum(ContributionPayer),
+  contribution: z.enum(StatutoryAdminCostContribution),
+  payer: z.enum(ContributionAdminPayer),
 };
 
 export const SelectStatutoryAdminCostRatesSchema = createSelectSchema(

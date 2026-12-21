@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { assertNonNullish } from "@usenullish/nullish-common";
 import { ApiSchema } from "@usenullish/nullish-schema/server";
 import { BatchStatus, DbSchema } from "@usenullish/nullish-schema/db";
+import { eq } from "drizzle-orm";
 import { OrganizationBatchSummariesHandlers } from "../../../src/api/resources/_organizations+payroll+batch-summaries";
 import { ResourceTest } from "./_test-utils";
 
@@ -22,20 +23,13 @@ describe("organization payroll batch summaries", () => {
 
   const { GetBatchSummariesResponseSchema: schema } = ApiSchema.BatchSummaries;
 
-  const createBatch = async ({
-    month,
-    status = BatchStatus.DRAFT,
-  }: {
-    month: { startOn: string; endOn: string };
-    status?: BatchStatus;
-  }): Promise<string> => {
+  const createBatch = async (month: { startOn: string; endOn: string }): Promise<string> => {
     const [row] = await context.db
       .insert(batches)
       .values({
         organizationId: context.organizationId,
         startOn: new Date(month.startOn),
         endOn: new Date(month.endOn),
-        status,
       })
       .returning();
     assertNonNullish(row);
@@ -43,11 +37,12 @@ describe("organization payroll batch summaries", () => {
   };
 
   const seed = async (): Promise<{ draftId: string; issuedId: string }> => {
-    const issuedId = await createBatch({
-      month: { startOn: "2026-02-01", endOn: "2026-02-28" },
-      status: BatchStatus.ISSUED,
-    });
-    const draftId = await createBatch({ month: { startOn: "2026-03-01", endOn: "2026-03-31" } });
+    const issuedId = await createBatch({ startOn: "2026-02-01", endOn: "2026-02-28" });
+    await context.db
+      .update(batches)
+      .set({ status: BatchStatus.ISSUED })
+      .where(eq(batches.id, issuedId));
+    const draftId = await createBatch({ startOn: "2026-03-01", endOn: "2026-03-31" });
 
     return { draftId, issuedId };
   };
@@ -107,6 +102,13 @@ describe("organization payroll batch summaries", () => {
     expect(await listIds(`${LIST_QUERY}&status=issued`)).toEqual([issuedId]);
   });
 
+  test("filters the batches of a year", async () => {
+    const { draftId, issuedId } = await seed();
+
+    expect(await listIds(`${LIST_QUERY}&year=2026`)).toEqual([issuedId, draftId]);
+    expect(await listIds(`${LIST_QUERY}&year=2025`)).toEqual([]);
+  });
+
   test("lists nothing for an organization without batches", async () => {
     expect(await listIds(LIST_QUERY)).toEqual([]);
   });
@@ -131,6 +133,18 @@ describe("organization payroll batch summaries", () => {
       path: path({
         organizationId: context.organizationId,
         query: `${LIST_QUERY}&status=unknown`,
+      }),
+      user: context.owner,
+    });
+
+    expect(response.status).toBe(400);
+  });
+
+  test("answers 400 for an invalid year", async () => {
+    const response = await context.request({
+      path: path({
+        organizationId: context.organizationId,
+        query: `${LIST_QUERY}&year=unknown`,
       }),
       user: context.owner,
     });

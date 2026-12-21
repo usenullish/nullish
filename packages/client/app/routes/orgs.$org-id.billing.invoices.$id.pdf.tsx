@@ -1,6 +1,5 @@
 import type { Route } from "./+types/orgs.$org-id.billing.invoices.$id.pdf";
-import { DocumentTemplatesServer } from "~/context/server/document-templates.server";
-import { TemplateContentsServer } from "~/context/server/document-templates+contents.server";
+import { loadPdfTemplates } from "~/context/loaders/pdf-templates.loader.server";
 import { BankRelationsServer } from "~/context/server/bank-relations.server";
 import { PdfInvoice } from "~/components/billing/invoices/generate/pdf-invoice";
 import { useInvoice } from "~/context/contexts/invoice.context";
@@ -14,20 +13,15 @@ export const handle: BreadcrumbHandle = {
   breadcrumb: {
     back: ({ organizationId, params }) =>
       BillingPath.create({ organizationId }).to({ path: `/invoices/${params.id ?? ""}` }),
-    label: ({ i18n }) => i18n.invoices.label.pdf,
+    label: ({ i18n }) => i18n.invoices.action.print,
   },
 };
 
 export const loader = async (args: Route.LoaderArgs) => {
-  const [templates, bankRelations] = await Promise.all([
-    DocumentTemplatesServer.create().listAllDocumentTemplates(args),
+  const [{ templates, contents }, bankRelations] = await Promise.all([
+    loadPdfTemplates(args),
     BankRelationsServer.create().listAllBankRelations(args),
   ]);
-
-  const contents = await TemplateContentsServer.create().listAllContents({
-    args,
-    templateIds: (templates?.data ?? []).map(({ id }) => id),
-  });
 
   return { templates, contents, bankRelations };
 };

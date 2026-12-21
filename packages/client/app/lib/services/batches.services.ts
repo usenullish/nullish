@@ -150,6 +150,32 @@ export class BatchesService extends Service {
     });
   };
 
+  generatePdf = async ({
+    batchId,
+    values: body,
+  }: {
+    values: Api["BatchesPdf"]["Client"]["GeneratePdfPayslipsBody"];
+  } & ApiBatchesWritableArgs): Promise<
+    Result<Api["BatchesPdf"]["Client"]["PdfPayslipsResponse"]>
+  > => {
+    return await tryCatch(async () => {
+      return await ApiBatches.create().generatePdf({ batchId, body });
+    });
+  };
+
+  getPdfJobState = async ({
+    batchId,
+    jobId,
+  }: {
+    jobId: Api["BatchesPdf"]["Client"]["PdfPayslipsResponse"]["jobId"];
+  } & ApiBatchesWritableArgs): Promise<
+    Result<Api["BatchesPdf"]["Client"]["PdfPayslipsJobStateResponse"]>
+  > => {
+    return await tryCatch(async () => {
+      return await ApiBatches.create().getPdfJobState({ batchId, jobId });
+    });
+  };
+
   delete = async ({ batchId }: ApiBatchesWritableArgs): Promise<Result<void>> => {
     return await tryCatch(async () => {
       await ApiBatches.create().delete({ batchId });

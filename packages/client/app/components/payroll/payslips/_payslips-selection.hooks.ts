@@ -5,10 +5,10 @@ type PayslipSummary = Api["PayslipSummaries"]["Client"]["PayslipSummary"];
 
 export const usePayslipsSelection = ({
   payslipSummaries,
-  status,
+  statuses,
 }: {
   payslipSummaries: PayslipSummary[];
-  status: PayslipSummary["payslip"]["status"];
+  statuses: PayslipSummary["payslip"]["status"][];
 }) => {
   const [selection, setSelection] = useState<
     ReadonlyMap<PayslipSummary["payslip"]["id"], PayslipSummary>
@@ -34,7 +34,7 @@ export const usePayslipsSelection = ({
       setSelection((current) => {
         const next = new Map(current);
         payslipSummaries
-          .filter(({ payslip }) => payslip.status === status)
+          .filter(({ payslip }) => statuses.includes(payslip.status))
           .forEach((summary) =>
             checked ? next.set(summary.payslip.id, summary) : next.delete(summary.payslip.id),
           );

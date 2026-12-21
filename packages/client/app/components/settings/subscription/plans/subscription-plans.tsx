@@ -176,7 +176,9 @@ export const SubscriptionPlans = ({
       </div>
 
       {plans.length > 0 && (
-        <p className="mt-2 text-xs text-muted-foreground">{i18n.subscription.text.vat_excluded}</p>
+        <p className="mt-2 text-xs text-muted-foreground">
+          {i18n.subscription.text.vat_excluded} {i18n.subscription.text.payroll_not_certified}
+        </p>
       )}
     </div>
   );

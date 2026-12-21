@@ -52,8 +52,13 @@ export const instanceRulesUpdate = async (_args?: string[]) => {
       current: rules?.maxMembers ?? null,
     });
 
+    const maxEmployees = await promptMaximum({
+      message: "How many employees can the instance have? Leave empty for unlimited.",
+      current: rules?.maxEmployees ?? null,
+    });
+
     const result = await InstanceRulesService.create({ db: dbContext.connection }).upsert({
-      rules: { maxOrganizations, maxMembers },
+      rules: { maxOrganizations, maxMembers, maxEmployees },
     });
 
     if (result.status === "error") {

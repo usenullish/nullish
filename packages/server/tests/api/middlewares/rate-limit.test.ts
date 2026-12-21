@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { Hono } from "hono";
 import { ErrorCode } from "@usenullish/nullish-schema/server";
 import type { ApiEnv } from "../../../src/api/types/api";
@@ -119,5 +119,25 @@ describe("userRateLimitMiddleware", () => {
     const responses = await requestTimes({ app, times: LIMIT + 1 });
 
     expect(responses.map(({ status }) => status)).toEqual([200, 200, 200]);
+  });
+
+  describe("in development", () => {
+    const nodeEnv = process.env.NODE_ENV;
+
+    beforeEach(() => {
+      process.env.NODE_ENV = "development";
+    });
+
+    afterEach(() => {
+      process.env.NODE_ENV = nodeEnv;
+    });
+
+    test("does not limit the requests of a user", async () => {
+      const app = createApp();
+
+      const responses = await requestTimes({ app, userId: TEST_USER_ID, times: LIMIT + 1 });
+
+      expect(responses.map(({ status }) => status)).toEqual([200, 200, 200]);
+    });
   });
 });

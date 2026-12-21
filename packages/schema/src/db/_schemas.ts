@@ -37,6 +37,7 @@ import * as PayslipsSchema from "./schemas/payroll/payslips";
 import * as BatchJournalSchema from "./schemas/payroll/batch-journal";
 import * as PayslipJournalSchema from "./schemas/payroll/payslip-journal";
 import * as PayslipAggregatesSchema from "./schemas/payroll/payslip-aggregates";
+import * as EmploymentAggregatesSchema from "./schemas/payroll/employment-aggregates";
 import * as VatSchema from "./schemas/core/vat";
 import * as AccountingSchema from "./schemas/core/accounting";
 import * as BankSchema from "./schemas/core/bank";
@@ -122,6 +123,7 @@ const DbSchema = {
     BatchJournal: BatchJournalSchema,
     PayslipJournal: PayslipJournalSchema,
     PayslipAggregates: PayslipAggregatesSchema,
+    EmploymentAggregates: EmploymentAggregatesSchema,
   },
   Metering: {
     LlmUsages: LlmUsagesSchema,

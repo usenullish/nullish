@@ -8,6 +8,8 @@ import { Amount } from "~/components/core/amount";
 import { useAccountingSettings } from "~/context/contexts/accounting-settings.context";
 import { useFormatDate } from "~/kit/format/date.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const PayslipDetails = ({
   payslipSummary: { payslip, employee, aggregates },
@@ -50,18 +52,36 @@ export const PayslipDetails = ({
           <h1 className="text-xs font-medium">
             {employee.firstName} {employee.lastName}
           </h1>
-          <Badge variant={payslip.status === PayslipStatus.DRAFT ? "outline" : "secondary"}>
+          <Badge
+            variant={payslip.status === PayslipStatus.DRAFT ? "outline" : "secondary"}
+            {...testId(testIds.payslips.status)}
+          >
             {i18n.payslips.status[payslip.status]}
           </Badge>
         </div>
 
-        {payslip.status === PayslipStatus.ISSUED && (
-          <WriteGuard>
-            <Button nativeButton={false} render={<Link to={`${payslipPath}/pay`} />}>
-              {i18n.payslips.action.pay}
-            </Button>
-          </WriteGuard>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {payslip.status === PayslipStatus.ISSUED && (
+            <WriteGuard>
+              <Button
+                nativeButton={false}
+                render={<Link to={`${payslipPath}/pay`} />}
+                {...testId(testIds.payslips.pay)}
+              >
+                {i18n.payslips.action.pay}
+              </Button>
+            </WriteGuard>
+          )}
+
+          <Button
+            variant="outline"
+            nativeButton={false}
+            render={<Link to={`${payslipPath}/pdf`} />}
+            {...testId(testIds.payslips.print)}
+          >
+            {i18n.payslips.action.print}
+          </Button>
+        </div>
       </div>
 
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-xs">

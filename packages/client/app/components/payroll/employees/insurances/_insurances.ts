@@ -30,3 +30,15 @@ export const insurancesFromRates = (rates: ContributionRateSummary[]): Insurance
         CONTRIBUTIONS_ORDER.indexOf(a.contribution) - CONTRIBUTIONS_ORDER.indexOf(b.contribution) ||
         (a.code ?? "").localeCompare(b.code ?? ""),
     );
+
+export const availableInsurances = ({
+  insurances,
+  contributions,
+}: {
+  insurances: Insurance[];
+  contributions: Pick<Insurance, "contribution" | "code">[];
+}): Insurance[] => {
+  const taken = contributions.map(insuranceKey);
+
+  return insurances.filter(({ key }) => !taken.includes(key));
+};

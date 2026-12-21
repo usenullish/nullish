@@ -6,6 +6,8 @@ import { WizardProgress } from "~/components/layout/wizard-progress";
 import { Button } from "~/ui/components/button";
 import { PayrollPath } from "~/navigation";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 const EMPLOYEE_WIZARD_STEPS = ["employee", "bank", "employment", "wages"] as const;
 
@@ -37,6 +39,7 @@ export const EmployeeWizardStep = ({
   next,
   skipTo,
   skipLabel,
+  alert,
   children,
 }: {
   organizationId: OrganizationId;
@@ -45,6 +48,7 @@ export const EmployeeWizardStep = ({
   next?: string;
   skipTo?: Pick<NavigateProps, "to" | "state">;
   skipLabel?: string;
+  alert?: React.ReactNode;
   children: React.ReactNode;
 }) => {
   const { i18n } = useI18n();
@@ -55,6 +59,8 @@ export const EmployeeWizardStep = ({
         current={current}
         steps={EMPLOYEE_WIZARD_STEPS.map((key) => ({ key, label: i18n.employees.wizard[key] }))}
       />
+
+      {alert}
 
       {(nonNullish(done) || nonNullish(next)) && (
         <p className="text-xs text-foreground">
@@ -71,6 +77,7 @@ export const EmployeeWizardStep = ({
             variant="ghost"
             nativeButton={false}
             render={<Link to={skipTo.to} state={skipTo.state} />}
+            {...testId(testIds.employees.skip)}
           >
             {skipLabel ?? i18n.core.action.skip}
           </Button>

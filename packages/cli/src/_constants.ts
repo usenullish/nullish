@@ -19,6 +19,8 @@ export const SUBSCRIPTION_BOOTSTRAP_DESCRIPTION =
 export const SUBSCRIPTION_PLAN_DESCRIPTION = "Manage the plans of the subscriptions";
 export const SUBSCRIPTION_PLAN_LIST_DESCRIPTION = "List the plans";
 export const SUBSCRIPTION_PLAN_CREATE_DESCRIPTION = "Create a plan";
+export const SUBSCRIPTION_PLAN_UPDATE_DESCRIPTION =
+  "Change the maximum members and employees of a plan";
 export const SUBSCRIPTION_PLAN_DISABLE_DESCRIPTION = "Disable a plan";
 export const SUBSCRIPTION_CUSTOM_PRODUCT_DESCRIPTION = "Manage the products of the custom plans";
 export const SUBSCRIPTION_CUSTOM_PRODUCT_LIST_DESCRIPTION = "List the products";

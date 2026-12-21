@@ -15,6 +15,8 @@ const getSubscriptionPage = initTestSuite(PaymentsSubscriptionPage);
 test("signs up and creates an organization in trial", async () => {
   const subscriptionPage = getSubscriptionPage();
 
+  await subscriptionPage.gotoSignUp();
+
   await subscriptionPage.signUp({
     name: "E2E User",
     email: `e2e-${crypto.randomUUID()}@example.com`,

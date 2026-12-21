@@ -209,7 +209,9 @@
     "employees": "Collaborateurs",
     "insurances": "Assurances",
     "payslips": "Décomptes de salaire",
-    "contacts": "Contacts"
+    "salary_declaration": "Déclaration des salaires",
+    "contacts": "Contacts",
+    "salary": "Salaire"
   },
   "greeting": {
     "morning": "Bonjour, {name}",
@@ -426,7 +428,7 @@
       "void": "Annuler",
       "write_off": "Passer en perte",
       "download": "Télécharger",
-      "generate_pdf": "Générer le PDF"
+      "print": "Imprimer"
     },
     "state": {
       "creating": "Création…",
@@ -437,11 +439,6 @@
     "label": {
       "issue_date": "Date d'émission",
       "due_date": "Date d'échéance",
-      "pdf": "PDF",
-      "document_template": "Modèle de document",
-      "default_template": "Modèle par défaut",
-      "select_template": "Choisir un modèle",
-      "select_language": "Choisir une langue",
       "bank_relation": "Compte bancaire",
       "issued_from": "Émises du",
       "issued_to": "Émises au",
@@ -848,7 +845,10 @@
       "edit": "Modifier le taux de cotisation",
       "delete_title": "Supprimer {name} ?",
       "delete_description": "Le taux de cotisation est supprimé. Cette action est irréversible.",
-      "contribution_rate": "Taux de cotisation"
+      "contribution_rate": "Taux de cotisation",
+      "salary_min": "Calculé sur les salaires à partir de {min} par an.",
+      "salary_max": "Calculé sur les salaires jusqu'à {max} par an.",
+      "salary_min_max": "Calculé sur les salaires de {min} à {max} par an."
     },
     "payer": {
       "employee": "Employé",
@@ -897,7 +897,11 @@
       "creating": "Création…"
     },
     "label": {
-      "html": "Modèle HTML"
+      "html": "Modèle HTML",
+      "document_template": "Modèle de document",
+      "default_template": "Modèle par défaut",
+      "select_template": "Choisir un modèle",
+      "select_language": "Choisir une langue"
     },
     "text": {
       "create_title": "Créer un modèle de document",
@@ -1406,10 +1410,12 @@
       "invoices": "Factures",
       "banking": "Banque",
       "vat": "TVA",
+      "payroll": "Salaires",
       "ai_assistant": "Assistant IA",
       "mcp_api": "MCP + API",
       "organizations": "1 organisation",
-      "users": "3 utilisateurs"
+      "users": "3 utilisateurs",
+      "employees": "5 collaborateurs"
     },
     "instance_features": {
       "cloud": "Tout ce qu’offre Cloud",
@@ -1417,7 +1423,8 @@
       "domain": "Domaine personnalisé",
       "support": "Support prioritaire",
       "organizations": "Jusqu’à 10 organisations",
-      "users": "Jusqu’à 100 utilisateurs"
+      "users": "Jusqu’à 50 utilisateurs",
+      "employees": "Jusqu'à 100 collaborateurs"
     },
     "on_prem_features": {
       "cloud": "Tout ce qu’offre Cloud",
@@ -1432,6 +1439,7 @@
       "admins_only": "Seuls les admins de l'organisation peuvent choisir un forfait.",
       "no_plans": "Aucun forfait disponible pour le moment.",
       "vat_excluded": "Prix hors TVA.",
+      "payroll_not_certified": "Gestion des salaires non certifiée Swissdec.",
       "per_month_billed_yearly": "/ mois, facturé annuellement",
       "cloud_description": "Pour les indépendants et les petites entreprises",
       "instance_description": "Pour plus de souveraineté et de performance",
@@ -1535,6 +1543,8 @@
     "text": {
       "empty": "Aucun collaborateur pour le moment.",
       "no_working_schedule": "Avant l'arrivée de l'équipe : combien d'heures compte une semaine à plein temps ?",
+      "limit_reached": "Ton forfait permet {max} collaborateurs.",
+      "not_included": "Ton forfait ne comprend pas de collaborateurs.",
       "details": "Collaborateur",
       "edit_title": "Modifier le collaborateur",
       "delete_title": "Supprimer {name} ?",
@@ -1780,17 +1790,18 @@
       "remove_title": "Retirer une assurance",
       "remove_description": "L'assurance ne s'applique plus aux personnes sélectionnées.",
       "no_selection": "Aucun·e employé·e sélectionné·e.",
-      "no_contribution_rate": "Avant d'assurer qui que ce soit : quelles assurances as-tu conclues ?"
+      "no_contribution_rate": "Avant d'assurer qui que ce soit : quelles assurances as-tu conclues ?",
+      "none_left": "Toutes les assurances sont déjà ajoutées."
     },
     "action": {
       "add": "Ajouter une assurance",
       "discard": "Annuler les changements",
-      "actions": "Actions",
       "insure_in": "Assurer dans…",
       "remove_from": "Retirer de…",
       "clear_selection": "Vider la sélection",
       "remove": "Retirer",
-      "set_up_contributions": "Configurer les cotisations"
+      "set_up_contributions": "Configurer les cotisations",
+      "add_amount": "Ajouter un montant LPP"
     },
     "state": {
       "adding": "Ajout…",
@@ -1882,6 +1893,7 @@
       "failed": "Les décomptes de salaire n'ont pas pu être générés",
       "generated": "C'est fait, les décomptes de salaire sont prêts",
       "month_title": "Quel mois paies-tu ?",
+      "still_draft": "Il reste des brouillons en {year}.",
       "missing_title": "Quelqu'un a été oublié en {month} ?",
       "rates_title": "Quels taux de change s'appliquent ?",
       "delete_title": "Supprimer {month} ?",
@@ -1906,7 +1918,15 @@
       "pay_failed": "Les décomptes de salaire n'ont pas pu être payés",
       "paid": "C'est fait, les décomptes de salaire sont payés",
       "carry_over_title": "Reprendre {month}",
-      "carry_over_warning": "Ces décomptes de salaire ne seront pas comptabilisés. Tu confirmes ?"
+      "carry_over_warning": "Ces décomptes de salaire ne seront pas comptabilisés. Tu confirmes ?",
+      "print": "Imprimer le décompte de salaire",
+      "print_selected_title": "Imprimer les décomptes de salaire",
+      "printed": "Le décompte de salaire est prêt",
+      "print_failed": "Le décompte de salaire n'a pas pu être imprimé",
+      "printed_selected": "C'est fait, les décomptes de salaire sont prêts",
+      "print_selected_failed": "Les décomptes de salaire n'ont pas pu être imprimés",
+      "printing_selected": "Impression des décomptes de salaire…",
+      "no_selection_print": "Aucun décompte sélectionné à imprimer."
     },
     "action": {
       "create": "Générer les décomptes de salaire",
@@ -1914,13 +1934,16 @@
       "add_missing_payslips": "Ajouter les décomptes de salaire manquants",
       "finalize": "Finaliser",
       "pay": "Payer",
-      "carry_over": "Reprendre"
+      "carry_over": "Reprendre",
+      "print": "Imprimer",
+      "download": "Télécharger"
     },
     "state": {
       "creating": "Génération…",
       "finalizing": "Finalisation…",
       "paying": "Paiement…",
-      "carrying_over": "Reprise…"
+      "carrying_over": "Reprise…",
+      "printing": "Impression…"
     },
     "toast": {
       "create_error": "Les décomptes de salaire n'ont pas pu être générés.",
@@ -1931,7 +1954,9 @@
       "delete_payslip_error": "Le décompte de salaire n'a pas pu être supprimé.",
       "finalize_error": "Le mois n'a pas pu être finalisé.",
       "pay_error": "Le paiement n'a pas pu être enregistré.",
-      "carry_over_error": "Les décomptes de salaire n'ont pas pu être repris."
+      "carry_over_error": "Les décomptes de salaire n'ont pas pu être repris.",
+      "print_error": "Le décompte de salaire n'a pas pu être imprimé.",
+      "print_selected_error": "Les décomptes de salaire n'ont pas pu être imprimés."
     },
     "label": {
       "month": "Mois",
@@ -1943,7 +1968,8 @@
       "drafts": "Brouillons",
       "year": "Année",
       "bank_relation": "Compte bancaire",
-      "default_bank_relation": "Compte bancaire par défaut"
+      "default_bank_relation": "Compte bancaire par défaut",
+      "output": "Fichiers"
     },
     "status": {
       "draft": "Brouillon",
@@ -1957,7 +1983,13 @@
       "result": "Résultat",
       "finalization": "Finalisation",
       "payment": "Paiement",
-      "booking": "Comptabilisation"
+      "booking": "Comptabilisation",
+      "template": "Modèle",
+      "printing": "Impression"
+    },
+    "output": {
+      "joined": "Un PDF pour tout le monde",
+      "split": "Un PDF par décompte"
     }
   },
   "salary_certificates": {
@@ -1986,7 +2018,7 @@
       "printing_selected": "Impression des certificats…",
       "no_selection_print": "Aucune personne sélectionnée pour imprimer le certificat.",
       "no_certificates": "Les personnes sélectionnées n'ont pas de certificat.",
-      "no_contact": "Pour imprimer un certificat, il faut un contact avec un numéro de téléphone.",
+      "no_contact": "Pour imprimer des certificats, ton organisation a besoin d'un contact avec un numéro de téléphone.",
       "selected_certificate": "{count} certificat.",
       "selected_certificates": "{count} certificats."
     },
@@ -2030,6 +2062,43 @@
     "output": {
       "joined": "Un PDF pour tout le monde",
       "split": "Un PDF par personne"
+    }
+  },
+  "salary_declaration": {
+    "text": {
+      "empty": "Aucun décompte de salaire émis cette année.",
+      "empty_insurance": "Aucun salaire assuré cette année."
+    },
+    "label": {
+      "year": "Année",
+      "start_on": "Du",
+      "end_on": "Au",
+      "salary": "Salaire AVS",
+      "social_security": "Soumis à l'AVS/AI/APG",
+      "unemployment_insurance": "Soumis à l'AC1",
+      "unemployment_insurance_above_max": "Soumis à l'AC2",
+      "family_allowance": "Soumis à la CAF",
+      "insured_salary": "Salaire assuré"
+    },
+    "insurance": {
+      "accident_insurance": "Assurance-accidents (LAA)",
+      "supplementary_accident_insurance": "Assurance complémentaire LAA (LAAC)",
+      "sickness_insurance": "Indemnités journalières maladie (IJM)"
+    },
+    "contribution": {
+      "family_allowance": "CAF",
+      "occupational_accident_insurance": "AP",
+      "non_occupational_accident_insurance": "ANP",
+      "sickness_insurance": "IJM",
+      "supplementary_accident_insurance": "LAAC"
+    },
+    "employee_count": {
+      "female": "{count} femme",
+      "male": "{count} homme"
+    },
+    "employees_count": {
+      "female": "{count} femmes",
+      "male": "{count} hommes"
     }
   }
 }

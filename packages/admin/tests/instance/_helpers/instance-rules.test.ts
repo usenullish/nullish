@@ -32,6 +32,7 @@ describe("instance rules helpers", () => {
         id: 1,
         maxOrganizations: 10,
         maxMembers: 100,
+        maxEmployees: null,
       });
     });
   });
@@ -42,7 +43,7 @@ describe("instance rules helpers", () => {
         upsertInstanceRules({ tx, rules: { maxOrganizations: 10, maxMembers: 100 } }),
       );
 
-      expect(rules).toEqual({ id: 1, maxOrganizations: 10, maxMembers: 100 });
+      expect(rules).toEqual({ id: 1, maxOrganizations: 10, maxMembers: 100, maxEmployees: null });
     });
 
     test("updates the instance rules already inserted and returns them", async () => {
@@ -52,7 +53,7 @@ describe("instance rules helpers", () => {
         upsertInstanceRules({ tx, rules: { maxOrganizations: null, maxMembers: 50 } }),
       );
 
-      expect(rules).toEqual({ id: 1, maxOrganizations: null, maxMembers: 50 });
+      expect(rules).toEqual({ id: 1, maxOrganizations: null, maxMembers: 50, maxEmployees: null });
       expect(await db.select().from(instanceRules)).toHaveLength(1);
     });
 

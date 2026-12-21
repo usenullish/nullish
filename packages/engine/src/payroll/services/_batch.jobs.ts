@@ -37,6 +37,10 @@ export abstract class JobsBatchService extends ServiceContext {
     this.#userId = userId;
   }
 
+  protected async _loadBatch({ tx }: { tx: Tx }): Promise<Batch> {
+    return await getBatch({ tx, id: this.#batchId });
+  }
+
   protected async _loadDraftBatch({ tx }: { tx: Tx }): Promise<Batch> {
     const batch = await getBatch({ tx, id: this.#batchId });
 

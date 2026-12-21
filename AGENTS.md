@@ -39,17 +39,17 @@ Dependencies flow top to bottom. A package never imports from a package below it
 
 The app is split into modules: core (no prefix), accounting, billing and banking, later payroll and others. A module owns its REST paths, its client routes and its settings.
 
-| Module     | REST and client prefix | Database schema | Covers                                                                   |
-| ---------- | ---------------------- | --------------- | ------------------------------------------------------------------------ |
-| core       | none                   | `core`          | Organizations, members, invitations, general settings and team           |
-| accounting | `/accounting`          | `ledger`        | Accounts, system accounts, periods, journal, reports, VAT                |
-| billing    | `/billing`             | `billing`       | Clients, contacts, invoices, lines, document templates, billing settings |
-| banking    | `/banking`             | `banking`       | Bank relations, statements, movements                                    |
+| Module     | REST and client prefix | Database schema | Covers                                                                             |
+| ---------- | ---------------------- | --------------- | ---------------------------------------------------------------------------------- |
+| core       | none                   | `core`          | Organizations, members, invitations, document templates, general settings and team |
+| accounting | `/accounting`          | `ledger`        | Accounts, system accounts, periods, journal, reports, VAT                          |
+| billing    | `/billing`             | `billing`       | Clients, contacts, invoices, lines, billing settings                               |
+| banking    | `/banking`             | `banking`       | Bank relations, statements, movements                                              |
 
 Two schemas sit outside the modules: `subscription` (plans, products, prices, the subscription of each organization and its references at the payment provider) and `instance` (the limits of the whole instance). The subscription has its own REST paths (`/subscription/…`, `/organizations/{organizationId}/payments/…`, `/organizations/{organizationId}/subscription-summaries`) and client routes (`/orgs/:orgId/subscription/…`). The payment provider calls `/payments/stripe/webhook`.
 
 - REST paths start with the prefix after the organization, e.g. `/organizations/{organizationId}/billing/invoices`. MCP tool names have no prefix.
-- Client routes follow the same prefix, e.g. `/orgs/:orgId/billing/invoices`, and the settings of a module live under it: `/billing/settings`, `/banking/settings`, `/accounting/settings` and `/accounting/vat`. The general `/settings` only holds the organization, the team lives under `/team`.
+- Client routes follow the same prefix, e.g. `/orgs/:orgId/billing/invoices`, and the settings of a module live under it: `/billing/settings`, `/banking/settings`, `/accounting/settings` and `/accounting/vat`. The general `/settings` only holds the organization and the document templates, the team lives under `/team`.
 - The settings tables (VAT, billing settings, bank relations, document templates) are still in `core`.
 
 ## Conventions
@@ -76,7 +76,7 @@ Two schemas sit outside the modules: `subscription` (plans, products, prices, th
 - **Subscriptions.** Every organization has one subscription, on a plan of a provider: `self` (no payment, the initial plan given to new organizations, with an optional trial), `stripe` (paid through the payment provider) or `custom` (an offer shown on the plans page with a contact link, never subscribed to). A plan has at most one product, of its own provider. The subscription is valid while trialing or active before its end, or past due within the grace days (`subscription_settings.grace_days`) after it, see `subscription.organization_subscription_is_valid`. Otherwise the organization is locked: its data, members and invitations cannot be changed, it can only be deleted. The payments are optional: without the Stripe keys, no payment provider is created and the client hides everything about the subscription (`settings.payments.enabled`).
 - **Subscription state.** The payment provider owns the state of a paid subscription. Its webhooks can arrive twice and in any order, so the payment service always reads the current subscription back from the provider before syncing ours. A trialing subscription of a new organization schedules a reminder email a few days before the end (`TRIAL_REMINDER_DAYS`, at most half of the trial), only when the payments and the emails are enabled.
 - **Limits.** The rules of a plan cap the members of an organization (`plan_rules.max_members`, no rules means no limit). Only memberships count: the database does not refuse an invitation, its acceptance is refused at the limit, and the client disables the invite form once the limit is reached. The instance rules (`instance.instance_rules`, at most one row, no row means no limit) cap the organizations of the instance, those marked as deleted included, and its distinct members.
-- **Payroll.** The employee and employment data follow Swissdec ELM 6.0.1 (guidelines of 25.11.2026): fields, required fields and values come from its XSD (Anhang A), so that ELM can be added later without migrating data.
+- **Payroll.** The payroll is designed after Swissdec ELM 6.0.1 (guidelines of 25.11.2026), but it is not certified and transmits nothing. The fields, required fields and values of the employees and employments come from its XSD (Anhang A), so that ELM can be added later without migrating data. The wage types, the contributions and their calculation (yearly maximums, pensioners' exemption, 30-day months, rounding, payments after leaving) follow its guidelines. The withholding tax is only a deduction entered by hand.
 - **Wire formats.** In JSON, dates are `{ "__date__": "YYYY-MM-DD" }`, timestamps `{ "__timestamp__": "…" }` and amounts `{ "__bigint__": "…" }`. In URL query strings, dates are plain `YYYY-MM-DD`.
 
 ## List filters, end to end
@@ -95,6 +95,6 @@ Filters are per resource, typed end to end and combined with AND. They are the o
 - Playwright, in `e2e/`. The tests find elements by test id (`data-tid`, rendered only when the client is built with `VITE_E2E=true`), declared in `packages/client/app/kit/tests/test-ids.constants.ts` and typed `btn-`, `link-`, `input-`, `checkbox-`, `card-` or `text-`. Page objects live in `e2e/page-objects/`, the suites are serial and each step is a test.
 - Three suites, selected with `E2E_SUITE` (`SUITES` in `playwright.config.ts`), each with its own server script and env file:
   - the default suite (`bun run e2e`): everything but the folders of the other suites, with emails through Mailpit;
-  - `payments` (`bun run e2e:payments`, `e2e/payments/`): the subscription against stripe-mock (`bun run env:stripe:mock`, `.env.e2e.payments`, no emails). It needs a fresh database, bootstrapped with `e2e/fixtures/subscription/subscription.stripe-mock.json` and seeded with `e2e/seed/payments.seed.ts` (organizations already in an expired trial, past due or at the members limit);
+  - `payments` (`bun run e2e:payments`, `e2e/payments/`): the subscription against stripe-mock (`bun run env:stripe:mock`, `.env.e2e.payments`, no emails). It needs a fresh database, bootstrapped with `e2e/fixtures/subscription/subscription.stripe-mock.json` and seeded with `e2e/seed/payments.seed.ts` (organizations already in an expired trial, past due or at the members or employees limit);
   - `stripe` (`bun run e2e:stripe`, `e2e/stripe/`): checkout, portal, cancel and renew on the real Stripe sandbox (`.env.e2e.stripe`, the key from `STRIPE_TEST_SECRET_KEY` in CI). Stripe's pages are driven by `e2e/stripe-objects/`, in French (`fr-CH`).
 - In CI, the payments suite only runs when a pull request touches the subscription (`tests-e2e-payments.yml`), and the Stripe suite when it touches `packages/payments` or `e2e/stripe`, or by hand (`tests-e2e-stripe.yml`).

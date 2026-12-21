@@ -22,6 +22,8 @@ import {
   TableHeader,
   TableRow,
 } from "~/ui/components/table";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 type InsuranceSummary = Api["InsuranceSummaries"]["Client"]["InsuranceSummary"];
 type ContributionRateSummary =
@@ -116,6 +118,7 @@ export const InsurancesGrid = ({
                   onCheckedChange={(checked) =>
                     checked ? selection.selectAll() : selection.clear()
                   }
+                  {...testId(testIds.insurances.selectAll)}
                 />
               </TableHead>
               <TableHead className="sticky left-10 z-20 min-w-44 bg-background">
@@ -146,7 +149,11 @@ export const InsurancesGrid = ({
               const selectCell = cellProps({ row, col: GRID_SELECT_COL });
 
               return (
-                <TableRow key={employment.id} data-state={isSelected ? "selected" : undefined}>
+                <TableRow
+                  key={employment.id}
+                  data-state={isSelected ? "selected" : undefined}
+                  {...testId(testIds.insurances.employee)}
+                >
                   <TableCell
                     {...selectCell}
                     aria-selected={isSelected}
@@ -155,6 +162,7 @@ export const InsurancesGrid = ({
                       "sticky left-0 z-10 w-10 bg-background",
                       isSelected && "bg-muted",
                     )}
+                    {...testId(testIds.insurances.select)}
                   >
                     <Checkbox checked={isSelected} tabIndex={-1} className="pointer-events-none" />
                   </TableCell>
@@ -179,6 +187,7 @@ export const InsurancesGrid = ({
                         {...cellProps({ row, col: FIRST_INSURANCE_COL + index })}
                         checked={edits.isChecked(insured)}
                         changed={edits.isChanged(insured)}
+                        {...testId(`${testIds.insurances.insurance}-${insurance.key}`)}
                       />
                     );
                   })}

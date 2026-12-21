@@ -191,7 +191,7 @@
     "methods": "Methods",
     "billing": "Billing",
     "rates": "Rates",
-    "document_templates": "Document templates",
+    "document_templates": "Templates",
     "details": "Details",
     "bank_relations": "Bank accounts",
     "organizations": "Organizations",
@@ -209,7 +209,9 @@
     "employees": "Employees",
     "insurances": "Insurances",
     "payslips": "Payslips",
-    "contacts": "Contacts"
+    "salary_declaration": "Salary declaration",
+    "contacts": "Contacts",
+    "salary": "Salary"
   },
   "greeting": {
     "morning": "Good morning, {name}",
@@ -426,7 +428,7 @@
       "void": "Void",
       "write_off": "Write off",
       "download": "Download",
-      "generate_pdf": "Generate PDF"
+      "print": "Print"
     },
     "state": {
       "creating": "Creating…",
@@ -437,11 +439,6 @@
     "label": {
       "issue_date": "Issue date",
       "due_date": "Due date",
-      "pdf": "PDF",
-      "document_template": "Document template",
-      "default_template": "Default template",
-      "select_template": "Select a template",
-      "select_language": "Select a language",
       "bank_relation": "Bank account",
       "issued_from": "Issued from",
       "issued_to": "Issued to",
@@ -848,7 +845,10 @@
       "edit": "Edit contribution rate",
       "delete_title": "Delete {name}?",
       "delete_description": "The contribution rate is deleted. This action is irreversible.",
-      "contribution_rate": "Contribution rate"
+      "contribution_rate": "Contribution rate",
+      "salary_min": "Calculated on salaries from {min} a year.",
+      "salary_max": "Calculated on salaries up to {max} a year.",
+      "salary_min_max": "Calculated on salaries from {min} to {max} a year."
     },
     "payer": {
       "employee": "Employee",
@@ -891,30 +891,34 @@
   },
   "document_templates": {
     "action": {
-      "create": "Create document template"
+      "create": "Create template"
     },
     "state": {
       "creating": "Creating…"
     },
     "label": {
-      "html": "HTML template"
+      "html": "HTML template",
+      "document_template": "Template",
+      "default_template": "Default template",
+      "select_template": "Select a template",
+      "select_language": "Select a language"
     },
     "text": {
-      "create_title": "Create a document template",
-      "edit_title": "Edit document template",
-      "details": "Document template details",
+      "create_title": "Create a template",
+      "edit_title": "Edit template",
+      "details": "Template details",
       "keep_current": "Leave empty to keep the current template.",
-      "empty": "No document template yet.",
+      "empty": "No template yet.",
       "delete_title": "Delete {name}?",
-      "delete_description": "The document template and all its languages are deleted. This action is irreversible."
+      "delete_description": "The template and all its languages are deleted. This action is irreversible."
     },
     "toast": {
-      "create_success": "The document template is created.",
-      "create_error": "The document template could not be created.",
-      "update_success": "The document template is saved.",
-      "update_error": "The document template could not be saved.",
-      "delete_success": "The document template is deleted.",
-      "delete_error": "The document template could not be deleted."
+      "create_success": "The template is created.",
+      "create_error": "The template could not be created.",
+      "update_success": "The template is saved.",
+      "update_error": "The template could not be saved.",
+      "delete_success": "The template is deleted.",
+      "delete_error": "The template could not be deleted."
     },
     "type": {
       "invoice": "Invoice",
@@ -1406,10 +1410,12 @@
       "invoices": "Invoices",
       "banking": "Banking",
       "vat": "VAT",
+      "payroll": "Payroll",
       "ai_assistant": "AI assistant",
       "mcp_api": "MCP + API",
       "organizations": "1 organization",
-      "users": "3 users"
+      "users": "3 users",
+      "employees": "5 employees"
     },
     "instance_features": {
       "cloud": "Everything in Cloud",
@@ -1417,7 +1423,8 @@
       "domain": "Custom domain",
       "support": "Priority support",
       "organizations": "Up to 10 organizations",
-      "users": "Up to 100 users"
+      "users": "Up to 50 users",
+      "employees": "Up to 100 employees"
     },
     "on_prem_features": {
       "cloud": "Everything in Cloud",
@@ -1432,6 +1439,7 @@
       "admins_only": "Only the admins of the organization can pick a plan.",
       "no_plans": "No plan available for now.",
       "vat_excluded": "All prices excluding VAT.",
+      "payroll_not_certified": "Payroll not certified by Swissdec.",
       "per_month_billed_yearly": "/ month, billed yearly",
       "cloud_description": "For freelancers and small businesses",
       "instance_description": "For more sovereignty and performance",
@@ -1535,6 +1543,8 @@
     "text": {
       "empty": "No employees yet.",
       "no_working_schedule": "Before the team arrives: how many hours make a full-time week?",
+      "limit_reached": "Your plan allows {max} employees.",
+      "not_included": "Your plan does not include employees.",
       "details": "Employee",
       "edit_title": "Edit employee",
       "delete_title": "Delete {name}?",
@@ -1752,7 +1762,7 @@
     },
     "recurrence": {
       "recurring": "Regularly",
-      "one_time": "Once"
+      "one_time": "One time"
     },
     "toast": {
       "create_success": "The pay is added.",
@@ -1780,17 +1790,18 @@
       "remove_title": "Remove an insurance",
       "remove_description": "The insurance no longer applies to the selected people.",
       "no_selection": "No employee selected.",
-      "no_contribution_rate": "Before anyone gets insured: which insurances did you take out?"
+      "no_contribution_rate": "Before anyone gets insured: which insurances did you take out?",
+      "none_left": "All insurances are already added."
     },
     "action": {
       "add": "Add an insurance",
       "discard": "Discard",
-      "actions": "Actions",
       "insure_in": "Insure in…",
       "remove_from": "Remove from…",
       "clear_selection": "Clear selection",
       "remove": "Remove",
-      "set_up_contributions": "Set up contributions"
+      "set_up_contributions": "Set up contributions",
+      "add_amount": "Add a BVG amount"
     },
     "state": {
       "adding": "Adding…",
@@ -1882,6 +1893,7 @@
       "failed": "The payslips could not be generated",
       "generated": "All done, the payslips are ready",
       "month_title": "Which month are you paying?",
+      "still_draft": "There are still drafts in {year}.",
       "missing_title": "Anyone left out in {month}?",
       "rates_title": "Which exchange rates apply?",
       "delete_title": "Delete {month}?",
@@ -1906,7 +1918,15 @@
       "pay_failed": "The payslips could not be paid",
       "paid": "All done, the payslips are paid",
       "carry_over_title": "Carry over {month}",
-      "carry_over_warning": "These payslips won't be booked in the journal. Are you sure?"
+      "carry_over_warning": "These payslips won't be booked in the journal. Are you sure?",
+      "print": "Print payslip",
+      "print_selected_title": "Print payslips",
+      "printed": "The payslip is ready",
+      "print_failed": "The payslip could not be printed",
+      "printed_selected": "All done, the payslips are ready",
+      "print_selected_failed": "The payslips could not be printed",
+      "printing_selected": "Printing the payslips…",
+      "no_selection_print": "No payslip selected to print."
     },
     "action": {
       "create": "Generate payslips",
@@ -1914,13 +1934,16 @@
       "add_missing_payslips": "Add missing payslips",
       "finalize": "Finalize",
       "pay": "Pay",
-      "carry_over": "Carry over"
+      "carry_over": "Carry over",
+      "print": "Print",
+      "download": "Download"
     },
     "state": {
       "creating": "Generating…",
       "finalizing": "Finalizing…",
       "paying": "Paying…",
-      "carrying_over": "Carrying over…"
+      "carrying_over": "Carrying over…",
+      "printing": "Printing…"
     },
     "toast": {
       "create_error": "The payslips could not be generated.",
@@ -1931,7 +1954,9 @@
       "delete_payslip_error": "The payslip could not be deleted.",
       "finalize_error": "The month could not be finalized.",
       "pay_error": "The payment could not be recorded.",
-      "carry_over_error": "The payslips could not be carried over."
+      "carry_over_error": "The payslips could not be carried over.",
+      "print_error": "The payslip could not be printed.",
+      "print_selected_error": "The payslips could not be printed."
     },
     "label": {
       "month": "Month",
@@ -1943,7 +1968,8 @@
       "drafts": "Drafts",
       "year": "Year",
       "bank_relation": "Bank account",
-      "default_bank_relation": "Default bank account"
+      "default_bank_relation": "Default bank account",
+      "output": "Files"
     },
     "status": {
       "draft": "Draft",
@@ -1957,7 +1983,13 @@
       "result": "Result",
       "finalization": "Finalization",
       "payment": "Payment",
-      "booking": "Booking"
+      "booking": "Booking",
+      "template": "Template",
+      "printing": "Print"
+    },
+    "output": {
+      "joined": "One PDF for everyone",
+      "split": "One PDF per payslip"
     }
   },
   "salary_certificates": {
@@ -1986,7 +2018,7 @@
       "printing_selected": "Printing the certificates…",
       "no_selection_print": "No employees selected to print the certificate.",
       "no_certificates": "The selected employees have no certificates.",
-      "no_contact": "Printing a certificate needs a contact with a phone number.",
+      "no_contact": "To print certificates, your organization needs a contact with a phone number.",
       "selected_certificate": "{count} certificate.",
       "selected_certificates": "{count} certificates."
     },
@@ -2030,6 +2062,43 @@
     "output": {
       "joined": "One PDF for everyone",
       "split": "One PDF per person"
+    }
+  },
+  "salary_declaration": {
+    "text": {
+      "empty": "No payslips issued this year.",
+      "empty_insurance": "No insured salaries this year."
+    },
+    "label": {
+      "year": "Year",
+      "start_on": "From",
+      "end_on": "Until",
+      "salary": "AHV salary",
+      "social_security": "Subject to AHV/IV/EO",
+      "unemployment_insurance": "Subject to ALV1",
+      "unemployment_insurance_above_max": "Subject to ALV2",
+      "family_allowance": "Subject to FAK",
+      "insured_salary": "Insured salary"
+    },
+    "insurance": {
+      "accident_insurance": "Accident insurance (UVG)",
+      "supplementary_accident_insurance": "Supplementary accident insurance (UVGZ)",
+      "sickness_insurance": "Sickness daily allowance (KTG)"
+    },
+    "contribution": {
+      "family_allowance": "FAK",
+      "occupational_accident_insurance": "BU",
+      "non_occupational_accident_insurance": "NBU",
+      "sickness_insurance": "KTG",
+      "supplementary_accident_insurance": "UVGZ"
+    },
+    "employee_count": {
+      "female": "{count} woman",
+      "male": "{count} man"
+    },
+    "employees_count": {
+      "female": "{count} women",
+      "male": "{count} men"
     }
   }
 }

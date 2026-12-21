@@ -3,16 +3,18 @@ import { SQL as BunSQL } from "bun";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { envDbUrl } from "@usenullish/nullish-env";
-import { ExemptionWaiverType, WorkingTime } from "@usenullish/nullish-schema/db";
+import { ExemptionWaiverType, PayslipStatus, WorkingTime } from "@usenullish/nullish-schema/db";
 import {
   causeMessage,
   createEmployee,
   createEmployment,
   createOrganization,
+  createPayslip,
   createWorkingSchedule,
   employees,
   employments,
   exemptionWaivers,
+  payslips,
   positionOf,
   positions,
   resetDb,
@@ -60,6 +62,84 @@ describe("employments", () => {
         .returning();
 
       expect(row?.statutoryContributionsExempt).toBeTrue();
+    });
+  });
+
+  describe("check_employments_employee_immutable", () => {
+    test("rejects moving an employment to another employee", async () => {
+      const employmentId = await createEmployment(db, organizationId, employeeId);
+      const otherEmployeeId = await createEmployee(db, organizationId);
+
+      const error = await db
+        .update(employments)
+        .set({ employeeId: otherEmployeeId })
+        .where(eq(employments.id, employmentId))
+        .catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("employee_id cannot be changed once set");
+    });
+  });
+
+  describe("check_employments_exempt_no_payslip", () => {
+    const updateEmployment = ({
+      employmentId,
+      ...values
+    }: { employmentId: string } & Partial<
+      Pick<typeof employments.$inferInsert, "statutoryContributionsExempt" | "endOn">
+    >) => db.update(employments).set(values).where(eq(employments.id, employmentId)).returning();
+
+    test("rejects an exemption once the employment has a draft", async () => {
+      const employmentId = await createEmployment(db, organizationId, employeeId);
+      await createPayslip(db, organizationId, employmentId);
+
+      const error = await updateEmployment({
+        employmentId,
+        statutoryContributionsExempt: true,
+      }).catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("cannot be changed once it has payslips");
+    });
+
+    test("rejects an exemption once the employment has an issued payslip", async () => {
+      const employmentId = await createEmployment(db, organizationId, employeeId);
+      const payslipId = await createPayslip(db, organizationId, employmentId);
+      await db
+        .update(payslips)
+        .set({ status: PayslipStatus.ISSUED })
+        .where(eq(payslips.id, payslipId));
+
+      const error = await updateEmployment({
+        employmentId,
+        statutoryContributionsExempt: true,
+      }).catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("cannot be changed once it has payslips");
+    });
+
+    test("rejects ending an exemption once the employment has payslips", async () => {
+      const employmentId = await createEmployment(db, organizationId, employeeId);
+      await updateEmployment({ employmentId, statutoryContributionsExempt: true });
+      await createPayslip(db, organizationId, employmentId);
+
+      const error = await updateEmployment({
+        employmentId,
+        statutoryContributionsExempt: false,
+      }).catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("cannot be changed once it has payslips");
+    });
+
+    test("accepts the same exemption with another change once the employment has payslips", async () => {
+      const employmentId = await createEmployment(db, organizationId, employeeId);
+      await createPayslip(db, organizationId, employmentId);
+
+      const [row] = await updateEmployment({
+        employmentId,
+        statutoryContributionsExempt: false,
+        endOn: new Date("2026-12-31"),
+      });
+
+      expect(row?.endOn).toEqual(new Date("2026-12-31"));
     });
   });
 

@@ -78,7 +78,7 @@ describe("organization contribution rate summaries", () => {
   test("lists the admin cost rates of the organization, decoded", async () => {
     await context.db.insert(adminCostRates).values({
       organizationId: context.organizationId,
-      contribution: StatutoryContribution.UNEMPLOYMENT_INSURANCE,
+      contribution: StatutoryContribution.SOCIAL_SECURITY,
       startOn: new Date("2026-01-01"),
       payer: ContributionPayer.EMPLOYER,
       rate: 2.55,
@@ -100,7 +100,7 @@ describe("organization contribution rate summaries", () => {
       return;
     }
 
-    expect(adminCost.rate.contribution).toBe(StatutoryContribution.UNEMPLOYMENT_INSURANCE);
+    expect(adminCost.rate.contribution).toBe(StatutoryContribution.SOCIAL_SECURITY);
     expect(adminCost.rate.startOn).toEqual(new Date("2026-01-01"));
     expect(adminCost.rate.endOn).toBeNull();
     expect(adminCost.rate.createdAt).toBeInstanceOf(Date);

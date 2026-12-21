@@ -4,6 +4,8 @@ import { Upload } from "lucide-react";
 import { formatIban, isNullish, nonNullish } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { Button } from "~/ui/components/button";
+import { DropdownMenuItem } from "~/ui/components/dropdown-menu";
+import { MoreActions } from "~/components/core/more-actions";
 import { ImportStatements } from "~/components/banking/import/import-statements";
 import { DeleteBankRelation } from "~/components/banking/delete/delete-bank-relation";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
@@ -57,25 +59,21 @@ export const BankRelationDetails = ({
               {i18n.bank_relations.action.upload_file}
             </Button>
 
-            <Button
-              variant="outline"
-              nativeButton={false}
-              render={<Link to={bankingPath.to({ path: `/${bankRelation.id}/reconcile` })} />}
-            >
-              {i18n.bank_movements.action.reconcile}
-            </Button>
-
-            <Button
-              variant="outline"
-              nativeButton={false}
-              render={<Link to={bankingPath.to({ path: `/${bankRelation.id}/edit` })} />}
-            >
-              {i18n.core.action.edit}
-            </Button>
-
-            <Button variant="outline" onClick={() => setDeleteOpen(true)}>
-              {i18n.core.action.delete}
-            </Button>
+            <MoreActions>
+              <DropdownMenuItem
+                render={<Link to={bankingPath.to({ path: `/${bankRelation.id}/reconcile` })} />}
+              >
+                {i18n.bank_movements.action.reconcile}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                render={<Link to={bankingPath.to({ path: `/${bankRelation.id}/edit` })} />}
+              >
+                {i18n.core.action.edit}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setDeleteOpen(true)}>
+                {i18n.core.action.delete}
+              </DropdownMenuItem>
+            </MoreActions>
           </div>
         </WriteGuard>
 

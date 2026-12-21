@@ -15,6 +15,9 @@ import { BatchesIssueHandlers } from "./_batches+issue";
 import { BatchesIssueJobsHandlers } from "./_batches+issue+jobs";
 import { BatchesPayHandlers } from "./_batches+pay";
 import { BatchesPayJobsHandlers } from "./_batches+pay+jobs";
+import { BatchesPdfGenerateHandlers } from "./_batches+pdf+generate";
+import { BatchesPdfJobsHandlers } from "./_batches+pdf+jobs";
+import { BatchesPdfDocumentsDownloadHandlers } from "./_batches+pdf+documents+download";
 import { BatchesCarryOverHandlers } from "./_batches+carry-over";
 import { SalaryCertificatesIssueJobsHandlers } from "./_organizations+payroll+salary-certificates+issue";
 import { SalaryCertificatesIssueJobsStateHandlers } from "./_organizations+payroll+salary-certificates+issue+jobs";
@@ -108,6 +111,8 @@ import { SystemAccountsHandlers } from "./_organizations+accounts-system";
 import type { App } from "../types/app";
 import { OrganizationsReports } from "./_organizations+reports";
 import { OrganizationsReportsVat } from "./_organizations+reports+vat";
+import { OrganizationsReportsSalaryDeclaration } from "./_organizations+reports+salary-declaration";
+import { OrganizationsReportsInsuranceDeclaration } from "./_organizations+reports+insurance-declaration";
 import { OrganizationsReportsAccountLedger } from "./_organizations+reports+account-ledger";
 import { OrganizationsReportsActiveAccounts } from "./_organizations+reports+active-accounts";
 import { OrganizationsReportsOnboarding } from "./_organizations+reports+onboarding";
@@ -165,6 +170,9 @@ const RESOURCES = [
   BatchesIssueJobsHandlers,
   BatchesPayHandlers,
   BatchesPayJobsHandlers,
+  BatchesPdfGenerateHandlers,
+  BatchesPdfJobsHandlers,
+  BatchesPdfDocumentsDownloadHandlers,
   BatchesCarryOverHandlers,
   SalaryCertificatesIssueJobsHandlers,
   SalaryCertificatesIssueJobsStateHandlers,
@@ -250,6 +258,8 @@ const RESOURCES = [
   CurrenciesHandlers,
   OrganizationsReports,
   OrganizationsReportsVat,
+  OrganizationsReportsSalaryDeclaration,
+  OrganizationsReportsInsuranceDeclaration,
   OrganizationsReportsAccountLedger,
   OrganizationsReportsActiveAccounts,
   OrganizationsReportsOnboarding,

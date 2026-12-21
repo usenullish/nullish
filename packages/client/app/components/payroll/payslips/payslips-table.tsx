@@ -15,20 +15,22 @@ import { PayslipActions } from "~/components/payroll/payslips/payslip-actions";
 import { useFormatDate } from "~/kit/format/date.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { Checkbox } from "~/ui/components/checkbox";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 type PayslipSummary = Api["PayslipSummaries"]["Client"]["PayslipSummary"];
 
 export const PayslipsTable = ({
   payslipSummaries,
   selectable,
-  selectableStatus,
+  selectableStatuses,
   selection,
   onToggle,
   onToggleAll,
 }: {
   payslipSummaries: PayslipSummary[];
   selectable: boolean;
-  selectableStatus: PayslipSummary["payslip"]["status"];
+  selectableStatuses: PayslipSummary["payslip"]["status"][];
   selection: ReadonlyMap<PayslipSummary["payslip"]["id"], PayslipSummary>;
   onToggle: (summary: PayslipSummary) => void;
   onToggleAll: (checked: boolean) => void;
@@ -36,7 +38,9 @@ export const PayslipsTable = ({
   const { i18n } = useI18n();
   const formatDate = useFormatDate();
 
-  const selectables = payslipSummaries.filter(({ payslip }) => payslip.status === selectableStatus);
+  const selectables = payslipSummaries.filter(({ payslip }) =>
+    selectableStatuses.includes(payslip.status),
+  );
 
   const isSelected = ({ payslip: { id } }: PayslipSummary) => selection.has(id);
 
@@ -54,6 +58,7 @@ export const PayslipsTable = ({
                 indeterminate={someSelected && !allSelected}
                 disabled={selectables.length === 0}
                 onCheckedChange={onToggleAll}
+                {...testId(testIds.payslips.selectAll)}
               />
             </TableHead>
           )}
@@ -80,13 +85,18 @@ export const PayslipsTable = ({
             const checked = isSelected(summary);
 
             return (
-              <TableRow key={payslip.id} data-state={checked ? "selected" : undefined}>
+              <TableRow
+                key={payslip.id}
+                data-state={checked ? "selected" : undefined}
+                {...testId(testIds.payslips.payslip)}
+              >
                 {selectable && (
                   <TableCell className="w-px">
                     <Checkbox
                       checked={checked}
-                      disabled={payslip.status !== selectableStatus}
+                      disabled={!selectableStatuses.includes(payslip.status)}
                       onCheckedChange={() => onToggle(summary)}
+                      {...testId(testIds.payslips.select)}
                     />
                   </TableCell>
                 )}

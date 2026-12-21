@@ -209,7 +209,9 @@
     "employees": "Mitarbeitende",
     "insurances": "Versicherungen",
     "payslips": "Lohnabrechnungen",
-    "contacts": "Kontakte"
+    "salary_declaration": "Lohndeklaration",
+    "contacts": "Kontakte",
+    "salary": "Lohn"
   },
   "greeting": {
     "morning": "Guten Morgen, {name}",
@@ -426,7 +428,7 @@
       "void": "Stornieren",
       "write_off": "Abschreiben",
       "download": "Herunterladen",
-      "generate_pdf": "PDF generieren"
+      "print": "Drucken"
     },
     "state": {
       "creating": "Wird erstellt…",
@@ -437,11 +439,6 @@
     "label": {
       "issue_date": "Rechnungsdatum",
       "due_date": "Fälligkeitsdatum",
-      "pdf": "PDF",
-      "document_template": "Dokumentvorlage",
-      "default_template": "Standardvorlage",
-      "select_template": "Vorlage auswählen",
-      "select_language": "Sprache auswählen",
       "bank_relation": "Bankkonto",
       "issued_from": "Ausgestellt ab",
       "issued_to": "Ausgestellt bis",
@@ -848,7 +845,10 @@
       "edit": "Beitragssatz bearbeiten",
       "delete_title": "{name} löschen?",
       "delete_description": "Der Beitragssatz wird gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.",
-      "contribution_rate": "Beitragssatz"
+      "contribution_rate": "Beitragssatz",
+      "salary_min": "Berechnet auf Löhnen ab {min} pro Jahr.",
+      "salary_max": "Berechnet auf Löhnen bis {max} pro Jahr.",
+      "salary_min_max": "Berechnet auf Löhnen von {min} bis {max} pro Jahr."
     },
     "payer": {
       "employee": "Arbeitnehmer",
@@ -897,7 +897,11 @@
       "creating": "Wird erstellt…"
     },
     "label": {
-      "html": "HTML-Vorlage"
+      "html": "HTML-Vorlage",
+      "document_template": "Dokumentvorlage",
+      "default_template": "Standardvorlage",
+      "select_template": "Vorlage auswählen",
+      "select_language": "Sprache auswählen"
     },
     "text": {
       "create_title": "Dokumentvorlage erstellen",
@@ -1406,10 +1410,12 @@
       "invoices": "Rechnungen",
       "banking": "Banking",
       "vat": "MWST",
+      "payroll": "Löhne",
       "ai_assistant": "KI-Assistent",
       "mcp_api": "MCP + API",
       "organizations": "1 Organisation",
-      "users": "3 Benutzer"
+      "users": "3 Benutzer",
+      "employees": "5 Mitarbeitende"
     },
     "instance_features": {
       "cloud": "Alles aus Cloud",
@@ -1417,7 +1423,8 @@
       "domain": "Eigene Domain",
       "support": "Priorisierter Support",
       "organizations": "Bis zu 10 Organisationen",
-      "users": "Bis zu 100 Benutzer"
+      "users": "Bis zu 50 Benutzer",
+      "employees": "Bis zu 100 Mitarbeitende"
     },
     "on_prem_features": {
       "cloud": "Alles aus Cloud",
@@ -1432,6 +1439,7 @@
       "admins_only": "Nur die Admins der Organisation können einen Plan wählen.",
       "no_plans": "Im Moment ist kein Plan verfügbar.",
       "vat_excluded": "Alle Preise exkl. MWST.",
+      "payroll_not_certified": "Lohnbuchhaltung nicht Swissdec-zertifiziert.",
       "per_month_billed_yearly": "/ Monat, jährlich verrechnet",
       "cloud_description": "Für Freelancer und kleine Unternehmen",
       "instance_description": "Für mehr Souveränität und Leistung",
@@ -1535,6 +1543,8 @@
     "text": {
       "empty": "Noch keine Mitarbeitenden.",
       "no_working_schedule": "Bevor das Team ankommt: Wie viele Stunden hat eine Vollzeitwoche?",
+      "limit_reached": "Dein Plan erlaubt {max} Mitarbeitende.",
+      "not_included": "Dein Plan umfasst keine Mitarbeitenden.",
       "details": "Mitarbeitende",
       "edit_title": "Mitarbeitende bearbeiten",
       "delete_title": "{name} löschen?",
@@ -1780,17 +1790,18 @@
       "remove_title": "Versicherung entfernen",
       "remove_description": "Die Versicherung gilt nicht mehr für die ausgewählten Personen.",
       "no_selection": "Keine Mitarbeitenden ausgewählt.",
-      "no_contribution_rate": "Bevor jemand versichert wird: Welche Versicherungen hast du abgeschlossen?"
+      "no_contribution_rate": "Bevor jemand versichert wird: Welche Versicherungen hast du abgeschlossen?",
+      "none_left": "Alle Versicherungen sind bereits hinzugefügt."
     },
     "action": {
       "add": "Versicherung hinzufügen",
       "discard": "Verwerfen",
-      "actions": "Aktionen",
       "insure_in": "Versichern in…",
       "remove_from": "Entfernen aus…",
       "clear_selection": "Auswahl aufheben",
       "remove": "Entfernen",
-      "set_up_contributions": "Beiträge einrichten"
+      "set_up_contributions": "Beiträge einrichten",
+      "add_amount": "BVG-Betrag hinzufügen"
     },
     "state": {
       "adding": "Wird hinzugefügt…",
@@ -1882,6 +1893,7 @@
       "failed": "Die Lohnabrechnungen konnten nicht erstellt werden",
       "generated": "Erledigt, die Lohnabrechnungen sind bereit",
       "month_title": "Welchen Monat zahlst du aus?",
+      "still_draft": "Es gibt noch Entwürfe im Jahr {year}.",
       "missing_title": "Wurde im {month} jemand vergessen?",
       "rates_title": "Welche Wechselkurse gelten?",
       "delete_title": "{month} löschen?",
@@ -1906,7 +1918,15 @@
       "pay_failed": "Die Lohnabrechnungen konnten nicht bezahlt werden",
       "paid": "Erledigt, die Lohnabrechnungen sind bezahlt",
       "carry_over_title": "{month} übernehmen",
-      "carry_over_warning": "Diese Lohnabrechnungen werden nicht verbucht. Bist du sicher?"
+      "carry_over_warning": "Diese Lohnabrechnungen werden nicht verbucht. Bist du sicher?",
+      "print": "Lohnabrechnung drucken",
+      "print_selected_title": "Lohnabrechnungen drucken",
+      "printed": "Die Lohnabrechnung ist bereit",
+      "print_failed": "Die Lohnabrechnung konnte nicht gedruckt werden",
+      "printed_selected": "Erledigt, die Lohnabrechnungen sind bereit",
+      "print_selected_failed": "Die Lohnabrechnungen konnten nicht gedruckt werden",
+      "printing_selected": "Lohnabrechnungen werden gedruckt…",
+      "no_selection_print": "Keine Lohnabrechnung zum Drucken ausgewählt."
     },
     "action": {
       "create": "Lohnabrechnungen erstellen",
@@ -1914,13 +1934,16 @@
       "add_missing_payslips": "Fehlende Lohnabrechnungen hinzufügen",
       "finalize": "Abschliessen",
       "pay": "Bezahlen",
-      "carry_over": "Übernehmen"
+      "carry_over": "Übernehmen",
+      "print": "Drucken",
+      "download": "Herunterladen"
     },
     "state": {
       "creating": "Wird erstellt…",
       "finalizing": "Wird abgeschlossen…",
       "paying": "Wird bezahlt…",
-      "carrying_over": "Wird übernommen…"
+      "carrying_over": "Wird übernommen…",
+      "printing": "Wird gedruckt…"
     },
     "toast": {
       "create_error": "Die Lohnabrechnungen konnten nicht erstellt werden.",
@@ -1931,7 +1954,9 @@
       "delete_payslip_error": "Die Lohnabrechnung konnte nicht gelöscht werden.",
       "finalize_error": "Der Monat konnte nicht abgeschlossen werden.",
       "pay_error": "Die Zahlung konnte nicht erfasst werden.",
-      "carry_over_error": "Die Lohnabrechnungen konnten nicht übernommen werden."
+      "carry_over_error": "Die Lohnabrechnungen konnten nicht übernommen werden.",
+      "print_error": "Die Lohnabrechnung konnte nicht gedruckt werden.",
+      "print_selected_error": "Die Lohnabrechnungen konnten nicht gedruckt werden."
     },
     "label": {
       "month": "Monat",
@@ -1943,7 +1968,8 @@
       "drafts": "Entwürfe",
       "year": "Jahr",
       "bank_relation": "Bankkonto",
-      "default_bank_relation": "Standard-Bankkonto"
+      "default_bank_relation": "Standard-Bankkonto",
+      "output": "Dateien"
     },
     "status": {
       "draft": "Entwurf",
@@ -1957,7 +1983,13 @@
       "result": "Ergebnis",
       "finalization": "Abschluss",
       "payment": "Zahlung",
-      "booking": "Verbuchung"
+      "booking": "Verbuchung",
+      "template": "Vorlage",
+      "printing": "Druck"
+    },
+    "output": {
+      "joined": "Ein PDF für alle",
+      "split": "Ein PDF pro Lohnabrechnung"
     }
   },
   "salary_certificates": {
@@ -1986,7 +2018,7 @@
       "printing_selected": "Lohnausweise werden gedruckt…",
       "no_selection_print": "Keine Mitarbeitenden ausgewählt, um den Lohnausweis zu drucken.",
       "no_certificates": "Die ausgewählten Personen haben keine Lohnausweise.",
-      "no_contact": "Um einen Lohnausweis zu drucken, braucht es einen Kontakt mit Telefonnummer.",
+      "no_contact": "Um Lohnausweise zu drucken, braucht deine Organisation einen Kontakt mit Telefonnummer.",
       "selected_certificate": "{count} Lohnausweis.",
       "selected_certificates": "{count} Lohnausweise."
     },
@@ -2030,6 +2062,43 @@
     "output": {
       "joined": "Ein PDF für alle",
       "split": "Ein PDF pro Person"
+    }
+  },
+  "salary_declaration": {
+    "text": {
+      "empty": "Keine Lohnabrechnungen in diesem Jahr ausgestellt.",
+      "empty_insurance": "Keine versicherten Löhne in diesem Jahr."
+    },
+    "label": {
+      "year": "Jahr",
+      "start_on": "Von",
+      "end_on": "Bis",
+      "salary": "AHV-Lohn",
+      "social_security": "AHV/IV/EO-pflichtig",
+      "unemployment_insurance": "ALV1-pflichtig",
+      "unemployment_insurance_above_max": "ALV2-pflichtig",
+      "family_allowance": "FAK-pflichtig",
+      "insured_salary": "Versicherter Lohn"
+    },
+    "insurance": {
+      "accident_insurance": "Unfallversicherung (UVG)",
+      "supplementary_accident_insurance": "UVG-Zusatzversicherung (UVGZ)",
+      "sickness_insurance": "Krankentaggeld (KTG)"
+    },
+    "contribution": {
+      "family_allowance": "FAK",
+      "occupational_accident_insurance": "BU",
+      "non_occupational_accident_insurance": "NBU",
+      "sickness_insurance": "KTG",
+      "supplementary_accident_insurance": "UVGZ"
+    },
+    "employee_count": {
+      "female": "{count} Frau",
+      "male": "{count} Mann"
+    },
+    "employees_count": {
+      "female": "{count} Frauen",
+      "male": "{count} Männer"
     }
   }
 }

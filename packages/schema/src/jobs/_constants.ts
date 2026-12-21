@@ -15,17 +15,10 @@ export enum MailJobType {
   SubscriptionTrialReminder = "subscription-trial-reminder",
 }
 
-export enum PdfSalaryCertificatesOutput {
-  // One PDF, one certificate per page
+export enum PdfOutput {
+  // One PDF, one document per page
   Joined = "joined",
-  // One PDF per certificate, in a zip
-  Split = "split",
-}
-
-export enum PdfPayslipsOutput {
-  // One PDF, one payslip per page
-  Joined = "joined",
-  // One PDF per payslip, in a zip
+  // One PDF per document, in a zip
   Split = "split",
 }
 

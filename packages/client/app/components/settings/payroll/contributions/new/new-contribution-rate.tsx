@@ -1,7 +1,9 @@
 import { useActionState } from "react";
+import type { Option } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { Navigate } from "react-router";
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
+import type { StatutoryContributionRate } from "~/components/settings/payroll/contributions/form/contribution-rate-fields";
 import { ContributionRateForm } from "~/components/settings/payroll/contributions/form/contribution-rate-form";
 import { buildUseNewContributionRateAction } from "~/context/form/new-organization-contribution-rate.form";
 import { useI18n } from "~/kit/i18n/i18n.context";
@@ -10,8 +12,10 @@ import { PayrollPath } from "~/navigation";
 
 export const NewContributionRate = ({
   organizationId,
+  unemploymentInsuranceRate,
 }: {
   organizationId: Api["Organizations"]["Client"]["Organization"]["id"];
+  unemploymentInsuranceRate: Option<StatutoryContributionRate>;
 }) => {
   const { i18n } = useI18n();
 
@@ -37,6 +41,7 @@ export const NewContributionRate = ({
     <ContributionRateForm
       onAction={onAction}
       pending={pending}
+      unemploymentInsuranceRate={unemploymentInsuranceRate}
       texts={{
         title: i18n.contributions.action.create,
         submit: i18n.contributions.action.create,

@@ -2,6 +2,7 @@ import type { LoaderFunctionArgs } from "react-router";
 import { ServerLoader } from "~/context/server/_server";
 import { ContributionRateSummariesService } from "~/lib/services/contribution-rate-summaries.services";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
+import { StatutoryContribution } from "@usenullish/nullish-schema/db";
 import type { Option } from "@usenullish/nullish-common";
 
 export class ContributionRateSummariesServer extends ServerLoader {
@@ -27,6 +28,26 @@ export class ContributionRateSummariesServer extends ServerLoader {
       filtersSchema:
         ApiSchema.ContributionRateSummaries.GetContributionRateSummariesFiltersQuerySchema,
       loaderWithOrgIdFn: this.#service.list,
+    });
+  }
+
+  async listUnemploymentInsuranceRateSummaries(
+    args: LoaderFunctionArgs,
+  ): Promise<
+    Option<Api["ContributionRateSummaries"]["Client"]["GetContributionRateSummariesResponse"]>
+  > {
+    return await this._loadListNested({
+      args,
+      errorFallbackMsg: "Unexpected error while loading the unemployment insurance rates",
+      defaultSort: { field: "startOn", direction: "asc" },
+      loaderWithOrgIdFn: async (params) =>
+        await this.#service.list({
+          ...params,
+          filters: {
+            contribution: StatutoryContribution.UNEMPLOYMENT_INSURANCE,
+            endsFrom: new Date(),
+          },
+        }),
     });
   }
 

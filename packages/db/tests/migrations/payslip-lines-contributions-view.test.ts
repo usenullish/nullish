@@ -16,6 +16,7 @@ import {
   PayslipContributionPayer,
   PayslipContributionType,
   PayslipLineContributionType,
+  StatutoryAdminCostContribution,
   StatutoryContribution,
   SubscriptionStatus,
 } from "@usenullish/nullish-schema/db";
@@ -172,7 +173,7 @@ describe("payroll.payslip_lines_contributions", () => {
       .insert(statutoryAdminCostRates)
       .values({
         organizationId,
-        contribution: StatutoryContribution.SOCIAL_SECURITY,
+        contribution: StatutoryAdminCostContribution.SOCIAL_SECURITY,
         startOn: new Date("2026-01-01"),
         payer: ContributionPayer.EMPLOYER,
         rate: 2.55,

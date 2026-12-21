@@ -209,7 +209,9 @@
     "employees": "Collaboratori",
     "insurances": "Assicurazioni",
     "payslips": "Buste paga",
-    "contacts": "Contatti"
+    "salary_declaration": "Dichiarazione dei salari",
+    "contacts": "Contatti",
+    "salary": "Salario"
   },
   "greeting": {
     "morning": "Buongiorno, {name}",
@@ -426,7 +428,7 @@
       "void": "Annulla",
       "write_off": "Stralcia",
       "download": "Scarica",
-      "generate_pdf": "Genera PDF"
+      "print": "Stampa"
     },
     "state": {
       "creating": "Creazione…",
@@ -437,11 +439,6 @@
     "label": {
       "issue_date": "Data di emissione",
       "due_date": "Data di scadenza",
-      "pdf": "PDF",
-      "document_template": "Modello di documento",
-      "default_template": "Modello predefinito",
-      "select_template": "Seleziona un modello",
-      "select_language": "Seleziona una lingua",
       "bank_relation": "Conto bancario",
       "issued_from": "Emesse dal",
       "issued_to": "Emesse al",
@@ -848,7 +845,10 @@
       "edit": "Modifica l'aliquota di contributo",
       "delete_title": "Eliminare {name}?",
       "delete_description": "L'aliquota di contributo viene eliminata. Questa azione è irreversibile.",
-      "contribution_rate": "Aliquota di contributo"
+      "contribution_rate": "Aliquota di contributo",
+      "salary_min": "Calcolato sui salari a partire da {min} all'anno.",
+      "salary_max": "Calcolato sui salari fino a {max} all'anno.",
+      "salary_min_max": "Calcolato sui salari da {min} a {max} all'anno."
     },
     "payer": {
       "employee": "Dipendente",
@@ -897,7 +897,11 @@
       "creating": "Creazione…"
     },
     "label": {
-      "html": "Modello HTML"
+      "html": "Modello HTML",
+      "document_template": "Modello di documento",
+      "default_template": "Modello predefinito",
+      "select_template": "Seleziona un modello",
+      "select_language": "Seleziona una lingua"
     },
     "text": {
       "create_title": "Crea un modello di documento",
@@ -1406,10 +1410,12 @@
       "invoices": "Fatture",
       "banking": "Banca",
       "vat": "IVA",
+      "payroll": "Stipendi",
       "ai_assistant": "Assistente IA",
       "mcp_api": "MCP + API",
       "organizations": "1 organizzazione",
-      "users": "3 utenti"
+      "users": "3 utenti",
+      "employees": "5 collaboratori"
     },
     "instance_features": {
       "cloud": "Tutto di Cloud",
@@ -1417,7 +1423,8 @@
       "domain": "Dominio personalizzato",
       "support": "Supporto prioritario",
       "organizations": "Fino a 10 organizzazioni",
-      "users": "Fino a 100 utenti"
+      "users": "Fino a 50 utenti",
+      "employees": "Fino a 100 collaboratori"
     },
     "on_prem_features": {
       "cloud": "Tutto di Cloud",
@@ -1432,6 +1439,7 @@
       "admins_only": "Solo gli admin dell'organizzazione possono scegliere un piano.",
       "no_plans": "Nessun piano disponibile per ora.",
       "vat_excluded": "Tutti i prezzi IVA esclusa.",
+      "payroll_not_certified": "Gestione degli stipendi non certificata Swissdec.",
       "per_month_billed_yearly": "/ mese, fatturato annualmente",
       "cloud_description": "Per freelance e piccole imprese",
       "instance_description": "Per più sovranità e prestazioni",
@@ -1535,6 +1543,8 @@
     "text": {
       "empty": "Nessun collaboratore per ora.",
       "no_working_schedule": "Prima che arrivi il team: quante ore conta una settimana a tempo pieno?",
+      "limit_reached": "Il tuo piano consente {max} collaboratori.",
+      "not_included": "Il tuo piano non comprende collaboratori.",
       "details": "Collaboratore",
       "edit_title": "Modifica collaboratore",
       "delete_title": "Eliminare {name}?",
@@ -1780,17 +1790,18 @@
       "remove_title": "Rimuovi un'assicurazione",
       "remove_description": "L'assicurazione non si applica più alle persone selezionate.",
       "no_selection": "Nessun dipendente selezionato.",
-      "no_contribution_rate": "Prima di assicurare qualcuno: quali assicurazioni hai stipulato?"
+      "no_contribution_rate": "Prima di assicurare qualcuno: quali assicurazioni hai stipulato?",
+      "none_left": "Tutte le assicurazioni sono già state aggiunte."
     },
     "action": {
       "add": "Aggiungi un'assicurazione",
       "discard": "Scarta",
-      "actions": "Azioni",
       "insure_in": "Assicura in…",
       "remove_from": "Rimuovi da…",
       "clear_selection": "Annulla selezione",
       "remove": "Rimuovi",
-      "set_up_contributions": "Configura i contributi"
+      "set_up_contributions": "Configura i contributi",
+      "add_amount": "Aggiungi un importo LPP"
     },
     "state": {
       "adding": "Aggiunta…",
@@ -1882,6 +1893,7 @@
       "failed": "Non è stato possibile generare le buste paga",
       "generated": "Fatto, le buste paga sono pronte",
       "month_title": "Quale mese stai pagando?",
+      "still_draft": "Ci sono ancora bozze nel {year}.",
       "missing_title": "Manca qualcuno a {month}?",
       "rates_title": "Quali tassi di cambio si applicano?",
       "delete_title": "Eliminare {month}?",
@@ -1906,7 +1918,15 @@
       "pay_failed": "Non è stato possibile pagare le buste paga",
       "paid": "Fatto, le buste paga sono pagate",
       "carry_over_title": "Riprendere {month}",
-      "carry_over_warning": "Queste buste paga non verranno contabilizzate. Confermi?"
+      "carry_over_warning": "Queste buste paga non verranno contabilizzate. Confermi?",
+      "print": "Stampa la busta paga",
+      "print_selected_title": "Stampare le buste paga",
+      "printed": "La busta paga è pronta",
+      "print_failed": "Non è stato possibile stampare la busta paga",
+      "printed_selected": "Fatto, le buste paga sono pronte",
+      "print_selected_failed": "Non è stato possibile stampare le buste paga",
+      "printing_selected": "Stampa delle buste paga…",
+      "no_selection_print": "Nessuna busta paga selezionata da stampare."
     },
     "action": {
       "create": "Genera le buste paga",
@@ -1914,13 +1934,16 @@
       "add_missing_payslips": "Aggiungi le buste paga mancanti",
       "finalize": "Finalizza",
       "pay": "Paga",
-      "carry_over": "Riprendi"
+      "carry_over": "Riprendi",
+      "print": "Stampa",
+      "download": "Scarica"
     },
     "state": {
       "creating": "Generazione…",
       "finalizing": "Finalizzazione…",
       "paying": "Pagamento…",
-      "carrying_over": "Ripresa…"
+      "carrying_over": "Ripresa…",
+      "printing": "Stampa in corso…"
     },
     "toast": {
       "create_error": "Non è stato possibile generare le buste paga.",
@@ -1931,7 +1954,9 @@
       "delete_payslip_error": "Non è stato possibile eliminare la busta paga.",
       "finalize_error": "Non è stato possibile finalizzare il mese.",
       "pay_error": "Impossibile registrare il pagamento.",
-      "carry_over_error": "Non è stato possibile riprendere le buste paga."
+      "carry_over_error": "Non è stato possibile riprendere le buste paga.",
+      "print_error": "Impossibile stampare la busta paga.",
+      "print_selected_error": "Impossibile stampare le buste paga."
     },
     "label": {
       "month": "Mese",
@@ -1943,7 +1968,8 @@
       "drafts": "Bozze",
       "year": "Anno",
       "bank_relation": "Conto bancario",
-      "default_bank_relation": "Conto bancario predefinito"
+      "default_bank_relation": "Conto bancario predefinito",
+      "output": "File"
     },
     "status": {
       "draft": "Bozza",
@@ -1957,7 +1983,13 @@
       "result": "Risultato",
       "finalization": "Finalizzazione",
       "payment": "Pagamento",
-      "booking": "Contabilizzazione"
+      "booking": "Contabilizzazione",
+      "template": "Modello",
+      "printing": "Stampa"
+    },
+    "output": {
+      "joined": "Un PDF per tutti",
+      "split": "Un PDF per busta paga"
     }
   },
   "salary_certificates": {
@@ -1986,7 +2018,7 @@
       "printing_selected": "Stampa dei certificati…",
       "no_selection_print": "Nessuna persona selezionata per stampare il certificato.",
       "no_certificates": "Le persone selezionate non hanno certificati.",
-      "no_contact": "Per stampare un certificato serve un contatto con un numero di telefono.",
+      "no_contact": "Per stampare i certificati, la tua organizzazione ha bisogno di un contatto con un numero di telefono.",
       "selected_certificate": "{count} certificato.",
       "selected_certificates": "{count} certificati."
     },
@@ -2030,6 +2062,43 @@
     "output": {
       "joined": "Un PDF per tutti",
       "split": "Un PDF per persona"
+    }
+  },
+  "salary_declaration": {
+    "text": {
+      "empty": "Nessuna busta paga emessa quest'anno.",
+      "empty_insurance": "Nessun salario assicurato quest'anno."
+    },
+    "label": {
+      "year": "Anno",
+      "start_on": "Dal",
+      "end_on": "Al",
+      "salary": "Salario AVS",
+      "social_security": "Soggetto ad AVS/AI/IPG",
+      "unemployment_insurance": "Soggetto ad AD1",
+      "unemployment_insurance_above_max": "Soggetto ad AD2",
+      "family_allowance": "Soggetto a CAF",
+      "insured_salary": "Salario assicurato"
+    },
+    "insurance": {
+      "accident_insurance": "Assicurazione contro gli infortuni (LAINF)",
+      "supplementary_accident_insurance": "Assicurazione complementare LAINF (LAINFC)",
+      "sickness_insurance": "Indennità giornaliera di malattia (IGM)"
+    },
+    "contribution": {
+      "family_allowance": "CAF",
+      "occupational_accident_insurance": "IP",
+      "non_occupational_accident_insurance": "INP",
+      "sickness_insurance": "IGM",
+      "supplementary_accident_insurance": "LAINFC"
+    },
+    "employee_count": {
+      "female": "{count} donna",
+      "male": "{count} uomo"
+    },
+    "employees_count": {
+      "female": "{count} donne",
+      "male": "{count} uomini"
     }
   }
 }

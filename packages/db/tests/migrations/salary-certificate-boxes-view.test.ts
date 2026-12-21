@@ -16,6 +16,7 @@ import {
   PayslipContributionPayer,
   PayslipStatus,
   SalaryCertificateBox,
+  StatutoryAdminCostContribution,
   StatutoryContribution,
   SubscriptionStatus,
 } from "@usenullish/nullish-schema/db";
@@ -176,17 +177,14 @@ describe("payroll.salary_certificate_boxes", () => {
     return row;
   };
 
-  const insertAdminCosts = async (payer: PayslipContributionPayer) => {
+  const insertAdminCosts = async () => {
     const [rate] = await db
       .insert(statutoryAdminCostRates)
       .values({
         organizationId,
-        contribution: StatutoryContribution.SOCIAL_SECURITY,
+        contribution: StatutoryAdminCostContribution.SOCIAL_SECURITY,
         startOn: new Date("2026-01-01"),
-        payer:
-          payer === PayslipContributionPayer.EMPLOYEE
-            ? ContributionPayer.EMPLOYEE
-            : ContributionPayer.EMPLOYER,
+        payer: ContributionPayer.EMPLOYER,
         rate: 2.55,
       })
       .returning();
@@ -198,7 +196,7 @@ describe("payroll.salary_certificate_boxes", () => {
         organizationId,
         payslipId,
         statutoryAdminCostRateId: rate.id,
-        payer,
+        payer: PayslipContributionPayer.EMPLOYER,
         base: 100000n,
       })
       .returning();
@@ -532,15 +530,8 @@ describe("payroll.salary_certificate_boxes", () => {
       ]);
     });
 
-    test("leaves out the admin costs charged to the employee", async () => {
-      await insertAdminCosts(PayslipContributionPayer.EMPLOYEE);
-      await issue();
-
-      expect(await boxesOfYear()).toEqual([]);
-    });
-
-    test("leaves out the admin costs charged to the employer", async () => {
-      await insertAdminCosts(PayslipContributionPayer.EMPLOYER);
+    test("leaves out the admin costs", async () => {
+      await insertAdminCosts();
       await issue();
 
       expect(await boxesOfYear()).toEqual([]);
@@ -553,7 +544,7 @@ describe("payroll.salary_certificate_boxes", () => {
       });
       const pension = await insertIndividualContribution(PayslipContributionPayer.EMPLOYEE);
       await insertOrganizationContribution(OrganizationContribution.SICKNESS_INSURANCE);
-      await insertAdminCosts(PayslipContributionPayer.EMPLOYER);
+      await insertAdminCosts();
       await issue();
 
       expect(await boxesOfYear()).toEqual([

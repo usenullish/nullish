@@ -4,6 +4,7 @@ import {
   BookOpen,
   CreditCard,
   DatabaseArrowUp,
+  FileCheck,
   FileText,
   IdCard,
   Landmark,
@@ -118,6 +119,12 @@ export const NAVIGATION: NavigationGroup[] = [
       { title: "employees", path: "/payroll/employees", icon: IdCard },
       { title: "insurances", path: "/payroll/insurances", icon: ShieldCheck },
       { title: "payslips", path: "/payroll/payslips", icon: Banknote },
+      {
+        title: "salary_declaration",
+        path: "/payroll/reports/salary-declaration",
+        match: "/payroll/reports",
+        icon: FileCheck,
+      },
     ],
   },
   {
@@ -165,6 +172,7 @@ export const NAVIGATION: NavigationGroup[] = [
         path: "/payroll/settings/contributions",
         match: "/payroll/settings",
       },
+      { title: "document_templates", path: "/settings/document-templates" },
     ],
   },
   SUBSCRIPTION_NAVIGATION_GROUP,
@@ -183,7 +191,6 @@ export const SUBSCRIPTION_TABS: NavigationItem[] = [
 
 export const BILLING_TABS: NavigationItem[] = [
   { title: "settings", path: "/billing/settings/general" },
-  { title: "document_templates", path: "/billing/settings/document-templates" },
 ];
 
 export const ACCOUNTING_TABS: NavigationItem[] = [
@@ -203,6 +210,11 @@ export const PAYROLL_TABS: NavigationItem[] = [
   { title: "contributions", path: "/payroll/settings/contributions" },
   { title: "wage_types", path: "/payroll/settings/wage-types" },
   { title: "working_schedules", path: "/payroll/settings/working-schedules" },
+];
+
+export const PAYROLL_REPORTS_TABS: NavigationItem[] = [
+  { title: "salary", path: "/payroll/reports/salary-declaration" },
+  { title: "insurances", path: "/payroll/reports/insurance-declaration" },
 ];
 
 export class OrganizationPath {

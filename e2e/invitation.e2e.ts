@@ -9,6 +9,8 @@ const invitee = { name: "E2E Invitee", email: `e2e-${crypto.randomUUID()}@exampl
 test("signs up a new user with an organization", async () => {
   const invitationPage = getInvitationPage();
 
+  await invitationPage.gotoSignUp();
+
   await invitationPage.signUp({
     name: "E2E User",
     email: `e2e-${crypto.randomUUID()}@example.com`,

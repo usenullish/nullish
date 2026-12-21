@@ -196,7 +196,9 @@ const I18nNavigationSchema = z.strictObject({
   employees: z.string(),
   insurances: z.string(),
   payslips: z.string(),
+  salary_declaration: z.string(),
   contacts: z.string(),
+  salary: z.string(),
 });
 
 const I18nGreetingSchema = z.strictObject({
@@ -391,7 +393,7 @@ const I18nInvoicesSchema = z.strictObject({
     void: z.string(),
     write_off: z.string(),
     download: z.string(),
-    generate_pdf: z.string(),
+    print: z.string(),
   }),
   state: z.strictObject({
     creating: z.string(),
@@ -402,11 +404,6 @@ const I18nInvoicesSchema = z.strictObject({
   label: z.strictObject({
     issue_date: z.string(),
     due_date: z.string(),
-    pdf: z.string(),
-    document_template: z.string(),
-    default_template: z.string(),
-    select_template: z.string(),
-    select_language: z.string(),
     bank_relation: z.string(),
     issued_from: z.string(),
     issued_to: z.string(),
@@ -764,6 +761,9 @@ const I18nContributionsSchema = z.strictObject({
     delete_title: z.string(),
     delete_description: z.string(),
     contribution_rate: z.string(),
+    salary_min: z.string(),
+    salary_max: z.string(),
+    salary_min_max: z.string(),
   }),
   payer: z.strictObject({
     employee: z.string(),
@@ -800,7 +800,13 @@ const I18nAdmin_costsSchema = z.strictObject({
 const I18nDocument_templatesSchema = z.strictObject({
   action: z.strictObject({ create: z.string() }),
   state: z.strictObject({ creating: z.string() }),
-  label: z.strictObject({ html: z.string() }),
+  label: z.strictObject({
+    html: z.string(),
+    document_template: z.string(),
+    default_template: z.string(),
+    select_template: z.string(),
+    select_language: z.string(),
+  }),
   text: z.strictObject({
     create_title: z.string(),
     edit_title: z.string(),
@@ -1242,10 +1248,12 @@ const I18nSubscriptionSchema = z.strictObject({
     invoices: z.string(),
     banking: z.string(),
     vat: z.string(),
+    payroll: z.string(),
     ai_assistant: z.string(),
     mcp_api: z.string(),
     organizations: z.string(),
     users: z.string(),
+    employees: z.string(),
   }),
   instance_features: z.strictObject({
     cloud: z.string(),
@@ -1254,6 +1262,7 @@ const I18nSubscriptionSchema = z.strictObject({
     support: z.string(),
     organizations: z.string(),
     users: z.string(),
+    employees: z.string(),
   }),
   on_prem_features: z.strictObject({
     cloud: z.string(),
@@ -1268,6 +1277,7 @@ const I18nSubscriptionSchema = z.strictObject({
     admins_only: z.string(),
     no_plans: z.string(),
     vat_excluded: z.string(),
+    payroll_not_certified: z.string(),
     per_month_billed_yearly: z.string(),
     cloud_description: z.string(),
     instance_description: z.string(),
@@ -1361,6 +1371,8 @@ const I18nEmployeesSchema = z.strictObject({
   text: z.strictObject({
     empty: z.string(),
     no_working_schedule: z.string(),
+    limit_reached: z.string(),
+    not_included: z.string(),
     details: z.string(),
     edit_title: z.string(),
     delete_title: z.string(),
@@ -1567,16 +1579,17 @@ const I18nInsurancesSchema = z.strictObject({
     remove_description: z.string(),
     no_selection: z.string(),
     no_contribution_rate: z.string(),
+    none_left: z.string(),
   }),
   action: z.strictObject({
     add: z.string(),
     discard: z.string(),
-    actions: z.string(),
     insure_in: z.string(),
     remove_from: z.string(),
     clear_selection: z.string(),
     remove: z.string(),
     set_up_contributions: z.string(),
+    add_amount: z.string(),
   }),
   state: z.strictObject({ adding: z.string(), removing: z.string() }),
   label: z.strictObject({
@@ -1651,6 +1664,7 @@ const I18nPayslipsSchema = z.strictObject({
     failed: z.string(),
     generated: z.string(),
     month_title: z.string(),
+    still_draft: z.string(),
     missing_title: z.string(),
     rates_title: z.string(),
     delete_title: z.string(),
@@ -1676,6 +1690,14 @@ const I18nPayslipsSchema = z.strictObject({
     paid: z.string(),
     carry_over_title: z.string(),
     carry_over_warning: z.string(),
+    print: z.string(),
+    print_selected_title: z.string(),
+    printed: z.string(),
+    print_failed: z.string(),
+    printed_selected: z.string(),
+    print_selected_failed: z.string(),
+    printing_selected: z.string(),
+    no_selection_print: z.string(),
   }),
   action: z.strictObject({
     create: z.string(),
@@ -1684,12 +1706,15 @@ const I18nPayslipsSchema = z.strictObject({
     finalize: z.string(),
     pay: z.string(),
     carry_over: z.string(),
+    print: z.string(),
+    download: z.string(),
   }),
   state: z.strictObject({
     creating: z.string(),
     finalizing: z.string(),
     paying: z.string(),
     carrying_over: z.string(),
+    printing: z.string(),
   }),
   toast: z.strictObject({
     create_error: z.string(),
@@ -1701,6 +1726,8 @@ const I18nPayslipsSchema = z.strictObject({
     finalize_error: z.string(),
     pay_error: z.string(),
     carry_over_error: z.string(),
+    print_error: z.string(),
+    print_selected_error: z.string(),
   }),
   label: z.strictObject({
     month: z.string(),
@@ -1713,6 +1740,7 @@ const I18nPayslipsSchema = z.strictObject({
     year: z.string(),
     bank_relation: z.string(),
     default_bank_relation: z.string(),
+    output: z.string(),
   }),
   status: z.strictObject({ draft: z.string(), issued: z.string(), paid: z.string() }),
   wizard: z.strictObject({
@@ -1723,7 +1751,10 @@ const I18nPayslipsSchema = z.strictObject({
     finalization: z.string(),
     payment: z.string(),
     booking: z.string(),
+    template: z.string(),
+    printing: z.string(),
   }),
+  output: z.strictObject({ joined: z.string(), split: z.string() }),
 });
 
 const I18nSalary_certificatesSchema = z.strictObject({
@@ -1786,6 +1817,35 @@ const I18nSalary_certificatesSchema = z.strictObject({
   output: z.strictObject({ joined: z.string(), split: z.string() }),
 });
 
+const I18nSalary_declarationSchema = z.strictObject({
+  text: z.strictObject({ empty: z.string(), empty_insurance: z.string() }),
+  label: z.strictObject({
+    year: z.string(),
+    start_on: z.string(),
+    end_on: z.string(),
+    salary: z.string(),
+    social_security: z.string(),
+    unemployment_insurance: z.string(),
+    unemployment_insurance_above_max: z.string(),
+    family_allowance: z.string(),
+    insured_salary: z.string(),
+  }),
+  insurance: z.strictObject({
+    accident_insurance: z.string(),
+    supplementary_accident_insurance: z.string(),
+    sickness_insurance: z.string(),
+  }),
+  contribution: z.strictObject({
+    family_allowance: z.string(),
+    occupational_accident_insurance: z.string(),
+    non_occupational_accident_insurance: z.string(),
+    sickness_insurance: z.string(),
+    supplementary_accident_insurance: z.string(),
+  }),
+  employee_count: z.strictObject({ female: z.string(), male: z.string() }),
+  employees_count: z.strictObject({ female: z.string(), male: z.string() }),
+});
+
 export const I18nSchema = z.strictObject({
   core: I18nCoreSchema,
   auth: I18nAuthSchema,
@@ -1834,6 +1894,7 @@ export const I18nSchema = z.strictObject({
   payslip_contributions: I18nPayslip_contributionsSchema,
   payslips: I18nPayslipsSchema,
   salary_certificates: I18nSalary_certificatesSchema,
+  salary_declaration: I18nSalary_declarationSchema,
 });
 
 export type I18n = z.infer<typeof I18nSchema>;

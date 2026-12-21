@@ -1,0 +1,88 @@
+---
+title: Employees
+description: Add your employees, their employment and their pay, from the monthly salary to the 13th salary and the withholding tax.
+---
+
+You'll find your team under **Payroll → Employees**.
+
+{% aside %}Depending on your [subscription](/en/subscription/), your plan may limit the number of employees.{% /aside %}
+
+## Add an employee
+
+{% steps %}
+
+1. Choose **Add an employee** and enter their details. The **AHV number** can wait, but you need it for the salary certificate.
+
+2. Add the **Bank account** their salary is paid to.
+
+3. Add the **Employment**: the **Entry** date, the **Working schedule** and the **Activity rate (%)**. Pick **Irregular** if they have no fixed hours.
+
+4. Add the **Pay**, e.g. a monthly salary of 6,000.
+
+{% /steps %}
+
+Then add their [insurances](/en/payroll/insurances/).
+
+{% aside %}
+The date of birth and the legal sex matter: they decide from when contributions are owed and when the person reaches the retirement age.
+{% /aside %}
+
+## Pay
+
+Everything you pay someone is in their **Pay** tab. Each entry has a **Wage type**, an **Amount** and how it's **Paid**:
+
+- **Regularly**: on every payslip between its dates, e.g. the monthly salary or child allowances.
+- **One time**: on the payslip of that month, in full, e.g. a bonus.
+
+For someone paid by the hour, add an entry each month: the wage type **Hourly wage**, the hourly rate as **Amount**, the hours with **Add a quantity**, paid **One time**.
+
+### Give a raise
+
+Edit the pay, enter the new amount and set **From** to the day the raise starts. nullish ends the old amount the day before and keeps it in the history.
+
+### 13th salary
+
+nullish doesn't add it for you. Use the wage type **13th month salary** in one of two ways:
+
+- **One time**, in December, with the full amount. For someone who wasn't there all year, enter their share.
+- **Regularly**, with a twelfth each month.
+
+For hourly wages, use **13th month salary, hourly wage**.
+
+### Child allowances
+
+Once your family compensation office has approved them, add the wage type **Child allowances** or **Education allowances**, paid **Regularly**. They're paid with the salary, without social contributions.
+
+### Withholding tax
+
+nullish doesn't calculate the withholding tax (yet). Look up the amount with the cantonal tariff, then add it to the pay with the wage type **Withholding tax** before you generate the payslips. It's deducted from the salary. If it changes from month to month, add it each month, paid **One time**.
+
+In other words, instead of a rate for the withholding tax, enter a fixed amount.
+
+As for the **Tariff**, you can add it in the employee's details, e.g. `A0N` for someone single without children or church tax. It helps you look up the amount.
+
+{% aside %}
+A draft payslip already covers these dates? Delete the draft, change the pay, then use **Add missing payslips**. See [Correct a draft](/en/payroll/payslips/#correct-a-draft).
+{% /aside %}
+
+## Change the activity rate
+
+In the **Employment** tab, edit the position, enter the new rate and set **From** to the day it starts. Then change the pay too: the activity rate doesn't change the salary by itself.
+
+If it changes during a month, the payslip carries the rate at the end of that month. The pay still follows its own dates.
+
+## When someone leaves
+
+Open the **Employment** tab, choose **End** and enter their last day.
+
+{% aside title="Important" %}
+End the employment, not just the position. Someone whose position ended is still employed.
+{% /aside %}
+
+Payslips are only generated for months in which the person is employed. Whatever you still owe them, such as the rest of the 13th salary or unused holidays, goes on the last one: add it to their pay, dated on or before their last day.
+
+Someone comes back? Choose **Add an employment** on the same employee.
+
+## Bank account
+
+The salary is paid to the active account. An account that was already used on a payslip can't be deleted: choose **Disable** and add the new one.

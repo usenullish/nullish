@@ -11,7 +11,7 @@ import {
   SalaryCertificateBox,
   SalaryCertificateStatus,
 } from "@usenullish/nullish-schema/db";
-import { type Jobs, PdfSalaryCertificatesOutput } from "@usenullish/nullish-schema/jobs";
+import { type Jobs, PdfOutput } from "@usenullish/nullish-schema/jobs";
 import { withDbContext } from "../../../../src/_db";
 import { PdfSalaryCertificatesWorker } from "../../../../src/jobs/workers/pdf-salary-certificates/worker";
 import {
@@ -92,7 +92,7 @@ describe("PdfSalaryCertificatesWorker", () => {
           contactId,
           year: 2026,
           language: DefaultTemplateLanguage.EN,
-          output: PdfSalaryCertificatesOutput.Joined,
+          output: PdfOutput.Joined,
           employeeIds,
           ...rest,
         },
@@ -133,7 +133,7 @@ describe("PdfSalaryCertificatesWorker", () => {
 
       const { data } = await prepareDocuments({
         employeeIds: [anne.employeeId, hans.employeeId],
-        output: PdfSalaryCertificatesOutput.Split,
+        output: PdfOutput.Split,
       });
 
       expect(

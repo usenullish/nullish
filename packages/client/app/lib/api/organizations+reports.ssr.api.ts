@@ -195,6 +195,76 @@ export class ApiOrganizationsReportsSsr extends ApiSsr {
     return ApiSchema.VatReports.GenerateVatDeclarationResponseSchema.parse(await response.json());
   };
 
+  listSalaryDeclaration = async ({
+    orgId,
+    query,
+    year,
+  }: ApiOrganizationsGetByIdArgs &
+    Api["SalaryDeclaration"]["Client"]["GetSalaryDeclarationQuery"] &
+    ApiListArgs): Promise<Api["SalaryDeclaration"]["Client"]["GetSalaryDeclarationResponse"]> => {
+    const searchParams = new URLSearchParams([
+      ...this.listSearchParams({ query }),
+      ["year", `${year}`],
+    ]);
+
+    const response = await fetch(
+      `${this.apiUrl}/organizations/${orgId}/payroll/reports/salary-declaration?${searchParams}`,
+      {
+        headers: {
+          ...this.cookieHeader(),
+        },
+      },
+    );
+
+    if (!response.ok) {
+      return await this.throwError({
+        response,
+        message: `Cannot get /organizations/${orgId}/payroll/reports/salary-declaration`,
+      });
+    }
+
+    return ApiSchema.SalaryDeclaration.GetSalaryDeclarationResponseSchema.parse(
+      await response.json(),
+    );
+  };
+
+  listInsuranceDeclaration = async ({
+    orgId,
+    query,
+    year,
+    insurance,
+  }: ApiOrganizationsGetByIdArgs &
+    Api["InsuranceDeclaration"]["Client"]["GetInsuranceDeclarationQuery"] &
+    ApiListArgs): Promise<
+    Api["InsuranceDeclaration"]["Client"]["GetInsuranceDeclarationResponse"]
+  > => {
+    const searchParams = new URLSearchParams([
+      ...this.listSearchParams({ query }),
+      ["year", `${year}`],
+      ["insurance", insurance],
+    ]);
+
+    const response = await fetch(
+      `${this.apiUrl}/organizations/${orgId}/payroll/reports/insurance-declaration?${searchParams}`,
+      {
+        headers: {
+          ...this.cookieHeader(),
+        },
+      },
+    );
+
+    if (!response.ok) {
+      return await this.throwError({
+        response,
+        message: `Cannot get /organizations/${orgId}/payroll/reports/insurance-declaration`,
+      });
+    }
+
+    return ApiSchema.InsuranceDeclaration.GetInsuranceDeclarationResponseSchema.parse(
+      await response.json(),
+    );
+  };
+
   getOnboarding = async ({
     orgId,
   }: ApiOrganizationsGetByIdArgs): Promise<

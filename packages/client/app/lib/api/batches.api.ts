@@ -244,6 +244,56 @@ export class ApiBatches extends AppApi {
     return ApiSchema.BatchesPay.PayPayslipsJobStateResponseSchema.parse(await response.json());
   };
 
+  generatePdf = async ({
+    batchId,
+    body,
+  }: {
+    body: Api["BatchesPdf"]["Client"]["GeneratePdfPayslipsBody"];
+  } & ApiBatchesWritableArgs): Promise<Api["BatchesPdf"]["Client"]["PdfPayslipsResponse"]> => {
+    const response = await fetch(`${this.apiUrl}/payroll/batches/${batchId}/pdf/generate`, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: encodeJsonBody({
+        schema: ApiSchema.BatchesPdf.GeneratePdfPayslipsRequestSchema,
+        body,
+      }),
+    });
+
+    if (!response.ok) {
+      return await this.throwError({
+        response,
+        message: `Cannot post /payroll/batches/${batchId}/pdf/generate`,
+      });
+    }
+
+    return ApiSchema.BatchesPdf.PdfPayslipsResponseSchema.parse(await response.json());
+  };
+
+  getPdfJobState = async ({
+    batchId,
+    jobId,
+  }: {
+    jobId: Api["BatchesPdf"]["Client"]["PdfPayslipsResponse"]["jobId"];
+  } & ApiBatchesWritableArgs): Promise<
+    Api["BatchesPdf"]["Client"]["PdfPayslipsJobStateResponse"]
+  > => {
+    const response = await fetch(`${this.apiUrl}/payroll/batches/${batchId}/pdf/jobs/${jobId}`, {
+      credentials: "include",
+    });
+
+    if (!response.ok) {
+      return await this.throwError({
+        response,
+        message: `Cannot get /payroll/batches/${batchId}/pdf/jobs/${jobId}`,
+      });
+    }
+
+    return ApiSchema.BatchesPdf.PdfPayslipsJobStateResponseSchema.parse(await response.json());
+  };
+
   delete = async ({ batchId }: ApiBatchesWritableArgs): Promise<void> => {
     const response = await fetch(`${this.apiUrl}/payroll/batches/${batchId}`, {
       method: "DELETE",

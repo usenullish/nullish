@@ -6,6 +6,8 @@ import { Input } from "~/ui/components/input";
 import { useCurrenciesUi } from "~/kit/data/currencies.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { NO_SPIN_BUTTON_CLASS } from "~/kit/utils/input.utils";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 type Currency = Api["Currencies"]["Client"]["Currency"];
 
@@ -44,6 +46,7 @@ const ExchangeRateFields = ({ currency }: { currency: Currency["code"] }) => {
           min="0"
           className={NO_SPIN_BUTTON_CLASS}
           required
+          {...testId(testIds.batches.exchangeRate)}
         />
       </Field>
     </div>

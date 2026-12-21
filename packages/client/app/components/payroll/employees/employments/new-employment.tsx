@@ -7,6 +7,7 @@ import { Tabs, TabsList, TabsTrigger } from "~/ui/components/tabs";
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { buildUseNewEmploymentAction } from "~/context/form/new-employment.form";
 import { EmploymentFields } from "~/components/payroll/employees/employments/employment-fields";
+import { EmployeesLimitAlert } from "~/components/payroll/employees/new/employees-limit-alert";
 import { PositionFields } from "~/components/payroll/employees/positions/position-fields";
 import type { ApiWithEmployeeIdArgs } from "~/lib/api/_employees";
 import { useI18n } from "~/kit/i18n/i18n.context";
@@ -14,6 +15,8 @@ import { useNotify } from "~/kit/notifications/notify.hook";
 import { useActionWithNotifyError } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 import { PayrollPath } from "~/navigation";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 const TAB_CLASS = "h-full flex-none group-data-horizontal/tabs:after:-bottom-px";
 
@@ -71,6 +74,8 @@ export const NewEmployment = ({
 
   return (
     <form onSubmit={buildFormSubmit({ onAction })} className="mx-auto w-full max-w-2xl py-10">
+      {withTitle && <EmployeesLimitAlert className="mb-8" />}
+
       <FieldGroup>
         {withTitle && <h1 className="text-xs font-medium">{i18n.employments.action.add}</h1>}
 
@@ -94,7 +99,7 @@ export const NewEmployment = ({
         </div>
 
         <Field>
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" disabled={pending} {...testId(testIds.employments.create)}>
             {pending ? i18n.employments.state.adding : i18n.employments.action.add}
           </Button>
         </Field>

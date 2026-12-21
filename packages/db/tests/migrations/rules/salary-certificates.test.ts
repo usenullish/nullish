@@ -6,8 +6,11 @@ import { envDbUrl } from "@usenullish/nullish-env";
 import { assertNonNullish } from "@usenullish/nullish-common";
 import {
   PayslipStatus,
+  SalaryCertificateBox,
   SalaryCertificateMarker,
   SalaryCertificateStatus,
+  SystemWageTypePurpose,
+  WageTypeKind,
 } from "@usenullish/nullish-schema/db";
 import {
   causeMessage,
@@ -17,12 +20,17 @@ import {
   createOrganization,
   createPayslip,
   employees,
+  employments,
   organizations,
+  payslipLines,
   payslips,
   resetDb,
   salaryCertificateAttributes,
   salaryCertificates,
   seedUsers,
+  systemWageTypes,
+  wageTypeByCode,
+  wageTypes,
 } from "../_test-utils";
 
 const client = new BunSQL(envDbUrl());
@@ -691,6 +699,19 @@ describe("salary certificates", () => {
         expect(causeMessage(await updateAttributes())).toContain("cannot change once it is issued");
       });
 
+      test("rejects moving the attributes to a draft certificate", async () => {
+        const [draft] = await insertCertificate({ year: 2027 });
+        assertNonNullish(draft);
+
+        const error = await db
+          .update(salaryCertificateAttributes)
+          .set({ salaryCertificateId: draft.id })
+          .where(eq(salaryCertificateAttributes.salaryCertificateId, (await certificateOf()).id))
+          .catch((e: unknown) => e);
+
+        expect(causeMessage(error)).toContain("cannot change once it is issued");
+      });
+
       test("rejects a deletion of the attributes", async () => {
         const error = await db
           .delete(salaryCertificateAttributes)
@@ -839,6 +860,263 @@ describe("salary certificates", () => {
       });
 
       expect(typeof payslipId).toBe("string");
+    });
+  });
+
+  describe("check_employments_salary_certificate_issued", () => {
+    const updateEmployment = (
+      values: Partial<Pick<typeof employments.$inferInsert, "startOn" | "endOn">>,
+    ) =>
+      db
+        .update(employments)
+        .set(values)
+        .where(eq(employments.id, employmentId))
+        .returning()
+        .catch((e: unknown) => e);
+
+    test("accepts an end in the year of a draft certificate", async () => {
+      await issueJanuary();
+
+      expect(await updateEmployment({ endOn: new Date("2026-11-30") })).toMatchObject([
+        { endOn: new Date("2026-11-30") },
+      ]);
+    });
+
+    describe("with an issued certificate", () => {
+      beforeEach(async () => {
+        await setSocialInsuranceNumber();
+        await issueDecember();
+        await issueCertificateOf();
+      });
+
+      test("rejects an end in the year of the certificate", async () => {
+        expect(causeMessage(await updateEmployment({ endOn: new Date("2026-11-30") }))).toContain(
+          "cannot change in a year whose salary certificate is issued",
+        );
+      });
+
+      test("rejects a start in the year of the certificate", async () => {
+        expect(causeMessage(await updateEmployment({ startOn: new Date("2026-02-01") }))).toContain(
+          "cannot change in a year whose salary certificate is issued",
+        );
+      });
+
+      test("accepts an end on the last day of the year of the certificate", async () => {
+        expect(await updateEmployment({ endOn: new Date("2026-12-31") })).toMatchObject([
+          { endOn: new Date("2026-12-31") },
+        ]);
+      });
+
+      test("accepts an end in the next year", async () => {
+        expect(await updateEmployment({ endOn: new Date("2027-03-31") })).toMatchObject([
+          { endOn: new Date("2027-03-31") },
+        ]);
+      });
+    });
+  });
+
+  describe("check_employments_added_or_deleted_salary_certificate_issued", () => {
+    const endEmployment = (endOn: Date) =>
+      db.update(employments).set({ endOn }).where(eq(employments.id, employmentId));
+
+    beforeEach(async () => {
+      await setSocialInsuranceNumber();
+    });
+
+    describe("adding an employment", () => {
+      const createReentry = (startOn: Date) =>
+        createEmployment(db, organizationId, employeeId, { startOn }).catch((e: unknown) => e);
+
+      beforeEach(async () => {
+        await endEmployment(new Date("2026-06-30"));
+        await issuePayslip({ startOn: new Date("2026-06-01"), endOn: new Date("2026-06-30") });
+      });
+
+      test("accepts a re-entry in the year of a draft certificate", async () => {
+        expect(typeof (await createReentry(new Date("2026-10-01")))).toBe("string");
+      });
+
+      test("rejects a re-entry in the year of an issued certificate", async () => {
+        await issueCertificateOf();
+
+        expect(causeMessage(await createReentry(new Date("2026-10-01")))).toContain(
+          "cannot be added or deleted in a year whose salary certificate is issued",
+        );
+      });
+
+      test("accepts a re-entry in the year after an issued certificate", async () => {
+        await issueCertificateOf();
+
+        expect(typeof (await createReentry(new Date("2027-01-01")))).toBe("string");
+      });
+    });
+
+    describe("deleting an employment without payslips", () => {
+      const deleteEmployment = () =>
+        db
+          .delete(employments)
+          .where(eq(employments.id, employmentId))
+          .returning()
+          .catch((e: unknown) => e);
+
+      beforeEach(async () => {
+        await endEmployment(new Date("2026-03-31"));
+        const reentryEmploymentId = await createEmployment(db, organizationId, employeeId, {
+          startOn: new Date("2026-09-01"),
+        });
+        await issuePayslip({
+          startOn: new Date("2026-12-01"),
+          endOn: new Date("2026-12-31"),
+          payslipEmploymentId: reentryEmploymentId,
+        });
+      });
+
+      test("accepts it in the year of a draft certificate", async () => {
+        expect(await deleteEmployment()).toHaveLength(1);
+      });
+
+      test("rejects it in the year of an issued certificate", async () => {
+        await issueCertificateOf();
+
+        expect(causeMessage(await deleteEmployment())).toContain(
+          "cannot be added or deleted in a year whose salary certificate is issued",
+        );
+      });
+    });
+  });
+
+  describe("check_system_wage_types_salary_certificate_issued", () => {
+    const isSocialSecurity = () =>
+      and(
+        eq(systemWageTypes.organizationId, organizationId),
+        eq(systemWageTypes.purpose, SystemWageTypePurpose.SOCIAL_SECURITY_CONTRIBUTION),
+      );
+
+    const replaceSystemWageType = async () => {
+      const { id: wageTypeId } = await wageTypeByCode(db, organizationId, "1000");
+
+      return db
+        .update(systemWageTypes)
+        .set({ wageTypeId })
+        .where(isSocialSecurity())
+        .returning()
+        .catch((e: unknown) => e);
+    };
+
+    const deleteSystemWageType = () =>
+      db
+        .delete(systemWageTypes)
+        .where(isSocialSecurity())
+        .returning()
+        .catch((e: unknown) => e);
+
+    beforeEach(async () => {
+      await setSocialInsuranceNumber();
+      await issueDecember();
+    });
+
+    test("accepts replacing a system wage type while the certificate is a draft", async () => {
+      expect(await replaceSystemWageType()).toHaveLength(1);
+    });
+
+    test("accepts deleting a system wage type while the certificate is a draft", async () => {
+      expect(await deleteSystemWageType()).toHaveLength(1);
+    });
+
+    test("rejects replacing a system wage type once a certificate is issued", async () => {
+      await issueCertificateOf();
+
+      expect(causeMessage(await replaceSystemWageType())).toContain(
+        "is used by an issued salary certificate and cannot be replaced or deleted",
+      );
+    });
+
+    test("rejects deleting a system wage type once a certificate is issued", async () => {
+      await issueCertificateOf();
+
+      expect(causeMessage(await deleteSystemWageType())).toContain(
+        "is used by an issued salary certificate and cannot be replaced or deleted",
+      );
+    });
+  });
+
+  describe("check_wage_types_editable", () => {
+    const issueDecemberWithLine = async () => {
+      const { id: wageTypeId } = await wageTypeByCode(db, organizationId, "1000");
+      const payslipId = await createPayslip(db, organizationId, employmentId, {
+        startOn: new Date("2026-12-01"),
+        endOn: new Date("2026-12-31"),
+      });
+      await db
+        .insert(payslipLines)
+        .values({ organizationId, payslipId, wageTypeId, quantity: 1, unitPrice: 700000n });
+      await db
+        .update(payslips)
+        .set({ status: PayslipStatus.ISSUED })
+        .where(eq(payslips.id, payslipId));
+    };
+
+    const updateWageType = async ({
+      code,
+      ...values
+    }: { code: string } & Partial<
+      Pick<typeof wageTypes.$inferInsert, "kind" | "salaryCertificateBox">
+    >) => {
+      const { id } = await wageTypeByCode(db, organizationId, code);
+
+      return db
+        .update(wageTypes)
+        .set(values)
+        .where(eq(wageTypes.id, id))
+        .returning()
+        .catch((e: unknown) => e);
+    };
+
+    beforeEach(async () => {
+      await setSocialInsuranceNumber();
+      await issueDecemberWithLine();
+    });
+
+    test("rejects changing the box of a wage type used by an issued certificate", async () => {
+      await issueCertificateOf();
+
+      expect(
+        causeMessage(
+          await updateWageType({ code: "1000", salaryCertificateBox: SalaryCertificateBox.BOX_3 }),
+        ),
+      ).toContain("is used by an issued salary certificate");
+    });
+
+    test("accepts changing the box of a wage type used by a draft certificate", async () => {
+      expect(
+        await updateWageType({ code: "1000", salaryCertificateBox: SalaryCertificateBox.BOX_3 }),
+      ).toMatchObject([{ salaryCertificateBox: SalaryCertificateBox.BOX_3 }]);
+    });
+
+    test("accepts changing the box of a wage type an issued certificate does not count", async () => {
+      await issueCertificateOf();
+
+      expect(
+        await updateWageType({ code: "1200", salaryCertificateBox: SalaryCertificateBox.BOX_3 }),
+      ).toMatchObject([{ salaryCertificateBox: SalaryCertificateBox.BOX_3 }]);
+    });
+
+    test("rejects changing the box of a system wage type once a certificate is issued", async () => {
+      await issueCertificateOf();
+
+      expect(
+        causeMessage(
+          await updateWageType({ code: "5010", salaryCertificateBox: SalaryCertificateBox.BOX_3 }),
+        ),
+      ).toContain("is used by an issued salary certificate");
+    });
+
+    test("rejects changing the kind of a system wage type once a certificate is issued", async () => {
+      await issueCertificateOf();
+
+      expect(
+        causeMessage(await updateWageType({ code: "5010", kind: WageTypeKind.EARNING })),
+      ).toContain("is used by an issued salary certificate");
     });
   });
 });

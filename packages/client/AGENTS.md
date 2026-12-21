@@ -43,6 +43,10 @@ Services and API wrappers declare their methods as arrow properties (`list = asy
 - `FilterSelect` shows "Label: All" when nothing is picked. Word the label and the options so that it reads naturally, e.g. "Employees: All" and "Employees: Without FAK", not "Not insured in: All".
 - A page that needs settings first (a working schedule, contribution rates, …) wraps its content in a guard showing a short text and a button to the settings page instead (`WorkingScheduleGuard`, `ContributionRatesGuard`).
 
+## Buttons
+
+- In a toolbar, the primary button comes first. With more than two buttons, only the primary one stays a button and the others go in the `⋮` menu next to it (`MoreActions`, `components/core/more-actions.tsx`). Exception: "Discard" stays a button next to "Save".
+
 ## Forms
 
 - Every submit, dialogs included, goes through a form action: `buildUseXAction` in `app/context/form` takes plain data (ids, lists), never callbacks, reads the fields from the `FormData` and returns a `FormState`. The component wraps it in `useActionWithNotifyError`, passes it to `useActionState` and submits with `onSubmit={buildFormSubmit({ onAction })}`. No hand-written async `onSubmit`.
@@ -63,6 +67,7 @@ Services and API wrappers declare their methods as arrow properties (`list = asy
 
 - The server's settings (`SettingsCache`, read once per client process and held in `SettingsContext`) tell whether the payments are enabled. Without them (`settings.payments.enabled` false), nothing about the subscription is shown: no menu, no plans, no link in the banners. A client started before the server's Stripe keys were set keeps the old settings until it restarts.
 - The organization route (`orgs.$org-id.tsx`) loads the subscription summary into `SubscriptionContext` (`useSubscription()`). `SubscriptionGuard` shows `OrganizationLocked` instead of the organization once it is locked. The organization layout shows the trial, grace and deleted banners.
+- The full-screen pages of an organization (wizards, setup) sit outside its layout, under `orgs.$org-id_._wizard.tsx`, which provides the organization. Without the id of a record in the URL (`/payroll/employees/new`), a page needs the guard: it goes under `orgs.$org-id_._wizard._subscription.tsx`, which adds the `SubscriptionContext` and `SubscriptionGuard`. With one (`/payroll/employees/:id/setup/bank`), it does not: the database hides the records of a locked organization, so the page shows the error page.
 - The plans (`/subscription/plans`) and the success page (`/subscription/success`) sit outside the organization layout, so that the admins of a locked organization can still pick a plan. The success page polls the subscription until the webhook has activated it.
 
 ## Legal

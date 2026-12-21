@@ -1,8 +1,4 @@
 import { useId } from "react";
-import { TriangleAlert } from "lucide-react";
-import { nonNullish, type Option } from "@usenullish/nullish-common";
-import { Alert, AlertDescription } from "~/ui/components/alert";
-import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import { ApiSchema } from "@usenullish/nullish-schema/server";
 import { MembershipRole } from "@usenullish/nullish-schema/db";
 import { Button } from "~/ui/components/button";
@@ -18,7 +14,9 @@ import {
 import { EMAIL_PLACEHOLDER } from "~/components/core/communication-fields";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useDefaultTemplateLanguages } from "~/kit/format/language.hooks";
+import { MembersLimitAlert } from "~/components/settings/team/invitations/new/members-limit-alert";
 import { useSettings } from "~/context/contexts/settings.context";
+import { useSubscription } from "~/context/contexts/subscription.context";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 import { testId } from "~/kit/tests/test.utils";
 import { testIds } from "~/kit/tests/test-ids.constants";
@@ -28,14 +26,13 @@ const ROLES = ApiSchema.InvitationsCreate.CreateInvitationRequestSchema.shape.ro
 export const NewInvitationForm = ({
   onAction,
   pending,
-  membersLimit,
 }: {
   onAction: (payload: FormData) => void;
   pending: boolean;
-  membersLimit: Option<number>;
 }) => {
   const { i18n } = useI18n();
   const settings = useSettings();
+  const members = useSubscription()?.plan.rules?.members;
   const languages = useDefaultTemplateLanguages();
 
   const emailId = useId();
@@ -45,16 +42,7 @@ export const NewInvitationForm = ({
   const roles = ROLES.map((role) => ({ value: role, label: i18n.team.role[role] }));
   return (
     <form onSubmit={buildFormSubmit({ onAction })} className="mx-auto w-full max-w-2xl py-10">
-      {nonNullish(membersLimit) && (
-        <Alert variant="warning" className="mb-8" {...testId(testIds.invitations.limitReached)}>
-          <TriangleAlert />
-          <AlertDescription>
-            {replacePlaceholders(i18n.invitations.text.limit_reached, {
-              "{max}": String(membersLimit),
-            })}
-          </AlertDescription>
-        </Alert>
-      )}
+      <MembersLimitAlert />
 
       <FieldGroup>
         <h1 className="text-xs font-medium">{i18n.invitations.text.create_title}</h1>
@@ -109,7 +97,7 @@ export const NewInvitationForm = ({
         <Field>
           <Button
             type="submit"
-            disabled={pending || nonNullish(membersLimit)}
+            disabled={pending || members?.remaining === 0}
             {...testId(testIds.invitations.submit)}
           >
             {pending ? i18n.invitations.state.creating : i18n.invitations.action.create}

@@ -1,4 +1,9 @@
 export const PAYMENTS_SEED = {
+  expiredTrialRecords: {
+    employeeId: "a1b2c3d4-0000-4000-8000-000000000001",
+    batchId: "a1b2c3d4-0000-4000-8000-000000000002",
+    migrationId: "a1b2c3d4-0000-4000-8000-000000000003",
+  },
   user: {
     name: "E2E Payments",
     email: "e2e-payments@example.com",
@@ -16,9 +21,17 @@ export const PAYMENTS_SEED = {
       password: "e2e-password",
     },
   ],
+  employees: [
+    { firstName: "Anna", lastName: "Employee One" },
+    { firstName: "Beat", lastName: "Employee Two" },
+    { firstName: "Carla", lastName: "Employee Three" },
+    { firstName: "Daniel", lastName: "Employee Four" },
+    { firstName: "Eva", lastName: "Employee Five" },
+  ],
   organizations: {
     expiredTrial: { name: "E2E Expired Trial" },
     pastDue: { name: "E2E Past Due" },
     membersLimit: { name: "E2E Members Limit" },
+    employeesLimit: { name: "E2E Employees Limit" },
   },
 } as const;

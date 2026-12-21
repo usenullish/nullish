@@ -9,6 +9,8 @@ const email = `e2e-${crypto.randomUUID()}@example.com`;
 test("signs up a new user", async () => {
   const resetPasswordPage = getResetPasswordPage();
 
+  await resetPasswordPage.gotoSignUp();
+
   await resetPasswordPage.signUp({ name: "E2E User", email, password: "e2e-password" });
 
   await resetPasswordPage.assertNewOrganizationVisible();

@@ -2,9 +2,11 @@ import { afterAll, afterEach, beforeEach, describe, expect, test } from "bun:tes
 import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
 import { asc, eq, inArray } from "drizzle-orm";
-import { assertNonNullish } from "@usenullish/nullish-common";
+import { assertNonNullish, type Nullable } from "@usenullish/nullish-common";
 import {
+  CivilStatus,
   DbSchema,
+  LegalSex,
   OrganizationSubscriptionStatus,
   SubscriptionProvider,
   SubscriptionStatus,
@@ -21,6 +23,7 @@ const subscriptionSettings = DbSchema.Subscription.SubscriptionSettings.Subscrip
 const plans = DbSchema.Subscription.Plans.PlansSchema;
 const externalProducts = DbSchema.Subscription.ExternalProducts.ExternalProductsSchema;
 const planRules = DbSchema.Subscription.PlanRules.PlanRulesSchema;
+const employees = DbSchema.Payroll.Employees.EmployeesSchema;
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
@@ -119,7 +122,10 @@ describe("subscription/_helpers/subscription-summaries", () => {
   test("returns the rules of the plan", async () => {
     const organizationId = await createOrganization(db, TEST_USER_ID);
 
-    const [rules] = await db.insert(planRules).values({ maxMembers: 3 }).returning();
+    const [rules] = await db
+      .insert(planRules)
+      .values({ maxMembers: 3, maxEmployees: 5 })
+      .returning();
     assertNonNullish(rules);
     planRulesIds.push(rules.id);
 
@@ -134,7 +140,87 @@ describe("subscription/_helpers/subscription-summaries", () => {
 
     const [summary] = await list(organizationId);
 
-    expect(summary?.plan.rules).toEqual({ maxMembers: 3 });
+    expect(summary?.plan.rules).toEqual({
+      members: { max: 3, remaining: 3 },
+      employees: { max: 5, remaining: 5 },
+    });
+  });
+
+  describe("employees", () => {
+    let organizationId: string;
+
+    const usePlan = async ({ maxEmployees }: { maxEmployees: Nullable<number> }) => {
+      const [rules] = await db
+        .insert(planRules)
+        .values({ maxMembers: 3, maxEmployees })
+        .returning();
+      assertNonNullish(rules);
+      planRulesIds.push(rules.id);
+
+      const [plan] = await db
+        .insert(plans)
+        .values({ provider: SubscriptionProvider.STRIPE, planRulesId: rules.id })
+        .returning();
+      assertNonNullish(plan);
+      stripePlanIds.push(plan.id);
+
+      await updateSubscription({ organizationId, values: { planId: plan.id } });
+    };
+
+    const createEmployee = () =>
+      db.insert(employees).values({
+        organizationId,
+        lastName: "Muster",
+        firstName: "Anne",
+        legalSex: LegalSex.FEMALE,
+        bornOn: new Date("1990-01-01"),
+        nationality: "CH",
+        civilStatus: CivilStatus.SINGLE,
+        postalCode: "3000",
+        city: "Bern",
+        country: "CH",
+        language: "de",
+      });
+
+    beforeEach(async () => {
+      organizationId = await createOrganization(db, TEST_USER_ID);
+    });
+
+    test("returns no employees for rules without a maximum", async () => {
+      await usePlan({ maxEmployees: null });
+
+      const [summary] = await list(organizationId);
+
+      expect(summary?.plan.rules?.employees).toBeNull();
+    });
+
+    test("returns the remaining employees below the maximum", async () => {
+      await usePlan({ maxEmployees: 3 });
+      await createEmployee();
+
+      const [summary] = await list(organizationId);
+
+      expect(summary?.plan.rules?.employees).toEqual({ max: 3, remaining: 2 });
+    });
+
+    test("returns none remaining at the maximum", async () => {
+      await usePlan({ maxEmployees: 1 });
+      await createEmployee();
+
+      const [summary] = await list(organizationId);
+
+      expect(summary?.plan.rules?.employees).toEqual({ max: 1, remaining: 0 });
+    });
+
+    test("returns none remaining above the maximum", async () => {
+      await createEmployee();
+      await createEmployee();
+      await usePlan({ maxEmployees: 1 });
+
+      const [summary] = await list(organizationId);
+
+      expect(summary?.plan.rules?.employees).toEqual({ max: 1, remaining: 0 });
+    });
   });
 
   test("returns an open organization without end", async () => {

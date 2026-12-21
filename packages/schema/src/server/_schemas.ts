@@ -38,6 +38,7 @@ import * as BatchesSchema from "./api/batches";
 import * as BatchesDraftsSchema from "./api/batches+drafts";
 import * as BatchesIssueSchema from "./api/batches+issue";
 import * as BatchesPaySchema from "./api/batches+pay";
+import * as BatchesPdfSchema from "./api/batches+pdf";
 import * as BatchesCarryOverSchema from "./api/batches+carry-over";
 import * as SalaryCertificatesIssueJobsSchema from "./api/organizations+payroll+salary-certificates+issue";
 import * as SalaryCertificatesPdfSchema from "./api/organizations+payroll+salary-certificates+pdf";
@@ -100,6 +101,8 @@ import * as ActiveAccountsSchema from "./api/organizations+reports+active-accoun
 import * as OnboardingSchema from "./api/organizations+reports+onboarding";
 import * as IncomeStatementView from "./api/organizations+reports+income-statement";
 import * as VatReportsSchema from "./api/organizations+reports+vat";
+import * as SalaryDeclarationSchema from "./api/organizations+reports+salary-declaration";
+import * as InsuranceDeclarationSchema from "./api/organizations+reports+insurance-declaration";
 import * as ChatSchema from "./api/chat";
 import * as ConversationsSchema from "./api/chat+conversations";
 import * as MessagesSchema from "./api/chat+conversations+messages";
@@ -137,6 +140,7 @@ const ApiSchema = {
   BatchesDrafts: BatchesDraftsSchema,
   BatchesIssue: BatchesIssueSchema,
   BatchesPay: BatchesPaySchema,
+  BatchesPdf: BatchesPdfSchema,
   BatchesCarryOver: BatchesCarryOverSchema,
   SalaryCertificatesIssueJobs: SalaryCertificatesIssueJobsSchema,
   SalaryCertificatesPdf: SalaryCertificatesPdfSchema,
@@ -217,6 +221,8 @@ const ApiSchema = {
   Onboarding: OnboardingSchema,
   IncomeStatement: IncomeStatementView,
   VatReports: VatReportsSchema,
+  SalaryDeclaration: SalaryDeclarationSchema,
+  InsuranceDeclaration: InsuranceDeclarationSchema,
   Chat: ChatSchema,
   Conversations: ConversationsSchema,
   Messages: MessagesSchema,

@@ -4,6 +4,8 @@ import { Button } from "~/ui/components/button";
 import { Field, FieldGroup } from "~/ui/components/field";
 import { OrganizationContactFields } from "~/components/settings/organizations/contacts/form/organization-contact-fields";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const OrganizationContactForm = ({
   onAction,
@@ -27,7 +29,7 @@ export const OrganizationContactForm = ({
       <OrganizationContactFields contact={contact} preselected={preselected} />
 
       <Field>
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" disabled={pending} {...testId(testIds.organizationContacts.submit)}>
           {pending ? submitting : submit}
         </Button>
       </Field>

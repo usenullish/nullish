@@ -1,0 +1,134 @@
+---
+title: Assurances et cotisations
+description: Comment nullish calcule les cotisations AVS, AC, CAF, d'assurance-accidents, d'indemnités journalières et de caisse de pension, exemptions comprises.
+head:
+  - tag: title
+    content: "Cotisations AVS, AC, LPP, LAA et IJM | nullish"
+---
+
+## Introduction
+
+Quand tu verses un salaire en Suisse, une partie va à des assurances : pour la retraite, les accidents, la maladie ou le chômage.
+
+Ces paiements s'appellent des cotisations. Certaines assurances sont gérées par l'État, avec les mêmes taux pour tout le monde. D'autres sont des contrats que tu signes avec une assurance ou une caisse de pension, et leurs taux varient. Selon l'assurance, c'est l'employé qui les paie, toi comme employeur, ou les deux.
+
+| Assurance                       | Abréviation | À quoi ça sert                                                                                        |
+| ------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------- |
+| Assurances sociales             | AVS/AI/APG  | Les rentes de vieillesse et d'invalidité, le revenu pendant le service militaire ou un congé parental |
+| Assurance chômage               | AC          | Un revenu pour les personnes qui perdent leur emploi                                                  |
+| Allocations familiales          | CAF         | Les allocations pour enfants et de formation versées aux parents                                      |
+| Accidents professionnels        | AP          | Les accidents au travail                                                                              |
+| Accidents non professionnels    | ANP         | Les accidents pendant les loisirs                                                                     |
+| Assurance complémentaire LAA    | LAAC        | Ce que les deux précédentes ne couvrent pas, p. ex. une partie d'un salaire élevé                     |
+| Indemnités journalières maladie | IJM         | Le salaire de quelqu'un qui est malade un certain temps                                               |
+| Prévoyance professionnelle      | LPP         | Une deuxième rente en plus de l'AVS, auprès d'une caisse de pension                                   |
+
+C'est pourquoi il y a deux choses à configurer avant de pouvoir verser des salaires :
+
+- **Les taux**, sous **Paramètres → Salaires → Cotisations**.
+- **Qui est assuré pour quoi**, sous **Salaires → Assurances**.
+
+## Les taux
+
+Certains taux sont déjà là au départ, les autres, tu les ajoutes toi-même.
+
+### Fixé par la loi
+
+nullish configure ces taux pour toi :
+
+| Cotisation | Employé | Employeur | Sur                                   |
+| ---------- | ------- | --------- | ------------------------------------- |
+| AVS/AI/APG | 5,3 %   | 5,3 %     | Tout le salaire                       |
+| AC         | 1,1 %   | 1,1 %     | Le salaire jusqu'à CHF 148'200 par an |
+
+Elles commencent le 1er janvier qui suit les 17 ans. L'AC s'arrête après le mois où la personne atteint l'âge de la retraite : 65 ans pour les hommes, et entre 64 et 65 ans pour les femmes selon leur année de naissance.
+
+{% aside %}
+Quelqu'un ne les doit pas en Suisse, p. ex. parce qu'il est assuré à l'étranger ? Coche **Exonéré des cotisations légales** en ajoutant son emploi. Ce n'est plus modifiable dès qu'il y a des décomptes.
+{% /aside %}
+
+### Tes propres assurances
+
+Tu saisis les taux CAF, AP, ANP, IJM et LAAC.
+
+Sous **Avancé**, un taux peut aussi avoir :
+
+- **S'applique à** : les femmes ou les hommes, si ton assurance a des taux différents.
+- **Salaire annuel min.** et **Salaire annuel max.** : seul le salaire entre les deux compte, p. ex. de 148'200 à 300'000 pour une assurance complémentaire.
+- **Code** : pour distinguer deux contrats de la même assurance.
+
+### Un nouveau taux
+
+Un nouveau taux dès janvier ? Termine l'actuel au 31 décembre et ajoute le nouveau dès le 1er janvier. Un taux déjà utilisé sur des décomptes ne peut plus changer. Les collaborateurs restent assurés, rien à recocher.
+
+## Qui est assuré pour quoi
+
+Un taux ne s'applique qu'aux collaborateurs que tu choisis. L'AVS et l'AC s'appliquent automatiquement, mais pour les autres, personne n'est assuré au départ.
+
+Va dans **Salaires → Assurances** : il y a une ligne par personne et une colonne par assurance. Coche ce qui s'applique à chacun et choisis **Enregistrer**. Pour plusieurs personnes à la fois, sélectionne-les et choisis **Assurer dans…** ou **Retirer de…**.
+
+{% aside type="tip" %}
+Quelqu'un travaille moins de 8 heures par semaine chez toi ? Il n'est assuré que contre les accidents professionnels : coche AP et laisse ANP vide.
+{% /aside %}
+
+### Caisse de pension (LPP)
+
+Ta caisse de pension calcule la cotisation de chaque personne et te communique le montant. Ajoute-le dans la colonne LPP, **Par mois** ou **Par année**.
+
+Si l'employé et l'employeur paient la même chose, un seul montant suffit : avec **Employé et employeur**, chacun le paie. Sinon, ajoute un montant pour chacun.
+
+## Comment le salaire est compté
+
+### Les mois ont 30 jours
+
+Chaque mois compte 30 jours. Quelqu'un qui commence le 15 mars avec un salaire de 6'000 est payé pour 16 jours : 6'000 × 16 / 30 = 3'200. Pareil pour une augmentation en milieu de mois.
+
+### Les maximums se calculent sur l'année
+
+Le maximum annuel n'est pas découpé en douze mois séparés. nullish compare le salaire depuis janvier au maximum jusqu'à ce jour.
+
+Par exemple, quelqu'un gagne 10'000 par mois et reçoit un bonus de 14'000 en juin. Ce mois à lui seul dépasse largement un douzième du maximum, soit 12'350. Mais depuis janvier, ça fait 74'000, et le maximum à fin juin est de 74'100. L'AC est donc due sur tout le bonus.
+
+Pour quelqu'un qui arrive en cours d'année, le maximum compte dès son premier jour.
+
+### Les montants sont arrondis à 5 centimes
+
+Chaque ligne et chaque cotisation d'un décompte est arrondie à 5 centimes. Les décomptes en devise étrangère sont arrondis au centime.
+
+## Petits salaires
+
+Jusqu'à CHF 2'500 par an chez le même employeur, l'AVS et l'AC ne sont dues que si la personne le demande. nullish ne déduit donc rien tant que le salaire depuis janvier reste en dessous. Le décompte qui dépasse la limite rattrape les mois précédents, car tout le salaire est alors soumis aux cotisations.
+
+Certaines personnes cotisent dès le premier franc :
+
+- celles qui l'ont demandé ;
+- celles qui travaillent dans l'art, la culture ou les médias, p. ex. pour une compagnie de danse ou de théâtre, un orchestre, une radio, un musée ou un studio de design, où la loi l'impose.
+
+Pour elles, ouvre l'onglet **Exemptions** et choisis **Renoncer à une exemption → Salaire minime**, avant le premier décompte de l'année.
+
+## Travailler après la retraite
+
+Dès le mois qui suit l'âge de la retraite, les premiers CHF 1'400 par mois, soit CHF 16'800 par an, sont exonérés d'AVS. nullish les déduit pour chaque mois où la personne est employée, y compris les mois sans salaire.
+
+Elle peut choisir de cotiser sur tout son salaire, p. ex. pour améliorer sa rente. Choisis **Renoncer à une exemption → Franchise des retraités** dans son onglet **Exemptions**, avant le premier décompte de l'année.
+
+## Sur quoi les cotisations sont calculées
+
+Tout ce que tu verses à quelqu'un ne compte pas pour chaque assurance : les frais remboursés, par exemple, ne comptent pour aucune. C'est le [genre de salaire](/fr/payroll/wage-types/) qui décide.
+
+| Cotisation      | Calculée sur                                                            |
+| --------------- | ----------------------------------------------------------------------- |
+| AVS/AI/APG      | Tout le salaire                                                         |
+| AC              | Le salaire, jusqu'à un maximum                                          |
+| CAF             | Le salaire soumis à l'AVS                                               |
+| AP, ANP et LAAC | Les genres de salaire soumis à l'assurance-accidents                    |
+| IJM             | Les genres de salaire soumis aux indemnités journalières                |
+| LPP             | Un montant fixé par ta caisse de pension, divisé par 12 s'il est annuel |
+
+Les frais d'administration de ta caisse de compensation sont calculés sur le salaire soumis à l'AVS. Si ta caisse les indique en pourcentage des cotisations, convertis-les avant de saisir le taux : 3 % de 10,6 %, ça fait un taux de 0,318 %.
+
+Dans quelques cas rares, tu [corriges le brouillon](/fr/payroll/payslips/#corriger-un-brouillon) toi-même :
+
+- **LPP** : le mois est toujours compté en entier, même si la personne arrive ou part en cours de mois, ou n'a pas de salaire ce mois-là. Si ta caisse de pension compte moins, change le montant.
+- **AVS d'une personne qui travaille après la retraite et n'a pas de salaire les derniers mois de l'année** : CHF 1'400 par mois sont exonérés d'AVS, même les mois sans salaire. Baisse la base AVS de son dernier décompte pour tenir compte de ces mois.
+- **AC de quelqu'un avec un petit salaire qui part et revient la même année** : si son salaire dépasse CHF 2'500 au total, ajoute celui du premier emploi à la base AC.

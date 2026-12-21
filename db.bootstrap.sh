@@ -6,7 +6,7 @@ PRE_DIR="./packages/db/bootstrap/pre"
 POST_DIR="./packages/db/bootstrap/post"
 OUT_DIR="./packages/db/migrations"
 
-LAST_KEPT_MIGRATION="20261201160240_schema_migration_provider_banana"
+LAST_KEPT_MIGRATION="20261221064516_trigger_check_instance_max_employments"
 
 SCHEMA_NAME="${1:-schema_init}"
 

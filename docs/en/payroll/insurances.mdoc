@@ -1,0 +1,134 @@
+---
+title: Insurances and contributions
+description: How nullish calculates AHV, ALV, FAK, accident insurance, sickness insurance and pension fund contributions, exemptions included.
+head:
+  - tag: title
+    content: "AHV, ALV, BVG, UVG and KTG contributions | nullish"
+---
+
+## Introduction
+
+When you pay a salary in Switzerland, part of it goes to insurances: for retirement, accidents, sickness or unemployment.
+
+These payments are called contributions. Some are run by the state, with the same rates for everyone. Others are contracts you sign with an insurer or a pension fund, and their rates vary. Depending on the insurance, they're paid by the employee, by you as the employer, or by both.
+
+| Insurance                        | Abbreviation | What it's for                                                                     |
+| -------------------------------- | ------------ | --------------------------------------------------------------------------------- |
+| Social security                  | AHV/IV/EO    | Old-age and disability pensions, income during military service or parental leave |
+| Unemployment insurance           | ALV          | Income for people who lose their job                                              |
+| Family allowances                | FAK          | Child and education allowances for parents                                        |
+| Occupational accidents           | BU           | Accidents at work                                                                 |
+| Non-occupational accidents       | NBU          | Accidents outside work                                                            |
+| Supplementary accident insurance | UVGZ         | What the two above don't cover, e.g. part of a high salary                        |
+| Sickness daily allowance         | KTG          | The salary of someone who is sick for a while                                     |
+| Occupational pension             | BVG          | A second pension on top of the AHV, with a pension fund                           |
+
+That's why there are two things to set up before you can start paying salaries:
+
+- **The rates**, under **Settings → Payroll → Contributions**.
+- **Who is insured for what**, under **Payroll → Insurances**.
+
+## The rates
+
+Some rates are already there when you start, the others you add yourself.
+
+### Set by law
+
+nullish configures these rates for you:
+
+| Contribution | Employee | Employer | On                                  |
+| ------------ | -------- | -------- | ----------------------------------- |
+| AHV/IV/EO    | 5.3 %    | 5.3 %    | The whole salary                    |
+| ALV          | 1.1 %    | 1.1 %    | The salary up to CHF 148,200 a year |
+
+They start on 1 January after the 17th birthday. ALV stops after the month the person reaches the retirement age: 65 for men, and for women between 64 and 65 depending on their year of birth.
+
+{% aside %}
+Someone who doesn't owe them in Switzerland, e.g. because they're insured abroad? Tick **Exempt from statutory contributions** when you add their employment. It can't be changed once there are payslips.
+{% /aside %}
+
+### Your own insurances
+
+You enter the rates of FAK, BU, NBU, KTG and UVGZ.
+
+Under **Advanced**, a rate can also have:
+
+- **Applies to**: women or men, if your insurer has different rates.
+- **Min. annual salary** and **Max. annual salary**: only the salary in between counts, e.g. from 148,200 to 300,000 for a supplementary insurance.
+- **Code**: to tell apart two contracts of the same insurance.
+
+### A new rate
+
+Got a new rate for January? End the current one on 31 December and add the new one from 1 January. A rate that payslips already use can't change. Employees stay insured, there's nothing to tick again.
+
+## Who is insured for what
+
+A rate only applies to the employees you choose. AHV and ALV are applied automatically, but for the others, nobody is insured by default.
+
+Go to **Payroll → Insurances**: there's one row per employee and one column per insurance. Tick the ones that apply to each person and choose **Save**. To do it for several people at once, select them and choose **Insure in…** or **Remove from…**.
+
+{% aside type="tip" %}
+Someone works less than 8 hours a week for you? They're only insured against occupational accidents: tick BU and leave NBU empty.
+{% /aside %}
+
+### Pension fund (BVG)
+
+Your pension fund calculates the contribution of each person and tells you the amount. Add it in the BVG column, **Per month** or **Per year**.
+
+If the employee and the employer pay the same, one amount is enough: with **Employee and employer**, each of them pays it. Otherwise, add one amount for each.
+
+## How the salary is counted
+
+### Months have 30 days
+
+Every month counts 30 days. Someone who starts on 15 March with a salary of 6,000 is paid for 16 days: 6,000 × 16 / 30 = 3,200. The same goes for a raise in the middle of a month.
+
+### Maximums are checked over the year
+
+The yearly maximum isn't cut into twelve separate months. nullish compares the salary since January with the maximum up to that day.
+
+For example, someone earns 10,000 a month and gets a bonus of 14,000 in June. That month alone is far above a twelfth of the maximum, 12,350. But since January it adds up to 74,000, and the maximum up to the end of June is 74,100. So ALV is charged on the whole bonus.
+
+For someone who joins during the year, the maximum counts from their first day.
+
+### Amounts are rounded to 5 Rappen
+
+Each line and each contribution of a payslip is rounded to 5 Rappen. Payslips in a foreign currency are rounded to the cent.
+
+## Small salaries
+
+Up to CHF 2,500 a year with the same employer, AHV and ALV are only owed if the employee asks for it. nullish therefore charges nothing as long as the salary since January stays under that limit. The payslip that goes above it catches up the earlier months, because the whole salary is then subject to contributions.
+
+Some people pay from the first franc:
+
+- those who asked for it;
+- those working in the arts, culture or media, e.g. for a dance or theatre company, an orchestra, a radio station, a museum or a design studio, where the law requires it.
+
+For them, open the employee's **Exemptions** tab and choose **Waive an exemption → Small salary**, before the first payslip of the year.
+
+## Working after retirement
+
+From the month after the retirement age, the first CHF 1,400 a month, or CHF 16,800 a year, are free of AHV. nullish deducts them for each month the person is employed, including those without salary.
+
+An employee can choose to pay on their whole salary, e.g. to improve their pension. Choose **Waive an exemption → Retiree allowance** in their **Exemptions** tab, before the first payslip of the year.
+
+## What contributions are calculated on
+
+Not everything you pay someone counts for every insurance: refunded expenses, for example, don't count for any. The [wage type](/en/payroll/wage-types/) decides.
+
+| Contribution     | Calculated on                                                    |
+| ---------------- | ---------------------------------------------------------------- |
+| AHV/IV/EO        | The whole salary                                                 |
+| ALV              | The salary, up to a maximum                                      |
+| FAK              | The salary subject to AHV                                        |
+| BU, NBU and UVGZ | The wage types subject to accident insurance                     |
+| KTG              | The wage types subject to sickness insurance                     |
+| BVG              | An amount set by your pension fund, divided by 12 if it's yearly |
+
+The admin costs of your compensation office are calculated on the salary subject to AHV. If your office states them as a share of the contributions, convert them before you enter the rate: 3 % of 10.6 % is a rate of 0.318 %.
+
+In a few rare cases, you [correct the draft](/en/payroll/payslips/#correct-a-draft) yourself:
+
+- **BVG**: the full month is charged even when someone joins or leaves during the month, or isn't paid that month. If your pension fund charges less, change the amount.
+- **AHV of a working retiree who isn't paid in the last months of the year**: CHF 1,400 a month is free of AHV, even in the months without salary. Lower the AHV base on their last payslip to take those months into account.
+- **ALV of someone with a small salary who leaves and comes back in the same year**: if they earn more than CHF 2,500 in total, add the salary of their first employment to the ALV base.

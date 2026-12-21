@@ -10,16 +10,18 @@ import { DbSchema, type PostgresDbInstance } from "@usenullish/nullish-schema/db
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import { updateMany } from "@usenullish/nullish-db";
 import { AdminServiceContext, type AdminServiceContextArgs } from "../../_service";
-import { insertPlanRules } from "../_helpers/plan-rules";
+import { insertPlanRules, updatePlanRules } from "../_helpers/plan-rules";
 import { insertPlan } from "../_helpers/plans";
 
 const plans = DbSchema.Subscription.Plans.PlansSchema;
 const planRules = DbSchema.Subscription.PlanRules.PlanRulesSchema;
 
 type Plan = Records["Subscription"]["Plans"]["Select"];
+type PlanRules = Records["Subscription"]["PlanRules"]["Select"];
 
 export type PlanWithRules = Plan & {
   maxMembers: Nullable<Records["Subscription"]["PlanRules"]["Select"]["maxMembers"]>;
+  maxEmployees: Records["Subscription"]["PlanRules"]["Select"]["maxEmployees"];
 };
 
 export class PlansService extends AdminServiceContext {
@@ -34,14 +36,19 @@ export class PlansService extends AdminServiceContext {
   list(): Promise<Result<PlanWithRules[]>> {
     return this._withDbContext(async (tx) => {
       const rows = await tx
-        .select({ plan: plans, maxMembers: planRules.maxMembers })
+        .select({
+          plan: plans,
+          maxMembers: planRules.maxMembers,
+          maxEmployees: planRules.maxEmployees,
+        })
         .from(plans)
         .leftJoin(planRules, eq(planRules.id, plans.planRulesId))
         .orderBy(asc(plans.expiresAt));
 
-      return rows.map(({ plan, maxMembers }) => ({
+      return rows.map(({ plan, maxMembers, maxEmployees }) => ({
         ...RecordsSchema.Subscription.PlansSchema.SelectPlansSchema.parse(plan),
         maxMembers,
+        maxEmployees,
       }));
     });
   }
@@ -94,6 +101,20 @@ export class PlansService extends AdminServiceContext {
 
       const [row] = rows;
       return row;
+    });
+  }
+
+  updateRules({
+    planRulesId,
+    rules,
+  }: {
+    planRulesId: PlanRules["id"];
+    rules: Records["Subscription"]["PlanRules"]["Insert"];
+  }): Promise<Result<Option<PlanRules>>> {
+    return this._withDbContext(async (tx) => {
+      const values = RecordsSchema.Subscription.PlanRulesSchema.InsertPlanRulesSchema.parse(rules);
+
+      return await updatePlanRules({ tx, planRulesId, rules: values });
     });
   }
 }

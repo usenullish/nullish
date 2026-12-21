@@ -27,17 +27,23 @@ Some bookings happen automatically: opening an invoice, recording a payment, wri
 
 They come preset, so you usually don't need to touch them. The ones nullish books on today:
 
-| System account          | Default                                 | Used when                                            |
-| ----------------------- | --------------------------------------- | ---------------------------------------------------- |
-| Debtors                 | 1100                                    | an invoice is opened, paid or written off            |
-| Default income          | 3400                                    | an invoice without an income account is opened       |
-| VAT due                 | 2200                                    | an invoice or entry carries VAT                      |
-| Bank account            | 1020                                    | a payment is recorded without picking a bank account |
-| Creditors               | 2300                                    | a client pays too much                               |
-| Bad debts               | 3805                                    | an invoice is written off                            |
-| Rounding differences    | 6945                                    | amounts need rounding to the cent                    |
-| Exchange gains / losses | 6999 / 6949                             | a foreign-currency payment differs from the invoice  |
-| Annual profit or loss   | 9200                                    | the year is closed                                   |
-| Annual result (equity)  | 2979, or 2891 for a sole proprietorship | the year is closed                                   |
+| System account                         | Default                                 | Used when                                              |
+| -------------------------------------- | --------------------------------------- | ------------------------------------------------------ |
+| Debtors                                | 1100                                    | an invoice is opened, paid or written off              |
+| Default income                         | 3400                                    | an invoice without an income account is opened         |
+| VAT due                                | 2200                                    | an invoice or entry carries VAT                        |
+| Bank account                           | 1020                                    | a payment is recorded without picking a bank account   |
+| Creditors                              | 2300                                    | a client pays too much                                 |
+| Bad debts                              | 3805                                    | an invoice is written off                              |
+| Rounding differences                   | 6945                                    | amounts need rounding to the cent                      |
+| Exchange gains / losses                | 6999 / 6949                             | a foreign-currency payment differs from the invoice    |
+| Annual profit or loss                  | 9200                                    | the year is closed                                     |
+| Annual result (equity)                 | 2979, or 2891 for a sole proprietorship | the year is closed                                     |
+| Payroll clearing                       | 1091                                    | a month of payslips is finalized, or a payslip is paid |
+| AHV, IV, EO, ALV expense / due         | 5700 / 2271                             | a month is finalized: AHV, ALV and admin costs         |
+| FAK expense / due                      | 5710 / 2272                             | a month is finalized: FAK                              |
+| Occupational pension expense / due     | 5720 / 2270                             | a month is finalized: BVG                              |
+| Accident insurance expense / due       | 5730 / 2273                             | a month is finalized: BU, NBU and UVGZ                 |
+| Daily sickness insurance expense / due | 5740 / 2274                             | a month is finalized: KTG                              |
 
 To use another account, for example a separate income account, choose **Edit** and pick it.

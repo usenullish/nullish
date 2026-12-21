@@ -3,11 +3,15 @@ title: MCP
 description: Verbinde deinen eigenen KI-Agenten über MCP mit nullish.
 ---
 
-nullish stellt seine Aktionen als MCP-Tools bereit, genau die, die auch der eingebaute Assistent nutzt. Verbinde einen beliebigen MCP-fähigen Agenten oder Client, etwa Claude, ChatGPT oder einen eigenen, und erledige deine Buchhaltung direkt von dort.
+nullish stellt seine Aktionen als MCP-Tools bereit, genau die, die auch der eingebaute Assistent nutzt. Verbinde einen beliebigen MCP-fähigen Agenten oder Client, etwa [Claude Code](/de/integrations/claude-code/), [Codex](/de/integrations/codex/), [Grok Build](/de/integrations/grok-build/) oder einen eigenen, und erledige deine Buchhaltung direkt von dort.
 
 - Server: `https://api.nullish.ch/mcp`
 - Transport: Streamable HTTP
 - Authentifizierung: ein API-Schlüssel, als Bearer-Token
+
+{% aside type="caution" %}
+Dein Agent schickt, was er in nullish liest, an seinen Anbieter, der die Daten auch ausserhalb der Schweiz verarbeiten kann. Dafür gelten dessen Bedingungen, nicht unsere.
+{% /aside %}
 
 ## API-Schlüssel erstellen
 

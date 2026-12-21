@@ -19,9 +19,10 @@ import {
   listPayslipAggregates,
   listPayslipsByIds,
 } from "@usenullish/nullish-queries";
-import { type Jobs, PdfPayslipsOutput } from "@usenullish/nullish-schema/jobs";
+import { type Jobs, PdfOutput } from "@usenullish/nullish-schema/jobs";
 import type { Records } from "@usenullish/nullish-schema/records";
 import { PDF_PAYSLIPS_TEMPLATES, type PayslipTemplateData } from "@usenullish/nullish-templates";
+import { PdfTemplate } from "../_services/pdf-template";
 import {
   listEmployeeBankRelations,
   listEmployeeContributions,
@@ -38,7 +39,9 @@ import {
 type Payload = Jobs["PdfPayslips"]["Payload"];
 type Payslip = Records["Payroll"]["Payslips"]["Select"];
 type PayslipLine = Records["Payroll"]["PayslipLines"]["Select"];
-type Html = Records["Core"]["TemplateContents"]["Select"]["html"];
+type SelectTemplateContents = Records["Core"]["TemplateContents"]["Select"];
+type Html = SelectTemplateContents["html"];
+type Language = SelectTemplateContents["language"];
 
 export interface PayslipDocument {
   filename: `${string}.pdf`;
@@ -67,29 +70,39 @@ export class PdfPayslipsWorker {
         fn: async (tx) => await this.#load(tx),
       });
 
-      const lexicon = await loadLexiconLanguage({
-        lang: LexiconLanguagesSchema.parse(this.#payload.language),
+      const templateResult = await PdfTemplate.create({
+        dbContext,
+        userId: this.#payload.userId,
+      }).load({
+        template: this.#payload.template,
+        organizationId: payslips.organization.id,
+        defaultTemplates: PDF_PAYSLIPS_TEMPLATES,
       });
 
-      const data = this.#assemble({ ...payslips, lexicon });
+      if (templateResult.status === "error") {
+        throw templateResult.err;
+      }
 
-      const html = this.#template();
+      const { html, language } = templateResult.result;
+
+      const lexicon = await loadLexiconLanguage({
+        // A custom template can be in a language the lexicon does not support
+        lang: LexiconLanguagesSchema.catch("en").parse(language),
+      });
+
+      const data = this.#assemble({ ...payslips, language, lexicon });
 
       return { html, data };
     });
   }
 
-  // TODO: user can override the templates
-  #template(): Html {
-    return PDF_PAYSLIPS_TEMPLATES[this.#payload.language];
-  }
-
   #assemble({
     organization,
+    language,
     lexicon,
     payslips,
-  }: PrintablePayslips & { lexicon: I18nLexicon }): PayslipDocument[] {
-    const { language, output, batchId } = this.#payload;
+  }: PrintablePayslips & { language: Language; lexicon: I18nLexicon }): PayslipDocument[] {
+    const { output, batchId } = this.#payload;
 
     const toDocument = ({
       filename,
@@ -113,7 +126,7 @@ export class PdfPayslipsWorker {
         a.payslip.startOn.getTime() - b.payslip.startOn.getTime(),
     );
 
-    if (output === PdfPayslipsOutput.Joined) {
+    if (output === PdfOutput.Joined) {
       return [
         toDocument({
           filename: `${batchId}.pdf`,

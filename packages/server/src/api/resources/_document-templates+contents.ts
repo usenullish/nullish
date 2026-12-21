@@ -27,7 +27,7 @@ const route = {
 
 const childRoute = {
   ...route,
-  path: "/billing/document-templates/{parentId}/contents",
+  path: "/document-templates/{parentId}/contents",
 } as const;
 
 const rootRoute = {

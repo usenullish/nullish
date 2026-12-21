@@ -1,5 +1,5 @@
 [
-  { "provider": "self", "trialDays": 14, "rules": { "maxMembers": 3 } },
+  { "provider": "self", "trialDays": 14, "rules": { "maxMembers": 3, "maxEmployees": 5 } },
   {
     "provider": "custom",
     "name": "Instance",
@@ -18,7 +18,7 @@
     "provider": "stripe",
     "externalProductId": "prod_VfEEsXNtixb0JX",
     "name": "Cloud",
-    "rules": { "maxMembers": 3 },
+    "rules": { "maxMembers": 3, "maxEmployees": 5 },
     "taxRates": [
       {
         "externalTaxRateId": "txr_1UdTNc2dZiHhTnyYJPdhsYgK",

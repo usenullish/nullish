@@ -47,3 +47,19 @@ export const firstDayOfYearFromYear = (year: number): Date => new Date(Date.UTC(
  * @example lastDayOfYearFromYear(2026) // 2026-12-31
  */
 export const lastDayOfYearFromYear = (year: number): Date => new Date(Date.UTC(year, 11, 31));
+
+/**
+ * The earliest of the dates.
+ *
+ * @example earliestDate([new Date("2026-06-01"), new Date("2026-03-01")]) // 2026-03-01
+ */
+export const earliestDate = (dates: [Date, ...Date[]]): Date =>
+  new Date(Math.min(...dates.map((date) => date.getTime())));
+
+/**
+ * The latest of the dates.
+ *
+ * @example latestDate([new Date("2026-06-01"), new Date("2026-03-01")]) // 2026-06-01
+ */
+export const latestDate = (dates: [Date, ...Date[]]): Date =>
+  new Date(Math.max(...dates.map((date) => date.getTime())));

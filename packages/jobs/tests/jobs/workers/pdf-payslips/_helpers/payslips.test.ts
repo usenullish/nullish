@@ -226,21 +226,19 @@ describe("payslips helpers", () => {
           organizationId,
           contribution: StatutoryContribution.SOCIAL_SECURITY,
           startOn: new Date("2026-01-01"),
-          payer: ContributionPayer.EMPLOYEE_AND_EMPLOYER,
+          payer: ContributionPayer.EMPLOYER,
           rate: 2.55,
         })
         .returning();
       assertNonNullish(rate);
 
-      await db.insert(statutoryAdminCosts).values(
-        payers.map((payer) => ({
-          organizationId,
-          payslipId,
-          statutoryAdminCostRateId: rate.id,
-          payer,
-          base: 53_000n,
-        })),
-      );
+      await db.insert(statutoryAdminCosts).values({
+        organizationId,
+        payslipId,
+        statutoryAdminCostRateId: rate.id,
+        payer: PayslipContributionPayer.EMPLOYER,
+        base: 53_000n,
+      });
     };
 
     test("returns the share of the employee of every type of contribution", async () => {
@@ -287,7 +285,7 @@ describe("payslips helpers", () => {
       ]);
     });
 
-    test("ignores the admin costs, even those paid by the employee", async () => {
+    test("ignores the admin costs", async () => {
       await createAdminCosts(first);
 
       expect(await list({ payslipIds: [first.payslipId] })).toEqual([]);

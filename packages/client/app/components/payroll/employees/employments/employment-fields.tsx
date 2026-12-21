@@ -5,6 +5,8 @@ import { Checkbox } from "~/ui/components/checkbox";
 import { Field, FieldLabel } from "~/ui/components/field";
 import { Input } from "~/ui/components/input";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const EmploymentFields = ({
   employment,
@@ -39,6 +41,7 @@ export const EmploymentFields = ({
             defaultValue={isNullish(employment) ? undefined : toLocalDateString(employment.startOn)}
             autoFocus
             required
+            {...testId(testIds.employments.startOn)}
           />
         </Field>
 

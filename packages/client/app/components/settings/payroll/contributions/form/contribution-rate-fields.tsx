@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import {
   convertUlpsToString,
   isNullish,
@@ -8,6 +8,7 @@ import {
   toLocalDateString,
 } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
+import type { ContributionRateType } from "@usenullish/nullish-schema/composites";
 import {
   ContributionPayer,
   LegalSex,
@@ -22,14 +23,27 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/ui/components/select";
+import { ContributionRateSalaryLimits } from "~/components/settings/payroll/contributions/form/contribution-rate-salary-limits";
 import { useAccountingSettings } from "~/context/contexts/accounting-settings.context";
 import { useCurrencyDecimals } from "~/kit/data/currencies.hooks";
 import { amountStep } from "~/kit/utils/amount.utils";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { NO_SPIN_BUTTON_CLASS } from "~/kit/utils/input.utils";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 type ContributionRate =
   Api["OrganizationContributionRates"]["Client"]["OrganizationContributionRate"];
+
+export type StatutoryContributionRate = Extract<
+  Api["ContributionRateSummaries"]["Client"]["ContributionRateSummary"],
+  { type: ContributionRateType.STATUTORY }
+>["rate"];
+
+const ACCIDENT_INSURANCES: Nullable<OrganizationContribution>[] = [
+  OrganizationContribution.OCCUPATIONAL_ACCIDENT_INSURANCE,
+  OrganizationContribution.NON_OCCUPATIONAL_ACCIDENT_INSURANCE,
+];
 
 const toAmountInput = ({
   amount,
@@ -37,17 +51,17 @@ const toAmountInput = ({
 }: {
   amount: Option<Nullable<bigint>>;
   decimals: Option<number>;
-}): string | undefined =>
-  isNullish(amount) || isNullish(decimals)
-    ? undefined
-    : convertUlpsToString({ ulps: amount, decimals });
+}): string =>
+  isNullish(amount) || isNullish(decimals) ? "" : convertUlpsToString({ ulps: amount, decimals });
 
 export const ContributionRateFields = ({
   rate,
+  unemploymentInsuranceRate,
   showMain = true,
   showMore = true,
 }: {
   rate?: ContributionRate;
+  unemploymentInsuranceRate?: Option<StatutoryContributionRate>;
   showMain?: boolean;
   showMore?: boolean;
 }) => {
@@ -66,6 +80,31 @@ export const ContributionRateFields = ({
   const annualMaxSalaryId = useId();
 
   const decimals = currencyDecimals(accountingSettings?.baseCurrency);
+
+  const [minSalary, setMinSalary] = useState(() =>
+    toAmountInput({ amount: rate?.annualMinSalary, decimals }),
+  );
+  const [maxSalary, setMaxSalary] = useState(() =>
+    toAmountInput({ amount: rate?.annualMaxSalary, decimals }),
+  );
+  const [maxSalaryEdited, setMaxSalaryEdited] = useState(nonNullish(rate));
+
+  const accidentInsuranceMaxSalary =
+    unemploymentInsuranceRate?.currency === accountingSettings?.baseCurrency
+      ? unemploymentInsuranceRate?.annualMaxSalary
+      : undefined;
+
+  const applyMaxSalary = (contribution: Nullable<OrganizationContribution>) => {
+    if (maxSalaryEdited) {
+      return;
+    }
+
+    setMaxSalary(
+      ACCIDENT_INSURANCES.includes(contribution)
+        ? toAmountInput({ amount: accidentInsuranceMaxSalary, decimals })
+        : "",
+    );
+  };
 
   const contributions = Object.values(OrganizationContribution).map((value) => ({
     value,
@@ -98,14 +137,23 @@ export const ContributionRateFields = ({
             items={contributions}
             name="contribution"
             defaultValue={rate?.contribution}
+            onValueChange={applyMaxSalary}
             required
           >
-            <SelectTrigger id={contributionId} className="w-full">
+            <SelectTrigger
+              id={contributionId}
+              className="w-full"
+              {...testId(testIds.contributionRates.contribution)}
+            >
               <SelectValue placeholder={i18n.contributions.label.select_contribution} />
             </SelectTrigger>
             <SelectContent>
               {contributions.map(({ value, label }) => (
-                <SelectItem key={value} value={value}>
+                <SelectItem
+                  key={value}
+                  value={value}
+                  {...testId(`${testIds.contributionRates.contribution}-${value}`)}
+                >
                   {label}
                 </SelectItem>
               ))}
@@ -124,12 +172,20 @@ export const ContributionRateFields = ({
               defaultValue={rate?.payer ?? ContributionPayer.EMPLOYER}
               required
             >
-              <SelectTrigger id={payerId} className="w-full">
+              <SelectTrigger
+                id={payerId}
+                className="w-full"
+                {...testId(testIds.contributionRates.payer)}
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 {payers.map(({ value, label }) => (
-                  <SelectItem key={value} value={value}>
+                  <SelectItem
+                    key={value}
+                    value={value}
+                    {...testId(`${testIds.contributionRates.payer}-${value}`)}
+                  >
                     {label}
                   </SelectItem>
                 ))}
@@ -150,6 +206,7 @@ export const ContributionRateFields = ({
               min="0"
               defaultValue={rate?.rate}
               required
+              {...testId(testIds.contributionRates.rate)}
             />
           </Field>
         </div>
@@ -165,6 +222,7 @@ export const ContributionRateFields = ({
               type="date"
               defaultValue={isNullish(rate) ? undefined : toLocalDateString(rate.startOn)}
               required
+              {...testId(testIds.contributionRates.startOn)}
             />
           </Field>
 
@@ -180,13 +238,20 @@ export const ContributionRateFields = ({
             />
           </Field>
         </div>
+
+        {!showMore && <ContributionRateSalaryLimits minSalary={minSalary} maxSalary={maxSalary} />}
       </div>
 
       <div hidden={!showMore} className="flex flex-col gap-5">
         <div className="grid grid-cols-2 gap-4">
           <Field>
             <FieldLabel htmlFor={codeId}>{i18n.core.label.code}</FieldLabel>
-            <Input id={codeId} name="code" defaultValue={rate?.code ?? undefined} />
+            <Input
+              id={codeId}
+              name="code"
+              defaultValue={rate?.code ?? undefined}
+              {...testId(testIds.contributionRates.code)}
+            />
           </Field>
 
           <Field>
@@ -218,7 +283,9 @@ export const ContributionRateFields = ({
               className={NO_SPIN_BUTTON_CLASS}
               step={amountStep(decimals)}
               min="0"
-              defaultValue={toAmountInput({ amount: rate?.annualMinSalary, decimals })}
+              value={minSalary}
+              onChange={({ target: { value } }) => setMinSalary(value)}
+              {...testId(testIds.contributionRates.annualMinSalary)}
             />
           </Field>
 
@@ -233,7 +300,12 @@ export const ContributionRateFields = ({
               className={NO_SPIN_BUTTON_CLASS}
               step={amountStep(decimals)}
               min="0"
-              defaultValue={toAmountInput({ amount: rate?.annualMaxSalary, decimals })}
+              value={maxSalary}
+              onChange={({ target: { value } }) => {
+                setMaxSalary(value);
+                setMaxSalaryEdited(true);
+              }}
+              {...testId(testIds.contributionRates.annualMaxSalary)}
             />
           </Field>
         </div>

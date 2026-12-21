@@ -19,6 +19,10 @@ Zahlt ein Kunde eine QR-Rechnung, kommt die Zahlung mit der Referenz der Rechnun
 - Hat der Kunde zu viel bezahlt, zeigt nullish **Überzahlt** an und verbucht die Differenz.
 - Falsch zugeordnet? Wähle **Nicht diese Rechnung** und verbuche die Bewegung stattdessen auf ein Konto.
 
+## Einer Lohnabrechnung zugeordnete Zahlungen
+
+Bezahlst du einen Lohn, erkennt nullish die Zahlung am Betrag und am Bankkonto der Person und schlägt dir die Lohnabrechnung unter **Einer Lohnabrechnung zugeordnet** vor. Mit **Zahlung verbuchen** erfasst du sie. Geht es um etwas anderes, wähle **Nicht diese Lohnabrechnung**.
+
 ## Auf ein Konto zu verbuchende Bewegungen
 
 Alles andere steht unter **Auf ein Konto zu verbuchen**:
@@ -28,15 +32,15 @@ Alles andere steht unter **Auf ein Konto zu verbuchen**:
 3. Wähle einen **MWST-Satz**, falls MWST anfällt.
 4. Wähle **Verbuchen**.
 
-## Eine nicht zugeordnete Rechnungszahlung
+## Eine nicht zugeordnete Zahlung
 
-Manchmal zahlt ein Kunde ohne QR-Referenz, zum Beispiel mit einer einfachen Überweisung. nullish weiss dann nicht, welche Rechnung er bezahlt, und listet die Bewegung unter **Auf ein Konto zu verbuchen**. So setzt du die Rechnung auf bezahlt:
+Manchmal zahlt ein Kunde ohne QR-Referenz, zum Beispiel mit einer einfachen Überweisung. Oder du hast einen Lohn auf ein anderes Bankkonto als das der Person überwiesen. nullish weiss dann nicht, wofür die Zahlung ist, und listet die Bewegung unter **Auf ein Konto zu verbuchen**. So setzt du die Rechnung oder die Lohnabrechnung auf bezahlt:
 
 1. Wähle bei der Bewegung **Ignorieren**.
-2. Öffne die Rechnung, wähle **Bezahlen** und gib Datum, Bankkonto und Betrag der Zahlung ein.
+2. Öffne die Rechnung oder die Lohnabrechnung, wähle **Bezahlen** und gib die Angaben zur Zahlung ein.
 
 {% aside type="caution" %}
-Hast du die Zahlung schon auf ein Konto verbucht? Die Rechnung ist noch offen, und mit **Bezahlen** würdest du die Zahlung ein zweites Mal verbuchen. Mach die Buchung zuerst mit einer Stornobuchung im [Journal](/de/accounting/journal/) rückgängig: einer neuen Buchung mit denselben Konten und demselben Betrag, Soll und Haben vertauscht. Wähle dann **Bezahlen** auf der Rechnung.
+Hast du die Zahlung schon auf ein Konto verbucht? Die Rechnung oder die Lohnabrechnung ist noch offen, und mit **Bezahlen** würdest du die Zahlung ein zweites Mal verbuchen. Mach die Buchung zuerst mit einer Stornobuchung im [Journal](/de/accounting/journal/) rückgängig: einer neuen Buchung mit denselben Konten und demselben Betrag, Soll und Haben vertauscht. Wähle dann **Bezahlen**.
 {% /aside %}
 
 ## Eine Bewegung ignorieren

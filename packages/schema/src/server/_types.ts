@@ -133,6 +133,26 @@ interface Api {
       >;
     };
   };
+  SalaryDeclaration: {
+    Client: {
+      GetSalaryDeclarationQuery: z.infer<
+        typeof ApiSchema.SalaryDeclaration.GetSalaryDeclarationQuerySchema
+      >;
+      GetSalaryDeclarationResponse: z.infer<
+        typeof ApiSchema.SalaryDeclaration.GetSalaryDeclarationResponseSchema
+      >;
+    };
+  };
+  InsuranceDeclaration: {
+    Client: {
+      GetInsuranceDeclarationQuery: z.infer<
+        typeof ApiSchema.InsuranceDeclaration.GetInsuranceDeclarationQuerySchema
+      >;
+      GetInsuranceDeclarationResponse: z.infer<
+        typeof ApiSchema.InsuranceDeclaration.GetInsuranceDeclarationResponseSchema
+      >;
+    };
+  };
   VatSettings: {
     Server: {
       GetVatSettingsRequest: z.input<typeof ApiSchema.VatSettings.GetVatSettingsRequestSchema>;
@@ -1896,6 +1916,23 @@ interface Api {
       PayPayslipsResponse: z.infer<typeof ApiSchema.BatchesPay.PayPayslipsResponseSchema>;
       PayPayslipsJobStateResponse: z.infer<
         typeof ApiSchema.BatchesPay.PayPayslipsJobStateResponseSchema
+      >;
+    };
+  };
+  BatchesPdf: {
+    Server: {
+      PdfPayslipsResponse: z.input<typeof ApiSchema.BatchesPdf.PdfPayslipsResponseSchema>;
+      PdfPayslipsJobStateResponse: z.input<
+        typeof ApiSchema.BatchesPdf.PdfPayslipsJobStateResponseSchema
+      >;
+    };
+    Client: {
+      GeneratePdfPayslipsBody: z.infer<
+        typeof ApiSchema.BatchesPdf.GeneratePdfPayslipsRequestSchema
+      >;
+      PdfPayslipsResponse: z.infer<typeof ApiSchema.BatchesPdf.PdfPayslipsResponseSchema>;
+      PdfPayslipsJobStateResponse: z.infer<
+        typeof ApiSchema.BatchesPdf.PdfPayslipsJobStateResponseSchema
       >;
     };
   };

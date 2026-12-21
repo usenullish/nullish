@@ -3,7 +3,7 @@ import { assertNonNullish, type Nullable } from "@usenullish/nullish-common";
 import { ApiSchema, CommonSchema, ErrorCode } from "@usenullish/nullish-schema/server";
 import { PDF_SALARY_CERTIFICATES_MAX } from "@usenullish/nullish-schema/services";
 import { ContactType, DbSchema, DefaultTemplateLanguage } from "@usenullish/nullish-schema/db";
-import { PdfSalaryCertificatesOutput } from "@usenullish/nullish-schema/jobs";
+import { PdfOutput } from "@usenullish/nullish-schema/jobs";
 import { RATE_LIMITS } from "../../../src/api/middlewares/rate-limit";
 import { SalaryCertificatesPdfGenerateHandlers } from "../../../src/api/resources/_organizations+payroll+salary-certificates+pdf+generate";
 import { ResourceTest, type TestUser } from "./_test-utils";
@@ -48,7 +48,7 @@ describe("organization salary certificates PDF generate", () => {
     employeeIds,
     contactId,
     language: DefaultTemplateLanguage.DE,
-    output: PdfSalaryCertificatesOutput.Joined,
+    output: PdfOutput.Joined,
   });
 
   const generate = ({
