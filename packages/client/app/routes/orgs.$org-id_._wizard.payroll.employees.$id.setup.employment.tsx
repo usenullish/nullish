@@ -6,9 +6,7 @@ import { employeesPath } from "~/components/payroll/employees/wizard/employee-wi
 import { EmployeesServer } from "~/context/server/employees.server";
 import { EmployeeBankRelationsServer } from "~/context/server/employees+bank-relations.server";
 import { WorkingSchedulesServer } from "~/context/server/working-schedules.server";
-import { useOrganizations } from "~/context/contexts/organizations.context";
-import { NonNullishOrganizationContext } from "~/context/contexts/organization.context";
-import { UnscopedPath } from "~/navigation";
+import { useOrganization } from "~/context/contexts/organization.context";
 
 export const loader = async (args: Route.LoaderArgs) => {
   const [employee, bankRelations, workingSchedules] = await Promise.all([
@@ -21,13 +19,8 @@ export const loader = async (args: Route.LoaderArgs) => {
 };
 
 // /orgs/:orgId/payroll/employees/:id/setup/employment
-const EmployeeEmploymentStepPage = ({ loaderData, params }: Route.ComponentProps) => {
-  const organizations = useOrganizations();
-  const organization = organizations?.find(({ id }) => id === params["org-id"]);
-
-  if (isNullish(organization)) {
-    return <Navigate to={UnscopedPath.create().toOrganizations()} replace />;
-  }
+const EmployeeEmploymentStepPage = ({ loaderData }: Route.ComponentProps) => {
+  const organization = useOrganization();
 
   const employee = loaderData.employee?.employee;
 
@@ -36,14 +29,12 @@ const EmployeeEmploymentStepPage = ({ loaderData, params }: Route.ComponentProps
   }
 
   return (
-    <NonNullishOrganizationContext.Provider value={organization}>
-      <EmployeeWizardEmployment
-        organizationId={organization.id}
-        employee={employee}
-        bankAdded={(loaderData.bankRelations?.data.length ?? 0) > 0}
-        workingSchedules={loaderData.workingSchedules?.data ?? []}
-      />
-    </NonNullishOrganizationContext.Provider>
+    <EmployeeWizardEmployment
+      organizationId={organization.id}
+      employee={employee}
+      bankAdded={(loaderData.bankRelations?.data.length ?? 0) > 0}
+      workingSchedules={loaderData.workingSchedules?.data ?? []}
+    />
   );
 };
 

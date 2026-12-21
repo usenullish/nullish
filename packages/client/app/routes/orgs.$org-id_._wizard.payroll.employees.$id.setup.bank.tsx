@@ -4,22 +4,15 @@ import { isNullish } from "@usenullish/nullish-common";
 import { EmployeeWizardBank } from "~/components/payroll/employees/wizard/employee-wizard-bank";
 import { employeesPath } from "~/components/payroll/employees/wizard/employee-wizard-step";
 import { EmployeesServer } from "~/context/server/employees.server";
-import { useOrganizations } from "~/context/contexts/organizations.context";
-import { NonNullishOrganizationContext } from "~/context/contexts/organization.context";
-import { UnscopedPath } from "~/navigation";
+import { useOrganization } from "~/context/contexts/organization.context";
 
 export const loader = async (args: Route.LoaderArgs) => {
   return await EmployeesServer.create().getEmployee(args);
 };
 
 // /orgs/:orgId/payroll/employees/:id/setup/bank
-const EmployeeBankStepPage = ({ loaderData, params }: Route.ComponentProps) => {
-  const organizations = useOrganizations();
-  const organization = organizations?.find(({ id }) => id === params["org-id"]);
-
-  if (isNullish(organization)) {
-    return <Navigate to={UnscopedPath.create().toOrganizations()} replace />;
-  }
+const EmployeeBankStepPage = ({ loaderData }: Route.ComponentProps) => {
+  const organization = useOrganization();
 
   const employee = loaderData?.employee;
 
@@ -27,11 +20,7 @@ const EmployeeBankStepPage = ({ loaderData, params }: Route.ComponentProps) => {
     return <Navigate to={employeesPath({ organizationId: organization.id })} replace />;
   }
 
-  return (
-    <NonNullishOrganizationContext.Provider value={organization}>
-      <EmployeeWizardBank organizationId={organization.id} employee={employee} />
-    </NonNullishOrganizationContext.Provider>
-  );
+  return <EmployeeWizardBank organizationId={organization.id} employee={employee} />;
 };
 
 export default EmployeeBankStepPage;

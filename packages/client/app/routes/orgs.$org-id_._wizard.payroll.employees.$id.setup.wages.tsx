@@ -9,11 +9,9 @@ import {
 } from "~/components/payroll/employees/wizard/employee-wizard-step";
 import { EmployeesServer } from "~/context/server/employees.server";
 import { WageTypeSummariesServer } from "~/context/server/wage-type-summaries.server";
-import { useOrganizations } from "~/context/contexts/organizations.context";
-import { NonNullishOrganizationContext } from "~/context/contexts/organization.context";
+import { useOrganization } from "~/context/contexts/organization.context";
 import { AccountingSettingsContext } from "~/context/contexts/accounting-settings.context";
 import { AccountingSettingsServer } from "~/context/server/accounting+settings.server";
-import { UnscopedPath } from "~/navigation";
 
 export const loader = async (args: Route.LoaderArgs) => {
   const [employee, employment, wageTypes, accountingSettings] = await Promise.all([
@@ -27,13 +25,8 @@ export const loader = async (args: Route.LoaderArgs) => {
 };
 
 // /orgs/:orgId/payroll/employees/:id/setup/wages
-const EmployeeWagesStepPage = ({ loaderData, params }: Route.ComponentProps) => {
-  const organizations = useOrganizations();
-  const organization = organizations?.find(({ id }) => id === params["org-id"]);
-
-  if (isNullish(organization)) {
-    return <Navigate to={UnscopedPath.create().toOrganizations()} replace />;
-  }
+const EmployeeWagesStepPage = ({ loaderData }: Route.ComponentProps) => {
+  const organization = useOrganization();
 
   const employee = loaderData.employee?.employee;
 
@@ -57,16 +50,14 @@ const EmployeeWagesStepPage = ({ loaderData, params }: Route.ComponentProps) => 
   }
 
   return (
-    <NonNullishOrganizationContext.Provider value={organization}>
-      <AccountingSettingsContext.Provider value={loaderData.accountingSettings}>
-        <EmployeeWizardWages
-          organizationId={organization.id}
-          employee={employee}
-          employment={employment}
-          wageTypes={loaderData.wageTypes?.data ?? []}
-        />
-      </AccountingSettingsContext.Provider>
-    </NonNullishOrganizationContext.Provider>
+    <AccountingSettingsContext.Provider value={loaderData.accountingSettings}>
+      <EmployeeWizardWages
+        organizationId={organization.id}
+        employee={employee}
+        employment={employment}
+        wageTypes={loaderData.wageTypes?.data ?? []}
+      />
+    </AccountingSettingsContext.Provider>
   );
 };
 

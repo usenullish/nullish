@@ -4,9 +4,7 @@ import { isNullish } from "@usenullish/nullish-common";
 import { FinalizePayslipsWizard } from "~/components/payroll/payslips/finalize/finalize-payslips-wizard";
 import { payslipsPath } from "~/components/payroll/payslips/generate/generate-payslips-step";
 import { BatchSummariesServer } from "~/context/server/batch-summaries.server";
-import { useOrganizations } from "~/context/contexts/organizations.context";
-import { NonNullishOrganizationContext } from "~/context/contexts/organization.context";
-import { UnscopedPath } from "~/navigation";
+import { useOrganization } from "~/context/contexts/organization.context";
 
 export const loader = async (args: Route.LoaderArgs) => {
   const batchSummary = await BatchSummariesServer.create().getBatchSummary(args);
@@ -17,13 +15,8 @@ export const loader = async (args: Route.LoaderArgs) => {
 };
 
 // /orgs/:orgId/payroll/payslips/:id/finalize
-const FinalizePayslipsPage = ({ loaderData, params }: Route.ComponentProps) => {
-  const organizations = useOrganizations();
-  const organization = organizations?.find(({ id }) => id === params["org-id"]);
-
-  if (isNullish(organization)) {
-    return <Navigate to={UnscopedPath.create().toOrganizations()} replace />;
-  }
+const FinalizePayslipsPage = ({ loaderData }: Route.ComponentProps) => {
+  const organization = useOrganization();
 
   const { batchSummary } = loaderData;
 
@@ -31,11 +24,7 @@ const FinalizePayslipsPage = ({ loaderData, params }: Route.ComponentProps) => {
     return <Navigate to={payslipsPath({ organizationId: organization.id })} replace />;
   }
 
-  return (
-    <NonNullishOrganizationContext.Provider value={organization}>
-      <FinalizePayslipsWizard organizationId={organization.id} batchSummary={batchSummary} />
-    </NonNullishOrganizationContext.Provider>
-  );
+  return <FinalizePayslipsWizard organizationId={organization.id} batchSummary={batchSummary} />;
 };
 
 export default FinalizePayslipsPage;
