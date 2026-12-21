@@ -428,7 +428,7 @@
       "void": "Annuler",
       "write_off": "Passer en perte",
       "download": "Télécharger",
-      "generate_pdf": "Générer le PDF"
+      "print": "Imprimer"
     },
     "state": {
       "creating": "Création…",
@@ -439,7 +439,6 @@
     "label": {
       "issue_date": "Date d'émission",
       "due_date": "Date d'échéance",
-      "pdf": "PDF",
       "bank_relation": "Compte bancaire",
       "issued_from": "Émises du",
       "issued_to": "Émises au",

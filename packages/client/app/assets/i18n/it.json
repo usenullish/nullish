@@ -428,7 +428,7 @@
       "void": "Annulla",
       "write_off": "Stralcia",
       "download": "Scarica",
-      "generate_pdf": "Genera PDF"
+      "print": "Stampa"
     },
     "state": {
       "creating": "Creazione…",
@@ -439,7 +439,6 @@
     "label": {
       "issue_date": "Data di emissione",
       "due_date": "Data di scadenza",
-      "pdf": "PDF",
       "bank_relation": "Conto bancario",
       "issued_from": "Emesse dal",
       "issued_to": "Emesse al",

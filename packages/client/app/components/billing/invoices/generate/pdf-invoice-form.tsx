@@ -81,7 +81,7 @@ export const PdfInvoiceForm = ({
 
         <Field>
           <Button type="submit" disabled={pending}>
-            {pending ? i18n.invoices.state.generating : i18n.invoices.action.generate_pdf}
+            {pending ? i18n.invoices.state.generating : i18n.invoices.action.print}
           </Button>
         </Field>
       </FieldGroup>
