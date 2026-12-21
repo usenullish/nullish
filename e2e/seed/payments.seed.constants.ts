@@ -21,9 +21,17 @@ export const PAYMENTS_SEED = {
       password: "e2e-password",
     },
   ],
+  employees: [
+    { firstName: "Anna", lastName: "Employee One" },
+    { firstName: "Beat", lastName: "Employee Two" },
+    { firstName: "Carla", lastName: "Employee Three" },
+    { firstName: "Daniel", lastName: "Employee Four" },
+    { firstName: "Eva", lastName: "Employee Five" },
+  ],
   organizations: {
     expiredTrial: { name: "E2E Expired Trial" },
     pastDue: { name: "E2E Past Due" },
     membersLimit: { name: "E2E Members Limit" },
+    employeesLimit: { name: "E2E Employees Limit" },
   },
 } as const;

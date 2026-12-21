@@ -109,6 +109,39 @@ const addMember = async ({
   await db.insert(memberships).values({ organizationId, userId, role: MembershipRole.REVIEWER });
 };
 
+const addWorkingSchedule = async ({
+  organizationId,
+}: {
+  organizationId: OrganizationId;
+}): Promise<void> => {
+  const workingSchedules = DbSchema.Payroll.WorkingSchedules.WorkingSchedulesSchema;
+
+  await db.insert(workingSchedules).values({ organizationId, weeklyHours: 42 });
+};
+
+const addEmployee = async ({
+  organizationId,
+  employee,
+}: {
+  organizationId: OrganizationId;
+  employee: Pick<Records["Payroll"]["Employees"]["Select"], "firstName" | "lastName">;
+}): Promise<void> => {
+  const employees = DbSchema.Payroll.Employees.EmployeesSchema;
+
+  await db.insert(employees).values({
+    ...employee,
+    organizationId,
+    legalSex: LegalSex.FEMALE,
+    bornOn: new Date("1990-01-01"),
+    nationality: "CH",
+    civilStatus: CivilStatus.SINGLE,
+    postalCode: "3000",
+    city: "Bern",
+    country: "CH",
+    language: "de",
+  });
+};
+
 try {
   const userId = await signUpE2EUser({ db, user: PAYMENTS_SEED.user });
 
@@ -144,6 +177,17 @@ try {
 
   for (const member of PAYMENTS_SEED.members) {
     await addMember({ organizationId: membersLimitId, user: member });
+  }
+
+  const employeesLimitId = await openOrganization({
+    userId,
+    ...PAYMENTS_SEED.organizations.employeesLimit,
+  });
+
+  await addWorkingSchedule({ organizationId: employeesLimitId });
+
+  for (const employee of PAYMENTS_SEED.employees) {
+    await addEmployee({ organizationId: employeesLimitId, employee });
   }
 
   console.log("E2E payments seeded.");
