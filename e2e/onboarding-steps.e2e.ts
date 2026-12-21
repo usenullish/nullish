@@ -9,6 +9,8 @@ const client = { name: "E2E Client" };
 test("signs up and creates an organization without VAT", async () => {
   const onboardingStepsPage = getOnboardingStepsPage();
 
+  await onboardingStepsPage.gotoSignUp();
+
   await onboardingStepsPage.signUp({
     name: "E2E User",
     email: `e2e-${crypto.randomUUID()}@example.com`,
