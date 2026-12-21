@@ -20,4 +20,5 @@ export const SelectBatchSummariesSchema = z.strictObject({
 
 export const FilterBatchSummariesSchema = z.strictObject({
   status: RecordsSchema.Payroll.BatchesSchema.SelectBatchesSchema.shape.status.optional(),
+  year: z.number().int().optional(),
 });
