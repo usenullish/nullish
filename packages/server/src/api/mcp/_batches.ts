@@ -89,7 +89,7 @@ export class McpToolsBatches extends McpTools {
       title: "create_batch",
       annotations: WRITE_TOOL,
       description:
-        "Creates a payroll batch of the organization for a calendar month: startOn the first day and endOn the last day of the month (e.g. 2026-03-01 to 2026-03-31). Then generate its payslips with generate_payslips.",
+        "Creates a payroll batch of the organization for a calendar month: startOn the first day and endOn the last day of the month (e.g. 2026-03-01 to 2026-03-31). First check for other batches of the same year still in draft (list_batch_summaries with status draft and the year) and tell the user if there are any: the yearly maximums and exemptions do not count drafts. Then generate its payslips with generate_payslips.",
       inputSchema: z.strictObject({
         organizationId: ApiSchema.Organizations.OrganizationSchema.shape.id,
         values: ApiSchema.Batches.CreateBatchRequestSchema,
