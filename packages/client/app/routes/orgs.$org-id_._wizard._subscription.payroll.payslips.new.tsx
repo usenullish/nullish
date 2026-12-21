@@ -1,4 +1,4 @@
-import type { Route } from "./+types/orgs.$org-id_._wizard.payroll.payslips.new";
+import type { Route } from "./+types/orgs.$org-id_._wizard._subscription.payroll.payslips.new";
 import { GeneratePayslipsMonth } from "~/components/payroll/payslips/generate/generate-payslips-month";
 import { useOrganization } from "~/context/contexts/organization.context";
 import { AccountingSettingsContext } from "~/context/contexts/accounting-settings.context";
