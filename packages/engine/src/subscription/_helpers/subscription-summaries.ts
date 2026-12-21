@@ -28,6 +28,14 @@ export const listSubscriptionSummaries = async ({
       plan: {
         provider: plans.provider,
         maxMembers: planRules.maxMembers,
+        remainingMembers: sql<number>`greatest(
+            coalesce(${planRules.maxMembers}, 0) - (
+              SELECT count(*)
+              FROM core.organization_members m
+              WHERE m.organization_id = ${subscriptions.organizationId}
+            ),
+            0
+          )::integer`,
         maxEmployees: planRules.maxEmployees,
         remainingEmployees: sql<number>`greatest(
             coalesce(${planRules.maxEmployees}, 0) - (
@@ -65,7 +73,7 @@ export const listSubscriptionSummaries = async ({
   return rows.map(
     ({
       subscription,
-      plan: { provider, maxMembers, maxEmployees, remainingEmployees },
+      plan: { provider, maxMembers, remainingMembers, maxEmployees, remainingEmployees },
       product,
       status,
       expiresAt,
@@ -74,10 +82,15 @@ export const listSubscriptionSummaries = async ({
         subscription,
         plan: {
           provider,
-          // TODO: to be reviewed once maxMembers become nullable as well
+          // max_members is required in plan_rules for historical reasons, but also because the creator of an
+          // organization is its first member: rules without members would prevent creating one (chicken and egg).
+          // A missing value therefore means the plan has no rules.
           rules: isNullish(maxMembers)
             ? null
-            : { maxMembers, employees: { max: maxEmployees, remaining: remainingEmployees } },
+            : {
+                members: { max: maxMembers, remaining: remainingMembers },
+                employees: { max: maxEmployees, remaining: remainingEmployees },
+              },
         },
         product: isNullish(product.name) ? null : product,
         organization:

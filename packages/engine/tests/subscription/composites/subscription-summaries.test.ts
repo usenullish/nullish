@@ -1,10 +1,13 @@
 import { afterAll, beforeEach, describe, expect, test } from "bun:test";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
+import { assertNonNullish } from "@usenullish/nullish-common";
 import {
   DbSchema,
+  MembershipRole,
   OrganizationSubscriptionStatus,
+  SubscriptionProvider,
   SubscriptionStatus,
 } from "@usenullish/nullish-schema/db";
 import { envDbUrl } from "@usenullish/nullish-env";
@@ -18,6 +21,9 @@ import {
 } from "../../_test-utils";
 
 const subscriptions = DbSchema.Subscription.Subscriptions.SubscriptionsSchema;
+const plans = DbSchema.Subscription.Plans.PlansSchema;
+const planRules = DbSchema.Subscription.PlanRules.PlanRulesSchema;
+const memberships = DbSchema.Core.Memberships.MembershipsSchema;
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
@@ -228,6 +234,73 @@ describe("DbCollectionSubscriptionSummaries", () => {
       expect(await organizationOf(organizationId)).toEqual({
         status: OrganizationSubscriptionStatus.LOCKED,
       });
+    });
+  });
+
+  describe("members", () => {
+    const planIds: string[] = [];
+    const planRulesIds: string[] = [];
+
+    let organizationId: string;
+
+    const usePlan = async ({ maxMembers }: { maxMembers: number }) => {
+      const [rules] = await db.insert(planRules).values({ maxMembers }).returning();
+      assertNonNullish(rules);
+      planRulesIds.push(rules.id);
+
+      const [plan] = await db
+        .insert(plans)
+        .values({ provider: SubscriptionProvider.STRIPE, planRulesId: rules.id })
+        .returning();
+      assertNonNullish(plan);
+      planIds.push(plan.id);
+
+      await updateSubscription({ organizationId, values: { planId: plan.id } });
+    };
+
+    const addMember = () =>
+      db
+        .insert(memberships)
+        .values({ organizationId, userId: TEST_OTHER_USER_ID, role: MembershipRole.ACCOUNTANT });
+
+    const readMembers = async () => {
+      const result = await listSummaries(organizationId);
+
+      if (result.status === "error") {
+        throw result.err;
+      }
+
+      return result.result.data[0]?.plan.rules?.members;
+    };
+
+    beforeEach(async () => {
+      organizationId = await createOrganization(db, TEST_USER_ID);
+    });
+
+    afterAll(async () => {
+      await resetDb(db);
+      await db.delete(plans).where(inArray(plans.id, planIds));
+      await db.delete(planRules).where(inArray(planRules.id, planRulesIds));
+    });
+
+    test("returns the remaining members below the maximum", async () => {
+      await usePlan({ maxMembers: 3 });
+      await addMember();
+
+      expect(await readMembers()).toEqual({ max: 3, remaining: 1 });
+    });
+
+    test("returns none remaining at the maximum", async () => {
+      await usePlan({ maxMembers: 1 });
+
+      expect(await readMembers()).toEqual({ max: 1, remaining: 0 });
+    });
+
+    test("returns none remaining above the maximum", async () => {
+      await addMember();
+      await usePlan({ maxMembers: 1 });
+
+      expect(await readMembers()).toEqual({ max: 1, remaining: 0 });
     });
   });
 
