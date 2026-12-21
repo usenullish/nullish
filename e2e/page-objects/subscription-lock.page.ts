@@ -21,6 +21,10 @@ export class SubscriptionLockPage extends SignInPage {
     await expect(this.page.getByTestId(testIds.organizations.seePlans)).toBeVisible();
   }
 
+  async assertErrorVisible(): Promise<void> {
+    await expect(this.page.getByTestId(testIds.errors.page)).toBeVisible();
+  }
+
   async backToOrganizations(): Promise<void> {
     await this.click(testIds.organizations.backToOrganizations);
 

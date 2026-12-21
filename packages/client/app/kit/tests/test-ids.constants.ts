@@ -386,4 +386,7 @@ export const testIds = {
   toasts: {
     details: "btn-toast-details",
   },
+  errors: {
+    page: "card-error-page",
+  },
 } as const satisfies TestIds;

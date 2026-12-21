@@ -40,6 +40,8 @@ import {
   organizationsLoaderMiddleware,
 } from "~/context/middlewares/organizations";
 import { SettingsCache } from "~/context/caches/settings.cache";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 // Server side middlewares
 export const middleware: MiddlewareFunction[] = [
@@ -201,7 +203,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 
   return (
     <CenteredLayout>
-      <Card className="w-full max-w-sm">
+      <Card className="w-full max-w-sm" {...testId(testIds.errors.page)}>
         <CardHeader>
           <CardTitle className="text-lg">{title}</CardTitle>
           <CardDescription>{details}</CardDescription>
