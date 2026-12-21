@@ -845,7 +845,10 @@
       "edit": "Beitragssatz bearbeiten",
       "delete_title": "{name} löschen?",
       "delete_description": "Der Beitragssatz wird gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.",
-      "contribution_rate": "Beitragssatz"
+      "contribution_rate": "Beitragssatz",
+      "salary_min": "Berechnet auf Löhnen ab {min} pro Jahr.",
+      "salary_max": "Berechnet auf Löhnen bis {max} pro Jahr.",
+      "salary_min_max": "Berechnet auf Löhnen von {min} bis {max} pro Jahr."
     },
     "payer": {
       "employee": "Arbeitnehmer",

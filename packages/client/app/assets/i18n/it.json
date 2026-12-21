@@ -845,7 +845,10 @@
       "edit": "Modifica l'aliquota di contributo",
       "delete_title": "Eliminare {name}?",
       "delete_description": "L'aliquota di contributo viene eliminata. Questa azione è irreversibile.",
-      "contribution_rate": "Aliquota di contributo"
+      "contribution_rate": "Aliquota di contributo",
+      "salary_min": "Calcolato sui salari a partire da {min} all'anno.",
+      "salary_max": "Calcolato sui salari fino a {max} all'anno.",
+      "salary_min_max": "Calcolato sui salari da {min} a {max} all'anno."
     },
     "payer": {
       "employee": "Dipendente",
