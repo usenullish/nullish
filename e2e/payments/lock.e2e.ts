@@ -7,17 +7,20 @@ const getSubscriptionLockPage = initTestSuite(SubscriptionLockPage);
 
 const { employeeId, batchId, migrationId } = PAYMENTS_SEED.expiredTrialRecords;
 
-const FULL_SCREEN_PATHS = [
+const PATHS_WITHOUT_RECORD_ID = [
   "/setup/vat",
   "/setup/ready",
   "/migrations/new",
-  `/migrations/${migrationId}/import`,
   "/payroll/employees/new",
+  "/payroll/payslips/new",
+] as const;
+
+const PATHS_WITH_RECORD_ID = [
+  `/migrations/${migrationId}/import`,
   `/payroll/employees/${employeeId}/setup/bank`,
   `/payroll/employees/${employeeId}/setup/employment`,
   `/payroll/employees/${employeeId}/setup/wages`,
   `/payroll/employees/${employeeId}/setup/ready`,
-  "/payroll/payslips/new",
   `/payroll/payslips/${batchId}/generate`,
   `/payroll/payslips/${batchId}/add-missing`,
   `/payroll/payslips/${batchId}/finalize`,
@@ -41,7 +44,17 @@ test("locks an organization whose trial has ended", async () => {
   await subscriptionLockPage.assertLocked();
 });
 
-for (const path of FULL_SCREEN_PATHS) {
+for (const path of PATHS_WITH_RECORD_ID) {
+  test(`shows the error page on ${path}`, async () => {
+    const subscriptionLockPage = getSubscriptionLockPage();
+
+    await subscriptionLockPage.openPath({ path });
+
+    await subscriptionLockPage.assertErrorVisible();
+  });
+}
+
+for (const path of PATHS_WITHOUT_RECORD_ID) {
   test(`locks ${path}`, async () => {
     const subscriptionLockPage = getSubscriptionLockPage();
 
