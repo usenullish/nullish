@@ -1413,7 +1413,7 @@
       "mcp_api": "MCP + API",
       "organizations": "1 organisation",
       "users": "3 utilisateurs",
-      "employees": "5 employés"
+      "employees": "5 collaborateurs"
     },
     "instance_features": {
       "cloud": "Tout ce qu’offre Cloud",
@@ -1422,7 +1422,7 @@
       "support": "Support prioritaire",
       "organizations": "Jusqu’à 10 organisations",
       "users": "Jusqu’à 50 utilisateurs",
-      "employees": "Jusqu'à 100 employés"
+      "employees": "Jusqu'à 100 collaborateurs"
     },
     "on_prem_features": {
       "cloud": "Tout ce qu’offre Cloud",
