@@ -2,27 +2,21 @@ import type { Route } from "./+types/orgs.$org-id_._wizard.migrations.$id.import
 import { Navigate } from "react-router";
 import { isNullish } from "@usenullish/nullish-common";
 import { MigrationWizard } from "~/components/settings/migrations/wizard/migration-wizard";
-import { useOrganizations } from "~/context/contexts/organizations.context";
-import { NonNullishOrganizationContext } from "~/context/contexts/organization.context";
+import { useOrganization } from "~/context/contexts/organization.context";
 import { loadMigrationImportData } from "~/context/loaders/migration-import.loader.server";
-import { OrganizationPath, UnscopedPath } from "~/navigation";
+import { OrganizationPath } from "~/navigation";
 
 export const loader = async (args: Route.LoaderArgs) => {
   return await loadMigrationImportData(args);
 };
 
 // /orgs/:orgId/migrations/:id/import
-const MigrationPage = ({ loaderData, params }: Route.ComponentProps) => {
-  const organizations = useOrganizations();
-  const organization = organizations?.find(({ id }) => id === params["org-id"]);
+const MigrationPage = ({ loaderData }: Route.ComponentProps) => {
+  const organization = useOrganization();
 
   const migration = loaderData?.migration?.migration;
   const datasets = loaderData?.datasets?.data ?? [];
   const alreadyImportedDatasets = loaderData?.alreadyImportedDatasets?.data ?? [];
-
-  if (isNullish(organization)) {
-    return <Navigate to={UnscopedPath.create().toOrganizations()} replace />;
-  }
 
   if (isNullish(migration)) {
     return (
@@ -36,14 +30,12 @@ const MigrationPage = ({ loaderData, params }: Route.ComponentProps) => {
   }
 
   return (
-    <NonNullishOrganizationContext.Provider value={organization}>
-      <MigrationWizard
-        organizationId={organization.id}
-        migration={migration}
-        datasets={datasets}
-        alreadyImportedDatasets={alreadyImportedDatasets}
-      />
-    </NonNullishOrganizationContext.Provider>
+    <MigrationWizard
+      organizationId={organization.id}
+      migration={migration}
+      datasets={datasets}
+      alreadyImportedDatasets={alreadyImportedDatasets}
+    />
   );
 };
 
