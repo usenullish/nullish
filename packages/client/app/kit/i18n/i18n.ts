@@ -1365,6 +1365,8 @@ const I18nEmployeesSchema = z.strictObject({
   text: z.strictObject({
     empty: z.string(),
     no_working_schedule: z.string(),
+    limit_reached: z.string(),
+    not_included: z.string(),
     details: z.string(),
     edit_title: z.string(),
     delete_title: z.string(),

@@ -1537,6 +1537,8 @@
     "text": {
       "empty": "Aucun collaborateur pour le moment.",
       "no_working_schedule": "Avant l'arrivée de l'équipe : combien d'heures compte une semaine à plein temps ?",
+      "limit_reached": "Ton forfait permet {max} collaborateurs.",
+      "not_included": "Ton forfait ne comprend pas de collaborateurs.",
       "details": "Collaborateur",
       "edit_title": "Modifier le collaborateur",
       "delete_title": "Supprimer {name} ?",
