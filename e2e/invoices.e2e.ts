@@ -10,6 +10,8 @@ const line = { description: "Consulting", quantity: "2", unitPrice: "150" };
 test("signs up and creates an organization", async () => {
   const invoicesPage = getInvoicesPage();
 
+  await invoicesPage.gotoSignUp();
+
   await invoicesPage.signUp({
     name: "E2E User",
     email: `e2e-${crypto.randomUUID()}@example.com`,

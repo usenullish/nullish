@@ -157,6 +157,8 @@ const januaryEntries = [
 test("signs up and creates an organization", async () => {
   const payrollPage = getPayrollPage();
 
+  await payrollPage.gotoSignUp();
+
   await payrollPage.signUp({
     name: "E2E User",
     email: `e2e-${crypto.randomUUID()}@example.com`,

@@ -7,6 +7,8 @@ const getBankingPage = initTestSuite(BankingPage);
 test("signs up and creates an organization", async () => {
   const bankingPage = getBankingPage();
 
+  await bankingPage.gotoSignUp();
+
   await bankingPage.signUp({
     name: "E2E User",
     email: `e2e-${crypto.randomUUID()}@example.com`,

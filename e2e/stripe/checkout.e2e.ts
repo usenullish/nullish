@@ -10,6 +10,8 @@ const email = `e2e-${crypto.randomUUID()}@example.com`;
 test("signs up and creates an organization in trial", async () => {
   const subscriptionPage = getSubscriptionPage();
 
+  await subscriptionPage.gotoSignUp();
+
   await subscriptionPage.signUp({ name: "E2E User", email, password: "e2e-password" });
 
   await subscriptionPage.createOrganization({ name: "E2E Stripe" });

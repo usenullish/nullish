@@ -10,6 +10,8 @@ const organization = { name: "E2E Organization" };
 test("signs up a new user", async () => {
   const onboardingPage = getOnboardingPage();
 
+  await onboardingPage.gotoSignUp();
+
   await onboardingPage.signUp({
     name: "E2E User",
     email: `e2e-${crypto.randomUUID()}@example.com`,
