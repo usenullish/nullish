@@ -58,7 +58,13 @@ export class EmployeesPage extends PayrollSettingsPage {
     );
   }
 
-  async startEmployee({
+  async startEmployee(employee: EmployeeData): Promise<void> {
+    await this.submitEmployee(employee);
+
+    await expect(this.page).toHaveURL(/\/payroll\/employees\/[0-9a-f-]{36}\/setup\/bank$/);
+  }
+
+  protected async submitEmployee({
     firstName,
     lastName,
     legalSex,
@@ -101,8 +107,6 @@ export class EmployeesPage extends PayrollSettingsPage {
     await this.page.getByTestId(testIds.employees.city).fill("Zürich");
 
     await this.click(testIds.employees.create);
-
-    await expect(this.page).toHaveURL(/\/payroll\/employees\/[0-9a-f-]{36}\/setup\/bank$/);
   }
 
   async addEmployeeBankRelation({ name, iban }: { name: string; iban: string }): Promise<void> {
@@ -120,7 +124,13 @@ export class EmployeesPage extends PayrollSettingsPage {
     await this.#assertEmploymentStep();
   }
 
-  async addEmployment({
+  async addEmployment(employment: { startOn: string; activityRate: string }): Promise<void> {
+    await this.submitEmployment(employment);
+
+    await expect(this.page).toHaveURL(/\/setup\/wages$/);
+  }
+
+  protected async submitEmployment({
     startOn,
     activityRate,
   }: {
@@ -134,8 +144,6 @@ export class EmployeesPage extends PayrollSettingsPage {
     await this.page.getByTestId(testIds.positions.activityRate).fill(activityRate);
 
     await this.click(testIds.employments.create);
-
-    await expect(this.page).toHaveURL(/\/setup\/wages$/);
   }
 
   async finishEmployeeLater(): Promise<void> {
@@ -205,17 +213,25 @@ export class EmployeesPage extends PayrollSettingsPage {
   }
 
   async endEmployment({ endOn }: { endOn: string }): Promise<void> {
+    await this.openEndEmployment();
+
+    await this.submitEndEmployment({ endOn });
+
+    await expect(this.page).toHaveURL(/\/employments$/);
+  }
+
+  protected async openEndEmployment(): Promise<void> {
     await this.openEmployeeTab({ tab: "employments" });
 
     await this.click(testIds.employments.end);
 
     await expect(this.page).toHaveURL(/\/employments\/[0-9a-f-]{36}\/end$/);
+  }
 
+  protected async submitEndEmployment({ endOn }: { endOn: string }): Promise<void> {
     await this.page.getByTestId(testIds.employments.endOn).fill(endOn);
 
     await this.click(testIds.employments.submitEnd);
-
-    await expect(this.page).toHaveURL(/\/employments$/);
   }
 
   async deleteEmployee({ lastName }: { lastName: string }): Promise<void> {
