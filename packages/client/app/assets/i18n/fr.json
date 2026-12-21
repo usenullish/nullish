@@ -1408,10 +1408,12 @@
       "invoices": "Factures",
       "banking": "Banque",
       "vat": "TVA",
+      "payroll": "Salaires",
       "ai_assistant": "Assistant IA",
       "mcp_api": "MCP + API",
       "organizations": "1 organisation",
-      "users": "3 utilisateurs"
+      "users": "3 utilisateurs",
+      "employees": "5 employés"
     },
     "instance_features": {
       "cloud": "Tout ce qu’offre Cloud",
@@ -1419,7 +1421,8 @@
       "domain": "Domaine personnalisé",
       "support": "Support prioritaire",
       "organizations": "Jusqu’à 10 organisations",
-      "users": "Jusqu’à 100 utilisateurs"
+      "users": "Jusqu’à 100 utilisateurs",
+      "employees": "Jusqu'à 100 employés"
     },
     "on_prem_features": {
       "cloud": "Tout ce qu’offre Cloud",
@@ -1434,6 +1437,7 @@
       "admins_only": "Seuls les admins de l'organisation peuvent choisir un forfait.",
       "no_plans": "Aucun forfait disponible pour le moment.",
       "vat_excluded": "Prix hors TVA.",
+      "payroll_not_certified": "Gestion des salaires non certifiée Swissdec.",
       "per_month_billed_yearly": "/ mois, facturé annuellement",
       "cloud_description": "Pour les indépendants et les petites entreprises",
       "instance_description": "Pour plus de souveraineté et de performance",
