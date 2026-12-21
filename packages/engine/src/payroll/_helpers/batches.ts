@@ -1,7 +1,9 @@
 import {
   assertArrayAtMostOne,
   assertArrayExactlyOne,
+  firstDayOfYearFromYear,
   isNullish,
+  lastDayOfYearFromYear,
   type Option,
 } from "@usenullish/nullish-common";
 import {
@@ -80,6 +82,12 @@ export const listBatches = async ({
     where: and(
       eq(batchesTable.organizationId, organizationId),
       isNullish(filters?.status) ? undefined : eq(batchesTable.status, filters.status),
+      isNullish(filters?.year)
+        ? undefined
+        : and(
+            gte(batchesTable.startOn, firstDayOfYearFromYear(filters.year)),
+            lte(batchesTable.startOn, lastDayOfYearFromYear(filters.year)),
+          ),
     ),
     ...queryArgs,
   });
