@@ -1,4 +1,4 @@
-import type { Route } from "./+types/orgs.$org-id_.migrations.$id.import";
+import type { Route } from "./+types/orgs.$org-id_._wizard.migrations.$id.import";
 import { Navigate } from "react-router";
 import { isNullish } from "@usenullish/nullish-common";
 import { MigrationWizard } from "~/components/settings/migrations/wizard/migration-wizard";

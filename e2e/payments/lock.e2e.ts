@@ -23,6 +23,14 @@ test("locks an organization whose trial has ended", async () => {
   await subscriptionLockPage.assertLocked();
 });
 
+test("locks the full-screen pages of the organization", async () => {
+  const subscriptionLockPage = getSubscriptionLockPage();
+
+  await subscriptionLockPage.openNewEmployee();
+
+  await subscriptionLockPage.assertLocked();
+});
+
 test("goes back to the organizations from the lock", async () => {
   const subscriptionLockPage = getSubscriptionLockPage();
 
