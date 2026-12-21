@@ -206,7 +206,7 @@ describe("payroll/composites/batch-summaries", () => {
       organizationId?: string;
       limit?: number;
       offset?: number;
-      filters?: { status?: BatchStatus };
+      filters?: { status?: BatchStatus; year?: number };
     } = {}) => {
       const result = await DbCollectionBatchSummaries.create({
         db,
@@ -246,6 +246,30 @@ describe("payroll/composites/batch-summaries", () => {
       const data = await list({ filters: { status: BatchStatus.ISSUED } });
 
       expect(data.map(({ batch: { id } }) => id)).toEqual([aprilId]);
+    });
+
+    test("filters the batches of a year, from its first to its last month", async () => {
+      const organizationId = await createOrganization(db, TEST_USER_ID);
+
+      const insertMonth = async ({ startOn, endOn }: { startOn: string; endOn: string }) =>
+        await insertBatch({ organizationId, startOn: new Date(startOn), endOn: new Date(endOn) });
+
+      await insertMonth({ startOn: "2025-12-01", endOn: "2025-12-31" });
+      const januaryId = await insertMonth({ startOn: "2026-01-01", endOn: "2026-01-31" });
+      const decemberId = await insertMonth({ startOn: "2026-12-01", endOn: "2026-12-31" });
+      await insertMonth({ startOn: "2027-01-01", endOn: "2027-01-31" });
+
+      const data = await list({ organizationId, filters: { year: 2026 } });
+
+      expect(data.map(({ batch: { id } }) => id)).toEqual([decemberId, januaryId]);
+    });
+
+    test("combines the year and the status", async () => {
+      const draft2026 = await list({ filters: { status: BatchStatus.DRAFT, year: 2026 } });
+      const draft2025 = await list({ filters: { status: BatchStatus.DRAFT, year: 2025 } });
+
+      expect(draft2026.map(({ batch: { id } }) => id)).toEqual([marchId]);
+      expect(draft2025).toEqual([]);
     });
 
     test("pages the batches", async () => {
