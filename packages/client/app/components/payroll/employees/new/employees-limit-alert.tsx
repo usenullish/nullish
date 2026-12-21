@@ -7,7 +7,7 @@ import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import { testId } from "~/kit/tests/test.utils";
 import { testIds } from "~/kit/tests/test-ids.constants";
 
-export const EmployeesLimitAlert = () => {
+export const EmployeesLimitAlert = ({ className }: { className: string }) => {
   const { i18n } = useI18n();
   const employees = useSubscription()?.plan.rules?.employees;
 
@@ -16,7 +16,7 @@ export const EmployeesLimitAlert = () => {
   }
 
   return (
-    <Alert variant="warning" className="mb-8" {...testId(testIds.employees.limitReached)}>
+    <Alert variant="warning" className={className} {...testId(testIds.employees.limitReached)}>
       <TriangleAlert />
       <AlertDescription>
         {isNullish(employees.max)

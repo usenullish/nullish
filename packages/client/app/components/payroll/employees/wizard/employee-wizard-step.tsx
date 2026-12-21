@@ -39,6 +39,7 @@ export const EmployeeWizardStep = ({
   next,
   skipTo,
   skipLabel,
+  alert,
   children,
 }: {
   organizationId: OrganizationId;
@@ -47,6 +48,7 @@ export const EmployeeWizardStep = ({
   next?: string;
   skipTo?: Pick<NavigateProps, "to" | "state">;
   skipLabel?: string;
+  alert?: React.ReactNode;
   children: React.ReactNode;
 }) => {
   const { i18n } = useI18n();
@@ -57,6 +59,8 @@ export const EmployeeWizardStep = ({
         current={current}
         steps={EMPLOYEE_WIZARD_STEPS.map((key) => ({ key, label: i18n.employees.wizard[key] }))}
       />
+
+      {alert}
 
       {(nonNullish(done) || nonNullish(next)) && (
         <p className="text-xs text-foreground">

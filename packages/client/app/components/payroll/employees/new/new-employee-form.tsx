@@ -1,7 +1,6 @@
 import { Button } from "~/ui/components/button";
 import { Field, FieldGroup } from "~/ui/components/field";
 import { EmployeeFields } from "~/components/payroll/employees/form/employee-fields";
-import { EmployeesLimitAlert } from "~/components/payroll/employees/new/employees-limit-alert";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 import { testId } from "~/kit/tests/test.utils";
@@ -18,8 +17,6 @@ export const NewEmployeeForm = ({
 
   return (
     <form onSubmit={buildFormSubmit({ onAction })} className="mx-auto w-full max-w-2xl py-10">
-      <EmployeesLimitAlert />
-
       <FieldGroup>
         <EmployeeFields />
 
