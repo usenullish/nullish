@@ -102,6 +102,13 @@ describe("organization payroll batch summaries", () => {
     expect(await listIds(`${LIST_QUERY}&status=issued`)).toEqual([issuedId]);
   });
 
+  test("filters the batches of a year", async () => {
+    const { draftId, issuedId } = await seed();
+
+    expect(await listIds(`${LIST_QUERY}&year=2026`)).toEqual([issuedId, draftId]);
+    expect(await listIds(`${LIST_QUERY}&year=2025`)).toEqual([]);
+  });
+
   test("lists nothing for an organization without batches", async () => {
     expect(await listIds(LIST_QUERY)).toEqual([]);
   });
@@ -126,6 +133,18 @@ describe("organization payroll batch summaries", () => {
       path: path({
         organizationId: context.organizationId,
         query: `${LIST_QUERY}&status=unknown`,
+      }),
+      user: context.owner,
+    });
+
+    expect(response.status).toBe(400);
+  });
+
+  test("answers 400 for an invalid year", async () => {
+    const response = await context.request({
+      path: path({
+        organizationId: context.organizationId,
+        query: `${LIST_QUERY}&year=unknown`,
       }),
       user: context.owner,
     });

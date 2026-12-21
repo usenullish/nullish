@@ -26,4 +26,6 @@ export const GetBatchSummariesResponseSchema = z.strictObject({
 
 export const GetBatchSummariesFiltersSchema =
   CompositesSchema.BatchSummariesSchema.FilterBatchSummariesSchema;
-export const GetBatchSummariesFiltersQuerySchema = GetBatchSummariesFiltersSchema;
+export const GetBatchSummariesFiltersQuerySchema = GetBatchSummariesFiltersSchema.extend({
+  year: z.coerce.number().int().optional(),
+});
