@@ -71,7 +71,7 @@ export const InvoiceDetails = ({ invoice }: { invoice: Api["Invoices"]["Client"]
         render={<Link to={invoicePath("/pdf")} />}
         {...testId(testIds.invoices.pdf)}
       >
-        {i18n.invoices.label.pdf}
+        {i18n.invoices.action.print}
       </DropdownMenuItem>
     </>
   );
@@ -151,7 +151,7 @@ export const InvoiceDetails = ({ invoice }: { invoice: Api["Invoices"]["Client"]
               render={<Link to={invoicePath("/pdf")} />}
               {...testId(testIds.invoices.pdf)}
             >
-              {i18n.invoices.label.pdf}
+              {i18n.invoices.action.print}
             </Button>
           )}
         </div>

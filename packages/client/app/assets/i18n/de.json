@@ -428,7 +428,7 @@
       "void": "Stornieren",
       "write_off": "Abschreiben",
       "download": "Herunterladen",
-      "generate_pdf": "PDF generieren"
+      "print": "Drucken"
     },
     "state": {
       "creating": "Wird erstellt…",
@@ -439,7 +439,6 @@
     "label": {
       "issue_date": "Rechnungsdatum",
       "due_date": "Fälligkeitsdatum",
-      "pdf": "PDF",
       "bank_relation": "Bankkonto",
       "issued_from": "Ausgestellt ab",
       "issued_to": "Ausgestellt bis",

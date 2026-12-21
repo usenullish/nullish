@@ -13,7 +13,7 @@ export const handle: BreadcrumbHandle = {
   breadcrumb: {
     back: ({ organizationId, params }) =>
       BillingPath.create({ organizationId }).to({ path: `/invoices/${params.id ?? ""}` }),
-    label: ({ i18n }) => i18n.invoices.label.pdf,
+    label: ({ i18n }) => i18n.invoices.action.print,
   },
 };
 

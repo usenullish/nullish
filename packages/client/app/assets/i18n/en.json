@@ -428,7 +428,7 @@
       "void": "Void",
       "write_off": "Write off",
       "download": "Download",
-      "generate_pdf": "Generate PDF"
+      "print": "Print"
     },
     "state": {
       "creating": "Creating…",
@@ -439,7 +439,6 @@
     "label": {
       "issue_date": "Issue date",
       "due_date": "Due date",
-      "pdf": "PDF",
       "bank_relation": "Bank account",
       "issued_from": "Issued from",
       "issued_to": "Issued to",

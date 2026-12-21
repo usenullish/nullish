@@ -393,7 +393,7 @@ const I18nInvoicesSchema = z.strictObject({
     void: z.string(),
     write_off: z.string(),
     download: z.string(),
-    generate_pdf: z.string(),
+    print: z.string(),
   }),
   state: z.strictObject({
     creating: z.string(),
@@ -404,7 +404,6 @@ const I18nInvoicesSchema = z.strictObject({
   label: z.strictObject({
     issue_date: z.string(),
     due_date: z.string(),
-    pdf: z.string(),
     bank_relation: z.string(),
     issued_from: z.string(),
     issued_to: z.string(),
