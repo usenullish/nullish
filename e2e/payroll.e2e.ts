@@ -251,6 +251,20 @@ test("creates the contribution rates", async () => {
   await payrollPage.assertContributionRate({ name: names.supplementaryAccident, rate: "0.5" });
 });
 
+test("limits the accident insurance to the maximum salary set by law", async () => {
+  const payrollPage = getPayrollPage();
+
+  await payrollPage.assertContributionRateMaxSalary({
+    name: names.occupationalAccident,
+    maxSalary: /148.200\.00/,
+  });
+  await payrollPage.assertContributionRateMaxSalary({
+    name: names.nonOccupationalAccident,
+    maxSalary: /148.200\.00/,
+  });
+  await payrollPage.assertContributionRateMaxSalary({ name: names.sickness, maxSalary: "" });
+});
+
 test("edits a contribution rate", async () => {
   const payrollPage = getPayrollPage();
 

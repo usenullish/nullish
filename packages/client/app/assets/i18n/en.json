@@ -845,7 +845,10 @@
       "edit": "Edit contribution rate",
       "delete_title": "Delete {name}?",
       "delete_description": "The contribution rate is deleted. This action is irreversible.",
-      "contribution_rate": "Contribution rate"
+      "contribution_rate": "Contribution rate",
+      "salary_min": "Calculated on salaries from {min} a year.",
+      "salary_max": "Calculated on salaries up to {max} a year.",
+      "salary_min_max": "Calculated on salaries from {min} to {max} a year."
     },
     "payer": {
       "employee": "Employee",
