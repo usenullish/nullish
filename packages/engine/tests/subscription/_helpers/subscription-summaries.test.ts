@@ -140,7 +140,10 @@ describe("subscription/_helpers/subscription-summaries", () => {
 
     const [summary] = await list(organizationId);
 
-    expect(summary?.plan.rules).toEqual({ maxMembers: 3, employees: { max: 5, remaining: 5 } });
+    expect(summary?.plan.rules).toEqual({
+      members: { max: 3, remaining: 3 },
+      employees: { max: 5, remaining: 5 },
+    });
   });
 
   describe("employees", () => {

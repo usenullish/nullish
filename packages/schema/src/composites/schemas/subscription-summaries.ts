@@ -16,15 +16,16 @@ export const SubscriptionOrganizationSchema = z.discriminatedUnion("status", [
   }),
 ]);
 
-export const SubscriptionRulesSchema =
-  RecordsSchema.Subscription.PlanRulesSchema.SelectPlanRulesSchema.pick({
-    maxMembers: true,
-  }).extend({
-    employees: z.strictObject({
-      max: RecordsSchema.Subscription.PlanRulesSchema.SelectPlanRulesSchema.shape.maxEmployees,
-      remaining: z.int().nonnegative(),
-    }),
-  });
+export const SubscriptionRulesSchema = z.strictObject({
+  members: z.strictObject({
+    max: RecordsSchema.Subscription.PlanRulesSchema.SelectPlanRulesSchema.shape.maxMembers,
+    remaining: z.int().nonnegative(),
+  }),
+  employees: z.strictObject({
+    max: RecordsSchema.Subscription.PlanRulesSchema.SelectPlanRulesSchema.shape.maxEmployees,
+    remaining: z.int().nonnegative(),
+  }),
+});
 
 export const SubscriptionPlanSchema = RecordsSchema.Subscription.PlansSchema.SelectPlansSchema.pick(
   { provider: true },
