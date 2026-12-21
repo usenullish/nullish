@@ -4,12 +4,16 @@ import { testIds } from "../../packages/client/app/kit/tests/test-ids.constants"
 import { assertNonNullish } from "../../packages/common/src/asserts/nullish";
 
 export class SubscriptionLockPage extends SignInPage {
-  async openNewEmployee(): Promise<void> {
+  async openPath({ path }: { path: `/${string}` }): Promise<void> {
     const [, organizationId] = /\/orgs\/([^/]+)/.exec(new URL(this.page.url()).pathname) ?? [];
 
     assertNonNullish(organizationId);
 
-    await this.page.goto(`/orgs/${organizationId}/payroll/employees/new`);
+    const url = `/orgs/${organizationId}${path}`;
+
+    await this.page.goto(url);
+
+    await expect(this.page).toHaveURL(url);
   }
 
   async assertLocked(): Promise<void> {
