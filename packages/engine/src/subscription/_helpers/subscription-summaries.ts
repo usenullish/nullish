@@ -94,6 +94,7 @@ export const listSubscriptionSummaries = async ({
                   : { max: maxEmployees, remaining: remainingEmployees },
               },
         },
+
         product: isNullish(product.name) ? null : product,
         organization:
           status === OrganizationSubscriptionStatus.LOCKED ? { status } : { status, expiresAt },
