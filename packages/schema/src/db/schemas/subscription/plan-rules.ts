@@ -9,9 +9,11 @@ export const PlanRulesSchema = SubscriptionSchema.table(
   {
     id: primaryKey(),
     maxMembers: pg.integer().notNull(),
+    maxEmployees: pg.integer(),
   },
   (table) => [
     pg.check("plan_rules_max_members_positive", sql`${table.maxMembers} >= 1`),
+    pg.check("plan_rules_max_employees_positive", sql`${table.maxEmployees} >= 1`),
     ...readonlyPolicies({ tableName: "plan_rules" }),
   ],
 );
