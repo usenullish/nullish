@@ -1,6 +1,12 @@
 import { isCancel, select, text } from "@clack/prompts";
 import { PlansService, type PlanWithRules } from "@usenullish/nullish-admin/subscription";
-import { DateStringCodec, isEmptyString, type Option } from "@usenullish/nullish-common";
+import {
+  DateStringCodec,
+  isEmptyString,
+  isNullish,
+  type Nullable,
+  type Option,
+} from "@usenullish/nullish-common";
 import type { DbAdminContext } from "@usenullish/nullish-db";
 import { SubscriptionProvider } from "@usenullish/nullish-schema/db";
 import type { Records } from "@usenullish/nullish-schema/records";
@@ -47,6 +53,28 @@ export const promptPlanProvider = async (): Promise<Plan["provider"]> => {
   }
 
   return provider;
+};
+
+export const promptPlanMaxEmployees = async ({
+  current,
+}: {
+  current: PlanWithRules["maxEmployees"];
+}): Promise<Nullable<number>> => {
+  const maxEmployees = await text({
+    message: "How many employees can an organization have?",
+    initialValue: isNullish(current) ? "" : String(current),
+    placeholder: "e.g. 5, empty for no employees",
+    validate: (input) =>
+      isEmptyString(input) || /^[1-9]\d*$/.test(input ?? "")
+        ? undefined
+        : "Enter a number of employees, at least 1.",
+  });
+
+  if (isCancel(maxEmployees)) {
+    cancel();
+  }
+
+  return isEmptyString(maxEmployees) ? null : Number(maxEmployees);
 };
 
 export const promptPlanExpiresAt = async ({

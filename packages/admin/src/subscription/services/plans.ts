@@ -10,13 +10,14 @@ import { DbSchema, type PostgresDbInstance } from "@usenullish/nullish-schema/db
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import { updateMany } from "@usenullish/nullish-db";
 import { AdminServiceContext, type AdminServiceContextArgs } from "../../_service";
-import { insertPlanRules } from "../_helpers/plan-rules";
+import { insertPlanRules, updatePlanRules } from "../_helpers/plan-rules";
 import { insertPlan } from "../_helpers/plans";
 
 const plans = DbSchema.Subscription.Plans.PlansSchema;
 const planRules = DbSchema.Subscription.PlanRules.PlanRulesSchema;
 
 type Plan = Records["Subscription"]["Plans"]["Select"];
+type PlanRules = Records["Subscription"]["PlanRules"]["Select"];
 
 export type PlanWithRules = Plan & {
   maxMembers: Nullable<Records["Subscription"]["PlanRules"]["Select"]["maxMembers"]>;
@@ -100,6 +101,20 @@ export class PlansService extends AdminServiceContext {
 
       const [row] = rows;
       return row;
+    });
+  }
+
+  updateRules({
+    planRulesId,
+    rules,
+  }: {
+    planRulesId: PlanRules["id"];
+    rules: Records["Subscription"]["PlanRules"]["Insert"];
+  }): Promise<Result<Option<PlanRules>>> {
+    return this._withDbContext(async (tx) => {
+      const values = RecordsSchema.Subscription.PlanRulesSchema.InsertPlanRulesSchema.parse(rules);
+
+      return await updatePlanRules({ tx, planRulesId, rules: values });
     });
   }
 }

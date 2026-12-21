@@ -5,7 +5,12 @@ import { SubscriptionProvider } from "@usenullish/nullish-schema/db";
 import { withDbContext } from "../../../db";
 import { lime } from "../../../utils/colors";
 import { cancel, exit } from "../../../utils/exit";
-import { planLabel, promptPlanExpiresAt, promptPlanProvider } from "./_plans";
+import {
+  planLabel,
+  promptPlanExpiresAt,
+  promptPlanMaxEmployees,
+  promptPlanProvider,
+} from "./_plans";
 
 const promptPlanTrialDays = async (): Promise<Nullable<number>> => {
   const trialDays = await text({
@@ -41,23 +46,6 @@ const promptPlanMaxMembers = async (): Promise<Nullable<number>> => {
   return isEmptyString(maxMembers) ? null : Number(maxMembers);
 };
 
-const promptPlanMaxEmployees = async (): Promise<Nullable<number>> => {
-  const maxEmployees = await text({
-    message: "How many employees can an organization have?",
-    placeholder: "e.g. 5, empty for no employees",
-    validate: (input) =>
-      isEmptyString(input) || /^[1-9]\d*$/.test(input ?? "")
-        ? undefined
-        : "Enter a number of employees, at least 1.",
-  });
-
-  if (isCancel(maxEmployees)) {
-    cancel();
-  }
-
-  return isEmptyString(maxEmployees) ? null : Number(maxEmployees);
-};
-
 export const subscriptionPlanCreate = async (_args?: string[]) => {
   console.log();
   intro(lime("nullish"));
@@ -68,7 +56,9 @@ export const subscriptionPlanCreate = async (_args?: string[]) => {
 
   const maxMembers = provider === SubscriptionProvider.CUSTOM ? null : await promptPlanMaxMembers();
 
-  const maxEmployees = isNullish(maxMembers) ? null : await promptPlanMaxEmployees();
+  const maxEmployees = isNullish(maxMembers)
+    ? null
+    : await promptPlanMaxEmployees({ current: null });
 
   const expiresAt = await promptPlanExpiresAt({ message: "Until when can the plan be given?" });
 
