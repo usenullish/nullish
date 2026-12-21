@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import {
   convertUlpsToString,
   isNullish,
@@ -8,6 +8,7 @@ import {
   toLocalDateString,
 } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
+import type { ContributionRateType } from "@usenullish/nullish-schema/composites";
 import {
   ContributionPayer,
   LegalSex,
@@ -22,6 +23,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/ui/components/select";
+import { ContributionRateSalaryLimits } from "~/components/settings/payroll/contributions/form/contribution-rate-salary-limits";
 import { useAccountingSettings } from "~/context/contexts/accounting-settings.context";
 import { useCurrencyDecimals } from "~/kit/data/currencies.hooks";
 import { amountStep } from "~/kit/utils/amount.utils";
@@ -33,23 +35,33 @@ import { testIds } from "~/kit/tests/test-ids.constants";
 type ContributionRate =
   Api["OrganizationContributionRates"]["Client"]["OrganizationContributionRate"];
 
+export type StatutoryContributionRate = Extract<
+  Api["ContributionRateSummaries"]["Client"]["ContributionRateSummary"],
+  { type: ContributionRateType.STATUTORY }
+>["rate"];
+
+const ACCIDENT_INSURANCES: Nullable<OrganizationContribution>[] = [
+  OrganizationContribution.OCCUPATIONAL_ACCIDENT_INSURANCE,
+  OrganizationContribution.NON_OCCUPATIONAL_ACCIDENT_INSURANCE,
+];
+
 const toAmountInput = ({
   amount,
   decimals,
 }: {
   amount: Option<Nullable<bigint>>;
   decimals: Option<number>;
-}): string | undefined =>
-  isNullish(amount) || isNullish(decimals)
-    ? undefined
-    : convertUlpsToString({ ulps: amount, decimals });
+}): string =>
+  isNullish(amount) || isNullish(decimals) ? "" : convertUlpsToString({ ulps: amount, decimals });
 
 export const ContributionRateFields = ({
   rate,
+  unemploymentInsuranceRate,
   showMain = true,
   showMore = true,
 }: {
   rate?: ContributionRate;
+  unemploymentInsuranceRate?: Option<StatutoryContributionRate>;
   showMain?: boolean;
   showMore?: boolean;
 }) => {
@@ -68,6 +80,31 @@ export const ContributionRateFields = ({
   const annualMaxSalaryId = useId();
 
   const decimals = currencyDecimals(accountingSettings?.baseCurrency);
+
+  const [minSalary, setMinSalary] = useState(() =>
+    toAmountInput({ amount: rate?.annualMinSalary, decimals }),
+  );
+  const [maxSalary, setMaxSalary] = useState(() =>
+    toAmountInput({ amount: rate?.annualMaxSalary, decimals }),
+  );
+  const [maxSalaryEdited, setMaxSalaryEdited] = useState(nonNullish(rate));
+
+  const accidentInsuranceMaxSalary =
+    unemploymentInsuranceRate?.currency === accountingSettings?.baseCurrency
+      ? unemploymentInsuranceRate?.annualMaxSalary
+      : undefined;
+
+  const applyMaxSalary = (contribution: Nullable<OrganizationContribution>) => {
+    if (maxSalaryEdited) {
+      return;
+    }
+
+    setMaxSalary(
+      ACCIDENT_INSURANCES.includes(contribution)
+        ? toAmountInput({ amount: accidentInsuranceMaxSalary, decimals })
+        : "",
+    );
+  };
 
   const contributions = Object.values(OrganizationContribution).map((value) => ({
     value,
@@ -100,6 +137,7 @@ export const ContributionRateFields = ({
             items={contributions}
             name="contribution"
             defaultValue={rate?.contribution}
+            onValueChange={applyMaxSalary}
             required
           >
             <SelectTrigger
@@ -200,6 +238,8 @@ export const ContributionRateFields = ({
             />
           </Field>
         </div>
+
+        {!showMore && <ContributionRateSalaryLimits minSalary={minSalary} maxSalary={maxSalary} />}
       </div>
 
       <div hidden={!showMore} className="flex flex-col gap-5">
@@ -243,7 +283,8 @@ export const ContributionRateFields = ({
               className={NO_SPIN_BUTTON_CLASS}
               step={amountStep(decimals)}
               min="0"
-              defaultValue={toAmountInput({ amount: rate?.annualMinSalary, decimals })}
+              value={minSalary}
+              onChange={({ target: { value } }) => setMinSalary(value)}
               {...testId(testIds.contributionRates.annualMinSalary)}
             />
           </Field>
@@ -259,7 +300,11 @@ export const ContributionRateFields = ({
               className={NO_SPIN_BUTTON_CLASS}
               step={amountStep(decimals)}
               min="0"
-              defaultValue={toAmountInput({ amount: rate?.annualMaxSalary, decimals })}
+              value={maxSalary}
+              onChange={({ target: { value } }) => {
+                setMaxSalary(value);
+                setMaxSalaryEdited(true);
+              }}
               {...testId(testIds.contributionRates.annualMaxSalary)}
             />
           </Field>

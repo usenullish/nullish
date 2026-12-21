@@ -761,6 +761,9 @@ const I18nContributionsSchema = z.strictObject({
     delete_title: z.string(),
     delete_description: z.string(),
     contribution_rate: z.string(),
+    salary_min: z.string(),
+    salary_max: z.string(),
+    salary_min_max: z.string(),
   }),
   payer: z.strictObject({
     employee: z.string(),

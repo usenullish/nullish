@@ -209,6 +209,7 @@ export const testIds = {
     code: "input-contribution-rate-code",
     annualMinSalary: "input-contribution-rate-annual-min-salary",
     annualMaxSalary: "input-contribution-rate-annual-max-salary",
+    salaryLimits: "text-contribution-rate-salary-limits",
     submit: "btn-contribution-rate-submit",
     summary: "text-contribution-rate-summary",
     actions: "btn-contribution-rate-actions",

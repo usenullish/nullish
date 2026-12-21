@@ -845,7 +845,10 @@
       "edit": "Modifier le taux de cotisation",
       "delete_title": "Supprimer {name} ?",
       "delete_description": "Le taux de cotisation est supprimé. Cette action est irréversible.",
-      "contribution_rate": "Taux de cotisation"
+      "contribution_rate": "Taux de cotisation",
+      "salary_min": "Calculé sur les salaires à partir de {min} par an.",
+      "salary_max": "Calculé sur les salaires jusqu'à {max} par an.",
+      "salary_min_max": "Calculé sur les salaires de {min} à {max} par an."
     },
     "payer": {
       "employee": "Employé",
