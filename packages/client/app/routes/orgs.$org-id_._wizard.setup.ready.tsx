@@ -1,4 +1,4 @@
-import type { Route } from "./+types/orgs.$org-id_.setup.ready";
+import type { Route } from "./+types/orgs.$org-id_._wizard.setup.ready";
 import { Navigate } from "react-router";
 import { isNullish } from "@usenullish/nullish-common";
 import { WizardLayout } from "~/components/layout/wizard-layout";

@@ -1,4 +1,4 @@
-import type { Route } from "./+types/orgs.$org-id_.payroll.employees.$id.setup.bank";
+import type { Route } from "./+types/orgs.$org-id_._wizard.payroll.employees.$id.setup.bank";
 import { Navigate } from "react-router";
 import { isNullish } from "@usenullish/nullish-common";
 import { EmployeeWizardBank } from "~/components/payroll/employees/wizard/employee-wizard-bank";

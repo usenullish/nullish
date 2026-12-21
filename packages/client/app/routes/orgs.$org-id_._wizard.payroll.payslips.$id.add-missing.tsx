@@ -1,4 +1,4 @@
-import type { Route } from "./+types/orgs.$org-id_.payroll.payslips.$id.generate";
+import type { Route } from "./+types/orgs.$org-id_._wizard.payroll.payslips.$id.add-missing";
 import { Navigate } from "react-router";
 import { isNullish } from "@usenullish/nullish-common";
 import { GeneratePayslipsWizard } from "~/components/payroll/payslips/generate/generate-payslips-wizard";
@@ -22,8 +22,8 @@ export const loader = async (args: Route.LoaderArgs) => {
   };
 };
 
-// /orgs/:orgId/payroll/payslips/:id/generate
-const GeneratePayslipsBatchPage = ({ loaderData, params }: Route.ComponentProps) => {
+// /orgs/:orgId/payroll/payslips/:id/add-missing
+const AddMissingPayslipsPage = ({ loaderData, params }: Route.ComponentProps) => {
   const organizations = useOrganizations();
   const organization = organizations?.find(({ id }) => id === params["org-id"]);
 
@@ -40,10 +40,10 @@ const GeneratePayslipsBatchPage = ({ loaderData, params }: Route.ComponentProps)
   return (
     <NonNullishOrganizationContext.Provider value={organization}>
       <AccountingSettingsContext.Provider value={loaderData.accountingSettings}>
-        <GeneratePayslipsWizard organizationId={organization.id} batch={batch} mode="generate" />
+        <GeneratePayslipsWizard organizationId={organization.id} batch={batch} mode="add-missing" />
       </AccountingSettingsContext.Provider>
     </NonNullishOrganizationContext.Provider>
   );
 };
 
-export default GeneratePayslipsBatchPage;
+export default AddMissingPayslipsPage;

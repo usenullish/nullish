@@ -1,4 +1,4 @@
-import type { Route } from "./+types/orgs.$org-id_.payroll.payslips.$id.finalize";
+import type { Route } from "./+types/orgs.$org-id_._wizard.payroll.payslips.$id.finalize";
 import { Navigate } from "react-router";
 import { isNullish } from "@usenullish/nullish-common";
 import { FinalizePayslipsWizard } from "~/components/payroll/payslips/finalize/finalize-payslips-wizard";
