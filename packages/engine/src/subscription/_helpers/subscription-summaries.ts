@@ -25,7 +25,20 @@ export const listSubscriptionSummaries = async ({
   const rows = await tx
     .select({
       subscription: subscriptions,
-      plan: { provider: plans.provider, maxMembers: planRules.maxMembers },
+      plan: {
+        provider: plans.provider,
+        maxMembers: planRules.maxMembers,
+        maxEmployees: planRules.maxEmployees,
+        remainingEmployees: sql<number>`greatest(
+            coalesce(${planRules.maxEmployees}, 0) - (
+              SELECT count(*)
+              FROM payroll.employees e
+              WHERE e.organization_id = ${subscriptions.organizationId}
+                AND payroll.is_still_employed(e.id)
+            ),
+            0
+          )::integer`,
+      },
       product: {
         name: sql<Nullable<string>>`coalesce(${externalProducts.name}, ${customProducts.name})`,
       },
@@ -49,13 +62,26 @@ export const listSubscriptionSummaries = async ({
     .limit(limit)
     .offset(offset);
 
-  return rows.map(({ subscription, plan: { provider, maxMembers }, product, status, expiresAt }) =>
-    CompositesSchema.SubscriptionSummariesSchema.SelectSubscriptionSummariesSchema.parse({
+  return rows.map(
+    ({
       subscription,
-      plan: { provider, rules: isNullish(maxMembers) ? null : { maxMembers } },
-      product: isNullish(product.name) ? null : product,
-      organization:
-        status === OrganizationSubscriptionStatus.LOCKED ? { status } : { status, expiresAt },
-    }),
+      plan: { provider, maxMembers, maxEmployees, remainingEmployees },
+      product,
+      status,
+      expiresAt,
+    }) =>
+      CompositesSchema.SubscriptionSummariesSchema.SelectSubscriptionSummariesSchema.parse({
+        subscription,
+        plan: {
+          provider,
+          // TODO: to be reviewed once maxMembers become nullable as well
+          rules: isNullish(maxMembers)
+            ? null
+            : { maxMembers, employees: { max: maxEmployees, remaining: remainingEmployees } },
+        },
+        product: isNullish(product.name) ? null : product,
+        organization:
+          status === OrganizationSubscriptionStatus.LOCKED ? { status } : { status, expiresAt },
+      }),
   );
 };
