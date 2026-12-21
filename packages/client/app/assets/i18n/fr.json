@@ -1890,6 +1890,7 @@
       "failed": "Les décomptes de salaire n'ont pas pu être générés",
       "generated": "C'est fait, les décomptes de salaire sont prêts",
       "month_title": "Quel mois paies-tu ?",
+      "still_draft": "Il reste des brouillons en {year}.",
       "missing_title": "Quelqu'un a été oublié en {month} ?",
       "rates_title": "Quels taux de change s'appliquent ?",
       "delete_title": "Supprimer {month} ?",

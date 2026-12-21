@@ -3,11 +3,18 @@ import { GeneratePayslipsMonth } from "~/components/payroll/payslips/generate/ge
 import { useOrganization } from "~/context/contexts/organization.context";
 import { AccountingSettingsContext } from "~/context/contexts/accounting-settings.context";
 import { AccountingSettingsServer } from "~/context/server/accounting+settings.server";
+import { BatchSummariesServer } from "~/context/server/batch-summaries.server";
 
 export const loader = async (args: Route.LoaderArgs) => {
-  const accountingSettings = await AccountingSettingsServer.create().listAll(args);
+  const [accountingSettings, draftBatchSummaries] = await Promise.all([
+    AccountingSettingsServer.create().listAll(args),
+    BatchSummariesServer.create().listDraftBatchSummaries(args),
+  ]);
 
-  return { accountingSettings: accountingSettings?.data[0] };
+  return {
+    accountingSettings: accountingSettings?.data[0],
+    draftBatchSummary: draftBatchSummaries?.data[0],
+  };
 };
 
 // /orgs/:orgId/payroll/payslips/new
@@ -16,7 +23,10 @@ const GeneratePayslipsPage = ({ loaderData }: Route.ComponentProps) => {
 
   return (
     <AccountingSettingsContext.Provider value={loaderData.accountingSettings}>
-      <GeneratePayslipsMonth organizationId={organization.id} />
+      <GeneratePayslipsMonth
+        organizationId={organization.id}
+        draftBatchSummary={loaderData.draftBatchSummary}
+      />
     </AccountingSettingsContext.Provider>
   );
 };

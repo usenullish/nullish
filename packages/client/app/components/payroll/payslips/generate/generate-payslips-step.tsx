@@ -28,6 +28,7 @@ export const GeneratePayslipsStep = ({
   current,
   withRates,
   intro,
+  alert,
   children,
 }: {
   closeTo: string;
@@ -35,6 +36,7 @@ export const GeneratePayslipsStep = ({
   current: GeneratePayslipsStepKey;
   withRates: boolean;
   intro?: string;
+  alert?: React.ReactNode;
   children: React.ReactNode;
 }) => {
   const { i18n } = useI18n();
@@ -48,6 +50,8 @@ export const GeneratePayslipsStep = ({
           label: i18n.payslips.wizard[key],
         }))}
       />
+
+      {alert}
 
       {nonNullish(intro) && <p className="text-xs text-foreground">{intro}</p>}
 

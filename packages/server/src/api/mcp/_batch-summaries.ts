@@ -26,7 +26,7 @@ export class McpToolsBatchSummaries extends McpTools {
       title: "list_batch_summaries",
       annotations: READ_ONLY_TOOL,
       description:
-        "Returns the payroll batches of an organization with the count of their payslips, the drafts among them and their gross in the base currency, each payslip converted at its own exchange rate. Filter by status (draft, issued or paid).",
+        "Returns the payroll batches of an organization with the count of their payslips, the drafts among them and their gross in the base currency, each payslip converted at its own exchange rate. Filter by status (draft, issued or paid) and by year, e.g. 2026.",
       inputSchema: z.strictObject({
         organizationId: ApiSchema.Organizations.OrganizationSchema.shape.id,
         query: CommonSchema.Query.ListQuerySchema,
