@@ -27,17 +27,23 @@ Certaines écritures se passent de toi : ouvrir une facture, enregistrer un paie
 
 Ils sont déjà configurés, tu n'as en principe pas à y toucher. Voici ceux que nullish utilise aujourd'hui :
 
-| Compte système                  | Par défaut                                     | Utilisé quand                                             |
-| ------------------------------- | ---------------------------------------------- | --------------------------------------------------------- |
-| Débiteurs                       | 1100                                           | une facture est ouverte, payée ou amortie                 |
-| Produits par défaut             | 3400                                           | une facture sans compte de produits est ouverte           |
-| TVA due                         | 2200                                           | une facture ou une écriture contient de la TVA            |
-| Compte bancaire                 | 1020                                           | un paiement est saisi sans compte bancaire choisi         |
-| Créanciers                      | 2300                                           | un client paie trop                                       |
-| Pertes sur débiteurs            | 3805                                           | une facture est amortie                                   |
-| Différences d'arrondi           | 6945                                           | un montant doit être arrondi au centime                   |
-| Gains / pertes de change        | 6999 / 6949                                    | un paiement en devise étrangère ne colle pas à la facture |
-| Bénéfice ou perte annuel        | 9200                                           | l'exercice est bouclé                                     |
-| Résultat annuel (fonds propres) | 2979, ou 2891 pour une entreprise individuelle | l'exercice est bouclé                                     |
+| Compte système                                         | Par défaut                                     | Utilisé quand                                                        |
+| ------------------------------------------------------ | ---------------------------------------------- | -------------------------------------------------------------------- |
+| Débiteurs                                              | 1100                                           | une facture est ouverte, payée ou amortie                            |
+| Produits par défaut                                    | 3400                                           | une facture sans compte de produits est ouverte                      |
+| TVA due                                                | 2200                                           | une facture ou une écriture contient de la TVA                       |
+| Compte bancaire                                        | 1020                                           | un paiement est saisi sans compte bancaire choisi                    |
+| Créanciers                                             | 2300                                           | un client paie trop                                                  |
+| Pertes sur débiteurs                                   | 3805                                           | une facture est amortie                                              |
+| Différences d'arrondi                                  | 6945                                           | un montant doit être arrondi au centime                              |
+| Gains / pertes de change                               | 6999 / 6949                                    | un paiement en devise étrangère ne colle pas à la facture            |
+| Bénéfice ou perte annuel                               | 9200                                           | l'exercice est bouclé                                                |
+| Résultat annuel (fonds propres)                        | 2979, ou 2891 pour une entreprise individuelle | l'exercice est bouclé                                                |
+| Compte d'attente pour salaires                         | 1091                                           | un mois de salaires est finalisé ou un décompte est payé             |
+| Charges / compte courant AVS, AI, APG, AC              | 5700 / 2271                                    | un mois de salaires est finalisé : AVS, AC et frais d'administration |
+| Charges / compte courant CAF                           | 5710 / 2272                                    | un mois de salaires est finalisé : CAF                               |
+| Charges / compte courant prévoyance professionnelle    | 5720 / 2270                                    | un mois de salaires est finalisé : LPP                               |
+| Charges / compte courant assurance-accidents           | 5730 / 2273                                    | un mois de salaires est finalisé : AP, ANP et LAAC                   |
+| Charges / compte courant indemnité journalière maladie | 5740 / 2274                                    | un mois de salaires est finalisé : IJM                               |
 
 Tu préfères un autre compte, par exemple un compte de produits à part ? Choisis **Modifier** et sélectionne-le.

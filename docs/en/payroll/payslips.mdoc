@@ -1,0 +1,71 @@
+---
+title: Payslips
+description: Generate the payslips of a month, check them, finalize them, pay them and print them as PDF.
+head:
+  - tag: title
+    content: "Swiss payslips: generate, book and pay | nullish"
+---
+
+You pay salaries every month, and it always goes the same way: generate, check, finalize, pay.
+
+## Generate the month
+
+{% steps %}
+
+1. Go to **Payroll → Payslips** and choose **Generate payslips**.
+
+2. Pick the **Month** and the **Year**.
+
+{% /steps %}
+
+You get a draft for everyone employed during that month, from their pay and their insurances. If someone is paid in a foreign currency, nullish first asks you for the exchange rate of the month.
+
+{% aside type="tip" %}
+Finalize a month before you generate the next one. Yearly maximums and exemptions only count finalized payslips, not drafts.
+{% /aside %}
+
+## Check it
+
+Open the month, then a payslip. You see each line of the pay and each contribution, with what the employee and the employer pay. At the top:
+
+- **Gross**: the salary before deductions.
+- **To pay**: what the employee gets.
+
+## Correct a draft
+
+While checking, you may notice that you forgot something, e.g. Anna's bonus. No worries: as long as it's a draft, nothing is booked and you can still correct it.
+
+A payslip is made from what you entered for the employee, so that's where you add it. Delete Anna's draft, add the bonus to her pay, then go back to the month and choose **Add missing payslips**: nullish generates her payslip again, this time with the bonus. The others don't change.
+
+You can also adjust a contribution, e.g. Tom started on the 15th and your pension fund only charges half of the month. This one you do directly on the payslip: choose **Edit** in the menu of the contribution and enter the amount.
+
+## Finalize
+
+When everything is right, choose **Finalize**. All the drafts of the month become **Issued** and the month is booked in your journal, on its last day: the salaries, the contributions of the employees and of the employer, and what's left to pay.
+
+{% aside type="caution" %}
+A finalized payslip can't be changed or deleted anymore. Found a mistake afterwards? Correct it with the pay of the next month, e.g. with the wage type **Salary correction**.
+{% /aside %}
+
+## Pay
+
+Pay the salaries from your bank as usual. Then record it one of two ways:
+
+- **With your bank statement**: [import it](/en/banking/import-statements/) and choose **Reconcile**. When the amount and the account match, nullish suggests the payslip under **Matched with a payslip**. Choose **Book payment**.
+- **By hand**: on the month's page, select the payslips and choose **Pay**, then enter the date and the bank account.
+
+Once the last payslip is paid, the month is **Paid**.
+
+## Print
+
+Choose **Print** on a payslip, or on the month for several at once: **One PDF for everyone** or **One PDF per payslip**.
+
+{% aside %}
+nullish doesn't send the payslips (yet). Hand them over the way you usually do.
+{% /aside %}
+
+## What gets booked
+
+The salaries are booked on the account of their wage type, usually `5000`, and what's left to pay the employees on `1091`. For each contribution, the employer's share goes on an expense account, and the total you owe the insurance on another one. They're all listed under [System accounts](/en/accounting/chart-of-accounts/#system-accounts).
+
+Paying a payslip clears `1091`. When you pay the bill of an insurance, book it on the account you owe it on, e.g. `2271` for your compensation office.

@@ -19,6 +19,10 @@ Quando un cliente paga una fattura QR, il pagamento si porta dietro il riferimen
 - Se il cliente ha pagato troppo, nullish lo segnala come **Pagato in eccesso** e registra la differenza.
 - La fattura non è quella giusta? Scegli **Non questa fattura** e registra il movimento su un conto.
 
+## Pagamenti associati a una busta paga
+
+Quando versi un salario, nullish riconosce il pagamento dall'importo e dal conto bancario della persona e ti propone la busta paga sotto **Associati a una busta paga**. Scegli **Contabilizza il pagamento** per registrarlo, o **Non questa busta paga** se si tratta d'altro.
+
 ## Movimenti da contabilizzare su un conto
 
 Tutto il resto lo trovi sotto **Da contabilizzare su un conto**:
@@ -28,15 +32,15 @@ Tutto il resto lo trovi sotto **Da contabilizzare su un conto**:
 3. Se c'è di mezzo l'IVA, scegli un'**Aliquota IVA**.
 4. Scegli **Contabilizza**.
 
-## Un pagamento di fattura non associato
+## Un pagamento non associato
 
-A volte un cliente paga senza il riferimento QR, per esempio con un semplice bonifico. nullish non sa allora quale fattura paga e mette il movimento sotto **Da contabilizzare su un conto**. Per segnare la fattura come pagata:
+A volte un cliente paga senza il riferimento QR, per esempio con un semplice bonifico. Oppure hai versato un salario su un conto bancario diverso da quello della persona. nullish non sa allora a cosa corrisponde il pagamento e mette il movimento sotto **Da contabilizzare su un conto**. Per segnare la fattura o la busta paga come pagata:
 
 1. Scegli **Ignora** sul movimento.
-2. Apri la fattura, scegli **Paga** e inserisci la data, il conto bancario e l'importo del pagamento.
+2. Apri la fattura o la busta paga, scegli **Paga** e inserisci i dati del pagamento.
 
 {% aside type="caution" %}
-Hai già contabilizzato il pagamento su un conto? La fattura è ancora aperta, e con **Paga** registreresti il pagamento una seconda volta. Annulla prima quella registrazione con uno storno nel [giornale](/it/accounting/journal/): una nuova registrazione con gli stessi conti e lo stesso importo, dare e avere invertiti. Poi scegli **Paga** sulla fattura.
+Hai già contabilizzato il pagamento su un conto? La fattura o la busta paga è ancora aperta, e con **Paga** registreresti il pagamento una seconda volta. Annulla prima quella registrazione con uno storno nel [giornale](/it/accounting/journal/): una nuova registrazione con gli stessi conti e lo stesso importo, dare e avere invertiti. Poi scegli **Paga**.
 {% /aside %}
 
 ## Ignorare un movimento

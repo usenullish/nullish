@@ -1,0 +1,88 @@
+---
+title: Mitarbeitende
+description: Mitarbeitende, ihre Anstellung und ihren Lohn erfassen, vom Monatslohn über den 13. Monatslohn bis zur Quellensteuer.
+---
+
+Dein Team findest du unter **Löhne → Mitarbeitende**.
+
+{% aside %}Je nach deinem [Abo](/de/subscription/) kann dein Plan die Anzahl Mitarbeitende begrenzen.{% /aside %}
+
+## Mitarbeitende hinzufügen
+
+{% steps %}
+
+1. Wähle **Mitarbeitende hinzufügen** und gib die Angaben ein. Die **AHV-Nummer** kann warten, aber für den Lohnausweis brauchst du sie.
+
+2. Erfasse das **Bankkonto**, auf das der Lohn geht.
+
+3. Erfasse die **Anstellung**: das Datum für den **Eintritt**, das **Arbeitszeitmodell** und den **Beschäftigungsgrad (%)**. Ohne feste Stunden wählst du **Unregelmässig**.
+
+4. Erfasse den **Lohn**, z. B. einen Monatslohn von 6'000.
+
+{% /steps %}
+
+Danach kommen die [Versicherungen](/de/payroll/insurances/).
+
+{% aside %}
+Geburtsdatum und Geschlecht sind wichtig: Sie bestimmen, ab wann Beiträge geschuldet sind und wann jemand das Rentenalter erreicht.
+{% /aside %}
+
+## Lohn
+
+Alles, was du jemandem bezahlst, steht im Tab **Lohn**. Jeder Eintrag hat eine **Lohnart**, einen **Betrag** und wird auf eine von zwei Arten **Ausbezahlt**:
+
+- **Regelmässig**: auf jeder Lohnabrechnung zwischen den beiden Daten, z. B. der Monatslohn oder Kinderzulagen.
+- **Einmalig**: auf der Lohnabrechnung dieses Monats, in voller Höhe, z. B. ein Bonus.
+
+Arbeitet jemand im Stundenlohn, erfasst du jeden Monat einen Eintrag: die Lohnart **Stundenlohn**, den Stundenansatz als **Betrag**, die Stunden mit **Menge hinzufügen**, **Einmalig** ausbezahlt.
+
+### Den Lohn erhöhen
+
+Bearbeite den Lohn, gib den neuen Betrag ein und setz **Ab** auf den Tag, ab dem er gilt. nullish beendet den alten Betrag am Tag davor und behält ihn im Verlauf.
+
+### 13. Monatslohn
+
+nullish fügt ihn nicht von selbst hinzu. Nimm die Lohnart **13. Monatslohn**, auf eine von zwei Arten:
+
+- **Einmalig** im Dezember, mit dem ganzen Betrag. War jemand nicht das ganze Jahr da, gib den Anteil ein.
+- **Regelmässig**, jeden Monat mit einem Zwölftel.
+
+Beim Stundenlohn nimmst du **13. Monatslohn Stundenlohn**.
+
+### Kinderzulagen
+
+Sobald deine Familienausgleichskasse sie bewilligt hat, erfasst du die Lohnart **Kinderzulagen** oder **Ausbildungszulagen**, **Regelmässig** ausbezahlt. Sie kommen mit dem Lohn, ohne Sozialabgaben.
+
+### Quellensteuer
+
+nullish berechnet die Quellensteuer (noch) nicht. Schau den Betrag im Tarif des Kantons nach und erfasse ihn beim Lohn mit der Lohnart **Quellensteuer**, bevor du die Lohnabrechnungen erstellst. Er wird vom Lohn abgezogen. Ändert er von Monat zu Monat, erfasse ihn jeden Monat, **Einmalig** ausbezahlt.
+
+Anders gesagt: Statt eines Satzes für die Quellensteuer gibst du einen festen Betrag ein.
+
+Den **Tarif** kannst du in den Angaben der Person erfassen, z. B. `A0N` für jemanden, der alleinstehend ist, ohne Kinder und ohne Kirchensteuer. Er hilft dir, den Betrag nachzuschauen.
+
+{% aside %}
+Für diese Daten gibt es schon einen Entwurf? Lösch ihn, ändere den Lohn und wähle dann **Fehlende Lohnabrechnungen hinzufügen**. Siehe [Einen Entwurf korrigieren](/de/payroll/payslips/#einen-entwurf-korrigieren).
+{% /aside %}
+
+## Den Beschäftigungsgrad ändern
+
+Bearbeite im Tab **Anstellung** die Position, gib den neuen Beschäftigungsgrad ein und setz **Ab** auf den Tag, ab dem er gilt. Pass danach auch den Lohn an: Der Beschäftigungsgrad ändert ihn nicht von selbst.
+
+Ändert er mitten im Monat, steht auf der Lohnabrechnung der Beschäftigungsgrad vom Monatsende. Der Lohn richtet sich weiterhin nach seinen eigenen Daten.
+
+## Wenn jemand geht
+
+Wähle im Tab **Anstellung** die Aktion **Beenden** und gib den letzten Tag ein.
+
+{% aside title="Wichtig" %}
+Beende die Anstellung, nicht nur die Position. Endet nur die Position, gilt die Person weiterhin als angestellt.
+{% /aside %}
+
+Lohnabrechnungen gibt es nur für Monate, in denen die Person angestellt ist. Was du ihr noch schuldest, etwa den Rest des 13. Monatslohns oder nicht bezogene Ferien, gehört auf die letzte: Erfasse es beim Lohn, spätestens auf den letzten Arbeitstag datiert.
+
+Jemand kommt zurück? Wähle bei derselben Person **Anstellung hinzufügen**.
+
+## Bankkonto
+
+Der Lohn geht auf das aktive Konto. Ein Konto, das schon auf einer Lohnabrechnung steht, lässt sich nicht löschen: Wähle **Deaktivieren** und erfasse das neue.

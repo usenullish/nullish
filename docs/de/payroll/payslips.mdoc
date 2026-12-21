@@ -1,0 +1,71 @@
+---
+title: Lohnabrechnungen
+description: Die Lohnabrechnungen eines Monats erstellen, prüfen, abschliessen, bezahlen und als PDF drucken.
+head:
+  - tag: title
+    content: "Lohnabrechnungen erstellen, verbuchen und bezahlen | nullish"
+---
+
+Du bezahlst jeden Monat Löhne, und der Lohnlauf ist immer gleich: erstellen, prüfen, abschliessen, bezahlen.
+
+## Den Monat erstellen
+
+{% steps %}
+
+1. Geh zu **Löhne → Lohnabrechnungen** und wähle **Lohnabrechnungen erstellen**.
+
+2. Wähle **Monat** und **Jahr**.
+
+{% /steps %}
+
+Du bekommst einen Entwurf für alle, die in diesem Monat angestellt sind, mit ihrem Lohn und ihren Versicherungen. Wird jemand in einer Fremdwährung bezahlt, fragt dich nullish zuerst nach dem Wechselkurs des Monats.
+
+{% aside type="tip" %}
+Schliess einen Monat ab, bevor du den nächsten erstellst. Bei den Jahresmaxima und Befreiungen zählen nur abgeschlossene Lohnabrechnungen, keine Entwürfe.
+{% /aside %}
+
+## Prüfen
+
+Öffne den Monat und dann eine Lohnabrechnung. Du siehst jede Zeile des Lohns und jeden Beitrag, mit dem Anteil von Arbeitnehmer und Arbeitgeber. Ganz oben:
+
+- **Brutto**: der Lohn vor den Abzügen.
+- **Auszuzahlen**: was die Person bekommt.
+
+## Einen Entwurf korrigieren
+
+Beim Prüfen merkst du vielleicht, dass du etwas vergessen hast, z. B. den Bonus von Anna. Keine Sorge: Solange es ein Entwurf ist, ist nichts verbucht und du kannst ihn noch korrigieren.
+
+Eine Lohnabrechnung entsteht aus dem, was du für die Person erfasst hast, also ergänzt du es dort. Lösch den Entwurf von Anna, füge den Bonus bei ihrem Lohn hinzu, geh zurück zum Monat und wähle **Fehlende Lohnabrechnungen hinzufügen**: nullish erstellt ihre Lohnabrechnung neu, diesmal mit dem Bonus. Die anderen ändern sich nicht.
+
+Du kannst auch einen Beitrag anpassen, z. B. wenn Tom am 15. angefangen hat und deine Pensionskasse nur den halben Monat verrechnet. Das machst du direkt auf der Lohnabrechnung: Wähle **Bearbeiten** im Menü des Beitrags und gib den Betrag ein.
+
+## Abschliessen
+
+Stimmt alles, wähle **Abschliessen**. Alle Entwürfe des Monats werden **Ausgestellt**, und der Monat wird auf seinen letzten Tag in deinem Journal verbucht: die Löhne, die Beiträge beider Seiten und was noch auszuzahlen ist.
+
+{% aside type="caution" %}
+Eine abgeschlossene Lohnabrechnung lässt sich nicht mehr ändern oder löschen. Du findest später einen Fehler? Korrigier ihn mit dem Lohn des nächsten Monats, z. B. mit der Lohnart **Lohnkorrektur**.
+{% /aside %}
+
+## Bezahlen
+
+Überweise die Löhne wie gewohnt bei deiner Bank. Danach erfasst du sie auf eine von zwei Arten:
+
+- **Mit dem Kontoauszug**: [Importiere ihn](/de/banking/import-statements/) und wähle **Abgleichen**. Passen Betrag und Konto, schlägt dir nullish die Lohnabrechnung unter **Einer Lohnabrechnung zugeordnet** vor. Wähle **Zahlung verbuchen**.
+- **Von Hand**: Wähle auf der Seite des Monats die Lohnabrechnungen aus, dann **Bezahlen**, und gib Datum und Bankkonto ein.
+
+Mit der letzten bezahlten Lohnabrechnung ist der Monat **Bezahlt**.
+
+## Drucken
+
+Wähle **Drucken** bei einer Lohnabrechnung, oder beim Monat für mehrere auf einmal: **Ein PDF für alle** oder **Ein PDF pro Lohnabrechnung**.
+
+{% aside %}
+nullish verschickt die Lohnabrechnungen (noch) nicht. Gib sie so weiter, wie du es sonst auch machst.
+{% /aside %}
+
+## Was verbucht wird
+
+Die Löhne kommen auf das Konto ihrer Lohnart, meist `5000`, und was noch auszuzahlen ist auf `1091`. Bei jedem Beitrag kommt der Anteil des Arbeitgebers auf ein Aufwandkonto und der ganze Betrag, den du der Versicherung schuldest, auf ein weiteres Konto. Alle stehen unter [Systemkonten](/de/accounting/chart-of-accounts/#systemkonten).
+
+Bezahlst du eine Lohnabrechnung, wird `1091` ausgeglichen. Die Rechnung einer Versicherung verbuchst du auf das Konto, auf dem du sie schuldest, z. B. `2271` für deine Ausgleichskasse.

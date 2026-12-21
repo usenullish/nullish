@@ -1,0 +1,55 @@
+---
+title: Configurer les salaires
+description: Saisis les taux de tes assurances, ajoute tes collaborateurs et choisis qui est assuré pour quoi.
+---
+
+Configurer les salaires à la main prend un peu de temps, mais tu ne le fais qu'une fois. Ensuite, tu adaptes juste les taux quand ils changent, en général en janvier.
+
+Avant de commencer, prends tes polices d'assurance, le courrier de ta caisse de compensation et les contrats de travail : tout ce qu'il te faut est dedans.
+
+{% aside type="tip" %}
+Tu préfères automatiser ? Utilise l'[API](/fr/developers/api/) ou laisse ta propre IA s'en charger via [MCP](/fr/developers/mcp/).
+{% /aside %}
+
+{% aside %}
+Tu as déjà versé des salaires cette année avec un autre logiciel ? Configure tout à partir du 1er janvier, puis suis [Changer en cours d'année](/fr/migration/payroll/).
+{% /aside %}
+
+## 1. Saisir les taux des assurances
+
+Va dans **Paramètres → Salaires → Cotisations**. L'AVS/AI/APG et l'AC y sont déjà, avec la mention **Fixé par la loi**. Les autres dépendent de tes contrats : ajoute-les avec **Ajouter → Taux de cotisation** :
+
+| Cotisation                            | Où trouver le taux                            | Payée en général par |
+| ------------------------------------- | --------------------------------------------- | -------------------- |
+| Allocations familiales (CAF)          | Ta caisse d'allocations familiales            | Employeur            |
+| Accidents professionnels (AP)         | La police de ton assurance-accidents          | Employeur            |
+| Accidents non professionnels (ANP)    | La police de ton assurance-accidents          | Employé              |
+| Indemnités journalières maladie (IJM) | La police de ton assurance maladie collective | Employé et employeur |
+| Assurance complémentaire LAA (LAAC)   | Ta police, si tu en as une                    | Selon la police      |
+
+Avec **Employé et employeur**, chacun paie le taux que tu saisis. Si ton IJM coûte 1,2 % au total, partagé par moitié, saisis 0,6 %.
+
+Pour certains taux, tu dois aussi ouvrir **Avancé** :
+
+- **IJM** : le taux est souvent différent pour les femmes et les hommes. Dans ce cas, ajoute un taux pour chacun et choisis à qui il s'adresse sous **S'applique à**.
+- **AP et ANP** : saisis 148200 sous **Salaire annuel max.**, car l'assurance-accidents ne couvre les salaires que jusqu'à CHF 148'200 par an.
+
+Ta caisse de compensation facture aussi des frais d'administration. Ajoute-les avec **Ajouter → Frais d'administration**. S'ils sont indiqués en pourcentage des cotisations, [convertis-les d'abord](/fr/payroll/insurances/#sur-quoi-les-cotisations-sont-calculées).
+
+## 2. Définir un plein temps
+
+Sous **Paramètres → Salaires → Horaires de travail**, ajoute tes heures par semaine, p. ex. 42 heures. Il t'en faut un pour pouvoir ajouter un emploi.
+
+## 3. Ajouter tes collaborateurs
+
+Va dans **Salaires → Collaborateurs** et choisis **Ajouter un collaborateur**. nullish te guide à travers les données, le compte bancaire, l'emploi et le salaire. Voir [Collaborateurs](/fr/payroll/employees/).
+
+## 4. Cocher leurs assurances
+
+Va dans **Salaires → Assurances** : une ligne par personne, une colonne par assurance. Coche ce qui s'applique à chacun, ajoute les montants LPP et choisis **Enregistrer**.
+
+{% aside type="caution" %}
+Au départ, personne n'est assuré. Une cotisation qui n'est pas cochée n'est pas sur le décompte, CAF comprise.
+{% /aside %}
+
+Et voilà, tu peux générer tes premiers [décomptes de salaire](/fr/payroll/payslips/).

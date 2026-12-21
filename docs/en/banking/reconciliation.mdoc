@@ -19,6 +19,10 @@ When a client pays a QR-bill, the payment carries the invoice's reference. nulli
 - If the client paid too much, nullish shows it as **Overpaid** and books the difference.
 - Wrong match? Choose **Not this invoice** and book the movement on an account instead.
 
+## Payments matched with a payslip
+
+When you pay a salary, nullish recognizes the payment by its amount and the employee's bank account, and suggests the payslip under **Matched with a payslip**. Choose **Book payment** to record it, or **Not this payslip** if it's something else.
+
 ## Movements to book on an account
 
 Everything else is listed under **To book on an account**:
@@ -28,15 +32,15 @@ Everything else is listed under **To book on an account**:
 3. Pick a **VAT rate** if VAT applies.
 4. Choose **Book**.
 
-## An invoice payment that isn't matched
+## A payment that isn't matched
 
-A client sometimes pays without the QR reference, e.g. with a plain transfer. nullish then can't tell which invoice it pays and lists the movement under **To book on an account**. To mark the invoice as paid:
+A client sometimes pays without the QR reference, e.g. with a plain transfer. Or you paid a salary to another bank account than the employee's. nullish then can't tell what the payment is for and lists the movement under **To book on an account**. To mark the invoice or the payslip as paid:
 
 1. Choose **Ignore** on the movement.
-2. Open the invoice, choose **Pay** and enter the date, the bank account and the amount of the payment.
+2. Open the invoice or the payslip, choose **Pay** and enter the details of the payment.
 
 {% aside type="caution" %}
-Already booked the payment on an account? The invoice is still open, and choosing **Pay** now would book the payment a second time. First cancel that booking with a reversal entry in the [journal](/en/accounting/journal/): a new entry with the same accounts and amount, debit and credit swapped. Then choose **Pay** on the invoice.
+Already booked the payment on an account? The invoice or the payslip is still open, and choosing **Pay** now would book the payment a second time. First cancel that booking with a reversal entry in the [journal](/en/accounting/journal/): a new entry with the same accounts and amount, debit and credit swapped. Then choose **Pay**.
 {% /aside %}
 
 ## Ignore a movement

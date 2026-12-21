@@ -27,17 +27,23 @@ Manches bucht nullish von selbst: wenn du eine Rechnung ausstellst, eine Zahlung
 
 Sie sind schon eingerichtet, meist musst du also nichts tun. Diese verwendet nullish heute:
 
-| Systemkonto                   | Standard                              | Verwendet, wenn                                            |
-| ----------------------------- | ------------------------------------- | ---------------------------------------------------------- |
-| Debitoren                     | 1100                                  | eine Rechnung ausgestellt, bezahlt oder abgeschrieben wird |
-| Standard-Ertrag               | 3400                                  | eine Rechnung ohne Ertragskonto ausgestellt wird           |
-| Geschuldete MWST              | 2200                                  | eine Rechnung oder Buchung MWST enthält                    |
-| Bankkonto                     | 1020                                  | eine Zahlung ohne Wahl eines Bankkontos erfasst wird       |
-| Kreditoren                    | 2300                                  | ein Kunde zu viel bezahlt                                  |
-| Debitorenverluste             | 3805                                  | eine Rechnung abgeschrieben wird                           |
-| Rundungsdifferenzen           | 6945                                  | Beträge auf den Rappen gerundet werden müssen              |
-| Kursgewinne / -verluste       | 6999 / 6949                           | eine Zahlung in Fremdwährung von der Rechnung abweicht     |
-| Jahresgewinn oder -verlust    | 9200                                  | das Jahr abgeschlossen wird                                |
-| Jahresergebnis (Eigenkapital) | 2979, oder 2891 für Einzelunternehmen | das Jahr abgeschlossen wird                                |
+| Systemkonto                                | Standard                              | Verwendet, wenn                                                   |
+| ------------------------------------------ | ------------------------------------- | ----------------------------------------------------------------- |
+| Debitoren                                  | 1100                                  | eine Rechnung ausgestellt, bezahlt oder abgeschrieben wird        |
+| Standard-Ertrag                            | 3400                                  | eine Rechnung ohne Ertragskonto ausgestellt wird                  |
+| Geschuldete MWST                           | 2200                                  | eine Rechnung oder Buchung MWST enthält                           |
+| Bankkonto                                  | 1020                                  | eine Zahlung ohne Wahl eines Bankkontos erfasst wird              |
+| Kreditoren                                 | 2300                                  | ein Kunde zu viel bezahlt                                         |
+| Debitorenverluste                          | 3805                                  | eine Rechnung abgeschrieben wird                                  |
+| Rundungsdifferenzen                        | 6945                                  | Beträge auf den Rappen gerundet werden müssen                     |
+| Kursgewinne / -verluste                    | 6999 / 6949                           | eine Zahlung in Fremdwährung von der Rechnung abweicht            |
+| Jahresgewinn oder -verlust                 | 9200                                  | das Jahr abgeschlossen wird                                       |
+| Jahresergebnis (Eigenkapital)              | 2979, oder 2891 für Einzelunternehmen | das Jahr abgeschlossen wird                                       |
+| Lohndurchlaufkonto                         | 1091                                  | ein Lohnmonat abgeschlossen oder eine Lohnabrechnung bezahlt wird |
+| Aufwand / Kontokorrent AHV, IV, EO, ALV    | 5700 / 2271                           | ein Lohnmonat abgeschlossen wird: AHV, ALV und Verwaltungskosten  |
+| Aufwand / Kontokorrent FAK                 | 5710 / 2272                           | ein Lohnmonat abgeschlossen wird: FAK                             |
+| Aufwand / Kontokorrent Vorsorgeeinrichtung | 5720 / 2270                           | ein Lohnmonat abgeschlossen wird: BVG                             |
+| Aufwand / Kontokorrent Unfallversicherung  | 5730 / 2273                           | ein Lohnmonat abgeschlossen wird: BU, NBU und UVGZ                |
+| Aufwand / Kontokorrent Krankentaggeld      | 5740 / 2274                           | ein Lohnmonat abgeschlossen wird: KTG                             |
 
 Willst du ein anderes Konto, etwa ein separates Ertragskonto, wähle **Bearbeiten** und such es aus.

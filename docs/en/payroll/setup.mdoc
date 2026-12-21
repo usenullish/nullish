@@ -1,0 +1,55 @@
+---
+title: Set up your payroll
+description: Enter your insurance rates, add your employees and choose who is insured for what.
+---
+
+Setting up your payroll by hand takes a bit of time, but you only do it once. After that, you just adjust the rates when they change, usually in January.
+
+Before you start, grab your insurance policies, the letter from your compensation office and the employment contracts: everything you need is in there.
+
+{% aside type="tip" %}
+Prefer to automate it? Use the [API](/en/developers/api/), or let your own AI do it over [MCP](/en/developers/mcp/).
+{% /aside %}
+
+{% aside %}
+Already paid salaries this year with another software? Set everything up from 1 January, then follow [Switch payroll during the year](/en/migration/payroll/).
+{% /aside %}
+
+## 1. Enter the insurance rates
+
+Go to **Settings → Payroll → Contributions**. AHV/IV/EO and ALV are already there, marked **Set by law**. The others depend on your contracts, so you add them with **Add → Contribution rate**:
+
+| Contribution                            | Where to find the rate          | Usually paid by       |
+| --------------------------------------- | ------------------------------- | --------------------- |
+| Family allowances (FAK)                 | Your family compensation office | Employer              |
+| Occupational accidents (BU)             | Your accident insurance policy  | Employer              |
+| Non-occupational accidents (NBU)        | Your accident insurance policy  | Employee              |
+| Sickness daily allowance (KTG)          | Your sickness insurance policy  | Employee and employer |
+| Supplementary accident insurance (UVGZ) | Your policy, if you have one    | Depends on the policy |
+
+With **Employee and employer**, each of them pays the rate you enter. If your KTG costs 1.2 % in total, shared equally, enter 0.6 %.
+
+For some rates, you also need to open **Advanced**:
+
+- **KTG**: the rate is often different for women and men. If so, add one rate for each and choose who it's for under **Applies to**.
+- **BU and NBU**: enter 148200 as **Max. annual salary**, because accident insurance only covers salaries up to CHF 148,200 a year.
+
+Your compensation office also charges admin costs. Add them with **Add → Admin costs**. If they're stated as a share of the contributions, [convert them first](/en/payroll/insurances/#what-contributions-are-calculated-on).
+
+## 2. Say what full-time means
+
+Under **Settings → Payroll → Working schedules**, add your weekly hours, e.g. 42 hours. You need one before you can add an employment.
+
+## 3. Add your employees
+
+Go to **Payroll → Employees** and choose **Add an employee**. nullish takes you through their details, bank account, employment and pay. See [Employees](/en/payroll/employees/).
+
+## 4. Tick their insurances
+
+Go to **Payroll → Insurances**: one row per employee, one column per insurance. Tick what applies to each person, add their BVG amount, and choose **Save**.
+
+{% aside type="caution" %}
+Nobody is insured by default. A contribution that isn't ticked isn't on the payslip, FAK included.
+{% /aside %}
+
+That's it, you're ready to generate your first [payslips](/en/payroll/payslips/).
