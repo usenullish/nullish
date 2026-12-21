@@ -1,4 +1,4 @@
-import type { Route } from "./+types/orgs.$org-id_.payroll.payslips.new";
+import type { Route } from "./+types/orgs.$org-id_._wizard.payroll.payslips.new";
 import { Navigate } from "react-router";
 import { isNullish } from "@usenullish/nullish-common";
 import { GeneratePayslipsMonth } from "~/components/payroll/payslips/generate/generate-payslips-month";

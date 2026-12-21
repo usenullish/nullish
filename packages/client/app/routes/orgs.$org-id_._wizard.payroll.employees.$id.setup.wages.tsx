@@ -1,4 +1,4 @@
-import type { Route } from "./+types/orgs.$org-id_.payroll.employees.$id.setup.wages";
+import type { Route } from "./+types/orgs.$org-id_._wizard.payroll.employees.$id.setup.wages";
 import { loadLatestEmployment } from "~/context/loaders/employment.loader.server";
 import { Navigate } from "react-router";
 import { isNullish } from "@usenullish/nullish-common";
