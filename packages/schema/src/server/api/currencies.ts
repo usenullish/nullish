@@ -1,11 +1,8 @@
 import { RecordsSchema } from "../../records";
 import * as z from "zod";
 import { PaginationResponseSchema } from "../common/query";
-import { withAuditFieldsCodecs } from "./_audit";
 
-export const CurrencySchema = withAuditFieldsCodecs(
-  RecordsSchema.Core.CurrenciesSchema.SelectCurrenciesSchema,
-);
+export const CurrencySchema = RecordsSchema.Core.CurrenciesSchema.SelectCurrenciesSchema;
 
 export const GetCurrenciesResponseSchema = z.strictObject({
   data: z.array(CurrencySchema),

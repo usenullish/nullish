@@ -23,7 +23,7 @@ describe("currencies", () => {
     test("returns the currencies seeded by the migrations", async () => {
       const result = await store.list({
         pagination: { limit: 1000, offset: 0 },
-        sort: { field: "createdAt", direction: "asc" },
+        sort: { field: "code", direction: "asc" },
       });
 
       if (result.status === "error") {
