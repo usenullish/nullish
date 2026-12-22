@@ -31,10 +31,13 @@ The date of birth and the legal sex matter: they decide from when contributions 
 
 Everything you pay someone is in their **Pay** tab. Each entry has a **Wage type**, an **Amount** and how it's **Paid**:
 
-- **Regularly**: on every payslip between its dates, e.g. the monthly salary or child allowances.
+- **Every month**: on every payslip between its dates, e.g. the monthly salary or child allowances.
+- **Every year**: on the payslip of the month it starts, in full, every year until its end, e.g. the 13th salary in December.
 - **One time**: on the payslip of that month, in full, e.g. a bonus.
 
-For someone paid by the hour, add an entry each month: the wage type **Hourly wage**, the hourly rate as **Amount**, the hours with **Add a quantity**, paid **One time**.
+The wage type decides which of these you can choose: the monthly salary, for example, is only paid every month. A salary for a single month is paid every month too, from the first to the last day of that month.
+
+For someone paid by the hour, add an entry each month: the wage type **Hourly wage**, the hourly rate as **Amount**, the hours with **Add a quantity**, paid **One time**. Same hours every month? Pay it **Every month** instead.
 
 ### Give a raise
 
@@ -42,20 +45,19 @@ Edit the pay, enter the new amount and set **From** to the day the raise starts.
 
 ### 13th salary
 
-nullish doesn't add it for you. Use the wage type **13th month salary** in one of two ways:
+Add the wage type **13th month salary** once, paid **Every year** from December, with the full amount. It comes back on every December payslip.
 
-- **One time**, in December, with the full amount. For someone who wasn't there all year, enter their share.
-- **Regularly**, with a twelfth each month.
+For someone who wasn't there all year, enter their share **One time** instead. When someone with a yearly 13th salary leaves, first set its **Until** to the end of the last December it was paid, e.g. 31.12.2026. Then add their share **One time** on their last payslip.
 
-For hourly wages, use **13th month salary, hourly wage**.
+The **14th month salary** works the same way. For hourly wages, use **13th month salary, hourly wage**.
 
 ### Child allowances
 
-Once your family compensation office has approved them, add the wage type **Child allowances** or **Education allowances**, paid **Regularly**. They're paid with the salary, without social contributions.
+Once your family compensation office has approved them, add the wage type **Child allowances** or **Education allowances**, paid **Every month**. They're paid with the salary, without social contributions.
 
 ### Withholding tax
 
-nullish doesn't calculate the withholding tax (yet). Look up the amount with the cantonal tariff, then add it to the pay with the wage type **Withholding tax** before you generate the payslips. It's deducted from the salary. If it changes from month to month, add it each month, paid **One time**.
+nullish doesn't calculate the withholding tax (yet). Look up the amount with the cantonal tariff, then add it to the pay with the wage type **Withholding tax** before you generate the payslips. It's deducted from the salary. If it changes, edit it and set **From** to the month it changes, like a raise.
 
 In other words, instead of a rate for the withholding tax, enter a fixed amount.
 

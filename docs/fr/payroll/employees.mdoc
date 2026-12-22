@@ -29,12 +29,15 @@ La date de naissance et le sexe comptent : ils déterminent dès quand les cotis
 
 ## Salaire
 
-Tout ce que tu verses à quelqu'un est dans son onglet **Salaire**. Chaque entrée a un **Genre de salaire**, un **Montant** et est versée de l'une de ces deux façons :
+Tout ce que tu verses à quelqu'un est dans son onglet **Salaire**. Chaque entrée a un **Genre de salaire**, un **Montant** et est versée de l'une de ces trois façons :
 
-- **Régulièrement** : sur chaque décompte entre ses dates, p. ex. le salaire mensuel ou les allocations pour enfants.
+- **Chaque mois** : sur chaque décompte entre ses dates, p. ex. le salaire mensuel ou les allocations pour enfants.
+- **Chaque année** : sur le décompte du mois où elle commence, en entier, chaque année jusqu'à sa fin, p. ex. le 13e salaire en décembre.
 - **Une fois** : sur le décompte de ce mois, en entier, p. ex. un bonus.
 
-Pour quelqu'un payé à l'heure, ajoute une entrée chaque mois : le genre **Salaire horaire**, le tarif horaire comme **Montant**, les heures avec **Ajouter une quantité**, versé **Une fois**.
+Le genre de salaire décide lesquelles tu peux choisir : le salaire mensuel, par exemple, n'est versé que chaque mois. Un salaire pour un seul mois est aussi versé chaque mois, du premier au dernier jour de ce mois.
+
+Pour quelqu'un payé à l'heure, ajoute une entrée chaque mois : le genre **Salaire horaire**, le tarif horaire comme **Montant**, les heures avec **Ajouter une quantité**, versé **Une fois**. Les mêmes heures chaque mois ? Verse-le plutôt **Chaque mois**.
 
 ### Augmenter le salaire
 
@@ -42,20 +45,19 @@ Modifie le salaire, saisis le nouveau montant et mets sous **Dès le** le jour o
 
 ### 13e salaire
 
-nullish ne l'ajoute pas tout seul. Utilise le genre **13e salaire**, au choix :
+Ajoute une seule fois le genre **13e salaire**, versé **Chaque année** dès décembre, avec le montant complet. Il revient sur chaque décompte de décembre.
 
-- **Une fois**, en décembre, avec le montant complet. Si la personne n'était pas là toute l'année, saisis sa part.
-- **Régulièrement**, avec un douzième chaque mois.
+Si la personne n'était pas là toute l'année, saisis plutôt sa part **Une fois**. Quand quelqu'un avec un 13e salaire annuel part, mets d'abord son **Jusqu'au** à la fin du dernier décembre où il a été versé, p. ex. 31.12.2026. Ajoute ensuite sa part **Une fois** sur son dernier décompte.
 
-Pour les salaires à l'heure, prends **13e salaire salaire horaire**.
+Le **14e salaire** fonctionne de la même façon. Pour les salaires à l'heure, prends **13e salaire salaire horaire**.
 
 ### Allocations pour enfants
 
-Une fois que ta caisse d'allocations familiales les a accordées, ajoute le genre **Allocations pour enfants** ou **Allocations de formation**, versé **Régulièrement**. Elles sont versées avec le salaire, sans cotisations sociales.
+Une fois que ta caisse d'allocations familiales les a accordées, ajoute le genre **Allocations pour enfants** ou **Allocations de formation**, versé **Chaque mois**. Elles sont versées avec le salaire, sans cotisations sociales.
 
 ### Impôt à la source
 
-nullish ne calcule pas (encore) l'impôt à la source. Cherche le montant dans le barème du canton, puis ajoute-le au salaire avec le genre **Impôt à la source** avant de générer les décomptes. Il est déduit du salaire. S'il change d'un mois à l'autre, ajoute-le chaque mois, versé **Une fois**.
+nullish ne calcule pas (encore) l'impôt à la source. Cherche le montant dans le barème du canton, puis ajoute-le au salaire avec le genre **Impôt à la source** avant de générer les décomptes. Il est déduit du salaire. S'il change, modifie-le et mets sous **Dès le** le mois du changement, comme pour une augmentation.
 
 Autrement dit, au lieu d'un taux pour l'impôt à la source, saisis un montant fixe.
 
