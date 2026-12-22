@@ -119,7 +119,7 @@ describe("payroll/_helpers/batches", () => {
       quantity: 1,
       unitPrice: 600_000n,
       currency,
-      recurrence: WageRecurrence.RECURRING,
+      recurrence: WageRecurrence.MONTHLY,
     });
   };
 

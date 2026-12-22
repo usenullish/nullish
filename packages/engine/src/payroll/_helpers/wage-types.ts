@@ -18,9 +18,11 @@ type UpdateWageType = Composites["WageTypes"]["Update"];
 
 type SelectRecordWageType = Records["Payroll"]["WageTypes"]["Select"];
 type Contributions = SelectWageType["contributions"];
+type Recurrences = SelectWageType["recurrences"];
 
 const wageTypesTable = DbSchema.Payroll.WageTypes.WageTypesSchema;
 const contributionsTable = DbSchema.Payroll.WageTypes.WageTypeContributionsSchema;
+const recurrencesTable = DbSchema.Payroll.WageTypes.WageTypeRecurrencesSchema;
 
 const listContributions = async ({
   tx,
@@ -61,6 +63,45 @@ const insertContributions = async ({
     });
 };
 
+const listRecurrences = async ({
+  tx,
+  wageTypeId,
+}: {
+  tx: Tx;
+  wageTypeId: SelectRecordWageType["id"];
+}): Promise<Recurrences> => {
+  const rows = await selectMany({
+    tx,
+    table: recurrencesTable,
+    schema: RecordsSchema.Payroll.WageTypesSchema.SelectWageTypeRecurrencesSchema,
+    where: eq(recurrencesTable.wageTypeId, wageTypeId),
+    orderBy: [asc(recurrencesTable.recurrence)],
+  });
+
+  return rows.map(({ recurrence }) => recurrence);
+};
+
+const insertRecurrences = async ({
+  tx,
+  wageType: { id: wageTypeId, organizationId },
+  recurrences,
+}: {
+  tx: Tx;
+  wageType: SelectRecordWageType;
+  recurrences: Recurrences;
+}) => {
+  if (!isArrayAtLeastOne(recurrences)) {
+    return;
+  }
+
+  await tx
+    .insert(recurrencesTable)
+    .values(recurrences.map((recurrence) => ({ organizationId, wageTypeId, recurrence })))
+    .onConflictDoNothing({
+      target: [recurrencesTable.wageTypeId, recurrencesTable.recurrence],
+    });
+};
+
 export const findWageTypeById = async ({
   tx,
   id,
@@ -88,16 +129,22 @@ export const findWageTypeById = async ({
     wageTypeId: wageType.id,
   });
 
+  const recurrences = await listRecurrences({
+    tx,
+    wageTypeId: wageType.id,
+  });
+
   return CompositesSchema.WageTypesSchema.SelectWageTypesSchema.parse({
     ...wageType,
     contributions,
+    recurrences,
   });
 };
 
 export const insertWageType = async ({
   tx,
   organizationId,
-  values: { contributions, ...values },
+  values: { contributions, recurrences, ...values },
 }: {
   tx: Tx;
   organizationId: SelectRecordWageType["organizationId"];
@@ -116,16 +163,19 @@ export const insertWageType = async ({
 
   await insertContributions({ tx, wageType, contributions });
 
+  await insertRecurrences({ tx, wageType, recurrences });
+
   return CompositesSchema.WageTypesSchema.SelectWageTypesSchema.parse({
     ...wageType,
     contributions: await listContributions({ tx, wageTypeId: wageType.id }),
+    recurrences: await listRecurrences({ tx, wageTypeId: wageType.id }),
   });
 };
 
 export const updateWageType = async ({
   tx,
   id,
-  values: { contributions, ...values },
+  values: { contributions, recurrences, ...values },
 }: {
   tx: Tx;
   id: SelectRecordWageType["id"];
@@ -158,9 +208,25 @@ export const updateWageType = async ({
     await insertContributions({ tx, wageType, contributions });
   }
 
+  if (nonNullish(recurrences)) {
+    await tx
+      .delete(recurrencesTable)
+      .where(
+        and(
+          eq(recurrencesTable.wageTypeId, id),
+          isArrayAtLeastOne(recurrences)
+            ? notInArray(recurrencesTable.recurrence, recurrences)
+            : undefined,
+        ),
+      );
+
+    await insertRecurrences({ tx, wageType, recurrences });
+  }
+
   return CompositesSchema.WageTypesSchema.SelectWageTypesSchema.parse({
     ...wageType,
     contributions: await listContributions({ tx, wageTypeId: id }),
+    recurrences: await listRecurrences({ tx, wageTypeId: id }),
   });
 };
 
@@ -172,6 +238,8 @@ export const deleteWageType = async ({
   id: SelectRecordWageType["id"];
 }): Promise<Option<SelectWageType>> => {
   const contributions = await listContributions({ tx, wageTypeId: id });
+
+  const recurrences = await listRecurrences({ tx, wageTypeId: id });
 
   const wageTypes = await deleteMany({
     tx,
@@ -191,5 +259,6 @@ export const deleteWageType = async ({
   return CompositesSchema.WageTypesSchema.SelectWageTypesSchema.parse({
     ...wageType,
     contributions,
+    recurrences,
   });
 };
