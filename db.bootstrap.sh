@@ -6,7 +6,7 @@ PRE_DIR="./packages/db/bootstrap/pre"
 POST_DIR="./packages/db/bootstrap/post"
 OUT_DIR="./packages/db/migrations"
 
-LAST_KEPT_MIGRATION="20261221064516_trigger_check_instance_max_employments"
+LAST_KEPT_MIGRATION="20261222102626_trigger_drop_assert_and_apply_audit_fields_currencies"
 
 SCHEMA_NAME="${1:-schema_init}"
 
