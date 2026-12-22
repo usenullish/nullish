@@ -163,6 +163,7 @@ export const testIds = {
   },
   subscription: {
     choosePlan: "link-subscription-choose-plan",
+    renew: "link-subscription-renew",
     billing: "btn-subscription-billing",
     plan: "card-subscription-plan",
     instance: "card-subscription-instance",

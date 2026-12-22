@@ -17,6 +17,7 @@ import { isBreadcrumbHandle } from "~/kit/router/route-handle";
 import { useActiveConversation } from "~/kit/chat/active-conversation.context";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { OrganizationDeletedBanner } from "~/components/layout/organization-deleted-banner";
+import { SubscriptionEndingBanner } from "~/components/layout/subscription-ending-banner";
 import { OrganizationGraceBanner } from "~/components/layout/organization-grace-banner";
 import { OrganizationTrialBanner } from "~/components/layout/organization-trial-banner";
 
@@ -49,6 +50,7 @@ export const OrganizationLayout = ({ children }: { children: React.ReactNode }) 
         <OrganizationDeletedBanner />
         <OrganizationGraceBanner />
         <OrganizationTrialBanner />
+        <SubscriptionEndingBanner />
 
         <header className="flex h-12 shrink-0 items-center gap-2 border-b px-4">
           <SidebarTrigger className="-ml-1" />

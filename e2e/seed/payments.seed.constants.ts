@@ -31,6 +31,8 @@ export const PAYMENTS_SEED = {
   organizations: {
     expiredTrial: { name: "E2E Expired Trial" },
     pastDue: { name: "E2E Past Due" },
+    endingSoon: { name: "E2E Ending Soon" },
+    endingLater: { name: "E2E Ending Later" },
     membersLimit: { name: "E2E Members Limit" },
     employeesLimit: { name: "E2E Employees Limit" },
   },
