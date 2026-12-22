@@ -11,6 +11,7 @@ import { useFormatRelativeDays } from "~/kit/format/date.hooks";
 import { OrganizationPath } from "~/navigation";
 import { testId } from "~/kit/tests/test.utils";
 import { testIds } from "~/kit/tests/test-ids.constants";
+import { Banner } from "~/ui/components/banner";
 
 type PeriodEnd = NonNullable<
   Api["SubscriptionSummaries"]["Client"]["SubscriptionSummary"]["subscription"]["periodEnd"]
@@ -27,11 +28,8 @@ export const OrganizationTrialBanner = ({ periodEnd }: { periodEnd: PeriodEnd })
   const choosePlan = admin && settings?.payments.enabled === true;
 
   return (
-    <div
-      role="status"
-      className="flex items-center justify-center gap-2 bg-amber-500/10 px-4 py-2 text-xs text-amber-700 dark:text-amber-400"
-    >
-      <Info className="size-4 shrink-0" />
+    <Banner variant="warning">
+      <Info />
       <p>
         {replacePlaceholders(i18n.organizations.text.trial, {
           "{when}": formatRelativeDays({ date: periodEnd, now }),
@@ -49,6 +47,6 @@ export const OrganizationTrialBanner = ({ periodEnd }: { periodEnd: PeriodEnd })
         )}
         {choosePlan && i18n.organizations.text.trial_keep_going}
       </p>
-    </div>
+    </Banner>
   );
 };
