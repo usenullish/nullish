@@ -46,6 +46,10 @@ export const WagesSchema = PayrollSchema.table(
     }),
     pg.index("wages_employment_idx").on(table.employmentId),
     pg.check("wages_end_after_start", sql`${table.endOn} >= ${table.startOn}`),
+    pg.check(
+      "wages_one_time_single_day",
+      sql`${table.recurrence} != 'one_time' OR (${table.endOn} IS NOT NULL AND ${table.endOn} = ${table.startOn})`,
+    ),
     pg.check("wages_quantity_non_negative", sql`${table.quantity} >= 0`),
     pg.check("wages_unit_price_non_negative", sql`${table.unitPrice} >= 0`),
   ],
