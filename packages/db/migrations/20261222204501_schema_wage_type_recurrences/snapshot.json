@@ -1,0 +1,790 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "5133c5ca-852e-4461-bf9f-aaf493ac0e7a",
+  "prevIds": ["ec63cbdb-837b-40bd-8df9-c9deda2a3563"],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "payroll", "wage_type_recurrences"],
+      "writes": [
+        "s|tbl|payroll.wage_type_recurrences",
+        "n|tbl|payroll.wage_type_recurrences",
+        "e|tbl|payroll.wage_type_recurrences",
+        "n|rel|payroll.wage_type_recurrences",
+        "n|type|payroll.wage_type_recurrences",
+        "n|rel|payroll.wage_type_recurrences_pkey"
+      ],
+      "reads": ["n|sch|payroll", "n|enum|payroll.wage_recurrence_v2"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "templates", "wage_type_recurrences"],
+      "writes": [
+        "s|tbl|templates.wage_type_recurrences",
+        "n|tbl|templates.wage_type_recurrences",
+        "e|tbl|templates.wage_type_recurrences",
+        "n|rel|templates.wage_type_recurrences",
+        "n|type|templates.wage_type_recurrences",
+        "n|rel|templates.wage_type_recurrences_pkey"
+      ],
+      "reads": ["n|sch|templates", "n|enum|payroll.wage_recurrence_v2"]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "payroll", "wages", "recurrence"],
+      "writes": [
+        "s|colprop|payroll.wages.recurrence.type",
+        "s|colprop|payroll.wages.recurrence.default"
+      ],
+      "reads": [
+        "n|tbl|payroll.wages",
+        "n|sch|payroll",
+        "n|col|payroll.wages.recurrence",
+        "n|enum|payroll.wage_recurrence_v2"
+      ],
+      "sqlHash": "bc361987128d0e13"
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "payroll",
+        "wage_type_recurrences",
+        "wage_type_recurrences_wage_type_recurrence_uidx"
+      ],
+      "writes": [
+        "s|idx|payroll.wage_type_recurrences_wage_type_recurrence_uidx",
+        "n|idx|payroll.wage_type_recurrences_wage_type_recurrence_uidx",
+        "e|idx|payroll.wage_type_recurrences_wage_type_recurrence_uidx",
+        "n|rel|payroll.wage_type_recurrences_wage_type_recurrence_uidx"
+      ],
+      "reads": [
+        "n|tbl|payroll.wage_type_recurrences",
+        "n|sch|payroll",
+        "n|col|payroll.wage_type_recurrences.wage_type_id",
+        "n|col|payroll.wage_type_recurrences.recurrence"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "templates",
+        "wage_type_recurrences",
+        "wage_type_recurrences_templates_wage_type_recurrence_uidx"
+      ],
+      "writes": [
+        "s|idx|templates.wage_type_recurrences_templates_wage_type_recurrence_uidx",
+        "n|idx|templates.wage_type_recurrences_templates_wage_type_recurrence_uidx",
+        "e|idx|templates.wage_type_recurrences_templates_wage_type_recurrence_uidx",
+        "n|rel|templates.wage_type_recurrences_templates_wage_type_recurrence_uidx"
+      ],
+      "reads": [
+        "n|tbl|templates.wage_type_recurrences",
+        "n|sch|templates",
+        "n|col|templates.wage_type_recurrences.wage_type_id",
+        "n|col|templates.wage_type_recurrences.recurrence"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "payroll", "wage_type_recurrences"],
+      "writes": [
+        "s|fk|payroll.wage_type_recurrences.wage_type_recurrences_organization_id_organizations_id_fkey",
+        "n|fk|payroll.wage_type_recurrences.wage_type_recurrences_organization_id_organizations_id_fkey",
+        "e|fk|payroll.wage_type_recurrences.wage_type_recurrences_organization_id_organizations_id_fkey",
+        "n|con|payroll.wage_type_recurrences.wage_type_recurrences_organization_id_organizations_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|payroll.wage_type_recurrences",
+        "n|sch|payroll",
+        "n|tbl|core.organizations",
+        "n|sch|core",
+        "n|col|payroll.wage_type_recurrences.organization_id",
+        "n|col|core.organizations.id",
+        "e|uniqueness|core.organizations.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "payroll", "wage_type_recurrences"],
+      "writes": [
+        "s|fk|payroll.wage_type_recurrences.wage_type_recurrences_wage_type_id_wage_types_id_fkey",
+        "n|fk|payroll.wage_type_recurrences.wage_type_recurrences_wage_type_id_wage_types_id_fkey",
+        "e|fk|payroll.wage_type_recurrences.wage_type_recurrences_wage_type_id_wage_types_id_fkey",
+        "n|con|payroll.wage_type_recurrences.wage_type_recurrences_wage_type_id_wage_types_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|payroll.wage_type_recurrences",
+        "n|sch|payroll",
+        "n|tbl|payroll.wage_types",
+        "n|sch|payroll",
+        "n|col|payroll.wage_type_recurrences.wage_type_id",
+        "n|col|payroll.wage_types.id",
+        "e|uniqueness|payroll.wage_types.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "templates", "wage_type_recurrences"],
+      "writes": [
+        "s|fk|templates.wage_type_recurrences.wage_type_recurrences_wage_type_id_wage_types_id_fkey",
+        "n|fk|templates.wage_type_recurrences.wage_type_recurrences_wage_type_id_wage_types_id_fkey",
+        "e|fk|templates.wage_type_recurrences.wage_type_recurrences_wage_type_id_wage_types_id_fkey",
+        "n|con|templates.wage_type_recurrences.wage_type_recurrences_wage_type_id_wage_types_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|templates.wage_type_recurrences",
+        "n|sch|templates",
+        "n|tbl|templates.wage_types",
+        "n|sch|templates",
+        "n|col|templates.wage_type_recurrences.wage_type_id",
+        "n|col|templates.wage_types.id",
+        "e|uniqueness|templates.wage_types.id"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "wage_type_recurrences"],
+      "writes": [
+        "s|pol|payroll.wage_type_recurrences.wage_type_recurrences_select_policy",
+        "n|pol|payroll.wage_type_recurrences.wage_type_recurrences_select_policy",
+        "e|pol|payroll.wage_type_recurrences.wage_type_recurrences_select_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.wage_type_recurrences",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.wage_type_recurrences"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "wage_type_recurrences"],
+      "writes": [
+        "s|pol|payroll.wage_type_recurrences.wage_type_recurrences_update_policy",
+        "n|pol|payroll.wage_type_recurrences.wage_type_recurrences_update_policy",
+        "e|pol|payroll.wage_type_recurrences.wage_type_recurrences_update_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.wage_type_recurrences",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.wage_type_recurrences"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "wage_type_recurrences"],
+      "writes": [
+        "s|pol|payroll.wage_type_recurrences.wage_type_recurrences_delete_policy",
+        "n|pol|payroll.wage_type_recurrences.wage_type_recurrences_delete_policy",
+        "e|pol|payroll.wage_type_recurrences.wage_type_recurrences_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.wage_type_recurrences",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.wage_type_recurrences"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "wage_type_recurrences"],
+      "writes": [
+        "s|pol|payroll.wage_type_recurrences.wage_type_recurrences_insert_policy",
+        "n|pol|payroll.wage_type_recurrences.wage_type_recurrences_insert_policy",
+        "e|pol|payroll.wage_type_recurrences.wage_type_recurrences_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.wage_type_recurrences",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.wage_type_recurrences"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "wage_type_recurrences"],
+      "writes": [
+        "s|pol|payroll.wage_type_recurrences.wage_type_recurrences_subscription_policy",
+        "n|pol|payroll.wage_type_recurrences.wage_type_recurrences_subscription_policy",
+        "e|pol|payroll.wage_type_recurrences.wage_type_recurrences_subscription_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.wage_type_recurrences",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.wage_type_recurrences"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "templates", "wage_type_recurrences"],
+      "writes": [
+        "s|pol|templates.wage_type_recurrences.wage_type_recurrences_templates_select_policy",
+        "n|pol|templates.wage_type_recurrences.wage_type_recurrences_templates_select_policy",
+        "e|pol|templates.wage_type_recurrences.wage_type_recurrences_templates_select_policy"
+      ],
+      "reads": [
+        "n|tbl|templates.wage_type_recurrences",
+        "n|sch|templates",
+        "n|role|authenticated_user",
+        "e|rls|templates.wage_type_recurrences"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "templates", "wage_type_recurrences"],
+      "writes": [
+        "s|pol|templates.wage_type_recurrences.wage_type_recurrences_templates_insert_policy",
+        "n|pol|templates.wage_type_recurrences.wage_type_recurrences_templates_insert_policy",
+        "e|pol|templates.wage_type_recurrences.wage_type_recurrences_templates_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|templates.wage_type_recurrences",
+        "n|sch|templates",
+        "n|role|authenticated_user",
+        "e|rls|templates.wage_type_recurrences"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "templates", "wage_type_recurrences"],
+      "writes": [
+        "s|pol|templates.wage_type_recurrences.wage_type_recurrences_templates_update_policy",
+        "n|pol|templates.wage_type_recurrences.wage_type_recurrences_templates_update_policy",
+        "e|pol|templates.wage_type_recurrences.wage_type_recurrences_templates_update_policy"
+      ],
+      "reads": [
+        "n|tbl|templates.wage_type_recurrences",
+        "n|sch|templates",
+        "n|role|authenticated_user",
+        "e|rls|templates.wage_type_recurrences"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "templates", "wage_type_recurrences"],
+      "writes": [
+        "s|pol|templates.wage_type_recurrences.wage_type_recurrences_templates_delete_policy",
+        "n|pol|templates.wage_type_recurrences.wage_type_recurrences_templates_delete_policy",
+        "e|pol|templates.wage_type_recurrences.wage_type_recurrences_templates_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|templates.wage_type_recurrences",
+        "n|sch|templates",
+        "n|role|authenticated_user",
+        "e|rls|templates.wage_type_recurrences"
+      ]
+    },
+    {
+      "statementType": "drop_enum",
+      "statementTarget": ["enum", "payroll", "wage_recurrence"],
+      "writes": [
+        "s|enum|payroll.wage_recurrence",
+        "n|enum|payroll.wage_recurrence",
+        "e|enum|payroll.wage_recurrence",
+        "n|type|payroll.wage_recurrence"
+      ],
+      "reads": ["n|sch|payroll"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "name": "wage_type_recurrences",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "templates",
+        "name": "wage_type_recurrences",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "wage_type_recurrences",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "wage_type_recurrences",
+        "name": "organization_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "wage_type_recurrences",
+        "name": "wage_type_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "wage_type_recurrences",
+        "name": "recurrence",
+        "type": "wage_recurrence_v2",
+        "typeSchema": "payroll",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "wage_type_recurrences",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "wage_type_recurrences",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "wage_type_recurrences",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "templates",
+        "table": "wage_type_recurrences",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "templates",
+        "table": "wage_type_recurrences",
+        "name": "wage_type_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "templates",
+        "table": "wage_type_recurrences",
+        "name": "recurrence",
+        "type": "wage_recurrence_v2",
+        "typeSchema": "payroll",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "templates",
+        "table": "wage_type_recurrences",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "templates",
+        "table": "wage_type_recurrences",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "templates",
+        "table": "wage_type_recurrences",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "wage_type_recurrences",
+        "name": "wage_type_recurrences_wage_type_recurrence_uidx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "wage_type_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "recurrence",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "templates",
+        "table": "wage_type_recurrences",
+        "name": "wage_type_recurrences_templates_wage_type_recurrence_uidx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "wage_type_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "recurrence",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "wage_type_recurrences",
+        "name": "wage_type_recurrences_organization_id_organizations_id_fkey",
+        "nameExplicit": false,
+        "columns": ["organization_id"],
+        "schemaTo": "core",
+        "tableTo": "organizations",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "wage_type_recurrences",
+        "name": "wage_type_recurrences_wage_type_id_wage_types_id_fkey",
+        "nameExplicit": false,
+        "columns": ["wage_type_id"],
+        "schemaTo": "payroll",
+        "tableTo": "wage_types",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "templates",
+        "table": "wage_type_recurrences",
+        "name": "wage_type_recurrences_wage_type_id_wage_types_id_fkey",
+        "nameExplicit": false,
+        "columns": ["wage_type_id"],
+        "schemaTo": "templates",
+        "tableTo": "wage_types",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "wage_type_recurrences",
+        "name": "wage_type_recurrences_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "templates",
+        "table": "wage_type_recurrences",
+        "name": "wage_type_recurrences_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "wage_type_recurrences",
+        "name": "wage_type_recurrences_select_policy",
+        "as": "PERMISSIVE",
+        "for": "SELECT",
+        "roles": ["authenticated_user"],
+        "using": "\"payroll\".\"wage_type_recurrences\".\"organization_id\" IN (\n  SELECT organization_id FROM core.memberships\n  WHERE user_id = auth.current_user_id()\n)",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "wage_type_recurrences",
+        "name": "wage_type_recurrences_update_policy",
+        "as": "PERMISSIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "\"payroll\".\"wage_type_recurrences\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "wage_type_recurrences",
+        "name": "wage_type_recurrences_delete_policy",
+        "as": "PERMISSIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "\"payroll\".\"wage_type_recurrences\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "wage_type_recurrences",
+        "name": "wage_type_recurrences_insert_policy",
+        "as": "PERMISSIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "\"payroll\".\"wage_type_recurrences\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role IN ('admin', 'accountant') AND core.organization_is_not_deleted(o.deleted_at)\n)",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "wage_type_recurrences",
+        "name": "wage_type_recurrences_subscription_policy",
+        "as": "RESTRICTIVE",
+        "for": "ALL",
+        "roles": ["authenticated_user"],
+        "using": "subscription.organization_subscription_is_valid(\"payroll\".\"wage_type_recurrences\".\"organization_id\")",
+        "withCheck": "subscription.organization_subscription_is_valid(\"payroll\".\"wage_type_recurrences\".\"organization_id\")",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "templates",
+        "table": "wage_type_recurrences",
+        "name": "wage_type_recurrences_templates_select_policy",
+        "as": "PERMISSIVE",
+        "for": "SELECT",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "templates",
+        "table": "wage_type_recurrences",
+        "name": "wage_type_recurrences_templates_insert_policy",
+        "as": "PERMISSIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "false",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "templates",
+        "table": "wage_type_recurrences",
+        "name": "wage_type_recurrences_templates_update_policy",
+        "as": "PERMISSIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "false",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "templates",
+        "table": "wage_type_recurrences",
+        "name": "wage_type_recurrences_templates_delete_policy",
+        "as": "PERMISSIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "false",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "enums\u0000[\"payroll\",\"wage_recurrence\"]"
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"payroll\",\"wages\",\"recurrence\"]",
+      "set": {
+        "type": "wage_recurrence_v2"
+      }
+    }
+  ]
+}
