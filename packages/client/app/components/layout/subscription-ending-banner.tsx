@@ -4,7 +4,7 @@ import { Info } from "lucide-react";
 import { isNullish, nonNullish } from "@usenullish/nullish-common";
 import { SubscriptionStatus } from "@usenullish/nullish-schema/db";
 import { type Api, SUBSCRIPTION_DETAILS_PATH } from "@usenullish/nullish-schema/server";
-import { ENDING_BANNER_MS } from "~/context/constants/notifications.constants";
+import { ENDING_BANNER_MS } from "~/context/constants/subscriptions.constants";
 import { useOrganization } from "~/context/contexts/organization.context";
 import { useSubscription } from "~/context/contexts/subscription.context";
 import { useIsOrganizationAdmin } from "~/context/hooks/memberships.hooks";
