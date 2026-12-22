@@ -29,6 +29,10 @@ ALTER TABLE "templates"."wage_type_recurrences" ENABLE ROW LEVEL SECURITY;
 
 --> statement-breakpoint
 ALTER TABLE "payroll"."wages"
+DROP CONSTRAINT "wages_one_time_single_day";
+
+--> statement-breakpoint
+ALTER TABLE "payroll"."wages"
 ALTER COLUMN "recurrence"
 SET DATA TYPE "payroll"."wage_recurrence_v2" USING "recurrence"::text::"payroll"."wage_recurrence_v2";
 

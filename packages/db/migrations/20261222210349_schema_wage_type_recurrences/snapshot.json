@@ -2,8 +2,8 @@
   "type": "diff",
   "version": "10",
   "dialect": "postgres",
-  "id": "7fd9ea73-0be2-4635-a2c2-077417be3478",
-  "prevIds": ["a8cd58b5-8136-4109-a00d-3592c80e556e"],
+  "id": "b9e9eb70-b6bc-4c85-852b-61e550184c86",
+  "prevIds": ["6859d4c0-54be-458e-8ed6-8985ee1a8bf4"],
   "footprints": [
     {
       "statementType": "create_enum",
@@ -41,6 +41,23 @@
         "n|rel|templates.wage_type_recurrences_pkey"
       ],
       "reads": ["n|sch|templates", "n|enum|payroll.wage_recurrence_v2"]
+    },
+    {
+      "statementType": "drop_check",
+      "statementTarget": ["table", "payroll", "wages"],
+      "writes": [
+        "s|ck|payroll.wages.wages_one_time_single_day",
+        "n|ck|payroll.wages.wages_one_time_single_day",
+        "e|ck|payroll.wages.wages_one_time_single_day",
+        "n|con|payroll.wages.wages_one_time_single_day"
+      ],
+      "reads": [
+        "n|tbl|payroll.wages",
+        "n|sch|payroll",
+        "e|col|payroll.wages.recurrence",
+        "e|col|payroll.wages.end_on",
+        "e|col|payroll.wages.start_on"
+      ]
     },
     {
       "statementType": "alter_column",
@@ -798,6 +815,10 @@
     {
       "op": "drop",
       "key": "enums\u0000[\"payroll\",\"wage_recurrence\"]"
+    },
+    {
+      "op": "drop",
+      "key": "checks\u0000[\"payroll\",\"wages\",\"wages_one_time_single_day\"]"
     },
     {
       "op": "alter",
