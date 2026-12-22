@@ -8,7 +8,7 @@ import { organizationPolicies } from "../_policies";
 import { date } from "../_temporal";
 import { currencyValue } from "../_currency";
 import { currencyCodeReference } from "../core/currencies";
-import { wageTypeIdReference } from "./wage-types";
+import { WageTypeRecurrencesSchema, wageTypeIdReference } from "./wage-types";
 import { wageRecurrence } from "./recurrence";
 import { employmentIdCascadeReference } from "./employments";
 import { QUANTITY_DECIMALS } from "../../constants/invoices";
@@ -45,6 +45,11 @@ export const WagesSchema = PayrollSchema.table(
       tableName: "wages",
     }),
     pg.index("wages_employment_idx").on(table.employmentId),
+    pg.foreignKey({
+      name: "wages_wage_type_recurrence_fkey",
+      columns: [table.wageTypeId, table.recurrence],
+      foreignColumns: [WageTypeRecurrencesSchema.wageTypeId, WageTypeRecurrencesSchema.recurrence],
+    }),
     pg.check("wages_end_after_start", sql`${table.endOn} >= ${table.startOn}`),
     pg.check(
       "wages_one_time_single_day",
