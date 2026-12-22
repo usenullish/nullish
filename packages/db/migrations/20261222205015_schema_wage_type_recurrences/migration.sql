@@ -1,3 +1,6 @@
+CREATE TYPE "payroll"."wage_recurrence_v2" AS ENUM('monthly', 'yearly', 'one_time');
+
+--> statement-breakpoint
 CREATE TABLE "payroll"."wage_type_recurrences" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   "organization_id" uuid NOT NULL,
@@ -27,7 +30,7 @@ ALTER TABLE "templates"."wage_type_recurrences" ENABLE ROW LEVEL SECURITY;
 --> statement-breakpoint
 ALTER TABLE "payroll"."wages"
 ALTER COLUMN "recurrence"
-SET DATA TYPE "payroll"."wage_recurrence_v2" USING "recurrence"::wage_recurrence_v2;
+SET DATA TYPE "payroll"."wage_recurrence_v2" USING "recurrence"::text::"payroll"."wage_recurrence_v2";
 
 --> statement-breakpoint
 CREATE UNIQUE INDEX "wage_type_recurrences_wage_type_recurrence_uidx" ON "payroll"."wage_type_recurrences" ("wage_type_id", "recurrence");

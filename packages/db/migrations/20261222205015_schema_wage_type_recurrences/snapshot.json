@@ -2,9 +2,20 @@
   "type": "diff",
   "version": "10",
   "dialect": "postgres",
-  "id": "5133c5ca-852e-4461-bf9f-aaf493ac0e7a",
-  "prevIds": ["ec63cbdb-837b-40bd-8df9-c9deda2a3563"],
+  "id": "7fd9ea73-0be2-4635-a2c2-077417be3478",
+  "prevIds": ["a8cd58b5-8136-4109-a00d-3592c80e556e"],
   "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "payroll", "wage_recurrence_v2"],
+      "writes": [
+        "s|enum|payroll.wage_recurrence_v2",
+        "n|enum|payroll.wage_recurrence_v2",
+        "e|enum|payroll.wage_recurrence_v2",
+        "n|type|payroll.wage_recurrence_v2"
+      ],
+      "reads": ["n|sch|payroll"]
+    },
     {
       "statementType": "create_table",
       "statementTarget": ["table", "payroll", "wage_type_recurrences"],
@@ -44,7 +55,7 @@
         "n|col|payroll.wages.recurrence",
         "n|enum|payroll.wage_recurrence_v2"
       ],
-      "sqlHash": "bc361987128d0e13"
+      "sqlHash": "9b57d4eabc3a82f8"
     },
     {
       "statementType": "create_index",
@@ -309,6 +320,15 @@
         "name": "wage_type_recurrences",
         "isRlsEnabled": true,
         "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "name": "wage_recurrence_v2",
+        "values": ["monthly", "yearly", "one_time"],
+        "entityType": "enums"
       }
     },
     {
