@@ -14,6 +14,7 @@ import {
   WageRecurrenceField,
   WageTypeField,
   type WageTypeSummary,
+  recurrenceFromWageType,
 } from "~/components/payroll/employees/wages/wage-fields";
 import { useWageValues } from "~/components/payroll/employees/wages/_wage-values.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
@@ -39,10 +40,13 @@ export const WageEdit = ({
 
   const [startOn, setStartOn] = useState(toLocalDateString(wage.startOn));
 
+  const [wageType, setWageType] = useState(() =>
+    wageTypes.find(({ wageType: { id } }) => id === wage.wageTypeId),
+  );
   const [recurrence, setRecurrence] = useState(wage.recurrence);
 
   const newPeriod =
-    recurrence === WageRecurrence.RECURRING && startOn > toLocalDateString(wage.startOn);
+    recurrence === WageRecurrence.MONTHLY && startOn > toLocalDateString(wage.startOn);
 
   const editWithToastAction = useActionWithNotifyError({
     action: async (prevState, formData) => {
@@ -71,11 +75,23 @@ export const WageEdit = ({
       <FieldGroup>
         <h1 className="text-xs font-medium">{i18n.wages.text.edit_title}</h1>
 
-        <WageTypeField wage={wage} wageTypes={wageTypes} disabled={newPeriod} />
+        <WageTypeField
+          wage={wage}
+          wageTypes={wageTypes}
+          disabled={newPeriod}
+          onWageTypeChange={(wageType) => {
+            setWageType(wageType);
+            setRecurrence(recurrenceFromWageType(wageType));
+          }}
+        />
 
         <WageFields {...wageValues} />
 
-        <WageRecurrenceField recurrence={recurrence} onRecurrenceChange={setRecurrence} />
+        <WageRecurrenceField
+          wageType={wageType}
+          recurrence={recurrence}
+          onRecurrenceChange={setRecurrence}
+        />
 
         <WageDatesFields
           wage={wage}
