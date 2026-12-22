@@ -29,12 +29,15 @@ La data di nascita e il sesso contano: decidono da quando sono dovuti i contribu
 
 ## Salario
 
-Tutto quello che versi a qualcuno è nella sua scheda **Salario**. Ogni voce ha un **Genere di salario**, un **Importo** e viene pagata in uno di questi due modi:
+Tutto quello che versi a qualcuno è nella sua scheda **Salario**. Ogni voce ha un **Genere di salario**, un **Importo** e viene pagata in uno di questi tre modi:
 
-- **Regolarmente**: su ogni busta paga tra le sue date, ad es. il salario mensile o gli assegni per i figli.
+- **Ogni mese**: su ogni busta paga tra le sue date, ad es. il salario mensile o gli assegni per i figli.
+- **Ogni anno**: sulla busta paga del mese in cui inizia, per intero, ogni anno fino alla sua fine, ad es. la tredicesima a dicembre.
 - **Una volta**: sulla busta paga di quel mese, per intero, ad es. un bonus.
 
-Per chi è pagato a ore, aggiungi una voce ogni mese: il genere **Salario orario**, la tariffa oraria come **Importo**, le ore con **Aggiungi una quantità**, pagata **Una volta**.
+Il genere di salario decide quali puoi scegliere: il salario mensile, per esempio, si paga solo ogni mese. Anche un salario per un solo mese si paga ogni mese, dal primo all'ultimo giorno di quel mese.
+
+Per chi è pagato a ore, aggiungi una voce ogni mese: il genere **Salario orario**, la tariffa oraria come **Importo**, le ore con **Aggiungi una quantità**, pagata **Una volta**. Le stesse ore ogni mese? Pagala invece **Ogni mese**.
 
 ### Aumentare il salario
 
@@ -42,20 +45,19 @@ Modifica il salario, inserisci il nuovo importo e metti in **Dal** il giorno in 
 
 ### Tredicesima
 
-nullish non la aggiunge da solo. Usa il genere **13a mensilità** in uno di questi due modi:
+Aggiungi una sola volta il genere **13a mensilità**, pagata **Ogni anno** da dicembre, con l'importo intero. Torna su ogni busta paga di dicembre.
 
-- **Una volta**, a dicembre, con l'importo intero. Per chi non c'era tutto l'anno, inserisci la sua quota.
-- **Regolarmente**, con un dodicesimo ogni mese.
+Per chi non c'era tutto l'anno, inserisci invece la sua quota **Una volta**. Quando se ne va qualcuno con una tredicesima annuale, metti prima il suo **Al** alla fine dell'ultimo dicembre in cui è stata pagata, ad es. 31.12.2026. Poi aggiungi la sua quota **Una volta** sulla sua ultima busta paga.
 
-Per i salari a ore, usa **13a mensilità salario orario**.
+La **14a mensilità** funziona allo stesso modo. Per i salari a ore, usa **13a mensilità salario orario**.
 
 ### Assegni per i figli
 
-Quando la tua cassa per gli assegni familiari li ha approvati, aggiungi il genere **Assegni per i figli** o **Assegni di formazione**, pagato **Regolarmente**. Si versano con il salario, senza contributi sociali.
+Quando la tua cassa per gli assegni familiari li ha approvati, aggiungi il genere **Assegni per i figli** o **Assegni di formazione**, pagato **Ogni mese**. Si versano con il salario, senza contributi sociali.
 
 ### Imposta alla fonte
 
-nullish non calcola (ancora) l'imposta alla fonte. Cerca l'importo nella tariffa del cantone, poi aggiungilo al salario con il genere **Imposta alla fonte** prima di generare le buste paga. Viene dedotto dal salario. Se cambia di mese in mese, aggiungilo ogni mese, pagato **Una volta**.
+nullish non calcola (ancora) l'imposta alla fonte. Cerca l'importo nella tariffa del cantone, poi aggiungilo al salario con il genere **Imposta alla fonte** prima di generare le buste paga. Viene dedotto dal salario. Se cambia, modificalo e metti in **Dal** il mese del cambiamento, come per un aumento.
 
 In altre parole, invece di un'aliquota per l'imposta alla fonte, inserisci un importo fisso.
 
