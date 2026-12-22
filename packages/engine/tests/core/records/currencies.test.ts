@@ -55,38 +55,4 @@ describe("currencies", () => {
       expect(result).toEqual({ status: "success", result: undefined });
     });
   });
-
-  describe("insert", () => {
-    test("returns an error Result when inserting without a code", async () => {
-      const result = await store.insert({ values: { decimals: 2 } });
-
-      expect(result.status).toBe("error");
-    });
-  });
-
-  describe("update", () => {
-    test("always returns an error Result", async () => {
-      const result = await store.update({ values: {}, pKey: "CHF" });
-
-      if (result.status === "success") {
-        expect(true).toBeFalse();
-        return;
-      }
-
-      expect(result.err).toBeInstanceOf(Error);
-    });
-  });
-
-  describe("delete", () => {
-    test("always returns an error Result", async () => {
-      const result = await store.delete({ pKey: "CHF" });
-
-      if (result.status === "success") {
-        expect(true).toBeFalse();
-        return;
-      }
-
-      expect(result.err).toBeInstanceOf(Error);
-    });
-  });
 });

@@ -62,7 +62,10 @@ export class CurrenciesHandlers extends Resource {
         });
       }
 
-      const store: DbCollectionStore<SelectCurrencies, unknown, string> = DbCurrencies.create({
+      const store: Pick<
+        DbCollectionStore<SelectCurrencies, never, string>,
+        "list"
+      > = DbCurrencies.create({
         db: connection,
         userId: caller.userId,
       });
