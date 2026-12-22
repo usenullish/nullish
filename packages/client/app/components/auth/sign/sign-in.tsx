@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader } from "~/ui/components/
 import { EnvironmentTag } from "~/components/core/environment-tag";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "~/ui/components/field";
 import { Input } from "~/ui/components/input";
+import { useDesktopAutoFocus } from "~/ui/hooks/use-auto-focus";
 import { CenteredLayout } from "~/components/layout/centered-layout";
 import { EMAIL_PLACEHOLDER } from "~/components/core/communication-fields";
 import { useI18n } from "~/kit/i18n/i18n.context";
@@ -24,6 +25,7 @@ export const SignIn = () => {
   const authErrorMessage = useAuthErrorMessage();
   const emailId = useId();
   const passwordId = useId();
+  const emailRef = useDesktopAutoFocus<HTMLInputElement>();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -87,6 +89,7 @@ export const SignIn = () => {
               <Field>
                 <FieldLabel htmlFor={emailId}>{i18n.core.label.email}</FieldLabel>
                 <Input
+                  ref={emailRef}
                   id={emailId}
                   type="email"
                   autoComplete="email"
