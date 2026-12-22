@@ -302,6 +302,7 @@
       "back_to_organizations": "Back to my organizations",
       "see_plans": "See the plans",
       "choose_plan": "Pick a plan",
+      "renew": "Renew it",
       "export": "Export my data",
       "download": "Download"
     },
@@ -343,6 +344,8 @@
       "grace": "The last payment failed. This organization will be locked on {date}.",
       "trial": "The trial ends {when}.",
       "trial_keep_going": " to keep going.",
+      "ending": "The subscription ends {when}.",
+      "ending_keep_going": " to keep going.",
       "export_description": "Download a copy of the data of {name}: accounts, journal, clients, invoices and bank movements.",
       "export_ready": "Your export is ready",
       "export_failed": "The export failed",

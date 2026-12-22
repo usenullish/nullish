@@ -46,7 +46,8 @@ const updateSubscription = async ({
   subscription,
 }: {
   organizationId: OrganizationId;
-  subscription: Pick<Subscription, "status" | "periodEnd">;
+  subscription: Pick<Subscription, "status" | "periodEnd"> &
+    Partial<Pick<Subscription, "cancelAt">>;
 }): Promise<void> => {
   const subscriptions = DbSchema.Subscription.Subscriptions.SubscriptionsSchema;
 
@@ -54,6 +55,18 @@ const updateSubscription = async ({
     .update(subscriptions)
     .set(subscription)
     .where(eq(subscriptions.organizationId, organizationId));
+};
+
+const markDeleted = async ({
+  organizationId,
+  deletedAt,
+}: {
+  organizationId: OrganizationId;
+  deletedAt: Date;
+}): Promise<void> => {
+  const organizations = DbSchema.Core.Organizations.OrganizationsSchema;
+
+  await db.update(organizations).set({ deletedAt }).where(eq(organizations.id, organizationId));
 };
 
 const addExpiredTrialRecords = async ({
@@ -147,6 +160,7 @@ try {
 
   const DAY_MS = 24 * 60 * 60 * 1000;
   const yesterday = new Date(Date.now() - DAY_MS);
+  const inSevenDays = new Date(Date.now() + 7 * DAY_MS);
 
   const expiredTrialId = await openOrganization({
     userId,
@@ -168,6 +182,48 @@ try {
   await updateSubscription({
     organizationId: pastDueId,
     subscription: { status: SubscriptionStatus.PAST_DUE, periodEnd: yesterday },
+  });
+
+  const deletedId = await openOrganization({
+    userId,
+    ...PAYMENTS_SEED.organizations.deleted,
+  });
+
+  await updateSubscription({
+    organizationId: deletedId,
+    subscription: { status: SubscriptionStatus.PAST_DUE, periodEnd: yesterday },
+  });
+
+  await markDeleted({ organizationId: deletedId, deletedAt: inSevenDays });
+
+  const endingSoonId = await openOrganization({
+    userId,
+    ...PAYMENTS_SEED.organizations.endingSoon,
+  });
+
+  await updateSubscription({
+    organizationId: endingSoonId,
+    subscription: {
+      status: SubscriptionStatus.ACTIVE,
+      periodEnd: inSevenDays,
+      cancelAt: inSevenDays,
+    },
+  });
+
+  const endingLaterId = await openOrganization({
+    userId,
+    ...PAYMENTS_SEED.organizations.endingLater,
+  });
+
+  const inThirtyDays = new Date(Date.now() + 30 * DAY_MS);
+
+  await updateSubscription({
+    organizationId: endingLaterId,
+    subscription: {
+      status: SubscriptionStatus.ACTIVE,
+      periodEnd: inThirtyDays,
+      cancelAt: inThirtyDays,
+    },
   });
 
   const membersLimitId = await openOrganization({

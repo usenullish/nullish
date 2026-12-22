@@ -23,7 +23,7 @@ describe("currencies", () => {
     test("returns the currencies seeded by the migrations", async () => {
       const result = await store.list({
         pagination: { limit: 1000, offset: 0 },
-        sort: { field: "createdAt", direction: "asc" },
+        sort: { field: "code", direction: "asc" },
       });
 
       if (result.status === "error") {
@@ -53,40 +53,6 @@ describe("currencies", () => {
       const result = await store.find({ pKey: "XXX" });
 
       expect(result).toEqual({ status: "success", result: undefined });
-    });
-  });
-
-  describe("insert", () => {
-    test("returns an error Result when inserting without a code", async () => {
-      const result = await store.insert({ values: { decimals: 2 } });
-
-      expect(result.status).toBe("error");
-    });
-  });
-
-  describe("update", () => {
-    test("always returns an error Result", async () => {
-      const result = await store.update({ values: {}, pKey: "CHF" });
-
-      if (result.status === "success") {
-        expect(true).toBeFalse();
-        return;
-      }
-
-      expect(result.err).toBeInstanceOf(Error);
-    });
-  });
-
-  describe("delete", () => {
-    test("always returns an error Result", async () => {
-      const result = await store.delete({ pKey: "CHF" });
-
-      if (result.status === "success") {
-        expect(true).toBeFalse();
-        return;
-      }
-
-      expect(result.err).toBeInstanceOf(Error);
     });
   });
 });

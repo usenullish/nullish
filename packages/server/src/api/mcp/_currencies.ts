@@ -1,10 +1,6 @@
 import { DbCurrencies } from "@usenullish/nullish-engine/core";
 import type { DbCollectionStore } from "@usenullish/nullish-engine";
-import {
-  ApiSchema,
-  CommonSchema,
-  encodeAuditFieldsResponse,
-} from "@usenullish/nullish-schema/server";
+import { ApiSchema, CommonSchema } from "@usenullish/nullish-schema/server";
 import type { Records } from "@usenullish/nullish-schema/records";
 import * as z from "zod";
 import { toJsonSchema } from "../types/json-response";
@@ -37,16 +33,14 @@ export class McpToolsCurrencies extends McpTools {
       }),
       outputSchema: toJsonSchema(ApiSchema.Currencies.GetCurrenciesResponseSchema),
       fn: async ({ query }) => {
-        const store: DbCollectionStore<SelectCurrencies, unknown, string> = DbCurrencies.create(
-          this._args,
-        );
+        const store: Pick<
+          DbCollectionStore<SelectCurrencies, never, string>,
+          "list"
+        > = DbCurrencies.create(this._args);
 
         const result = await store.list(query);
 
-        return this.mapResult(result, ({ data: currencies, pagination }) => ({
-          data: currencies.map(encodeAuditFieldsResponse),
-          pagination,
-        }));
+        return this.mapResult(result, ({ data, pagination }) => ({ data, pagination }));
       },
     });
   }

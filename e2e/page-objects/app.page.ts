@@ -34,6 +34,10 @@ export abstract class AppPage {
     await this.#page.goto("/");
   }
 
+  async gotoOrganizations(): Promise<void> {
+    await this.#page.goto("/orgs");
+  }
+
   async open(testId: TestId): Promise<void> {
     await this.click(testId);
   }

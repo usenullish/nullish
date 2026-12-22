@@ -1,10 +1,5 @@
 import { Resource, type ResourceArgs, ResourceProvider } from "./_factories/resource";
-import {
-  ApiSchema,
-  CommonSchema,
-  ErrorCode,
-  encodeAuditFieldsResponse,
-} from "@usenullish/nullish-schema/server";
+import { ApiSchema, CommonSchema, ErrorCode } from "@usenullish/nullish-schema/server";
 import { DbCurrencies } from "@usenullish/nullish-engine/core";
 import type { DbCollectionStore } from "@usenullish/nullish-engine";
 import type { Records } from "@usenullish/nullish-schema/records";
@@ -62,7 +57,10 @@ export class CurrenciesHandlers extends Resource {
         });
       }
 
-      const store: DbCollectionStore<SelectCurrencies, unknown, string> = DbCurrencies.create({
+      const store: Pick<
+        DbCollectionStore<SelectCurrencies, never, string>,
+        "list"
+      > = DbCurrencies.create({
         db: connection,
         userId: caller.userId,
       });
@@ -91,7 +89,7 @@ export class CurrenciesHandlers extends Resource {
 
       const build = (): Response200<ListRoute> => {
         return {
-          data: result.result.data.map(encodeAuditFieldsResponse),
+          data: result.result.data,
           pagination: result.result.pagination,
         };
       };

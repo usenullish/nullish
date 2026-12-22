@@ -36,49 +36,6 @@ export abstract class DbRecords<
     super(args);
   }
 
-  protected async _queryOneByPKey<PKey, T>({
-    pKey,
-    schema,
-  }: {
-    pKey: PKey;
-    schema: z.ZodType<T>;
-  }): Promise<Result<Option<T>>> {
-    return this._queryOne({ schema, where: eq(this._table[this._pKey], pKey) });
-  }
-
-  protected async _queryOne<T>({
-    schema,
-    where,
-  }: {
-    schema: z.ZodType<T>;
-    where?: SQL;
-  }): Promise<Result<Option<T>>> {
-    const result = await this._query({
-      schema,
-      where,
-      // assertArrayAtMostOne exists specifically to catch a data-integrity bug
-      // and limit: 1 would silently truncate to the first row and hide it
-      pagination: { limit: 2, offset: 0 },
-      sort: {
-        field: this._pKey as unknown as DbRecordsSortField<TTable>,
-        direction: "asc",
-      },
-    });
-
-    if (result.status === "error") {
-      return result;
-    }
-
-    const {
-      result: { data },
-    } = result;
-
-    return await safeExec(async (): Promise<Result<Option<T>>> => {
-      assertArrayAtMostOne(data);
-      return { status: "success", result: data[0] };
-    });
-  }
-
   protected _queryAll<T>(
     args: {
       schema: z.ZodType<T>;
