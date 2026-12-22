@@ -1,0 +1,22 @@
+{
+  "name": "@usenullish/nullish-events",
+  "private": true,
+  "type": "module",
+  "module": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "check": "tsc"
+  },
+  "dependencies": {
+    "@usenullish/nullish-common": "workspace:*",
+    "@usenullish/nullish-db": "workspace:*",
+    "@usenullish/nullish-engine": "workspace:*",
+    "@usenullish/nullish-migration": "workspace:*",
+    "@usenullish/nullish-queries": "workspace:*",
+    "@usenullish/nullish-schema": "workspace:*",
+    "zod": "^4.6"
+  }
+}
