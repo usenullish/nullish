@@ -350,9 +350,9 @@ export class DraftPayslipsWorker extends DbUserContext {
       wageTypeId,
       quantity,
       unitPrice:
-        recurrence === WageRecurrence.ONE_TIME
-          ? unitPrice
-          : unitPriceProRata({ unitPrice, days: countThirtyDays(days), batchDays }),
+        recurrence === WageRecurrence.MONTHLY
+          ? unitPriceProRata({ unitPrice, days: countThirtyDays(days), batchDays })
+          : unitPrice,
     };
   }
 

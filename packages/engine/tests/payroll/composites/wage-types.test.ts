@@ -16,6 +16,7 @@ import {
   AccountType,
   DbSchema,
   SalaryCertificateBox,
+  WageRecurrence,
   WageTypeContribution,
   WageTypeKind,
 } from "@usenullish/nullish-schema/db";
@@ -176,6 +177,7 @@ describe("payroll/composites/wage-types", () => {
             WageTypeContribution.SOCIAL_SECURITY,
             WageTypeContribution.ACCIDENT_INSURANCE,
           ],
+          recurrences: [WageRecurrence.MONTHLY],
         },
       });
 
@@ -205,6 +207,7 @@ describe("payroll/composites/wage-types", () => {
           kind: WageTypeKind.DEDUCTION,
           accountId,
           contributions: [],
+          recurrences: [WageRecurrence.MONTHLY],
         },
       });
 
@@ -236,6 +239,7 @@ describe("payroll/composites/wage-types", () => {
             kind: WageTypeKind.EARNING,
             accountId,
             contributions: [WageTypeContribution.SOCIAL_SECURITY],
+            recurrences: [WageRecurrence.MONTHLY],
           },
         });
 
@@ -249,6 +253,7 @@ describe("payroll/composites/wage-types", () => {
             kind: WageTypeKind.EARNING,
             accountId: otherAccountId,
             contributions: [WageTypeContribution.SOCIAL_SECURITY],
+            recurrences: [WageRecurrence.MONTHLY],
           },
         });
 
@@ -272,6 +277,7 @@ describe("payroll/composites/wage-types", () => {
             kind: WageTypeKind.EARNING,
             accountId,
             contributions: [],
+            recurrences: [WageRecurrence.MONTHLY],
           },
         });
 

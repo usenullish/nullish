@@ -12,6 +12,7 @@ import {
   PayslipContributionPayer,
   PayslipStatus,
   StatutoryContribution,
+  WageRecurrence,
   WageTypeKind,
 } from "@usenullish/nullish-schema/db";
 import {
@@ -156,7 +157,10 @@ describe("payslips helpers", () => {
         organizationId,
         employmentId,
         wageTypeId: deductionId,
+        startOn: new Date("2026-03-15"),
+        endOn: new Date("2026-03-15"),
         unitPrice: 20_000n,
+        recurrence: WageRecurrence.ONE_TIME,
       });
       await draft();
 

@@ -19,4 +19,5 @@ export const readWageTypeFormFields = ({ formData }: { formData: FormData }) => 
   inGrossSalary: formData.get("inGrossSalary") === "true",
   salaryCertificateBox: formData.get("salaryCertificateBox"),
   contributions: formData.getAll("contributions"),
+  recurrences: formData.getAll("recurrences"),
 });

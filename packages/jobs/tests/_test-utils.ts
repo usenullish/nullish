@@ -448,7 +448,7 @@ export const createWage = async ({
   quantity = 1,
   unitPrice = 600_000n,
   currency = "CHF",
-  recurrence = WageRecurrence.RECURRING,
+  recurrence = WageRecurrence.MONTHLY,
 }: {
   db: TestDb;
   organizationId: string;

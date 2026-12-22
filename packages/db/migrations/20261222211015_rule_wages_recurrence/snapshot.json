@@ -1,0 +1,75 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "5e38c314-c9ac-4e7b-83de-1495376ebeff",
+  "prevIds": ["011c3aba-fef3-4b7f-a77a-019498704c1f"],
+  "footprints": [
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "payroll", "wages"],
+      "writes": [
+        "s|fk|payroll.wages.wages_wage_type_recurrence_fkey",
+        "n|fk|payroll.wages.wages_wage_type_recurrence_fkey",
+        "e|fk|payroll.wages.wages_wage_type_recurrence_fkey",
+        "n|con|payroll.wages.wages_wage_type_recurrence_fkey"
+      ],
+      "reads": [
+        "n|tbl|payroll.wages",
+        "n|sch|payroll",
+        "n|tbl|payroll.wage_type_recurrences",
+        "n|sch|payroll",
+        "n|col|payroll.wages.wage_type_id",
+        "n|col|payroll.wages.recurrence",
+        "n|col|payroll.wage_type_recurrences.wage_type_id",
+        "n|col|payroll.wage_type_recurrences.recurrence",
+        "e|uniqueness|payroll.wage_type_recurrences.recurrence.wage_type_id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": ["table", "payroll", "wages"],
+      "writes": [
+        "s|ck|payroll.wages.wages_one_time_single_day",
+        "n|ck|payroll.wages.wages_one_time_single_day",
+        "e|ck|payroll.wages.wages_one_time_single_day",
+        "n|con|payroll.wages.wages_one_time_single_day"
+      ],
+      "reads": [
+        "n|tbl|payroll.wages",
+        "n|sch|payroll",
+        "n|col|payroll.wages.recurrence",
+        "n|col|payroll.wages.end_on",
+        "n|col|payroll.wages.start_on"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "wages",
+        "name": "wages_wage_type_recurrence_fkey",
+        "nameExplicit": true,
+        "columns": ["wage_type_id", "recurrence"],
+        "schemaTo": "payroll",
+        "tableTo": "wage_type_recurrences",
+        "columnsTo": ["wage_type_id", "recurrence"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "wages",
+        "name": "wages_one_time_single_day",
+        "value": "\"recurrence\" != 'one_time' OR (\"end_on\" IS NOT NULL AND \"end_on\" = \"start_on\")",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

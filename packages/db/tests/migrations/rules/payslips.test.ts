@@ -1334,7 +1334,7 @@ describe("payslips", () => {
           quantity: 1,
           unitPrice: 700000n,
           currency: "EUR",
-          recurrence: WageRecurrence.RECURRING,
+          recurrence: WageRecurrence.MONTHLY,
         })
         .catch((e: unknown) => e);
 

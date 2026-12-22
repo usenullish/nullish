@@ -109,7 +109,7 @@ describe("payroll/records/wages", () => {
     quantity: 1,
     unitPrice: 600000n,
     currency: "CHF",
-    recurrence: WageRecurrence.RECURRING,
+    recurrence: WageRecurrence.MONTHLY,
   };
 
   const raise = {
@@ -217,7 +217,7 @@ describe("payroll/records/wages", () => {
         const result = await collection().insert({
           values: {
             ...salary,
-            wageTypeId: monthlySalaryId,
+            wageTypeId: await wageTypeIdOf({ organizationId: orgId, code: "1210" }),
             startOn: new Date("2025-12-20"),
             endOn: new Date("2025-12-20"),
             recurrence: WageRecurrence.ONE_TIME,

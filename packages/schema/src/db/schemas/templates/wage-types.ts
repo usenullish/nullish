@@ -5,6 +5,7 @@ import { sql } from "drizzle-orm";
 import { primaryKey } from "../_common";
 import { readonlyPolicies } from "../_policies";
 import { wageTypeContribution, wageTypeFields } from "../payroll/wage-types";
+import { wageRecurrence } from "../payroll/recurrence";
 import { systemWageTypePurpose } from "../payroll/wage-types-system";
 import { LedgerAccountsTemplatesSchema } from "./ledger-accounts";
 
@@ -70,5 +71,21 @@ export const WageTypeContributionsTemplatesSchema = TemplatesSchema.table(
       .uniqueIndex("wage_type_contributions_templates_wage_type_contribution_uidx")
       .on(table.wageTypeId, table.contribution),
     ...readonlyPolicies({ tableName: "wage_type_contributions_templates" }),
+  ],
+);
+
+export const WageTypeRecurrencesTemplatesSchema = TemplatesSchema.table(
+  "wage_type_recurrences",
+  {
+    id: primaryKey(),
+    wageTypeId: wageTypeTemplateIdReference(),
+    recurrence: wageRecurrence().notNull(),
+    ...auditFields(),
+  },
+  (table) => [
+    pg
+      .uniqueIndex("wage_type_recurrences_templates_wage_type_recurrence_uidx")
+      .on(table.wageTypeId, table.recurrence),
+    ...readonlyPolicies({ tableName: "wage_type_recurrences_templates" }),
   ],
 );

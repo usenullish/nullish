@@ -39,7 +39,7 @@ export const buildUseWageEditAction = ({
 
     // TODO: extract date comparison
     const result =
-      recurrence === WageRecurrence.RECURRING && newStartOn.getTime() > startOn.getTime()
+      recurrence === WageRecurrence.MONTHLY && newStartOn.getTime() > startOn.getTime()
         ? await service.change({
             id,
             values: FormChangeWageSchema.parse({

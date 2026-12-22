@@ -10,6 +10,7 @@ import {
   WageTypeContribution,
   WageTypeKind,
 } from "../../constants/wage-types";
+import { wageRecurrence } from "./recurrence";
 
 export const wageTypeKind = PayrollSchema.enum("wage_type_kind", WageTypeKind);
 
@@ -88,6 +89,30 @@ export const WageTypeContributionsSchema = PayrollSchema.table(
     ...organizationPolicies({
       organizationId: table.organizationId,
       tableName: "wage_type_contributions",
+    }),
+  ],
+);
+
+/**
+ * How the wages of a wage type can be paid, e.g. the monthly salary every month, the 13th month
+ * salary every year or one time.
+ */
+export const WageTypeRecurrencesSchema = PayrollSchema.table(
+  "wage_type_recurrences",
+  {
+    id: primaryKey(),
+    organizationId: organizationIdReference(),
+    wageTypeId: wageTypeIdCascadeReference(),
+    recurrence: wageRecurrence().notNull(),
+    ...auditFields(),
+  },
+  (table) => [
+    pg
+      .uniqueIndex("wage_type_recurrences_wage_type_recurrence_uidx")
+      .on(table.wageTypeId, table.recurrence),
+    ...organizationPolicies({
+      organizationId: table.organizationId,
+      tableName: "wage_type_recurrences",
     }),
   ],
 );

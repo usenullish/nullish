@@ -1461,6 +1461,7 @@
       "gross_salary": "Salaire brut",
       "certificate_box": "Certificat de salaire",
       "contributions": "Soumis à",
+      "recurrences": "Versé",
       "select_kind": "Choisir un type",
       "in_gross_salary": "Inclus dans le salaire brut",
       "no_certificate_box": "Aucune"
@@ -1744,7 +1745,10 @@
       "paid_every_month": "Le montant versé chaque mois est de {total}.",
       "paid_once_on": "Une fois, le {date}",
       "paid_from": "Dès le {date}",
-      "paid_between": "Du {startOn} au {endOn}"
+      "paid_between": "Du {startOn} au {endOn}",
+      "paid_every_year": "Le montant versé chaque année est de {total}.",
+      "paid_yearly_from": "Chaque année, dès le {date}",
+      "paid_yearly_between": "Chaque année, du {startOn} au {endOn}"
     },
     "action": {
       "add": "Ajouter un salaire",
@@ -1764,7 +1768,8 @@
       "year": "Année"
     },
     "recurrence": {
-      "recurring": "Régulièrement",
+      "monthly": "Chaque mois",
+      "yearly": "Chaque année",
       "one_time": "Une fois"
     },
     "toast": {

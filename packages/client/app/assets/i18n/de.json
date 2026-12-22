@@ -1461,6 +1461,7 @@
       "gross_salary": "Bruttolohn",
       "certificate_box": "Lohnausweis",
       "contributions": "Pflichtig für",
+      "recurrences": "Ausbezahlt",
       "select_kind": "Art auswählen",
       "in_gross_salary": "Zählt zum Bruttolohn",
       "no_certificate_box": "Keine"
@@ -1744,7 +1745,10 @@
       "paid_every_month": "Der monatlich ausbezahlte Betrag ist {total}.",
       "paid_once_on": "Einmalig, am {date}",
       "paid_from": "Ab {date}",
-      "paid_between": "{startOn} bis {endOn}"
+      "paid_between": "{startOn} bis {endOn}",
+      "paid_every_year": "Der jährlich ausbezahlte Betrag ist {total}.",
+      "paid_yearly_from": "Jedes Jahr, ab {date}",
+      "paid_yearly_between": "Jedes Jahr, {startOn} bis {endOn}"
     },
     "action": {
       "add": "Lohn hinzufügen",
@@ -1764,7 +1768,8 @@
       "year": "Jahr"
     },
     "recurrence": {
-      "recurring": "Regelmässig",
+      "monthly": "Jeden Monat",
+      "yearly": "Jedes Jahr",
       "one_time": "Einmalig"
     },
     "toast": {

@@ -6,7 +6,7 @@ import {
   type Option,
   toLocalDateString,
 } from "@usenullish/nullish-common";
-import { SalaryCertificateBox, WageRecurrence } from "@usenullish/nullish-schema/db";
+import { WageRecurrence } from "@usenullish/nullish-schema/db";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { Button } from "~/ui/components/button";
 import { Field, FieldGroup, FieldLabel } from "~/ui/components/field";
@@ -37,12 +37,11 @@ export type WageTypeSummary = Api["WageTypeSummaries"]["Client"]["WageTypeSummar
 
 const DEFAULT_WAGE_TYPE_CODE = "1000";
 
-export const recurrenceFromWageType = (
-  wageType: Option<WageTypeSummary["wageType"]>,
-): WageRecurrence =>
-  wageType?.salaryCertificateBox === SalaryCertificateBox.BOX_3
-    ? WageRecurrence.ONE_TIME
-    : WageRecurrence.RECURRING;
+export const findDefaultWageTypeSummary = (wageTypes: WageTypeSummary[]) =>
+  wageTypes.find(({ wageType: { code } }) => code === DEFAULT_WAGE_TYPE_CODE);
+
+export const recurrenceFromWageType = (wageType: Option<WageTypeSummary>): WageRecurrence =>
+  wageType?.recurrences[0] ?? WageRecurrence.MONTHLY;
 
 export const WageTypeField = ({
   wage,
@@ -53,7 +52,7 @@ export const WageTypeField = ({
   wage?: Pick<Wage, "wageTypeId">;
   wageTypes: WageTypeSummary[];
   disabled?: boolean;
-  onWageTypeChange?: (wageType: Option<WageTypeSummary["wageType"]>) => void;
+  onWageTypeChange?: (wageType: Option<WageTypeSummary>) => void;
 }) => {
   const { i18n } = useI18n();
   const id = useId();
@@ -69,31 +68,34 @@ export const WageTypeField = ({
         wageTypes={wageTypes}
         disabled={disabled}
         onWageTypeIdChange={(wageTypeId) =>
-          onWageTypeChange?.(wageTypes.find(({ wageType: { id } }) => id === wageTypeId)?.wageType)
+          onWageTypeChange?.(wageTypes.find(({ wageType: { id } }) => id === wageTypeId))
         }
-        defaultWageTypeId={
-          wage?.wageTypeId ??
-          wageTypes.find(({ wageType: { code } }) => code === DEFAULT_WAGE_TYPE_CODE)?.wageType.id
-        }
+        defaultWageTypeId={wage?.wageTypeId ?? findDefaultWageTypeSummary(wageTypes)?.wageType.id}
       />
     </Field>
   );
 };
 
 export const WageRecurrenceField = ({
+  wageType,
   recurrence,
   onRecurrenceChange,
 }: {
+  wageType: Option<WageTypeSummary>;
   recurrence: WageRecurrence;
   onRecurrenceChange: (recurrence: WageRecurrence) => void;
 }) => {
   const { i18n } = useI18n();
   const id = useId();
 
-  const recurrences = Object.values(WageRecurrence).map((value) => ({
+  const recurrences = (wageType?.recurrences ?? []).map((value) => ({
     value,
     label: i18n.wages.recurrence[value],
   }));
+
+  if (recurrences.length <= 1) {
+    return <input type="hidden" name="recurrence" value={recurrence} />;
+  }
 
   return (
     <Field>
@@ -159,7 +161,7 @@ export const WageDatesFields = ({
         />
       </Field>
 
-      {recurrence === WageRecurrence.RECURRING && (
+      {recurrence !== WageRecurrence.ONE_TIME && (
         <Field>
           <FieldLabel htmlFor={fieldId("endOn")}>{i18n.wages.label.end_on}</FieldLabel>
           <Input
@@ -297,9 +299,11 @@ export const WagePaid = ({
   return (
     <p key={recurrence} className="text-xs animate-in duration-300 fade-in slide-in-from-top-1">
       {replacePlaceholders(
-        recurrence === WageRecurrence.ONE_TIME
-          ? i18n.wages.text.paid_once
-          : i18n.wages.text.paid_every_month,
+        {
+          [WageRecurrence.MONTHLY]: i18n.wages.text.paid_every_month,
+          [WageRecurrence.YEARLY]: i18n.wages.text.paid_every_year,
+          [WageRecurrence.ONE_TIME]: i18n.wages.text.paid_once,
+        }[recurrence],
         { "{total}": total },
       )}
     </p>

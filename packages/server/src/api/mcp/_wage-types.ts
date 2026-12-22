@@ -39,7 +39,7 @@ export class McpToolsWageTypes extends McpTools {
       title: "get_wage_type",
       annotations: READ_ONLY_TOOL,
       description:
-        "Returns a wage type of the organization by its ID, with the contributions it is subject to.",
+        "Returns a wage type of the organization by its ID, with the contributions it is subject to and the recurrences its wages can be paid with.",
       inputSchema: z.strictObject({
         id: ApiSchema.WageTypes.GetWageTypesRequestSchema.shape.id,
       }),
@@ -59,7 +59,7 @@ export class McpToolsWageTypes extends McpTools {
       title: "create_wage_type",
       annotations: WRITE_TOOL,
       description:
-        "Creates a wage type of the organization: a part of the salary, earned or deducted, booked on a leaf account of the organization. Its code must be unique in the organization. The contributions list the insurances its amounts count for (AHV/ALV, UVG, KTG).",
+        "Creates a wage type of the organization: a part of the salary, earned or deducted, booked on a leaf account of the organization. Its code must be unique in the organization. The contributions list the insurances its amounts count for (AHV/ALV, UVG, KTG). The recurrences, at least one, list how its wages can be paid: monthly, yearly or one_time.",
       inputSchema: z.strictObject({
         organizationId: ApiSchema.Organizations.OrganizationSchema.shape.id,
         values: ApiSchema.WageTypes.CreateWageTypeRequestSchema,
@@ -83,7 +83,7 @@ export class McpToolsWageTypes extends McpTools {
       title: "update_wage_type",
       annotations: UPDATE_TOOL,
       description:
-        "Updates a wage type of the organization. When contributions are provided, they replace the current ones; otherwise the current ones are kept. The current version must be provided for optimistic locking.",
+        "Updates a wage type of the organization. When contributions or recurrences are provided, they replace the current ones; otherwise the current ones are kept. The current version must be provided for optimistic locking.",
       inputSchema: z.strictObject({
         id: ApiSchema.WageTypes.GetWageTypesRequestSchema.shape.id,
         values: ApiSchema.WageTypes.UpdateWageTypeRequestSchema,
@@ -104,7 +104,7 @@ export class McpToolsWageTypes extends McpTools {
       title: "delete_wage_type",
       annotations: DELETE_TOOL,
       description:
-        "Deletes a wage type of the organization with its contributions. The wage types the payroll books its contributions on cannot be deleted.",
+        "Deletes a wage type of the organization with its contributions and recurrences. The wage types the payroll books its contributions on cannot be deleted.",
       inputSchema: z.strictObject({
         id: ApiSchema.WageTypes.GetWageTypesRequestSchema.shape.id,
       }),

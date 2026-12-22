@@ -27,6 +27,7 @@ export const listWageTypeSummaries = async ({
 } & Required<SelectManyFilterArgs>): Promise<WageTypeSummary[]> => {
   const wageTypes = DbSchema.Payroll.WageTypes.WageTypesSchema;
   const wageTypeContributions = DbSchema.Payroll.WageTypes.WageTypeContributionsSchema;
+  const wageTypeRecurrences = DbSchema.Payroll.WageTypes.WageTypeRecurrencesSchema;
   const systemWageTypes = DbSchema.Payroll.SystemWageTypes.SystemWageTypesSchema;
 
   const rows = await tx
@@ -64,12 +65,25 @@ export const listWageTypeSummaries = async ({
       })
     : [];
 
+  const recurrences = isArrayAtLeastOne(wageTypeIds)
+    ? await selectMany({
+        tx,
+        table: wageTypeRecurrences,
+        schema: RecordsSchema.Payroll.WageTypesSchema.SelectWageTypeRecurrencesSchema,
+        where: inArray(wageTypeRecurrences.wageTypeId, wageTypeIds),
+        orderBy: [asc(wageTypeRecurrences.recurrence)],
+      })
+    : [];
+
   return rows.map((row) =>
     CompositesSchema.WageTypeSummariesSchema.SelectWageTypeSummariesSchema.parse({
       ...row,
       contributions: contributions
         .filter(({ wageTypeId }) => wageTypeId === row.wageType.id)
         .map(({ contribution }) => contribution),
+      recurrences: recurrences
+        .filter(({ wageTypeId }) => wageTypeId === row.wageType.id)
+        .map(({ recurrence }) => recurrence),
     }),
   );
 };
