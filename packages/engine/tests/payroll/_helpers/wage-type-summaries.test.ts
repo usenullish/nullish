@@ -6,6 +6,7 @@ import {
   AccountType,
   DbSchema,
   SystemWageTypePurpose,
+  WageRecurrence,
   WageTypeContribution,
   WageTypeKind,
 } from "@usenullish/nullish-schema/db";
@@ -141,6 +142,19 @@ describe("payroll/_helpers/wage-type-summaries", () => {
       const summary = result.find(({ wageType: { code } }) => code === "9002");
 
       expect(summary?.contributions).toEqual([]);
+    });
+
+    test("returns the recurrences of the wage type, sorted from every month to one time", async () => {
+      const result = await list();
+
+      const recurrences = new Map(
+        result.map(({ wageType: { code }, recurrences }) => [code, recurrences]),
+      );
+
+      expect(recurrences.get("1000")).toEqual([WageRecurrence.MONTHLY]);
+      expect(recurrences.get("1200")).toEqual([WageRecurrence.YEARLY, WageRecurrence.ONE_TIME]);
+      expect(recurrences.get("1500")).toEqual([WageRecurrence.MONTHLY, WageRecurrence.YEARLY]);
+      expect(recurrences.get("1210")).toEqual([WageRecurrence.ONE_TIME]);
     });
 
     test("returns the system purpose of a system wage type and null otherwise", async () => {

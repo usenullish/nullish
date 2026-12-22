@@ -2,7 +2,12 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
 import { envDbUrl } from "@usenullish/nullish-env";
-import { AccountType, WageTypeContribution, WageTypeKind } from "@usenullish/nullish-schema/db";
+import {
+  AccountType,
+  WageRecurrence,
+  WageTypeContribution,
+  WageTypeKind,
+} from "@usenullish/nullish-schema/db";
 import {
   deleteWageType,
   findWageTypeById,
@@ -26,7 +31,13 @@ describe("payroll/_helpers/wage-types", () => {
   let accountId: string;
   let codeIndex = 0;
 
-  const insert = ({ contributions }: { contributions: WageTypeContribution[] }) =>
+  const insert = ({
+    contributions,
+    recurrences = [WageRecurrence.MONTHLY],
+  }: {
+    contributions: WageTypeContribution[];
+    recurrences?: WageRecurrence[];
+  }) =>
     db.transaction((tx) =>
       insertWageType({
         tx,
@@ -37,6 +48,7 @@ describe("payroll/_helpers/wage-types", () => {
           kind: WageTypeKind.EARNING,
           accountId,
           contributions,
+          recurrences,
         },
       }),
     );
@@ -77,6 +89,28 @@ describe("payroll/_helpers/wage-types", () => {
       expect(wageType.contributions).toEqual([]);
     });
 
+    test("inserts the recurrences, sorted from every month to one time", async () => {
+      const wageType = await insert({
+        contributions: [],
+        recurrences: [WageRecurrence.ONE_TIME, WageRecurrence.MONTHLY, WageRecurrence.YEARLY],
+      });
+
+      expect(wageType.recurrences).toEqual([
+        WageRecurrence.MONTHLY,
+        WageRecurrence.YEARLY,
+        WageRecurrence.ONE_TIME,
+      ]);
+    });
+
+    test("inserts a repeated recurrence once", async () => {
+      const wageType = await insert({
+        contributions: [],
+        recurrences: [WageRecurrence.YEARLY, WageRecurrence.YEARLY],
+      });
+
+      expect(wageType.recurrences).toEqual([WageRecurrence.YEARLY]);
+    });
+
     test("inserts a repeated contribution once", async () => {
       const wageType = await insert({
         contributions: [WageTypeContribution.SOCIAL_SECURITY, WageTypeContribution.SOCIAL_SECURITY],
@@ -94,6 +128,7 @@ describe("payroll/_helpers/wage-types", () => {
 
       expect(wageType?.id).toBe(id);
       expect(wageType?.contributions).toEqual([WageTypeContribution.SICKNESS_INSURANCE]);
+      expect(wageType?.recurrences).toEqual([WageRecurrence.MONTHLY]);
     });
 
     test("returns undefined for a missing wage type", async () => {
@@ -113,6 +148,24 @@ describe("payroll/_helpers/wage-types", () => {
 
       expect(wageType.name).toBe("Bonus 2");
       expect(wageType.contributions).toEqual([WageTypeContribution.SOCIAL_SECURITY]);
+      expect(wageType.recurrences).toEqual([WageRecurrence.MONTHLY]);
+    });
+
+    test("replaces the recurrences with the given ones", async () => {
+      const { id } = await insert({
+        contributions: [],
+        recurrences: [WageRecurrence.MONTHLY, WageRecurrence.ONE_TIME],
+      });
+
+      const wageType = await db.transaction((tx) =>
+        updateWageType({
+          tx,
+          id,
+          values: { version: 1, recurrences: [WageRecurrence.YEARLY, WageRecurrence.ONE_TIME] },
+        }),
+      );
+
+      expect(wageType.recurrences).toEqual([WageRecurrence.YEARLY, WageRecurrence.ONE_TIME]);
     });
 
     test("replaces the contributions with the given ones", async () => {
@@ -170,6 +223,7 @@ describe("payroll/_helpers/wage-types", () => {
 
       expect(deleted?.id).toBe(id);
       expect(deleted?.contributions).toEqual([WageTypeContribution.ACCIDENT_INSURANCE]);
+      expect(deleted?.recurrences).toEqual([WageRecurrence.MONTHLY]);
       expect(await db.transaction((tx) => findWageTypeById({ tx, id }))).toBeUndefined();
     });
 
