@@ -4,7 +4,7 @@ import { isNullish } from "@usenullish/nullish-common";
 import { SUBSCRIPTION_PLANS_PATH } from "@usenullish/nullish-schema/server";
 import { OrganizationPath, UnscopedPath } from "~/navigation";
 import { CenteredLayout } from "~/components/layout/centered-layout";
-import { OrganizationDeletedBanner } from "~/components/layout/organization-deleted-banner";
+import { OrganizationDeletedBanner } from "~/components/banners/organization-deleted-banner";
 import { DeleteOrganization } from "~/components/settings/organizations/delete/delete-organization";
 import { SubscriptionProvider } from "@usenullish/nullish-schema/db";
 import { useOrganization } from "~/context/contexts/organization.context";

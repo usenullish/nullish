@@ -1,12 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { Info } from "lucide-react";
-import { isNullish, nonNullish } from "@usenullish/nullish-common";
-import { SubscriptionStatus } from "@usenullish/nullish-schema/db";
 import { type Api, SUBSCRIPTION_DETAILS_PATH } from "@usenullish/nullish-schema/server";
 import { ENDING_BANNER_MS } from "~/context/constants/subscriptions.constants";
 import { useOrganization } from "~/context/contexts/organization.context";
-import { useSubscription } from "~/context/contexts/subscription.context";
 import { useIsOrganizationAdmin } from "~/context/hooks/memberships.hooks";
 import { useSettings } from "~/context/contexts/settings.context";
 import { useI18n } from "~/kit/i18n/i18n.context";
@@ -20,24 +17,7 @@ type CancelAt = NonNullable<
   Api["SubscriptionSummaries"]["Client"]["SubscriptionSummary"]["subscription"]["cancelAt"]
 >;
 
-export const SubscriptionEndingBanner = () => {
-  const organization = useOrganization();
-  const subscription = useSubscription();
-
-  const cancelAt = subscription?.subscription.cancelAt;
-
-  if (
-    nonNullish(organization.deletedAt) ||
-    subscription?.subscription.status !== SubscriptionStatus.ACTIVE ||
-    isNullish(cancelAt)
-  ) {
-    return null;
-  }
-
-  return <EndingBanner key={cancelAt.getTime()} cancelAt={cancelAt} />;
-};
-
-const EndingBanner = ({ cancelAt }: { cancelAt: CancelAt }) => {
+export const SubscriptionEndingBanner = ({ cancelAt }: { cancelAt: CancelAt }) => {
   const { i18n } = useI18n();
   const formatRelativeDays = useFormatRelativeDays();
   const [now] = useState(() => new Date());
