@@ -1578,15 +1578,11 @@ interface Api {
       GetCurrenciesRequest: z.input<typeof ApiSchema.Currencies.GetCurrenciesRequestSchema>;
       GetCurrenciesResponse: z.input<typeof ApiSchema.Currencies.GetCurrenciesResponseSchema>;
       GetCurrencyResponse: z.input<typeof ApiSchema.Currencies.GetCurrencyResponseSchema>;
-      CreateCurrencyRequest: typeof ApiSchema.Currencies.CreateCurrencyRequestSchema;
-      CreateCurrencyResponse: z.input<typeof ApiSchema.Currencies.CreateCurrencyResponseSchema>;
     };
     Client: {
       Currency: z.infer<typeof ApiSchema.Currencies.CurrencySchema>;
       GetCurrenciesResponse: z.infer<typeof ApiSchema.Currencies.GetCurrenciesResponseSchema>;
       GetCurrencyResponse: z.infer<typeof ApiSchema.Currencies.GetCurrencyResponseSchema>;
-      CreateCurrencyBody: z.infer<typeof ApiSchema.Currencies.CreateCurrencyRequestSchema>;
-      CreateCurrencyResponse: z.infer<typeof ApiSchema.Currencies.CreateCurrencyResponseSchema>;
     };
   };
   Migrations: {
