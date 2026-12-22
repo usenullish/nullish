@@ -302,6 +302,7 @@
       "back_to_organizations": "Torna alle mie organizzazioni",
       "see_plans": "Vedi i piani",
       "choose_plan": "Scegli un piano",
+      "renew": "Rinnovalo",
       "export": "Esporta i miei dati",
       "download": "Scarica"
     },
@@ -343,6 +344,8 @@
       "grace": "L'ultimo pagamento non è andato a buon fine. Questa organizzazione sarà bloccata il {date}.",
       "trial": "Il periodo di prova termina {when}.",
       "trial_keep_going": " per continuare.",
+      "ending": "L'abbonamento termina {when}.",
+      "ending_keep_going": " per continuare.",
       "export_description": "Scarica una copia dei dati di {name}: conti, giornale, clienti, fatture e movimenti bancari.",
       "export_ready": "La tua esportazione è pronta",
       "export_failed": "L'esportazione non è riuscita",

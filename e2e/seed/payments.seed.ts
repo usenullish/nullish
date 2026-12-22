@@ -46,7 +46,8 @@ const updateSubscription = async ({
   subscription,
 }: {
   organizationId: OrganizationId;
-  subscription: Pick<Subscription, "status" | "periodEnd">;
+  subscription: Pick<Subscription, "status" | "periodEnd"> &
+    Partial<Pick<Subscription, "cancelAt">>;
 }): Promise<void> => {
   const subscriptions = DbSchema.Subscription.Subscriptions.SubscriptionsSchema;
 
@@ -168,6 +169,38 @@ try {
   await updateSubscription({
     organizationId: pastDueId,
     subscription: { status: SubscriptionStatus.PAST_DUE, periodEnd: yesterday },
+  });
+
+  const endingSoonId = await openOrganization({
+    userId,
+    ...PAYMENTS_SEED.organizations.endingSoon,
+  });
+
+  const inSevenDays = new Date(Date.now() + 7 * DAY_MS);
+
+  await updateSubscription({
+    organizationId: endingSoonId,
+    subscription: {
+      status: SubscriptionStatus.ACTIVE,
+      periodEnd: inSevenDays,
+      cancelAt: inSevenDays,
+    },
+  });
+
+  const endingLaterId = await openOrganization({
+    userId,
+    ...PAYMENTS_SEED.organizations.endingLater,
+  });
+
+  const inThirtyDays = new Date(Date.now() + 30 * DAY_MS);
+
+  await updateSubscription({
+    organizationId: endingLaterId,
+    subscription: {
+      status: SubscriptionStatus.ACTIVE,
+      periodEnd: inThirtyDays,
+      cancelAt: inThirtyDays,
+    },
   });
 
   const membersLimitId = await openOrganization({
