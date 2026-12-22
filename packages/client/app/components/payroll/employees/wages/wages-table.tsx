@@ -59,11 +59,21 @@ export const WagesTable = ({
     recurrence === WageRecurrence.ONE_TIME
       ? replacePlaceholders(i18n.wages.text.paid_once_on, { "{date}": formatDate(startOn) })
       : isNullish(endOn)
-        ? replacePlaceholders(i18n.wages.text.paid_from, { "{date}": formatDate(startOn) })
-        : replacePlaceholders(i18n.wages.text.paid_between, {
-            "{startOn}": formatDate(startOn),
-            "{endOn}": formatDate(endOn),
-          });
+        ? replacePlaceholders(
+            recurrence === WageRecurrence.YEARLY
+              ? i18n.wages.text.paid_yearly_from
+              : i18n.wages.text.paid_from,
+            { "{date}": formatDate(startOn) },
+          )
+        : replacePlaceholders(
+            recurrence === WageRecurrence.YEARLY
+              ? i18n.wages.text.paid_yearly_between
+              : i18n.wages.text.paid_between,
+            {
+              "{startOn}": formatDate(startOn),
+              "{endOn}": formatDate(endOn),
+            },
+          );
 
   return (
     <>

@@ -1461,6 +1461,7 @@
       "gross_salary": "Salario lordo",
       "certificate_box": "Certificato di salario",
       "contributions": "Soggetto a",
+      "recurrences": "Pagato",
       "select_kind": "Seleziona un tipo",
       "in_gross_salary": "Rientra nel salario lordo",
       "no_certificate_box": "Nessuna"
@@ -1744,7 +1745,10 @@
       "paid_every_month": "L'importo versato ogni mese è di {total}.",
       "paid_once_on": "Una volta, il {date}",
       "paid_from": "Dal {date}",
-      "paid_between": "Dal {startOn} al {endOn}"
+      "paid_between": "Dal {startOn} al {endOn}",
+      "paid_every_year": "L'importo versato ogni anno è di {total}.",
+      "paid_yearly_from": "Ogni anno, dal {date}",
+      "paid_yearly_between": "Ogni anno, dal {startOn} al {endOn}"
     },
     "action": {
       "add": "Aggiungi un salario",
@@ -1764,7 +1768,8 @@
       "year": "Anno"
     },
     "recurrence": {
-      "recurring": "Regolarmente",
+      "monthly": "Ogni mese",
+      "yearly": "Ogni anno",
       "one_time": "Una volta"
     },
     "toast": {

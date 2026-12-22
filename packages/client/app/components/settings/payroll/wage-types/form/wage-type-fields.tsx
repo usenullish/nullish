@@ -3,6 +3,7 @@ import type { Nullable } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
 import {
   SalaryCertificateBox,
+  WageRecurrence,
   WageTypeContribution,
   WageTypeKind,
 } from "@usenullish/nullish-schema/db";
@@ -35,6 +36,7 @@ export const WageTypeFields = ({
   const certificateBoxId = useId();
   const inGrossSalaryId = useId();
   const contributionId = useId();
+  const recurrenceId = useId();
 
   const [inGrossSalary, setInGrossSalary] = useState(wageType?.inGrossSalary ?? false);
   const [contributions, setContributions] = useState<WageTypeContribution[]>(
@@ -50,6 +52,15 @@ export const WageTypeFields = ({
   }) =>
     setContributions((current) =>
       checked ? [...current, value] : current.filter((contribution) => contribution !== value),
+    );
+
+  const [recurrences, setRecurrences] = useState<WageRecurrence[]>(
+    wageType?.recurrences ?? Object.values(WageRecurrence),
+  );
+
+  const toggleRecurrence = ({ value, checked }: { value: WageRecurrence; checked: boolean }) =>
+    setRecurrences((current) =>
+      checked ? [...current, value] : current.filter((recurrence) => recurrence !== value),
     );
 
   const names = new Map(Object.entries(i18n.lexicon.payroll.wage_types));
@@ -160,6 +171,25 @@ export const WageTypeFields = ({
             </FieldLabel>
             {contributions.includes(value) && (
               <input type="hidden" name="contributions" value={value} />
+            )}
+          </Field>
+        ))}
+      </FieldSet>
+
+      <FieldSet>
+        <FieldLegend variant="label">{i18n.wage_types.label.recurrences}</FieldLegend>
+        {Object.values(WageRecurrence).map((value) => (
+          <Field key={value} orientation="horizontal">
+            <Checkbox
+              id={`${recurrenceId}-${value}`}
+              checked={recurrences.includes(value)}
+              onCheckedChange={(checked) => toggleRecurrence({ value, checked })}
+            />
+            <FieldLabel htmlFor={`${recurrenceId}-${value}`} className="font-normal">
+              {i18n.wages.recurrence[value]}
+            </FieldLabel>
+            {recurrences.includes(value) && (
+              <input type="hidden" name="recurrences" value={value} />
             )}
           </Field>
         ))}

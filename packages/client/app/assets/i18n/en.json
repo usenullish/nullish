@@ -1461,6 +1461,7 @@
       "gross_salary": "Gross salary",
       "certificate_box": "Salary certificate",
       "contributions": "Subject to",
+      "recurrences": "Paid",
       "select_kind": "Select a type",
       "in_gross_salary": "Counts in the gross salary",
       "no_certificate_box": "None"
@@ -1744,7 +1745,10 @@
       "paid_every_month": "The amount paid every month is {total}.",
       "paid_once_on": "Once, {date}",
       "paid_from": "From {date}",
-      "paid_between": "{startOn} to {endOn}"
+      "paid_between": "{startOn} to {endOn}",
+      "paid_every_year": "The amount paid every year is {total}.",
+      "paid_yearly_from": "Every year, from {date}",
+      "paid_yearly_between": "Every year, {startOn} to {endOn}"
     },
     "action": {
       "add": "Add a pay",
@@ -1764,7 +1768,8 @@
       "year": "Year"
     },
     "recurrence": {
-      "recurring": "Regularly",
+      "monthly": "Every month",
+      "yearly": "Every year",
       "one_time": "One time"
     },
     "toast": {
