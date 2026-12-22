@@ -8,6 +8,7 @@ import {
   EXCHANGE_RATE_ONE,
   PayslipContributionPayer,
   StatutoryContribution,
+  WageRecurrence,
   WageTypeContribution,
 } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
@@ -320,6 +321,13 @@ export const listPayslipWages = async ({
       and(
         eq(wagesTable.employmentId, payslipsTable.employmentId),
         overlaps({ table: wagesTable, range: payslipsTable }),
+        or(
+          ne(wagesTable.recurrence, WageRecurrence.YEARLY),
+          eq(
+            sql`extract(month from ${wagesTable.startOn})`,
+            sql`extract(month from ${payslipsTable.startOn})`,
+          ),
+        ),
       ),
     )
     .where(inArray(payslipsTable.id, payslipIds))

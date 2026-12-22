@@ -13,6 +13,7 @@ import {
   OrganizationContribution,
   PayslipContributionPayer,
   PayslipStatus,
+  WageRecurrence,
 } from "@usenullish/nullish-schema/db";
 import {
   createBatch,
@@ -226,14 +227,20 @@ describe("IssuePayslipsWorker", () => {
       organizationId,
       employmentId,
       wageTypeId: await wageTypeIdByCode({ db, organizationId, code: "2030" }),
+      startOn: new Date("2026-03-15"),
+      endOn: new Date("2026-03-15"),
       unitPrice: 120_000n,
+      recurrence: WageRecurrence.ONE_TIME,
     });
     await createWage({
       db,
       organizationId,
       employmentId,
       wageTypeId: await wageTypeIdByCode({ db, organizationId, code: "2050" }),
+      startOn: new Date("2026-03-15"),
+      endOn: new Date("2026-03-15"),
       unitPrice: 20_000n,
+      recurrence: WageRecurrence.ONE_TIME,
     });
     await draft();
 
