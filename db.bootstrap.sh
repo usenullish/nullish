@@ -6,7 +6,7 @@ PRE_DIR="./packages/db/bootstrap/pre"
 POST_DIR="./packages/db/bootstrap/post"
 OUT_DIR="./packages/db/migrations"
 
-LAST_KEPT_MIGRATION="20261222205024_trigger_create_default_wage_types_recurrences"
+LAST_KEPT_MIGRATION="20261222210358_trigger_create_default_wage_types_recurrences"
 
 SCHEMA_NAME="${1:-schema_init}"
 
