@@ -77,3 +77,13 @@ test("warns about a missed payment before the lock", async () => {
 
   await subscriptionLockPage.assertGraceBannerVisible();
 });
+
+test("warns only about the deletion when a payment is missed too", async () => {
+  const subscriptionLockPage = getSubscriptionLockPage();
+
+  await subscriptionLockPage.gotoOrganizations();
+
+  await subscriptionLockPage.openOrganization(PAYMENTS_SEED.organizations.deleted);
+
+  await subscriptionLockPage.assertOnlyDeletedBannerVisible();
+});

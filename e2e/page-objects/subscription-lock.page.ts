@@ -34,4 +34,9 @@ export class SubscriptionLockPage extends SignInPage {
   async assertGraceBannerVisible(): Promise<void> {
     await expect(this.page.getByTestId(testIds.organizations.grace)).toBeVisible();
   }
+
+  async assertOnlyDeletedBannerVisible(): Promise<void> {
+    await expect(this.page.getByTestId(testIds.organizations.deleted)).toBeVisible();
+    await expect(this.page.getByTestId(testIds.organizations.grace)).toHaveCount(0);
+  }
 }

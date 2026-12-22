@@ -158,6 +158,7 @@ export const testIds = {
     seePlans: "link-organization-see-plans",
     backToOrganizations: "link-organization-back-to-organizations",
     grace: "text-organization-grace",
+    deleted: "text-organization-deleted",
     export: "btn-organization-export",
     exportDownload: "link-organization-export-download",
   },

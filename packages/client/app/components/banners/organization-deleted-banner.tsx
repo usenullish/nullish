@@ -6,6 +6,8 @@ import { useOrganization } from "~/context/contexts/organization.context";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import { useFormatRelativeDays } from "~/kit/format/date.hooks";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 import { Banner } from "~/ui/components/banner";
 
 type DeletedAt = NonNullable<Api["Organizations"]["Client"]["Organization"]["deletedAt"]>;
@@ -30,7 +32,7 @@ const DeletedBanner = ({ deletedAt }: { deletedAt: DeletedAt }) => {
   return (
     <Banner variant="destructive">
       <Info />
-      <p>
+      <p {...testId(testIds.organizations.deleted)}>
         {replacePlaceholders(
           deletedAt > now
             ? i18n.organizations.text.deletion_scheduled
