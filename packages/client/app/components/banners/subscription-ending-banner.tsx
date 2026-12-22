@@ -12,6 +12,7 @@ import { useFormatRelativeDays } from "~/kit/format/date.hooks";
 import { OrganizationPath } from "~/navigation";
 import { testId } from "~/kit/tests/test.utils";
 import { testIds } from "~/kit/tests/test-ids.constants";
+import { Banner } from "~/ui/components/banner";
 
 type CancelAt = NonNullable<
   Api["SubscriptionSummaries"]["Client"]["SubscriptionSummary"]["subscription"]["cancelAt"]
@@ -32,11 +33,8 @@ export const SubscriptionEndingBanner = ({ cancelAt }: { cancelAt: CancelAt }) =
   }
 
   return (
-    <div
-      role="status"
-      className="flex items-center justify-center gap-2 bg-amber-500/10 px-4 py-2 text-xs text-amber-700 dark:text-amber-400"
-    >
-      <Info className="size-4 shrink-0" />
+    <Banner variant="warning">
+      <Info />
       <p>
         {replacePlaceholders(i18n.organizations.text.ending, {
           "{when}": formatRelativeDays({ date: cancelAt, now }),
@@ -54,6 +52,6 @@ export const SubscriptionEndingBanner = ({ cancelAt }: { cancelAt: CancelAt }) =
         )}
         {renew && i18n.organizations.text.ending_keep_going}
       </p>
-    </div>
+    </Banner>
   );
 };
