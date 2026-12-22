@@ -416,6 +416,27 @@ describe("DraftPayslipsWorker", () => {
       expect(line?.amount).toBe(100_000n);
     });
 
+    test("pays a yearly wage in full on the payslip of the month of its start", async () => {
+      const { employmentId } = await hire();
+      const thirteenthSalaryId = await wageTypeIdByCode({ db, organizationId, code: "1200" });
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: thirteenthSalaryId,
+        startOn: new Date("2026-03-20"),
+        unitPrice: 600_000n,
+        recurrence: WageRecurrence.YEARLY,
+      });
+
+      await draft();
+
+      const payslip = await payslipOfEmployment(employmentId);
+      const [line] = await linesOfPayslip(payslip?.id ?? "");
+      expect(line?.unitPrice).toBe(600_000n);
+      expect(line?.amount).toBe(600_000n);
+    });
+
     test("leaves out the wages of other months", async () => {
       const { employmentId } = await hire();
       await createWage({
@@ -1035,7 +1056,10 @@ describe("DraftPayslipsWorker", () => {
         organizationId,
         employmentId,
         wageTypeId: deductionId,
+        startOn: new Date("2026-03-15"),
+        endOn: new Date("2026-03-15"),
         unitPrice: 50_000n,
+        recurrence: WageRecurrence.ONE_TIME,
       });
 
       await draft();
