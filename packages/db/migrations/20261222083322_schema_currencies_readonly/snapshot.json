@@ -1,0 +1,141 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "b249c6f3-dba6-4316-beec-847d3853cb78",
+  "prevIds": ["5741dc59-b6d4-4a9a-99df-e0c3431a3358"],
+  "footprints": [
+    {
+      "statementType": "alter_rls",
+      "statementTarget": ["table", "core", "currencies"],
+      "writes": ["s|rls|core.currencies"],
+      "reads": ["n|tbl|core.currencies", "n|sch|core"],
+      "sqlHash": "7ba113e15ea83c4a"
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "core", "currencies"],
+      "writes": [
+        "s|pol|core.currencies.currencies_select_policy",
+        "n|pol|core.currencies.currencies_select_policy",
+        "e|pol|core.currencies.currencies_select_policy"
+      ],
+      "reads": [
+        "n|tbl|core.currencies",
+        "n|sch|core",
+        "n|role|authenticated_user",
+        "e|rls|core.currencies"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "core", "currencies"],
+      "writes": [
+        "s|pol|core.currencies.currencies_insert_policy",
+        "n|pol|core.currencies.currencies_insert_policy",
+        "e|pol|core.currencies.currencies_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|core.currencies",
+        "n|sch|core",
+        "n|role|authenticated_user",
+        "e|rls|core.currencies"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "core", "currencies"],
+      "writes": [
+        "s|pol|core.currencies.currencies_update_policy",
+        "n|pol|core.currencies.currencies_update_policy",
+        "e|pol|core.currencies.currencies_update_policy"
+      ],
+      "reads": [
+        "n|tbl|core.currencies",
+        "n|sch|core",
+        "n|role|authenticated_user",
+        "e|rls|core.currencies"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "core", "currencies"],
+      "writes": [
+        "s|pol|core.currencies.currencies_delete_policy",
+        "n|pol|core.currencies.currencies_delete_policy",
+        "e|pol|core.currencies.currencies_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|core.currencies",
+        "n|sch|core",
+        "n|role|authenticated_user",
+        "e|rls|core.currencies"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "currencies",
+        "name": "currencies_select_policy",
+        "as": "PERMISSIVE",
+        "for": "SELECT",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "currencies",
+        "name": "currencies_insert_policy",
+        "as": "PERMISSIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "false",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "currencies",
+        "name": "currencies_update_policy",
+        "as": "PERMISSIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "false",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "currencies",
+        "name": "currencies_delete_policy",
+        "as": "PERMISSIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "false",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "tables\u0000[\"core\",\"currencies\"]",
+      "set": {
+        "isRlsEnabled": true
+      }
+    }
+  ]
+}
