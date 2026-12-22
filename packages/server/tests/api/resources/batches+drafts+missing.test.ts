@@ -92,7 +92,7 @@ describe("batch missing drafts", () => {
       quantity: 1,
       unitPrice: 600000n,
       currency,
-      recurrence: WageRecurrence.RECURRING,
+      recurrence: WageRecurrence.MONTHLY,
     });
 
     return employmentId;

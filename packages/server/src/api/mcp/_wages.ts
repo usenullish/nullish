@@ -100,7 +100,7 @@ export class McpToolsWages extends McpTools {
       title: "create_wage",
       annotations: WRITE_TOOL,
       description:
-        "Adds a wage to an employment, e.g. the monthly salary or the child allowance. The wages of the same wage type cannot overlap: end the current one the day before first, or use change_wage. Wages over the same dates share one currency. The generated wage types (AHV, ALV, NBU, KTG and BVG contributions) cannot be used. Refused while a draft payslip covers its dates.",
+        "Adds a wage to an employment, e.g. the monthly salary or the child allowance. The wages of the same wage type cannot overlap: end the current one the day before first, or use change_wage. Wages over the same dates share one currency. The generated wage types (AHV, ALV, NBU, KTG and BVG contributions) cannot be used. Refused while a draft payslip covers its dates. Its recurrence must be one of the recurrences of its wage type (see list_wage_type_summaries): monthly (every month, prorated by its days), yearly (in full, every year in the month of its startOn, e.g. a 13th salary) or one_time (in full, once, with endOn equal to startOn).",
       inputSchema: z.strictObject({
         employmentId: ApiSchema.Employments.GetEmploymentsRequestSchema.shape.id,
         values: ApiSchema.Wages.CreateWageRequestSchema,

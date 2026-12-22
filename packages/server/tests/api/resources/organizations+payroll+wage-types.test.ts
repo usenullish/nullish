@@ -5,6 +5,7 @@ import { ApiSchema } from "@usenullish/nullish-schema/server";
 import {
   AccountType,
   DbSchema,
+  WageRecurrence,
   WageTypeContribution,
   WageTypeKind,
 } from "@usenullish/nullish-schema/db";
@@ -55,6 +56,7 @@ describe("organization payroll wage types", () => {
     inGrossSalary: true,
     accountId: await leafAccountId(context.db, context.organizationId, AccountType.EXPENSE),
     contributions: [WageTypeContribution.SOCIAL_SECURITY, WageTypeContribution.ACCIDENT_INSURANCE],
+    recurrences: [WageRecurrence.MONTHLY, WageRecurrence.ONE_TIME],
   });
 
   const create = async ({
@@ -99,12 +101,22 @@ describe("organization payroll wage types", () => {
       });
 
       expect(found.status).toBe(200);
-      expect(schema.parse(await found.json()).wageType?.contributions).toEqual(body.contributions);
+      const foundWageType = schema.parse(await found.json()).wageType;
+      expect(foundWageType?.contributions).toEqual(body.contributions);
+      expect(foundWageType?.recurrences).toEqual(body.recurrences);
     });
 
     test("answers 400 for invalid values", async () => {
       const response = await create({
         body: { ...(await values()), contributions: ["unknown"] },
+      });
+
+      expect(response.status).toBe(400);
+    });
+
+    test("answers 400 without recurrences", async () => {
+      const response = await create({
+        body: { ...(await values()), recurrences: [] },
       });
 
       expect(response.status).toBe(400);
@@ -153,6 +165,27 @@ describe("organization payroll wage types", () => {
     expect(response.status).toBe(200);
     expect(createSchema.parse(await response.json()).wageType.contributions).toEqual([
       WageTypeContribution.SICKNESS_INSURANCE,
+    ]);
+  });
+
+  test("replaces the recurrences on update", async () => {
+    const created = await create({ body: await values() });
+
+    const { wageType } = createSchema.parse(await created.json());
+
+    const response = await context.request({
+      path: `/payroll/wage-types/${wageType.id}`,
+      method: "PATCH",
+      user: context.owner,
+      body: {
+        version: wageType.version,
+        recurrences: [WageRecurrence.YEARLY],
+      },
+    });
+
+    expect(response.status).toBe(200);
+    expect(createSchema.parse(await response.json()).wageType.recurrences).toEqual([
+      WageRecurrence.YEARLY,
     ]);
   });
 

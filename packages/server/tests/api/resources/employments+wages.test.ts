@@ -77,7 +77,7 @@ describe("wages", () => {
         quantity: 1,
         unitPrice: 600000n,
         currency: "CHF",
-        recurrence: WageRecurrence.RECURRING,
+        recurrence: WageRecurrence.MONTHLY,
       })
       .returning();
     assertNonNullish(row);
@@ -111,7 +111,7 @@ describe("wages", () => {
       quantity: 1,
       unitPrice: { __bigint__: "600000" },
       currency: "CHF",
-      recurrence: WageRecurrence.RECURRING,
+      recurrence: WageRecurrence.MONTHLY,
     }),
     invalid: { quantity: "many" },
   });
