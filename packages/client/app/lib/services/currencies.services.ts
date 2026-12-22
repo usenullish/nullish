@@ -20,6 +20,7 @@ export class CurrenciesService extends Service {
       const api = ApiCurrenciesSsr.create(args);
 
       const currencies = await this._listAll({
+        query: { ...this._listFirstPageQuery, sort: { field: "code", direction: "asc" } },
         listFn: async (query) => {
           const { data: currencies } = await api.list({ query });
           return currencies;

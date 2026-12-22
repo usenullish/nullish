@@ -53,7 +53,6 @@ interface Records {
     };
     Currencies: {
       Select: z.infer<typeof RecordsSchema.Core.CurrenciesSchema.SelectCurrenciesSchema>;
-      Insert: z.infer<typeof RecordsSchema.Core.CurrenciesSchema.InsertCurrenciesSchema>;
     };
     AccountingSettings: {
       Select: z.infer<typeof RecordsSchema.Core.AccountingSchema.SelectAccountingSettingsSchema>;
