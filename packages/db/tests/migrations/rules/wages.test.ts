@@ -36,7 +36,7 @@ describe("wages", () => {
         quantity: 1,
         unitPrice: 700000n,
         currency: "CHF",
-        recurrence: WageRecurrence.RECURRING,
+        recurrence: WageRecurrence.MONTHLY,
         ...values,
       })
       .returning();
@@ -91,7 +91,10 @@ describe("wages", () => {
 
   describe("wages_one_time_single_day", () => {
     test("accepts a one-time wage on a single day", async () => {
+      const { id: bonusId } = await wageTypeByCode(db, organizationId, "1210");
+
       const [row] = await insertWage({
+        wageTypeId: bonusId,
         startOn: new Date("2026-03-20"),
         endOn: new Date("2026-03-20"),
         recurrence: WageRecurrence.ONE_TIME,

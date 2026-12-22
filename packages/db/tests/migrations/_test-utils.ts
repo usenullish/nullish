@@ -68,6 +68,7 @@ export const wageTypes = DbSchema.Payroll.WageTypes.WageTypesSchema;
 export const wages = DbSchema.Payroll.Wages.WagesSchema;
 export const systemWageTypes = DbSchema.Payroll.SystemWageTypes.SystemWageTypesSchema;
 export const wageTypeContributions = DbSchema.Payroll.WageTypes.WageTypeContributionsSchema;
+export const wageTypeRecurrences = DbSchema.Payroll.WageTypes.WageTypeRecurrencesSchema;
 export const statutoryContributionRates =
   DbSchema.Payroll.StatutoryContributionRates.StatutoryContributionRatesSchema;
 export const statutoryAges = DbSchema.Payroll.StatutoryAges.StatutoryAgesSchema;
@@ -723,7 +724,7 @@ export const createWage = async (
       quantity: 1,
       unitPrice: 700000n,
       currency: "CHF",
-      recurrence: WageRecurrence.RECURRING,
+      recurrence: WageRecurrence.MONTHLY,
     })
     .returning();
   assertNonNullish(row);
