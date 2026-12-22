@@ -14,11 +14,6 @@ export const GetCurrenciesResponseSchema = z.strictObject({
 export const GetCurrencyResponseSchema = z.strictObject({
   currency: CurrencySchema.nullish(),
 });
-export const CreateCurrencyResponseSchema = z.strictObject({
-  currency: CurrencySchema,
-});
 
 export const GetCurrenciesRequestSchema =
   RecordsSchema.Core.CurrenciesSchema.SelectCurrenciesSchema;
-export const CreateCurrencyRequestSchema =
-  RecordsSchema.Core.CurrenciesSchema.InsertCurrenciesSchema;
