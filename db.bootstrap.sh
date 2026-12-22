@@ -6,7 +6,7 @@ PRE_DIR="./packages/db/bootstrap/pre"
 POST_DIR="./packages/db/bootstrap/post"
 OUT_DIR="./packages/db/migrations"
 
-LAST_KEPT_MIGRATION="20261222102626_trigger_drop_assert_and_apply_audit_fields_currencies"
+LAST_KEPT_MIGRATION="20261222205024_trigger_create_default_wage_types_recurrences"
 
 SCHEMA_NAME="${1:-schema_init}"
 
