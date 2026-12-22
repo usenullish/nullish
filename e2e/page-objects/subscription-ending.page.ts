@@ -9,10 +9,6 @@ export class SubscriptionEndingPage extends SignInPage {
     await this.assertDetailsVisible();
   }
 
-  async gotoOrganizations(): Promise<void> {
-    await this.page.goto("/orgs");
-  }
-
   async renew(): Promise<void> {
     await this.click(testIds.subscription.renew);
 
