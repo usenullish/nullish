@@ -37,9 +37,10 @@ export class McpToolsCurrencies extends McpTools {
       }),
       outputSchema: toJsonSchema(ApiSchema.Currencies.GetCurrenciesResponseSchema),
       fn: async ({ query }) => {
-        const store: DbCollectionStore<SelectCurrencies, unknown, string> = DbCurrencies.create(
-          this._args,
-        );
+        const store: Pick<
+          DbCollectionStore<SelectCurrencies, never, string>,
+          "list"
+        > = DbCurrencies.create(this._args);
 
         const result = await store.list(query);
 

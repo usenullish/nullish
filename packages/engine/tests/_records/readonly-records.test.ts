@@ -4,7 +4,7 @@ import { and, eq, sql, type SQL } from "drizzle-orm";
 import { integer, pgTable, text, uuid } from "drizzle-orm/pg-core";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
-import { nonNullish, notEmptyString } from "@usenullish/nullish-common";
+import { InvalidArrayLengthError, nonNullish, notEmptyString } from "@usenullish/nullish-common";
 import type { Option, Result } from "@usenullish/nullish-common";
 import { DbReadonlyRecords } from "../../src/_records/readonly-records";
 import type { DbRecordsFilters, DbRecordsSortField } from "../../src/_records/records";
@@ -76,6 +76,14 @@ class TestReadonlyRecords extends DbReadonlyRecords<"id", typeof gadgets> {
     } & QueryArgs<DbRecordsSortField<typeof gadgets>>,
   ): Promise<Result<DbListResult<T>>> {
     return this._query(args);
+  }
+
+  queryOne<T>(args: { schema: z.ZodType<T>; where?: SQL }): Promise<Result<Option<T>>> {
+    return this._queryOne(args);
+  }
+
+  queryOneByPKey<T>(args: { pKey: unknown; schema: z.ZodType<T> }): Promise<Result<Option<T>>> {
+    return this._queryOneByPKey(args);
   }
 }
 
@@ -468,6 +476,105 @@ describe("readonly-records", () => {
       }
 
       expect(result.err).toBeInstanceOf(z.ZodError);
+    });
+  });
+
+  describe("DbReadonlyRecords._queryOne", () => {
+    test("resolves to a success Result holding undefined when nothing matches", async () => {
+      const result = await records.queryOne({ schema: GadgetSchema });
+
+      expect(result).toEqual({ status: "success", result: undefined });
+    });
+
+    test("resolves to the single matching row", async () => {
+      await seed([{ id: ROW_ID_1, name: "alpha", rank: 1 }]);
+
+      const result = await records.queryOne({ schema: GadgetSchema });
+
+      expect(result).toEqual({
+        status: "success",
+        result: { id: ROW_ID_1, name: "alpha", rank: 1 },
+      });
+    });
+
+    test("returns an InvalidArrayLengthError when more than one row matches", async () => {
+      await seed([{ name: "alpha" }, { name: "beta" }]);
+
+      const result = await records.queryOne({ schema: GadgetSchema });
+
+      if (result.status === "success") {
+        expect(true).toBeFalse();
+        return;
+      }
+
+      expect(result.err).toBeInstanceOf(InvalidArrayLengthError);
+    });
+
+    test("propagates a schema-validation failure from the underlying read", async () => {
+      await seed([{ name: "alpha" }]);
+
+      const result = await records.queryOne({ schema: NumberIdSchema });
+
+      if (result.status === "success") {
+        expect(true).toBeFalse();
+        return;
+      }
+
+      expect(result.err).toBeInstanceOf(z.ZodError);
+    });
+
+    test("propagates a transaction failure from the underlying read", async () => {
+      const result = await unreachableRecords().queryOne({ schema: GadgetSchema });
+
+      expect(result.status).toBe("error");
+    });
+
+    test("forwards the where clause to the read", async () => {
+      await seed([{ name: "alpha" }, { name: "beta" }]);
+
+      const result = await records.queryOne({
+        schema: GadgetSchema,
+        where: eq(gadgets.name, "beta"),
+      });
+
+      if (result.status === "error") {
+        expect(true).toBeFalse();
+        return;
+      }
+
+      expect(result.result?.name).toBe("beta");
+    });
+  });
+
+  describe("DbReadonlyRecords._queryOneByPKey", () => {
+    test("returns the row matching the primary key", async () => {
+      await seed([
+        { id: ROW_ID_1, name: "alpha", rank: 1 },
+        { id: ROW_ID_2, name: "beta", rank: 2 },
+      ]);
+
+      const result = await records.queryOneByPKey({ pKey: ROW_ID_1, schema: GadgetSchema });
+
+      expect(result).toEqual({
+        status: "success",
+        result: { id: ROW_ID_1, name: "alpha", rank: 1 },
+      });
+    });
+
+    test("resolves to undefined when the primary key matches nothing", async () => {
+      await seed([{ id: ROW_ID_1, name: "alpha" }]);
+
+      const result = await records.queryOneByPKey({ pKey: ROW_ID_2, schema: GadgetSchema });
+
+      expect(result).toEqual({ status: "success", result: undefined });
+    });
+
+    test("resolves to undefined when the primary key belongs to another user", async () => {
+      await seed([{ id: ROW_ID_1, name: "theirs", owner: INTRUDER_ID }]);
+
+      const result = await records.queryOneByPKey({ pKey: ROW_ID_1, schema: GadgetSchema });
+
+      expect(result).toEqual({ status: "success", result: undefined });
     });
   });
 });
