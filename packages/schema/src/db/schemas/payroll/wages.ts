@@ -9,11 +9,9 @@ import { date } from "../_temporal";
 import { currencyValue } from "../_currency";
 import { currencyCodeReference } from "../core/currencies";
 import { wageTypeIdReference } from "./wage-types";
+import { wageRecurrence } from "./recurrence";
 import { employmentIdCascadeReference } from "./employments";
 import { QUANTITY_DECIMALS } from "../../constants/invoices";
-import { WageRecurrence } from "../../constants/wages";
-
-export const wageRecurrence = PayrollSchema.enum("wage_recurrence", WageRecurrence);
 
 /**
  * Grundlohndaten: the recurring salary of an employment, e.g. the monthly salary or the child

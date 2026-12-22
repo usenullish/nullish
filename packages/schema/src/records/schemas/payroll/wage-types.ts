@@ -2,12 +2,14 @@ import { createInsertSchema, createSelectSchema, createUpdateSchema } from "driz
 import * as z from "zod";
 import {
   WageTypeContributionsSchema,
+  WageTypeRecurrencesSchema,
   WageTypesSchema,
 } from "../../../db/schemas/payroll/wage-types";
 import { SystemWageTypesSchema } from "../../../db/schemas/payroll/wage-types-system";
 import {
   SalaryCertificateBox,
   SystemWageTypePurpose,
+  WageRecurrence,
   WageTypeContribution,
   WageTypeKind,
 } from "../../../db";
@@ -26,6 +28,10 @@ const refineWageTypesEnums = {
 
 const refineWageTypeContributionsEnums = {
   contribution: z.enum(WageTypeContribution),
+};
+
+const refineWageTypeRecurrencesEnums = {
+  recurrence: z.enum(WageRecurrence),
 };
 
 const refineSystemWageTypesEnums = {
@@ -51,6 +57,11 @@ export const UpdateWageTypesSchema = createUpdateSchema(WageTypesSchema, refineW
 export const SelectWageTypeContributionsSchema = createSelectSchema(
   WageTypeContributionsSchema,
   refineWageTypeContributionsEnums,
+);
+
+export const SelectWageTypeRecurrencesSchema = createSelectSchema(
+  WageTypeRecurrencesSchema,
+  refineWageTypeRecurrencesEnums,
 );
 
 export const SelectSystemWageTypesSchema = createSelectSchema(
