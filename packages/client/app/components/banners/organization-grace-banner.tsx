@@ -30,4 +30,3 @@ export const OrganizationGraceBanner = ({ expiresAt }: { expiresAt: ExpiresAt })
     </div>
   );
 };
-
