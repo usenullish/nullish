@@ -55,6 +55,7 @@ export * from "./payroll/batch-journal";
 export * from "./payroll/payslip-journal";
 export * from "./payroll/payslip-aggregates";
 export * from "./payroll/employment-aggregates";
+export * from "./payroll/recurrence";
 export * from "./payroll/wage-types";
 export * from "./payroll/wage-types-system";
 export * from "./payroll/wages";
