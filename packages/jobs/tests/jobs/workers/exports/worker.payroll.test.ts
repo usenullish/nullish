@@ -12,6 +12,7 @@ import {
   ExemptionWaiverType,
   OrganizationContribution,
   StatutoryContribution,
+  WageRecurrence,
 } from "@usenullish/nullish-schema/db";
 import { StoragePath } from "@usenullish/nullish-schema/jobs";
 import {
@@ -346,7 +347,7 @@ describe("ExportsWorker, payroll", () => {
     expect(idsOf("payroll/bank_relations")).toContain(former.bankRelationId);
   });
 
-  test("exports the wage types with their contributions and their purpose", async () => {
+  test("exports the wage types with their contributions, their recurrences and their purpose", async () => {
     const rows = await db
       .select({ id: wageTypes.id })
       .from(wageTypes)
@@ -356,6 +357,7 @@ describe("ExportsWorker, payroll", () => {
     expect(rowsOf("payroll/wage_types")).toContainEqual({
       wageType: expect.objectContaining({ code: "1000" }),
       contributions: expect.arrayContaining(["social_security"]),
+      recurrences: [WageRecurrence.MONTHLY],
       systemPurpose: null,
     });
   });
