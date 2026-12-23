@@ -3,7 +3,7 @@ import { SQL as BunSQL } from "bun";
 import { eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { envDbUrl } from "@usenullish/nullish-env";
-import { assertNonNullish } from "@usenullish/nullish-common";
+import { assertNonNullish, type Nullable } from "@usenullish/nullish-common";
 import {
   OrganizationContribution,
   ContributionAmountMethod,
@@ -67,6 +67,36 @@ describe("payslips", () => {
     const payslipId = await createPayslip(db, organizationId, employmentId);
     await setStatus(payslipId, PayslipStatus.ISSUED);
     return payslipId;
+  };
+
+  const december = { startOn: new Date("2026-12-01"), endOn: new Date("2026-12-31") };
+
+  const createYearlyWage = async ({
+    wageEmploymentId = employmentId,
+    startOn = new Date("2026-01-01"),
+    endOn = null,
+  }: {
+    wageEmploymentId?: string;
+    startOn?: Date;
+    endOn?: Nullable<Date>;
+  } = {}): Promise<string> => {
+    const { id: wageTypeId } = await wageTypeByCode(db, organizationId, "1200");
+    const [row] = await db
+      .insert(wages)
+      .values({
+        organizationId,
+        employmentId: wageEmploymentId,
+        wageTypeId,
+        startOn,
+        endOn,
+        quantity: 1,
+        unitPrice: 600000n,
+        currency: "CHF",
+        recurrence: WageRecurrence.YEARLY,
+      })
+      .returning();
+    assertNonNullish(row);
+    return row.id;
   };
 
   const insertLine = (values: Partial<typeof payslipLines.$inferInsert> & { payslipId: string }) =>
@@ -747,6 +777,75 @@ describe("payslips", () => {
 
       expect(wageId).toBeString();
     });
+
+    test("accepts changing a yearly wage while the January draft is open", async () => {
+      const wageId = await createYearlyWage();
+      await createPayslip(db, organizationId, employmentId);
+
+      const [row] = await db
+        .update(wages)
+        .set({ unitPrice: 650000n })
+        .where(eq(wages.id, wageId))
+        .returning();
+
+      expect(row?.unitPrice).toBe(650000n);
+    });
+
+    test("rejects a yearly wage starting before the December draft", async () => {
+      await createPayslip(db, organizationId, employmentId, december);
+
+      const error = await createYearlyWage().catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("A draft payslip covers the dates of the wage");
+    });
+
+    test("rejects moving the start of a yearly wage while the December draft is open", async () => {
+      const wageId = await createYearlyWage();
+      await createPayslip(db, organizationId, employmentId, december);
+
+      const error = await db
+        .update(wages)
+        .set({ startOn: new Date("2026-03-01") })
+        .where(eq(wages.id, wageId))
+        .catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("A draft payslip covers the wage");
+    });
+
+    test("rejects changing a yearly wage ended before December while the December draft is open", async () => {
+      const wageId = await createYearlyWage({ endOn: new Date("2026-09-30") });
+      await createPayslip(db, organizationId, employmentId, december);
+
+      const error = await db
+        .update(wages)
+        .set({ unitPrice: 650000n })
+        .where(eq(wages.id, wageId))
+        .catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("A draft payslip covers the wage");
+    });
+
+    test("rejects changing a yearly wage while the last draft of an employment is open", async () => {
+      const leavingEmploymentId = await createEmployment(
+        db,
+        organizationId,
+        await createEmployee(db, organizationId),
+        { endOn: new Date("2026-04-30") },
+      );
+      const wageId = await createYearlyWage({ wageEmploymentId: leavingEmploymentId });
+      await createPayslip(db, organizationId, leavingEmploymentId, {
+        startOn: new Date("2026-04-01"),
+        endOn: new Date("2026-04-30"),
+      });
+
+      const error = await db
+        .update(wages)
+        .set({ unitPrice: 650000n })
+        .where(eq(wages.id, wageId))
+        .catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("A draft payslip covers the wage");
+    });
   });
 
   describe("check_wages_editable", () => {
@@ -818,6 +917,28 @@ describe("payslips", () => {
       });
 
       expect(result).not.toBeInstanceOf(Error);
+    });
+
+    test("accepts changing a yearly wage once the January payslip is issued", async () => {
+      const wageId = await createYearlyWage();
+      await issuedPayslip();
+
+      const result = await updateWage({
+        wageId,
+        values: { unitPrice: 650000n },
+      });
+
+      expect(result).not.toBeInstanceOf(Error);
+    });
+
+    test("rejects changing a yearly wage ended before December once the December payslip is issued", async () => {
+      const wageId = await createYearlyWage({ endOn: new Date("2026-09-30") });
+      const payslipId = await createPayslip(db, organizationId, employmentId, december);
+      await setStatus(payslipId, PayslipStatus.ISSUED);
+
+      expect(causeMessage(await updateWage({ wageId, values: { unitPrice: 650000n } }))).toContain(
+        "An issued payslip covers the wage",
+      );
     });
   });
 

@@ -416,25 +416,67 @@ describe("DraftPayslipsWorker", () => {
       expect(line?.amount).toBe(100_000n);
     });
 
-    test("pays a yearly wage in full on the payslip of the month of its start", async () => {
-      const { employmentId } = await hire();
-      const thirteenthSalaryId = await wageTypeIdByCode({ db, organizationId, code: "1200" });
-      await createWage({
-        db,
-        organizationId,
+    describe("yearly wages", () => {
+      const thirteenthSalary = async ({
         employmentId,
-        wageTypeId: thirteenthSalaryId,
-        startOn: new Date("2026-03-20"),
-        unitPrice: 600_000n,
-        recurrence: WageRecurrence.YEARLY,
+        startOn = new Date("2025-12-01"),
+      }: {
+        employmentId: string;
+        startOn?: Date;
+      }) =>
+        createWage({
+          db,
+          organizationId,
+          employmentId,
+          wageTypeId: await wageTypeIdByCode({ db, organizationId, code: "1200" }),
+          startOn,
+          unitPrice: 600_000n,
+          recurrence: WageRecurrence.YEARLY,
+        });
+
+      const draftMonth = async ({ startOn, endOn }: { startOn: Date; endOn: Date }) =>
+        draft({ id: await createBatch({ db, organizationId, startOn, endOn }) });
+
+      const unitPricesOf = async (employmentId: string) => {
+        const payslip = await payslipOfEmployment(employmentId);
+        return (await linesOfPayslip(payslip?.id ?? "")).map(({ unitPrice }) => unitPrice);
+      };
+
+      test("pays a yearly wage in full in December", async () => {
+        const { employmentId } = await hire();
+        await thirteenthSalary({ employmentId });
+
+        await draftMonth({ startOn: new Date("2026-12-01"), endOn: new Date("2026-12-31") });
+
+        expect(await unitPricesOf(employmentId)).toEqual([600_000n]);
       });
 
-      await draft();
+      test("pays the share of the days employed since joining in December", async () => {
+        const { employmentId } = await hire({ startOn: new Date("2026-06-01") });
+        await thirteenthSalary({ employmentId, startOn: new Date("2026-06-01") });
 
-      const payslip = await payslipOfEmployment(employmentId);
-      const [line] = await linesOfPayslip(payslip?.id ?? "");
-      expect(line?.unitPrice).toBe(600_000n);
-      expect(line?.amount).toBe(600_000n);
+        await draftMonth({ startOn: new Date("2026-12-01"), endOn: new Date("2026-12-31") });
+
+        expect(await unitPricesOf(employmentId)).toEqual([350_000n]);
+      });
+
+      test("pays the share of the days employed on the last payslip of someone leaving", async () => {
+        const { employmentId } = await hire({ endOn: new Date("2026-04-30") });
+        await thirteenthSalary({ employmentId });
+
+        await draftMonth({ startOn: new Date("2026-04-01"), endOn: new Date("2026-04-30") });
+
+        expect(await unitPricesOf(employmentId)).toEqual([200_000n]);
+      });
+
+      test("pays nothing before December while the employment goes on", async () => {
+        const { employmentId } = await hire();
+        await thirteenthSalary({ employmentId });
+
+        await draft();
+
+        expect(await unitPricesOf(employmentId)).toEqual([]);
+      });
     });
 
     test("leaves out the wages of other months", async () => {

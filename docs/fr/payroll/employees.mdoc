@@ -32,44 +32,86 @@ La date de naissance et le sexe comptent : ils déterminent dès quand les cotis
 Tout ce que tu verses à quelqu'un est dans son onglet **Salaire**. Chaque entrée a un **Genre de salaire**, un **Montant** et est versée de l'une de ces trois façons :
 
 - **Chaque mois** : sur chaque décompte entre ses dates, p. ex. le salaire mensuel ou les allocations pour enfants.
-- **Chaque année** : sur le décompte du mois où elle commence, en entier, chaque année jusqu'à sa fin, p. ex. le 13e salaire en décembre.
+- **Chaque année** : sur le décompte de décembre, ou sur le dernier si la personne part avant, p. ex. le 13e salaire.
 - **Une fois** : sur le décompte de ce mois, en entier, p. ex. un bonus.
 
-Le genre de salaire décide comment elle peut être versée. Le salaire mensuel, par exemple, n'est versé que chaque mois.
-
-{% aside type="tip" %}
-Pour verser un salaire une seule fois, mets **Dès le** et **Jusqu'au** au premier et au dernier jour de ce mois. Pour le verser plutôt chaque année, p. ex. à toi-même, ajoute sous **Paramètres → Salaires → Genres de salaire** ton propre genre de salaire, versé **Chaque année**.
+{% aside %}
+Un brouillon couvre déjà les dates de ta modification ? Supprime-le, change le salaire, puis choisis **Ajouter les décomptes de salaire manquants**. Voir [Corriger un brouillon](/fr/payroll/payslips/#corriger-un-brouillon).
 {% /aside %}
 
-Pour quelqu'un payé à l'heure, ajoute une entrée chaque mois : le genre **Salaire horaire**, le tarif horaire comme **Montant**, les heures avec **Ajouter une quantité**, versé **Une fois**. Les mêmes heures chaque mois ? Verse-le plutôt **Chaque mois**.
+### Salaire mensuel
+
+Le salaire mensuel est, comme son nom l'indique, versé chaque mois dès sa date de début.
+
+| Cas             | Genre de salaire     | Versé       | Dès le – Jusqu'au | Montant |
+| --------------- | -------------------- | ----------- | ----------------- | ------- |
+| Salaire mensuel | 1000 Salaire mensuel | Chaque mois | 01.01.2026 –      | 6'000   |
+
+Pour ne le verser que pendant un ou quelques mois, mets sous **Jusqu'au** le dernier jour du dernier mois.
+
+| Cas                  | Genre de salaire     | Versé       | Dès le – Jusqu'au       | Montant |
+| -------------------- | -------------------- | ----------- | ----------------------- | ------- |
+| Seulement en janvier | 1000 Salaire mensuel | Chaque mois | 01.01.2026 – 31.01.2026 | 6'000   |
+| De janvier à juin    | 1000 Salaire mensuel | Chaque mois | 01.01.2026 – 30.06.2026 | 6'000   |
 
 ### Augmenter le salaire
 
 Modifie le salaire, saisis le nouveau montant et mets sous **Dès le** le jour où il commence. nullish termine l'ancien montant la veille et le garde dans l'historique.
 
+| Cas                  | Genre de salaire     | Versé       | Dès le – Jusqu'au       | Montant |
+| -------------------- | -------------------- | ----------- | ----------------------- | ------- |
+| Avant l'augmentation | 1000 Salaire mensuel | Chaque mois | 01.01.2026 – 30.06.2026 | 6'000   |
+| Dès l'augmentation   | 1000 Salaire mensuel | Chaque mois | 01.07.2026 –            | 6'500   |
+
 ### 13e salaire
 
-Ajoute une seule fois le genre **13e salaire**, versé **Chaque année** dès décembre, avec le montant complet. Il revient sur chaque décompte de décembre.
+Ajoute une seule fois le genre **13e salaire**, versé **Chaque année** dès le début de l'emploi, avec le montant complet. Il revient sur chaque décompte de décembre.
 
-Si la personne n'était pas là toute l'année, saisis plutôt sa part **Une fois**. Quand quelqu'un avec un 13e salaire annuel part, mets d'abord son **Jusqu'au** à la fin du dernier décembre où il a été versé, p. ex. 31.12.2026. Ajoute ensuite sa part **Une fois** sur son dernier décompte.
+| Cas         | Genre de salaire | Versé        | Dès le – Jusqu'au | Montant |
+| ----------- | ---------------- | ------------ | ----------------- | ------- |
+| 13e salaire | 1200 13e salaire | Chaque année | 01.01.2026 –      | 6'000   |
+
+Quelqu'un qui arrive ou part en cours d'année reçoit sa part. Voir [Les salaires annuels](/fr/payroll/insurances/#les-salaires-annuels).
 
 Le **14e salaire** fonctionne de la même façon. Pour les salaires à l'heure, prends **13e salaire salaire horaire**.
+
+### Salaire horaire
+
+Pour quelqu'un payé à l'heure, ajoute une entrée chaque mois : le genre **Salaire horaire**, le tarif horaire comme **Montant**, les heures avec **Ajouter une quantité**, versé **Une fois**. Les mêmes heures chaque mois ? Verse-le plutôt **Chaque mois**.
+
+| Cas               | Genre de salaire     | Versé    | Dès le – Jusqu'au | Montant |
+| ----------------- | -------------------- | -------- | ----------------- | ------- |
+| 20 heures en mars | 1005 Salaire horaire | Une fois | 31.03.2026        | 30 × 20 |
 
 ### Allocations pour enfants
 
 Une fois que ta caisse d'allocations familiales les a accordées, ajoute le genre **Allocations pour enfants** ou **Allocations de formation**, versé **Chaque mois**. Elles sont versées avec le salaire, sans cotisations sociales.
 
+| Cas          | Genre de salaire              | Versé       | Dès le – Jusqu'au | Montant |
+| ------------ | ----------------------------- | ----------- | ----------------- | ------- |
+| Deux enfants | 3000 Allocations pour enfants | Chaque mois | 01.01.2026 –      | 215 × 2 |
+
 ### Impôt à la source
 
 nullish ne calcule pas (encore) l'impôt à la source. Cherche le montant dans le barème du canton, puis ajoute-le au salaire avec le genre **Impôt à la source** avant de générer les décomptes. Il est déduit du salaire. S'il change, modifie-le et mets sous **Dès le** le mois du changement, comme pour une augmentation.
+
+| Cas               | Genre de salaire       | Versé       | Dès le – Jusqu'au | Montant |
+| ----------------- | ---------------------- | ----------- | ----------------- | ------- |
+| Impôt à la source | 5060 Impôt à la source | Chaque mois | 01.01.2026 –      | 450     |
 
 Autrement dit, au lieu d'un taux pour l'impôt à la source, saisis un montant fixe.
 
 Quant au **Barème**, tu peux l'ajouter dans les données de la personne, p. ex. `A0N` pour une personne seule, sans enfants ni impôt ecclésiastique. Il t'aide à trouver le montant.
 
-{% aside %}
-Un brouillon couvre déjà ces dates ? Supprime-le, change le salaire, puis choisis **Ajouter les décomptes de salaire manquants**. Voir [Corriger un brouillon](/fr/payroll/payslips/#corriger-un-brouillon).
-{% /aside %}
+### Ton propre genre de salaire
+
+Les genres de salaire ont un versement par défaut, mais tu peux changer comment chacun est versé sous **Paramètres → Salaires → Genres de salaire**.
+
+Tu veux par exemple te verser le même salaire une fois par an, en décembre : crée ton propre genre de salaire, versé **Chaque année**, et utilise-le.
+
+| Cas             | Genre de salaire                        | Versé        | Dès le – Jusqu'au | Montant |
+| --------------- | --------------------------------------- | ------------ | ----------------- | ------- |
+| Une fois par an | Ton propre genre, p. ex. Salaire annuel | Chaque année | 01.01.2026 –      | 2'500   |
 
 ## Changer le taux d'activité
 
@@ -83,9 +125,11 @@ Dans l'onglet **Emploi**, choisis **Terminer** et saisis son dernier jour.
 
 {% aside title="Important" %}
 Termine l'emploi, pas seulement le poste. Une personne dont seul le poste est terminé est toujours employée.
+
+Fais-le avant de générer son dernier décompte : sa part du 13e salaire y figure.
 {% /aside %}
 
-Les décomptes ne sont générés que pour les mois où la personne est employée. Ce que tu lui dois encore, comme le reste du 13e salaire ou des vacances non prises, va sur le dernier : ajoute-le à son salaire, daté au plus tard de son dernier jour.
+Les décomptes ne sont générés que pour les mois où la personne est employée. Ce que tu lui dois encore, comme des vacances non prises, va sur le dernier : ajoute-le à son salaire, daté au plus tard de son dernier jour.
 
 Quelqu'un revient ? Choisis **Ajouter un emploi** chez la même personne.
 

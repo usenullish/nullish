@@ -32,44 +32,86 @@ La data di nascita e il sesso contano: decidono da quando sono dovuti i contribu
 Tutto quello che versi a qualcuno è nella sua scheda **Salario**. Ogni voce ha un **Genere di salario**, un **Importo** e viene pagata in uno di questi tre modi:
 
 - **Ogni mese**: su ogni busta paga tra le sue date, ad es. il salario mensile o gli assegni per i figli.
-- **Ogni anno**: sulla busta paga del mese in cui inizia, per intero, ogni anno fino alla sua fine, ad es. la tredicesima a dicembre.
+- **Ogni anno**: sulla busta paga di dicembre, o sull'ultima se la persona se ne va prima, ad es. la tredicesima.
 - **Una volta**: sulla busta paga di quel mese, per intero, ad es. un bonus.
 
-Il genere di salario decide come può essere pagata. Il salario mensile, per esempio, si paga solo ogni mese.
-
-{% aside type="tip" %}
-Per pagare un salario una sola volta, metti **Dal** e **Al** al primo e all'ultimo giorno di quel mese. Per pagarlo invece ogni anno, ad es. a te stesso, aggiungi sotto **Impostazioni → Stipendi → Generi di salario** un tuo genere di salario, pagato **Ogni anno**.
+{% aside %}
+C'è già una bozza per le date della tua modifica? Elimina la bozza, cambia il salario e poi scegli **Aggiungi le buste paga mancanti**. Vedi [Correggere una bozza](/it/payroll/payslips/#correggere-una-bozza).
 {% /aside %}
 
-Per chi è pagato a ore, aggiungi una voce ogni mese: il genere **Salario orario**, la tariffa oraria come **Importo**, le ore con **Aggiungi una quantità**, pagata **Una volta**. Le stesse ore ogni mese? Pagala invece **Ogni mese**.
+### Salario mensile
+
+Il salario mensile, come dice il nome, si paga ogni mese dalla sua data d'inizio.
+
+| Caso            | Genere di salario    | Pagato    | Dal – Al     | Importo |
+| --------------- | -------------------- | --------- | ------------ | ------- |
+| Salario mensile | 1000 Salario mensile | Ogni mese | 01.01.2026 – | 6'000   |
+
+Per pagarlo solo per uno o pochi mesi, metti in **Al** l'ultimo giorno dell'ultimo mese.
+
+| Caso                | Genere di salario    | Pagato    | Dal – Al                | Importo |
+| ------------------- | -------------------- | --------- | ----------------------- | ------- |
+| Solo a gennaio      | 1000 Salario mensile | Ogni mese | 01.01.2026 – 31.01.2026 | 6'000   |
+| Da gennaio a giugno | 1000 Salario mensile | Ogni mese | 01.01.2026 – 30.06.2026 | 6'000   |
 
 ### Aumentare il salario
 
 Modifica il salario, inserisci il nuovo importo e metti in **Dal** il giorno in cui inizia. nullish chiude il vecchio importo il giorno prima e lo conserva nello storico.
 
+| Caso               | Genere di salario    | Pagato    | Dal – Al                | Importo |
+| ------------------ | -------------------- | --------- | ----------------------- | ------- |
+| Prima dell'aumento | 1000 Salario mensile | Ogni mese | 01.01.2026 – 30.06.2026 | 6'000   |
+| Dall'aumento       | 1000 Salario mensile | Ogni mese | 01.07.2026 –            | 6'500   |
+
 ### Tredicesima
 
-Aggiungi una sola volta il genere **13a mensilità**, pagata **Ogni anno** da dicembre, con l'importo intero. Torna su ogni busta paga di dicembre.
+Aggiungi una sola volta il genere **13a mensilità**, pagata **Ogni anno** dall'inizio dell'impiego, con l'importo intero. Torna su ogni busta paga di dicembre.
 
-Per chi non c'era tutto l'anno, inserisci invece la sua quota **Una volta**. Quando se ne va qualcuno con una tredicesima annuale, metti prima il suo **Al** alla fine dell'ultimo dicembre in cui è stata pagata, ad es. 31.12.2026. Poi aggiungi la sua quota **Una volta** sulla sua ultima busta paga.
+| Caso        | Genere di salario  | Pagato    | Dal – Al     | Importo |
+| ----------- | ------------------ | --------- | ------------ | ------- |
+| Tredicesima | 1200 13a mensilità | Ogni anno | 01.01.2026 – | 6'000   |
+
+Chi arriva o se ne va durante l'anno riceve la sua quota. Vedi [I salari annuali](/it/payroll/insurances/#i-salari-annuali).
 
 La **14a mensilità** funziona allo stesso modo. Per i salari a ore, usa **13a mensilità salario orario**.
+
+### Salario orario
+
+Per chi è pagato a ore, aggiungi una voce ogni mese: il genere **Salario orario**, la tariffa oraria come **Importo**, le ore con **Aggiungi una quantità**, pagata **Una volta**. Le stesse ore ogni mese? Pagala invece **Ogni mese**.
+
+| Caso           | Genere di salario   | Pagato    | Dal – Al   | Importo |
+| -------------- | ------------------- | --------- | ---------- | ------- |
+| 20 ore a marzo | 1005 Salario orario | Una volta | 31.03.2026 | 30 × 20 |
 
 ### Assegni per i figli
 
 Quando la tua cassa per gli assegni familiari li ha approvati, aggiungi il genere **Assegni per i figli** o **Assegni di formazione**, pagato **Ogni mese**. Si versano con il salario, senza contributi sociali.
 
+| Caso      | Genere di salario        | Pagato    | Dal – Al     | Importo |
+| --------- | ------------------------ | --------- | ------------ | ------- |
+| Due figli | 3000 Assegni per i figli | Ogni mese | 01.01.2026 – | 215 × 2 |
+
 ### Imposta alla fonte
 
 nullish non calcola (ancora) l'imposta alla fonte. Cerca l'importo nella tariffa del cantone, poi aggiungilo al salario con il genere **Imposta alla fonte** prima di generare le buste paga. Viene dedotto dal salario. Se cambia, modificalo e metti in **Dal** il mese del cambiamento, come per un aumento.
+
+| Caso               | Genere di salario       | Pagato    | Dal – Al     | Importo |
+| ------------------ | ----------------------- | --------- | ------------ | ------- |
+| Imposta alla fonte | 5060 Imposta alla fonte | Ogni mese | 01.01.2026 – | 450     |
 
 In altre parole, invece di un'aliquota per l'imposta alla fonte, inserisci un importo fisso.
 
 Quanto alla **Tariffa**, puoi aggiungerla nei dati della persona, ad es. `A0N` per una persona sola, senza figli né imposta di culto. Ti aiuta a trovare l'importo.
 
-{% aside %}
-C'è già una bozza per queste date? Elimina la bozza, cambia il salario e poi scegli **Aggiungi le buste paga mancanti**. Vedi [Correggere una bozza](/it/payroll/payslips/#correggere-una-bozza).
-{% /aside %}
+### Il tuo genere di salario
+
+I generi di salario hanno un pagamento predefinito, ma puoi cambiare come si paga ognuno sotto **Impostazioni → Stipendi → Generi di salario**.
+
+Vuoi per esempio pagarti lo stesso salario una volta all'anno, a dicembre: crea un tuo genere di salario, pagato **Ogni anno**, e usalo.
+
+| Caso               | Genere di salario                   | Pagato    | Dal – Al     | Importo |
+| ------------------ | ----------------------------------- | --------- | ------------ | ------- |
+| Una volta all'anno | Un tuo genere, ad es. Salario annuo | Ogni anno | 01.01.2026 – | 2'500   |
 
 ## Cambiare il grado di occupazione
 
@@ -83,9 +125,11 @@ Nella scheda **Impiego**, scegli **Termina** e inserisci il suo ultimo giorno.
 
 {% aside title="Importante" %}
 Termina l'impiego, non solo la posizione. Chi ha solo la posizione terminata risulta ancora impiegato.
+
+Fallo prima di generare la sua ultima busta paga: la sua quota di tredicesima va lì.
 {% /aside %}
 
-Le buste paga si generano solo per i mesi in cui la persona è impiegata. Quello che le devi ancora, come il resto della tredicesima o le vacanze non godute, va sull'ultima: aggiungilo al suo salario, con una data non oltre il suo ultimo giorno.
+Le buste paga si generano solo per i mesi in cui la persona è impiegata. Quello che le devi ancora, come le vacanze non godute, va sull'ultima: aggiungilo al suo salario, con una data non oltre il suo ultimo giorno.
 
 Qualcuno torna? Scegli **Aggiungi un impiego** sulla stessa persona.
 
