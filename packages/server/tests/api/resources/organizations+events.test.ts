@@ -123,24 +123,27 @@ describe("organization events", () => {
     await reader.cancel();
   });
 
-  test("quits the channel when the client disconnects", async () => {
-    const { promise: disconnected, resolve: quit } = Promise.withResolvers<void>();
+  test("refuses a sixth stream until one of the user disconnects", async () => {
+    const first = await openStream({ user: context.owner });
+    const others = [
+      await openStream({ user: context.owner }),
+      await openStream({ user: context.owner }),
+      await openStream({ user: context.owner }),
+      await openStream({ user: context.owner }),
+    ];
 
-    join.mockResolvedValueOnce({
-      status: "success",
-      result: {
-        stream: async function* ({ signal }) {
-          yield { type: "clients.changed" };
-          await new Promise((resolve) => signal.addEventListener("abort", resolve));
-        },
-        quit,
-      },
-    });
+    expect((await open({ user: context.owner })).status).toBe(429);
 
-    const { reader, read } = await openStream({ user: context.owner });
-    expect(await read()).toEqual({ done: false, text: CHANGED });
+    await first.reader.cancel();
 
-    await reader.cancel();
-    await disconnected;
+    const reopened = await openStream({ user: context.owner });
+
+    await Promise.all([reopened, ...others].map(({ reader }) => reader.cancel()));
+  });
+
+  test("does not count the streams it refused", async () => {
+    for (let attempt = 0; attempt < 6; attempt++) {
+      expect((await open({ user: context.outsider })).status).toBe(422);
+    }
   });
 });

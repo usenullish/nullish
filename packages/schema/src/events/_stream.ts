@@ -10,7 +10,6 @@ export interface JoinArgs {
 
 export interface JoinedChannel<StreamEvent> {
   stream: (args: { signal: AbortSignal }) => AsyncGenerator<StreamEvent>;
-  quit: () => void;
 }
 
 export interface OrganizationStreamEvent {

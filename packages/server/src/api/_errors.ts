@@ -2,7 +2,6 @@ import type { Context } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { RuleViolationSchema } from "@usenullish/nullish-db";
 import { EngineError } from "@usenullish/nullish-engine";
-import { EventsLimitError } from "@usenullish/nullish-events";
 import { LlmUsageLimitError } from "@usenullish/nullish-metering";
 import { type Common, ErrorCode } from "@usenullish/nullish-schema/server";
 import * as z from "zod";
@@ -35,10 +34,6 @@ export const toApiError = ({ err, fallback }: { err: unknown; fallback: string }
   }
 
   if (err instanceof LlmUsageLimitError) {
-    return { status: 429, code: ErrorCode.LIMITED, error: err.message };
-  }
-
-  if (err instanceof EventsLimitError) {
     return { status: 429, code: ErrorCode.LIMITED, error: err.message };
   }
 

@@ -1,2 +1,2 @@
-export { EventsLimitError } from "./events";
 export * from "./start";
+export * from "./events-limiter";

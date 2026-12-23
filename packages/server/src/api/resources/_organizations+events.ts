@@ -4,6 +4,7 @@ import { ApiSchema, CommonSchema, ErrorCode } from "@usenullish/nullish-schema/s
 import { getBunServer } from "hono/bun";
 import { streamSSE } from "hono/streaming";
 import { errorResponse, toApiError } from "../_errors";
+import { eventsLimitMiddleware } from "../middlewares/events-limit";
 import type { OpenAPIHandlerContext } from "../types/openapi";
 import { Resource, type ResourceArgs, ResourceProvider } from "./_factories/resource";
 import { defineGetStreamRoute } from "./_factories/stream-route-config";
@@ -38,6 +39,10 @@ export class OrganizationsEventsHandlers extends Resource {
     return new this(args);
   }
 
+  override useCustomMiddleware() {
+    this.app.use(this._toHonoPath(eventsRoute.path), eventsLimitMiddleware);
+  }
+
   override register(): void {
     this.registerRoute({ route: eventsRoute, handler: this.#events });
   }
@@ -47,6 +52,7 @@ export class OrganizationsEventsHandlers extends Resource {
       req,
       var: {
         events: { organizations: organizationEvents },
+        limits,
         caller,
       },
     } = context;
@@ -63,9 +69,15 @@ export class OrganizationsEventsHandlers extends Resource {
 
     const { userId } = caller;
 
+    const releaseLimiter = () => {
+      limits.events.release();
+    };
+
     const organizationId = req.param("parentId");
 
     if (isInvalidUuid(organizationId)) {
+      releaseLimiter();
+
       return errorResponse({
         context,
         error: "Bad Request",
@@ -80,6 +92,8 @@ export class OrganizationsEventsHandlers extends Resource {
     });
 
     if (joined.status === "error") {
+      releaseLimiter();
+
       console.error(joined.err);
       return errorResponse({
         context,
@@ -140,7 +154,7 @@ export class OrganizationsEventsHandlers extends Resource {
               }),
             ),
           });
-        }
+        };
 
         for await (const $event of events.stream({ signal: controller.signal })) {
           await streamMessages($event);
@@ -148,7 +162,7 @@ export class OrganizationsEventsHandlers extends Resource {
       } finally {
         clearInterval(heartbeat);
         clearTimeout(maxDuration);
-        events.quit();
+        releaseLimiter();
       }
     });
   };

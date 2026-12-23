@@ -4,6 +4,7 @@ import type { Nullable, Nullish } from "@usenullish/nullish-common";
 import type { Auth as AuthSession } from "@usenullish/nullish-auth/server";
 import type { Auth as AuthTypes } from "@usenullish/nullish-schema/auth";
 import type { TriggerJobs } from "@usenullish/nullish-schema/jobs";
+import type { EventsReservation } from "@usenullish/nullish-events";
 import type { StreamOrganizationEvents } from "@usenullish/nullish-schema/events";
 import type { SendMail } from "@usenullish/nullish-schema/mail";
 import type { ProcessPayments } from "@usenullish/nullish-schema/payments";
@@ -48,5 +49,7 @@ export type ApiEnv = {
     auth: AuthSession;
     caller: Nullish<ApiCaller>;
     llm: { meter: LlmMeter };
+    // TODO: refactor meter to include it as limits?
+    limits: { events: EventsReservation };
   };
 };
