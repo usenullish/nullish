@@ -1,21 +1,26 @@
 import { afterEach, beforeEach, describe, expect, mock, type Mock, spyOn, test } from "bun:test";
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { assertNonNullish, nonNullish } from "@usenullish/nullish-common";
+import { DbInstance } from "@usenullish/nullish-db";
+import { envDbUrl } from "@usenullish/nullish-env";
+import { PostgresChannel } from "@usenullish/nullish-schema/events";
 import type { ApiEnv } from "../../../src/api/types/api";
 import type { App } from "../../../src/api/types/app";
 import { loadEventsMiddleware } from "../../../src/api/middlewares/events";
 import { OrganizationsEventsHandlers } from "../../../src/api/resources/_organizations+events";
-import { OrganizationStreamer } from "../../../../events/src/listeners/organizations/streamer";
+import { OrganizationsEvents } from "../../../../events/src/events.organizations";
 import { ResourceTest, type TestUser } from "./_test-utils";
 
 const CONNECTED = 'event: connected\ndata: {"type":"connected"}\n\n';
-const CHANGED = 'event: changed\ndata: {"type":"changed"}\n\n';
+const CHANGED = 'event: clients.changed\ndata: {"type":"clients.changed"}\n\n';
 
 describe("organization events", () => {
   const context = ResourceTest.init({ resource: OrganizationsEventsHandlers });
 
-  let organizations: OrganizationStreamer;
-  let streamEvents: Mock<OrganizationStreamer["stream"]>;
+  let db: DbInstance;
+  let organizations: OrganizationsEvents;
+  let join: Mock<OrganizationsEvents["join"]>;
+  let consoleError: Mock<typeof console.error>;
 
   const createApp = (): App => {
     const app = new OpenAPIHono<ApiEnv>();
@@ -48,52 +53,60 @@ describe("organization events", () => {
     };
 
     expect(await read()).toEqual({ done: false, text: CONNECTED });
-    await Bun.sleep(0);
 
-    const [args] = streamEvents.mock.lastCall ?? [];
-    assertNonNullish(args);
-
-    return { response, reader, read, args };
+    return { response, reader, read };
   };
 
-  const change = () => organizations.notify({ organizationId: context.organizationId });
+  const change = async () =>
+    await context.db.$client.notify(
+      PostgresChannel.ORGANIZATION_CHANGES,
+      JSON.stringify({
+        organizationId: context.organizationId,
+        schema: "billing",
+        table: "clients",
+      }),
+    );
 
-  beforeEach(() => {
-    organizations = OrganizationStreamer.create();
-    streamEvents = spyOn(organizations, "stream");
+  beforeEach(async () => {
+    consoleError = spyOn(console, "error").mockImplementation(() => {});
+    db = DbInstance.open({ url: envDbUrl() });
+    organizations = await OrganizationsEvents.start({ db });
+    join = spyOn(organizations, "join");
   });
 
-  afterEach(() => {
-    organizations.close();
+  afterEach(async () => {
+    await organizations.close();
+    await db.close();
+    consoleError.mockRestore();
   });
 
   test("refuses a caller who is not signed in", async () => {
     const response = await open();
 
     expect(response.status).toBe(401);
-    expect(streamEvents).not.toHaveBeenCalled();
+    expect(join).not.toHaveBeenCalled();
   });
 
   test("refuses an invalid organization id", async () => {
     const response = await open({ user: context.owner, organizationId: "invalid" });
 
     expect(response.status).toBe(400);
-    expect(streamEvents).not.toHaveBeenCalled();
+    expect(join).not.toHaveBeenCalled();
   });
 
-  test("never subscribes a user to an organization they are not a member of", async () => {
+  test("never lets a user join an organization they are not a member of", async () => {
     const response = await open({ user: context.outsider });
 
-    expect(response.status).toBe(404);
-    expect(streamEvents).not.toHaveBeenCalled();
+    expect(response.status).toBe(422);
+    expect(consoleError).toHaveBeenCalledTimes(1);
   });
 
-  test("subscribes a member to their organization only", async () => {
-    const { response, reader, args } = await openStream({ user: context.owner });
+  test("lets a member join the channel of their organization only", async () => {
+    const { response, reader } = await openStream({ user: context.owner });
 
     expect(response.headers.get("Content-Type")).toContain("text/event-stream");
-    expect(streamEvents).toHaveBeenCalledTimes(1);
-    expect(args.organizationId).toBe(context.organizationId);
+    expect(join).toHaveBeenCalledTimes(1);
+    expect(join.mock.lastCall?.[0].channel).toBe(context.organizationId);
 
     await reader.cancel();
   });
@@ -101,22 +114,33 @@ describe("organization events", () => {
   test("sends an event without any data for each change", async () => {
     const { reader, read } = await openStream({ user: context.owner });
 
-    change();
+    await change();
     expect(await read()).toEqual({ done: false, text: CHANGED });
 
-    change();
+    await change();
     expect(await read()).toEqual({ done: false, text: CHANGED });
 
     await reader.cancel();
   });
 
-  test("ends the subscription when the client disconnects", async () => {
-    const { reader, args } = await openStream({ user: context.owner });
+  test("quits the channel when the client disconnects", async () => {
+    const { promise: disconnected, resolve: quit } = Promise.withResolvers<void>();
 
-    expect(args.signal.aborted).toBeFalse();
+    join.mockResolvedValueOnce({
+      status: "success",
+      result: {
+        stream: async function* ({ signal }) {
+          yield { type: "clients.changed" };
+          await new Promise((resolve) => signal.addEventListener("abort", resolve));
+        },
+        quit,
+      },
+    });
+
+    const { reader, read } = await openStream({ user: context.owner });
+    expect(await read()).toEqual({ done: false, text: CHANGED });
 
     await reader.cancel();
-
-    expect(args.signal.aborted).toBeTrue();
+    await disconnected;
   });
 });
