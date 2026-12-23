@@ -24,3 +24,14 @@ CREATE OR REPLACE FUNCTION payroll.payslip_wage_days (
   FROM payroll.employments
   WHERE employments.id = payslip.employment_id;
 $$ LANGUAGE sql STABLE;
+
+-- The dates of a wage.
+CREATE OR REPLACE FUNCTION payroll.wage_days (start_on date, end_on date) RETURNS daterange AS $$
+  SELECT CASE
+    -- An end before the start cannot make a range. The check wages_end_after_start rejects that wage,
+    -- but it runs after the triggers, so they must not fail on it first.
+    -- Empty shares no day with any payslip, so the triggers let it through to that check.
+    WHEN end_on < start_on THEN 'empty'::daterange
+    ELSE daterange(start_on, end_on, '[]')
+  END;
+$$ LANGUAGE sql IMMUTABLE;
