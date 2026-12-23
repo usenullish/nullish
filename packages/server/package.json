@@ -28,6 +28,7 @@
     "@usenullish/nullish-mail": "workspace:*",
     "@usenullish/nullish-metering": "workspace:*",
     "@usenullish/nullish-payments": "workspace:*",
+    "@usenullish/nullish-events": "workspace:*",
     "@usenullish/nullish-schema": "workspace:*",
     "@usenullish/nullish-storage": "workspace:*",
     "hono": "^4.13.16",

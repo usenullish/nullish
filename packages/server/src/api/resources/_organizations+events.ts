@@ -1,5 +1,4 @@
-import { encodeWithCodecs, isInvalidUuid, isNullish } from "@usenullish/nullish-common";
-import { DbOrganizations } from "@usenullish/nullish-engine/core";
+import { encodeWithCodecs, isInvalidUuid } from "@usenullish/nullish-common";
 import type { OrganizationStreamEvent } from "@usenullish/nullish-schema/events";
 import { ApiSchema, CommonSchema, ErrorCode } from "@usenullish/nullish-schema/server";
 import { getBunServer } from "hono/bun";
@@ -47,7 +46,6 @@ export class OrganizationsEventsHandlers extends Resource {
     const {
       req,
       var: {
-        db: { connection },
         events: { organizations },
         caller,
       },
@@ -76,27 +74,17 @@ export class OrganizationsEventsHandlers extends Resource {
       });
     }
 
-    // Assert the user has the right to interact with the organization
-    const found = await DbOrganizations.create({ db: connection, userId }).find({
-      pKey: organizationId,
-    });
+    const joined = await organizations.join({ channel: organizationId, userId });
 
-    if (found.status === "error") {
-      console.error(found.err);
+    if (joined.status === "error") {
+      console.error(joined.err);
       return errorResponse({
         context,
-        ...toApiError({ err: found.err, fallback: "Internal server error" }),
+        ...toApiError({ err: joined.err, fallback: "Internal server error" }),
       });
     }
 
-    if (isNullish(found.result)) {
-      return errorResponse({
-        context,
-        error: "Not Found",
-        code: ErrorCode.NOT_FOUND,
-        status: 404,
-      });
-    }
+    const { result: events } = joined;
 
     // TODO: duplicate _chat
     const server = getBunServer<Bun.Server<undefined>>(context);
@@ -151,16 +139,13 @@ export class OrganizationsEventsHandlers extends Resource {
           });
         }
 
-        for await (const $event of organizations.stream({
-          organizationId,
-          signal: controller.signal,
-        })) {
+        for await (const $event of events.stream({ signal: controller.signal })) {
           await streamMessages($event);
         }
       } finally {
         clearInterval(heartbeat);
         clearTimeout(maxDuration);
-        // TODO: maybe organizations.close needed
+        events.quit();
       }
     });
   };

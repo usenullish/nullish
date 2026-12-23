@@ -1,11 +1,10 @@
 import { type Result, tryCatch } from "@usenullish/nullish-common";
 import type { DbInstance } from "@usenullish/nullish-db";
-import type { OrganizationStreamer } from "./listeners/organizations/streamer";
 import { OrganizationsEvents } from "./events.organizations";
 
 export interface StartedEvents {
-  streamers: {
-    organizations: OrganizationStreamer;
+  events: {
+    organizations: OrganizationsEvents;
   };
 
   close: () => Promise<void>;
@@ -19,6 +18,6 @@ export const startEvents = async ({ db }: { db: DbInstance }): Promise<Result<St
       await organizations.close();
     };
 
-    return { streamers: { organizations: organizations.streamer }, close };
+    return { events: { organizations }, close };
   });
 };

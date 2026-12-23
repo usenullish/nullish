@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { envDbUrl } from "@usenullish/nullish-env";
-import { EventChannel } from "@usenullish/nullish-schema/events";
+import { PostgresChannel } from "@usenullish/nullish-schema/events";
 import type { Common } from "@usenullish/nullish-schema/primitives";
 import { DbInstance } from "../../src/db/instance";
 
@@ -52,11 +52,11 @@ describe("DbInstance", () => {
       const { promise: notified, resolve } = Promise.withResolvers<string>();
 
       const subscription = await db.listen({
-        channel: EventChannel.ORGANIZATION_CHANGES,
+        channel: PostgresChannel.ORGANIZATION_CHANGES,
         onNotify: resolve,
       });
 
-      await db.connection.$client.notify(EventChannel.ORGANIZATION_CHANGES, "payload");
+      await db.connection.$client.notify(PostgresChannel.ORGANIZATION_CHANGES, "payload");
 
       expect(await notified).toBe("payload");
 

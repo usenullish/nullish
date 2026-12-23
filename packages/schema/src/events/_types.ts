@@ -1,5 +1,10 @@
 import type { EventsSchema } from "./_schemas";
-import type { OrganizationStreamEvent, StreamOrganizationEvents } from "./_stream";
+import type {
+  JoinArgs,
+  JoinedChannel,
+  OrganizationStreamEvent,
+  StreamOrganizationEvents,
+} from "./_stream";
 import type { z } from "zod";
 
 interface Events {
@@ -8,4 +13,4 @@ interface Events {
   };
 }
 
-export type { Events, OrganizationStreamEvent, StreamOrganizationEvents };
+export type { Events, JoinArgs, JoinedChannel, OrganizationStreamEvent, StreamOrganizationEvents };

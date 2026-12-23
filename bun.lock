@@ -264,6 +264,7 @@
         "@usenullish/nullish-db": "workspace:*",
         "@usenullish/nullish-engine": "workspace:*",
         "@usenullish/nullish-env": "workspace:*",
+        "@usenullish/nullish-events": "workspace:*",
         "@usenullish/nullish-jobs": "workspace:*",
         "@usenullish/nullish-mail": "workspace:*",
         "@usenullish/nullish-metering": "workspace:*",

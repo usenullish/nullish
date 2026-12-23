@@ -10,29 +10,30 @@ import {
   test,
 } from "bun:test";
 import { type DbInstance, openDb } from "@usenullish/nullish-db";
-import { EventChannel } from "@usenullish/nullish-schema/events";
-import { type StartedEvents, startEvents } from "../../src";
+import { PostgresChannel } from "@usenullish/nullish-schema/events";
+import { OrganizationListener } from "../../src/listeners/organizations/listener";
+import { OrganizationStreamer } from "../../src/listeners/organizations/streamer";
 
 const ORGANIZATION_ID = "11111111-1111-4111-8111-111111111111";
 const OTHER_ORGANIZATION_ID = "22222222-2222-4222-8222-222222222222";
 
 const CHANGED = { done: false, value: { type: "changed" } } as const;
-const DONE = { done: true, value: undefined } as const;
 
 const payloadFor = (organizationId: string): string =>
   JSON.stringify({ organizationId, schema: "billing", table: "clients" });
 
 describe("OrganizationListener", () => {
   let db: DbInstance;
-  let events: StartedEvents;
+  let streamer: OrganizationStreamer;
+  let listener: OrganizationListener;
   let controller: AbortController;
   let consoleError: Mock<typeof console.error>;
 
   const stream = (organizationId: string) =>
-    events.streamers.organizations.stream({ organizationId, signal: controller.signal });
+    streamer.stream({ channel: organizationId, signal: controller.signal });
 
   const notify = async (payload: string) =>
-    await db.connection.$client.notify(EventChannel.ORGANIZATION_CHANGES, payload);
+    await db.connection.$client.notify(PostgresChannel.ORGANIZATION_CHANGES, payload);
 
   beforeAll(async () => {
     const opened = await openDb();
@@ -48,17 +49,15 @@ describe("OrganizationListener", () => {
     consoleError = spyOn(console, "error").mockImplementation(() => {});
     controller = new AbortController();
 
-    const started = await startEvents({ db });
+    streamer = OrganizationStreamer.create();
+    listener = OrganizationListener.create({ db, streamer });
 
-    if (started.status === "error") {
-      throw started.err;
-    }
-
-    events = started.result;
+    await listener.listen();
   });
 
   afterEach(async () => {
-    await events.close();
+    streamer.close();
+    await listener.close();
     consoleError.mockRestore();
   });
 
@@ -74,14 +73,6 @@ describe("OrganizationListener", () => {
 
     expect(await changed).toEqual(CHANGED);
     expect(consoleError).not.toHaveBeenCalled();
-  });
-
-  test("ends the open streams when the events close", async () => {
-    const open = stream(ORGANIZATION_ID).next();
-
-    await events.close();
-
-    expect(await open).toEqual(DONE);
   });
 
   test.each([

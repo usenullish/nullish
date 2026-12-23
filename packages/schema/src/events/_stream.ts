@@ -1,16 +1,20 @@
-import type { z } from "zod";
-import type { EventsSchema } from "./_schemas";
+import type { Result } from "@usenullish/nullish-common";
+import type { Records } from "../records";
 
-type OrganizationChangesPayload = z.infer<
-  typeof EventsSchema.OrganizationsSchema.OrganizationChangesPayloadSchema
->;
+export interface JoinArgs {
+  channel: string;
+  userId: Records["Auth"]["Users"]["Select"]["id"];
+}
+
+export interface JoinedChannel<StreamEvent> {
+  stream: (args: { signal: AbortSignal }) => AsyncGenerator<StreamEvent>;
+  quit: () => void;
+}
 
 export interface OrganizationStreamEvent {
   type: "changed";
 }
 
 export interface StreamOrganizationEvents {
-  stream(
-    args: Pick<OrganizationChangesPayload, "organizationId"> & { signal: AbortSignal },
-  ): AsyncGenerator<OrganizationStreamEvent>;
+  join(args: JoinArgs): Promise<Result<JoinedChannel<OrganizationStreamEvent>>>;
 }

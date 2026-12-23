@@ -12,7 +12,7 @@ describe("OrganizationStreamer", () => {
   let controller: AbortController;
 
   const stream = (organizationId: string) =>
-    events.stream({ organizationId, signal: controller.signal });
+    events.stream({ channel: organizationId, signal: controller.signal });
 
   beforeEach(() => {
     events = OrganizationStreamer.create();
@@ -58,7 +58,7 @@ describe("OrganizationStreamer", () => {
   test("ends the stream of an aborted subscriber only", async () => {
     const aborted = new AbortController();
 
-    const left = events.stream({ organizationId: ORGANIZATION_ID, signal: aborted.signal }).next();
+    const left = events.stream({ channel: ORGANIZATION_ID, signal: aborted.signal }).next();
     const stayed = stream(ORGANIZATION_ID).next();
 
     aborted.abort();

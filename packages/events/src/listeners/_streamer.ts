@@ -6,27 +6,21 @@ export abstract class Streamer<StreamEvent> {
   readonly #emitter = new EventEmitter().setMaxListeners(0);
   readonly #controller = new AbortController();
 
-  protected _notify({
-    audience,
-    event,
-  }: {
-    audience: string;
-    event: StreamEvent;
-  }): void {
-    this.#emitter.emit(audience, event);
+  protected _notify({ channel, event }: { channel: string; event: StreamEvent }): void {
+    this.#emitter.emit(channel, event);
   }
 
-  protected async *_stream({
-    audience,
+  async *stream({
+    channel,
     signal: subscriberSignal,
   }: {
-    audience: string;
+    channel: string;
     signal: AbortSignal;
   }): AsyncGenerator<StreamEvent> {
     const signal = AbortSignal.any([subscriberSignal, this.#controller.signal]);
 
     try {
-      for await (const [event] of on(this.#emitter, audience, { signal })) {
+      for await (const [event] of on(this.#emitter, channel, { signal })) {
         yield event;
       }
     } catch (err: unknown) {

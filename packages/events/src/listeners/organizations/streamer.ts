@@ -1,16 +1,9 @@
-import type {
-  Events,
-  OrganizationStreamEvent,
-  StreamOrganizationEvents,
-} from "@usenullish/nullish-schema/events";
+import type { Events, OrganizationStreamEvent } from "@usenullish/nullish-schema/events";
 import { Streamer } from "../_streamer";
 
 type OrganizationId = Pick<Events["Organizations"]["Payload"], "organizationId">;
 
-export class OrganizationStreamer
-  extends Streamer<OrganizationStreamEvent>
-  implements StreamOrganizationEvents
-{
+export class OrganizationStreamer extends Streamer<OrganizationStreamEvent> {
   private constructor() {
     super();
   }
@@ -20,15 +13,6 @@ export class OrganizationStreamer
   }
 
   notify({ organizationId }: OrganizationId): void {
-    this._notify({ audience: organizationId, event: { type: "changed" } });
-  }
-
-  stream({
-    organizationId,
-    signal,
-  }: OrganizationId & {
-    signal: AbortSignal;
-  }): AsyncGenerator<OrganizationStreamEvent> {
-    return this._stream({ audience: organizationId, signal });
+    this._notify({ channel: organizationId, event: { type: "changed" } });
   }
 }

@@ -1,4 +1,4 @@
-import { EventChannel, type Events, EventsSchema } from "@usenullish/nullish-schema/events";
+import { PostgresChannel, type Events, EventsSchema } from "@usenullish/nullish-schema/events";
 import type { OrganizationStreamer } from "./streamer";
 import { Listener, type ListenerArgs } from "../_listener";
 
@@ -12,7 +12,7 @@ export class OrganizationListener extends Listener<
   private constructor({ streamer, ...args }: OrganizationListenerArgs) {
     super({
       ...args,
-      channel: EventChannel.ORGANIZATION_CHANGES,
+      channel: PostgresChannel.ORGANIZATION_CHANGES,
       payloadSchema: EventsSchema.OrganizationsSchema.OrganizationChangesPayloadSchema,
     });
 
