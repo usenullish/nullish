@@ -37,6 +37,7 @@ import {
   listStatutoryAdminCosts,
   listStatutoryContributions,
   listPayslipWages,
+  listPayslipYearlyWages,
 } from "../../../../../src/jobs/workers/draft-payslips/_helpers/drafts";
 
 const client = new BunSQL(envDbUrl());
@@ -980,35 +981,9 @@ describe("drafts helpers", () => {
       expect(await list({ payslipIds: [payslipId] })).toEqual([]);
     });
 
-    test("returns a yearly wage on the payslip of the month of its start", async () => {
+    test("leaves out the yearly wages", async () => {
       const { payslipId } = await draftPayslip({
-        wages: [{ startOn: new Date("2026-03-20"), yearly: true }],
-      });
-
-      expect(await daysOf({ payslipId })).toEqual([
-        { startOn: new Date("2026-03-20"), endOn: new Date("2026-03-31") },
-      ]);
-    });
-
-    test("returns a yearly wage in the month of its start in the years after", async () => {
-      const { payslipId } = await draftPayslip({
-        wages: [{ startOn: new Date("2024-03-15"), yearly: true }],
-      });
-
-      expect(await list({ payslipIds: [payslipId] })).toHaveLength(1);
-    });
-
-    test("skips a yearly wage in the other months", async () => {
-      const { payslipId } = await draftPayslip({
-        wages: [{ startOn: new Date("2025-12-01"), yearly: true }],
-      });
-
-      expect(await list({ payslipIds: [payslipId] })).toEqual([]);
-    });
-
-    test("skips a yearly wage ended before the payslip", async () => {
-      const { payslipId } = await draftPayslip({
-        wages: [{ startOn: new Date("2025-03-01"), endOn: new Date("2025-12-31"), yearly: true }],
+        wages: [{ startOn: new Date("2025-03-01"), yearly: true }],
       });
 
       expect(await list({ payslipIds: [payslipId] })).toEqual([]);
@@ -1032,6 +1007,149 @@ describe("drafts helpers", () => {
       const wages = await list({ payslipIds: [first.payslipId] });
 
       expect(wages.map(({ payslipId }) => payslipId)).toEqual([first.payslipId]);
+    });
+  });
+
+  describe("listPayslipYearlyWages", () => {
+    const list = ({ payslipIds }: { payslipIds: [string, ...string[]] }) =>
+      db.transaction((tx) => listPayslipYearlyWages({ tx, payslipIds }));
+
+    const december = { startOn: new Date("2026-12-01"), endOn: new Date("2026-12-31") };
+
+    const draftPayslip = async ({
+      employment = {},
+      wage = {},
+      batch = december,
+      payslip = batch,
+    }: {
+      employment?: { startOn?: Date; endOn?: Nullable<Date> };
+      wage?: { startOn?: Date; endOn?: Nullable<Date> };
+      batch?: { startOn: Date; endOn: Date };
+      payslip?: { startOn: Date; endOn: Date };
+    } = {}) => {
+      const { employmentId, positionId } = await hire(employment);
+      await createWage({
+        db,
+        organizationId,
+        employmentId,
+        wageTypeId: await wageTypeIdByCode({ db, organizationId, code: "1200" }),
+        startOn: wage.startOn ?? new Date("2025-12-01"),
+        endOn: wage.endOn ?? null,
+        recurrence: WageRecurrence.YEARLY,
+      });
+      return createPayslip({
+        db,
+        organizationId,
+        batchId: await createBatch({ db, organizationId, ...batch }),
+        employmentId,
+        positionId,
+        ...payslip,
+      });
+    };
+
+    const daysOf = async (payslipId: string) =>
+      (await list({ payslipIds: [payslipId] })).map(({ days }) => days);
+
+    test("returns a yearly wage on the December payslip with its days of the year", async () => {
+      const payslipId = await draftPayslip();
+
+      expect(await daysOf(payslipId)).toEqual([
+        { startOn: new Date("2026-01-01"), endOn: new Date("2026-12-31") },
+      ]);
+    });
+
+    test("starts the days on the start of an employment during the year", async () => {
+      const payslipId = await draftPayslip({
+        employment: { startOn: new Date("2026-06-01") },
+        wage: { startOn: new Date("2026-06-01") },
+      });
+
+      expect(await daysOf(payslipId)).toEqual([
+        { startOn: new Date("2026-06-01"), endOn: new Date("2026-12-31") },
+      ]);
+    });
+
+    test("starts the days on the start of a wage during the year", async () => {
+      const payslipId = await draftPayslip({ wage: { startOn: new Date("2026-07-01") } });
+
+      expect(await daysOf(payslipId)).toEqual([
+        { startOn: new Date("2026-07-01"), endOn: new Date("2026-12-31") },
+      ]);
+    });
+
+    test("ends the days on the end of a wage during the year", async () => {
+      const payslipId = await draftPayslip({
+        wage: { startOn: new Date("2025-12-01"), endOn: new Date("2026-09-30") },
+      });
+
+      expect(await daysOf(payslipId)).toEqual([
+        { startOn: new Date("2026-01-01"), endOn: new Date("2026-09-30") },
+      ]);
+    });
+
+    test("returns a yearly wage on the last payslip of an employment ending before December", async () => {
+      const april = { startOn: new Date("2026-04-01"), endOn: new Date("2026-04-30") };
+      const payslipId = await draftPayslip({
+        employment: { endOn: april.endOn },
+        batch: april,
+      });
+
+      expect(await daysOf(payslipId)).toEqual([
+        { startOn: new Date("2026-01-01"), endOn: new Date("2026-04-30") },
+      ]);
+    });
+
+    test("ends the days on the last day of an employment ending during the month", async () => {
+      const april = { startOn: new Date("2026-04-01"), endOn: new Date("2026-04-30") };
+      const payslipId = await draftPayslip({
+        employment: { endOn: new Date("2026-04-15") },
+        batch: april,
+        payslip: { startOn: april.startOn, endOn: new Date("2026-04-15") },
+      });
+
+      expect(await daysOf(payslipId)).toEqual([
+        { startOn: new Date("2026-01-01"), endOn: new Date("2026-04-15") },
+      ]);
+    });
+
+    test("skips a yearly wage before December while the employment goes on", async () => {
+      const payslipId = await draftPayslip({ batch: march });
+
+      expect(await list({ payslipIds: [payslipId] })).toEqual([]);
+    });
+
+    test("skips a yearly wage ended before the year", async () => {
+      const payslipId = await draftPayslip({
+        wage: { startOn: new Date("2024-12-01"), endOn: new Date("2025-12-31") },
+      });
+
+      expect(await list({ payslipIds: [payslipId] })).toEqual([]);
+    });
+
+    test("skips a yearly wage ended before the start of the employment during the year", async () => {
+      const payslipId = await draftPayslip({
+        employment: { startOn: new Date("2026-06-01") },
+        wage: { startOn: new Date("2025-12-01"), endOn: new Date("2026-03-31") },
+      });
+
+      expect(await list({ payslipIds: [payslipId] })).toEqual([]);
+    });
+
+    test("skips a yearly wage starting after the end of the employment", async () => {
+      const april = { startOn: new Date("2026-04-01"), endOn: new Date("2026-04-30") };
+      const payslipId = await draftPayslip({
+        employment: { endOn: april.endOn },
+        wage: { startOn: new Date("2026-05-01") },
+        batch: april,
+      });
+
+      expect(await list({ payslipIds: [payslipId] })).toEqual([]);
+    });
+
+    test("skips a yearly wage starting after the payslip", async () => {
+      const payslipId = await draftPayslip({ wage: { startOn: new Date("2027-01-01") } });
+
+      expect(await list({ payslipIds: [payslipId] })).toEqual([]);
     });
   });
 

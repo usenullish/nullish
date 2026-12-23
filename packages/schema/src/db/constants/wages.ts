@@ -2,7 +2,8 @@
  * How often a wage is paid (included in a payslip):
  *
  * - MONTHLY: paid every month between its dates, prorated by its days (e.g. the salary).
- * - YEARLY: paid once a year, in full, in the month of its start (e.g. a 13th salary).
+ * - YEARLY: paid once a year, in December or on the last payslip of an employment ending before,
+ *   prorated by its days in the year (e.g. a 13th salary).
  * - ONE_TIME: paid once, in full, in the month of its date (e.g. a bonus).
  *
  * Note: In the payroll apps ELM describes in its spec as example, the employee's record only holds what's paid every month,

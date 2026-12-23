@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
   countThirtyDays,
   unitPriceProRata,
+  unitPriceYearProRata,
 } from "../../../../../src/jobs/workers/draft-payslips/_helpers/thirty-days";
 
 const count = ({ startOn, endOn }: { startOn: string; endOn: string }) =>
@@ -105,5 +106,19 @@ describe("unitPriceProRata", () => {
 
   test("keeps a unit price of zero", () => {
     expect(unitPriceProRata({ unitPrice: 0n, days: 16, batchDays: 30 })).toBe(0n);
+  });
+});
+
+describe("unitPriceYearProRata", () => {
+  test("keeps the unit price for a whole year", () => {
+    expect(unitPriceYearProRata({ unitPrice: 600_000n, days: 360 })).toBe(600_000n);
+  });
+
+  test("prorates an entry on 1 June", () => {
+    expect(unitPriceYearProRata({ unitPrice: 600_000n, days: 210 })).toBe(350_000n);
+  });
+
+  test("prorates an exit on 15 March", () => {
+    expect(unitPriceYearProRata({ unitPrice: 600_000n, days: 75 })).toBe(125_000n);
   });
 });

@@ -14,7 +14,6 @@ import {
   PayslipAdminContributionPayer,
   PayslipContributionPayer,
   type PostgresDbInstance,
-  WageRecurrence,
 } from "@usenullish/nullish-schema/db";
 import type { Jobs } from "@usenullish/nullish-schema/jobs";
 import type { Records } from "@usenullish/nullish-schema/records";
@@ -25,6 +24,7 @@ import {
   listStatutoryAdminCosts,
   listStatutoryContributions,
   listPayslipWages,
+  listPayslipYearlyWages,
   type PayslipIds,
   type PayslipStatutoryContribution,
   type PayslipWage,
@@ -46,7 +46,8 @@ import {
   type InsertPayslipLineValues,
   type InsertPayslipValues,
 } from "./_helpers/payslips";
-import { countThirtyDays, unitPriceProRata } from "./_helpers/thirty-days";
+import { lineUnitPrice } from "./_helpers/line-unit-price";
+import { countThirtyDays } from "./_helpers/thirty-days";
 import {
   type RetireeExemptionContribution,
   splitRetireeExemptionContributions,
@@ -326,7 +327,10 @@ export class DraftPayslipsWorker extends DbUserContext {
     // Technically we could avoid the query and reuse the wages loaded to build the payslips
     // at the previous steps but, this would require rewritting (duplicating) some shared logic
     // of the queries (overlaps, sharedDays, the ordering).
-    const payslipWages = await listPayslipWages({ tx, payslipIds });
+    const payslipWages = [
+      ...(await listPayslipWages({ tx, payslipIds })),
+      ...(await listPayslipYearlyWages({ tx, payslipIds })),
+    ];
 
     const batchDays = countThirtyDays(batch);
 
@@ -334,25 +338,23 @@ export class DraftPayslipsWorker extends DbUserContext {
   }
 
   #buildLine({
-    payslipWage: {
-      payslipId,
-      wage: { organizationId, wageTypeId, quantity, unitPrice, recurrence },
-      days,
-    },
+    payslipWage,
     batchDays,
   }: {
     payslipWage: PayslipWage;
     batchDays: number;
   }): InsertPayslipLineValues {
+    const {
+      payslipId,
+      wage: { organizationId, wageTypeId, quantity },
+    } = payslipWage;
+
     return {
       organizationId,
       payslipId,
       wageTypeId,
       quantity,
-      unitPrice:
-        recurrence === WageRecurrence.MONTHLY
-          ? unitPriceProRata({ unitPrice, days: countThirtyDays(days), batchDays })
-          : unitPrice,
+      unitPrice: lineUnitPrice({ payslipWage, batchDays }),
     };
   }
 
