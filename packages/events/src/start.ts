@@ -15,7 +15,11 @@ export const startEvents = async ({ db }: { db: DbInstance }): Promise<Result<St
     const organizations = await OrganizationsEvents.start({ db });
 
     const close = async () => {
-      await organizations.close();
+      const closed = await tryCatch(() => organizations.close());
+
+      if (closed.status === "error") {
+        console.error("Cannot close the events:", closed.err);
+      }
     };
 
     return { events: { organizations }, close };

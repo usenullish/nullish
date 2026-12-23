@@ -12,6 +12,7 @@ import { name as title } from "../../package.json";
 import { version } from "../../../../package.json";
 import { swaggerUI } from "@hono/swagger-ui";
 import { loadWorkersMiddleware } from "./middlewares/workers";
+import { loadEventsMiddleware } from "./middlewares/events";
 import { defineMcp } from "./resources/_mcp";
 import { initWebhooks } from "./webhooks";
 import { llmUsageLimitMiddleware } from "./middlewares/llm-usage";
@@ -20,7 +21,7 @@ import { assertLlmSubscriptionMiddleware } from "./middlewares/llm-subscription"
 import { RATE_LIMITS, userRateLimitMiddleware } from "./middlewares/rate-limit";
 import { noRobotsMiddleware } from "./middlewares/robots";
 
-export const defineApi: DefineApi = ({ db, jobs, storage, mail, payments }) => {
+export const defineApi: DefineApi = ({ db, jobs, storage, mail, payments, events }) => {
   const app = new OpenAPIHono<ApiEnv>();
 
   const resources = initResources({ app });
@@ -31,6 +32,7 @@ export const defineApi: DefineApi = ({ db, jobs, storage, mail, payments }) => {
   app.use("*", loadDbMiddleware({ db }));
   app.use("*", loadAuthMiddleware({ db, mail }));
   app.use("*", loadWorkersMiddleware({ jobs, storage, mail, payments }));
+  app.use("*", loadEventsMiddleware(events));
   app.use("*", loadCallerMiddleware());
   app.use("*", userRateLimitMiddleware({ limit: RATE_LIMITS.api }));
 

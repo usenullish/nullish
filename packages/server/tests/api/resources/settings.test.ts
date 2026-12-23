@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { type DbInstance, openDb } from "@usenullish/nullish-db";
 import type { Nullable } from "@usenullish/nullish-common";
+import type { StreamOrganizationEvents } from "@usenullish/nullish-schema/events";
 import type { TriggerJobs } from "@usenullish/nullish-schema/jobs";
 import type { SendMail } from "@usenullish/nullish-schema/mail";
 import type { ProcessPayments } from "@usenullish/nullish-schema/payments";
@@ -24,6 +25,7 @@ describe("settings", () => {
       storage: FsStorageProvider.create(),
       mail,
       payments,
+      events: { organizations: {} as StreamOrganizationEvents },
     });
 
     return await fetch(new Request("http://localhost/settings"));

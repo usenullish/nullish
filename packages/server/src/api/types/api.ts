@@ -17,6 +17,7 @@ export type DefineApi = (args: {
   storage: Storage;
   mail: Nullable<SendMail>;
   payments: Nullable<ProcessPayments>;
+  events: ApiEnv["Variables"]["events"];
 }) => {
   fetch: Hono["fetch"];
 };
