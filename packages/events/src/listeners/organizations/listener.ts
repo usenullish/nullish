@@ -1,6 +1,20 @@
-import { PostgresChannel, type Events, EventsSchema } from "@usenullish/nullish-schema/events";
+import { assertNonNullish } from "@usenullish/nullish-common";
+import {
+  PostgresChannel,
+  type Events,
+  EventsSchema,
+  type OrganizationStreamEvent,
+} from "@usenullish/nullish-schema/events";
 import type { OrganizationStreamer } from "./streamer";
 import { Listener, type ListenerArgs } from "../_listener";
+
+type Payload = Events["Organizations"]["Payload"];
+
+type SchemaTable = `${Payload["schema"]}.${Payload["table"]}`;
+
+const EVENT_TYPES: Partial<Record<SchemaTable, OrganizationStreamEvent["type"]>> = {
+  "billing.clients": "clients.changed",
+};
 
 type OrganizationListenerArgs = ListenerArgs & { streamer: OrganizationStreamer };
 
@@ -23,7 +37,12 @@ export class OrganizationListener extends Listener<
     return new this(args);
   }
 
-  protected override notify({ organizationId }: Events["Organizations"]["Payload"]): void {
-    this.#streamer.notify({ organizationId });
+  protected override notify({ organizationId, schema, table }: Payload): void {
+    const schemaTable: SchemaTable = `${schema}.${table}`;
+    const type = EVENT_TYPES[schemaTable];
+
+    assertNonNullish(type, `No event for the table ${schemaTable}`);
+
+    this.#streamer.notify({ organizationId, type });
   }
 }

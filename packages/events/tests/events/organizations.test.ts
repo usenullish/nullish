@@ -4,7 +4,7 @@ import { OrganizationStreamer } from "../../src/listeners/organizations/streamer
 const ORGANIZATION_ID = "11111111-1111-4111-8111-111111111111";
 const OTHER_ORGANIZATION_ID = "22222222-2222-4222-8222-222222222222";
 
-const CHANGED = { done: false, value: { type: "changed" } } as const;
+const CHANGED = { done: false, value: { type: "clients.changed" } } as const;
 const DONE = { done: true, value: undefined } as const;
 
 describe("OrganizationStreamer", () => {
@@ -27,7 +27,7 @@ describe("OrganizationStreamer", () => {
     const first = stream(ORGANIZATION_ID).next();
     const second = stream(ORGANIZATION_ID).next();
 
-    events.notify({ organizationId: ORGANIZATION_ID });
+    events.notify({ organizationId: ORGANIZATION_ID, type: "clients.changed" });
 
     expect(await first).toEqual(CHANGED);
     expect(await second).toEqual(CHANGED);
@@ -37,7 +37,7 @@ describe("OrganizationStreamer", () => {
     const own = stream(ORGANIZATION_ID).next();
     const other = stream(OTHER_ORGANIZATION_ID).next();
 
-    events.notify({ organizationId: OTHER_ORGANIZATION_ID });
+    events.notify({ organizationId: OTHER_ORGANIZATION_ID, type: "clients.changed" });
     expect(await other).toEqual(CHANGED);
 
     controller.abort();
@@ -48,8 +48,8 @@ describe("OrganizationStreamer", () => {
     const changes = stream(ORGANIZATION_ID);
 
     const first = changes.next();
-    events.notify({ organizationId: ORGANIZATION_ID });
-    events.notify({ organizationId: ORGANIZATION_ID });
+    events.notify({ organizationId: ORGANIZATION_ID, type: "clients.changed" });
+    events.notify({ organizationId: ORGANIZATION_ID, type: "clients.changed" });
 
     expect(await first).toEqual(CHANGED);
     expect(await changes.next()).toEqual(CHANGED);
@@ -64,7 +64,7 @@ describe("OrganizationStreamer", () => {
     aborted.abort();
     expect(await left).toEqual(DONE);
 
-    events.notify({ organizationId: ORGANIZATION_ID });
+    events.notify({ organizationId: ORGANIZATION_ID, type: "clients.changed" });
     expect(await stayed).toEqual(CHANGED);
   });
 

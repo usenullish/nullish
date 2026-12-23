@@ -17,7 +17,7 @@ import { OrganizationStreamer } from "../../src/listeners/organizations/streamer
 const ORGANIZATION_ID = "11111111-1111-4111-8111-111111111111";
 const OTHER_ORGANIZATION_ID = "22222222-2222-4222-8222-222222222222";
 
-const CHANGED = { done: false, value: { type: "changed" } } as const;
+const CHANGED = { done: false, value: { type: "clients.changed" } } as const;
 
 const payloadFor = (organizationId: string): string =>
   JSON.stringify({ organizationId, schema: "billing", table: "clients" });
@@ -73,6 +73,23 @@ describe("OrganizationListener", () => {
 
     expect(await changed).toEqual(CHANGED);
     expect(consoleError).not.toHaveBeenCalled();
+  });
+
+  test("logs the change of a table without an event and sends nothing", async () => {
+    const changes = stream(ORGANIZATION_ID);
+    const changed = changes.next();
+
+    await notify(
+      JSON.stringify({ organizationId: ORGANIZATION_ID, schema: "payroll", table: "payslips" }),
+    );
+    await notify(payloadFor(ORGANIZATION_ID));
+
+    expect(await changed).toEqual(CHANGED);
+
+    const next = changes.next();
+    controller.abort();
+    expect((await next).done).toBeTrue();
+    expect(consoleError).toHaveBeenCalledTimes(1);
   });
 
   test.each([

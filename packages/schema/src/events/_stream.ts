@@ -1,5 +1,7 @@
 import type { Result } from "@usenullish/nullish-common";
+import type * as z from "zod";
 import type { Records } from "../records";
+import type { EventsSchema } from "./_schemas";
 
 export interface JoinArgs {
   channel: string;
@@ -12,7 +14,7 @@ export interface JoinedChannel<StreamEvent> {
 }
 
 export interface OrganizationStreamEvent {
-  type: "changed";
+  type: z.infer<typeof EventsSchema.OrganizationsSchema.OrganizationEventTypeSchema>;
 }
 
 export interface StreamOrganizationEvents {

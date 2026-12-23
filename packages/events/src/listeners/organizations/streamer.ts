@@ -12,7 +12,7 @@ export class OrganizationStreamer extends Streamer<OrganizationStreamEvent> {
     return new this();
   }
 
-  notify({ organizationId }: OrganizationId): void {
-    this._notify({ channel: organizationId, event: { type: "changed" } });
+  notify({ organizationId, type }: OrganizationId & Pick<OrganizationStreamEvent, "type">): void {
+    this._notify({ channel: organizationId, event: { type } });
   }
 }
