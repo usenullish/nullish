@@ -8,7 +8,6 @@ import { eventsLimitMiddleware } from "../middlewares/events-limit";
 import type { OpenAPIHandlerContext } from "../types/openapi";
 import { Resource, type ResourceArgs, ResourceProvider } from "./_factories/resource";
 import { defineGetStreamRoute } from "./_factories/stream-route-config";
-import { MAX_CHAT_DURATION_SECONDS } from "@usenullish/nullish-chat";
 
 const IDLE_TIMEOUT_SECONDS = 60;
 const MAX_DURATION_MS = 15 * 60 * 1000;
