@@ -13,7 +13,7 @@ CREATE OR REPLACE FUNCTION payroll.wages_overlap_draft_payslip (
     FROM payroll.payslips
     WHERE employment_id = wage_employment_id
       AND status = 'draft'
-      AND daterange(wage_start_on, wage_end_on, '[]') && payroll.payslip_wage_days(payslips, wage_recurrence)
+      AND payroll.wage_days(wage_start_on, wage_end_on) && payroll.payslip_wage_days(payslips, wage_recurrence)
   );
 $$ LANGUAGE sql STABLE;
 
@@ -30,8 +30,8 @@ CREATE OR REPLACE FUNCTION payroll.wages_draft_payslip_days_changed (
     FROM payroll.payslips
     WHERE employment_id = wage_employment_id
       AND status = 'draft'
-      AND daterange(old_start_on, old_end_on, '[]') * payroll.payslip_wage_days(payslips, wage_recurrence)
-        != daterange(new_start_on, new_end_on, '[]') * payroll.payslip_wage_days(payslips, wage_recurrence)
+      AND payroll.wage_days(old_start_on, old_end_on) * payroll.payslip_wage_days(payslips, wage_recurrence)
+        != payroll.wage_days(new_start_on, new_end_on) * payroll.payslip_wage_days(payslips, wage_recurrence)
   );
 $$ LANGUAGE sql STABLE;
 

@@ -13,7 +13,7 @@ CREATE OR REPLACE FUNCTION payroll.wages_overlap_issued_payslip (
     FROM payroll.payslips
     WHERE employment_id = wage_employment_id
       AND status != 'draft'
-      AND daterange(wage_start_on, wage_end_on, '[]') && payroll.payslip_wage_days(payslips, wage_recurrence)
+      AND payroll.wage_days(wage_start_on, wage_end_on) && payroll.payslip_wage_days(payslips, wage_recurrence)
   );
 $$ LANGUAGE sql STABLE;
 
