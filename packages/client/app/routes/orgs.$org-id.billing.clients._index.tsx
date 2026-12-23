@@ -1,4 +1,5 @@
 import type { Route } from "./+types/orgs.$org-id.billing.clients._index";
+import { useOrganizationEvent } from "~/context/hooks/organization-events.hooks";
 import { ClientsServer } from "~/context/server/clients.server";
 import { Pagination } from "~/components/core/pagination";
 import { ClientsTable } from "~/components/billing/clients/list/clients-table";
@@ -9,6 +10,11 @@ export const loader = async (args: Route.LoaderArgs) => {
 };
 
 const OrganizationClientsPage = ({ loaderData }: Route.ComponentProps) => {
+  useOrganizationEvent({
+    key: "clients.changed",
+    callback: () => console.log("clients.changed"),
+  });
+
   const clients = loaderData?.data ?? [];
 
   return (
