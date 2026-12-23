@@ -321,12 +321,56 @@ export const listPayslipWages = async ({
       and(
         eq(wagesTable.employmentId, payslipsTable.employmentId),
         overlaps({ table: wagesTable, range: payslipsTable }),
+        ne(wagesTable.recurrence, WageRecurrence.YEARLY),
+      ),
+    )
+    .where(inArray(payslipsTable.id, payslipIds))
+    .orderBy(payslipsTable.id, wagesTable.startOn);
+
+  return rows.map((row) => PayslipWageSchema.parse(row));
+};
+
+// The yearly wages of the payslips, each with its days of the year until the end of its payslip. A
+// yearly wage is paid once a year, on the December payslip, or on the last payslip of an employment
+// ending before, prorated by its days within the employment, e.g. a 13th salary of an employee
+// starting on 1 June is paid 7/12 in December, and 4/12 on the last payslip of one leaving end of April.
+export const listPayslipYearlyWages = async ({
+  tx,
+  payslipIds,
+}: {
+  tx: Tx;
+  payslipIds: PayslipIds;
+}): Promise<PayslipWage[]> => {
+  const yearStartOn = sql`date_trunc('year', ${payslipsTable.startOn})::date`;
+  const startOn = sql`greatest(${wagesTable.startOn}, ${yearStartOn}, ${employmentsTable.startOn})`;
+  const endOn = sql`least(${wagesTable.endOn}, ${payslipsTable.endOn})`;
+
+  const rows = await tx
+    .select({
+      payslipId: payslipsTable.id,
+      wage: {
+        organizationId: wagesTable.organizationId,
+        wageTypeId: wagesTable.wageTypeId,
+        quantity: wagesTable.quantity,
+        unitPrice: wagesTable.unitPrice,
+        recurrence: wagesTable.recurrence,
+      },
+      days: {
+        startOn: startOn.mapWith(wagesTable.startOn),
+        endOn: endOn.mapWith(wagesTable.endOn),
+      },
+    })
+    .from(payslipsTable)
+    .innerJoin(employmentsTable, eq(employmentsTable.id, payslipsTable.employmentId))
+    .innerJoin(
+      wagesTable,
+      and(
+        eq(wagesTable.employmentId, payslipsTable.employmentId),
+        eq(wagesTable.recurrence, WageRecurrence.YEARLY),
+        lte(startOn, endOn),
         or(
-          ne(wagesTable.recurrence, WageRecurrence.YEARLY),
-          eq(
-            sql`extract(month from ${wagesTable.startOn})`,
-            sql`extract(month from ${payslipsTable.startOn})`,
-          ),
+          eq(sql`extract(month from ${payslipsTable.startOn})`, 12),
+          lte(employmentsTable.endOn, payslipsTable.endOn),
         ),
       ),
     )
