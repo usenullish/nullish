@@ -133,7 +133,7 @@ export class McpToolsEmployments extends McpTools {
       title: "update_employment",
       annotations: UPDATE_TOOL,
       description:
-        "Updates the start or the end of an employment of an employee, e.g. sets its end when the employee leaves. Its first position starts and its last position ends with it. Employments of an employee cannot overlap. The current version must be provided for optimistic locking.",
+        "Updates the start or the end of an employment of an employee, e.g. sets its end when the employee leaves. Its first position starts and its last position ends with it. Employments of an employee cannot overlap. Set the end before generating the last payslip: a yearly wage, e.g. a 13th salary, is paid on it, and once it is issued the share is no longer paid. The current version must be provided for optimistic locking.",
       inputSchema: z.strictObject({
         id: ApiSchema.Employments.GetEmploymentsRequestSchema.shape.id,
         values: ApiSchema.Employments.UpdateEmploymentRequestSchema,
