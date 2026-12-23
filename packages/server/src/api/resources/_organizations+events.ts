@@ -46,7 +46,7 @@ export class OrganizationsEventsHandlers extends Resource {
     const {
       req,
       var: {
-        events: { organizations },
+        events: { organizations: organizationEvents },
         caller,
       },
     } = context;
@@ -74,7 +74,10 @@ export class OrganizationsEventsHandlers extends Resource {
       });
     }
 
-    const joined = await organizations.join({ channel: organizationId, userId });
+    const joined = await organizationEvents.join({
+      channel: organizationId,
+      userId,
+    });
 
     if (joined.status === "error") {
       console.error(joined.err);
