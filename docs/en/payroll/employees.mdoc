@@ -32,7 +32,7 @@ The date of birth and the legal sex matter: they decide from when contributions 
 Everything you pay someone is in their **Pay** tab. Each entry has a **Wage type**, an **Amount** and how it's **Paid**:
 
 - **Every month**: on every payslip between its dates, e.g. the monthly salary or child allowances.
-- **Every year**: on the payslip of the month it starts, in full, every year until its end, e.g. the 13th salary in December.
+- **Every year**: on the December payslip, or on the last one if they leave before, e.g. the 13th salary.
 - **One time**: on the payslip of that month, in full, e.g. a bonus.
 
 {% aside %}
@@ -65,28 +65,13 @@ Edit the pay, enter the new amount and set **From** to the day the raise starts.
 
 ### 13th salary
 
-Add the wage type **13th month salary** once, paid **Every year** from December, with the full amount. It comes back on every December payslip.
+Add the wage type **13th month salary** once, paid **Every year** from the start of the employment, with the full amount. It comes back on every December payslip.
 
 | Case        | Wage type              | Paid       | From – Until | Amount |
 | ----------- | ---------------------- | ---------- | ------------ | ------ |
-| 13th salary | 1200 13th month salary | Every year | 01.12.2026 – | 6,000  |
+| 13th salary | 1200 13th month salary | Every year | 01.01.2026 – | 6,000  |
 
-For someone who wasn't there all year, enter their share **One time** instead.
-
-| Case                            | Wage type              | Paid     | From – Until | Amount |
-| ------------------------------- | ---------------------- | -------- | ------------ | ------ |
-| Joined in September 2026 (4/12) | 1200 13th month salary | One time | 01.12.2026   | 2,000  |
-
-When someone with a yearly 13th salary leaves, first set its **Until** to the end of the last December it was paid, e.g. 31.12.2026. Then add their share **One time** on their last payslip.
-
-| Case                             | Wage type              | Paid       | From – Until            | Amount |
-| -------------------------------- | ---------------------- | ---------- | ----------------------- | ------ |
-| Leaving at the end of April 2027 | 1200 13th month salary | Every year | 01.12.2026 – 31.12.2026 | 6,000  |
-| Their share for 2027 (4/12)      | 1200 13th month salary | One time   | 30.04.2027              | 2,000  |
-
-{% aside %}
-nullish doesn't calculate the remaining 13th salary yet, because there's no standard: it depends on the employment contract. Need it? [Tell us](/en/contact/): that's how we'll know it's worth doing!
-{% /aside %}
+Someone who joins or leaves during the year gets their share. See [Yearly wages](/en/payroll/insurances/#yearly-wages).
 
 The **14th month salary** works the same way. For hourly wages, use **13th month salary, hourly wage**.
 
@@ -122,11 +107,11 @@ As for the **Tariff**, you can add it in the employee's details, e.g. `A0N` for 
 
 The wage types come with a default recurrence, but you can change how each one is paid under **Settings → Payroll → Wage types**.
 
-Say you want to pay yourself the same salary once a year: create your own wage type paid **Every year**, and use it.
+Say you want to pay yourself the same salary once a year, in December: create your own wage type paid **Every year**, and use it.
 
 | Case        | Wage type                              | Paid       | From – Until | Amount |
 | ----------- | -------------------------------------- | ---------- | ------------ | ------ |
-| Once a year | Your own wage type, e.g. Yearly salary | Every year | 01.12.2026 – | 2,500  |
+| Once a year | Your own wage type, e.g. Yearly salary | Every year | 01.01.2026 – | 2,500  |
 
 ## Change the activity rate
 
@@ -142,7 +127,7 @@ Open the **Employment** tab, choose **End** and enter their last day.
 End the employment, not just the position. Someone whose position ended is still employed.
 {% /aside %}
 
-Payslips are only generated for months in which the person is employed. Whatever you still owe them, such as the rest of the 13th salary or unused holidays, goes on the last one: add it to their pay, dated on or before their last day.
+Payslips are only generated for months in which the person is employed. Whatever you still owe them, such as unused holidays, goes on the last one: add it to their pay, dated on or before their last day.
 
 Someone comes back? Choose **Add an employment** on the same employee.
 

@@ -32,7 +32,7 @@ La date de naissance et le sexe comptent : ils déterminent dès quand les cotis
 Tout ce que tu verses à quelqu'un est dans son onglet **Salaire**. Chaque entrée a un **Genre de salaire**, un **Montant** et est versée de l'une de ces trois façons :
 
 - **Chaque mois** : sur chaque décompte entre ses dates, p. ex. le salaire mensuel ou les allocations pour enfants.
-- **Chaque année** : sur le décompte du mois où elle commence, en entier, chaque année jusqu'à sa fin, p. ex. le 13e salaire en décembre.
+- **Chaque année** : sur le décompte de décembre, ou sur le dernier si la personne part avant, p. ex. le 13e salaire.
 - **Une fois** : sur le décompte de ce mois, en entier, p. ex. un bonus.
 
 {% aside %}
@@ -65,28 +65,13 @@ Modifie le salaire, saisis le nouveau montant et mets sous **Dès le** le jour o
 
 ### 13e salaire
 
-Ajoute une seule fois le genre **13e salaire**, versé **Chaque année** dès décembre, avec le montant complet. Il revient sur chaque décompte de décembre.
+Ajoute une seule fois le genre **13e salaire**, versé **Chaque année** dès le début de l'emploi, avec le montant complet. Il revient sur chaque décompte de décembre.
 
 | Cas         | Genre de salaire | Versé        | Dès le – Jusqu'au | Montant |
 | ----------- | ---------------- | ------------ | ----------------- | ------- |
-| 13e salaire | 1200 13e salaire | Chaque année | 01.12.2026 –      | 6'000   |
+| 13e salaire | 1200 13e salaire | Chaque année | 01.01.2026 –      | 6'000   |
 
-Si la personne n'était pas là toute l'année, saisis plutôt sa part **Une fois**.
-
-| Cas                              | Genre de salaire | Versé    | Dès le – Jusqu'au | Montant |
-| -------------------------------- | ---------------- | -------- | ----------------- | ------- |
-| Arrivée en septembre 2026 (4/12) | 1200 13e salaire | Une fois | 01.12.2026        | 2'000   |
-
-Quand quelqu'un avec un 13e salaire annuel part, mets d'abord son **Jusqu'au** à la fin du dernier décembre où il a été versé, p. ex. 31.12.2026. Ajoute ensuite sa part **Une fois** sur son dernier décompte.
-
-| Cas                      | Genre de salaire | Versé        | Dès le – Jusqu'au       | Montant |
-| ------------------------ | ---------------- | ------------ | ----------------------- | ------- |
-| Départ fin avril 2027    | 1200 13e salaire | Chaque année | 01.12.2026 – 31.12.2026 | 6'000   |
-| Sa part pour 2027 (4/12) | 1200 13e salaire | Une fois     | 30.04.2027              | 2'000   |
-
-{% aside %}
-nullish ne calcule pas encore le reste du 13e salaire, car il n'y a pas de règle standard : il dépend du contrat de travail. Tu en as besoin ? [Dis-le-nous](/fr/contact/) : c'est comme ça qu'on saura que ça en vaut la peine !
-{% /aside %}
+Quelqu'un qui arrive ou part en cours d'année reçoit sa part. Voir [Les salaires annuels](/fr/payroll/insurances/#les-salaires-annuels).
 
 Le **14e salaire** fonctionne de la même façon. Pour les salaires à l'heure, prends **13e salaire salaire horaire**.
 
@@ -122,11 +107,11 @@ Quant au **Barème**, tu peux l'ajouter dans les données de la personne, p. ex.
 
 Les genres de salaire ont un versement par défaut, mais tu peux changer comment chacun est versé sous **Paramètres → Salaires → Genres de salaire**.
 
-Tu veux par exemple te verser le même salaire une fois par an : crée ton propre genre de salaire, versé **Chaque année**, et utilise-le.
+Tu veux par exemple te verser le même salaire une fois par an, en décembre : crée ton propre genre de salaire, versé **Chaque année**, et utilise-le.
 
 | Cas             | Genre de salaire                        | Versé        | Dès le – Jusqu'au | Montant |
 | --------------- | --------------------------------------- | ------------ | ----------------- | ------- |
-| Une fois par an | Ton propre genre, p. ex. Salaire annuel | Chaque année | 01.12.2026 –      | 2'500   |
+| Une fois par an | Ton propre genre, p. ex. Salaire annuel | Chaque année | 01.01.2026 –      | 2'500   |
 
 ## Changer le taux d'activité
 
@@ -142,7 +127,7 @@ Dans l'onglet **Emploi**, choisis **Terminer** et saisis son dernier jour.
 Termine l'emploi, pas seulement le poste. Une personne dont seul le poste est terminé est toujours employée.
 {% /aside %}
 
-Les décomptes ne sont générés que pour les mois où la personne est employée. Ce que tu lui dois encore, comme le reste du 13e salaire ou des vacances non prises, va sur le dernier : ajoute-le à son salaire, daté au plus tard de son dernier jour.
+Les décomptes ne sont générés que pour les mois où la personne est employée. Ce que tu lui dois encore, comme des vacances non prises, va sur le dernier : ajoute-le à son salaire, daté au plus tard de son dernier jour.
 
 Quelqu'un revient ? Choisis **Ajouter un emploi** chez la même personne.
 

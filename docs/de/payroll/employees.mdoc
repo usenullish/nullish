@@ -32,7 +32,7 @@ Geburtsdatum und Geschlecht sind wichtig: Sie bestimmen, ab wann Beiträge gesch
 Alles, was du jemandem bezahlst, steht im Tab **Lohn**. Jeder Eintrag hat eine **Lohnart**, einen **Betrag** und wird auf eine von drei Arten **Ausbezahlt**:
 
 - **Jeden Monat**: auf jeder Lohnabrechnung zwischen den beiden Daten, z. B. der Monatslohn oder Kinderzulagen.
-- **Jedes Jahr**: auf der Lohnabrechnung des Monats, in dem er beginnt, in voller Höhe, jedes Jahr bis zu seinem Ende, z. B. der 13. Monatslohn im Dezember.
+- **Jedes Jahr**: auf der Dezember-Lohnabrechnung oder auf der letzten, wenn die Person vorher geht, z. B. der 13. Monatslohn.
 - **Einmalig**: auf der Lohnabrechnung dieses Monats, in voller Höhe, z. B. ein Bonus.
 
 {% aside %}
@@ -65,28 +65,13 @@ Bearbeite den Lohn, gib den neuen Betrag ein und setz **Ab** auf den Tag, ab dem
 
 ### 13. Monatslohn
 
-Erfasse die Lohnart **13. Monatslohn** einmal, **Jedes Jahr** ab Dezember ausbezahlt, mit dem ganzen Betrag. Er kommt auf jede Dezember-Lohnabrechnung.
+Erfasse die Lohnart **13. Monatslohn** einmal, **Jedes Jahr** ab Beginn der Anstellung ausbezahlt, mit dem ganzen Betrag. Er kommt auf jede Dezember-Lohnabrechnung.
 
 | Fall           | Lohnart             | Ausbezahlt | Ab – Bis     | Betrag |
 | -------------- | ------------------- | ---------- | ------------ | ------ |
-| 13. Monatslohn | 1200 13. Monatslohn | Jedes Jahr | 01.12.2026 – | 6'000  |
+| 13. Monatslohn | 1200 13. Monatslohn | Jedes Jahr | 01.01.2026 – | 6'000  |
 
-War jemand nicht das ganze Jahr da, gib stattdessen den Anteil **Einmalig** ein.
-
-| Fall                              | Lohnart             | Ausbezahlt | Ab – Bis   | Betrag |
-| --------------------------------- | ------------------- | ---------- | ---------- | ------ |
-| Eintritt im September 2026 (4/12) | 1200 13. Monatslohn | Einmalig   | 01.12.2026 | 2'000  |
-
-Verlässt dich jemand mit einem jährlichen 13. Monatslohn, setz zuerst dessen **Bis** auf das Ende des letzten Dezembers, in dem er ausbezahlt wurde, z. B. 31.12.2026. Gib dann den Anteil **Einmalig** auf der letzten Lohnabrechnung ein.
-
-| Fall                     | Lohnart             | Ausbezahlt | Ab – Bis                | Betrag |
-| ------------------------ | ------------------- | ---------- | ----------------------- | ------ |
-| Austritt Ende April 2027 | 1200 13. Monatslohn | Jedes Jahr | 01.12.2026 – 31.12.2026 | 6'000  |
-| Anteil für 2027 (4/12)   | 1200 13. Monatslohn | Einmalig   | 30.04.2027              | 2'000  |
-
-{% aside %}
-nullish berechnet den restlichen 13. Monatslohn noch nicht, weil es keinen Standard gibt: Er hängt vom Arbeitsvertrag ab. Brauchst du das? [Sag es uns](/de/contact/): So wissen wir, dass sich der Aufwand lohnt!
-{% /aside %}
+Wer während des Jahres eintritt oder austritt, bekommt seinen Anteil. Siehe [Jährliche Löhne](/de/payroll/insurances/#jährliche-löhne).
 
 Der **14. Monatslohn** funktioniert gleich. Beim Stundenlohn nimmst du **13. Monatslohn Stundenlohn**.
 
@@ -122,11 +107,11 @@ Den **Tarif** kannst du in den Angaben der Person erfassen, z. B. `A0N` für jem
 
 Die Lohnarten kommen mit einer Standard-Auszahlung, aber unter **Einstellungen → Löhne → Lohnarten** kannst du ändern, wie jede ausbezahlt wird.
 
-Willst du dir zum Beispiel jedes Jahr den gleichen Lohn einmal auszahlen: Erfasse eine eigene Lohnart, die **Jedes Jahr** ausbezahlt wird, und nimm sie.
+Willst du dir zum Beispiel jedes Jahr den gleichen Lohn einmal auszahlen, im Dezember: Erfasse eine eigene Lohnart, die **Jedes Jahr** ausbezahlt wird, und nimm sie.
 
 | Fall           | Lohnart                          | Ausbezahlt | Ab – Bis     | Betrag |
 | -------------- | -------------------------------- | ---------- | ------------ | ------ |
-| Einmal im Jahr | Eigene Lohnart, z. B. Jahreslohn | Jedes Jahr | 01.12.2026 – | 2'500  |
+| Einmal im Jahr | Eigene Lohnart, z. B. Jahreslohn | Jedes Jahr | 01.01.2026 – | 2'500  |
 
 ## Den Beschäftigungsgrad ändern
 
@@ -142,7 +127,7 @@ Wähle im Tab **Anstellung** die Aktion **Beenden** und gib den letzten Tag ein.
 Beende die Anstellung, nicht nur die Position. Endet nur die Position, gilt die Person weiterhin als angestellt.
 {% /aside %}
 
-Lohnabrechnungen gibt es nur für Monate, in denen die Person angestellt ist. Was du ihr noch schuldest, etwa den Rest des 13. Monatslohns oder nicht bezogene Ferien, gehört auf die letzte: Erfasse es beim Lohn, spätestens auf den letzten Arbeitstag datiert.
+Lohnabrechnungen gibt es nur für Monate, in denen die Person angestellt ist. Was du ihr noch schuldest, etwa nicht bezogene Ferien, gehört auf die letzte: Erfasse es beim Lohn, spätestens auf den letzten Arbeitstag datiert.
 
 Jemand kommt zurück? Wähle bei derselben Person **Anstellung hinzufügen**.
 
