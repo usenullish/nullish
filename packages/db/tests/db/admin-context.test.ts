@@ -4,7 +4,6 @@ import { sql } from "drizzle-orm";
 import { SQL as BunSQL } from "bun";
 import { envDbUrl } from "@usenullish/nullish-env";
 import { DbSchema } from "@usenullish/nullish-schema/db";
-import { EventChannel } from "@usenullish/nullish-schema/events";
 import {
   createOrganization,
   resetDb,
@@ -80,23 +79,6 @@ describe("DbAdminContext", () => {
   describe("execSystem", () => {
     test("executes outside of a transaction", async () => {
       await dbContext.execSystem({ sql: sql`VACUUM` });
-    });
-  });
-
-  describe("listen", () => {
-    test("receives the notifications of the channel", async () => {
-      const { promise: notified, resolve } = Promise.withResolvers<string>();
-
-      const subscription = await dbContext.listen({
-        channel: EventChannel.ORGANIZATION_CHANGES,
-        onNotify: resolve,
-      });
-
-      await client.notify(EventChannel.ORGANIZATION_CHANGES, "payload");
-
-      expect(await notified).toBe("payload");
-
-      await subscription.unlisten();
     });
   });
 });

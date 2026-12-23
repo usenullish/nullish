@@ -1,4 +1,6 @@
 import { describe, expect, test } from "bun:test";
+import { envDbUrl } from "@usenullish/nullish-env";
+import { EventChannel } from "@usenullish/nullish-schema/events";
 import type { Common } from "@usenullish/nullish-schema/primitives";
 import { DbInstance } from "../../src/db/instance";
 
@@ -41,6 +43,25 @@ describe("DbInstance", () => {
     test("returns the same instance on repeated access", () => {
       const db = DbInstance.open({ url: DB_URL });
       expect(db.connection).toBe(db.connection);
+    });
+  });
+
+  describe("listen", () => {
+    test("receives the notifications of the channel", async () => {
+      const db = DbInstance.open({ url: envDbUrl() });
+      const { promise: notified, resolve } = Promise.withResolvers<string>();
+
+      const subscription = await db.listen({
+        channel: EventChannel.ORGANIZATION_CHANGES,
+        onNotify: resolve,
+      });
+
+      await db.connection.$client.notify(EventChannel.ORGANIZATION_CHANGES, "payload");
+
+      expect(await notified).toBe("payload");
+
+      await subscription.unlisten();
+      await db.close();
     });
   });
 

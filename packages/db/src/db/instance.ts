@@ -3,6 +3,7 @@ import { type Result, tryCatch } from "@usenullish/nullish-common";
 import { SQL } from "bun";
 import type { Common } from "@usenullish/nullish-schema/primitives";
 import { authRelations, type PostgresDbInstance } from "@usenullish/nullish-schema/db";
+import type { EventChannel } from "@usenullish/nullish-schema/events";
 
 export class DbInstance {
   readonly #instance: PostgresDbInstance;
@@ -23,6 +24,16 @@ export class DbInstance {
 
   get connection(): PostgresDbInstance {
     return this.#instance;
+  }
+
+  async listen({
+    channel,
+    onNotify,
+  }: {
+    channel: EventChannel;
+    onNotify: (payload: string) => void;
+  }): Promise<Bun.SQL.ListenSubscription> {
+    return await this.#instance.$client.listen(channel, onNotify);
   }
 
   close(): Promise<Result<void>> {

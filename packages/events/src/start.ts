@@ -1,31 +1,24 @@
 import { type Result, tryCatch } from "@usenullish/nullish-common";
-import { DbAdminContext } from "@usenullish/nullish-db";
-import { OrganizationListener } from "./listeners/organizations";
+import type { DbInstance } from "@usenullish/nullish-db";
+import type { OrganizationStreamer } from "./listeners/organizations/streamer";
+import { OrganizationsEvents } from "./events.organizations";
 
-export interface StartedListeners {
-  organizations: OrganizationListener;
+export interface StartedEvents {
+  streamers: {
+    organizations: OrganizationStreamer;
+  };
 
   close: () => Promise<void>;
 }
 
-export const startListeners = async (): Promise<Result<StartedListeners>> => {
+export const startEvents = async ({ db }: { db: DbInstance }): Promise<Result<StartedEvents>> => {
   return await tryCatch(async () => {
-    const db = await DbAdminContext.open();
-
-    const organizationsResult = await tryCatch(() => OrganizationListener.start({ db }));
-
-    if (organizationsResult.status === "error") {
-      await db.close();
-      throw organizationsResult.err;
-    }
-
-    const { result: organizations } = organizationsResult;
+    const organizations = await OrganizationsEvents.start({ db });
 
     const close = async () => {
-      await organizations.stop();
-      await db.close();
+      await organizations.close();
     };
 
-    return { organizations, close };
+    return { streamers: { organizations: organizations.streamer }, close };
   });
 };

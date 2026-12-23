@@ -4,7 +4,6 @@ import { openDb } from "../open";
 import type { Tx } from "../types";
 import type { Records } from "@usenullish/nullish-schema/records";
 import type { PostgresDbInstance } from "@usenullish/nullish-schema/db";
-import type { EventChannel } from "@usenullish/nullish-schema/events";
 
 type UserId = Records["Auth"]["Users"]["Select"]["id"];
 
@@ -52,16 +51,6 @@ export class DbAdminContext {
 
   async execSystem({ sql }: { sql: SQL }): Promise<void> {
     await this.#db.connection.execute(sql);
-  }
-
-  async listen({
-    channel,
-    onNotify,
-  }: {
-    channel: EventChannel;
-    onNotify: (payload: string) => void;
-  }): Promise<Bun.SQL.ListenSubscription> {
-    return await this.#db.connection.$client.listen(channel, onNotify);
   }
 
   async close(): Promise<void> {

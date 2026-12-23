@@ -1,13 +1,11 @@
 import { afterEach, beforeEach, describe, expect, mock, type Mock, spyOn, test } from "bun:test";
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { assertNonNullish, nonNullish } from "@usenullish/nullish-common";
-import { DbAdminContext } from "@usenullish/nullish-db";
-import { EventChannel } from "@usenullish/nullish-schema/events";
 import type { ApiEnv } from "../../../src/api/types/api";
 import type { App } from "../../../src/api/types/app";
 import { loadEventsMiddleware } from "../../../src/api/middlewares/events";
 import { OrganizationsEventsHandlers } from "../../../src/api/resources/_organizations+events";
-import { OrganizationListener } from "../../../../events/src/listeners/organizations";
+import { OrganizationStreamer } from "../../../../events/src/listeners/organizations/streamer";
 import { ResourceTest, type TestUser } from "./_test-utils";
 
 const CONNECTED = 'event: connected\ndata: {"type":"connected"}\n\n';
@@ -16,9 +14,8 @@ const CHANGED = 'event: changed\ndata: {"type":"changed"}\n\n';
 describe("organization events", () => {
   const context = ResourceTest.init({ resource: OrganizationsEventsHandlers });
 
-  let db: DbAdminContext;
-  let organizations: OrganizationListener;
-  let streamEvents: Mock<OrganizationListener["stream"]>;
+  let organizations: OrganizationStreamer;
+  let streamEvents: Mock<OrganizationStreamer["stream"]>;
 
   const createApp = (): App => {
     const app = new OpenAPIHono<ApiEnv>();
@@ -51,6 +48,7 @@ describe("organization events", () => {
     };
 
     expect(await read()).toEqual({ done: false, text: CONNECTED });
+    await Bun.sleep(0);
 
     const [args] = streamEvents.mock.lastCall ?? [];
     assertNonNullish(args);
@@ -58,25 +56,15 @@ describe("organization events", () => {
     return { response, reader, read, args };
   };
 
-  const change = async () =>
-    await context.db.$client.notify(
-      EventChannel.ORGANIZATION_CHANGES,
-      JSON.stringify({
-        organizationId: context.organizationId,
-        schema: "billing",
-        table: "clients",
-      }),
-    );
+  const change = () => organizations.notify({ organizationId: context.organizationId });
 
-  beforeEach(async () => {
-    db = await DbAdminContext.open();
-    organizations = await OrganizationListener.start({ db });
+  beforeEach(() => {
+    organizations = OrganizationStreamer.create();
     streamEvents = spyOn(organizations, "stream");
   });
 
-  afterEach(async () => {
-    await organizations.stop();
-    await db.close();
+  afterEach(() => {
+    organizations.close();
   });
 
   test("refuses a caller who is not signed in", async () => {
@@ -113,10 +101,10 @@ describe("organization events", () => {
   test("sends an event without any data for each change", async () => {
     const { reader, read } = await openStream({ user: context.owner });
 
-    await change();
+    change();
     expect(await read()).toEqual({ done: false, text: CHANGED });
 
-    await change();
+    change();
     expect(await read()).toEqual({ done: false, text: CHANGED });
 
     await reader.cancel();
