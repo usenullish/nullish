@@ -35,41 +35,98 @@ Everything you pay someone is in their **Pay** tab. Each entry has a **Wage type
 - **Every year**: on the payslip of the month it starts, in full, every year until its end, e.g. the 13th salary in December.
 - **One time**: on the payslip of that month, in full, e.g. a bonus.
 
-The wage type decides how it can be paid. The monthly salary, for example, is only paid every month.
-
-{% aside type="tip" %}
-To pay a salary only once, set **From** and **Until** to the first and last day of that month. To pay it every year instead, e.g. to yourself, add your own wage type paid **Every year** under **Settings → Payroll → Wage types**.
+{% aside %}
+A draft payslip already covers the dates of your change? Delete the draft, change the pay, then use **Add missing payslips**. See [Correct a draft](/en/payroll/payslips/#correct-a-draft).
 {% /aside %}
 
-For someone paid by the hour, add an entry each month: the wage type **Hourly wage**, the hourly rate as **Amount**, the hours with **Add a quantity**, paid **One time**. Same hours every month? Pay it **Every month** instead.
+### Monthly salary
+
+The monthly salary is, as its name says, paid every month from its start date.
+
+| Case           | Wage type           | Paid        | From – Until | Amount |
+| -------------- | ------------------- | ----------- | ------------ | ------ |
+| Monthly salary | 1000 Monthly salary | Every month | 01.01.2026 – | 6,000  |
+
+To pay it for one month or a few, set **Until** to the last day of the last month.
+
+| Case            | Wage type           | Paid        | From – Until            | Amount |
+| --------------- | ------------------- | ----------- | ----------------------- | ------ |
+| Only in January | 1000 Monthly salary | Every month | 01.01.2026 – 31.01.2026 | 6,000  |
+| January to June | 1000 Monthly salary | Every month | 01.01.2026 – 30.06.2026 | 6,000  |
 
 ### Give a raise
 
 Edit the pay, enter the new amount and set **From** to the day the raise starts. nullish ends the old amount the day before and keeps it in the history.
 
+| Case             | Wage type           | Paid        | From – Until            | Amount |
+| ---------------- | ------------------- | ----------- | ----------------------- | ------ |
+| Before the raise | 1000 Monthly salary | Every month | 01.01.2026 – 30.06.2026 | 6,000  |
+| From the raise   | 1000 Monthly salary | Every month | 01.07.2026 –            | 6,500  |
+
 ### 13th salary
 
 Add the wage type **13th month salary** once, paid **Every year** from December, with the full amount. It comes back on every December payslip.
 
-For someone who wasn't there all year, enter their share **One time** instead. When someone with a yearly 13th salary leaves, first set its **Until** to the end of the last December it was paid, e.g. 31.12.2026. Then add their share **One time** on their last payslip.
+| Case        | Wage type              | Paid       | From – Until | Amount |
+| ----------- | ---------------------- | ---------- | ------------ | ------ |
+| 13th salary | 1200 13th month salary | Every year | 01.12.2026 – | 6,000  |
+
+For someone who wasn't there all year, enter their share **One time** instead.
+
+| Case                            | Wage type              | Paid     | From – Until | Amount |
+| ------------------------------- | ---------------------- | -------- | ------------ | ------ |
+| Joined in September 2026 (4/12) | 1200 13th month salary | One time | 01.12.2026   | 2,000  |
+
+When someone with a yearly 13th salary leaves, first set its **Until** to the end of the last December it was paid, e.g. 31.12.2026. Then add their share **One time** on their last payslip.
+
+| Case                             | Wage type              | Paid       | From – Until            | Amount |
+| -------------------------------- | ---------------------- | ---------- | ----------------------- | ------ |
+| Leaving at the end of April 2027 | 1200 13th month salary | Every year | 01.12.2026 – 31.12.2026 | 6,000  |
+| Their share for 2027 (4/12)      | 1200 13th month salary | One time   | 30.04.2027              | 2,000  |
+
+{% aside %}
+nullish doesn't calculate the remaining 13th salary yet, because there's no standard: it depends on the employment contract. Need it? [Tell us](/en/contact/): that's how we'll know it's worth doing!
+{% /aside %}
 
 The **14th month salary** works the same way. For hourly wages, use **13th month salary, hourly wage**.
+
+### Hourly wage
+
+For someone paid by the hour, add an entry each month: the wage type **Hourly wage**, the hourly rate as **Amount**, the hours with **Add a quantity**, paid **One time**. Same hours every month? Pay it **Every month** instead.
+
+| Case              | Wage type        | Paid     | From – Until | Amount  |
+| ----------------- | ---------------- | -------- | ------------ | ------- |
+| 20 hours in March | 1005 Hourly wage | One time | 31.03.2026   | 30 × 20 |
 
 ### Child allowances
 
 Once your family compensation office has approved them, add the wage type **Child allowances** or **Education allowances**, paid **Every month**. They're paid with the salary, without social contributions.
 
+| Case         | Wage type             | Paid        | From – Until | Amount  |
+| ------------ | --------------------- | ----------- | ------------ | ------- |
+| Two children | 3000 Child allowances | Every month | 01.01.2026 – | 215 × 2 |
+
 ### Withholding tax
 
 nullish doesn't calculate the withholding tax (yet). Look up the amount with the cantonal tariff, then add it to the pay with the wage type **Withholding tax** before you generate the payslips. It's deducted from the salary. If it changes, edit it and set **From** to the month it changes, like a raise.
+
+| Case            | Wage type            | Paid        | From – Until | Amount |
+| --------------- | -------------------- | ----------- | ------------ | ------ |
+| Withholding tax | 5060 Withholding tax | Every month | 01.01.2026 – | 450    |
 
 In other words, instead of a rate for the withholding tax, enter a fixed amount.
 
 As for the **Tariff**, you can add it in the employee's details, e.g. `A0N` for someone single without children or church tax. It helps you look up the amount.
 
-{% aside %}
-A draft payslip already covers these dates? Delete the draft, change the pay, then use **Add missing payslips**. See [Correct a draft](/en/payroll/payslips/#correct-a-draft).
-{% /aside %}
+### Custom wage
+
+The wage types come with a default recurrence, but you can change how each one is paid under **Settings → Payroll → Wage types**.
+
+Say you want to pay yourself the same salary once a year: create your own wage type paid **Every year**, and use it.
+
+| Case        | Wage type                              | Paid       | From – Until | Amount |
+| ----------- | -------------------------------------- | ---------- | ------------ | ------ |
+| Once a year | Your own wage type, e.g. Yearly salary | Every year | 01.12.2026 – | 2,500  |
 
 ## Change the activity rate
 

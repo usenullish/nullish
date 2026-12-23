@@ -35,41 +35,98 @@ Alles, was du jemandem bezahlst, steht im Tab **Lohn**. Jeder Eintrag hat eine *
 - **Jedes Jahr**: auf der Lohnabrechnung des Monats, in dem er beginnt, in voller Höhe, jedes Jahr bis zu seinem Ende, z. B. der 13. Monatslohn im Dezember.
 - **Einmalig**: auf der Lohnabrechnung dieses Monats, in voller Höhe, z. B. ein Bonus.
 
-Die Lohnart bestimmt, wie er ausbezahlt werden kann. Der Monatslohn zum Beispiel wird nur jeden Monat ausbezahlt.
-
-{% aside type="tip" %}
-Um einen Lohn nur einmal auszuzahlen, setz **Ab** und **Bis** auf den ersten und letzten Tag dieses Monats. Um ihn stattdessen jedes Jahr auszuzahlen, z. B. dir selbst, erfasse unter **Einstellungen → Löhne → Lohnarten** eine eigene Lohnart, die **Jedes Jahr** ausbezahlt wird.
+{% aside %}
+Für die Daten deiner Änderung gibt es schon einen Entwurf? Lösch ihn, ändere den Lohn und wähle dann **Fehlende Lohnabrechnungen hinzufügen**. Siehe [Einen Entwurf korrigieren](/de/payroll/payslips/#einen-entwurf-korrigieren).
 {% /aside %}
 
-Arbeitet jemand im Stundenlohn, erfasst du jeden Monat einen Eintrag: die Lohnart **Stundenlohn**, den Stundenansatz als **Betrag**, die Stunden mit **Menge hinzufügen**, **Einmalig** ausbezahlt. Jeden Monat gleich viele Stunden? Dann zahl ihn stattdessen **Jeden Monat** aus.
+### Monatslohn
+
+Der Monatslohn wird, wie der Name sagt, jeden Monat ab seinem Startdatum ausbezahlt.
+
+| Fall       | Lohnart         | Ausbezahlt  | Ab – Bis     | Betrag |
+| ---------- | --------------- | ----------- | ------------ | ------ |
+| Monatslohn | 1000 Monatslohn | Jeden Monat | 01.01.2026 – | 6'000  |
+
+Um ihn nur für einen oder ein paar Monate auszuzahlen, setz **Bis** auf den letzten Tag des letzten Monats.
+
+| Fall            | Lohnart         | Ausbezahlt  | Ab – Bis                | Betrag |
+| --------------- | --------------- | ----------- | ----------------------- | ------ |
+| Nur im Januar   | 1000 Monatslohn | Jeden Monat | 01.01.2026 – 31.01.2026 | 6'000  |
+| Januar bis Juni | 1000 Monatslohn | Jeden Monat | 01.01.2026 – 30.06.2026 | 6'000  |
 
 ### Den Lohn erhöhen
 
 Bearbeite den Lohn, gib den neuen Betrag ein und setz **Ab** auf den Tag, ab dem er gilt. nullish beendet den alten Betrag am Tag davor und behält ihn im Verlauf.
 
+| Fall             | Lohnart         | Ausbezahlt  | Ab – Bis                | Betrag |
+| ---------------- | --------------- | ----------- | ----------------------- | ------ |
+| Vor der Erhöhung | 1000 Monatslohn | Jeden Monat | 01.01.2026 – 30.06.2026 | 6'000  |
+| Ab der Erhöhung  | 1000 Monatslohn | Jeden Monat | 01.07.2026 –            | 6'500  |
+
 ### 13. Monatslohn
 
 Erfasse die Lohnart **13. Monatslohn** einmal, **Jedes Jahr** ab Dezember ausbezahlt, mit dem ganzen Betrag. Er kommt auf jede Dezember-Lohnabrechnung.
 
-War jemand nicht das ganze Jahr da, gib stattdessen den Anteil **Einmalig** ein. Verlässt dich jemand mit einem jährlichen 13. Monatslohn, setz zuerst dessen **Bis** auf das Ende des letzten Dezembers, in dem er ausbezahlt wurde, z. B. 31.12.2026. Gib dann den Anteil **Einmalig** auf der letzten Lohnabrechnung ein.
+| Fall           | Lohnart             | Ausbezahlt | Ab – Bis     | Betrag |
+| -------------- | ------------------- | ---------- | ------------ | ------ |
+| 13. Monatslohn | 1200 13. Monatslohn | Jedes Jahr | 01.12.2026 – | 6'000  |
+
+War jemand nicht das ganze Jahr da, gib stattdessen den Anteil **Einmalig** ein.
+
+| Fall                              | Lohnart             | Ausbezahlt | Ab – Bis   | Betrag |
+| --------------------------------- | ------------------- | ---------- | ---------- | ------ |
+| Eintritt im September 2026 (4/12) | 1200 13. Monatslohn | Einmalig   | 01.12.2026 | 2'000  |
+
+Verlässt dich jemand mit einem jährlichen 13. Monatslohn, setz zuerst dessen **Bis** auf das Ende des letzten Dezembers, in dem er ausbezahlt wurde, z. B. 31.12.2026. Gib dann den Anteil **Einmalig** auf der letzten Lohnabrechnung ein.
+
+| Fall                     | Lohnart             | Ausbezahlt | Ab – Bis                | Betrag |
+| ------------------------ | ------------------- | ---------- | ----------------------- | ------ |
+| Austritt Ende April 2027 | 1200 13. Monatslohn | Jedes Jahr | 01.12.2026 – 31.12.2026 | 6'000  |
+| Anteil für 2027 (4/12)   | 1200 13. Monatslohn | Einmalig   | 30.04.2027              | 2'000  |
+
+{% aside %}
+nullish berechnet den restlichen 13. Monatslohn noch nicht, weil es keinen Standard gibt: Er hängt vom Arbeitsvertrag ab. Brauchst du das? [Sag es uns](/de/contact/): So wissen wir, dass sich der Aufwand lohnt!
+{% /aside %}
 
 Der **14. Monatslohn** funktioniert gleich. Beim Stundenlohn nimmst du **13. Monatslohn Stundenlohn**.
+
+### Stundenlohn
+
+Arbeitet jemand im Stundenlohn, erfasst du jeden Monat einen Eintrag: die Lohnart **Stundenlohn**, den Stundenansatz als **Betrag**, die Stunden mit **Menge hinzufügen**, **Einmalig** ausbezahlt. Jeden Monat gleich viele Stunden? Dann zahl ihn stattdessen **Jeden Monat** aus.
+
+| Fall               | Lohnart          | Ausbezahlt | Ab – Bis   | Betrag  |
+| ------------------ | ---------------- | ---------- | ---------- | ------- |
+| 20 Stunden im März | 1005 Stundenlohn | Einmalig   | 31.03.2026 | 30 × 20 |
 
 ### Kinderzulagen
 
 Sobald deine Familienausgleichskasse sie bewilligt hat, erfasst du die Lohnart **Kinderzulagen** oder **Ausbildungszulagen**, **Jeden Monat** ausbezahlt. Sie kommen mit dem Lohn, ohne Sozialabgaben.
 
+| Fall        | Lohnart            | Ausbezahlt  | Ab – Bis     | Betrag  |
+| ----------- | ------------------ | ----------- | ------------ | ------- |
+| Zwei Kinder | 3000 Kinderzulagen | Jeden Monat | 01.01.2026 – | 215 × 2 |
+
 ### Quellensteuer
 
 nullish berechnet die Quellensteuer (noch) nicht. Schau den Betrag im Tarif des Kantons nach und erfasse ihn beim Lohn mit der Lohnart **Quellensteuer**, bevor du die Lohnabrechnungen erstellst. Er wird vom Lohn abgezogen. Ändert er sich, bearbeite ihn und setz **Ab** auf den Monat der Änderung, wie bei einer Lohnerhöhung.
+
+| Fall          | Lohnart            | Ausbezahlt  | Ab – Bis     | Betrag |
+| ------------- | ------------------ | ----------- | ------------ | ------ |
+| Quellensteuer | 5060 Quellensteuer | Jeden Monat | 01.01.2026 – | 450    |
 
 Anders gesagt: Statt eines Satzes für die Quellensteuer gibst du einen festen Betrag ein.
 
 Den **Tarif** kannst du in den Angaben der Person erfassen, z. B. `A0N` für jemanden, der alleinstehend ist, ohne Kinder und ohne Kirchensteuer. Er hilft dir, den Betrag nachzuschauen.
 
-{% aside %}
-Für diese Daten gibt es schon einen Entwurf? Lösch ihn, ändere den Lohn und wähle dann **Fehlende Lohnabrechnungen hinzufügen**. Siehe [Einen Entwurf korrigieren](/de/payroll/payslips/#einen-entwurf-korrigieren).
-{% /aside %}
+### Eigene Lohnart
+
+Die Lohnarten kommen mit einer Standard-Auszahlung, aber unter **Einstellungen → Löhne → Lohnarten** kannst du ändern, wie jede ausbezahlt wird.
+
+Willst du dir zum Beispiel jedes Jahr den gleichen Lohn einmal auszahlen: Erfasse eine eigene Lohnart, die **Jedes Jahr** ausbezahlt wird, und nimm sie.
+
+| Fall           | Lohnart                          | Ausbezahlt | Ab – Bis     | Betrag |
+| -------------- | -------------------------------- | ---------- | ------------ | ------ |
+| Einmal im Jahr | Eigene Lohnart, z. B. Jahreslohn | Jedes Jahr | 01.12.2026 – | 2'500  |
 
 ## Den Beschäftigungsgrad ändern
 
