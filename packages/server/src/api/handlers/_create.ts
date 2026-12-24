@@ -39,6 +39,7 @@ export function _defineCreateHandler<R extends RouteConfig, Select>({
       const result = await insert({
         db: connection,
         userId: caller.userId,
+        streamId: caller.streamId,
         context,
         values,
       });

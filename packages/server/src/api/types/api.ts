@@ -1,11 +1,11 @@
 import type { DbInstance } from "@usenullish/nullish-db";
 import type { Hono } from "hono";
-import type { Nullable, Nullish } from "@usenullish/nullish-common";
+import type { Nullable, Nullish, Option } from "@usenullish/nullish-common";
 import type { Auth as AuthSession } from "@usenullish/nullish-auth/server";
 import type { Auth as AuthTypes } from "@usenullish/nullish-schema/auth";
 import type { TriggerJobs } from "@usenullish/nullish-schema/jobs";
 import type { EventsReservation } from "@usenullish/nullish-events";
-import type { StreamOrganizationEvents } from "@usenullish/nullish-schema/events";
+import type { JoinArgs, StreamOrganizationEvents } from "@usenullish/nullish-schema/events";
 import type { SendMail } from "@usenullish/nullish-schema/mail";
 import type { ProcessPayments } from "@usenullish/nullish-schema/payments";
 import { Storage } from "@usenullish/nullish-storage";
@@ -29,11 +29,13 @@ export type ApiCaller =
       userId: AuthSession["$Infer"]["Session"]["user"]["id"];
       user: AuthSession["$Infer"]["Session"]["user"];
       session: AuthSession["$Infer"]["Session"]["session"];
+      streamId: Option<JoinArgs["streamId"]>;
     }
   | {
       type: "api-key";
       userId: AuthSession["$Infer"]["Session"]["user"]["id"];
       permissions: AuthTypes["ApiKeys"]["Permissions"];
+      streamId: null;
     };
 
 export type ApiEnv = {
