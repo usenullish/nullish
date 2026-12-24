@@ -7,6 +7,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/ui/components/table";
+import { ListEmpty } from "~/components/core/list-empty";
 import { SortableHeader } from "~/components/core/sortable-header";
 import { ClientActions } from "~/components/billing/clients/list/client-actions";
 import { useOrganization } from "~/context/contexts/organization.context";
@@ -41,7 +42,7 @@ export const ClientsTable = ({
         {clients.length === 0 ? (
           <TableRow>
             <TableCell colSpan={6} className="text-muted-foreground">
-              {i18n.clients.text.empty}
+              <ListEmpty label={i18n.clients.text.empty} />
             </TableCell>
           </TableRow>
         ) : (

@@ -3,6 +3,7 @@
     "text": {
       "no_currency": "Keine Währung gefunden.",
       "no_language": "Keine Sprache gefunden.",
+      "no_results": "Keine Ergebnisse.",
       "created": "{name} hinzugefügt"
     },
     "action": {

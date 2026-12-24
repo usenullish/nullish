@@ -4,7 +4,12 @@
 import * as z from "zod";
 
 const I18nCoreSchema = z.strictObject({
-  text: z.strictObject({ no_currency: z.string(), no_language: z.string(), created: z.string() }),
+  text: z.strictObject({
+    no_currency: z.string(),
+    no_language: z.string(),
+    no_results: z.string(),
+    created: z.string(),
+  }),
   action: z.strictObject({
     skip: z.string(),
     close: z.string(),
