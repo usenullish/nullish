@@ -18,7 +18,7 @@ export abstract class Events<StreamEvent> {
     this.#listener = listener;
   }
 
-  async join({ channel, userId }: JoinArgs): Promise<Result<JoinedChannel<StreamEvent>>> {
+  async join({ channel, userId, streamId }: JoinArgs): Promise<Result<JoinedChannel<StreamEvent>>> {
     const asserted = await this._assertJoin({ channel, userId });
 
     if (asserted.status === "error") {
@@ -26,12 +26,12 @@ export abstract class Events<StreamEvent> {
     }
 
     const stream = ({ signal }: { signal: AbortSignal }) =>
-      this.#streamer.stream({ channel, signal });
+      this.#streamer.stream({ channel, streamId, signal });
 
     return { status: "success", result: { stream } };
   }
 
-  protected abstract _assertJoin(args: JoinArgs): Promise<Result<void>>;
+  protected abstract _assertJoin(args: Omit<JoinArgs, "streamId">): Promise<Result<void>>;
 
   async close(): Promise<void> {
     this.#streamer.close();

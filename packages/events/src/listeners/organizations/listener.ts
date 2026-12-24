@@ -37,12 +37,12 @@ export class OrganizationListener extends Listener<
     return new this(args);
   }
 
-  protected override notify({ organizationId, schema, table }: Payload): void {
+  protected override notify({ organizationId, schema, table, streamId }: Payload): void {
     const schemaTable: SchemaTable = `${schema}.${table}`;
     const type = EVENT_TYPES[schemaTable];
 
     assertNonNullish(type, `No event for the table ${schemaTable}`);
 
-    this.#streamer.notify({ organizationId, type });
+    this.#streamer.notify({ organizationId, type, streamId });
   }
 }

@@ -87,9 +87,12 @@ export class OrganizationsEventsHandlers extends Resource {
       });
     }
 
+    const streamId = crypto.randomUUID();
+
     const joined = await organizationEvents.join({
       channel: organizationId,
       userId,
+      streamId,
     });
 
     if (joined.status === "error") {
@@ -135,7 +138,7 @@ export class OrganizationsEventsHandlers extends Resource {
             data: JSON.stringify(
               encodeWithCodecs({
                 schema: ApiSchema.OrganizationsEvents.OrganizationEventSchema,
-                value: { type: ConnectedEventTypeSchema.value, streamId: crypto.randomUUID() },
+                value: { type: ConnectedEventTypeSchema.value, streamId },
               }),
             ),
           });

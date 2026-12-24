@@ -6,6 +6,7 @@ import type { EventsSchema } from "./_schemas";
 export interface JoinArgs {
   channel: string;
   userId: Records["Auth"]["Users"]["Select"]["id"];
+  streamId: z.infer<typeof EventsSchema.OrganizationsSchema.StreamIdSchema>;
 }
 
 export interface JoinedChannel<StreamEvent> {
