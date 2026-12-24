@@ -12,7 +12,11 @@ describe("OrganizationStreamer", () => {
   let controller: AbortController;
 
   const stream = (organizationId: string) =>
-    events.stream({ channel: organizationId, signal: controller.signal });
+    events.stream({
+      channel: organizationId,
+      streamId: crypto.randomUUID(),
+      signal: controller.signal,
+    });
 
   beforeEach(() => {
     events = OrganizationStreamer.create();
@@ -27,7 +31,7 @@ describe("OrganizationStreamer", () => {
     const first = stream(ORGANIZATION_ID).next();
     const second = stream(ORGANIZATION_ID).next();
 
-    events.notify({ organizationId: ORGANIZATION_ID, type: "clients.changed" });
+    events.notify({ organizationId: ORGANIZATION_ID, type: "clients.changed", streamId: null });
 
     expect(await first).toEqual(CHANGED);
     expect(await second).toEqual(CHANGED);
@@ -37,7 +41,11 @@ describe("OrganizationStreamer", () => {
     const own = stream(ORGANIZATION_ID).next();
     const other = stream(OTHER_ORGANIZATION_ID).next();
 
-    events.notify({ organizationId: OTHER_ORGANIZATION_ID, type: "clients.changed" });
+    events.notify({
+      organizationId: OTHER_ORGANIZATION_ID,
+      type: "clients.changed",
+      streamId: null,
+    });
     expect(await other).toEqual(CHANGED);
 
     controller.abort();
@@ -48,23 +56,61 @@ describe("OrganizationStreamer", () => {
     const changes = stream(ORGANIZATION_ID);
 
     const first = changes.next();
-    events.notify({ organizationId: ORGANIZATION_ID, type: "clients.changed" });
-    events.notify({ organizationId: ORGANIZATION_ID, type: "clients.changed" });
+    events.notify({ organizationId: ORGANIZATION_ID, type: "clients.changed", streamId: null });
+    events.notify({ organizationId: ORGANIZATION_ID, type: "clients.changed", streamId: null });
 
     expect(await first).toEqual(CHANGED);
     expect(await changes.next()).toEqual(CHANGED);
   });
 
+  test("notifies every subscriber except the source of the change", async () => {
+    const streamId = crypto.randomUUID();
+
+    const source = events
+      .stream({ channel: ORGANIZATION_ID, streamId, signal: controller.signal })
+      .next();
+    const other = stream(ORGANIZATION_ID).next();
+
+    events.notify({ organizationId: ORGANIZATION_ID, type: "clients.changed", streamId });
+    expect(await other).toEqual(CHANGED);
+
+    controller.abort();
+    expect(await source).toEqual(DONE);
+  });
+
+  test("notifies a subscriber of the changes of others after its own", async () => {
+    const streamId = crypto.randomUUID();
+
+    const change = events
+      .stream({ channel: ORGANIZATION_ID, streamId, signal: controller.signal })
+      .next();
+
+    events.notify({ organizationId: ORGANIZATION_ID, type: "clients.changed", streamId });
+    events.notify({
+      organizationId: ORGANIZATION_ID,
+      type: "clients.changed",
+      streamId: crypto.randomUUID(),
+    });
+
+    expect(await change).toEqual(CHANGED);
+  });
+
   test("ends the stream of an aborted subscriber only", async () => {
     const aborted = new AbortController();
 
-    const left = events.stream({ channel: ORGANIZATION_ID, signal: aborted.signal }).next();
+    const left = events
+      .stream({
+        channel: ORGANIZATION_ID,
+        streamId: crypto.randomUUID(),
+        signal: aborted.signal,
+      })
+      .next();
     const stayed = stream(ORGANIZATION_ID).next();
 
     aborted.abort();
     expect(await left).toEqual(DONE);
 
-    events.notify({ organizationId: ORGANIZATION_ID, type: "clients.changed" });
+    events.notify({ organizationId: ORGANIZATION_ID, type: "clients.changed", streamId: null });
     expect(await stayed).toEqual(CHANGED);
   });
 

@@ -5,6 +5,7 @@ import { type DbInstance, openDb } from "@usenullish/nullish-db";
 import { createAuth } from "@usenullish/nullish-auth/server";
 import { ApiKeyAction, ApiKeyResource } from "@usenullish/nullish-schema/auth";
 import type { PostgresDbInstance } from "@usenullish/nullish-schema/db";
+import { STREAM_ID_HEADER } from "@usenullish/nullish-schema/events";
 import { assertNonNullish, nonNullish } from "@usenullish/nullish-common";
 import type { ApiEnv } from "../../../src/api/types/api";
 import { loadCallerMiddleware } from "../../../src/api/middlewares/caller";
@@ -22,7 +23,8 @@ describe("caller middleware", () => {
   const request = async ({
     authorization,
     cookie,
-  }: { authorization?: string; cookie?: string } = {}): Promise<Response> => {
+    streamId,
+  }: { authorization?: string; cookie?: string; streamId?: string } = {}): Promise<Response> => {
     const app = new Hono<ApiEnv>();
 
     app.use("*", async (context, next) => {
@@ -39,6 +41,7 @@ describe("caller middleware", () => {
       headers: {
         ...(nonNullish(authorization) && { Authorization: authorization }),
         ...(nonNullish(cookie) && { Cookie: cookie }),
+        ...(nonNullish(streamId) && { [STREAM_ID_HEADER]: streamId }),
       },
     });
   };
@@ -149,6 +152,7 @@ describe("caller middleware", () => {
         type: "api-key",
         userId,
         permissions: { [ApiKeyResource.MCP]: [ApiKeyAction.READ, ApiKeyAction.WRITE] },
+        streamId: null,
       },
     });
   });
@@ -166,7 +170,56 @@ describe("caller middleware", () => {
         type: "api-key",
         userId,
         permissions: { [ApiKeyResource.API]: [ApiKeyAction.READ] },
+        streamId: null,
       },
+    });
+  });
+
+  describe("stream id", () => {
+    const callerOf = async (args: Parameters<typeof request>[0]) => {
+      const response = await request(args);
+      expect(response.status).toBe(200);
+
+      const { caller } = (await response.json()) as {
+        caller: { type: string; streamId?: string | null };
+      };
+
+      return caller;
+    };
+
+    test("sets the stream id of a session", async () => {
+      const streamId = crypto.randomUUID();
+
+      const caller = await callerOf({ cookie, streamId });
+
+      expect(caller.type).toBe("user");
+      expect(caller.streamId).toBe(streamId);
+    });
+
+    test("sets no stream id for a session without the header", async () => {
+      const caller = await callerOf({ cookie });
+
+      expect(caller.type).toBe("user");
+      expect(caller.streamId).toBeUndefined();
+    });
+
+    test("ignores an invalid stream id of a session", async () => {
+      const caller = await callerOf({ cookie, streamId: "invalid" });
+
+      expect(caller.type).toBe("user");
+      expect(caller.streamId).toBeUndefined();
+    });
+
+    test("ignores the stream id sent with an api key", async () => {
+      const { key } = await createKey();
+
+      const caller = await callerOf({
+        authorization: `Bearer ${key}`,
+        streamId: crypto.randomUUID(),
+      });
+
+      expect(caller.type).toBe("api-key");
+      expect(caller.streamId).toBeNull();
     });
   });
 

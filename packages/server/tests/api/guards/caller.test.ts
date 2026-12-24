@@ -38,7 +38,7 @@ describe("caller guard", () => {
     permissions,
   }: {
     permissions: Extract<ApiCaller, { type: "api-key" }>["permissions"];
-  }): ApiCaller => ({ type: "api-key", userId: "api-key-owner", permissions });
+  }): ApiCaller => ({ type: "api-key", userId: "api-key-owner", permissions, streamId: null });
 
   const expectUnauthorized = async (response: Response) => {
     expect(response.status).toBe(401);

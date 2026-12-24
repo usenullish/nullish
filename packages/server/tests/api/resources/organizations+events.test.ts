@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, mock, type Mock, spyOn, test } from "bun:test";
 import { OpenAPIHono } from "@hono/zod-openapi";
-import { assertNonNullish, nonNullish } from "@usenullish/nullish-common";
+import { assertNonNullish, nonNullish, type Nullable } from "@usenullish/nullish-common";
 import { DbInstance } from "@usenullish/nullish-db";
 import { envDbUrl } from "@usenullish/nullish-env";
 import { PostgresChannel } from "@usenullish/nullish-schema/events";
@@ -60,13 +60,14 @@ describe("organization events", () => {
     return { response, reader, read, streamId };
   };
 
-  const change = async () =>
+  const change = async ({ streamId = null }: { streamId?: Nullable<string> } = {}) =>
     await context.db.$client.notify(
       PostgresChannel.ORGANIZATION_CHANGES,
       JSON.stringify({
         organizationId: context.organizationId,
         schema: "billing",
         table: "clients",
+        streamId,
       }),
     );
 
@@ -133,6 +134,20 @@ describe("organization events", () => {
     expect(await read()).toEqual({ done: false, text: CHANGED });
 
     await reader.cancel();
+  });
+
+  test("sends the change of a stream to the others only", async () => {
+    const source = await openStream({ user: context.owner });
+    const other = await openStream({ user: context.owner });
+
+    await change({ streamId: source.streamId });
+    expect(await other.read()).toEqual({ done: false, text: CHANGED });
+
+    const next = source.read();
+    await source.reader.cancel();
+    expect(await next).toEqual({ done: true, text: "" });
+
+    await other.reader.cancel();
   });
 
   test("refuses a sixth stream until one of the user disconnects", async () => {

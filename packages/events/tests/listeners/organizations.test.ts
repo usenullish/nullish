@@ -19,8 +19,12 @@ const OTHER_ORGANIZATION_ID = "22222222-2222-4222-8222-222222222222";
 
 const CHANGED = { done: false, value: { type: "clients.changed" } } as const;
 
+const STREAM_ID = "33333333-3333-4333-8333-333333333333";
+
+const DONE = { done: true, value: undefined } as const;
+
 const payloadFor = (organizationId: string): string =>
-  JSON.stringify({ organizationId, schema: "billing", table: "clients" });
+  JSON.stringify({ organizationId, schema: "billing", table: "clients", streamId: null });
 
 describe("OrganizationListener", () => {
   let db: DbInstance;
@@ -30,7 +34,11 @@ describe("OrganizationListener", () => {
   let consoleError: Mock<typeof console.error>;
 
   const stream = (organizationId: string) =>
-    streamer.stream({ channel: organizationId, signal: controller.signal });
+    streamer.stream({
+      channel: organizationId,
+      streamId: STREAM_ID,
+      signal: controller.signal,
+    });
 
   const notify = async (payload: string) =>
     await db.connection.$client.notify(PostgresChannel.ORGANIZATION_CHANGES, payload);
@@ -75,12 +83,42 @@ describe("OrganizationListener", () => {
     expect(consoleError).not.toHaveBeenCalled();
   });
 
+  test("notifies the subscribers of the organization except the source of the change", async () => {
+    const source = stream(ORGANIZATION_ID).next();
+    const other = streamer
+      .stream({
+        channel: ORGANIZATION_ID,
+        streamId: crypto.randomUUID(),
+        signal: controller.signal,
+      })
+      .next();
+
+    await notify(
+      JSON.stringify({
+        organizationId: ORGANIZATION_ID,
+        schema: "billing",
+        table: "clients",
+        streamId: STREAM_ID,
+      }),
+    );
+
+    expect(await other).toEqual(CHANGED);
+
+    controller.abort();
+    expect(await source).toEqual(DONE);
+  });
+
   test("logs the change of a table without an event and sends nothing", async () => {
     const changes = stream(ORGANIZATION_ID);
     const changed = changes.next();
 
     await notify(
-      JSON.stringify({ organizationId: ORGANIZATION_ID, schema: "payroll", table: "payslips" }),
+      JSON.stringify({
+        organizationId: ORGANIZATION_ID,
+        schema: "payroll",
+        table: "payslips",
+        streamId: null,
+      }),
     );
     await notify(payloadFor(ORGANIZATION_ID));
 
@@ -99,7 +137,15 @@ describe("OrganizationListener", () => {
       organizationId: ORGANIZATION_ID,
       schema: "billing",
       table: "clients",
+      streamId: null,
       id: OTHER_ORGANIZATION_ID,
+    }),
+    JSON.stringify({ organizationId: ORGANIZATION_ID, schema: "billing", table: "clients" }),
+    JSON.stringify({
+      organizationId: ORGANIZATION_ID,
+      schema: "billing",
+      table: "clients",
+      streamId: "invalid",
     }),
   ])("logs the invalid payload %p and keeps listening", async (payload) => {
     const changed = stream(ORGANIZATION_ID).next();
