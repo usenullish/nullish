@@ -35,9 +35,11 @@ const PageButton = ({
 
 export const Pagination = ({
   count,
+  total,
   defaultLimit = QUERY_DEFAULT_PAGINATION,
 }: {
   count: number;
+  total?: number;
   defaultLimit?: Common["ListQuery"]["pagination"]["limit"];
 }) => {
   const { i18n } = useI18n();
@@ -52,6 +54,8 @@ export const Pagination = ({
 
   const range = count === 0 ? "0" : `${offset + 1}–${offset + count}`;
 
+  const hasNext = isNullish(total) ? count === limit : offset + count < total;
+
   return (
     <nav className="flex items-center justify-end gap-2">
       <span className="text-xs text-muted-foreground tabular-nums">{range}</span>
@@ -63,10 +67,7 @@ export const Pagination = ({
         <ChevronLeft />
       </PageButton>
 
-      <PageButton
-        to={count === limit ? toOffset(offset + limit) : undefined}
-        label={i18n.core.action.next}
-      >
+      <PageButton to={hasNext ? toOffset(offset + limit) : undefined} label={i18n.core.action.next}>
         <ChevronRight />
       </PageButton>
     </nav>
