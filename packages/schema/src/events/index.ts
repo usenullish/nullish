@@ -5,5 +5,6 @@ export type {
   JoinArgs,
   JoinedChannel,
   OrganizationStreamEvent,
+  StreamId,
   StreamOrganizationEvents,
 } from "./_types";

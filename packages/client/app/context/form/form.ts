@@ -1,5 +1,5 @@
 import type { Option } from "@usenullish/nullish-common";
-import type { StreamId } from "~/lib/streams/organization-events.stream";
+import type { StreamId } from "@usenullish/nullish-schema/events";
 
 export type FormState<T = undefined> =
   | { name: "init" }

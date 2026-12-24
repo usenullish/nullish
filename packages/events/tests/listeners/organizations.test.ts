@@ -17,11 +17,7 @@ import { OrganizationStreamer } from "../../src/listeners/organizations/streamer
 const ORGANIZATION_ID = "11111111-1111-4111-8111-111111111111";
 const OTHER_ORGANIZATION_ID = "22222222-2222-4222-8222-222222222222";
 
-const CHANGED = { done: false, value: { type: "clients.changed" } } as const;
-
-const STREAM_ID = "33333333-3333-4333-8333-333333333333";
-
-const DONE = { done: true, value: undefined } as const;
+const CHANGED = { done: false, value: { type: "clients.changed", streamId: null } } as const;
 
 const payloadFor = (organizationId: string): string =>
   JSON.stringify({ organizationId, schema: "billing", table: "clients", streamId: null });
@@ -34,11 +30,7 @@ describe("OrganizationListener", () => {
   let consoleError: Mock<typeof console.error>;
 
   const stream = (organizationId: string) =>
-    streamer.stream({
-      channel: organizationId,
-      streamId: STREAM_ID,
-      signal: controller.signal,
-    });
+    streamer.stream({ channel: organizationId, signal: controller.signal });
 
   const notify = async (payload: string) =>
     await db.connection.$client.notify(PostgresChannel.ORGANIZATION_CHANGES, payload);
@@ -83,29 +75,20 @@ describe("OrganizationListener", () => {
     expect(consoleError).not.toHaveBeenCalled();
   });
 
-  test("notifies the subscribers of the organization except the source of the change", async () => {
-    const source = stream(ORGANIZATION_ID).next();
-    const other = streamer
-      .stream({
-        channel: ORGANIZATION_ID,
-        streamId: crypto.randomUUID(),
-        signal: controller.signal,
-      })
-      .next();
+  test("tells the subscribers which stream made the change", async () => {
+    const streamId = crypto.randomUUID();
+    const changed = stream(ORGANIZATION_ID).next();
 
     await notify(
       JSON.stringify({
         organizationId: ORGANIZATION_ID,
         schema: "billing",
         table: "clients",
-        streamId: STREAM_ID,
+        streamId,
       }),
     );
 
-    expect(await other).toEqual(CHANGED);
-
-    controller.abort();
-    expect(await source).toEqual(DONE);
+    expect(await changed).toEqual({ done: false, value: { type: "clients.changed", streamId } });
   });
 
   test("logs the change of a table without an event and sends nothing", async () => {

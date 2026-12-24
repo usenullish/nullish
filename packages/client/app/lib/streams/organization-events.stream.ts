@@ -1,4 +1,3 @@
-import type * as z from "zod";
 import {
   assertNotEmptyString,
   isNullish,
@@ -6,7 +5,11 @@ import {
   type Option,
   type Result,
 } from "@usenullish/nullish-common";
-import { EventsSchema, type OrganizationStreamEvent } from "@usenullish/nullish-schema/events";
+import {
+  EventsSchema,
+  type OrganizationStreamEvent,
+  type StreamId,
+} from "@usenullish/nullish-schema/events";
 import { ApiSchema } from "@usenullish/nullish-schema/server";
 import { API_URL } from "~/env";
 import type { ApiOrganizationsWritableArgs } from "~/lib/api/_organizations";
@@ -21,10 +24,8 @@ export class OrganizationEventsAlreadySubscribedError extends Error {}
 
 export interface OrganizationEventSubscription {
   key: OrganizationStreamEvent["type"];
-  callback: () => void;
+  callback: (event: OrganizationStreamEvent) => void;
 }
-
-export type StreamId = z.infer<typeof EventsSchema.OrganizationsSchema.StreamIdSchema>;
 
 type Unsubscriber = () => void;
 
@@ -148,8 +149,8 @@ export class OrganizationEventsStream {
       return;
     }
 
-    const { type } = parsed.data;
+    const { data: event } = parsed;
 
-    this.#callbacks.get(type)?.();
+    this.#callbacks.get(event.type)?.(event);
   };
 }

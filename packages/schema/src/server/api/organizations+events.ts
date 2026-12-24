@@ -5,7 +5,10 @@ import {
   StreamIdSchema,
 } from "../../events/schemas/organizations";
 
-export const OrganizationUpdateSchema = z.strictObject({ type: OrganizationEventTypeSchema });
+export const OrganizationUpdateSchema = z.strictObject({
+  type: OrganizationEventTypeSchema,
+  streamId: StreamIdSchema.nullable(),
+});
 
 export const OrganizationEventSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: ConnectedEventTypeSchema, streamId: StreamIdSchema }),

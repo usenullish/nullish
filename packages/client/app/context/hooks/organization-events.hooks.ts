@@ -9,7 +9,7 @@ export const useOrganizationEvent = ({ key, callback }: OrganizationEventSubscri
   useEffect(() => {
     const subscribed = stream.subscribe({
       key,
-      callback: () => onEvent(),
+      callback: (event) => onEvent(event),
     });
 
     if (subscribed.status === "error") {

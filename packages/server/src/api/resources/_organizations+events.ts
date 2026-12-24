@@ -92,7 +92,6 @@ export class OrganizationsEventsHandlers extends Resource {
     const joined = await organizationEvents.join({
       channel: organizationId,
       userId,
-      streamId,
     });
 
     if (joined.status === "error") {

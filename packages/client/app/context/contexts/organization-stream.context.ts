@@ -6,8 +6,7 @@ export const NonNullishOrganizationStreamContext =
   createContext<Option<OrganizationEventsStream>>(undefined);
 
 // TODO: review NonNullish, Optional or not naming
-export const useOptionalOrganizationStream = () =>
-  useContext(NonNullishOrganizationStreamContext);
+export const useOptionalOrganizationStream = () => useContext(NonNullishOrganizationStreamContext);
 
 export const useOrganizationStream = () => {
   const stream = useContext(NonNullishOrganizationStreamContext);

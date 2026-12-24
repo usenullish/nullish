@@ -13,7 +13,9 @@ import { ResourceTest, type TestUser } from "./_test-utils";
 
 const CONNECTED =
   /^event: connected\ndata: \{"type":"connected","streamId":"(?<streamId>[0-9a-f-]{36})"\}\n\n$/;
-const CHANGED = 'event: clients.changed\ndata: {"type":"clients.changed"}\n\n';
+
+const changedBy = (streamId: Nullable<string>): string =>
+  `event: clients.changed\ndata: ${JSON.stringify({ type: "clients.changed", streamId })}\n\n`;
 
 describe("organization events", () => {
   const context = ResourceTest.init({ resource: OrganizationsEventsHandlers });
@@ -124,30 +126,29 @@ describe("organization events", () => {
     await Promise.all([first, second].map(({ reader }) => reader.cancel()));
   });
 
-  test("sends an event without any data for each change", async () => {
+  test("sends an event with only its type and stream id for each change", async () => {
     const { reader, read } = await openStream({ user: context.owner });
 
     await change();
-    expect(await read()).toEqual({ done: false, text: CHANGED });
+    expect(await read()).toEqual({ done: false, text: changedBy(null) });
 
     await change();
-    expect(await read()).toEqual({ done: false, text: CHANGED });
+    expect(await read()).toEqual({ done: false, text: changedBy(null) });
 
     await reader.cancel();
   });
 
-  test("sends the change of a stream to the others only", async () => {
+  test("tells every stream, the source included, which one made the change", async () => {
     const source = await openStream({ user: context.owner });
     const other = await openStream({ user: context.owner });
 
     await change({ streamId: source.streamId });
-    expect(await other.read()).toEqual({ done: false, text: CHANGED });
 
-    const next = source.read();
-    await source.reader.cancel();
-    expect(await next).toEqual({ done: true, text: "" });
+    const expected = { done: false, text: changedBy(source.streamId) };
+    expect(await source.read()).toEqual(expected);
+    expect(await other.read()).toEqual(expected);
 
-    await other.reader.cancel();
+    await Promise.all([source, other].map(({ reader }) => reader.cancel()));
   });
 
   test("refuses a sixth stream until one of the user disconnects", async () => {

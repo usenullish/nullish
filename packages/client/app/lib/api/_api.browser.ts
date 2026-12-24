@@ -1,7 +1,6 @@
 import { nonNullish, type Option } from "@usenullish/nullish-common";
-import { STREAM_ID_HEADER } from "@usenullish/nullish-schema/events";
+import { STREAM_ID_HEADER, type StreamId } from "@usenullish/nullish-schema/events";
 import { Api } from "~/lib/api/_api";
-import type { StreamId } from "~/lib/streams/organization-events.stream";
 
 export interface ApiStreamArgs {
   streamId?: Option<StreamId>;

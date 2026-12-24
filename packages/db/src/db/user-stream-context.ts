@@ -1,10 +1,8 @@
 import { nonNullish, type Nullish } from "@usenullish/nullish-common";
-import type { JoinArgs } from "@usenullish/nullish-schema/events";
+import type { StreamId } from "@usenullish/nullish-schema/events";
 import { sql } from "drizzle-orm";
 import type { Tx } from "../types";
 import { DbUserContext, type DbUserContextArgs } from "./user-context";
-
-type StreamId = JoinArgs["streamId"];
 
 export interface DbUserStreamContextArgs extends DbUserContextArgs {
   streamId?: Nullish<StreamId>;

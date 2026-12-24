@@ -3,6 +3,7 @@ import type {
   JoinArgs,
   JoinedChannel,
   OrganizationStreamEvent,
+  StreamId,
   StreamOrganizationEvents,
 } from "./_stream";
 import type { z } from "zod";
@@ -13,4 +14,11 @@ interface Events {
   };
 }
 
-export type { Events, JoinArgs, JoinedChannel, OrganizationStreamEvent, StreamOrganizationEvents };
+export type {
+  Events,
+  JoinArgs,
+  JoinedChannel,
+  OrganizationStreamEvent,
+  StreamId,
+  StreamOrganizationEvents,
+};
