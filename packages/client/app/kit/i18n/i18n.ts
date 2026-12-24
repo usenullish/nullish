@@ -161,6 +161,8 @@ const I18nNavigationSchema = z.strictObject({
   reports: z.string(),
   settings: z.string(),
   assistant: z.string(),
+  get_started: z.string(),
+  chat: z.string(),
   bank: z.string(),
   banking: z.string(),
   journal: z.string(),

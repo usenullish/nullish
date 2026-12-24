@@ -30,6 +30,7 @@ import {
   useSidebar,
 } from "~/ui/components/sidebar";
 import {
+  ASSISTANT_NAVIGATION_GROUP,
   NAVIGATION,
   type NavigationGroup,
   type NavigationItem,
@@ -39,6 +40,8 @@ import {
   SUBSCRIPTION_NAVIGATION_GROUP,
   TEAM_NAVIGATION_GROUP,
 } from "~/navigation";
+import { useAssistantNavigation } from "./assistant-navigation.hooks";
+import { NestedSidebar } from "./nested-sidebar";
 import { OrganizationSwitcher } from "./organization-switcher";
 import { UserMenu } from "./user-menu";
 import { useI18n } from "~/kit/i18n/i18n.context";
@@ -53,11 +56,13 @@ export const AppSidebar = () => {
   const { i18n } = useI18n();
   const organization = useOrganization();
   const { pathname } = useLocation();
+  const { isMobile } = useSidebar();
 
-  const active = OrganizationRootPath.create({ organizationId: organization.id }).findActiveItem({
-    pathname,
-  });
+  const rootPath = OrganizationRootPath.create({ organizationId: organization.id });
+  const active = rootPath.findActiveItem({ pathname });
+  const activeGroup = rootPath.findActiveGroup({ pathname });
   const { activeConversation } = useActiveConversation();
+  const assistant = useAssistantNavigation();
 
   const admin = useIsOrganizationAdmin({ organizationId: organization.id });
   const settings = useSettings();
@@ -85,6 +90,21 @@ export const AppSidebar = () => {
         })
       : orgPath.to({ path });
   };
+
+  if (!isMobile) {
+    const assistantActive = activeGroup === ASSISTANT_NAVIGATION_GROUP;
+
+    return (
+      <NestedSidebar
+        navigation={navigation.map((group) =>
+          group === ASSISTANT_NAVIGATION_GROUP ? assistant.group : group,
+        )}
+        activeGroup={assistantActive ? assistant.group : activeGroup}
+        activePath={assistantActive ? assistant.activePath : active?.path}
+        toPath={assistant.toPath}
+      />
+    );
+  }
 
   return (
     <Sidebar collapsible="icon">
