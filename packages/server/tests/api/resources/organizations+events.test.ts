@@ -11,7 +11,8 @@ import { OrganizationsEventsHandlers } from "../../../src/api/resources/_organiz
 import { OrganizationsEvents } from "../../../../events/src/events.organizations";
 import { ResourceTest, type TestUser } from "./_test-utils";
 
-const CONNECTED = 'event: connected\ndata: {"type":"connected"}\n\n';
+const CONNECTED =
+  /^event: connected\ndata: \{"type":"connected","streamId":"(?<streamId>[0-9a-f-]{36})"\}\n\n$/;
 const CHANGED = 'event: clients.changed\ndata: {"type":"clients.changed"}\n\n';
 
 describe("organization events", () => {
@@ -52,9 +53,11 @@ describe("organization events", () => {
       return { done, text: decoder.decode(value) };
     };
 
-    expect(await read()).toEqual({ done: false, text: CONNECTED });
+    const { text } = await read();
+    const streamId = CONNECTED.exec(text)?.groups?.streamId;
+    assertNonNullish(streamId);
 
-    return { response, reader, read };
+    return { response, reader, read, streamId };
   };
 
   const change = async () =>
@@ -109,6 +112,15 @@ describe("organization events", () => {
     expect(join.mock.lastCall?.[0].channel).toBe(context.organizationId);
 
     await reader.cancel();
+  });
+
+  test("gives each stream its own id", async () => {
+    const first = await openStream({ user: context.owner });
+    const second = await openStream({ user: context.owner });
+
+    expect(first.streamId).not.toBe(second.streamId);
+
+    await Promise.all([first, second].map(({ reader }) => reader.cancel()));
   });
 
   test("sends an event without any data for each change", async () => {

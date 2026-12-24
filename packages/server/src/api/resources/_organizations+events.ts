@@ -124,14 +124,16 @@ export class OrganizationsEventsHandlers extends Resource {
       }, MAX_DURATION_MS);
 
       try {
-        // Let the browser know the stream is open right away.
+        // Let the browser know the stream is open and provide an ID
+        // for messages deduplication, that way we can avoid unnecessary reload
+        // on the client side.
         const streamConnected = async () => {
           await stream.writeSSE({
             event: "connected",
             data: JSON.stringify(
               encodeWithCodecs({
                 schema: ApiSchema.OrganizationsEvents.OrganizationEventSchema,
-                value: { type: "connected" },
+                value: { type: "connected", streamId: crypto.randomUUID() },
               }),
             ),
           });
