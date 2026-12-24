@@ -13,13 +13,17 @@ const FormClientEditSchema = ApiSchema.Clients.UpdateClientRequestSchema.extend(
 });
 
 export const buildUseClientEditAction = ({ id }: ApiClientsGetByIdArgs): UseActionStateFn => {
-  const useClientEditAction: UseActionStateFn = async (_prevState, formData) => {
+  const useClientEditAction: UseActionStateFn = async (_prevState, formData, context) => {
     const values = FormClientEditSchema.parse({
       ...readClientFormFields({ formData }),
       version: formData.get("version"),
     });
 
-    const result = await ClientsService.create().update({ id, values });
+    const result = await ClientsService.create().update({
+      id,
+      values,
+      streamId: context?.streamId,
+    });
 
     if (result.status === "error") {
       return { name: "error" as const, err: result.err };

@@ -1,5 +1,5 @@
 import { encodeWithCodecs, isInvalidUuid } from "@usenullish/nullish-common";
-import type { OrganizationStreamEvent } from "@usenullish/nullish-schema/events";
+import { EventsSchema, type OrganizationStreamEvent } from "@usenullish/nullish-schema/events";
 import { ApiSchema, CommonSchema, ErrorCode } from "@usenullish/nullish-schema/server";
 import { getBunServer } from "hono/bun";
 import { streamSSE } from "hono/streaming";
@@ -8,6 +8,8 @@ import { eventsLimitMiddleware } from "../middlewares/events-limit";
 import type { OpenAPIHandlerContext } from "../types/openapi";
 import { Resource, type ResourceArgs, ResourceProvider } from "./_factories/resource";
 import { defineGetStreamRoute } from "./_factories/stream-route-config";
+
+const { ConnectedEventTypeSchema } = EventsSchema.OrganizationsSchema;
 
 const IDLE_TIMEOUT_SECONDS = 60;
 const MAX_DURATION_MS = 15 * 60 * 1000;
@@ -129,11 +131,11 @@ export class OrganizationsEventsHandlers extends Resource {
         // on the client side.
         const streamConnected = async () => {
           await stream.writeSSE({
-            event: "connected",
+            event: ConnectedEventTypeSchema.value,
             data: JSON.stringify(
               encodeWithCodecs({
                 schema: ApiSchema.OrganizationsEvents.OrganizationEventSchema,
-                value: { type: "connected", streamId: crypto.randomUUID() },
+                value: { type: ConnectedEventTypeSchema.value, streamId: crypto.randomUUID() },
               }),
             ),
           });

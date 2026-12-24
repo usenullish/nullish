@@ -1,3 +1,4 @@
+import type * as z from "zod";
 import {
   assertNotEmptyString,
   isNullish,
@@ -10,6 +11,8 @@ import { ApiSchema } from "@usenullish/nullish-schema/server";
 import { API_URL } from "~/env";
 import type { ApiOrganizationsWritableArgs } from "~/lib/api/_organizations";
 
+const { ConnectedEventTypeSchema, OrganizationEventTypeSchema } = EventsSchema.OrganizationsSchema;
+
 export class OrganizationEventsAlreadyConnectingError extends Error {}
 export class OrganizationEventsAlreadyOpenError extends Error {}
 export class OrganizationEventsAlreadyClosedError extends Error {}
@@ -21,6 +24,8 @@ export interface OrganizationEventSubscription {
   callback: () => void;
 }
 
+export type StreamId = z.infer<typeof ApiSchema.OrganizationsEvents.StreamIdSchema>;
+
 type Unsubscriber = () => void;
 
 export class OrganizationEventsStream {
@@ -29,11 +34,16 @@ export class OrganizationEventsStream {
     OrganizationEventSubscription["callback"]
   >();
   #eventSource: Option<EventSource>;
+  #streamId: Option<StreamId>;
 
   private constructor() {}
 
   static create(): OrganizationEventsStream {
     return new this();
+  }
+
+  get streamId(): Option<StreamId> {
+    return this.#streamId;
   }
 
   open({ orgId }: ApiOrganizationsWritableArgs): Result<void> {
@@ -64,7 +74,9 @@ export class OrganizationEventsStream {
       console.error("Unexpected error received while streaming the events:", $event);
     };
 
-    for (const type of EventsSchema.OrganizationsSchema.OrganizationEventTypeSchema.options) {
+    this.#eventSource.addEventListener(ConnectedEventTypeSchema.value, this.#connected);
+
+    for (const type of OrganizationEventTypeSchema.options) {
       this.#eventSource.addEventListener(type, this.#dispatch);
     }
 
@@ -87,6 +99,7 @@ export class OrganizationEventsStream {
     }
 
     this.#eventSource.close();
+    this.#streamId = undefined;
 
     return { status: "success", result: undefined };
   }
@@ -110,6 +123,19 @@ export class OrganizationEventsStream {
       },
     };
   }
+
+  #connected = ({ data }: MessageEvent<string>) => {
+    const parsed = ApiSchema.OrganizationsEvents.OrganizationEventSchema.safeParse(
+      JSON.parse(data),
+    );
+
+    if (!parsed.success || parsed.data.type !== ConnectedEventTypeSchema.value) {
+      console.error("Received an unexpected event:", parsed.error);
+      return;
+    }
+
+    this.#streamId = parsed.data.streamId;
+  };
 
   #dispatch = ($event: MessageEvent<string | unknown>) => {
     const parsed =

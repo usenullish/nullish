@@ -7,4 +7,6 @@ export const OrganizationChangesPayloadSchema = z.strictObject({
   table: z.string().min(1),
 });
 
+export const ConnectedEventTypeSchema = z.literal("connected");
+
 export const OrganizationEventTypeSchema = z.enum(["clients.changed"]);

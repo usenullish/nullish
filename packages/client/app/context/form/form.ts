@@ -1,3 +1,6 @@
+import type { Option } from "@usenullish/nullish-common";
+import type { StreamId } from "~/lib/streams/organization-events.stream";
+
 export type FormState<T = undefined> =
   | { name: "init" }
   | { name: "ready"; result: T }
@@ -5,7 +8,13 @@ export type FormState<T = undefined> =
 
 export const INIT_FORM_STATE = { name: "init" } as const;
 
+export interface ActionContext {
+  streamId?: Option<StreamId>;
+}
+
+// TODO: transform args into in object {prevState, formData, context}
 export type UseActionStateFn<T = undefined> = (
   prevState: FormState<T>,
   formData: FormData,
+  context?: ActionContext,
 ) => Promise<FormState<T>>;
