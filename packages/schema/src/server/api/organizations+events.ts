@@ -2,9 +2,8 @@ import * as z from "zod";
 import {
   ConnectedEventTypeSchema,
   OrganizationEventTypeSchema,
+  StreamIdSchema,
 } from "../../events/schemas/organizations";
-
-export const StreamIdSchema = z.uuid();
 
 export const OrganizationUpdateSchema = z.strictObject({ type: OrganizationEventTypeSchema });
 

@@ -24,7 +24,7 @@ export interface OrganizationEventSubscription {
   callback: () => void;
 }
 
-export type StreamId = z.infer<typeof ApiSchema.OrganizationsEvents.StreamIdSchema>;
+export type StreamId = z.infer<typeof EventsSchema.OrganizationsSchema.StreamIdSchema>;
 
 type Unsubscriber = () => void;
 

@@ -5,6 +5,7 @@ BEGIN
   PERFORM pg_notify(
     'organization_changes',
     json_build_object(
+      'streamId', core.current_stream_id(),
       'organizationId', COALESCE(NEW.organization_id, OLD.organization_id),
       'schema', TG_TABLE_SCHEMA,
       'table', TG_TABLE_NAME
