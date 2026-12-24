@@ -2,14 +2,21 @@ import { INVITATION_ACCEPT_PATH } from "@usenullish/nullish-schema/server";
 import {
   Banknote,
   BookOpen,
+  Building2,
+  Calculator,
   CreditCard,
   DatabaseArrowUp,
   FileCheck,
   FileText,
   IdCard,
   Landmark,
+  LayoutTemplate,
+  ListChecks,
   type LucideIcon,
+  MailPlus,
+  Percent,
   Receipt,
+  ReceiptText,
   Scale,
   ScrollText,
   Settings,
@@ -18,6 +25,7 @@ import {
   TrendingUp,
   Users,
   UsersRound,
+  Wallet,
 } from "lucide-react";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { isEmptyString, isNullish, nonNullish, type Option } from "@usenullish/nullish-common";
@@ -75,8 +83,8 @@ export const TEAM_NAVIGATION_GROUP: NavigationGroup = {
   icon: UsersRound,
   collapsible: true,
   items: [
-    { title: "members", path: "/team/members" },
-    { title: "invitations", path: "/team/invitations" },
+    { title: "members", path: "/team/members", icon: UsersRound },
+    { title: "invitations", path: "/team/invitations", icon: MailPlus },
   ],
 };
 
@@ -85,7 +93,14 @@ export const SUBSCRIPTION_NAVIGATION_GROUP: NavigationGroup = {
   label: "subscription",
   icon: CreditCard,
   collapsible: true,
-  items: [{ title: "subscription", path: "/subscription/details", match: "/subscription" }],
+  items: [
+    {
+      title: "subscription",
+      path: "/subscription/details",
+      match: "/subscription",
+      icon: CreditCard,
+    },
+  ],
 };
 
 // Only shown to the admins of the organization.
@@ -93,17 +108,33 @@ export const MIGRATIONS_NAVIGATION_GROUP: NavigationGroup = {
   label: "migrations",
   icon: DatabaseArrowUp,
   collapsible: true,
-  items: [{ title: "migrations", path: "/migrations" }],
+  items: [{ title: "migrations", path: "/migrations", icon: DatabaseArrowUp }],
+};
+
+export const ASSISTANT_NAVIGATION_GROUP: NavigationGroup = {
+  label: "assistant",
+  labelHidden: true,
+  icon: Sparkles,
+  items: [{ title: "assistant", path: "", match: "/conversations", icon: Sparkles }],
+};
+
+export const ONBOARDING_NAVIGATION_ITEM: NavigationItem = {
+  title: "get_started",
+  path: "",
+  icon: ListChecks,
+};
+
+export const CHAT_NAVIGATION_ITEM: NavigationItem = {
+  title: "chat",
+  path: "/conversations",
+  icon: Sparkles,
 };
 
 export const NAVIGATION: NavigationGroup[] = [
-  {
-    label: "assistant",
-    labelHidden: true,
-    items: [{ title: "assistant", path: "", match: "/conversations", icon: Sparkles }],
-  },
+  ASSISTANT_NAVIGATION_GROUP,
   {
     label: "billing",
+    icon: ReceiptText,
     items: [
       { title: "clients", path: "/billing/clients", icon: Users },
       { title: "invoices", path: "/billing/invoices", icon: FileText },
@@ -111,10 +142,12 @@ export const NAVIGATION: NavigationGroup[] = [
   },
   {
     label: "banking",
+    icon: Landmark,
     items: [{ title: "bank_relations", path: "/banking", icon: Landmark }],
   },
   {
     label: "payroll",
+    icon: Wallet,
     items: [
       { title: "employees", path: "/payroll/employees", icon: IdCard },
       { title: "insurances", path: "/payroll/insurances", icon: ShieldCheck },
@@ -129,6 +162,7 @@ export const NAVIGATION: NavigationGroup[] = [
   },
   {
     label: "accounting",
+    icon: Calculator,
     items: [
       { title: "journal", path: "/accounting/journal", icon: BookOpen },
       { title: "balance_sheet", path: "/accounting/reports/balance-sheet", icon: Scale },
@@ -159,20 +193,37 @@ export const NAVIGATION: NavigationGroup[] = [
         title: "details",
         path: "/settings/organization/details",
         match: "/settings/organization",
+        icon: Building2,
       },
-      { title: "billing", path: "/billing/settings/general", match: "/billing/settings" },
+      {
+        title: "billing",
+        path: "/billing/settings/general",
+        match: "/billing/settings",
+        icon: ReceiptText,
+      },
       {
         title: "accounting",
         path: "/accounting/settings/periods",
         match: "/accounting/settings",
+        icon: Calculator,
       },
-      { title: "vat", path: "/accounting/vat/settings", match: "/accounting/vat" },
+      {
+        title: "vat",
+        path: "/accounting/vat/settings",
+        match: "/accounting/vat",
+        icon: Percent,
+      },
       {
         title: "payroll",
         path: "/payroll/settings/contributions",
         match: "/payroll/settings",
+        icon: Wallet,
       },
-      { title: "document_templates", path: "/settings/document-templates" },
+      {
+        title: "document_templates",
+        path: "/settings/document-templates",
+        icon: LayoutTemplate,
+      },
     ],
   },
   SUBSCRIPTION_NAVIGATION_GROUP,
@@ -306,6 +357,12 @@ export class OrganizationRootPath extends OrganizationPath {
       .toSorted((a, b) => (b.match ?? b.path).length - (a.match ?? a.path).length);
 
     return active;
+  }
+
+  findActiveGroup(args: Pick<URL, "pathname">): Option<NavigationGroup> {
+    const active = this.findActiveItem(args);
+
+    return NAVIGATION.find(({ items }) => items.some((item) => item === active));
   }
 }
 
