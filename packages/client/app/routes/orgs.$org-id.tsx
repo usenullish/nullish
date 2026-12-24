@@ -4,6 +4,7 @@ import { isNullish } from "@usenullish/nullish-common";
 import { Navigate, Outlet, type ShouldRevalidateFunction } from "react-router";
 import { NonNullishOrganizationContext } from "~/context/contexts/organization.context";
 import { OrganizationLayout } from "~/components/layout/organization-layout";
+import { OrganizationEventsListener } from "~/components/core/organization-events-listener";
 import { SubscriptionGuard } from "~/components/auth/guards/subscription-guard";
 import { WriteRouteGuard } from "~/components/auth/guards/write-route-guard";
 import { AccountsContext } from "~/context/contexts/accounts.context";
@@ -39,19 +40,21 @@ const Layout = ({ loaderData }: Route.ComponentProps) => {
       <SubscriptionContext.Provider value={loaderData.subscription}>
         <SubscriptionGuard>
           <OrganizationStreamProvider organizationId={organization.id}>
-            <AccountsContext.Provider value={loaderData.accounts}>
-              <AccountingSettingsContext.Provider value={loaderData.accountingSettings}>
-                <BillingSettingsContext.Provider value={loaderData.billingSettings}>
-                  <ClientsContext.Provider value={loaderData.clients}>
-                    <OrganizationLayout>
-                      <WriteRouteGuard>
-                        <Outlet />
-                      </WriteRouteGuard>
-                    </OrganizationLayout>
-                  </ClientsContext.Provider>
-                </BillingSettingsContext.Provider>
-              </AccountingSettingsContext.Provider>
-            </AccountsContext.Provider>
+            <OrganizationEventsListener>
+              <AccountsContext.Provider value={loaderData.accounts}>
+                <AccountingSettingsContext.Provider value={loaderData.accountingSettings}>
+                  <BillingSettingsContext.Provider value={loaderData.billingSettings}>
+                    <ClientsContext.Provider value={loaderData.clients}>
+                      <OrganizationLayout>
+                        <WriteRouteGuard>
+                          <Outlet />
+                        </WriteRouteGuard>
+                      </OrganizationLayout>
+                    </ClientsContext.Provider>
+                  </BillingSettingsContext.Provider>
+                </AccountingSettingsContext.Provider>
+              </AccountsContext.Provider>
+            </OrganizationEventsListener>
           </OrganizationStreamProvider>
         </SubscriptionGuard>
       </SubscriptionContext.Provider>
