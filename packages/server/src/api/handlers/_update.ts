@@ -66,6 +66,7 @@ export function _defineUpdateHandler<R extends RouteConfig, Select, SelectId>({
       const result = await update({
         db: connection,
         userId: caller.userId,
+        streamId: caller.streamId,
         context,
         values,
         pKey: parsedPKey.data,

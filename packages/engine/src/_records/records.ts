@@ -86,7 +86,7 @@ export abstract class DbRecords<
     returningSchema: z.ZodType<T>;
   }): Promise<Result<T[]>> {
     return tryCatch(async () => {
-      return await this._withAuth(async (tx) => {
+      return await this._withAuthAndStream(async (tx) => {
         return insertMany({
           ...args,
           tx,
@@ -118,7 +118,7 @@ export abstract class DbRecords<
     } & Pick<InferSelectModel<TTable>, TPrimaryKey>,
   ): Promise<Result<T[]>> {
     return tryCatch(async () => {
-      return await this._withAuth(async (tx) => {
+      return await this._withAuthAndStream(async (tx) => {
         const { values, returningSchema } = args;
         const pKey = args[this._pKey];
 
@@ -175,7 +175,7 @@ export abstract class DbRecords<
     where: SQL;
   }): Promise<Result<T[]>> {
     return tryCatch(async () => {
-      return await this._withAuth(async (tx) => {
+      return await this._withAuthAndStream(async (tx) => {
         return updateMany({
           ...args,
           tx,
@@ -231,7 +231,7 @@ export abstract class DbRecords<
     returningSchema: z.ZodType<T>;
   }): Promise<Result<Option<T>>> {
     const result = await tryCatch(async () => {
-      return await this._withAuth(async (tx) => {
+      return await this._withAuthAndStream(async (tx) => {
         return await deleteMany({
           tx,
           table: this._table,

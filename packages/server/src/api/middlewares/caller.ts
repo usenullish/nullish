@@ -1,6 +1,7 @@
 import { createMiddleware } from "hono/factory";
 import { isNullish, nonNullish, tryCatch } from "@usenullish/nullish-common";
 import { AuthSchema } from "@usenullish/nullish-schema/auth";
+import { EventsSchema, STREAM_ID_HEADER } from "@usenullish/nullish-schema/events";
 import { ErrorCode } from "@usenullish/nullish-schema/server";
 import type { ApiEnv } from "../types/api";
 import type { Context, Next } from "hono";
@@ -32,14 +33,19 @@ export const loadCallerMiddleware = () =>
 
 const sessionMiddleware = async ({ context, next }: MiddleWareArgs) => {
   const {
-    req: { raw },
+    req,
     var: { auth },
   } = context;
 
-  const session = await auth.api.getSession({ headers: raw.headers });
+  const session = await auth.api.getSession({ headers: req.raw.headers });
+
+  const { data: streamId } = EventsSchema.OrganizationsSchema.StreamIdSchema.safeParse(
+    req.header(STREAM_ID_HEADER),
+  );
+
   context.set(
     "caller",
-    nonNullish(session) ? { type: "user", userId: session.user.id, ...session } : null,
+    nonNullish(session) ? { type: "user", userId: session.user.id, streamId, ...session } : null,
   );
 
   await next();
@@ -82,6 +88,7 @@ const apiKeyMiddleware = async ({ context, next, token }: { token: string } & Mi
     type: "api-key",
     userId: referenceId,
     permissions: AuthSchema.ApiKeysSchema.ApiKeyPermissionsSchema.parse(permissions),
+    streamId: null,
   });
 
   await next();

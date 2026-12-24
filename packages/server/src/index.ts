@@ -1,5 +1,6 @@
 import { openDb } from "@usenullish/nullish-db";
 import { defineApi } from "./api";
+import { startEvents } from "@usenullish/nullish-events";
 import { startJobs } from "@usenullish/nullish-jobs";
 import { FsStorageProvider } from "@usenullish/nullish-storage/fs";
 import { createMailProvider } from "@usenullish/nullish-mail";
@@ -63,7 +64,20 @@ if (paymentsResult.status === "error") {
 
 const { result: payments } = paymentsResult;
 
-// 5. Define API and serve
+// 5. Start the events
+
+const eventsResult = await startEvents({ db });
+
+if (eventsResult.status === "error") {
+  console.error("Cannot start the events:", eventsResult.err);
+  process.exit(1);
+}
+
+const {
+  result: { events, close: closeEvents },
+} = eventsResult;
+
+// 6. Define API and serve
 
 const { fetch: apiFetch } = defineApi({
   db,
@@ -71,6 +85,7 @@ const { fetch: apiFetch } = defineApi({
   storage: FsStorageProvider.create(),
   mail,
   payments,
+  events,
 });
 
 const apiServer = Bun.serve({
@@ -83,6 +98,7 @@ const apiServer = Bun.serve({
 
 const close = async () => {
   try {
+    await closeEvents();
     await apiServer.stop();
   } finally {
     // We always close the job queue and DB no matter what

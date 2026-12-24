@@ -1,5 +1,5 @@
 import type { Option, Result } from "@usenullish/nullish-common";
-import type { DbUserContextArgs } from "@usenullish/nullish-db";
+import type { DbUserStreamContextArgs } from "@usenullish/nullish-db";
 import type { QueryArgs, QueryCount, QueryDefaultSortField } from "@usenullish/nullish-schema/db";
 
 export interface DbStore<TSelect, TSelectId, TUpdate> {
@@ -36,7 +36,7 @@ export interface DbCollectionStore<
   insert(args: { values: TInsert }): Promise<Result<TSelect>>;
 }
 
-export type DbStoreInitArgs = DbUserContextArgs;
+export type DbStoreInitArgs = DbUserStreamContextArgs;
 
 export interface DbCollectionStoreInitArgs<ForeignKeyId> extends DbStoreInitArgs {
   foreignKeyId: ForeignKeyId;

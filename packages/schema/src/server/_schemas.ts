@@ -1,5 +1,6 @@
 import * as OrganizationsSchema from "./api/organizations";
 import * as OrganizationsDeleteSchema from "./api/organizations+delete";
+import * as OrganizationsEventsSchema from "./api/organizations+events";
 import * as PeriodsSchema from "./api/periods";
 import * as PeriodsCloseSchema from "./api/periods+close";
 import * as PositionsChangeSchema from "./api/positions+change";
@@ -128,6 +129,7 @@ const ApiSchema = {
   IndividualContributionAmountsChange: IndividualContributionAmountsChangeSchema,
   Organizations: OrganizationsSchema,
   OrganizationsDelete: OrganizationsDeleteSchema,
+  OrganizationsEvents: OrganizationsEventsSchema,
   VatSettings: VatSettingsSchema,
   VatMethods: VatMethodsSchema,
   VatRates: VatRatesSchema,

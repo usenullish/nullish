@@ -1,4 +1,4 @@
-import { Api as AppApi } from "~/lib/api/_api";
+import { ApiBrowser, type ApiStreamArgs } from "~/lib/api/_api.browser";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import { assertNotEmptyString } from "@usenullish/nullish-common";
 import { API_URL } from "~/env";
@@ -6,13 +6,13 @@ import { encodeJsonBody } from "~/lib/utils/json";
 import type { ApiOrganizationsWritableArgs } from "~/lib/api/_organizations";
 import type { ApiClientsGetByIdArgs } from "~/lib/api/_clients";
 
-export class ApiClients extends AppApi {
-  static create(): ApiClients {
+export class ApiClients extends ApiBrowser {
+  static create({ streamId }: ApiStreamArgs = {}): ApiClients {
     const apiUrl = API_URL;
 
     assertNotEmptyString(apiUrl, "API_URL");
 
-    return new this({ apiUrl });
+    return new this({ apiUrl, streamId });
   }
 
   submit = async ({
@@ -26,6 +26,7 @@ export class ApiClients extends AppApi {
       credentials: "include",
       headers: {
         "Content-Type": "application/json",
+        ...this._streamHeader(),
       },
       body: encodeJsonBody({
         schema: ApiSchema.Clients.CreateClientRequestSchema,
@@ -56,6 +57,7 @@ export class ApiClients extends AppApi {
       credentials: "include",
       headers: {
         "Content-Type": "application/json",
+        ...this._streamHeader(),
       },
       body: encodeJsonBody({
         schema: ApiSchema.Clients.UpdateClientRequestSchema,
@@ -76,6 +78,7 @@ export class ApiClients extends AppApi {
     const response = await fetch(`${this.apiUrl}/billing/clients/${id}`, {
       method: "DELETE",
       credentials: "include",
+      headers: this._streamHeader(),
     });
 
     if (!response.ok) {

@@ -151,6 +151,18 @@
         "zod": "^4.6",
       },
     },
+    "packages/events": {
+      "name": "@usenullish/nullish-events",
+      "dependencies": {
+        "@usenullish/nullish-common": "workspace:*",
+        "@usenullish/nullish-db": "workspace:*",
+        "@usenullish/nullish-engine": "workspace:*",
+        "@usenullish/nullish-migration": "workspace:*",
+        "@usenullish/nullish-queries": "workspace:*",
+        "@usenullish/nullish-schema": "workspace:*",
+        "zod": "^4.6",
+      },
+    },
     "packages/jobs": {
       "name": "@usenullish/nullish-jobs",
       "dependencies": {
@@ -252,6 +264,7 @@
         "@usenullish/nullish-db": "workspace:*",
         "@usenullish/nullish-engine": "workspace:*",
         "@usenullish/nullish-env": "workspace:*",
+        "@usenullish/nullish-events": "workspace:*",
         "@usenullish/nullish-jobs": "workspace:*",
         "@usenullish/nullish-mail": "workspace:*",
         "@usenullish/nullish-metering": "workspace:*",
@@ -841,6 +854,8 @@
     "@usenullish/nullish-engine": ["@usenullish/nullish-engine@workspace:packages/engine"],
 
     "@usenullish/nullish-env": ["@usenullish/nullish-env@workspace:packages/env"],
+
+    "@usenullish/nullish-events": ["@usenullish/nullish-events@workspace:packages/events"],
 
     "@usenullish/nullish-jobs": ["@usenullish/nullish-jobs@workspace:packages/jobs"],
 

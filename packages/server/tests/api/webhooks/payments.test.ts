@@ -11,6 +11,7 @@ import {
 } from "bun:test";
 import { type DbInstance, openDb } from "@usenullish/nullish-db";
 import type { Nullable } from "@usenullish/nullish-common";
+import type { StreamOrganizationEvents } from "@usenullish/nullish-schema/events";
 import type { TriggerJobs } from "@usenullish/nullish-schema/jobs";
 import { PaymentCancelStatus, type ProcessPayments } from "@usenullish/nullish-schema/payments";
 import { ErrorCode, PAYMENT_EVENT_MAX_SIZE } from "@usenullish/nullish-schema/server";
@@ -50,6 +51,7 @@ describe("POST /payments/stripe/webhook", () => {
       storage: FsStorageProvider.create(),
       mail: null,
       payments,
+      events: { organizations: {} as StreamOrganizationEvents },
     });
 
     return await fetch(

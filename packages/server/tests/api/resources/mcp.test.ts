@@ -45,6 +45,7 @@ describe("mcp resource", () => {
           type: "api-key",
           userId: "api-key-owner",
           permissions: { [ApiKeyResource.API]: [ApiKeyAction.READ, ApiKeyAction.WRITE] },
+          streamId: null,
         },
       }),
     );
@@ -57,6 +58,7 @@ describe("mcp resource", () => {
           type: "api-key",
           userId: "api-key-owner",
           permissions: { [ApiKeyResource.MCP]: [ApiKeyAction.WRITE] },
+          streamId: null,
         },
       }),
     );

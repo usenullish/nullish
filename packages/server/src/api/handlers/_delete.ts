@@ -56,6 +56,7 @@ export function _defineDeleteHandler<R extends RouteConfig, Select, SelectId>({
       const result = await deleteFn({
         db: connection,
         userId: caller.userId,
+        streamId: caller.streamId,
         context,
         pKey: parsedPKey.data,
       });

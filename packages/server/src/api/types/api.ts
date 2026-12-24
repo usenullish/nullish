@@ -1,9 +1,11 @@
 import type { DbInstance } from "@usenullish/nullish-db";
 import type { Hono } from "hono";
-import type { Nullable, Nullish } from "@usenullish/nullish-common";
+import type { Nullable, Nullish, Option } from "@usenullish/nullish-common";
 import type { Auth as AuthSession } from "@usenullish/nullish-auth/server";
 import type { Auth as AuthTypes } from "@usenullish/nullish-schema/auth";
 import type { TriggerJobs } from "@usenullish/nullish-schema/jobs";
+import type { EventsReservation } from "@usenullish/nullish-events";
+import type { StreamId, StreamOrganizationEvents } from "@usenullish/nullish-schema/events";
 import type { SendMail } from "@usenullish/nullish-schema/mail";
 import type { ProcessPayments } from "@usenullish/nullish-schema/payments";
 import { Storage } from "@usenullish/nullish-storage";
@@ -16,6 +18,7 @@ export type DefineApi = (args: {
   storage: Storage;
   mail: Nullable<SendMail>;
   payments: Nullable<ProcessPayments>;
+  events: ApiEnv["Variables"]["events"];
 }) => {
   fetch: Hono["fetch"];
 };
@@ -26,11 +29,13 @@ export type ApiCaller =
       userId: AuthSession["$Infer"]["Session"]["user"]["id"];
       user: AuthSession["$Infer"]["Session"]["user"];
       session: AuthSession["$Infer"]["Session"]["session"];
+      streamId: Option<StreamId>;
     }
   | {
       type: "api-key";
       userId: AuthSession["$Infer"]["Session"]["user"]["id"];
       permissions: AuthTypes["ApiKeys"]["Permissions"];
+      streamId: null;
     };
 
 export type ApiEnv = {
@@ -42,8 +47,11 @@ export type ApiEnv = {
       mail: Nullable<SendMail>;
       payments: Nullable<ProcessPayments>;
     };
+    events: { organizations: StreamOrganizationEvents };
     auth: AuthSession;
     caller: Nullish<ApiCaller>;
     llm: { meter: LlmMeter };
+    // TODO: refactor meter to include it as limits?
+    limits: { events: EventsReservation };
   };
 };
