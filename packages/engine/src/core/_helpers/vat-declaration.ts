@@ -130,7 +130,9 @@ const selectPostingsByVat = async ({
 };
 
 /**
- * Retrieve EXPENSES by querying the journal postings that match the period and related account type.
+ * Retrieve the PURCHASES by querying the journal postings that match the period, booked on an expense or an
+ * asset account (e.g. software), by VAT rate. The input tax accounts (e.g. 1170 and 1171) are skipped: they
+ * are assets too, but contain the VAT of a purchase, which would be counted on top of its price.
  */
 export const getVatDeclarationExpenses = async ({
   tx,
@@ -161,7 +163,31 @@ export const getVatDeclarationExpenses = async ({
           DbSchema.Core.Vat.VatRatesSchema,
           eq(DbSchema.Ledger.Journal.PostingsSchema.vatRateId, DbSchema.Core.Vat.VatRatesSchema.id),
         ),
-    where: eq(DbSchema.Ledger.Accounts.AccountsSchema.type, AccountType.EXPENSE),
+    where: and(
+      inArray(DbSchema.Ledger.Accounts.AccountsSchema.type, [
+        AccountType.EXPENSE,
+        AccountType.ASSET,
+      ]),
+      not(
+        exists(
+          tx
+            .select({ id: DbSchema.Ledger.SystemAccounts.SystemAccountsSchema.id })
+            .from(DbSchema.Ledger.SystemAccounts.SystemAccountsSchema)
+            .where(
+              and(
+                eq(
+                  DbSchema.Ledger.SystemAccounts.SystemAccountsSchema.accountId,
+                  DbSchema.Ledger.Journal.PostingsSchema.accountId,
+                ),
+                inArray(DbSchema.Ledger.SystemAccounts.SystemAccountsSchema.purpose, [
+                  SystemAccountPurpose.TAX_PRE_MATERIAL,
+                  SystemAccountPurpose.TAX_PRE_INVESTMENT,
+                ]),
+              ),
+            ),
+        ),
+      ),
+    ),
   });
 
 /**

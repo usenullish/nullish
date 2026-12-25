@@ -854,4 +854,73 @@ describe("vat-declaration", () => {
       });
     });
   });
+
+  describe("acquisition tax of a purchase booked on an asset account", () => {
+    const seedPurchase = async (paymentMethod: VatPaymentMethod) => {
+      const organizationId = await createOrganization(db, TEST_USER_ID);
+
+      await db.insert(ledgerPeriods).values({
+        organizationId,
+        startOn: new Date("2026-01-01"),
+        endOn: new Date("2026-12-31"),
+      });
+
+      await createVatSettings(db, {
+        organizationId,
+        remunerationMethod: VatRemunerationMethod.AGREED,
+        paymentMethod,
+      });
+
+      const [period] = await db
+        .select({ id: vatPeriods.id })
+        .from(vatPeriods)
+        .where(
+          and(
+            eq(vatPeriods.organizationId, organizationId),
+            eq(vatPeriods.startOn, new Date("2026-01-01")),
+          ),
+        );
+      assertNonNullish(period);
+
+      const acquisitionTax = await seedRate(organizationId, {
+        code: "ACQ-ASSET",
+        type: VatType.ACQUISITION_TAX_INVESTMENTS,
+        rate: 8.1,
+        startOn: "2024-01-01",
+      });
+
+      const asset = await leafAccountId(db, organizationId, AccountType.ASSET);
+      const liability = await leafAccountId(db, organizationId, AccountType.LIABILITY);
+
+      await postEntryWithVat(organizationId, "2026-02-10", [
+        debit(asset, 100_000n, acquisitionTax),
+        credit(liability, 100_000n),
+      ]);
+
+      return { organizationId, vatPeriodId: period.id };
+    };
+
+    test("declares the tax owed and its deduction with the effective method", async () => {
+      const { organizationId, vatPeriodId } = await seedPurchase(VatPaymentMethod.EFFECTIVE);
+
+      expect(await declaration(organizationId, vatPeriodId)).toEqual({
+        ...ZERO,
+        box383: { taxableBase: 100_000n, taxAmount: 8_100n },
+        box399: 8_100n,
+        box405: 8_100n,
+        box479: 8_100n,
+      });
+    });
+
+    test("declares the tax owed with the net rate method", async () => {
+      const { organizationId, vatPeriodId } = await seedPurchase(VatPaymentMethod.NET_RATE);
+
+      expect(await declaration(organizationId, vatPeriodId)).toEqual({
+        ...ZERO,
+        box383: { taxableBase: 100_000n, taxAmount: 8_100n },
+        box399: 8_100n,
+        box500: 8_100n,
+      });
+    });
+  });
 });
