@@ -9,7 +9,7 @@ import {
   VatRemunerationMethod,
   VatType,
 } from "@usenullish/nullish-schema/db";
-import { eq, and, exists, gte, inArray, lte, not, type SQL } from "drizzle-orm";
+import { eq, and, exists, gte, inArray, lte, not, or, type SQL } from "drizzle-orm";
 import type { PgAsyncSelect } from "drizzle-orm/pg-core";
 import * as z from "zod";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
@@ -163,28 +163,28 @@ export const getVatDeclarationExpenses = async ({
           DbSchema.Core.Vat.VatRatesSchema,
           eq(DbSchema.Ledger.Journal.PostingsSchema.vatRateId, DbSchema.Core.Vat.VatRatesSchema.id),
         ),
-    where: and(
-      inArray(DbSchema.Ledger.Accounts.AccountsSchema.type, [
-        AccountType.EXPENSE,
-        AccountType.ASSET,
-      ]),
-      not(
-        exists(
-          tx
-            .select({ id: DbSchema.Ledger.SystemAccounts.SystemAccountsSchema.id })
-            .from(DbSchema.Ledger.SystemAccounts.SystemAccountsSchema)
-            .where(
-              and(
-                eq(
-                  DbSchema.Ledger.SystemAccounts.SystemAccountsSchema.accountId,
-                  DbSchema.Ledger.Journal.PostingsSchema.accountId,
+    where: or(
+      eq(DbSchema.Ledger.Accounts.AccountsSchema.type, AccountType.EXPENSE),
+      and(
+        eq(DbSchema.Ledger.Accounts.AccountsSchema.type, AccountType.ASSET),
+        not(
+          exists(
+            tx
+              .select({ id: DbSchema.Ledger.SystemAccounts.SystemAccountsSchema.id })
+              .from(DbSchema.Ledger.SystemAccounts.SystemAccountsSchema)
+              .where(
+                and(
+                  eq(
+                    DbSchema.Ledger.SystemAccounts.SystemAccountsSchema.accountId,
+                    DbSchema.Ledger.Journal.PostingsSchema.accountId,
+                  ),
+                  inArray(DbSchema.Ledger.SystemAccounts.SystemAccountsSchema.purpose, [
+                    SystemAccountPurpose.TAX_PRE_MATERIAL,
+                    SystemAccountPurpose.TAX_PRE_INVESTMENT,
+                  ]),
                 ),
-                inArray(DbSchema.Ledger.SystemAccounts.SystemAccountsSchema.purpose, [
-                  SystemAccountPurpose.TAX_PRE_MATERIAL,
-                  SystemAccountPurpose.TAX_PRE_INVESTMENT,
-                ]),
               ),
-            ),
+          ),
         ),
       ),
     ),
