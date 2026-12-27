@@ -13,6 +13,7 @@ import {
 } from "@usenullish/nullish-engine/billing";
 import {
   DbBankRelations,
+  DbCollectionVatSettings,
   DbCurrencies,
   DbOrganizations,
   DbVatRates,
@@ -134,6 +135,25 @@ export class PdfInvoicesWorker {
         return vatRateResult;
       }
 
+      const vatSettingsResult = await DbCollectionVatSettings.create({
+        userId: this.#userId,
+        db: dbContext.connection,
+        foreignKeyId: invoice.organizationId,
+      }).list({
+        pagination: { limit: 1, offset: 0 },
+        sort: { field: "createdAt", direction: "asc" },
+      });
+
+      if (vatSettingsResult.status === "error") {
+        return vatSettingsResult;
+      }
+
+      const {
+        result: {
+          data: [vatSettings],
+        },
+      } = vatSettingsResult;
+
       return {
         status: "success" as const,
         result: {
@@ -146,6 +166,7 @@ export class PdfInvoicesWorker {
           bankRelation: bankRelationResult.result,
           lines: linesResult.result,
           vatRate: vatRateResult.result,
+          vatSettings,
         },
       };
     });
@@ -164,6 +185,7 @@ export class PdfInvoicesWorker {
       bankRelation,
       lines,
       vatRate,
+      vatSettings,
     } = result.result;
 
     assertNonNullish(
@@ -224,6 +246,7 @@ export class PdfInvoicesWorker {
       currency,
       lines,
       vatRate,
+      vatSettings,
       qrBill: qrBill?.svg,
     });
 

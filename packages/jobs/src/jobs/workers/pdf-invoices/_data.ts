@@ -19,6 +19,7 @@ type Client = Records["Billing"]["Clients"]["Select"];
 type BankRelation = Records["Core"]["BankRelations"]["Select"];
 type Currency = Records["Core"]["Currencies"]["Select"];
 type VatRate = Records["Core"]["VatRates"]["Select"];
+type VatSettings = Records["Core"]["VatSettings"]["Select"];
 type TemplateContent = Records["Core"]["TemplateContents"]["Select"];
 type Amounts = Composites["InvoiceSummaries"]["Amounts"];
 
@@ -34,6 +35,7 @@ export const buildInvoiceTemplateData = ({
   currency,
   lines,
   vatRate,
+  vatSettings,
   qrBill,
 }: {
   language: TemplateContent["language"];
@@ -45,6 +47,7 @@ export const buildInvoiceTemplateData = ({
   currency: Pick<Currency, "code" | "decimals" | "type">;
   lines: LineSummary[];
   vatRate: Option<Pick<VatRate, "rate">>;
+  vatSettings: Option<Pick<VatSettings, "vatNumber">>;
   qrBill: Option<string>;
 }): InvoiceTemplateData => {
   const locale = templateLocale({ language, country: organization.country });
@@ -86,6 +89,7 @@ export const buildInvoiceTemplateData = ({
         phone: organization.phone,
         website: organization.website,
         iban: isNullish(bankRelation) ? null : formatIban(bankRelation.iban),
+        vatNumber: vatSettings?.vatNumber ?? null,
       },
       client: {
         name: client.name,
