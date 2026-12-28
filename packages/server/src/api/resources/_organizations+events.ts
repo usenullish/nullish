@@ -69,7 +69,7 @@ export class OrganizationsEventsHandlers extends Resource {
       });
     }
 
-    if (isNullish(usage?.events)) {
+    if (isNullish(usage) || usage.type !== "events") {
       console.error("Cannot stream the events: no usage reserved");
       return errorResponse({
         context,
@@ -80,7 +80,7 @@ export class OrganizationsEventsHandlers extends Resource {
     }
 
     const { userId } = caller;
-    const { events: reservation } = usage;
+    const { reservation } = usage;
 
     const organizationId = req.param("parentId");
 

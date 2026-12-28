@@ -31,7 +31,8 @@ describe("eventsUsageLimitMiddleware", () => {
     });
 
     app.get("/events", eventsUsageLimitMiddleware, (context) => {
-      const reservation = context.var.usage?.events;
+      const reservation =
+        context.var.usage?.type === "events" ? context.var.usage.reservation : undefined;
 
       if (nonNullish(reservation)) {
         reservations.push(reservation);
