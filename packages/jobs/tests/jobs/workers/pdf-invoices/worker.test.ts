@@ -11,6 +11,7 @@ import {
   createOrganization,
   createTemplate,
   createVatRate,
+  createVatSettings,
   openInvoice,
   resetDb,
   seedUser,
@@ -133,6 +134,29 @@ describe("PdfInvoicesWorker", () => {
 
       expect(nullish.invoice.vatRate).toBeNull();
       expect(nullish.invoice.vat).toBeNull();
+    });
+
+    test("returns the VAT number of the organization", async () => {
+      const vatOrgId = await createOrganization({ db, withAddress: true });
+      await createVatSettings({ db, organizationId: vatOrgId });
+      const vatTemplateId = await createTemplate({ db, organizationId: vatOrgId });
+      const invoiceId = await createInvoice({ db, organizationId: vatOrgId });
+
+      const {
+        data: { nullish },
+      } = await prepare({ invoiceId, templateId: vatTemplateId });
+
+      expect(nullish.organization.vatNumber).toBe("CHE-123.456.789 MWST");
+    });
+
+    test("returns no VAT number for an organization without VAT settings", async () => {
+      const invoiceId = await createInvoice({ db, organizationId: orgId });
+
+      const {
+        data: { nullish },
+      } = await prepare({ invoiceId, templateId });
+
+      expect(nullish.organization.vatNumber).toBeNull();
     });
 
     test("returns the QR-bill of an opened invoice with a bank relation", async () => {
