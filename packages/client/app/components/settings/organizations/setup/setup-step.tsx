@@ -9,7 +9,7 @@ import {
   useSetupDone,
 } from "~/components/settings/organizations/setup/setup.hooks";
 import type { OrganizationSetup } from "~/context/server/organizations+setup.server";
-import { useOrganizations } from "~/context/contexts/organizations.context";
+import { useOptionalOrganizations } from "~/context/contexts/organizations.context";
 import { Button } from "~/ui/components/button";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { testId } from "~/kit/tests/test.utils";
@@ -33,7 +33,7 @@ export const SetupStep = ({
   children: React.ReactNode;
 }) => {
   const { i18n } = useI18n();
-  const organizations = useOrganizations();
+  const organizations = useOptionalOrganizations();
 
   const done = useSetupDone({
     organization: organizations?.find(({ id }) => id === organizationId),

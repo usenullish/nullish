@@ -12,8 +12,8 @@ import { Amount } from "~/components/core/amount";
 import { SortableHeader } from "~/components/core/sortable-header";
 import { InvoiceActions } from "~/components/billing/invoices/list/invoice-actions";
 import { InvoiceStatusBadge } from "~/components/billing/invoices/list/invoice-status-badge";
-import { useClients } from "~/context/contexts/clients.context";
-import { useAccountingSettings } from "~/context/contexts/accounting-settings.context";
+import { useOptionalClients } from "~/context/contexts/clients.context";
+import { useOptionalAccountingSettings } from "~/context/contexts/accounting-settings.context";
 import { useFormatDate } from "~/kit/format/date.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
 
@@ -24,8 +24,8 @@ export const InvoicesTable = ({
 }) => {
   const { i18n } = useI18n();
   const formatDate = useFormatDate();
-  const clients = useClients();
-  const accountingSettings = useAccountingSettings();
+  const clients = useOptionalClients();
+  const accountingSettings = useOptionalAccountingSettings();
 
   const clientNames = new Map((clients ?? []).map(({ id, name }) => [id, name]));
 

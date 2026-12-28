@@ -17,7 +17,7 @@ export const InvoiceClientBillingSettingsContext =
     Option<Api["InvoiceSummaries"]["Client"]["InvoiceSummary"]["clientBillingSettings"]>
   >(undefined);
 
-export const useInvoiceClientBillingSettings = () =>
+export const useOptionalInvoiceClientBillingSettings = () =>
   useContext(InvoiceClientBillingSettingsContext);
 
 export const NonNullishInvoiceAmountsContext =

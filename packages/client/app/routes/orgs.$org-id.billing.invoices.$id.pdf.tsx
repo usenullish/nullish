@@ -3,7 +3,7 @@ import { loadPdfTemplates } from "~/context/loaders/pdf-templates.loader.server"
 import { BankRelationsServer } from "~/context/server/bank-relations.server";
 import { PdfInvoice } from "~/components/billing/invoices/generate/pdf-invoice";
 import { useInvoice } from "~/context/contexts/invoice.context";
-import { useClients } from "~/context/contexts/clients.context";
+import { useOptionalClients } from "~/context/contexts/clients.context";
 import { useOrganization } from "~/context/contexts/organization.context";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import type { BreadcrumbHandle } from "~/kit/router/route-handle";
@@ -31,7 +31,7 @@ const PdfInvoicePage = ({ loaderData }: Route.ComponentProps) => {
   const { i18n } = useI18n();
   const invoice = useInvoice();
   const organization = useOrganization();
-  const clients = useClients();
+  const clients = useOptionalClients();
   const { templates, contents, bankRelations } = loaderData;
 
   const client = clients?.find(({ id }) => id === invoice.clientId);

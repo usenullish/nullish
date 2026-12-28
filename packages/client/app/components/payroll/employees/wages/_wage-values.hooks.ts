@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { convertUlpsToString, isNullish, type Option } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
-import { useAccountingSettings } from "~/context/contexts/accounting-settings.context";
+import { useOptionalAccountingSettings } from "~/context/contexts/accounting-settings.context";
 import { useCurrencyDecimals } from "~/kit/data/currencies.hooks";
 
 type Wage = Api["Wages"]["Client"]["Wage"];
@@ -24,7 +24,7 @@ export const useWageValues = ({
   values: WageValues;
   setValues: (values: WageValues) => void;
 } => {
-  const accountingSettings = useAccountingSettings();
+  const accountingSettings = useOptionalAccountingSettings();
   const currencyDecimals = useCurrencyDecimals();
 
   const [currency, setCurrency] = useState<Option<Currency["code"]>>(

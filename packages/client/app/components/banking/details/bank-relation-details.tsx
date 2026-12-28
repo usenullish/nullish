@@ -10,7 +10,7 @@ import { ImportStatements } from "~/components/banking/import/import-statements"
 import { DeleteBankRelation } from "~/components/banking/delete/delete-bank-relation";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
 import { useOrganization } from "~/context/contexts/organization.context";
-import { useAccounts } from "~/context/contexts/accounts.context";
+import { useOptionalAccounts } from "~/context/contexts/accounts.context";
 import { BankingPath } from "~/navigation";
 import { useAccountName } from "~/kit/data/accounts.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
@@ -24,7 +24,7 @@ export const BankRelationDetails = ({
 }) => {
   const { i18n } = useI18n();
   const organization = useOrganization();
-  const accounts = useAccounts();
+  const accounts = useOptionalAccounts();
   const accountName = useAccountName();
   const navigate = useNavigate();
   const [uploadOpen, setUploadOpen] = useState(false);

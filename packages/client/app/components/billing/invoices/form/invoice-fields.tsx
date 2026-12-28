@@ -12,12 +12,12 @@ import { Field, FieldLabel } from "~/ui/components/field";
 import { Input } from "~/ui/components/input";
 import { useFormatNumber } from "~/kit/format/number.hooks";
 import { useAccountsUi } from "~/kit/data/accounts.hooks";
-import { useAccountingSettings } from "~/context/contexts/accounting-settings.context";
+import { useOptionalAccountingSettings } from "~/context/contexts/accounting-settings.context";
 import { VatRateSelect } from "~/components/settings/vat/rates/select/vat-rate-select";
 import { ClientCombobox } from "~/components/billing/clients/combobox/client-combobox";
 import { IncomeAccountCombobox } from "~/components/billing/income-account/income-account-combobox";
 import { CurrencyFields } from "~/components/core/currency-fields";
-import { useBillingSettings } from "~/context/contexts/billing-settings.context";
+import { useOptionalBillingSettings } from "~/context/contexts/billing-settings.context";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import { isInvoiceVatRateUsableOn } from "~/kit/utils/vat-rates.utils";
@@ -64,7 +64,7 @@ export const InvoiceFields = ({
   const vatRateId = useId();
   const incomeAccountId = useId();
 
-  const billingSettings = useBillingSettings();
+  const billingSettings = useOptionalBillingSettings();
 
   const [issueOn, setIssueOn] = useState(() => toLocalDateString(invoice?.issueOn ?? new Date()));
   const [dueOn, setDueOn] = useState(() =>
@@ -94,7 +94,7 @@ export const InvoiceFields = ({
   >(invoice?.incomeAccountId);
   const [incomeAccountEdited, setIncomeAccountEdited] = useState(false);
 
-  const accountingSettings = useAccountingSettings();
+  const accountingSettings = useOptionalAccountingSettings();
   const formatNumber = useFormatNumber();
   const { accounts } = useAccountsUi();
 

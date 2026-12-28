@@ -13,7 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/ui/components/table";
-import { useCurrencies } from "~/context/contexts/currencies.context";
+import { useOptionalCurrencies } from "~/context/contexts/currencies.context";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import { useFormatDate } from "~/kit/format/date.hooks";
@@ -37,7 +37,7 @@ export const WagesTable = ({
   const formatDate = useFormatDate();
   const formatAmount = useFormatAmount();
   const wageTypeName = useWageTypeName();
-  const currencies = useCurrencies();
+  const currencies = useOptionalCurrencies();
 
   const wageTypeOf = ({ wageTypeId }: Wage): string => {
     const summary = wageTypes.find(({ wageType: { id } }) => id === wageTypeId);

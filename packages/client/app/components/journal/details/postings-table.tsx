@@ -12,7 +12,7 @@ import { Badge } from "~/ui/components/badge";
 import { RecordActions } from "~/components/core/record-actions";
 import { PostingAmount } from "~/components/journal/posting-amount";
 import { useAccountsUi } from "~/kit/data/accounts.hooks";
-import { useAccountingSettings } from "~/context/contexts/accounting-settings.context";
+import { useOptionalAccountingSettings } from "~/context/contexts/accounting-settings.context";
 import { useI18n } from "~/kit/i18n/i18n.context";
 
 export const PostingsTable = ({
@@ -23,7 +23,7 @@ export const PostingsTable = ({
   vatPostings: Api["JournalSummaries"]["Client"]["JournalSummary"]["vatPostings"];
 }) => {
   const { i18n } = useI18n();
-  const accountingSettings = useAccountingSettings();
+  const accountingSettings = useOptionalAccountingSettings();
   const { accounts } = useAccountsUi();
 
   const labels = new Map(accounts.map(({ account, label }) => [account.id, label]));

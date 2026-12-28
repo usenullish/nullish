@@ -2,14 +2,14 @@ import { isNullish, nonNullish } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { EXCHANGE_RATE_DECIMALS } from "@usenullish/nullish-schema/db";
 import { JournalTotals } from "~/components/journal/journal-totals";
-import { useAccountingSettings } from "~/context/contexts/accounting-settings.context";
+import { useOptionalAccountingSettings } from "~/context/contexts/accounting-settings.context";
 import { useBaseAmount } from "~/kit/data/base-amount.hooks";
 
 type Posting =
   Api["Journal"]["Client"]["GetJournalEntriesResponse"]["data"][number]["postings"][number];
 
 export const PostingsTotals = ({ postings }: { postings: Posting[] }) => {
-  const accountingSettings = useAccountingSettings();
+  const accountingSettings = useOptionalAccountingSettings();
   const baseAmount = useBaseAmount();
 
   const baseCurrency = accountingSettings?.baseCurrency;

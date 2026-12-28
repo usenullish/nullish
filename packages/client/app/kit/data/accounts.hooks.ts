@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from "react";
 import { nonNullish, type Option } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
-import { useAccounts } from "~/context/contexts/accounts.context";
+import { useOptionalAccounts } from "~/context/contexts/accounts.context";
 import { useI18n } from "~/kit/i18n/i18n.context";
 
 type Account = Api["Accounts"]["Client"]["Account"];
@@ -29,7 +29,7 @@ export const useAccountsUi = (): {
   accounts: AccountUi[];
   matches: (params: { accountUi: AccountUi; query: string }) => boolean;
 } => {
-  const accounts = useAccounts();
+  const accounts = useOptionalAccounts();
   const accountName = useAccountName();
   const translation = useAccountTranslation();
 

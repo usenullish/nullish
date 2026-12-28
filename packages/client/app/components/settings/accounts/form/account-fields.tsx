@@ -12,7 +12,7 @@ import {
   SelectValue,
 } from "~/ui/components/select";
 import { AccountCombobox } from "~/components/settings/accounts/combobox/account-combobox";
-import { useAccounts } from "~/context/contexts/accounts.context";
+import { useOptionalAccounts } from "~/context/contexts/accounts.context";
 import { useAccountName } from "~/kit/data/accounts.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
 
@@ -20,7 +20,7 @@ type Account = Api["Accounts"]["Client"]["Account"];
 
 // An account cannot be moved under itself or one of its descendants
 const useDescendantIds = ({ account }: { account?: Account }): Account["id"][] => {
-  const accounts = useAccounts() ?? [];
+  const accounts = useOptionalAccounts() ?? [];
 
   const descendantsOf = (id: Account["id"]): Account["id"][] =>
     accounts

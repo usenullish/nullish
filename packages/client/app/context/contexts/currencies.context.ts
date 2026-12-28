@@ -6,4 +6,4 @@ import { useContext } from "react";
 export const CurrenciesContext =
   createContext<Option<Api["Currencies"]["Client"]["GetCurrenciesResponse"]["data"]>>(undefined);
 
-export const useCurrencies = () => useContext(CurrenciesContext);
+export const useOptionalCurrencies = () => useContext(CurrenciesContext);
