@@ -44,7 +44,7 @@ export const llmUsageLimitMiddleware = createMiddleware<ApiEnv>(async (context, 
 
   await next();
 
-  // Same release on error as in events-limit. On success, the chat closes the meter itself.
+  // Same release on error as in events-usage. On success, the chat closes the meter itself.
   if (!context.res.ok) {
     // TODO: duplicate closeMeter in _chat
     const closeMeter = async () => {
