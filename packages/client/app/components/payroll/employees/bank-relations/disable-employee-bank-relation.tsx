@@ -38,8 +38,8 @@ export const DisableEmployeeBankRelation = ({
   const disableAction = buildUseDisableEmployeeBankRelationAction({ id, version });
 
   const disableWithToastAction = useFormAction({
-    action: async (prevState, formData) => {
-      const state = await disableAction(prevState, formData);
+    action: async (args) => {
+      const state = await disableAction(args);
 
       if (state.name === "ready") {
         await revalidate();

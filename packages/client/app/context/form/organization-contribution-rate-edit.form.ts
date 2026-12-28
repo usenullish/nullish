@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import { type Result, emptyStringToNull } from "@usenullish/nullish-common";
 import * as z from "zod";
@@ -15,8 +15,8 @@ interface SubmitContributionRateEditArgs {
 
 export const buildUseContributionRateEditAction = ({
   rateId,
-}: Pick<SubmitContributionRateEditArgs, "rateId">): UseActionStateFn => {
-  const useContributionRateEditAction: UseActionStateFn = async (_prevState, formData) => {
+}: Pick<SubmitContributionRateEditArgs, "rateId">): FormAction => {
+  const useContributionRateEditAction: FormAction = async ({ formData }) => {
     const result = await submitContributionRateEdit({ formData, rateId });
 
     if (result.status === "error") {

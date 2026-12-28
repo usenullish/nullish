@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import type { Result } from "@usenullish/nullish-common";
 import * as z from "zod";
@@ -15,8 +15,8 @@ interface SubmitWorkingScheduleEditArgs {
 
 export const buildUseWorkingScheduleEditAction = ({
   workingScheduleId,
-}: Pick<SubmitWorkingScheduleEditArgs, "workingScheduleId">): UseActionStateFn => {
-  const useWorkingScheduleEditAction: UseActionStateFn = async (_prevState, formData) => {
+}: Pick<SubmitWorkingScheduleEditArgs, "workingScheduleId">): FormAction => {
+  const useWorkingScheduleEditAction: FormAction = async ({ formData }) => {
     const result = await submitWorkingScheduleEdit({ formData, workingScheduleId });
 
     if (result.status === "error") {

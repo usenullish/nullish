@@ -1,5 +1,5 @@
 import { withHttps, withoutSpaces } from "@usenullish/nullish-common";
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { ApiSchema } from "@usenullish/nullish-schema/server";
 import * as z from "zod";
 import { ClientsService } from "~/lib/services/clients.services";
@@ -12,8 +12,8 @@ const FormClientEditSchema = ApiSchema.Clients.UpdateClientRequestSchema.extend(
   website: withHttps(ApiSchema.Clients.UpdateClientRequestSchema.shape.website),
 });
 
-export const buildUseClientEditAction = ({ id }: ApiClientsGetByIdArgs): UseActionStateFn => {
-  const useClientEditAction: UseActionStateFn = async (_prevState, formData, context) => {
+export const buildUseClientEditAction = ({ id }: ApiClientsGetByIdArgs): FormAction => {
+  const useClientEditAction: FormAction = async ({ formData, context }) => {
     const values = FormClientEditSchema.parse({
       ...readClientFormFields({ formData }),
       version: formData.get("version"),

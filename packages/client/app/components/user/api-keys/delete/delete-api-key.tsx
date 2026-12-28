@@ -34,8 +34,8 @@ export const DeleteApiKey = ({
   const deleteApiKeyAction = buildUseDeleteApiKeyAction({ apiKeyId: apiKey.id });
 
   const deleteAction = useFormAction({
-    action: async (prevState, formData) => {
-      const state = await deleteApiKeyAction(prevState, formData);
+    action: async (args) => {
+      const state = await deleteApiKeyAction(args);
 
       if (state.name === "ready") {
         await revalidate();

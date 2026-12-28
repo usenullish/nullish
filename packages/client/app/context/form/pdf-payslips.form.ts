@@ -1,6 +1,6 @@
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import type { Result } from "@usenullish/nullish-common";
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { readPdfTemplate } from "~/context/form/pdf-template.form";
 import { BatchesService } from "~/lib/services/batches.services";
 
@@ -13,11 +13,8 @@ interface SubmitPdfPayslipsArgs {
 
 export const buildUsePdfPayslipsAction = ({
   batchId,
-}: Pick<SubmitPdfPayslipsArgs, "batchId">): UseActionStateFn<PdfPayslipsResponse> => {
-  const usePdfPayslipsAction: UseActionStateFn<PdfPayslipsResponse> = async (
-    _prevState,
-    formData,
-  ) => {
+}: Pick<SubmitPdfPayslipsArgs, "batchId">): FormAction<PdfPayslipsResponse> => {
+  const usePdfPayslipsAction: FormAction<PdfPayslipsResponse> = async ({ formData }) => {
     const result = await submitGeneratePdfPayslips({ formData, batchId });
 
     if (result.status === "error") {

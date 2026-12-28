@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import { BankRelationsService } from "~/lib/services/bank-relations.services";
 import type { ApiBankRelationsWritableArgs } from "~/lib/api/_bank-relations";
@@ -7,11 +7,8 @@ type ImportStatementsResponse = Api["BankRelations"]["Client"]["ImportStatements
 
 export const buildUseImportStatementsAction = ({
   bankRelationId,
-}: ApiBankRelationsWritableArgs): UseActionStateFn<ImportStatementsResponse> => {
-  const useImportStatementsAction: UseActionStateFn<ImportStatementsResponse> = async (
-    _prevState,
-    formData,
-  ) => {
+}: ApiBankRelationsWritableArgs): FormAction<ImportStatementsResponse> => {
+  const useImportStatementsAction: FormAction<ImportStatementsResponse> = async ({ formData }) => {
     const { file } = ApiSchema.BankRelationsStatementsImport.ImportStatementsRequestSchema.parse({
       file: formData.get("file"),
     });

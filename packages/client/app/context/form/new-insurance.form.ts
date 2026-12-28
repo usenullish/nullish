@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { EmploymentContributionsService } from "~/lib/services/employments+contributions.services";
 import type { Api } from "@usenullish/nullish-schema/server";
 import type { ApiWithEmploymentIdArgs } from "~/lib/api/_employees";
@@ -15,8 +15,8 @@ export const buildUseNewInsuranceAction = ({
   insurances,
 }: ApiWithEmploymentIdArgs & {
   insurances: Insurance[];
-}): UseActionStateFn => {
-  const useNewInsuranceAction: UseActionStateFn = async (_prevState, formData) => {
+}): FormAction => {
+  const useNewInsuranceAction: FormAction = async ({ formData }) => {
     const selected = formData.get(INSURANCE_PARAM)?.toString();
 
     const insurance = insurances.find(({ key }) => key === selected);

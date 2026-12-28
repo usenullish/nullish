@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import { createTokenSchema, emptyStringToNull, type Result } from "@usenullish/nullish-common";
 import * as z from "zod";
@@ -12,8 +12,8 @@ interface SubmitInvoiceArgs {
 
 export const buildUsePayInvoiceAction = ({
   invoiceId,
-}: Pick<SubmitInvoiceArgs, "invoiceId">): UseActionStateFn => {
-  const usePayInvoiceAction: UseActionStateFn = async (_prevState, formData) => {
+}: Pick<SubmitInvoiceArgs, "invoiceId">): FormAction => {
+  const usePayInvoiceAction: FormAction = async ({ formData }) => {
     const result = await submitPayInvoice({ formData, invoiceId });
 
     if (result.status === "error") {

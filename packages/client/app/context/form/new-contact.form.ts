@@ -1,5 +1,5 @@
 import { type Result, withoutSpaces } from "@usenullish/nullish-common";
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import { readTextFormField } from "~/context/form/_contact-details.form";
 import { ContactsService } from "~/lib/services/clients+contacts.services";
@@ -12,8 +12,8 @@ interface SubmitContactArgs {
 
 export const buildUseNewContactAction = ({
   clientId,
-}: Pick<SubmitContactArgs, "clientId">): UseActionStateFn => {
-  const useNewContactAction: UseActionStateFn = async (_prevState, formData) => {
+}: Pick<SubmitContactArgs, "clientId">): FormAction => {
+  const useNewContactAction: FormAction = async ({ formData }) => {
     const result = await submitContact({ formData, clientId });
 
     if (result.status === "error") {

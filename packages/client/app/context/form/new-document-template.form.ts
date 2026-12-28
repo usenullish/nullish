@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import type { Result } from "@usenullish/nullish-common";
 import { DocumentTemplatesService } from "~/lib/services/document-templates.services";
@@ -12,14 +12,10 @@ interface SubmitDocumentTemplateArgs {
 
 export const buildUseNewDocumentTemplateAction = ({
   organizationId,
-}: Pick<
-  SubmitDocumentTemplateArgs,
-  "organizationId"
->): UseActionStateFn<CreatedDocumentTemplate> => {
-  const useNewDocumentTemplateAction: UseActionStateFn<CreatedDocumentTemplate> = async (
-    _prevState,
+}: Pick<SubmitDocumentTemplateArgs, "organizationId">): FormAction<CreatedDocumentTemplate> => {
+  const useNewDocumentTemplateAction: FormAction<CreatedDocumentTemplate> = async ({
     formData,
-  ) => {
+  }) => {
     const result = await submitDocumentTemplate({ formData, organizationId });
 
     if (result.status === "error") {

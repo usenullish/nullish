@@ -31,8 +31,8 @@ export const NewEmployeeBankRelation = ({
   const createAction = buildUseNewEmployeeBankRelationAction({ employeeId });
 
   const createWithToastAction = useFormAction({
-    action: async (prevState, formData) => {
-      const state = await createAction(prevState, formData);
+    action: async (args) => {
+      const state = await createAction(args);
 
       if (state.name === "ready") {
         notifySuccess({ msg: i18n.bank_relations.toast.create_success });

@@ -1,6 +1,6 @@
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import type { Result } from "@usenullish/nullish-common";
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { SalaryCertificatesService } from "~/lib/services/salary-certificates.services";
 import type { ApiOrganizationsWritableArgs } from "~/lib/api/_organizations";
 
@@ -22,11 +22,10 @@ export const buildUsePdfSalaryCertificatesAction = ({
 }: Omit<
   SubmitPdfSalaryCertificatesArgs,
   "formData"
->): UseActionStateFn<PdfSalaryCertificatesResponse> => {
-  const usePdfSalaryCertificatesAction: UseActionStateFn<PdfSalaryCertificatesResponse> = async (
-    _prevState,
+>): FormAction<PdfSalaryCertificatesResponse> => {
+  const usePdfSalaryCertificatesAction: FormAction<PdfSalaryCertificatesResponse> = async ({
     formData,
-  ) => {
+  }) => {
     const result = await submitGeneratePdfSalaryCertificates({
       formData,
       orgId,

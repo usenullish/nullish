@@ -22,8 +22,8 @@ export const NewDocumentTemplate = ({
   const createAction = buildUseNewDocumentTemplateAction({ organizationId });
 
   const createWithToastAction = useFormAction<CreatedDocumentTemplate>({
-    action: async (prevState, formData) => {
-      const state = await createAction(prevState, formData);
+    action: async (args) => {
+      const state = await createAction(args);
 
       if (state.name === "ready") {
         notifySuccess({ msg: i18n.document_templates.toast.create_success });

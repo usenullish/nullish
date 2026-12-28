@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { BatchesService } from "~/lib/services/batches.services";
 import * as z from "zod";
@@ -24,8 +24,8 @@ export const buildUseNewBatchAction = ({
   organizationId,
 }: {
   organizationId: OrganizationId;
-}): UseActionStateFn<CreateBatchResponse> => {
-  const useNewBatchAction: UseActionStateFn<CreateBatchResponse> = async (_prevState, formData) => {
+}): FormAction<CreateBatchResponse> => {
+  const useNewBatchAction: FormAction<CreateBatchResponse> = async ({ formData }) => {
     const month = FormMonthSchema.parse({
       year: formData.get("year"),
       month: formData.get("month"),

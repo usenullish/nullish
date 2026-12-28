@@ -48,8 +48,8 @@ export const ReviewStatements = ({
   });
 
   const importAction = useFormAction<ImportStatementsResponse>({
-    action: async (prevState, formData) => {
-      const state = await importStatementsAction(prevState, formData);
+    action: async (args) => {
+      const state = await importStatementsAction(args);
 
       if (state.name === "ready") {
         const {

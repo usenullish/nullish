@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { VatPeriodStatus } from "@usenullish/nullish-schema/db";
 import { VatPeriodsService } from "~/lib/services/vat+periods.services";
@@ -7,8 +7,8 @@ export const buildUseCloseVatPeriodAction = ({
   period: { id: vatPeriodId, version },
 }: {
   period: Api["VatPeriods"]["Client"]["VatPeriod"];
-}): UseActionStateFn => {
-  const useCloseVatPeriodAction: UseActionStateFn = async () => {
+}): FormAction => {
+  const useCloseVatPeriodAction: FormAction = async () => {
     const result = await VatPeriodsService.create().update({
       vatPeriodId,
       values: { status: VatPeriodStatus.CLOSED, version },

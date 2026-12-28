@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { BatchesService } from "~/lib/services/batches.services";
 
@@ -8,11 +8,8 @@ export const buildUseIssuePayslipsAction = ({
   batchId,
 }: {
   batchId: Api["Batches"]["Client"]["Batch"]["id"];
-}): UseActionStateFn<IssuePayslipsResponse> => {
-  const useIssuePayslipsAction: UseActionStateFn<IssuePayslipsResponse> = async (
-    _prevState,
-    _formData,
-  ) => {
+}): FormAction<IssuePayslipsResponse> => {
+  const useIssuePayslipsAction: FormAction<IssuePayslipsResponse> = async () => {
     const result = await BatchesService.create().issue({ batchId });
 
     if (result.status === "error") {

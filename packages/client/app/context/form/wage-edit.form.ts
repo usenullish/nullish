@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import * as z from "zod";
 import { WageRecurrence } from "@usenullish/nullish-schema/db";
@@ -25,8 +25,8 @@ export const buildUseWageEditAction = ({
   wage: { id, startOn },
 }: {
   wage: Pick<Api["Wages"]["Client"]["Wage"], "id" | "startOn">;
-}): UseActionStateFn => {
-  const useWageEditAction: UseActionStateFn = async (_prevState, formData) => {
+}): FormAction => {
+  const useWageEditAction: FormAction = async ({ formData }) => {
     const { startOn: newStartOn } = FormDatesFieldsSchema.pick({ startOn: true }).parse({
       startOn: formData.get("startOn"),
     });

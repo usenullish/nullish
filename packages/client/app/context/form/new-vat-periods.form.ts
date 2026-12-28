@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import type { Result } from "@usenullish/nullish-common";
 import { VatPeriodsService } from "~/lib/services/vat+periods.services";
@@ -11,8 +11,8 @@ interface SubmitVatPeriodArgs {
 
 export const buildUseNewVatPeriodAction = ({
   organizationId,
-}: Pick<SubmitVatPeriodArgs, "organizationId">): UseActionStateFn => {
-  const useNewVatPeriodAction: UseActionStateFn = async (_prevState, formData) => {
+}: Pick<SubmitVatPeriodArgs, "organizationId">): FormAction => {
+  const useNewVatPeriodAction: FormAction = async ({ formData }) => {
     const result = await submitVatPeriod({ formData, organizationId });
 
     if (result.status === "error") {
