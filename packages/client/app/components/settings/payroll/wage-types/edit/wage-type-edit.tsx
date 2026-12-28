@@ -5,7 +5,7 @@ import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { WageTypeForm } from "~/components/settings/payroll/wage-types/form/wage-type-form";
 import { buildUseWageTypeEditAction } from "~/context/form/wage-type-edit.form";
 import { useI18n } from "~/kit/i18n/i18n.context";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { PayrollPath } from "~/navigation";
 
 export const WageTypeEdit = ({
@@ -17,7 +17,7 @@ export const WageTypeEdit = ({
 }) => {
   const { i18n } = useI18n();
 
-  const editAction = useActionWithNotifyError({
+  const editAction = useFormAction({
     action: buildUseWageTypeEditAction({ wageTypeId: wageType.id }),
     errorMsg: i18n.wage_types.toast.update_error,
   });

@@ -10,6 +10,8 @@ import { useI18n } from "~/kit/i18n/i18n.context";
 import { useFormatLanguage } from "~/kit/format/language.hooks";
 import { useFormatCountry } from "~/kit/format/country.hooks";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const ClientDetails = ({
   client,
@@ -67,11 +69,16 @@ export const ClientDetails = ({
                   })}
                 />
               }
+              {...testId(testIds.clients.edit)}
             >
               {i18n.core.action.edit}
             </Button>
 
-            <Button variant="outline" onClick={() => setDeleteOpen(true)}>
+            <Button
+              variant="outline"
+              onClick={() => setDeleteOpen(true)}
+              {...testId(testIds.clients.delete)}
+            >
               {i18n.core.action.delete}
             </Button>
           </div>

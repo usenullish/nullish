@@ -11,7 +11,7 @@ import { amountStep } from "~/kit/utils/amount.utils";
 import { NO_SPIN_BUTTON_CLASS } from "~/kit/utils/input.utils";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 import { testId } from "~/kit/tests/test.utils";
 import { testIds } from "~/kit/tests/test-ids.constants";
@@ -37,7 +37,7 @@ export const PayslipContributionEdit = ({
 
   const decimals = currencyDecimals(currency);
 
-  const editWithToastAction = useActionWithNotifyError({
+  const editWithToastAction = useFormAction({
     action: async (prevState, formData) => {
       const state = await editAction(prevState, formData);
 

@@ -7,7 +7,7 @@ import {
   type UseNewOrganizationResult,
 } from "~/context/form/new-organization.form";
 import { useI18n } from "~/kit/i18n/i18n.context";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { authClient } from "@usenullish/nullish-auth/client";
 
 export const NewOrganization = () => {
@@ -16,7 +16,7 @@ export const NewOrganization = () => {
   const { revalidate } = useRevalidator();
   const { refetch } = authClient.useSession();
 
-  const newOrganizationAction = useActionWithNotifyError<UseNewOrganizationResult>({
+  const newOrganizationAction = useFormAction<UseNewOrganizationResult>({
     action: async (prevState, formData) => {
       const state = await useNewOrganizationAction(prevState, formData);
 

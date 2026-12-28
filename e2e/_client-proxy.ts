@@ -7,7 +7,8 @@ const API_PREFIX = "/api";
 // fails are serving the app ("react router 504 (Outdated Optimize Dep)")
 Bun.serve({
   port: 5173,
-  fetch: async ({ url, method, headers, body }) => {
+  idleTimeout: 60,
+  fetch: async ({ url, method, headers, body, signal }) => {
     const { pathname, search } = new URL(url);
 
     console.log(pathname);
@@ -24,6 +25,7 @@ Bun.serve({
       headers: forwarded,
       body,
       redirect: "manual",
+      signal,
     });
 
     const responseHeaders = new Headers(response.headers);
@@ -37,7 +39,7 @@ Bun.serve({
       responseHeaders.delete(header);
     }
 
-    return new Response(await response.arrayBuffer(), {
+    return new Response(response.body, {
       status: response.status,
       statusText: response.statusText,
       headers: responseHeaders,

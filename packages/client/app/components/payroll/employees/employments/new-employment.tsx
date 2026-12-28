@@ -12,7 +12,7 @@ import { PositionFields } from "~/components/payroll/employees/positions/positio
 import type { ApiWithEmployeeIdArgs } from "~/lib/api/_employees";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 import { PayrollPath } from "~/navigation";
 import { testId } from "~/kit/tests/test.utils";
@@ -41,7 +41,7 @@ export const NewEmployment = ({
 
   const createAction = buildUseNewEmploymentAction({ employeeId, organizationId });
 
-  const createWithToastAction = useActionWithNotifyError({
+  const createWithToastAction = useFormAction({
     action: async (prevState, formData) => {
       const state = await createAction(prevState, formData);
 

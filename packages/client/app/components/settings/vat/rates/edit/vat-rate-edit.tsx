@@ -6,7 +6,7 @@ import { VatRateEditForm } from "~/components/settings/vat/rates/edit/vat-rate-e
 import { buildUseVatRateEditAction } from "~/context/form/vat-rate-edit.form";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { AccountingPath } from "~/navigation";
 
 export const VatRateEdit = ({
@@ -23,7 +23,7 @@ export const VatRateEdit = ({
     vatRateId: rate.id,
   });
 
-  const editWithToastAction = useActionWithNotifyError({
+  const editWithToastAction = useFormAction({
     action: async (prevState, formData) => {
       const state = await editAction(prevState, formData);
 

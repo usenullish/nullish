@@ -15,7 +15,7 @@ import {
   payslipsPath,
 } from "~/components/payroll/payslips/generate/generate-payslips-step";
 import { useI18n } from "~/kit/i18n/i18n.context";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { useNotify } from "~/kit/notifications/notify.hook";
 
 type CreateBatchResponse = Api["Batches"]["Client"]["CreateBatchResponse"];
@@ -51,7 +51,7 @@ export const GeneratePayslipsMonth = ({
       { replace: true, preventScrollReset: true },
     );
 
-  const newBatchAction = useActionWithNotifyError<CreateBatchResponse>({
+  const newBatchAction = useFormAction<CreateBatchResponse>({
     action: buildUseNewBatchAction({ organizationId }),
     errorMsg: i18n.payslips.toast.batch_error,
   });

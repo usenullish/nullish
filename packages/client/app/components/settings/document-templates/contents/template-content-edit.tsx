@@ -8,7 +8,7 @@ import { TemplateContentFields } from "~/components/settings/document-templates/
 import { buildUseTemplateContentEditAction } from "~/context/form/template-content-edit.form";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 
 export const TemplateContentEdit = ({
@@ -24,7 +24,7 @@ export const TemplateContentEdit = ({
 
   const editAction = buildUseTemplateContentEditAction({ id: content.id });
 
-  const editWithToastAction = useActionWithNotifyError({
+  const editWithToastAction = useFormAction({
     action: async (prevState, formData) => {
       const state = await editAction(prevState, formData);
 

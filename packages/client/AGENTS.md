@@ -49,7 +49,7 @@ Services and API wrappers declare their methods as arrow properties (`list = asy
 
 ## Forms
 
-- Every submit, dialogs included, goes through a form action: `buildUseXAction` in `app/context/form` takes plain data (ids, lists), never callbacks, reads the fields from the `FormData` and returns a `FormState`. The component wraps it in `useActionWithNotifyError`, passes it to `useActionState` and submits with `onSubmit={buildFormSubmit({ onAction })}`. No hand-written async `onSubmit`.
+- Every submit, dialogs included, goes through a form action: `buildUseXAction` in `app/context/form` takes plain data (ids, lists), never callbacks, reads the fields from the `FormData` and returns a `FormState`. The component wraps it in `useFormAction`, passes it to `useActionState` and submits with `onSubmit={buildFormSubmit({ onAction })}`. No hand-written async `onSubmit`.
 - While pending, the submit button is disabled and swaps its label, e.g. `{pending ? i18n.core.state.saving : i18n.core.action.save}`.
 - After a successful create or edit, the form returns with `useNavigateBack({ fallback })`, so that the user lands where they came from.
 - Number inputs (`type="number"`) never show the up and down arrows: add `className={NO_SPIN_BUTTON_CLASS}` (`kit/utils/input.utils.ts`).

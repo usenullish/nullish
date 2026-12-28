@@ -59,8 +59,12 @@ export const testIds = {
     task: "link-onboarding-task",
   },
   clients: {
+    client: "text-client",
     name: "input-client-name",
     create: "btn-client-create",
+    edit: "link-client-edit",
+    save: "btn-client-save",
+    delete: "btn-client-delete",
     tab: "link-client-tab",
   },
   contacts: {

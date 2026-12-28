@@ -12,6 +12,8 @@ import { ClientActions } from "~/components/billing/clients/list/client-actions"
 import { useOrganization } from "~/context/contexts/organization.context";
 import { BillingPath } from "~/navigation";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const ClientsTable = ({
   clients,
@@ -46,7 +48,7 @@ export const ClientsTable = ({
           </TableRow>
         ) : (
           clients.map((client) => (
-            <TableRow key={client.id}>
+            <TableRow key={client.id} {...testId(testIds.clients.client)}>
               <TableCell className="whitespace-normal">{client.name}</TableCell>
               <TableCell>{i18n.clients.type[client.type]}</TableCell>
               <TableCell>{client.city}</TableCell>

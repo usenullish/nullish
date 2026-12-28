@@ -6,7 +6,7 @@ import { NewAccountsSystemForm } from "~/components/settings/accounts-system/new
 import { buildUseNewAccountsSystemAction } from "~/context/form/new-accounts-system.form";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { AccountingPath } from "~/navigation";
 
 export const NewAccountsSystem = ({
@@ -21,7 +21,7 @@ export const NewAccountsSystem = ({
     organizationId,
   });
 
-  const createAction = useActionWithNotifyError({
+  const createAction = useFormAction({
     action: async (prevState, formData) => {
       const state = await newAccountsSystemAction(prevState, formData);
 

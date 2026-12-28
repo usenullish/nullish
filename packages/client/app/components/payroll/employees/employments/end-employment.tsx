@@ -9,7 +9,7 @@ import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { buildUseEndEmploymentAction } from "~/context/form/end-employment.form";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 import { testId } from "~/kit/tests/test.utils";
 import { testIds } from "~/kit/tests/test-ids.constants";
@@ -28,7 +28,7 @@ export const EndEmployment = ({
 
   const endAction = buildUseEndEmploymentAction({ id: employment.id });
 
-  const endWithToastAction = useActionWithNotifyError({
+  const endWithToastAction = useFormAction({
     action: async (prevState, formData) => {
       const state = await endAction(prevState, formData);
 

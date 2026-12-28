@@ -5,7 +5,7 @@ import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { StatutoryAdminCostRateForm } from "~/components/settings/payroll/admin-costs/form/statutory-admin-cost-rate-form";
 import { buildUseNewStatutoryAdminCostRateAction } from "~/context/form/new-statutory-admin-cost-rate.form";
 import { useI18n } from "~/kit/i18n/i18n.context";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { PayrollPath } from "~/navigation";
 
 export const NewStatutoryAdminCostRate = ({
@@ -15,7 +15,7 @@ export const NewStatutoryAdminCostRate = ({
 }) => {
   const { i18n } = useI18n();
 
-  const createAction = useActionWithNotifyError({
+  const createAction = useFormAction({
     action: buildUseNewStatutoryAdminCostRateAction({ organizationId }),
     errorMsg: i18n.admin_costs.toast.create_error,
   });

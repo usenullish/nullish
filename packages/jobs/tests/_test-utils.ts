@@ -36,6 +36,7 @@ const templateContents = DbSchema.Core.Documents.TemplateContentsSchema;
 const accounts = DbSchema.Ledger.Accounts.AccountsSchema;
 const bankRelations = DbSchema.Core.Bank.BankRelationsSchema;
 const vatRates = DbSchema.Core.Vat.VatRatesSchema;
+const vatSettings = DbSchema.Core.Vat.VatSettingsSchema;
 const migrations = DbSchema.Migration.Migrations.MigrationsSchema;
 const employees = DbSchema.Payroll.Employees.EmployeesSchema;
 const employeeBankRelations = DbSchema.Payroll.BankRelations.EmployeeBankRelationsSchema;
@@ -197,6 +198,16 @@ export const createVatRate = async ({
     .returning();
   assertNonNullish(rate);
   return rate.id;
+};
+
+export const createVatSettings = async ({
+  db,
+  organizationId,
+}: {
+  db: TestDb;
+  organizationId: string;
+}): Promise<void> => {
+  await db.insert(vatSettings).values({ organizationId, vatNumber: "CHE-123.456.789 MWST" });
 };
 
 export const createTemplate = async ({

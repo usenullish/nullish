@@ -18,7 +18,7 @@ import { useOrganization } from "~/context/contexts/organization.context";
 import { BillingPath } from "~/navigation";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 import { testId } from "~/kit/tests/test.utils";
 import { testIds } from "~/kit/tests/test-ids.constants";
@@ -42,7 +42,7 @@ export const CopyInvoice = ({
 
   const copyInvoiceAction = buildUseCopyInvoiceAction({ invoiceId: invoice.id });
 
-  const copyAction = useActionWithNotifyError<CopiedInvoice>({
+  const copyAction = useFormAction<CopiedInvoice>({
     action: async (prevState, formData) => {
       const state = await copyInvoiceAction(prevState, formData);
 

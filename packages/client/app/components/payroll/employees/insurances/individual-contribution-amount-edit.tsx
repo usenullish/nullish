@@ -6,7 +6,7 @@ import { buildUseIndividualContributionAmountEditAction } from "~/context/form/i
 import { IndividualContributionAmountForm } from "~/components/payroll/employees/insurances/individual-contribution-amount-form";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 
 export const IndividualContributionAmountEdit = ({
   amount,
@@ -21,7 +21,7 @@ export const IndividualContributionAmountEdit = ({
 
   const editAction = buildUseIndividualContributionAmountEditAction({ amount });
 
-  const editWithToastAction = useActionWithNotifyError({
+  const editWithToastAction = useFormAction({
     action: async (prevState, formData) => {
       const state = await editAction(prevState, formData);
 

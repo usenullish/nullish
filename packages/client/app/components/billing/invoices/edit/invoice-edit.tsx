@@ -7,7 +7,7 @@ import { InvoiceEditForm } from "~/components/billing/invoices/edit/invoice-edit
 import { buildUseInvoiceEditAction } from "~/context/form/invoice-edit.form";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { BillingPath } from "~/navigation";
 
 export const InvoiceEdit = ({
@@ -30,7 +30,7 @@ export const InvoiceEdit = ({
 
   const editAction = buildUseInvoiceEditAction({ invoiceId: invoice.id });
 
-  const editWithToastAction = useActionWithNotifyError({
+  const editWithToastAction = useFormAction({
     action: async (prevState, formData) => {
       const state = await editAction(prevState, formData);
 

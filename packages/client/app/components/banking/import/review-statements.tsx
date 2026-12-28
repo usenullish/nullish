@@ -15,7 +15,7 @@ import { useFormatDate } from "~/kit/format/date.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import { useNotify } from "~/kit/notifications/notify.hook";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { testId } from "~/kit/tests/test.utils";
 import { testIds } from "~/kit/tests/test-ids.constants";
 
@@ -47,7 +47,7 @@ export const ReviewStatements = ({
     bankRelationId: bankRelation.id,
   });
 
-  const importAction = useActionWithNotifyError<ImportStatementsResponse>({
+  const importAction = useFormAction<ImportStatementsResponse>({
     action: async (prevState, formData) => {
       const state = await importStatementsAction(prevState, formData);
 

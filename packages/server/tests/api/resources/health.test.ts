@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { type DbInstance, openDb } from "@usenullish/nullish-db";
+import type { StreamOrganizationEvents } from "@usenullish/nullish-schema/events";
 import type { TriggerJobs } from "@usenullish/nullish-schema/jobs";
 import { FsStorageProvider } from "@usenullish/nullish-storage/fs";
 import { defineApi } from "../../../src/api";
@@ -28,6 +29,7 @@ describe("health", () => {
       storage: FsStorageProvider.create(),
       mail: null,
       payments: null,
+      events: { organizations: {} as StreamOrganizationEvents },
     });
 
     const response = await fetch(new Request("http://localhost/health"));

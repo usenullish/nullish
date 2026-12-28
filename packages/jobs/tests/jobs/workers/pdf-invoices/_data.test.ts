@@ -75,6 +75,7 @@ const build = (args: Partial<Parameters<typeof buildInvoiceTemplateData>[0]> = {
     currency: USD,
     lines,
     vatRate: { rate: 8.1 },
+    vatSettings: { vatNumber: "CHE-123.456.789 MWST" },
     qrBill: "<svg></svg>",
     ...args,
   });
@@ -84,12 +85,17 @@ describe("buildInvoiceTemplateData", () => {
     expect(Object.keys(build())).toEqual(["nullish"]);
   });
 
-  test("returns the organization with its address, communication and IBAN", () => {
+  test("returns the organization with its address, communication, IBAN and VAT number", () => {
     expect(build().nullish.organization).toEqual({
       ...organization,
       country: { code: "US", name: "United States" },
       iban: "CH93 0076 2011 6238 5295 7",
+      vatNumber: "CHE-123.456.789 MWST",
     });
+  });
+
+  test("returns no VAT number without VAT settings", () => {
+    expect(build({ vatSettings: undefined }).nullish.organization.vatNumber).toBeNull();
   });
 
   test("returns no IBAN without bank account", () => {
