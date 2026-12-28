@@ -52,7 +52,10 @@ export type ApiEnv = {
     caller: Nullish<ApiCaller>;
     usage: Option<{
       events: Nullable<EventsReservation>;
-      llmMeter: Nullish<LlmMeter>;
+      llmMeter: Nullish<{
+        close: () => Promise<void>;
+        record: LlmMeter["record"];
+      }>;
     }>;
   };
 };

@@ -167,15 +167,6 @@ export class ChatHandlers extends Resource {
       }
     };
 
-    const closeMeter = async () => {
-      const result = await llmMeter.close();
-
-      // TODO: better logging?
-      if (result.status === "error") {
-        console.error(result.err);
-      }
-    };
-
     // Bun serve has a default of 10s timeout, that's why we are defining a longer timeout for this request.
     // https://bun.com/guides/http/sse
     // The chat itself gap the number of rounds. We set 5min - and not zero - as worst case scenario.
@@ -225,7 +216,7 @@ export class ChatHandlers extends Resource {
           }
 
           if ($event.type === "done" || $event.type === "error") {
-            await closeMeter();
+            await llmMeter.close();
           }
 
           if (controller.signal.aborted) {

@@ -86,6 +86,8 @@ describe("chat", () => {
       throw opened.err;
     }
 
+    const { result: llmMeter } = opened;
+
     app.use("*", async (context, next) => {
       context.set("db", { connection: db });
       context.set("workers", {
@@ -108,7 +110,15 @@ describe("chat", () => {
               },
             } as ApiEnv["Variables"]["caller"]),
       );
-      context.set("usage", { llmMeter: opened.result, events: null });
+      context.set("usage", {
+        llmMeter: {
+          record: (args) => llmMeter.record(args),
+          close: async () => {
+            await llmMeter.close();
+          },
+        },
+        events: null,
+      });
       await next();
     });
 

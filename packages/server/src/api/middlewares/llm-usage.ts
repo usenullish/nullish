@@ -40,22 +40,22 @@ export const llmUsageLimitMiddleware = createMiddleware<ApiEnv>(async (context, 
 
   const { result: llmMeter } = opened;
 
-  context.set("usage", { llmMeter, events: null });
+  const record: LlmMeter["record"] = (args) => llmMeter.record(args);
+  const close = async () => {
+    const result = await llmMeter.close();
+
+    // TODO: better logging?
+    if (result.status === "error") {
+      console.error(result.err);
+    }
+  };
+
+  context.set("usage", { llmMeter: { record, close }, events: null });
 
   await next();
 
   // Same release on error as in events-usage. On success, the chat closes the meter itself.
   if (!context.res.ok) {
-    // TODO: duplicate closeMeter in _chat
-    const closeMeter = async () => {
-      const result = await llmMeter.close();
-
-      // TODO: better logging?
-      if (result.status === "error") {
-        console.error(result.err);
-      }
-    };
-
-    await closeMeter();
+    await close();
   }
 });
