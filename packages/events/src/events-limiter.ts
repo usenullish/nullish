@@ -1,10 +1,10 @@
-import type { JoinArgs } from "@usenullish/nullish-schema/events";
+import type { JoinOrganizationArgs } from "@usenullish/nullish-schema/events";
 
 const MAX_STREAMS = 1000;
 const MAX_STREAMS_PER_USER = 5;
 const RESERVATION_EXPIRES_MS = 16 * 60 * 1000;
 
-type UserId = JoinArgs["userId"];
+type UserId = JoinOrganizationArgs["userId"];
 
 export enum EventsReservationType {
   RESERVED = "reserved",

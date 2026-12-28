@@ -1,5 +1,5 @@
 import { EventEmitter, on } from "node:events";
-import type { JoinArgs } from "@usenullish/nullish-schema/events";
+import type { JoinOrganizationArgs } from "@usenullish/nullish-schema/events";
 
 export abstract class Streamer<StreamEvent> {
   // Max listeners is not a hard limit and setting it to Infinity (or 0)
@@ -7,14 +7,20 @@ export abstract class Streamer<StreamEvent> {
   readonly #emitter = new EventEmitter().setMaxListeners(0);
   readonly #controller = new AbortController();
 
-  protected _broadcast({ channel, event }: { channel: string; event: StreamEvent }): void {
+  protected _broadcast({
+    channel,
+    event,
+  }: {
+    channel: JoinOrganizationArgs["channel"];
+    event: StreamEvent;
+  }): void {
     this.#emitter.emit(channel, event);
   }
 
   async *stream({
     channel,
     signal: subscriberSignal,
-  }: Pick<JoinArgs, "channel"> & {
+  }: Pick<JoinOrganizationArgs, "channel"> & {
     signal: AbortSignal;
   }): AsyncGenerator<StreamEvent> {
     const signal = AbortSignal.any([subscriberSignal, this.#controller.signal]);

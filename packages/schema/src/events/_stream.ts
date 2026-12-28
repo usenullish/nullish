@@ -2,8 +2,8 @@ import type { Result } from "@usenullish/nullish-common";
 import type { Records } from "../records";
 import type { Api } from "../server";
 
-export interface JoinArgs {
-  channel: string;
+export interface JoinOrganizationArgs {
+  channel: Records["Core"]["Organizations"]["Select"]["id"];
   userId: Records["Auth"]["Users"]["Select"]["id"];
 }
 
@@ -13,7 +13,7 @@ export interface JoinedChannel<StreamEvent> {
 
 export interface StreamOrganizationEvents {
   join(
-    args: JoinArgs,
+    args: JoinOrganizationArgs,
   ): Promise<
     Result<JoinedChannel<Api["OrganizationsEvents"]["Server"]["OrganizationChangedEvent"]>>
   >;

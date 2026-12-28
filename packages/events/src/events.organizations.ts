@@ -1,7 +1,10 @@
 import { isNullish, type Result } from "@usenullish/nullish-common";
 import { EngineError } from "@usenullish/nullish-engine";
 import { DbOrganizations } from "@usenullish/nullish-engine/core";
-import type { JoinArgs, StreamOrganizationEvents } from "@usenullish/nullish-schema/events";
+import type {
+  JoinOrganizationArgs,
+  StreamOrganizationEvents,
+} from "@usenullish/nullish-schema/events";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { Events, type EventsArgs } from "./events";
 import type { ListenerArgs } from "./listeners/_listener";
@@ -36,7 +39,7 @@ export class OrganizationsEvents
   protected override async _assertJoin({
     channel: organizationId,
     userId,
-  }: JoinArgs): Promise<Result<void>> {
+  }: JoinOrganizationArgs): Promise<Result<void>> {
     // Assert the user is allowed to listen to the selected organization
     const organization = await DbOrganizations.create({
       db: this.#db.connection,

@@ -1,5 +1,5 @@
 import type { Result } from "@usenullish/nullish-common";
-import type { JoinArgs, JoinedChannel } from "@usenullish/nullish-schema/events";
+import type { JoinOrganizationArgs, JoinedChannel } from "@usenullish/nullish-schema/events";
 import type * as z from "zod";
 import type { Listener } from "./listeners/_listener";
 import type { Streamer } from "./listeners/_streamer";
@@ -18,7 +18,10 @@ export abstract class Events<StreamEvent> {
     this.#listener = listener;
   }
 
-  async join({ channel, userId }: JoinArgs): Promise<Result<JoinedChannel<StreamEvent>>> {
+  async join({
+    channel,
+    userId,
+  }: JoinOrganizationArgs): Promise<Result<JoinedChannel<StreamEvent>>> {
     const asserted = await this._assertJoin({ channel, userId });
 
     if (asserted.status === "error") {
@@ -31,7 +34,7 @@ export abstract class Events<StreamEvent> {
     return { status: "success", result: { stream } };
   }
 
-  protected abstract _assertJoin(args: JoinArgs): Promise<Result<void>>;
+  protected abstract _assertJoin(args: JoinOrganizationArgs): Promise<Result<void>>;
 
   async close(): Promise<void> {
     this.#streamer.close();
