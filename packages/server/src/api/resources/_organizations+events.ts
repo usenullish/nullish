@@ -70,15 +70,9 @@ export class OrganizationsEventsHandlers extends Resource {
 
     const { userId } = caller;
 
-    const releaseLimiter = () => {
-      limits.events.release();
-    };
-
     const organizationId = req.param("parentId");
 
     if (isInvalidUuid(organizationId)) {
-      releaseLimiter();
-
       return errorResponse({
         context,
         error: "Bad Request",
@@ -95,8 +89,6 @@ export class OrganizationsEventsHandlers extends Resource {
     });
 
     if (joined.status === "error") {
-      releaseLimiter();
-
       console.error(joined.err);
       return errorResponse({
         context,
@@ -167,7 +159,9 @@ export class OrganizationsEventsHandlers extends Resource {
       } finally {
         clearInterval(heartbeat);
         clearTimeout(maxDuration);
-        releaseLimiter();
+
+        // Release only once the stream has ended. On error, the limiter middleware releases it.
+        limits.events.release();
       }
     });
   };

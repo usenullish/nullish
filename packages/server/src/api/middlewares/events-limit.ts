@@ -36,4 +36,12 @@ export const eventsLimitMiddleware = createMiddleware<ApiEnv>(async (context, ne
   context.set("limits", { events: reserved.reservation });
 
   await next();
+
+  // The request can be refused before it reaches the resource, e.g. when its params
+  // are invalid (zValidator). That is why we release the limiter on error.
+  // Note: on success the stream is still open at this point. Releasing here would
+  // stop counting it, so the resource releases it when the stream ends.
+  if (!context.res.ok) {
+    reserved.reservation.release();
+  }
 });

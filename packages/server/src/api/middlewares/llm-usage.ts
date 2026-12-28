@@ -41,4 +41,6 @@ export const llmUsageLimitMiddleware = createMiddleware<ApiEnv>(async (context, 
   context.set("llm", { meter: opened.result });
 
   await next();
+
+  // TODO: implement same release as in events-limit
 });
