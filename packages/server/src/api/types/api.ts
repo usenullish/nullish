@@ -18,7 +18,7 @@ export type DefineApi = (args: {
   storage: Storage;
   mail: Nullable<SendMail>;
   payments: Nullable<ProcessPayments>;
-  events: ApiEnv["Variables"]["events"];
+  events: ApiEnv["Variables"]["workers"]["events"];
 }) => {
   fetch: Hono["fetch"];
 };
@@ -46,8 +46,8 @@ export type ApiEnv = {
       storage: Storage;
       mail: Nullable<SendMail>;
       payments: Nullable<ProcessPayments>;
+      events: { organizations: StreamOrganizationEvents };
     };
-    events: { organizations: StreamOrganizationEvents };
     auth: AuthSession;
     caller: Nullish<ApiCaller>;
     llm: { meter: LlmMeter };

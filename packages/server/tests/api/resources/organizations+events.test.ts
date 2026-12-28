@@ -4,9 +4,11 @@ import { assertNonNullish, nonNullish, type Nullable } from "@usenullish/nullish
 import { DbInstance } from "@usenullish/nullish-db";
 import { envDbUrl } from "@usenullish/nullish-env";
 import { NotificationChannel } from "@usenullish/nullish-schema/db";
+import type { TriggerJobs } from "@usenullish/nullish-schema/jobs";
+import type { Storage } from "@usenullish/nullish-storage";
 import type { ApiEnv } from "../../../src/api/types/api";
 import type { App } from "../../../src/api/types/app";
-import { loadEventsMiddleware } from "../../../src/api/middlewares/events";
+import { loadWorkersMiddleware } from "../../../src/api/middlewares/workers";
 import { OrganizationsEventsHandlers } from "../../../src/api/resources/_organizations+events";
 import { OrganizationsEvents } from "../../../../events/src/events.organizations";
 import { ResourceTest, type TestUser } from "./_test-utils";
@@ -27,7 +29,16 @@ describe("organization events", () => {
 
   const createApp = (): App => {
     const app = new OpenAPIHono<ApiEnv>();
-    app.use("*", loadEventsMiddleware({ organizations }));
+    app.use(
+      "*",
+      loadWorkersMiddleware({
+        jobs: {} as TriggerJobs,
+        storage: {} as Storage,
+        mail: null,
+        payments: null,
+        events: { organizations },
+      }),
+    );
     app.route("/", context.createApp());
     return app;
   };

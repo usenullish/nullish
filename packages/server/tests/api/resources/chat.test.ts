@@ -13,6 +13,7 @@ import {
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { type DbInstance, openDb } from "@usenullish/nullish-db";
 import type { DbStoreInitArgs } from "@usenullish/nullish-engine";
+import type { StreamOrganizationEvents } from "@usenullish/nullish-schema/events";
 import type { TriggerJobs } from "@usenullish/nullish-schema/jobs";
 import type { Storage } from "@usenullish/nullish-storage";
 import type { ApiEnv } from "../../../src/api/types/api";
@@ -92,6 +93,7 @@ describe("chat", () => {
         storage: {} as Storage,
         mail: null,
         payments: null,
+        events: { organizations: {} as StreamOrganizationEvents },
       });
       context.set(
         "caller",

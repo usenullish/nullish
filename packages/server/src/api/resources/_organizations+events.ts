@@ -51,7 +51,9 @@ export class OrganizationsEventsHandlers extends Resource {
     const {
       req,
       var: {
-        events: { organizations: organizationEvents },
+        workers: {
+          events: { organizations: organizationEvents },
+        },
         limits,
         caller,
       },

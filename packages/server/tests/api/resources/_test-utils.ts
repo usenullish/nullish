@@ -23,6 +23,7 @@ import {
   MembershipRole,
   type PostgresDbInstance,
 } from "@usenullish/nullish-schema/db";
+import type { StreamOrganizationEvents } from "@usenullish/nullish-schema/events";
 import type { TriggerJobs } from "@usenullish/nullish-schema/jobs";
 import { assertNonNullish, nonNullish, type Option } from "@usenullish/nullish-common";
 import { envAuthSecret, envAuthUrl } from "@usenullish/nullish-env";
@@ -132,7 +133,15 @@ export class ResourceTest {
     app.use("*", loadCallerMiddleware());
 
     if (nonNullish(this.#workers)) {
-      app.use("*", loadWorkersMiddleware({ ...this.#workers, mail: null, payments: null }));
+      app.use(
+        "*",
+        loadWorkersMiddleware({
+          ...this.#workers,
+          mail: null,
+          payments: null,
+          events: { organizations: {} as StreamOrganizationEvents },
+        }),
+      );
     }
 
     const resource = this.#resource.create({ app });

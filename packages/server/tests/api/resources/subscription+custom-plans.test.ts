@@ -10,6 +10,7 @@ import {
   type PostgresDbInstance,
   SubscriptionProvider,
 } from "@usenullish/nullish-schema/db";
+import type { StreamOrganizationEvents } from "@usenullish/nullish-schema/events";
 import type { TriggerJobs } from "@usenullish/nullish-schema/jobs";
 import { assertNonNullish, nonNullish } from "@usenullish/nullish-common";
 import { envAuthSecret, envAuthUrl } from "@usenullish/nullish-env";
@@ -58,6 +59,7 @@ describe("subscription custom plans", () => {
         storage: FsStorageProvider.create(),
         mail: null,
         payments: null,
+        events: { organizations: {} as StreamOrganizationEvents },
       }),
     );
     app.use("*", loadCallerMiddleware());

@@ -14,6 +14,7 @@ import { type DbInstance, openDb } from "@usenullish/nullish-db";
 import { createAuth } from "@usenullish/nullish-auth/server";
 import { DbSchema, MembershipRole, type PostgresDbInstance } from "@usenullish/nullish-schema/db";
 import { ApiSchema, CommonSchema, ErrorCode } from "@usenullish/nullish-schema/server";
+import type { StreamOrganizationEvents } from "@usenullish/nullish-schema/events";
 import type { TriggerJobs } from "@usenullish/nullish-schema/jobs";
 import { assertNonNullish, nonNullish } from "@usenullish/nullish-common";
 import { FsStorageProvider } from "@usenullish/nullish-storage/fs";
@@ -70,6 +71,7 @@ describe("delete organization", () => {
         storage: FsStorageProvider.create(),
         mail: null,
         payments: null,
+        events: { organizations: {} as StreamOrganizationEvents },
       }),
     );
     app.use("*", loadCallerMiddleware());

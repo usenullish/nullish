@@ -12,7 +12,6 @@ import { name as title } from "../../package.json";
 import { version } from "../../../../package.json";
 import { swaggerUI } from "@hono/swagger-ui";
 import { loadWorkersMiddleware } from "./middlewares/workers";
-import { loadEventsMiddleware } from "./middlewares/events";
 import { defineMcp } from "./resources/_mcp";
 import { initWebhooks } from "./webhooks";
 import { llmUsageLimitMiddleware } from "./middlewares/llm-usage";
@@ -31,8 +30,7 @@ export const defineApi: DefineApi = ({ db, jobs, storage, mail, payments, events
   app.use("*", noRobotsMiddleware);
   app.use("*", loadDbMiddleware({ db }));
   app.use("*", loadAuthMiddleware({ db, mail }));
-  app.use("*", loadWorkersMiddleware({ jobs, storage, mail, payments }));
-  app.use("*", loadEventsMiddleware(events));
+  app.use("*", loadWorkersMiddleware({ jobs, storage, mail, payments, events }));
   app.use("*", loadCallerMiddleware());
   app.use("*", userRateLimitMiddleware({ limit: RATE_LIMITS.api }));
 

@@ -11,13 +11,15 @@ export const loadWorkersMiddleware = ({
   storage,
   mail,
   payments,
+  events,
 }: {
   jobs: TriggerJobs;
   storage: Storage;
   mail: Nullable<SendMail>;
   payments: Nullable<ProcessPayments>;
+  events: ApiEnv["Variables"]["workers"]["events"];
 }) =>
   createMiddleware<ApiEnv>(async (context, next) => {
-    context.set("workers", { jobs, storage, mail, payments });
+    context.set("workers", { jobs, storage, mail, payments, events });
     await next();
   });
