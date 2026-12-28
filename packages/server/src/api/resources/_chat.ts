@@ -1,4 +1,4 @@
-import { encodeWithCodecs } from "@usenullish/nullish-common";
+import { encodeWithCodecs, isNullish } from "@usenullish/nullish-common";
 import { getBunServer } from "hono/bun";
 import { streamSSE } from "hono/streaming";
 import { Chat, type ChatStreamEvent, MAX_CHAT_DURATION_SECONDS } from "@usenullish/nullish-chat";
@@ -55,7 +55,7 @@ export class ChatHandlers extends Resource {
         db: { connection },
         workers: { jobs },
         caller,
-        llm: { meter },
+        usage,
       },
     } = context;
 
@@ -67,6 +67,18 @@ export class ChatHandlers extends Resource {
         status: 401,
       });
     }
+
+    if (isNullish(usage) || usage.type !== "llm") {
+      console.error("Cannot stream the events: no usage reserved");
+      return errorResponse({
+        context,
+        error: "Internal server error",
+        code: ErrorCode.UNEXPECTED,
+        status: 500,
+      });
+    }
+
+    const { meter } = usage;
 
     const { domain, conversationId, message } = req.valid("json");
 
@@ -155,15 +167,6 @@ export class ChatHandlers extends Resource {
       }
     };
 
-    const closeMeter = async () => {
-      const result = await meter.close();
-
-      // TODO: better logging?
-      if (result.status === "error") {
-        console.error(result.err);
-      }
-    };
-
     // Bun serve has a default of 10s timeout, that's why we are defining a longer timeout for this request.
     // https://bun.com/guides/http/sse
     // The chat itself gap the number of rounds. We set 5min - and not zero - as worst case scenario.
@@ -213,7 +216,7 @@ export class ChatHandlers extends Resource {
           }
 
           if ($event.type === "done" || $event.type === "error") {
-            await closeMeter();
+            await meter.close();
           }
 
           if (controller.signal.aborted) {

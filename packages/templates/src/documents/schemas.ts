@@ -42,6 +42,12 @@ export const InvoiceTemplateDataSchema = z.strictObject({
         .describe(
           "IBAN of the bank account chosen for the invoice, formatted in groups of four, null without bank account",
         ),
+      vatNumber: z
+        .string()
+        .nullable()
+        .describe(
+          "VAT number of the organization, e.g. CHE-123.456.789 MWST, null when it has no VAT settings",
+        ),
     }),
     client: z.strictObject({
       name: SelectClientsSchema.shape.name.describe("Name of the client the invoice is issued to"),

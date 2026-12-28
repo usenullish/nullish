@@ -10,7 +10,7 @@ import { Button } from "~/ui/components/button";
 import { Field, FieldGroup } from "~/ui/components/field";
 import { useOrganization } from "~/context/contexts/organization.context";
 import { useI18n } from "~/kit/i18n/i18n.context";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 import { testId } from "~/kit/tests/test.utils";
 import { testIds } from "~/kit/tests/test-ids.constants";
@@ -27,7 +27,7 @@ export const PrintPayslip = ({
   const { i18n } = useI18n();
   const organization = useOrganization();
 
-  const generateAction = useActionWithNotifyError({
+  const generateAction = useFormAction({
     action: buildUsePdfPayslipsAction({ batchId: payslip.batchId }),
     errorMsg: i18n.payslips.toast.print_error,
   });

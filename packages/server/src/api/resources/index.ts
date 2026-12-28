@@ -1,5 +1,6 @@
 import { Resource, type ResourceClass } from "./_factories/resource";
 import { OrganizationsHandlers } from "./_organizations";
+import { OrganizationsEventsHandlers } from "./_organizations+events";
 import { VatSettingsHandlers } from "./_organizations+vat+settings";
 import { VatMethodsHandlers } from "./_organizations+vat+methods";
 import { VatRatesHandlers } from "./_organizations+vat+rates";
@@ -145,6 +146,7 @@ const initResource = ({
 
 const RESOURCES = [
   OrganizationsHandlers,
+  OrganizationsEventsHandlers,
   OrganizationsDeleteHandlers,
   OrganizationMembersHandlers,
   MembersDeleteHandlers,

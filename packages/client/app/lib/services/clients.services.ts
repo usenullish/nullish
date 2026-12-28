@@ -1,5 +1,6 @@
 import type { Cookie } from "~/lib/schemas/cookie";
 import type { ApiListArgs } from "~/lib/api/_api";
+import type { ApiStreamArgs } from "~/lib/api/_api.browser";
 import { type Result, tryCatch } from "@usenullish/nullish-common";
 import { ApiClientsSsr } from "~/lib/api/clients.ssr.api";
 import type { Api } from "@usenullish/nullish-schema/server";
@@ -67,12 +68,13 @@ export class ClientsService extends Service {
   submit = async ({
     client,
     organizationId,
+    streamId,
   }: {
     client: Api["Clients"]["Client"]["CreateClientBody"];
     organizationId: Api["Organizations"]["Client"]["Organization"]["id"];
-  }): Promise<Result<Api["Clients"]["Client"]["CreateClientResponse"]>> => {
+  } & ApiStreamArgs): Promise<Result<Api["Clients"]["Client"]["CreateClientResponse"]>> => {
     try {
-      const result = await ApiClients.create().submit({
+      const result = await ApiClients.create({ streamId }).submit({
         body: client,
         orgId: organizationId,
       });
@@ -85,12 +87,14 @@ export class ClientsService extends Service {
 
   update = async ({
     values: body,
+    streamId,
     ...rest
   }: {
     values: Api["Clients"]["Client"]["UpdateClientBody"];
-  } & ApiClientsGetByIdArgs): Promise<Result<Api["Clients"]["Client"]["UpdateClientResponse"]>> => {
+  } & ApiClientsGetByIdArgs &
+    ApiStreamArgs): Promise<Result<Api["Clients"]["Client"]["UpdateClientResponse"]>> => {
     try {
-      const result = await ApiClients.create().update({
+      const result = await ApiClients.create({ streamId }).update({
         ...rest,
         body,
       });
@@ -101,9 +105,12 @@ export class ClientsService extends Service {
     }
   };
 
-  delete = async ({ id }: ApiClientsGetByIdArgs): Promise<Result<void>> => {
+  delete = async ({
+    id,
+    streamId,
+  }: ApiClientsGetByIdArgs & ApiStreamArgs): Promise<Result<void>> => {
     return await tryCatch(async () => {
-      await ApiClients.create().delete({ id });
+      await ApiClients.create({ streamId }).delete({ id });
     });
   };
 }

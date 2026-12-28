@@ -20,7 +20,7 @@ import { assertLlmSubscriptionMiddleware } from "./middlewares/llm-subscription"
 import { RATE_LIMITS, userRateLimitMiddleware } from "./middlewares/rate-limit";
 import { noRobotsMiddleware } from "./middlewares/robots";
 
-export const defineApi: DefineApi = ({ db, jobs, storage, mail, payments }) => {
+export const defineApi: DefineApi = ({ db, jobs, storage, mail, payments, events }) => {
   const app = new OpenAPIHono<ApiEnv>();
 
   const resources = initResources({ app });
@@ -30,7 +30,7 @@ export const defineApi: DefineApi = ({ db, jobs, storage, mail, payments }) => {
   app.use("*", noRobotsMiddleware);
   app.use("*", loadDbMiddleware({ db }));
   app.use("*", loadAuthMiddleware({ db, mail }));
-  app.use("*", loadWorkersMiddleware({ jobs, storage, mail, payments }));
+  app.use("*", loadWorkersMiddleware({ jobs, storage, mail, payments, events }));
   app.use("*", loadCallerMiddleware());
   app.use("*", userRateLimitMiddleware({ limit: RATE_LIMITS.api }));
 

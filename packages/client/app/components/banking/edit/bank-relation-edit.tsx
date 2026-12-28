@@ -7,7 +7,7 @@ import { BankRelationEditForm } from "~/components/banking/edit/bank-relation-ed
 import { buildUseBankRelationEditAction } from "~/context/form/bank-relation-edit.form";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { BankingPath } from "~/navigation";
 
 export const BankRelationEdit = ({
@@ -26,7 +26,7 @@ export const BankRelationEdit = ({
     bankRelationId: bankRelation.id,
   });
 
-  const editWithToastAction = useActionWithNotifyError({
+  const editWithToastAction = useFormAction({
     action: async (prevState, formData) => {
       const state = await editAction(prevState, formData);
 

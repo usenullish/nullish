@@ -8,7 +8,7 @@ import { Button } from "~/ui/components/button";
 import { Field, FieldGroup } from "~/ui/components/field";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { OrganizationDangerZone } from "~/components/settings/organizations/edit/organization-danger-zone";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 import { useIsOrganizationAdmin } from "~/context/hooks/memberships.hooks";
@@ -27,7 +27,7 @@ export const OrganizationEdit = ({
     organizationId: organization.id,
   });
 
-  const editAction = useActionWithNotifyError({
+  const editAction = useFormAction({
     action: async (prevState, formData) => {
       const state = await organizationEditAction(prevState, formData);
 

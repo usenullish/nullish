@@ -12,7 +12,7 @@ import { Card, CardContent } from "~/ui/components/card";
 import { Separator } from "~/ui/components/separator";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 
 type BankMovement = Api["BankMovements"]["Client"]["BankMovement"];
@@ -44,7 +44,7 @@ export const MovementInvoiceCard = ({
     invoiceId: invoice.id,
   });
 
-  const bookAction = useActionWithNotifyError({
+  const bookAction = useFormAction({
     action: async (prevState, formData) => {
       const state = await reconcileAction(prevState, formData);
 

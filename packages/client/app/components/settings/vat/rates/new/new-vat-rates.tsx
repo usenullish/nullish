@@ -7,7 +7,7 @@ import { buildUseNewVatRateAction } from "~/context/form/new-vat-rates.form";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
 import type { VatRateDefaults } from "~/components/settings/vat/rates/form/vat-rate-fields";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { AccountingPath } from "~/navigation";
 
 export const NewVatRates = ({
@@ -24,7 +24,7 @@ export const NewVatRates = ({
 
   const createAction = buildUseNewVatRateAction({ organizationId });
 
-  const createWithToastAction = useActionWithNotifyError({
+  const createWithToastAction = useFormAction({
     action: async (prevState, formData) => {
       const state = await createAction(prevState, formData);
 

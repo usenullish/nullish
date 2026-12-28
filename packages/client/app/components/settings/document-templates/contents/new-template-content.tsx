@@ -7,7 +7,7 @@ import { NewTemplateContentForm } from "~/components/settings/document-templates
 import type { ApiDocumentTemplatesWritableArgs } from "~/lib/api/_document-templates";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { OrganizationPath } from "~/navigation";
 
 export const NewTemplateContent = ({
@@ -21,7 +21,7 @@ export const NewTemplateContent = ({
 
   const createAction = buildUseNewTemplateContentAction({ templateId });
 
-  const createWithToastAction = useActionWithNotifyError({
+  const createWithToastAction = useFormAction({
     action: async (prevState, formData) => {
       const state = await createAction(prevState, formData);
 

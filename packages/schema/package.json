@@ -16,6 +16,7 @@
     "./storage": "./src/storage/index.ts",
     "./mail": "./src/mail/index.ts",
     "./payments": "./src/payments/index.ts",
+    "./events": "./src/events/index.ts",
     "./migration": "./src/migration/index.ts",
     "./auth": "./src/auth/index.ts",
     "./reports": "./src/reports/index.ts"

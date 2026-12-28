@@ -5,7 +5,7 @@ import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { WorkingScheduleForm } from "~/components/settings/payroll/working-schedules/form/working-schedule-form";
 import { buildUseNewWorkingScheduleAction } from "~/context/form/new-working-schedule.form";
 import { useI18n } from "~/kit/i18n/i18n.context";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { PayrollPath } from "~/navigation";
 
 export const NewWorkingSchedule = ({
@@ -18,7 +18,7 @@ export const NewWorkingSchedule = ({
 
   const newAction = buildUseNewWorkingScheduleAction({ organizationId });
 
-  const createAction = useActionWithNotifyError({
+  const createAction = useFormAction({
     action: async (prevState, formData) => {
       const state = await newAction(prevState, formData);
 

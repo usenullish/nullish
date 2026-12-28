@@ -5,7 +5,7 @@ import { buildUsePdfInvoiceAction } from "~/context/form/pdf-invoice.form";
 import { PdfInvoiceForm } from "~/components/billing/invoices/generate/pdf-invoice-form";
 import { PdfInvoiceJobState } from "~/components/billing/invoices/generate/pdf-invoice-job-state";
 import { useI18n } from "~/kit/i18n/i18n.context";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 
 export const PdfInvoice = ({
   invoiceId,
@@ -22,7 +22,7 @@ export const PdfInvoice = ({
 }) => {
   const { i18n } = useI18n();
 
-  const generateAction = useActionWithNotifyError({
+  const generateAction = useFormAction({
     action: buildUsePdfInvoiceAction({ invoiceId }),
     errorMsg: i18n.invoices.toast.pdf_error,
   });

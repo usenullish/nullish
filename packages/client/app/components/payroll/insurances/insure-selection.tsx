@@ -14,7 +14,7 @@ import { InsuranceSelect } from "~/components/payroll/insurances/insurance-selec
 import type { InsuranceWithRates } from "~/context/form/update-insurances.form";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { type FormState, INIT_FORM_STATE, type UseActionStateFn } from "~/context/form/form";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 import { testId } from "~/kit/tests/test.utils";
 import { testIds } from "~/kit/tests/test-ids.constants";
@@ -38,7 +38,7 @@ export const InsureSelection = ({
   const insuranceId = useId();
   const [insuranceKey, setInsuranceKey] = useState<string | null>(null);
 
-  const updateAction = useActionWithNotifyError({
+  const updateAction = useFormAction({
     action,
     errorMsg: i18n.insurances.toast.save_error,
   });
