@@ -1,5 +1,5 @@
 import { PeriodsService } from "~/lib/services/periods.services";
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import { PeriodStatus } from "@usenullish/nullish-schema/db";
 import { type Result } from "@usenullish/nullish-common";
@@ -12,8 +12,8 @@ interface SubmitPeriodArgs {
 
 export const buildUseNewPeriodAction = ({
   organizationId,
-}: Pick<SubmitPeriodArgs, "organizationId">): UseActionStateFn => {
-  const useNewPeriodAction: UseActionStateFn = async (_prevState, formData) => {
+}: Pick<SubmitPeriodArgs, "organizationId">): FormAction => {
+  const useNewPeriodAction: FormAction = async ({ formData }) => {
     const result = await submitPeriod({ formData, organizationId });
 
     if (result.status === "error") {

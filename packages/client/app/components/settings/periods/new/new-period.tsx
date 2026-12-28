@@ -50,8 +50,8 @@ export const NewPeriod = ({
   const newPeriodAction = buildUseNewPeriodAction({ organizationId });
 
   const createAction = useFormAction({
-    action: async (prevState, formData) => {
-      const state = await newPeriodAction(prevState, formData);
+    action: async (args) => {
+      const state = await newPeriodAction(args);
 
       if (state.name === "ready") {
         notifySuccess({ msg: i18n.periods.toast.create_success });

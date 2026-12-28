@@ -36,8 +36,8 @@ export const IgnoreMovement = ({
   const ignoreMovementAction = buildUseIgnoreMovementAction({ bankMovementId });
 
   const ignoreAction = useFormAction({
-    action: async (prevState, formData) => {
-      const state = await ignoreMovementAction(prevState, formData);
+    action: async (args) => {
+      const state = await ignoreMovementAction(args);
 
       if (state.name === "ready") {
         notifySuccess({ msg: i18n.bank_movements.toast.ignore_success });

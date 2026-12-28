@@ -34,7 +34,7 @@ export const RunMigration = ({
     async (prevState, formData) => {
       startTransition(() => setError(null));
 
-      const next = await runMigrationAction(prevState, formData);
+      const next = await runMigrationAction({ prevState, formData });
 
       if (next.name === "error") {
         startTransition(() => setError(errorReason(next.err) ?? i18n.migrations.text.run_error));

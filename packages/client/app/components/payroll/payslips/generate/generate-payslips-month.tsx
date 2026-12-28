@@ -66,7 +66,10 @@ export const GeneratePayslipsMonth = ({
 
       const batchId = created.result.batch.id;
 
-      const drafted = await buildUseGeneratePayslipsAction({ batchId })(INIT_FORM_STATE, formData);
+      const drafted = await buildUseGeneratePayslipsAction({ batchId })({
+        prevState: INIT_FORM_STATE,
+        formData,
+      });
 
       if (drafted.name === "error") {
         notifyError({ msg: i18n.payslips.toast.create_error, detail: drafted.err });

@@ -36,8 +36,8 @@ export const MovementPayslipCard = ({
   });
 
   const bookAction = useFormAction({
-    action: async (prevState, formData) => {
-      const state = await reconcileAction(prevState, formData);
+    action: async (args) => {
+      const state = await reconcileAction(args);
 
       if (state.name === "ready") {
         onDone(movement.id);

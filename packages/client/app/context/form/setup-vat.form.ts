@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { submitVatSettings } from "~/context/form/new-vat-settings.form";
 import { submitVatMethods } from "~/context/form/new-vat-methods.form";
@@ -9,8 +9,8 @@ export const buildUseSetupVatAction = ({
 }: {
   organizationId: Api["Organizations"]["Client"]["Organization"]["id"];
   withSettings: boolean;
-}): UseActionStateFn => {
-  const useSetupVatAction: UseActionStateFn = async (_prevState, formData) => {
+}): FormAction => {
+  const useSetupVatAction: FormAction = async ({ formData }) => {
     if (withSettings) {
       const settings = await submitVatSettings({ formData, organizationId });
 

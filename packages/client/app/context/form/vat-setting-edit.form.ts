@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import { type Result } from "@usenullish/nullish-common";
 import * as z from "zod";
@@ -11,8 +11,8 @@ interface SubmitVatSettingEditArgs {
 
 export const buildUseVatSettingEditAction = ({
   vatSettingId,
-}: Pick<SubmitVatSettingEditArgs, "vatSettingId">): UseActionStateFn => {
-  const useVatSettingEditAction: UseActionStateFn = async (_prevState, formData) => {
+}: Pick<SubmitVatSettingEditArgs, "vatSettingId">): FormAction => {
+  const useVatSettingEditAction: FormAction = async ({ formData }) => {
     const result = await submitVatSettingEdit({
       formData,
       vatSettingId,

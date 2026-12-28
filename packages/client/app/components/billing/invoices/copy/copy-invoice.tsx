@@ -43,8 +43,8 @@ export const CopyInvoice = ({
   const copyInvoiceAction = buildUseCopyInvoiceAction({ invoiceId: invoice.id });
 
   const copyAction = useFormAction<CopiedInvoice>({
-    action: async (prevState, formData) => {
-      const state = await copyInvoiceAction(prevState, formData);
+    action: async (args) => {
+      const state = await copyInvoiceAction(args);
 
       if (state.name === "ready") {
         onOpenChange(false);

@@ -1,6 +1,6 @@
 import { ApiSchema } from "@usenullish/nullish-schema/server";
 import * as z from "zod";
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { InvoicesService } from "~/lib/services/invoices.services";
 import { InvoiceFormFieldsSchema, readInvoiceFormFields } from "~/context/form/_invoice.form";
 import type { ApiWithInvoiceIdArgs } from "~/lib/api/_invoices";
@@ -10,10 +10,8 @@ const FormInvoiceEditSchema = ApiSchema.Invoices.UpdateInvoiceRequestSchema.exte
   version: z.coerce.number(),
 });
 
-export const buildUseInvoiceEditAction = ({
-  invoiceId,
-}: ApiWithInvoiceIdArgs): UseActionStateFn => {
-  const useInvoiceEditAction: UseActionStateFn = async (_prevState, formData) => {
+export const buildUseInvoiceEditAction = ({ invoiceId }: ApiWithInvoiceIdArgs): FormAction => {
+  const useInvoiceEditAction: FormAction = async ({ formData }) => {
     const values = FormInvoiceEditSchema.parse({
       ...readInvoiceFormFields({ formData }),
       version: formData.get("version"),

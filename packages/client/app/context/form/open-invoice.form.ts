@@ -1,13 +1,13 @@
 import { InvoicesService } from "~/lib/services/invoices.services";
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { type Api } from "@usenullish/nullish-schema/server";
 
 interface SubmitInvoiceArgs {
   invoiceId: Api["Invoices"]["Client"]["Invoice"]["id"];
 }
 
-export const buildUseOpenInvoiceAction = ({ invoiceId }: SubmitInvoiceArgs): UseActionStateFn => {
-  const useOpenInvoiceAction: UseActionStateFn = async (_prevState) => {
+export const buildUseOpenInvoiceAction = ({ invoiceId }: SubmitInvoiceArgs): FormAction => {
+  const useOpenInvoiceAction: FormAction = async () => {
     const result = await InvoicesService.create().open({ invoiceId });
 
     if (result.status === "error") {

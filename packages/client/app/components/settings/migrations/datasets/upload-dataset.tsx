@@ -75,7 +75,7 @@ export const UploadDataset = ({
     async (prevState, formData) => {
       startTransition(() => setError(null));
 
-      const state = await uploadDatasetAction(prevState, formData);
+      const state = await uploadDatasetAction({ prevState, formData });
 
       if (state.name === "error") {
         startTransition(() =>

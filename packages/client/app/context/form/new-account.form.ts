@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import { type Result } from "@usenullish/nullish-common";
 import { AccountsService } from "~/lib/services/accounts.services";
@@ -11,8 +11,8 @@ interface SubmitAccountArgs {
 
 export const buildUseNewAccountAction = ({
   organizationId,
-}: Pick<SubmitAccountArgs, "organizationId">): UseActionStateFn => {
-  const useNewAccountAction: UseActionStateFn = async (_prevState, formData) => {
+}: Pick<SubmitAccountArgs, "organizationId">): FormAction => {
+  const useNewAccountAction: FormAction = async ({ formData }) => {
     const result = await submitAccount({ formData, organizationId });
 
     if (result.status === "error") {

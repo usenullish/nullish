@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import { type Result, emptyStringToNull } from "@usenullish/nullish-common";
 import { VatRatesService } from "~/lib/services/vat+rates.services";
@@ -11,8 +11,8 @@ interface SubmitVatRateArgs {
 
 export const buildUseNewVatRateAction = ({
   organizationId,
-}: Pick<SubmitVatRateArgs, "organizationId">): UseActionStateFn => {
-  const useNewVatRateAction: UseActionStateFn = async (_prevState, formData) => {
+}: Pick<SubmitVatRateArgs, "organizationId">): FormAction => {
+  const useNewVatRateAction: FormAction = async ({ formData }) => {
     const result = await submitVatRate({ formData, organizationId });
 
     if (result.status === "error") {

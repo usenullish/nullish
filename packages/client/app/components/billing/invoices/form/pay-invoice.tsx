@@ -26,8 +26,8 @@ export const PayInvoice = ({
   const payAction = buildUsePayInvoiceAction({ invoiceId });
 
   const payWithToastAction = useFormAction({
-    action: async (prevState, formData) => {
-      const state = await payAction(prevState, formData);
+    action: async (args) => {
+      const state = await payAction(args);
 
       if (state.name === "ready") {
         notifySuccess({ msg: i18n.invoices.toast.pay_success });

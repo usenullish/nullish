@@ -22,8 +22,8 @@ export const PeriodEdit = ({
   const editAction = buildUsePeriodEditAction({ periodId: period.id });
 
   const editWithToastAction = useFormAction({
-    action: async (prevState, formData) => {
-      const state = await editAction(prevState, formData);
+    action: async (args) => {
+      const state = await editAction(args);
 
       if (state.name === "ready") {
         notifySuccess({ msg: i18n.periods.toast.update_success });

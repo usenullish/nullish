@@ -25,8 +25,8 @@ export const ClientEdit = ({
   const editAction = buildUseClientEditAction({ id: client.id });
 
   const editWithToastAction = useFormAction({
-    action: async (prevState, formData, context) => {
-      const state = await editAction(prevState, formData, context);
+    action: async (args) => {
+      const state = await editAction(args);
 
       if (state.name === "ready") {
         await revalidate();

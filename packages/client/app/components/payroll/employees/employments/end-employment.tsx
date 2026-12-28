@@ -29,8 +29,8 @@ export const EndEmployment = ({
   const endAction = buildUseEndEmploymentAction({ id: employment.id });
 
   const endWithToastAction = useFormAction({
-    action: async (prevState, formData) => {
-      const state = await endAction(prevState, formData);
+    action: async (args) => {
+      const state = await endAction(args);
 
       if (state.name === "ready") {
         notifySuccess({ msg: i18n.employments.toast.end_success });

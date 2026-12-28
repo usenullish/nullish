@@ -71,7 +71,7 @@ export const UploadBundle = ({
     async (prevState, formData) => {
       startTransition(() => setError(null));
 
-      const state = await uploadBundleAction(prevState, formData);
+      const state = await uploadBundleAction({ prevState, formData });
 
       if (state.name === "error") {
         startTransition(() =>

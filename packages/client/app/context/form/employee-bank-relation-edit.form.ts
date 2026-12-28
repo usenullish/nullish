@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import * as z from "zod";
 import { EmployeeBankRelationsService } from "~/lib/services/employees+bank-relations.services";
@@ -15,7 +15,7 @@ const update = async ({
   values,
 }: ApiEmployeeBankRelationsGetByIdArgs & {
   values: Api["EmployeeBankRelations"]["Client"]["UpdateEmployeeBankRelationBody"];
-}): ReturnType<UseActionStateFn> => {
+}): ReturnType<FormAction> => {
   const result = await EmployeeBankRelationsService.create().update({ id, values });
 
   if (result.status === "error") {
@@ -27,8 +27,8 @@ const update = async ({
 
 export const buildUseEmployeeBankRelationEditAction = ({
   id,
-}: ApiEmployeeBankRelationsGetByIdArgs): UseActionStateFn => {
-  const useEmployeeBankRelationEditAction: UseActionStateFn = async (_prevState, formData) =>
+}: ApiEmployeeBankRelationsGetByIdArgs): FormAction => {
+  const useEmployeeBankRelationEditAction: FormAction = async ({ formData }) =>
     await update({
       id,
       values: FormEmployeeBankRelationEditSchema.parse({
@@ -44,11 +44,8 @@ export const buildUseDisableEmployeeBankRelationAction = ({
   id,
   version,
 }: ApiEmployeeBankRelationsGetByIdArgs &
-  Pick<
-    Api["EmployeeBankRelations"]["Client"]["EmployeeBankRelation"],
-    "version"
-  >): UseActionStateFn => {
-  const useDisableEmployeeBankRelationAction: UseActionStateFn = async () =>
+  Pick<Api["EmployeeBankRelations"]["Client"]["EmployeeBankRelation"], "version">): FormAction => {
+  const useDisableEmployeeBankRelationAction: FormAction = async () =>
     await update({ id, values: { version, disabledAt: new Date() } });
 
   return useDisableEmployeeBankRelationAction;

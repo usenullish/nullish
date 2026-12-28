@@ -1,6 +1,6 @@
 import * as z from "zod";
 import { emptyStringToNull, type Result, withoutSpaces } from "@usenullish/nullish-common";
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import { EmployeesService } from "~/lib/services/employees.services";
 import {
@@ -18,8 +18,8 @@ type CreatedEmployee = Api["Employees"]["Client"]["CreateEmployeeResponse"];
 
 export const buildUseNewEmployeeAction = ({
   organizationId,
-}: Pick<SubmitEmployeeArgs, "organizationId">): UseActionStateFn<CreatedEmployee> => {
-  const useNewEmployeeAction: UseActionStateFn<CreatedEmployee> = async (_prevState, formData) => {
+}: Pick<SubmitEmployeeArgs, "organizationId">): FormAction<CreatedEmployee> => {
+  const useNewEmployeeAction: FormAction<CreatedEmployee> = async ({ formData }) => {
     const result = await submitEmployee({ formData, organizationId });
 
     if (result.status === "error") {

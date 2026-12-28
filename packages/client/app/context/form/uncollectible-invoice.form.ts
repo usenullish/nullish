@@ -1,5 +1,5 @@
 import { InvoicesService } from "~/lib/services/invoices.services";
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { type Api } from "@usenullish/nullish-schema/server";
 
 interface SubmitInvoiceArgs {
@@ -8,8 +8,8 @@ interface SubmitInvoiceArgs {
 
 export const buildUseUncollectibleInvoiceAction = ({
   invoiceId,
-}: SubmitInvoiceArgs): UseActionStateFn => {
-  const useUncollectibleInvoiceAction: UseActionStateFn = async (_prevState) => {
+}: SubmitInvoiceArgs): FormAction => {
+  const useUncollectibleInvoiceAction: FormAction = async () => {
     const result = await InvoicesService.create().writeOff({
       invoiceId,
       args: { validOn: null },

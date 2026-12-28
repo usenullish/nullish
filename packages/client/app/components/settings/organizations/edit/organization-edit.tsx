@@ -28,8 +28,8 @@ export const OrganizationEdit = ({
   });
 
   const editAction = useFormAction({
-    action: async (prevState, formData) => {
-      const state = await organizationEditAction(prevState, formData);
+    action: async (args) => {
+      const state = await organizationEditAction(args);
 
       if (state.name === "ready") {
         await revalidate();
