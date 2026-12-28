@@ -11,6 +11,7 @@ import type { ListenerArgs } from "./listeners/_listener";
 import { OrganizationStreamer } from "./listeners/organizations/streamer";
 import { OrganizationListener } from "./listeners/organizations/listener";
 
+// TODO: move and rename EngineError
 class OrganizationNotFoundError extends EngineError {}
 
 export class OrganizationsEvents
