@@ -52,6 +52,7 @@ export function defineGetStreamRoute<RequestParamsSchema extends z.ZodObject<z.Z
   });
 }
 
+// TODO: rename to definePostStreamRoute
 export function defineStreamRoute<RequestBodySchema extends z.ZodType>({
   spec: { tag },
   path,
