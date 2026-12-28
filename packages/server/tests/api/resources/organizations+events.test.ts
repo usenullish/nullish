@@ -5,6 +5,7 @@ import { DbInstance } from "@usenullish/nullish-db";
 import { envDbUrl } from "@usenullish/nullish-env";
 import { NotificationChannel } from "@usenullish/nullish-schema/db";
 import type { TriggerJobs } from "@usenullish/nullish-schema/jobs";
+import { ErrorCode } from "@usenullish/nullish-schema/server";
 import type { Storage } from "@usenullish/nullish-storage";
 import type { ApiEnv } from "../../../src/api/types/api";
 import type { App } from "../../../src/api/types/app";
@@ -109,6 +110,27 @@ describe("organization events", () => {
 
     expect(response.status).toBe(400);
     expect(join).not.toHaveBeenCalled();
+  });
+
+  test("refuses to stream when no usage is reserved", async () => {
+    const useCustomMiddleware = spyOn(
+      OrganizationsEventsHandlers.prototype,
+      "useCustomMiddleware",
+    ).mockImplementation(() => {});
+
+    try {
+      const response = await open({ user: context.owner });
+
+      expect(response.status).toBe(500);
+      expect(await response.json()).toEqual({
+        error: "Internal server error",
+        code: ErrorCode.UNEXPECTED,
+      });
+      expect(join).not.toHaveBeenCalled();
+      expect(consoleError).toHaveBeenCalledTimes(1);
+    } finally {
+      useCustomMiddleware.mockRestore();
+    }
   });
 
   test("never lets a user join an organization they are not a member of", async () => {

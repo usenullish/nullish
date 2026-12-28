@@ -6,7 +6,7 @@ import { errorResponse } from "../_errors";
 
 const limiter = EventsLimiter.create();
 
-export const eventsLimitMiddleware = createMiddleware<ApiEnv>(async (context, next) => {
+export const eventsUsageLimitMiddleware = createMiddleware<ApiEnv>(async (context, next) => {
   const {
     var: { caller },
   } = context;
@@ -33,7 +33,7 @@ export const eventsLimitMiddleware = createMiddleware<ApiEnv>(async (context, ne
     });
   }
 
-  context.set("limits", { events: reserved.reservation });
+  context.set("usage", { events: reserved.reservation });
 
   await next();
 

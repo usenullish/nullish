@@ -51,7 +51,7 @@ export type ApiEnv = {
     auth: AuthSession;
     caller: Nullish<ApiCaller>;
     llm: { meter: LlmMeter };
-    // TODO: refactor meter to include it as limits?
-    limits: { events: EventsReservation };
+    // TODO: move the meter to usage.llm
+    usage: Option<{ events: Nullable<EventsReservation> }>;
   };
 };

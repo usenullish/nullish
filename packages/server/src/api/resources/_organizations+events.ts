@@ -1,9 +1,9 @@
-import { encodeWithCodecs, isInvalidUuid } from "@usenullish/nullish-common";
+import { encodeWithCodecs, isInvalidUuid, isNullish } from "@usenullish/nullish-common";
 import { type Api, ApiSchema, CommonSchema, ErrorCode } from "@usenullish/nullish-schema/server";
 import { getBunServer } from "hono/bun";
 import { streamSSE } from "hono/streaming";
 import { errorResponse, toApiError } from "../_errors";
-import { eventsLimitMiddleware } from "../middlewares/events-limit";
+import { eventsUsageLimitMiddleware } from "../middlewares/events-usage";
 import type { OpenAPIHandlerContext } from "../types/openapi";
 import { Resource, type ResourceArgs, ResourceProvider } from "./_factories/resource";
 import { defineGetStreamRoute } from "./_factories/stream-route-config";
@@ -40,7 +40,7 @@ export class OrganizationsEventsHandlers extends Resource {
   }
 
   override useCustomMiddleware() {
-    this.app.use(this._toHonoPath(eventsRoute.path), eventsLimitMiddleware);
+    this.app.use(this._toHonoPath(eventsRoute.path), eventsUsageLimitMiddleware);
   }
 
   override register(): void {
@@ -54,7 +54,7 @@ export class OrganizationsEventsHandlers extends Resource {
         workers: {
           events: { organizations: organizationEvents },
         },
-        limits,
+        usage,
         caller,
       },
     } = context;
@@ -69,7 +69,18 @@ export class OrganizationsEventsHandlers extends Resource {
       });
     }
 
+    if (isNullish(usage?.events)) {
+      console.error("Cannot stream the events: no usage reserved");
+      return errorResponse({
+        context,
+        error: "Internal server error",
+        code: ErrorCode.UNEXPECTED,
+        status: 500,
+      });
+    }
+
     const { userId } = caller;
+    const { events: reservation } = usage;
 
     const organizationId = req.param("parentId");
 
@@ -164,7 +175,7 @@ export class OrganizationsEventsHandlers extends Resource {
         clearTimeout(maxDuration);
 
         // Release only once the stream has ended. On error, the limiter middleware releases it.
-        limits.events.release();
+        reservation.release();
       }
     });
   };
