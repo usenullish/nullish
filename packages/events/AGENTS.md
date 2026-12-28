@@ -35,6 +35,7 @@ The Postgres channels, the payloads, the event types and the interfaces the API 
 
 - **No data.** An event only tells what changed, never the data itself. The page loads it again through the API, where row-level security applies.
 - **Access.** Row-level security protects the rows of a table, and a notification is not one: whoever listens to the channel receives them all. The server listens once for all the users, so `_assertJoin` checks, when a page joins, that the user can read what the channel stands for, e.g. the organization. The policies in the database decide.
+- **Checked once, on purpose.** The access is checked when a page joins, not for each event: that would cost a query per open page for each change. At worst, a member removed from an organization while their page is open still receives events, until the stream ends. They hold no data, and the page cannot load the data again: row-level security refuses it.
 - **No filter.** Every stream of a channel gets every event, the one which made the change included. The client decides what to do with it.
 
 ## Stream id
