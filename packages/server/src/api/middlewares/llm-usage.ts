@@ -38,9 +38,9 @@ export const llmUsageLimitMiddleware = createMiddleware<ApiEnv>(async (context, 
     });
   }
 
-  const { result: meter } = opened;
+  const { result: llmMeter } = opened;
 
-  context.set("llm", { meter });
+  context.set("usage", { llmMeter, events: null });
 
   await next();
 
@@ -48,7 +48,7 @@ export const llmUsageLimitMiddleware = createMiddleware<ApiEnv>(async (context, 
   if (!context.res.ok) {
     // TODO: duplicate closeMeter in _chat
     const closeMeter = async () => {
-      const result = await meter.close();
+      const result = await llmMeter.close();
 
       // TODO: better logging?
       if (result.status === "error") {

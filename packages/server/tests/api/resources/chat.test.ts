@@ -108,7 +108,7 @@ describe("chat", () => {
               },
             } as ApiEnv["Variables"]["caller"]),
       );
-      context.set("llm", { meter: opened.result });
+      context.set("usage", { llmMeter: opened.result, events: null });
       await next();
     });
 
