@@ -60,4 +60,4 @@ To add a table:
 
 ## Tests
 
-The tests of the streamers (`tests/events/`) need no database. Those of the listeners (`tests/listeners/`) send real notifications through the test database.
+The tests follow the structure of `src`. Those of the streamers and of the limiter need no database. The others send real notifications through the test database.
