@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import { BankRelationsService } from "~/lib/services/bank-relations.services";
 import type { ApiBankRelationsWritableArgs } from "~/lib/api/_bank-relations";
@@ -10,11 +10,8 @@ export type PreviewedStatements = {
 
 export const buildUsePreviewStatementsAction = ({
   bankRelationId,
-}: ApiBankRelationsWritableArgs): UseActionStateFn<PreviewedStatements> => {
-  const usePreviewStatementsAction: UseActionStateFn<PreviewedStatements> = async (
-    _prevState,
-    formData,
-  ) => {
+}: ApiBankRelationsWritableArgs): FormAction<PreviewedStatements> => {
+  const usePreviewStatementsAction: FormAction<PreviewedStatements> = async ({ formData }) => {
     const { file } = ApiSchema.BankRelationsStatementsPreview.PreviewStatementsRequestSchema.parse({
       file: formData.get("file"),
     });

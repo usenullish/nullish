@@ -2,7 +2,7 @@ import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import { isNullish, type Result } from "@usenullish/nullish-common";
 import * as z from "zod";
 import { JournalService } from "~/lib/services/journal.services";
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import {
   readJournalPostingFormFields,
   readJournalPostingsFormRows,
@@ -18,11 +18,8 @@ type CreatedJournal = Api["Journal"]["Client"]["CreateJournalEntryResponse"];
 
 export const buildUseNewJournalAction = ({
   organizationId,
-}: Pick<SubmitJournalArgs, "organizationId">): UseActionStateFn<CreatedJournal> => {
-  const useNewOrganizationAction: UseActionStateFn<CreatedJournal> = async (
-    _prevState,
-    formData,
-  ) => {
+}: Pick<SubmitJournalArgs, "organizationId">): FormAction<CreatedJournal> => {
+  const useNewOrganizationAction: FormAction<CreatedJournal> = async ({ formData }) => {
     const result = await submitJournal({ formData, organizationId });
 
     if (result.status === "error") {

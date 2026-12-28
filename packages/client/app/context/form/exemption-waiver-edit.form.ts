@@ -1,5 +1,5 @@
 import * as z from "zod";
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { ApiSchema } from "@usenullish/nullish-schema/server";
 import { ExemptionWaiversService } from "~/lib/services/employments+exemption-waivers.services";
 import type { ApiExemptionWaiversGetByIdArgs } from "~/lib/api/_employees";
@@ -16,8 +16,8 @@ const FormExemptionWaiverEditSchema =
 
 export const buildUseExemptionWaiverEditAction = ({
   id,
-}: ApiExemptionWaiversGetByIdArgs): UseActionStateFn => {
-  const useExemptionWaiverEditAction: UseActionStateFn = async (_prevState, formData) => {
+}: ApiExemptionWaiversGetByIdArgs): FormAction => {
+  const useExemptionWaiverEditAction: FormAction = async ({ formData }) => {
     const values = FormExemptionWaiverEditSchema.parse({
       ...readExemptionWaiverYearsFormFields({ formData }),
       version: formData.get("version"),

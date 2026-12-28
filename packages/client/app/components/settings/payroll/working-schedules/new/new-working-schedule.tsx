@@ -19,8 +19,8 @@ export const NewWorkingSchedule = ({
   const newAction = buildUseNewWorkingScheduleAction({ organizationId });
 
   const createAction = useFormAction({
-    action: async (prevState, formData) => {
-      const state = await newAction(prevState, formData);
+    action: async (args) => {
+      const state = await newAction(args);
 
       if (state.name === "ready") {
         await navigateBack({

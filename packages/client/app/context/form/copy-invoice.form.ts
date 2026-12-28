@@ -1,6 +1,6 @@
 import { toLocalDateString } from "@usenullish/nullish-common";
 import { InvoicesService } from "~/lib/services/invoices.services";
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import * as z from "zod";
 import type { ApiWithInvoiceIdArgs } from "~/lib/api/_invoices";
@@ -13,8 +13,8 @@ const FormCopyInvoiceSchema = ApiSchema.InvoicesCopy.CopyInvoiceRequestSchema.ex
 
 export const buildUseCopyInvoiceAction = ({
   invoiceId,
-}: ApiWithInvoiceIdArgs): UseActionStateFn<CopiedInvoice> => {
-  const useCopyInvoiceAction: UseActionStateFn<CopiedInvoice> = async (_prevState, formData) => {
+}: ApiWithInvoiceIdArgs): FormAction<CopiedInvoice> => {
+  const useCopyInvoiceAction: FormAction<CopiedInvoice> = async ({ formData }) => {
     const args = FormCopyInvoiceSchema.parse({
       clientId: formData.get("clientId"),
       issueOn: toLocalDateString(new Date()),

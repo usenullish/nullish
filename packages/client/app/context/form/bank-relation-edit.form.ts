@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import type { Result } from "@usenullish/nullish-common";
 import { BankRelationsService } from "~/lib/services/bank-relations.services";
@@ -12,8 +12,8 @@ interface SubmitBankRelationEditArgs {
 
 export const buildUseBankRelationEditAction = ({
   bankRelationId,
-}: Pick<SubmitBankRelationEditArgs, "bankRelationId">): UseActionStateFn => {
-  const useBankRelationEditAction: UseActionStateFn = async (_prevState, formData) => {
+}: Pick<SubmitBankRelationEditArgs, "bankRelationId">): FormAction => {
+  const useBankRelationEditAction: FormAction = async ({ formData }) => {
     const result = await submitBankRelationEdit({
       formData,
       bankRelationId,

@@ -25,8 +25,8 @@ export const AccountsSystemEdit = ({
   });
 
   const editAction = useFormAction({
-    action: async (prevState, formData) => {
-      const state = await systemAccountEditAction(prevState, formData);
+    action: async (args) => {
+      const state = await systemAccountEditAction(args);
 
       if (state.name === "ready") {
         notifySuccess({ msg: i18n.system_accounts.toast.update_success });

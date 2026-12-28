@@ -1,5 +1,5 @@
 import { InvoicesService } from "~/lib/services/invoices.services";
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import type { Result } from "@usenullish/nullish-common";
 import { InvoiceFormFieldsSchema, readInvoiceFormFields } from "~/context/form/_invoice.form";
@@ -13,8 +13,8 @@ type CreatedInvoice = Api["Invoices"]["Client"]["CreateInvoiceResponse"];
 
 export const buildUseNewInvoiceAction = ({
   organizationId,
-}: Pick<SubmitInvoiceArgs, "organizationId">): UseActionStateFn<CreatedInvoice> => {
-  const useNewInvoiceAction: UseActionStateFn<CreatedInvoice> = async (_prevState, formData) => {
+}: Pick<SubmitInvoiceArgs, "organizationId">): FormAction<CreatedInvoice> => {
+  const useNewInvoiceAction: FormAction<CreatedInvoice> = async ({ formData }) => {
     const result = await submitInvoice({ formData, organizationId });
 
     if (result.status === "error") {

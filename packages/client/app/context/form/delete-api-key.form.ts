@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { UserApiKeysService } from "~/lib/services/user+api-keys.services";
 
@@ -6,8 +6,8 @@ export const buildUseDeleteApiKeyAction = ({
   apiKeyId,
 }: {
   apiKeyId: Api["UserApiKeys"]["Client"]["ApiKey"]["id"];
-}): UseActionStateFn => {
-  const useDeleteApiKeyAction: UseActionStateFn = async () => {
+}): FormAction => {
+  const useDeleteApiKeyAction: FormAction = async () => {
     const result = await UserApiKeysService.create().delete({ apiKeyId });
 
     if (result.status === "error") {

@@ -17,8 +17,8 @@ export const NewApiKey = () => {
   const newApiKeyAction = buildUseNewApiKeyAction();
 
   const createAction = useFormAction<CreatedApiKey>({
-    action: async (prevState, formData) => {
-      const state = await newApiKeyAction(prevState, formData);
+    action: async (args) => {
+      const state = await newApiKeyAction(args);
 
       if (state.name === "ready") {
         notifySuccess({ msg: i18n.api_keys.toast.create_success });

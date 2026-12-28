@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { type Option, tryCatch } from "@usenullish/nullish-common";
 import { useNotify } from "~/kit/notifications/notify.hook";
-import type { FormState, UseActionStateFn } from "~/context/form/form";
+import type { FormAction, FormState, UseActionStateFn } from "~/context/form/form";
 import { useOptionalOrganizationStream } from "~/context/contexts/organization-stream.context";
 
 export const useFormAction = <T = undefined>({
   action,
   errorMsg,
 }: {
-  action: UseActionStateFn<T>;
+  action: FormAction<T>;
   errorMsg: string;
 }): UseActionStateFn<T> => {
   const { notifyError } = useNotify();
@@ -16,7 +16,7 @@ export const useFormAction = <T = undefined>({
 
   return async (prevState, formData) => {
     const result = await tryCatch(async () => {
-      return await action(prevState, formData, { streamId: stream?.streamId });
+      return await action({ prevState, formData, context: { streamId: stream?.streamId } });
     });
 
     const state: FormState<T> =

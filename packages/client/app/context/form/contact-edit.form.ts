@@ -1,5 +1,5 @@
 import { withoutSpaces } from "@usenullish/nullish-common";
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { ApiSchema } from "@usenullish/nullish-schema/server";
 import * as z from "zod";
 import { ContactsService } from "~/lib/services/clients+contacts.services";
@@ -11,8 +11,8 @@ const FormContactEditSchema = ApiSchema.Contacts.UpdateContactRequestSchema.exte
   phone: withoutSpaces(ApiSchema.Contacts.UpdateContactRequestSchema.shape.phone),
 });
 
-export const buildUseContactEditAction = ({ id }: ApiContactsGetByIdArgs): UseActionStateFn => {
-  const useContactEditAction: UseActionStateFn = async (_prevState, formData) => {
+export const buildUseContactEditAction = ({ id }: ApiContactsGetByIdArgs): FormAction => {
+  const useContactEditAction: FormAction = async ({ formData }) => {
     const values = FormContactEditSchema.parse({
       lastName: formData.get("lastName"),
       firstName: readTextFormField({ formData, key: "firstName" }),

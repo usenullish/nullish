@@ -34,8 +34,8 @@ export const ChooseStatementsFile = ({
   });
 
   const previewAction = useFormAction<PreviewedStatements>({
-    action: async (prevState, formData) => {
-      const state = await previewStatementsAction(prevState, formData);
+    action: async (args) => {
+      const state = await previewStatementsAction(args);
 
       if (state.name === "ready") {
         onPreviewed(state.result);

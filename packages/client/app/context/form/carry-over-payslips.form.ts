@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import type { Result } from "@usenullish/nullish-common";
 import { BatchesService } from "~/lib/services/batches.services";
@@ -10,8 +10,8 @@ interface SubmitPayslipsArgs {
 
 export const buildUseCarryOverPayslipsAction = ({
   batchId,
-}: Pick<SubmitPayslipsArgs, "batchId">): UseActionStateFn => {
-  const useCarryOverPayslipsAction: UseActionStateFn = async (_prevState, formData) => {
+}: Pick<SubmitPayslipsArgs, "batchId">): FormAction => {
+  const useCarryOverPayslipsAction: FormAction = async ({ formData }) => {
     const result = await submitCarryOverPayslips({ formData, batchId });
 
     if (result.status === "error") {

@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import { emptyStringToNull, type Result } from "@usenullish/nullish-common";
 import * as z from "zod";
@@ -13,11 +13,8 @@ interface SubmitPayslipsArgs {
 
 export const buildUsePayPayslipsAction = ({
   batchId,
-}: Pick<SubmitPayslipsArgs, "batchId">): UseActionStateFn<PayPayslipsResponse> => {
-  const usePayPayslipsAction: UseActionStateFn<PayPayslipsResponse> = async (
-    _prevState,
-    formData,
-  ) => {
+}: Pick<SubmitPayslipsArgs, "batchId">): FormAction<PayPayslipsResponse> => {
+  const usePayPayslipsAction: FormAction<PayPayslipsResponse> = async ({ formData }) => {
     const result = await submitPayPayslips({ formData, batchId });
 
     if (result.status === "error") {

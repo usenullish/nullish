@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { ApiSchema } from "@usenullish/nullish-schema/server";
 import { ExemptionWaiversService } from "~/lib/services/employments+exemption-waivers.services";
 import type { ApiWithEmploymentIdArgs } from "~/lib/api/_employees";
@@ -14,8 +14,8 @@ const FormCreateExemptionWaiverSchema =
 
 export const buildUseNewExemptionWaiverAction = ({
   employmentId,
-}: ApiWithEmploymentIdArgs): UseActionStateFn => {
-  const useNewExemptionWaiverAction: UseActionStateFn = async (_prevState, formData) => {
+}: ApiWithEmploymentIdArgs): FormAction => {
+  const useNewExemptionWaiverAction: FormAction = async ({ formData }) => {
     const values = FormCreateExemptionWaiverSchema.parse({
       type: formData.get("type"),
       ...readExemptionWaiverYearsFormFields({ formData }),

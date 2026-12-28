@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import { MigrationDatasetType } from "@usenullish/nullish-schema/db";
 import { isNullish, tryCatch } from "@usenullish/nullish-common";
@@ -15,11 +15,8 @@ export const buildUseUploadDatasetAction = ({
   migrationId,
   datasetId,
 }: ApiMigrationsWritableArgs &
-  Partial<ApiMigrationDatasetsWritableArgs>): UseActionStateFn<UploadDatasetResponse> => {
-  const useUploadDatasetAction: UseActionStateFn<UploadDatasetResponse> = async (
-    _prevState,
-    formData,
-  ) => {
+  Partial<ApiMigrationDatasetsWritableArgs>): FormAction<UploadDatasetResponse> => {
+  const useUploadDatasetAction: FormAction<UploadDatasetResponse> = async ({ formData }) => {
     const parsed = await tryCatch(async () => parseDataset({ formData }));
 
     if (parsed.status === "error") {
@@ -44,11 +41,8 @@ export const buildUseUploadDatasetAction = ({
 
 export const buildUseUploadBundleAction = ({
   migrationId,
-}: ApiMigrationsWritableArgs): UseActionStateFn<UploadBundleResponse> => {
-  const useUploadBundleAction: UseActionStateFn<UploadBundleResponse> = async (
-    _prevState,
-    formData,
-  ) => {
+}: ApiMigrationsWritableArgs): FormAction<UploadBundleResponse> => {
+  const useUploadBundleAction: FormAction<UploadBundleResponse> = async ({ formData }) => {
     const parsed = await tryCatch(async () => parseBundle({ formData }));
 
     if (parsed.status === "error") {
@@ -71,11 +65,8 @@ export const buildUseUploadBundleAction = ({
 
 export const buildUseReplaceBundleAction = ({
   migrationId,
-}: ApiMigrationsWritableArgs): UseActionStateFn<UploadBundleResponse> => {
-  const useReplaceBundleAction: UseActionStateFn<UploadBundleResponse> = async (
-    _prevState,
-    formData,
-  ) => {
+}: ApiMigrationsWritableArgs): FormAction<UploadBundleResponse> => {
+  const useReplaceBundleAction: FormAction<UploadBundleResponse> = async ({ formData }) => {
     const parsed = await tryCatch(async () =>
       ApiSchema.MigrationsDatasets.ReplaceBundleRequestSchema.parse({
         file: formData.get("file"),

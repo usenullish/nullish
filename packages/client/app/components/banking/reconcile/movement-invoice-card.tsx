@@ -45,8 +45,8 @@ export const MovementInvoiceCard = ({
   });
 
   const bookAction = useFormAction({
-    action: async (prevState, formData) => {
-      const state = await reconcileAction(prevState, formData);
+    action: async (args) => {
+      const state = await reconcileAction(args);
 
       if (state.name === "ready") {
         notifySuccess({ msg: i18n.bank_movements.toast.book_success });

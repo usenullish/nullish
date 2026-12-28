@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import { tryCatch } from "@usenullish/nullish-common";
 import { MigrationsService } from "~/lib/services/migrations.services";
@@ -9,11 +9,8 @@ export const buildUseNewMigrationAction = ({
   organizationId,
 }: {
   organizationId: Api["Organizations"]["Client"]["Organization"]["id"];
-}): UseActionStateFn<CreateMigrationResponse> => {
-  const useNewMigrationAction: UseActionStateFn<CreateMigrationResponse> = async (
-    _prevState,
-    formData,
-  ) => {
+}): FormAction<CreateMigrationResponse> => {
+  const useNewMigrationAction: FormAction<CreateMigrationResponse> = async ({ formData }) => {
     const parsed = await tryCatch(async () =>
       ApiSchema.Migrations.CreateMigrationRequestSchema.parse({
         provider: formData.get("provider"),

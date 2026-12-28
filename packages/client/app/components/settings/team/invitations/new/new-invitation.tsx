@@ -21,8 +21,8 @@ export const NewInvitation = ({
   const newInvitationAction = buildUseNewInvitationAction({ organizationId });
 
   const createAction = useFormAction<CreatedInvitation>({
-    action: async (prevState, formData) => {
-      const state = await newInvitationAction(prevState, formData);
+    action: async (args) => {
+      const state = await newInvitationAction(args);
 
       if (state.name === "ready") {
         notifySuccess({ msg: i18n.invitations.toast.create_success });

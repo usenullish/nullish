@@ -25,8 +25,8 @@ export const NewVatRates = ({
   const createAction = buildUseNewVatRateAction({ organizationId });
 
   const createWithToastAction = useFormAction({
-    action: async (prevState, formData) => {
-      const state = await createAction(prevState, formData);
+    action: async (args) => {
+      const state = await createAction(args);
 
       if (state.name === "ready") {
         notifySuccess({ msg: i18n.vat.toast.rate_create_success });

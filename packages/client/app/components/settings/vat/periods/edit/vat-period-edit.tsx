@@ -24,8 +24,8 @@ export const VatPeriodEdit = ({
   });
 
   const editWithToastAction = useFormAction({
-    action: async (prevState, formData) => {
-      const state = await editAction(prevState, formData);
+    action: async (args) => {
+      const state = await editAction(args);
 
       if (state.name === "ready") {
         notifySuccess({ msg: i18n.vat.toast.period_update_success });

@@ -66,8 +66,8 @@ export const BillingSettingsEdit = ({
   });
 
   const editAction = useFormAction({
-    action: async (prevState, formData) => {
-      const state = await billingSettingsEditAction(prevState, formData);
+    action: async (args) => {
+      const state = await billingSettingsEditAction(args);
 
       if (state.name === "ready") {
         await revalidate();

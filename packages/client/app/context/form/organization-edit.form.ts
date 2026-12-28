@@ -1,5 +1,5 @@
 import { withHttps, withoutSpaces } from "@usenullish/nullish-common";
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import * as z from "zod";
 import { OrganizationsService } from "~/lib/services/organizations.services";
@@ -15,8 +15,8 @@ export const buildUseOrganizationEditAction = ({
   organizationId,
 }: {
   organizationId: Api["Organizations"]["Client"]["Organization"]["id"];
-}): UseActionStateFn => {
-  const useOrganizationEditAction: UseActionStateFn = async (_prevState, formData) => {
+}): FormAction => {
+  const useOrganizationEditAction: FormAction = async ({ formData }) => {
     const values = FormOrganizationEditSchema.parse({
       ...readOrganizationFormFields({ formData }),
       version: formData.get("version"),

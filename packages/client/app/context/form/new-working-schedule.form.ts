@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import type { Result } from "@usenullish/nullish-common";
 import { WorkingSchedulesService } from "~/lib/services/working-schedules.services";
@@ -14,8 +14,8 @@ interface SubmitWorkingScheduleArgs {
 
 export const buildUseNewWorkingScheduleAction = ({
   organizationId,
-}: Pick<SubmitWorkingScheduleArgs, "organizationId">): UseActionStateFn => {
-  const useNewWorkingScheduleAction: UseActionStateFn = async (_prevState, formData) => {
+}: Pick<SubmitWorkingScheduleArgs, "organizationId">): FormAction => {
+  const useNewWorkingScheduleAction: FormAction = async ({ formData }) => {
     const result = await submitWorkingSchedule({ formData, organizationId });
 
     if (result.status === "error") {

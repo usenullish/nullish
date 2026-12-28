@@ -54,7 +54,7 @@ export const ReplaceBundle = ({
     async (prevState, formData) => {
       startTransition(() => setError(null));
 
-      const state = await replaceBundleAction(prevState, formData);
+      const state = await replaceBundleAction({ prevState, formData });
 
       if (state.name === "error") {
         startTransition(() =>

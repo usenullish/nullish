@@ -1,5 +1,5 @@
 import { assertNonNullish, type Result } from "@usenullish/nullish-common";
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import { TemplateContentsService } from "~/lib/services/document-templates+contents.services";
 import type { ApiDocumentTemplatesWritableArgs } from "~/lib/api/_document-templates";
@@ -11,8 +11,8 @@ interface SubmitTemplateContentArgs {
 
 export const buildUseNewTemplateContentAction = ({
   templateId,
-}: Pick<SubmitTemplateContentArgs, "templateId">): UseActionStateFn => {
-  const useNewTemplateContentAction: UseActionStateFn = async (_prevState, formData) => {
+}: Pick<SubmitTemplateContentArgs, "templateId">): FormAction => {
+  const useNewTemplateContentAction: FormAction = async ({ formData }) => {
     const result = await submitTemplateContent({ formData, templateId });
 
     if (result.status === "error") {

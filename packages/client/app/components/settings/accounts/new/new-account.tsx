@@ -23,8 +23,8 @@ export const NewAccount = ({
   });
 
   const createAction = useFormAction({
-    action: async (prevState, formData) => {
-      const state = await newAccountAction(prevState, formData);
+    action: async (args) => {
+      const state = await newAccountAction(args);
 
       if (state.name === "ready") {
         await revalidate();

@@ -1,6 +1,6 @@
 import * as z from "zod";
 import { emptyStringToNull, withoutSpaces } from "@usenullish/nullish-common";
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { ApiSchema } from "@usenullish/nullish-schema/server";
 import { EmployeesService } from "~/lib/services/employees.services";
 import { readEmployeeFormFields } from "~/context/form/new-employee.form";
@@ -15,8 +15,8 @@ const FormEmployeeEditSchema = ApiSchema.Employees.UpdateEmployeeRequestSchema.e
   phone: withoutSpaces(shape.phone),
 });
 
-export const buildUseEmployeeEditAction = ({ id }: ApiEmployeesGetByIdArgs): UseActionStateFn => {
-  const useEmployeeEditAction: UseActionStateFn = async (_prevState, formData) => {
+export const buildUseEmployeeEditAction = ({ id }: ApiEmployeesGetByIdArgs): FormAction => {
+  const useEmployeeEditAction: FormAction = async ({ formData }) => {
     const values = FormEmployeeEditSchema.parse({
       ...readEmployeeFormFields({ formData }),
       version: formData.get("version"),

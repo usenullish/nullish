@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import type { Result } from "@usenullish/nullish-common";
 import { InvitationsService } from "~/lib/services/invitations.services";
@@ -12,11 +12,8 @@ interface SubmitInvitationArgs {
 
 export const buildUseNewInvitationAction = ({
   organizationId,
-}: Pick<SubmitInvitationArgs, "organizationId">): UseActionStateFn<CreatedInvitation> => {
-  const useNewInvitationAction: UseActionStateFn<CreatedInvitation> = async (
-    _prevState,
-    formData,
-  ) => {
+}: Pick<SubmitInvitationArgs, "organizationId">): FormAction<CreatedInvitation> => {
+  const useNewInvitationAction: FormAction<CreatedInvitation> = async ({ formData }) => {
     const result = await submitInvitation({ formData, organizationId });
 
     if (result.status === "error") {

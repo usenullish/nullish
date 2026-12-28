@@ -1,5 +1,5 @@
 import type { Api } from "@usenullish/nullish-schema/server";
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { SalaryCertificatesService } from "~/lib/services/salary-certificates.services";
 import type { ApiOrganizationsWritableArgs } from "~/lib/api/_organizations";
 
@@ -11,8 +11,8 @@ export const buildUseIssueSalaryCertificatesAction = ({
   year,
   employeeIds,
 }: ApiOrganizationsWritableArgs &
-  Api["SalaryCertificatesIssueJobs"]["Client"]["IssueSalaryCertificatesBody"]): UseActionStateFn<IssueSalaryCertificatesResponse> => {
-  const useIssueSalaryCertificatesAction: UseActionStateFn<
+  Api["SalaryCertificatesIssueJobs"]["Client"]["IssueSalaryCertificatesBody"]): FormAction<IssueSalaryCertificatesResponse> => {
+  const useIssueSalaryCertificatesAction: FormAction<
     IssueSalaryCertificatesResponse
   > = async () => {
     const result = await SalaryCertificatesService.create().issueSelected({

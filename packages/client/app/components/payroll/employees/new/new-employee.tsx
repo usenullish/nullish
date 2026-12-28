@@ -22,8 +22,8 @@ export const NewEmployee = ({
   const createAction = buildUseNewEmployeeAction({ organizationId });
 
   const createWithToastAction = useFormAction<CreatedEmployee>({
-    action: async (prevState, formData) => {
-      const state = await createAction(prevState, formData);
+    action: async (args) => {
+      const state = await createAction(args);
 
       if (state.name !== "ready") {
         return state;
