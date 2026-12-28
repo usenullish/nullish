@@ -1,1 +1,1 @@
-export type { JoinArgs, JoinedChannel, StreamOrganizationEvents } from "./_stream";
+export type { JoinOrganizationArgs, JoinedChannel, StreamOrganizationEvents } from "./_stream";
