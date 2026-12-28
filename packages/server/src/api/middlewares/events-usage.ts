@@ -33,7 +33,7 @@ export const eventsUsageLimitMiddleware = createMiddleware<ApiEnv>(async (contex
     });
   }
 
-  context.set("usage", { events: reserved.reservation });
+  context.set("usage", { events: reserved.reservation, llmMeter: null });
 
   await next();
 

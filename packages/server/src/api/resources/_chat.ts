@@ -1,4 +1,4 @@
-import { encodeWithCodecs } from "@usenullish/nullish-common";
+import { encodeWithCodecs, isNullish } from "@usenullish/nullish-common";
 import { getBunServer } from "hono/bun";
 import { streamSSE } from "hono/streaming";
 import { Chat, type ChatStreamEvent, MAX_CHAT_DURATION_SECONDS } from "@usenullish/nullish-chat";
@@ -55,7 +55,7 @@ export class ChatHandlers extends Resource {
         db: { connection },
         workers: { jobs },
         caller,
-        llm: { meter },
+        usage,
       },
     } = context;
 
@@ -67,6 +67,18 @@ export class ChatHandlers extends Resource {
         status: 401,
       });
     }
+
+    if (isNullish(usage?.llmMeter)) {
+      console.error("Cannot stream the events: no usage reserved");
+      return errorResponse({
+        context,
+        error: "Internal server error",
+        code: ErrorCode.UNEXPECTED,
+        status: 500,
+      });
+    }
+
+    const { llmMeter } = usage;
 
     const { domain, conversationId, message } = req.valid("json");
 
@@ -131,7 +143,7 @@ export class ChatHandlers extends Resource {
       domain: Api["Chat"]["Client"]["ChatDomain"];
       usage: Extract<Api["Chat"]["Client"]["ChatEvent"], { type: "usage" }>;
     }) => {
-      const result = await meter.record({
+      const result = await llmMeter.record({
         usage: {
           organizationId: organizationIdOf(domain),
           conversationId: conversation.id,
@@ -156,7 +168,7 @@ export class ChatHandlers extends Resource {
     };
 
     const closeMeter = async () => {
-      const result = await meter.close();
+      const result = await llmMeter.close();
 
       // TODO: better logging?
       if (result.status === "error") {
