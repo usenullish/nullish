@@ -10,7 +10,7 @@ import {
   nonNullish,
   notEmptyString,
 } from "@usenullish/nullish-common";
-import type { Option, Result } from "@usenullish/nullish-common";
+import type { Nullable, Option, Result } from "@usenullish/nullish-common";
 import {
   DbRecords,
   type DbRecordsFilters,
@@ -152,6 +152,13 @@ class TestRecords extends DbRecords<"id", typeof widgets> {
     where: SQL;
   }): Promise<Result<T>> {
     return this._updateAndReturnOneBy(args as never);
+  }
+
+  deleteAndReturnOne<T>(args: {
+    pKey: unknown;
+    returningSchema: z.ZodType<T>;
+  }): Promise<Result<Option<T>>> {
+    return this._deleteAndReturnOne(args);
   }
 }
 
@@ -1458,6 +1465,122 @@ describe("records", () => {
       });
 
       expect(result.status).toBe("error");
+    });
+  });
+
+  describe("DbRecords stream", () => {
+    const STREAM_ID = "44444444-4444-4444-8444-444444444444";
+
+    const recordsOfStream = ({ streamId }: Pick<DbStoreInitArgs, "streamId">): TestRecords =>
+      new TestRecords({
+        db: db as unknown as DbStoreInitArgs["db"],
+        userId: USER_ID,
+        streamId,
+      });
+
+    const writes = async (): Promise<{ operation: string; streamId: Nullable<string> }[]> => [
+      ...(await db.execute<{ operation: string; streamId: Nullable<string> }>(
+        sql`SELECT operation, stream_id AS "streamId" FROM test_engine_records_writes`,
+      )),
+    ];
+
+    beforeAll(async () => {
+      await db.execute(sql`
+        CREATE TABLE IF NOT EXISTS test_engine_records_writes (operation TEXT NOT NULL, stream_id TEXT);
+      `);
+      await db.execute(sql`GRANT INSERT ON test_engine_records_writes TO authenticated_user;`);
+      await db.execute(sql`
+        CREATE OR REPLACE FUNCTION test_engine_records_log_write() RETURNS TRIGGER AS $$
+        BEGIN
+          INSERT INTO test_engine_records_writes VALUES (TG_OP, core.current_stream_id());
+          RETURN NULL;
+        END;
+        $$ LANGUAGE plpgsql;
+      `);
+      await db.execute(sql`
+        CREATE OR REPLACE TRIGGER log_write
+        AFTER INSERT OR UPDATE OR DELETE ON test_engine_records_widgets
+        FOR EACH ROW EXECUTE FUNCTION test_engine_records_log_write();
+      `);
+    });
+
+    afterAll(async () => {
+      await db.execute(sql`DROP FUNCTION IF EXISTS test_engine_records_log_write() CASCADE;`);
+      await db.execute(sql`DROP TABLE IF EXISTS test_engine_records_writes;`);
+    });
+
+    beforeEach(async () => {
+      await seed([{ id: ROW_ID_1, name: "alpha" }]);
+      await db.execute(sql`TRUNCATE TABLE test_engine_records_writes;`);
+    });
+
+    describe.each([
+      {
+        method: "_insertAndReturnOne",
+        operation: "INSERT",
+        write: (store: TestRecords) =>
+          store.insertAndReturnOne({ values: { name: "beta" }, returningSchema: WidgetSchema }),
+      },
+      {
+        method: "_insertAndSelect",
+        operation: "INSERT",
+        write: (store: TestRecords) =>
+          store.insertAndSelect({
+            id: ROW_ID_2,
+            values: { name: "beta" },
+            returningSchema: WidgetSchema,
+          }),
+      },
+      {
+        method: "_insertAndSelectOne",
+        operation: "INSERT",
+        write: (store: TestRecords) =>
+          store.insertAndSelectOne({
+            id: ROW_ID_2,
+            values: { name: "beta" },
+            returningSchema: WidgetSchema,
+          }),
+      },
+      {
+        method: "_updateAndReturnOne",
+        operation: "UPDATE",
+        write: (store: TestRecords) =>
+          store.updateAndReturnOne({
+            pKey: ROW_ID_1,
+            values: { name: "beta", version: 0 },
+            returningSchema: WidgetSchema,
+          }),
+      },
+      {
+        method: "_updateAndReturnOneBy",
+        operation: "UPDATE",
+        write: (store: TestRecords) =>
+          store.updateAndReturnOneBy({
+            values: { name: "beta", version: 0 },
+            returningSchema: WidgetSchema,
+            where: eq(widgets.name, "alpha"),
+          }),
+      },
+      {
+        method: "_deleteAndReturnOne",
+        operation: "DELETE",
+        write: (store: TestRecords) =>
+          store.deleteAndReturnOne({ pKey: ROW_ID_1, returningSchema: WidgetSchema }),
+      },
+    ])("$method", ({ operation, write }) => {
+      test("writes with the id of the stream", async () => {
+        const result = await write(recordsOfStream({ streamId: STREAM_ID }));
+
+        expect(result.status).toBe("success");
+        expect(await writes()).toEqual([{ operation, streamId: STREAM_ID }]);
+      });
+
+      test.each([undefined, null])("writes with no stream when the id is %p", async (streamId) => {
+        const result = await write(recordsOfStream({ streamId }));
+
+        expect(result.status).toBe("success");
+        expect(await writes()).toEqual([{ operation, streamId: null }]);
+      });
     });
   });
 });
