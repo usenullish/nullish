@@ -19,7 +19,7 @@ export const DeleteClient = ({
 
   return (
     <DeleteRecord
-      delete={() => ClientsService.create().delete({ id })}
+      delete={(context) => ClientsService.create().delete({ id, streamId: context?.streamId })}
       texts={{
         title: replacePlaceholders(i18n.clients.text.delete_title, { "{name}": name }),
         description: i18n.clients.text.delete_description,
