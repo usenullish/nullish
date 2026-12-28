@@ -157,8 +157,6 @@
         "@usenullish/nullish-common": "workspace:*",
         "@usenullish/nullish-db": "workspace:*",
         "@usenullish/nullish-engine": "workspace:*",
-        "@usenullish/nullish-migration": "workspace:*",
-        "@usenullish/nullish-queries": "workspace:*",
         "@usenullish/nullish-schema": "workspace:*",
         "zod": "^4.6",
       },
