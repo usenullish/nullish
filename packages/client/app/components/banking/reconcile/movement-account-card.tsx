@@ -15,7 +15,7 @@ import { VatRateSelect } from "~/components/settings/vat/rates/select/vat-rate-s
 import { isVatRateUsableOn } from "~/kit/utils/vat-rates.utils";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 import { testId } from "~/kit/tests/test.utils";
 import { testIds } from "~/kit/tests/test-ids.constants";
@@ -49,7 +49,7 @@ export const MovementAccountCard = ({
     bankMovementId: movement.id,
   });
 
-  const bookAction = useActionWithNotifyError({
+  const bookAction = useFormAction({
     action: async (prevState, formData) => {
       const state = await reconcileAction(prevState, formData);
 

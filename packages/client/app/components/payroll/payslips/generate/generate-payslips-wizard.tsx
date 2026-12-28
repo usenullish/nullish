@@ -21,7 +21,7 @@ import { Button } from "~/ui/components/button";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import { useFormatMonth } from "~/kit/format/date.hooks";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { PayrollPath } from "~/navigation";
 import { testId } from "~/kit/tests/test.utils";
 import { testIds } from "~/kit/tests/test-ids.constants";
@@ -148,7 +148,7 @@ const GeneratePayslipsAction = ({
 }) => {
   const { i18n } = useI18n();
 
-  const generateAction = useActionWithNotifyError<DraftPayslipsResponse>({
+  const generateAction = useFormAction<DraftPayslipsResponse>({
     action: (mode === "add-missing"
       ? buildUseAddMissingPayslipsAction
       : buildUseGeneratePayslipsAction)({ batchId: batch.id }),

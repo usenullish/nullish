@@ -6,7 +6,7 @@ import { NewClientForm } from "~/components/billing/clients/new/new-client-form"
 import { buildUseNewClientAction } from "~/context/form/new-client.form";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
-import { useActionWithNotifyError, useCreateMore } from "~/kit/data/form.hooks";
+import { useFormAction, useCreateMore } from "~/kit/data/form.hooks";
 import { BillingPath } from "~/navigation";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 
@@ -25,7 +25,7 @@ export const NewClient = ({
 
   const createAction = buildUseNewClientAction({ organizationId });
 
-  const createWithToastAction = useActionWithNotifyError<CreatedClient>({
+  const createWithToastAction = useFormAction<CreatedClient>({
     action: async (prevState, formData, context) => {
       const state = await createAction(prevState, formData, context);
 

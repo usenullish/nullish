@@ -4,8 +4,7 @@ import { useNotify } from "~/kit/notifications/notify.hook";
 import type { FormState, UseActionStateFn } from "~/context/form/form";
 import { useOptionalOrganizationStream } from "~/context/contexts/organization-stream.context";
 
-// TODO: rename useActionWithNotifyError since it also contains the stream to build the context
-export const useActionWithNotifyError = <T = undefined>({
+export const useFormAction = <T = undefined>({
   action,
   errorMsg,
 }: {

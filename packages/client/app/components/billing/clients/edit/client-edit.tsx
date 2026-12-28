@@ -7,7 +7,7 @@ import { ClientEditForm } from "~/components/billing/clients/edit/client-edit-fo
 import { buildUseClientEditAction } from "~/context/form/client-edit.form";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { BillingPath } from "~/navigation";
 
 export const ClientEdit = ({
@@ -24,7 +24,7 @@ export const ClientEdit = ({
 
   const editAction = buildUseClientEditAction({ id: client.id });
 
-  const editWithToastAction = useActionWithNotifyError({
+  const editWithToastAction = useFormAction({
     action: async (prevState, formData, context) => {
       const state = await editAction(prevState, formData, context);
 

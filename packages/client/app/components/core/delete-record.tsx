@@ -15,7 +15,7 @@ import {
 } from "~/ui/components/alert-dialog";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 import { testId } from "~/kit/tests/test.utils";
 import type { TestId } from "~/kit/tests/test-id";
@@ -41,7 +41,7 @@ export const DeleteRecord = ({
 
   const deleteRecordAction = buildUseDeleteRecordAction({ delete: deleteRecord });
 
-  const deleteAction = useActionWithNotifyError({
+  const deleteAction = useFormAction({
     action: async (prevState, formData, context) => {
       const state = await deleteRecordAction(prevState, formData, context);
 

@@ -6,7 +6,7 @@ import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { buildUseExemptionWaiverEditAction } from "~/context/form/exemption-waiver-edit.form";
 import { ExemptionWaiverForm } from "~/components/payroll/employees/exemptions/exemption-waiver-form";
 import { useI18n } from "~/kit/i18n/i18n.context";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 
 export const ExemptionWaiverEdit = ({
   waiver,
@@ -25,7 +25,7 @@ export const ExemptionWaiverEdit = ({
 }) => {
   const { i18n } = useI18n();
 
-  const editAction = useActionWithNotifyError({
+  const editAction = useFormAction({
     action: buildUseExemptionWaiverEditAction({ id: waiver.id }),
     errorMsg: i18n.exemptions.toast.update_error,
   });

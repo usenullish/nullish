@@ -9,7 +9,7 @@ import { Textarea } from "~/ui/components/textarea";
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { buildUseSalaryCertificateAttributesEditAction } from "~/context/form/salary-certificate-attributes-edit.form";
 import { useI18n } from "~/kit/i18n/i18n.context";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 import { testId } from "~/kit/tests/test.utils";
 import { testIds } from "~/kit/tests/test-ids.constants";
@@ -54,7 +54,7 @@ export const SalaryCertificateAttributesEdit = ({
   const otherBenefitsId = useId();
   const remarksId = useId();
 
-  const editAction = useActionWithNotifyError({
+  const editAction = useFormAction({
     action: buildUseSalaryCertificateAttributesEditAction({ id: attributes.id }),
     errorMsg: i18n.salary_certificates.toast.update_error,
   });

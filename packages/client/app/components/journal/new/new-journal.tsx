@@ -6,7 +6,7 @@ import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { buildUseNewJournalAction } from "~/context/form/new-journal.form";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
-import { useActionWithNotifyError, useCreateMore } from "~/kit/data/form.hooks";
+import { useFormAction, useCreateMore } from "~/kit/data/form.hooks";
 import { AccountingPath } from "~/navigation";
 
 type CreatedJournal = Api["Journal"]["Client"]["CreateJournalEntryResponse"];
@@ -32,7 +32,7 @@ export const NewJournal = ({
 
   const createAction = buildUseNewJournalAction({ organizationId });
 
-  const createWithToastAction = useActionWithNotifyError<CreatedJournal>({
+  const createWithToastAction = useFormAction<CreatedJournal>({
     action: async (prevState, formData) => {
       const state = await createAction(prevState, formData);
 
