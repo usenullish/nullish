@@ -2,7 +2,7 @@ import { SubscriptionProvider, SubscriptionStatus } from "@usenullish/nullish-sc
 import type { Api } from "@usenullish/nullish-schema/server";
 import { DeleteRecord } from "~/components/core/delete-record";
 import { OrganizationsService } from "~/lib/services/organizations.services";
-import { useSubscription } from "~/context/contexts/subscription.context";
+import { useOptionalSubscription } from "~/context/contexts/subscription.context";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 
@@ -16,7 +16,7 @@ export const DeleteOrganization = ({
   onOpenChange: (open: boolean) => void;
 }) => {
   const { i18n } = useI18n();
-  const subscription = useSubscription();
+  const subscription = useOptionalSubscription();
 
   const paidSubscription =
     subscription?.plan.provider === SubscriptionProvider.STRIPE &&

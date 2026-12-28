@@ -8,4 +8,4 @@ export const BillingSettingsContext =
     Option<Api["BillingSettings"]["Client"]["GetBillingSettingsResponse"]["data"][number]>
   >(undefined);
 
-export const useBillingSettings = () => useContext(BillingSettingsContext);
+export const useOptionalBillingSettings = () => useContext(BillingSettingsContext);

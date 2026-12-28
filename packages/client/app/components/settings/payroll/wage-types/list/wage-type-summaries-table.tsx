@@ -12,7 +12,7 @@ import { Badge } from "~/ui/components/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/ui/components/tooltip";
 import { SortableHeader } from "~/components/core/sortable-header";
 import { WageTypeActions } from "~/components/settings/payroll/wage-types/list/wage-type-actions";
-import { useAccounts } from "~/context/contexts/accounts.context";
+import { useOptionalAccounts } from "~/context/contexts/accounts.context";
 import { useAccountName } from "~/kit/data/accounts.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useCertificateBoxLabel } from "~/kit/data/wage-types.hooks";
@@ -22,7 +22,7 @@ type WageTypeSummary = Api["WageTypeSummaries"]["Client"]["WageTypeSummary"];
 export const WageTypeSummariesTable = ({ summaries }: { summaries: WageTypeSummary[] }) => {
   const { i18n } = useI18n();
 
-  const accounts = useAccounts();
+  const accounts = useOptionalAccounts();
   const accountName = useAccountName();
 
   const certificateBoxLabel = useCertificateBoxLabel();

@@ -11,7 +11,7 @@ import { CenteredLayout } from "~/components/layout/centered-layout";
 import { EMAIL_PLACEHOLDER } from "~/components/core/communication-fields";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useAuthErrorMessage } from "~/kit/auth/auth-error.hook";
-import { useSettings } from "~/context/contexts/settings.context";
+import { useOptionalSettings } from "~/context/contexts/settings.context";
 import { AUTH_NAVIGATION } from "~/navigation";
 import { testId } from "~/kit/tests/test.utils";
 import { testIds } from "~/kit/tests/test-ids.constants";
@@ -19,7 +19,7 @@ import { testIds } from "~/kit/tests/test-ids.constants";
 export const ForgotPassword = () => {
   const { i18n } = useI18n();
   const authErrorMessage = useAuthErrorMessage();
-  const settings = useSettings();
+  const settings = useOptionalSettings();
   const emailId = useId();
 
   const [email, setEmail] = useState("");

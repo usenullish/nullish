@@ -5,7 +5,7 @@ import { type Api, SUBSCRIPTION_DETAILS_PATH } from "@usenullish/nullish-schema/
 import { ENDING_BANNER_MS } from "~/context/constants/subscriptions.constants";
 import { useOrganization } from "~/context/contexts/organization.context";
 import { useIsOrganizationAdmin } from "~/context/hooks/memberships.hooks";
-import { useSettings } from "~/context/contexts/settings.context";
+import { useOptionalSettings } from "~/context/contexts/settings.context";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import { useFormatRelativeDays } from "~/kit/format/date.hooks";
@@ -24,7 +24,7 @@ export const SubscriptionEndingBanner = ({ cancelAt }: { cancelAt: CancelAt }) =
   const [now] = useState(() => new Date());
   const organization = useOrganization();
   const admin = useIsOrganizationAdmin({ organizationId: organization.id });
-  const settings = useSettings();
+  const settings = useOptionalSettings();
 
   const renew = admin && settings?.payments.enabled === true;
 

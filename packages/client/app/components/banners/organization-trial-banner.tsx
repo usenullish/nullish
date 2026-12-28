@@ -4,7 +4,7 @@ import { Info } from "lucide-react";
 import { type Api, SUBSCRIPTION_PLANS_PATH } from "@usenullish/nullish-schema/server";
 import { useOrganization } from "~/context/contexts/organization.context";
 import { useIsOrganizationAdmin } from "~/context/hooks/memberships.hooks";
-import { useSettings } from "~/context/contexts/settings.context";
+import { useOptionalSettings } from "~/context/contexts/settings.context";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import { useFormatRelativeDays } from "~/kit/format/date.hooks";
@@ -23,7 +23,7 @@ export const OrganizationTrialBanner = ({ periodEnd }: { periodEnd: PeriodEnd })
   const [now] = useState(() => new Date());
   const organization = useOrganization();
   const admin = useIsOrganizationAdmin({ organizationId: organization.id });
-  const settings = useSettings();
+  const settings = useOptionalSettings();
 
   const choosePlan = admin && settings?.payments.enabled === true;
 

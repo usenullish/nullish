@@ -5,4 +5,4 @@ import type { Api } from "@usenullish/nullish-schema/server";
 export const SubscriptionContext =
   createContext<Option<Api["SubscriptionSummaries"]["Client"]["SubscriptionSummary"]>>(undefined);
 
-export const useSubscription = () => useContext(SubscriptionContext);
+export const useOptionalSubscription = () => useContext(SubscriptionContext);

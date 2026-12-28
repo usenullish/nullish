@@ -23,7 +23,7 @@ import {
 import { ToggleGroup, ToggleGroupItem } from "~/ui/components/toggle-group";
 import { CurrencyCombobox } from "~/components/core/currency-combobox";
 import { AccountCombobox } from "~/components/settings/accounts/combobox/account-combobox";
-import { useAccountingSettings } from "~/context/contexts/accounting-settings.context";
+import { useOptionalAccountingSettings } from "~/context/contexts/accounting-settings.context";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { EXCHANGE_RATE_DECIMALS, EXCHANGE_RATE_ONE } from "@usenullish/nullish-schema/db";
 import { useCurrencyDecimals } from "~/kit/data/currencies.hooks";
@@ -89,7 +89,7 @@ export const JournalFields = ({
   const vatRateLabel = useFormatVatRate();
   const decimalsOf = useCurrencyDecimals();
   const baseAmount = useBaseAmount();
-  const accountingSettings = useAccountingSettings();
+  const accountingSettings = useOptionalAccountingSettings();
   const dateInputId = useId();
   const referenceInputId = useId();
 

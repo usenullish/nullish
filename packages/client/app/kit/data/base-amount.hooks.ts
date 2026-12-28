@@ -6,7 +6,7 @@ import {
 } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { EXCHANGE_RATE_DECIMALS } from "@usenullish/nullish-schema/db";
-import { useAccountingSettings } from "~/context/contexts/accounting-settings.context";
+import { useOptionalAccountingSettings } from "~/context/contexts/accounting-settings.context";
 import { useCurrencyDecimals } from "~/kit/data/currencies.hooks";
 
 type Currency = Api["Currencies"]["Client"]["Currency"];
@@ -18,7 +18,7 @@ export const useBaseAmount = (): ((args: {
   currency: Option<Currency["code"]>;
   exchangeRate: string;
 }) => Option<bigint>) => {
-  const accountingSettings = useAccountingSettings();
+  const accountingSettings = useOptionalAccountingSettings();
   const decimalsOf = useCurrencyDecimals();
 
   return ({ amount, currency, exchangeRate }) => {

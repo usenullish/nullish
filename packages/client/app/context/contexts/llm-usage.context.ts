@@ -6,4 +6,4 @@ import { useContext } from "react";
 export const LlmUsageContext =
   createContext<Option<Api["LlmUsage"]["Client"]["GetLlmUsageResponse"]["llmUsage"]>>(undefined);
 
-export const useLlmUsage = () => useContext(LlmUsageContext);
+export const useOptionalLlmUsage = () => useContext(LlmUsageContext);

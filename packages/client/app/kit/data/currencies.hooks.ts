@@ -2,8 +2,8 @@ import { useMemo } from "react";
 import { nonNullish, type Option } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { CurrencyType } from "@usenullish/nullish-schema/db";
-import { useCurrencies } from "~/context/contexts/currencies.context";
-import { useAccountingSettings } from "~/context/contexts/accounting-settings.context";
+import { useOptionalCurrencies } from "~/context/contexts/currencies.context";
+import { useOptionalAccountingSettings } from "~/context/contexts/accounting-settings.context";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import cryptoNames from "~/assets/currencies/crypto.json";
 import * as z from "zod";
@@ -32,8 +32,8 @@ export const useCurrenciesUi = (): {
   matches: (params: { currencyUi: CurrencyUi; query: string }) => boolean;
 } => {
   const { i18n } = useI18n();
-  const currencies = useCurrencies();
-  const accountingSettings = useAccountingSettings();
+  const currencies = useOptionalCurrencies();
+  const accountingSettings = useOptionalAccountingSettings();
 
   const baseCurrency = accountingSettings?.baseCurrency;
 
@@ -74,7 +74,7 @@ export const useCurrenciesUi = (): {
 export const useCurrencyDecimals = (): ((
   code: Option<Currency["code"]>,
 ) => Option<Currency["decimals"]>) => {
-  const currencies = useCurrencies();
+  const currencies = useOptionalCurrencies();
 
   return (code) => currencies?.find((currency) => currency.code === code)?.decimals;
 };
