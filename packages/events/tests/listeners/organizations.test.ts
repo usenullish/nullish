@@ -10,7 +10,7 @@ import {
   test,
 } from "bun:test";
 import { type DbInstance, openDb } from "@usenullish/nullish-db";
-import { PostgresChannel } from "@usenullish/nullish-schema/events";
+import { NotificationChannel } from "@usenullish/nullish-schema/db";
 import { OrganizationListener } from "../../src/listeners/organizations/listener";
 import { OrganizationStreamer } from "../../src/listeners/organizations/streamer";
 
@@ -33,7 +33,7 @@ describe("OrganizationListener", () => {
     streamer.stream({ channel: organizationId, signal: controller.signal });
 
   const notify = async (payload: string) =>
-    await db.connection.$client.notify(PostgresChannel.ORGANIZATION_CHANGES, payload);
+    await db.connection.$client.notify(NotificationChannel.ORGANIZATION_CHANGES, payload);
 
   beforeAll(async () => {
     const opened = await openDb();

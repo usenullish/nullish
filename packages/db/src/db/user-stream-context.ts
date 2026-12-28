@@ -1,15 +1,15 @@
 import { nonNullish, type Nullish } from "@usenullish/nullish-common";
-import type { StreamId } from "@usenullish/nullish-schema/events";
+import type { DbNotification } from "@usenullish/nullish-schema/db";
 import { sql } from "drizzle-orm";
 import type { Tx } from "../types";
 import { DbUserContext, type DbUserContextArgs } from "./user-context";
 
 export interface DbUserStreamContextArgs extends DbUserContextArgs {
-  streamId?: Nullish<StreamId>;
+  streamId?: Nullish<DbNotification["Core"]["StreamId"]>;
 }
 
 export abstract class DbUserStreamContext extends DbUserContext {
-  readonly #streamId: Nullish<StreamId>;
+  readonly #streamId: Nullish<DbNotification["Core"]["StreamId"]>;
 
   protected constructor({ streamId, ...rest }: DbUserStreamContextArgs) {
     super(rest);

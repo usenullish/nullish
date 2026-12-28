@@ -6,4 +6,5 @@ export * from "./_relations";
 export * from "./_constants";
 export * from "./_query";
 export * from "./_sql";
+export * from "./_notifications";
 export type * from "./_connections";

@@ -2,8 +2,11 @@ import { drizzle } from "drizzle-orm/bun-sql";
 import { type Result, tryCatch } from "@usenullish/nullish-common";
 import { SQL } from "bun";
 import type { Common } from "@usenullish/nullish-schema/primitives";
-import { authRelations, type PostgresDbInstance } from "@usenullish/nullish-schema/db";
-import type { PostgresChannel } from "@usenullish/nullish-schema/events";
+import {
+  authRelations,
+  type NotificationChannel,
+  type PostgresDbInstance,
+} from "@usenullish/nullish-schema/db";
 
 export class DbInstance {
   readonly #instance: PostgresDbInstance;
@@ -30,7 +33,7 @@ export class DbInstance {
     channel,
     onNotify,
   }: {
-    channel: PostgresChannel;
+    channel: NotificationChannel;
     onNotify: (payload: string) => void;
   }): Promise<Bun.SQL.ListenSubscription> {
     return await this.#instance.$client.listen(channel, onNotify);

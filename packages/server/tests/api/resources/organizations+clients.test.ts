@@ -1,8 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { nonNullish } from "@usenullish/nullish-common";
-import { ApiSchema } from "@usenullish/nullish-schema/server";
-import { ClientType } from "@usenullish/nullish-schema/db";
-import { PostgresChannel, STREAM_ID_HEADER } from "@usenullish/nullish-schema/events";
+import { ApiSchema, STREAM_ID_HEADER } from "@usenullish/nullish-schema/server";
+import { ClientType, NotificationChannel } from "@usenullish/nullish-schema/db";
 import { ClientsHandlers } from "../../../src/api/resources/_organizations+clients";
 import { createClient, createDraftInvoice } from "../../../../engine/tests/_test-utils";
 import { ResourceTest, testCreate, testDelete, testGet, testList, testUpdate } from "./_test-utils";
@@ -61,14 +60,17 @@ describe("organization clients", () => {
       const payloads: string[] = [];
       const { promise: ended, resolve } = Promise.withResolvers<void>();
 
-      const subscription = await client.listen(PostgresChannel.ORGANIZATION_CHANGES, (payload) => {
-        if (payload === end) {
-          resolve();
-          return;
-        }
+      const subscription = await client.listen(
+        NotificationChannel.ORGANIZATION_CHANGES,
+        (payload) => {
+          if (payload === end) {
+            resolve();
+            return;
+          }
 
-        payloads.push(payload);
-      });
+          payloads.push(payload);
+        },
+      );
 
       try {
         const response = await context.createApp().request(path, {
@@ -83,7 +85,7 @@ describe("organization clients", () => {
 
         expect(response.ok).toBeTrue();
 
-        await client.notify(PostgresChannel.ORGANIZATION_CHANGES, end);
+        await client.notify(NotificationChannel.ORGANIZATION_CHANGES, end);
         await ended;
       } finally {
         await subscription.unlisten();

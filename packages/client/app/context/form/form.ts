@@ -1,5 +1,5 @@
 import type { Option } from "@usenullish/nullish-common";
-import type { StreamId } from "@usenullish/nullish-schema/events";
+import type { DbNotification } from "@usenullish/nullish-schema/db";
 
 export type FormState<T = undefined> =
   | { name: "init" }
@@ -9,7 +9,7 @@ export type FormState<T = undefined> =
 export const INIT_FORM_STATE = { name: "init" } as const;
 
 export interface ActionContext {
-  streamId?: Option<StreamId>;
+  streamId?: Option<DbNotification["Core"]["StreamId"]>;
 }
 
 // TODO: transform args into in object {prevState, formData, context}

@@ -1,33 +1,32 @@
 import { assertNonNullish } from "@usenullish/nullish-common";
-import {
-  PostgresChannel,
-  type Events,
-  EventsSchema,
-  type OrganizationStreamEvent,
-} from "@usenullish/nullish-schema/events";
+import { type DbNotification, DbNotificationSchema } from "@usenullish/nullish-schema/db";
+import { NotificationChannel } from "@usenullish/nullish-schema/db";
+import type { Api } from "@usenullish/nullish-schema/server";
 import type { OrganizationStreamer } from "./streamer";
 import { Listener, type ListenerArgs } from "../_listener";
 
-type Payload = Events["Organizations"]["Payload"];
+type Payload = DbNotification["Core"]["OrganizationChanges"];
+
+type OrganizationChangedEvent = Api["OrganizationsEvents"]["Server"]["OrganizationChangedEvent"];
 
 type SchemaTable = `${Payload["schema"]}.${Payload["table"]}`;
 
-const EVENT_TYPES: Partial<Record<SchemaTable, OrganizationStreamEvent["type"]>> = {
+const EVENT_TYPES: Partial<Record<SchemaTable, OrganizationChangedEvent["type"]>> = {
   "billing.clients": "clients.changed",
 };
 
 type OrganizationListenerArgs = ListenerArgs & { streamer: OrganizationStreamer };
 
 export class OrganizationListener extends Listener<
-  typeof EventsSchema.OrganizationsSchema.OrganizationChangesPayloadSchema
+  typeof DbNotificationSchema.Core.OrganizationChangesSchema
 > {
   readonly #streamer: OrganizationStreamer;
 
   private constructor({ streamer, ...args }: OrganizationListenerArgs) {
     super({
       ...args,
-      channel: PostgresChannel.ORGANIZATION_CHANGES,
-      payloadSchema: EventsSchema.OrganizationsSchema.OrganizationChangesPayloadSchema,
+      channel: NotificationChannel.ORGANIZATION_CHANGES,
+      payloadSchema: DbNotificationSchema.Core.OrganizationChangesSchema,
     });
 
     this.#streamer = streamer;

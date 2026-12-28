@@ -3,7 +3,7 @@ import { OpenAPIHono } from "@hono/zod-openapi";
 import { assertNonNullish, nonNullish, type Nullable } from "@usenullish/nullish-common";
 import { DbInstance } from "@usenullish/nullish-db";
 import { envDbUrl } from "@usenullish/nullish-env";
-import { PostgresChannel } from "@usenullish/nullish-schema/events";
+import { NotificationChannel } from "@usenullish/nullish-schema/db";
 import type { ApiEnv } from "../../../src/api/types/api";
 import type { App } from "../../../src/api/types/app";
 import { loadEventsMiddleware } from "../../../src/api/middlewares/events";
@@ -64,7 +64,7 @@ describe("organization events", () => {
 
   const change = async ({ streamId = null }: { streamId?: Nullable<string> } = {}) =>
     await context.db.$client.notify(
-      PostgresChannel.ORGANIZATION_CHANGES,
+      NotificationChannel.ORGANIZATION_CHANGES,
       JSON.stringify({
         organizationId: context.organizationId,
         schema: "billing",

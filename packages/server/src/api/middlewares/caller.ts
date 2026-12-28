@@ -1,8 +1,8 @@
 import { createMiddleware } from "hono/factory";
 import { isNullish, nonNullish, tryCatch } from "@usenullish/nullish-common";
 import { AuthSchema } from "@usenullish/nullish-schema/auth";
-import { EventsSchema, STREAM_ID_HEADER } from "@usenullish/nullish-schema/events";
-import { ErrorCode } from "@usenullish/nullish-schema/server";
+import { DbNotificationSchema } from "@usenullish/nullish-schema/db";
+import { ErrorCode, STREAM_ID_HEADER } from "@usenullish/nullish-schema/server";
 import type { ApiEnv } from "../types/api";
 import type { Context, Next } from "hono";
 import { errorResponse, toApiError } from "../_errors";
@@ -39,7 +39,7 @@ const sessionMiddleware = async ({ context, next }: MiddleWareArgs) => {
 
   const session = await auth.api.getSession({ headers: req.raw.headers });
 
-  const { data: streamId } = EventsSchema.OrganizationsSchema.StreamIdSchema.safeParse(
+  const { data: streamId } = DbNotificationSchema.Core.StreamIdSchema.safeParse(
     req.header(STREAM_ID_HEADER),
   );
 

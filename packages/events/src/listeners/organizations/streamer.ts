@@ -1,9 +1,12 @@
-import type { Events, OrganizationStreamEvent } from "@usenullish/nullish-schema/events";
+import type { DbNotification } from "@usenullish/nullish-schema/db";
+import type { Api } from "@usenullish/nullish-schema/server";
 import { Streamer } from "../_streamer";
 
-type OrganizationChange = Pick<Events["Organizations"]["Payload"], "organizationId">;
+type OrganizationChangedEvent = Api["OrganizationsEvents"]["Server"]["OrganizationChangedEvent"];
 
-export class OrganizationStreamer extends Streamer<OrganizationStreamEvent> {
+type OrganizationChange = Pick<DbNotification["Core"]["OrganizationChanges"], "organizationId">;
+
+export class OrganizationStreamer extends Streamer<OrganizationChangedEvent> {
   private constructor() {
     super();
   }
@@ -12,7 +15,7 @@ export class OrganizationStreamer extends Streamer<OrganizationStreamEvent> {
     return new this();
   }
 
-  broadcast({ organizationId, ...event }: OrganizationChange & OrganizationStreamEvent): void {
+  broadcast({ organizationId, ...event }: OrganizationChange & OrganizationChangedEvent): void {
     this._broadcast({ channel: organizationId, event });
   }
 }

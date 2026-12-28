@@ -1,26 +1,25 @@
 import { isNullish, type Result } from "@usenullish/nullish-common";
 import { EngineError } from "@usenullish/nullish-engine";
 import { DbOrganizations } from "@usenullish/nullish-engine/core";
-import type {
-  JoinArgs,
-  OrganizationStreamEvent,
-  StreamOrganizationEvents,
-} from "@usenullish/nullish-schema/events";
+import type { JoinArgs, StreamOrganizationEvents } from "@usenullish/nullish-schema/events";
+import type { Api } from "@usenullish/nullish-schema/server";
 import { Events, type EventsArgs } from "./events";
 import type { ListenerArgs } from "./listeners/_listener";
 import { OrganizationStreamer } from "./listeners/organizations/streamer";
 import { OrganizationListener } from "./listeners/organizations/listener";
 
+type OrganizationChangedEvent = Api["OrganizationsEvents"]["Server"]["OrganizationChangedEvent"];
+
 // TODO: move and rename EngineError
 class OrganizationNotFoundError extends EngineError {}
 
 export class OrganizationsEvents
-  extends Events<OrganizationStreamEvent>
+  extends Events<OrganizationChangedEvent>
   implements StreamOrganizationEvents
 {
   readonly #db: ListenerArgs["db"];
 
-  private constructor({ db, ...args }: EventsArgs<OrganizationStreamEvent> & ListenerArgs) {
+  private constructor({ db, ...args }: EventsArgs<OrganizationChangedEvent> & ListenerArgs) {
     super(args);
     this.#db = db;
   }

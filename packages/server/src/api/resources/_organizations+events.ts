@@ -1,6 +1,5 @@
 import { encodeWithCodecs, isInvalidUuid } from "@usenullish/nullish-common";
-import { EventsSchema, type OrganizationStreamEvent } from "@usenullish/nullish-schema/events";
-import { ApiSchema, CommonSchema, ErrorCode } from "@usenullish/nullish-schema/server";
+import { type Api, ApiSchema, CommonSchema, ErrorCode } from "@usenullish/nullish-schema/server";
 import { getBunServer } from "hono/bun";
 import { streamSSE } from "hono/streaming";
 import { errorResponse, toApiError } from "../_errors";
@@ -9,7 +8,7 @@ import type { OpenAPIHandlerContext } from "../types/openapi";
 import { Resource, type ResourceArgs, ResourceProvider } from "./_factories/resource";
 import { defineGetStreamRoute } from "./_factories/stream-route-config";
 
-const { ConnectedEventTypeSchema } = EventsSchema.OrganizationsSchema;
+const { ConnectedEventSchema } = ApiSchema.OrganizationsEvents;
 
 const IDLE_TIMEOUT_SECONDS = 60;
 const MAX_DURATION_MS = 15 * 60 * 1000;
@@ -125,11 +124,11 @@ export class OrganizationsEventsHandlers extends Resource {
         // on the client side.
         const streamConnected = async () => {
           await stream.writeSSE({
-            event: ConnectedEventTypeSchema.value,
+            event: ConnectedEventSchema.shape.type.value,
             data: JSON.stringify(
               encodeWithCodecs({
                 schema: ApiSchema.OrganizationsEvents.OrganizationEventSchema,
-                value: { type: ConnectedEventTypeSchema.value, streamId },
+                value: { type: ConnectedEventSchema.shape.type.value, streamId },
               }),
             ),
           });
@@ -141,7 +140,9 @@ export class OrganizationsEventsHandlers extends Resource {
         // The membership is not checked again, it would cost a query per open stream for each change.
         // A user removed from the organization meanwhile can still get the event until the stream closes,
         // but it contains no data and fetching the data again fails.
-        const streamMessages = async ($event: OrganizationStreamEvent) => {
+        const streamMessages = async (
+          $event: Api["OrganizationsEvents"]["Server"]["OrganizationChangedEvent"],
+        ) => {
           await stream.writeSSE({
             event: $event.type,
             data: JSON.stringify(

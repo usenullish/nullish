@@ -1,6 +1,9 @@
 import { nonNullish, type Option } from "@usenullish/nullish-common";
-import { STREAM_ID_HEADER, type StreamId } from "@usenullish/nullish-schema/events";
+import type { DbNotification } from "@usenullish/nullish-schema/db";
+import { STREAM_ID_HEADER } from "@usenullish/nullish-schema/server";
 import { Api } from "~/lib/api/_api";
+
+type StreamId = DbNotification["Core"]["StreamId"];
 
 export interface ApiStreamArgs {
   streamId?: Option<StreamId>;

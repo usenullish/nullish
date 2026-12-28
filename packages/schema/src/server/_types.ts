@@ -2028,6 +2028,18 @@ interface Api {
       >;
     };
   };
+  OrganizationsEvents: {
+    Server: {
+      OrganizationChangedEvent: z.input<
+        typeof ApiSchema.OrganizationsEvents.OrganizationChangedEventSchema
+      >;
+    };
+    Client: {
+      OrganizationChangedEvent: z.infer<
+        typeof ApiSchema.OrganizationsEvents.OrganizationChangedEventSchema
+      >;
+    };
+  };
   PaymentsCheckout: {
     Server: {
       CheckoutPaymentsResponse: z.input<

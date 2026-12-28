@@ -5,7 +5,7 @@ import { type DbInstance, openDb } from "@usenullish/nullish-db";
 import { createAuth } from "@usenullish/nullish-auth/server";
 import { ApiKeyAction, ApiKeyResource } from "@usenullish/nullish-schema/auth";
 import type { PostgresDbInstance } from "@usenullish/nullish-schema/db";
-import { STREAM_ID_HEADER } from "@usenullish/nullish-schema/events";
+import { STREAM_ID_HEADER } from "@usenullish/nullish-schema/server";
 import { assertNonNullish, nonNullish } from "@usenullish/nullish-common";
 import type { ApiEnv } from "../../../src/api/types/api";
 import { loadCallerMiddleware } from "../../../src/api/middlewares/caller";

@@ -1,6 +1,6 @@
 import { type Option, tryCatchSync } from "@usenullish/nullish-common";
 import type { DbInstance } from "@usenullish/nullish-db";
-import type { PostgresChannel } from "@usenullish/nullish-schema/events";
+import type { NotificationChannel } from "@usenullish/nullish-schema/db";
 import type * as z from "zod";
 
 export interface ListenerArgs {
@@ -9,7 +9,7 @@ export interface ListenerArgs {
 
 export abstract class Listener<PayloadSchema extends z.ZodType> {
   readonly #db: DbInstance;
-  readonly #channel: PostgresChannel;
+  readonly #channel: NotificationChannel;
   readonly #payloadSchema: PayloadSchema;
 
   #subscription: Option<Bun.SQL.ListenSubscription>;
@@ -19,7 +19,7 @@ export abstract class Listener<PayloadSchema extends z.ZodType> {
     channel,
     payloadSchema,
   }: ListenerArgs & {
-    channel: PostgresChannel;
+    channel: NotificationChannel;
     payloadSchema: PayloadSchema;
   }) {
     this.#db = db;
