@@ -50,7 +50,7 @@ export const llmUsageLimitMiddleware = createMiddleware<ApiEnv>(async (context, 
     }
   };
 
-  context.set("usage", { llmMeter: { record, close }, events: null });
+  context.set("usage", { type: "llm", meter: { record, close } });
 
   await next();
 

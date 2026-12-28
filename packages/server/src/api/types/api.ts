@@ -50,12 +50,18 @@ export type ApiEnv = {
     };
     auth: AuthSession;
     caller: Nullish<ApiCaller>;
-    usage: Option<{
-      events: Nullable<EventsReservation>;
-      llmMeter: Nullish<{
-        close: () => Promise<void>;
-        record: LlmMeter["record"];
-      }>;
-    }>;
+    usage: Option<
+      | {
+          type: "events";
+          reservation: EventsReservation;
+        }
+      | {
+          type: "llm";
+          meter: {
+            close: () => Promise<void>;
+            record: LlmMeter["record"];
+          };
+        }
+    >;
   };
 };

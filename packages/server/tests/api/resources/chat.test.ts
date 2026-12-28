@@ -111,13 +111,13 @@ describe("chat", () => {
             } as ApiEnv["Variables"]["caller"]),
       );
       context.set("usage", {
-        llmMeter: {
+        type: "llm",
+        meter: {
           record: (args) => llmMeter.record(args),
           close: async () => {
             await llmMeter.close();
           },
         },
-        events: null,
       });
       await next();
     });

@@ -33,7 +33,9 @@ export const eventsUsageLimitMiddleware = createMiddleware<ApiEnv>(async (contex
     });
   }
 
-  context.set("usage", { events: reserved.reservation, llmMeter: null });
+  const { reservation } = reserved;
+
+  context.set("usage", { type: "events", reservation });
 
   await next();
 
@@ -42,6 +44,6 @@ export const eventsUsageLimitMiddleware = createMiddleware<ApiEnv>(async (contex
   // Note: on success the stream is still open at this point. Releasing here would
   // stop counting it, so the resource releases it when the stream ends.
   if (!context.res.ok) {
-    reserved.reservation.release();
+    reservation.release();
   }
 });

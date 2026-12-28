@@ -68,7 +68,7 @@ export class ChatHandlers extends Resource {
       });
     }
 
-    if (isNullish(usage?.llmMeter)) {
+    if (isNullish(usage) || usage.type !== "llm") {
       console.error("Cannot stream the events: no usage reserved");
       return errorResponse({
         context,
@@ -78,7 +78,7 @@ export class ChatHandlers extends Resource {
       });
     }
 
-    const { llmMeter } = usage;
+    const { meter } = usage;
 
     const { domain, conversationId, message } = req.valid("json");
 
@@ -143,7 +143,7 @@ export class ChatHandlers extends Resource {
       domain: Api["Chat"]["Client"]["ChatDomain"];
       usage: Extract<Api["Chat"]["Client"]["ChatEvent"], { type: "usage" }>;
     }) => {
-      const result = await llmMeter.record({
+      const result = await meter.record({
         usage: {
           organizationId: organizationIdOf(domain),
           conversationId: conversation.id,
@@ -216,7 +216,7 @@ export class ChatHandlers extends Resource {
           }
 
           if ($event.type === "done" || $event.type === "error") {
-            await llmMeter.close();
+            await meter.close();
           }
 
           if (controller.signal.aborted) {
