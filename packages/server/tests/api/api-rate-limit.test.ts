@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { type DbInstance, openDb } from "@usenullish/nullish-db";
 import { createAuth } from "@usenullish/nullish-auth/server";
+import type { StreamOrganizationEvents } from "@usenullish/nullish-schema/events";
 import type { TriggerJobs } from "@usenullish/nullish-schema/jobs";
 import { FsStorageProvider } from "@usenullish/nullish-storage/fs";
 import { assertNonNullish } from "@usenullish/nullish-common";
@@ -56,6 +57,7 @@ describe("api rate limit", () => {
       storage: FsStorageProvider.create(),
       mail: null,
       payments: null,
+      events: { organizations: {} as StreamOrganizationEvents },
     });
 
     const statuses: number[] = [];

@@ -9,6 +9,7 @@ import {
   INVITATION_ACCEPT_PATH,
   InvitationMailStatus,
 } from "@usenullish/nullish-schema/server";
+import type { StreamOrganizationEvents } from "@usenullish/nullish-schema/events";
 import type { TriggerJobs } from "@usenullish/nullish-schema/jobs";
 import { MailType, type SendMail } from "@usenullish/nullish-schema/mail";
 import { FsStorageProvider } from "@usenullish/nullish-storage/fs";
@@ -77,6 +78,7 @@ describe("create invitation", () => {
         storage: FsStorageProvider.create(),
         mail,
         payments: null,
+        events: { organizations: {} as StreamOrganizationEvents },
       }),
     );
 

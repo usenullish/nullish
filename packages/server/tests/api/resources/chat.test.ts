@@ -13,6 +13,7 @@ import {
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { type DbInstance, openDb } from "@usenullish/nullish-db";
 import type { DbStoreInitArgs } from "@usenullish/nullish-engine";
+import type { StreamOrganizationEvents } from "@usenullish/nullish-schema/events";
 import type { TriggerJobs } from "@usenullish/nullish-schema/jobs";
 import type { Storage } from "@usenullish/nullish-storage";
 import type { ApiEnv } from "../../../src/api/types/api";
@@ -85,6 +86,8 @@ describe("chat", () => {
       throw opened.err;
     }
 
+    const { result: llmMeter } = opened;
+
     app.use("*", async (context, next) => {
       context.set("db", { connection: db });
       context.set("workers", {
@@ -92,6 +95,7 @@ describe("chat", () => {
         storage: {} as Storage,
         mail: null,
         payments: null,
+        events: { organizations: {} as StreamOrganizationEvents },
       });
       context.set(
         "caller",
@@ -106,7 +110,15 @@ describe("chat", () => {
               },
             } as ApiEnv["Variables"]["caller"]),
       );
-      context.set("llm", { meter: opened.result });
+      context.set("usage", {
+        type: "llm",
+        meter: {
+          record: (args) => llmMeter.record(args),
+          close: async () => {
+            await llmMeter.close();
+          },
+        },
+      });
       await next();
     });
 

@@ -17,7 +17,8 @@ export function defineUpdateHandler<R extends RouteConfig, Select, SelectId>({
   resourceKey: string;
 }): DefineOpenAPIHandler<R> {
   return _defineUpdateHandler<R, Select, SelectId>({
-    update: async ({ db, userId, values, pKey }) => store({ db, userId }).update({ values, pKey }),
+    update: async ({ db, userId, streamId, values, pKey }) =>
+      store({ db, userId, streamId }).update({ values, pKey }),
     build,
     pKeySchema,
     resourceKey,

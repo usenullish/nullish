@@ -5,7 +5,7 @@ import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { WorkingScheduleForm } from "~/components/settings/payroll/working-schedules/form/working-schedule-form";
 import { buildUseWorkingScheduleEditAction } from "~/context/form/working-schedule-edit.form";
 import { useI18n } from "~/kit/i18n/i18n.context";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { PayrollPath } from "~/navigation";
 
 export const WorkingScheduleEdit = ({
@@ -17,7 +17,7 @@ export const WorkingScheduleEdit = ({
 }) => {
   const { i18n } = useI18n();
 
-  const editAction = useActionWithNotifyError({
+  const editAction = useFormAction({
     action: buildUseWorkingScheduleEditAction({ workingScheduleId: workingSchedule.id }),
     errorMsg: i18n.working_schedules.toast.update_error,
   });

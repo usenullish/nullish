@@ -1,7 +1,7 @@
 import { useActionState } from "react";
 import { useRevalidator } from "react-router";
 import { nonNullish, type Result } from "@usenullish/nullish-common";
-import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
+import { type ActionContext, type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { buildUseDeleteRecordAction } from "~/context/form/delete-record.form";
 import {
   AlertDialog,
@@ -15,7 +15,7 @@ import {
 } from "~/ui/components/alert-dialog";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 import { testId } from "~/kit/tests/test.utils";
 import type { TestId } from "~/kit/tests/test-id";
@@ -28,7 +28,7 @@ export const DeleteRecord = ({
   onDeleted,
   testId: tid,
 }: {
-  delete: () => Promise<Result<void>>;
+  delete: (context?: ActionContext) => Promise<Result<void>>;
   texts: { title: string; description: string; success: string; error: string };
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -41,9 +41,9 @@ export const DeleteRecord = ({
 
   const deleteRecordAction = buildUseDeleteRecordAction({ delete: deleteRecord });
 
-  const deleteAction = useActionWithNotifyError({
-    action: async (prevState, formData) => {
-      const state = await deleteRecordAction(prevState, formData);
+  const deleteAction = useFormAction({
+    action: async (prevState, formData, context) => {
+      const state = await deleteRecordAction(prevState, formData, context);
 
       if (state.name === "ready") {
         await (nonNullish(onDeleted) ? onDeleted() : revalidate());

@@ -14,8 +14,8 @@ export function defineCreateHandler<R extends RouteConfig, Select>({
   resourceKey: string;
 }): DefineOpenAPIHandler<R> {
   return _defineCreateHandler<R, Select>({
-    insert: async ({ db, userId, values }) => {
-      return await store({ db, userId }).insert({ values });
+    insert: async ({ db, userId, streamId, values }) => {
+      return await store({ db, userId, streamId }).insert({ values });
     },
     build,
     resourceKey,

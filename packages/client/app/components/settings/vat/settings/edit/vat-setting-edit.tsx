@@ -6,7 +6,7 @@ import { VatSettingEditForm } from "~/components/settings/vat/settings/edit/vat-
 import { buildUseVatSettingEditAction } from "~/context/form/vat-setting-edit.form";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 
 export const VatSettingEdit = ({
   setting,
@@ -21,7 +21,7 @@ export const VatSettingEdit = ({
     vatSettingId: setting.id,
   });
 
-  const editWithToastAction = useActionWithNotifyError({
+  const editWithToastAction = useFormAction({
     action: async (prevState, formData) => {
       const state = await editAction(prevState, formData);
 

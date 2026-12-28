@@ -3,6 +3,7 @@ import { DeleteRecord } from "~/components/core/delete-record";
 import { ClientsService } from "~/lib/services/clients.services";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const DeleteClient = ({
   client: { id, name },
@@ -19,7 +20,7 @@ export const DeleteClient = ({
 
   return (
     <DeleteRecord
-      delete={() => ClientsService.create().delete({ id })}
+      delete={(context) => ClientsService.create().delete({ id, streamId: context?.streamId })}
       texts={{
         title: replacePlaceholders(i18n.clients.text.delete_title, { "{name}": name }),
         description: i18n.clients.text.delete_description,
@@ -29,6 +30,7 @@ export const DeleteClient = ({
       open={open}
       onOpenChange={onOpenChange}
       onDeleted={onDeleted}
+      testId={`${testIds.clients.delete}-confirm`}
     />
   );
 };

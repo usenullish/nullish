@@ -6,7 +6,7 @@ import { buildUsePayInvoiceAction } from "~/context/form/pay-invoice.form";
 import { PayInvoiceForm } from "~/components/billing/invoices/form/pay-invoice-form";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { BillingPath } from "~/navigation";
 
 export const PayInvoice = ({
@@ -25,7 +25,7 @@ export const PayInvoice = ({
 
   const payAction = buildUsePayInvoiceAction({ invoiceId });
 
-  const payWithToastAction = useActionWithNotifyError({
+  const payWithToastAction = useFormAction({
     action: async (prevState, formData) => {
       const state = await payAction(prevState, formData);
 

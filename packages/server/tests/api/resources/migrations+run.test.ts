@@ -13,6 +13,7 @@ import { RATE_LIMITS } from "../../../src/api/middlewares/rate-limit";
 import { loadDbMiddleware } from "../../../src/api/middlewares/db";
 import { loadAuthMiddleware } from "../../../src/api/middlewares/auth";
 import { loadCallerMiddleware } from "../../../src/api/middlewares/caller";
+import type { StreamOrganizationEvents } from "@usenullish/nullish-schema/events";
 import { loadWorkersMiddleware } from "../../../src/api/middlewares/workers";
 import { MigrationsRunHandlers } from "../../../src/api/resources/_migrations+run";
 import { MigrationsRunJobsHandlers } from "../../../src/api/resources/_migrations+run+jobs";
@@ -62,6 +63,7 @@ describe("migrations run", () => {
         storage: FsStorageProvider.create(),
         mail: null,
         payments: null,
+        events: { organizations: {} as StreamOrganizationEvents },
       }),
     );
 

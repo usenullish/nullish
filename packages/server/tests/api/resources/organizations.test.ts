@@ -4,6 +4,7 @@ import { type DbInstance, openDb } from "@usenullish/nullish-db";
 import { createAuth } from "@usenullish/nullish-auth/server";
 import { ApiSchema } from "@usenullish/nullish-schema/server";
 import { LegalForm, type PostgresDbInstance } from "@usenullish/nullish-schema/db";
+import type { StreamOrganizationEvents } from "@usenullish/nullish-schema/events";
 import type { TriggerJobs } from "@usenullish/nullish-schema/jobs";
 import { PaymentCancelStatus, type ProcessPayments } from "@usenullish/nullish-schema/payments";
 import { assertNonNullish, type Nullable, nonNullish } from "@usenullish/nullish-common";
@@ -72,6 +73,7 @@ describe("organizations", () => {
         storage: FsStorageProvider.create(),
         mail: null,
         payments: withPayments ? payments : (null as Nullable<ProcessPayments>),
+        events: { organizations: {} as StreamOrganizationEvents },
       }),
     );
     app.use("*", loadCallerMiddleware());

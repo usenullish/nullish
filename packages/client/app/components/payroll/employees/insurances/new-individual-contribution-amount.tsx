@@ -6,7 +6,7 @@ import { buildUseNewIndividualContributionAmountAction } from "~/context/form/ne
 import { IndividualContributionAmountForm } from "~/components/payroll/employees/insurances/individual-contribution-amount-form";
 import type { ApiWithEmploymentIdArgs } from "~/lib/api/_employees";
 import { useI18n } from "~/kit/i18n/i18n.context";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 
 export const NewIndividualContributionAmount = ({
   employmentId,
@@ -17,7 +17,7 @@ export const NewIndividualContributionAmount = ({
 
   const newAction = buildUseNewIndividualContributionAmountAction({ employmentId });
 
-  const createAction = useActionWithNotifyError({
+  const createAction = useFormAction({
     action: async (prevState, formData) => {
       const state = await newAction(prevState, formData);
 

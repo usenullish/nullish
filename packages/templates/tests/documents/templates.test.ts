@@ -34,6 +34,7 @@ const data = InvoiceTemplateDataSchema.parse({
       website: "https://acme.test",
       country: { code: "US", name: "United States" },
       iban: "CH93 0076 2011 6238 5295 7",
+      vatNumber: "CHE-123.456.789 MWST",
     },
     client: {
       name: "Client LLC",
@@ -88,6 +89,7 @@ const minimalData = InvoiceTemplateDataSchema.parse({
       website: null,
       country: null,
       iban: null,
+      vatNumber: null,
     },
     client: {
       name: "Client LLC",

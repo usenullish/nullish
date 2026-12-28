@@ -28,7 +28,7 @@ import {
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import { useFormatMonth } from "~/kit/format/date.hooks";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 import { testId } from "~/kit/tests/test.utils";
 import { testIds } from "~/kit/tests/test-ids.constants";
@@ -53,7 +53,7 @@ export const CarryOverPayslips = ({
 
   const carryOverPayslipsAction = buildUseCarryOverPayslipsAction({ batchId: batch.id });
 
-  const carryOverAction = useActionWithNotifyError({
+  const carryOverAction = useFormAction({
     action: async (prevState, formData) => {
       const state = await carryOverPayslipsAction(prevState, formData);
 

@@ -15,7 +15,7 @@ import {
 } from "~/ui/components/alert-dialog";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 
 export const DeleteApiKey = ({
@@ -33,7 +33,7 @@ export const DeleteApiKey = ({
 
   const deleteApiKeyAction = buildUseDeleteApiKeyAction({ apiKeyId: apiKey.id });
 
-  const deleteAction = useActionWithNotifyError({
+  const deleteAction = useFormAction({
     action: async (prevState, formData) => {
       const state = await deleteApiKeyAction(prevState, formData);
 

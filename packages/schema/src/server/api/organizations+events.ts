@@ -1,0 +1,19 @@
+import * as z from "zod";
+import { DbNotificationSchema } from "../../db";
+
+export const OrganizationEventTypeSchema = z.enum(["clients.changed"]);
+
+export const OrganizationChangedEventSchema = z.strictObject({
+  type: OrganizationEventTypeSchema,
+  streamId: DbNotificationSchema.Core.StreamIdSchema.nullable(),
+});
+
+export const ConnectedEventSchema = z.strictObject({
+  type: z.literal("connected"),
+  streamId: DbNotificationSchema.Core.StreamIdSchema,
+});
+
+export const OrganizationEventSchema = z.discriminatedUnion("type", [
+  ConnectedEventSchema,
+  OrganizationChangedEventSchema,
+]);

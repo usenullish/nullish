@@ -21,7 +21,7 @@ import { NoInsurances } from "~/components/payroll/employees/insurances/no-insur
 import { useInsuranceLabel } from "~/components/payroll/employees/insurances/_insurance-label.hooks";
 import type { ApiWithEmploymentIdArgs } from "~/lib/api/_employees";
 import { useI18n } from "~/kit/i18n/i18n.context";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 import { testId } from "~/kit/tests/test.utils";
 import { testIds } from "~/kit/tests/test-ids.constants";
@@ -51,7 +51,7 @@ export const NewInsurance = ({
 
   const newAction = buildUseNewInsuranceAction({ employmentId, insurances });
 
-  const createAction = useActionWithNotifyError({
+  const createAction = useFormAction({
     action: async (prevState, formData) => {
       const state = await newAction(prevState, formData);
 

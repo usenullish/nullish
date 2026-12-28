@@ -6,7 +6,7 @@ import { NewInvoiceForm } from "~/components/billing/invoices/new/new-invoice-fo
 import { buildUseNewInvoiceAction } from "~/context/form/new-invoice.form";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
-import { useActionWithNotifyError, useCreateMore } from "~/kit/data/form.hooks";
+import { useFormAction, useCreateMore } from "~/kit/data/form.hooks";
 import { BillingPath } from "~/navigation";
 import { nonNullish } from "@usenullish/nullish-common";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
@@ -34,7 +34,7 @@ export const NewInvoice = ({
 
   const createAction = buildUseNewInvoiceAction({ organizationId });
 
-  const createWithToastAction = useActionWithNotifyError<CreatedInvoice>({
+  const createWithToastAction = useFormAction<CreatedInvoice>({
     action: async (prevState, formData) => {
       const state = await createAction(prevState, formData);
 

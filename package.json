@@ -17,6 +17,7 @@
     "packages/auth",
     "packages/engine",
     "packages/jobs",
+    "packages/events",
     "packages/chat",
     "packages/metering",
     "packages/payments",

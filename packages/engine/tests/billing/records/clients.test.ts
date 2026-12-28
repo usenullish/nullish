@@ -1,7 +1,7 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
-import { InvalidArrayLengthError } from "@usenullish/nullish-common";
+import { InvalidArrayLengthError, type Result } from "@usenullish/nullish-common";
 import { DbClients, DbCollectionClients } from "../../../src/billing/records/clients";
 import { DbContacts } from "../../../src/billing/records/contacts";
 import { envDbUrl } from "@usenullish/nullish-env";
@@ -16,7 +16,7 @@ import {
   TEST_OTHER_USER_ID,
   TEST_USER_ID,
 } from "../../_test-utils";
-import { ClientType } from "@usenullish/nullish-schema/db";
+import { ClientType, NotificationChannel } from "@usenullish/nullish-schema/db";
 import type { Records } from "@usenullish/nullish-schema/records";
 
 const client = new BunSQL(envDbUrl());
@@ -378,6 +378,106 @@ describe("clients", () => {
       const result = await store.delete({ pKey: TEST_MISSING_ID });
 
       expect(result).toEqual({ status: "success", result: undefined });
+    });
+  });
+
+  describe("notifications", () => {
+    const notificationsDuring = async (
+      fn: () => Promise<Result<unknown>>,
+    ): Promise<{ status: Result<unknown>["status"]; notifications: unknown[] }> => {
+      const end = crypto.randomUUID();
+      const payloads: string[] = [];
+      const { promise: ended, resolve } = Promise.withResolvers<void>();
+
+      const subscription = await client.listen(
+        NotificationChannel.ORGANIZATION_CHANGES,
+        (payload) => {
+          if (payload === end) {
+            resolve();
+            return;
+          }
+
+          payloads.push(payload);
+        },
+      );
+
+      try {
+        const { status } = await fn();
+        await client.notify(NotificationChannel.ORGANIZATION_CHANGES, end);
+        await ended;
+
+        return { status, notifications: payloads.map((payload) => JSON.parse(payload)) };
+      } finally {
+        await subscription.unlisten();
+      }
+    };
+
+    describe.each([crypto.randomUUID(), undefined])("with the stream id %p", (streamId) => {
+      let streamStore: DbClients;
+      let streamCollectionStore: DbCollectionClients;
+      let notifiedId: string;
+
+      const expected = () => ({
+        status: "success" as const,
+        notifications: [
+          {
+            organizationId: orgId,
+            schema: "billing",
+            table: "clients",
+            streamId: streamId ?? null,
+          },
+        ],
+      });
+
+      beforeEach(async () => {
+        streamStore = DbClients.create({ db, userId: TEST_USER_ID, streamId });
+        streamCollectionStore = DbCollectionClients.create({
+          db,
+          userId: TEST_USER_ID,
+          foreignKeyId: orgId,
+          streamId,
+        });
+
+        notifiedId = await createClient(db, orgId);
+      });
+
+      test("notifies when a client is inserted", async () => {
+        const result = await notificationsDuring(() =>
+          streamCollectionStore.insert({
+            values: { name: "Notified", type: ClientType.COMPANY },
+          }),
+        );
+
+        expect(result).toEqual(expected());
+      });
+
+      test("notifies when a client is updated", async () => {
+        const result = await notificationsDuring(() =>
+          streamStore.update({ pKey: notifiedId, values: { version: 1, name: "Notified" } }),
+        );
+
+        expect(result).toEqual(expected());
+      });
+
+      test("notifies when a client is deleted", async () => {
+        const result = await notificationsDuring(() => streamStore.delete({ pKey: notifiedId }));
+
+        expect(result).toEqual(expected());
+      });
+    });
+
+    test("does not notify when the update is refused", async () => {
+      const result = await notificationsDuring(() =>
+        store.update({ pKey: clientId, values: { version: 999, name: "Nope" } }),
+      );
+
+      expect(result).toEqual({ status: "error", notifications: [] });
+    });
+
+    test("does not notify when a client is read", async () => {
+      const result = await notificationsDuring(() => store.find({ pKey: clientId }));
+
+      expect(result).toEqual({ status: "success", notifications: [] });
     });
   });
 });

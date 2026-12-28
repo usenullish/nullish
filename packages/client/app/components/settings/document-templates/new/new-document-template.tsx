@@ -6,7 +6,7 @@ import { NewDocumentTemplateForm } from "~/components/settings/document-template
 import { buildUseNewDocumentTemplateAction } from "~/context/form/new-document-template.form";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { OrganizationPath } from "~/navigation";
 
 type CreatedDocumentTemplate = Api["DocumentTemplates"]["Client"]["CreateDocumentTemplateResponse"];
@@ -21,7 +21,7 @@ export const NewDocumentTemplate = ({
 
   const createAction = buildUseNewDocumentTemplateAction({ organizationId });
 
-  const createWithToastAction = useActionWithNotifyError<CreatedDocumentTemplate>({
+  const createWithToastAction = useFormAction<CreatedDocumentTemplate>({
     action: async (prevState, formData) => {
       const state = await createAction(prevState, formData);
 
