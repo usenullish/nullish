@@ -1,6 +1,6 @@
 import type { Route } from "./+types/orgs.$org-id.billing.settings.general";
 import { isNullish } from "@usenullish/nullish-common";
-import { useBillingSettings } from "~/context/contexts/billing-settings.context";
+import { useOptionalBillingSettings } from "~/context/contexts/billing-settings.context";
 import { loadVatAndPeriod } from "~/context/loaders/vat-period.loader.server";
 import { BankRelationsServer } from "~/context/server/bank-relations.server";
 import { BillingSettingsEdit } from "~/components/settings/billing/edit/billing-settings-edit";
@@ -15,7 +15,7 @@ export const loader = async (args: Route.LoaderArgs) => {
 };
 
 const BillingSettingsPage = ({ loaderData }: Route.ComponentProps) => {
-  const billingSettings = useBillingSettings();
+  const billingSettings = useOptionalBillingSettings();
 
   if (isNullish(billingSettings)) {
     return null;

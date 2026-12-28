@@ -14,7 +14,7 @@ import { Input } from "~/ui/components/input";
 import { WageTypeCombobox } from "~/components/settings/payroll/wage-types/combobox/wage-type-combobox";
 import { amountStep } from "~/kit/utils/amount.utils";
 import { NO_SPIN_BUTTON_CLASS } from "~/kit/utils/input.utils";
-import { useCurrencies } from "~/context/contexts/currencies.context";
+import { useOptionalCurrencies } from "~/context/contexts/currencies.context";
 import { useFormatAmount } from "~/kit/format/amount.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
@@ -272,7 +272,7 @@ export const WagePaid = ({
   recurrence,
 }: ReturnType<typeof useWageValues> & { recurrence: WageRecurrence }) => {
   const { i18n } = useI18n();
-  const currencies = useCurrencies();
+  const currencies = useOptionalCurrencies();
   const formatAmount = useFormatAmount();
 
   const currency = currencies?.find((currency) => currency.code === code);

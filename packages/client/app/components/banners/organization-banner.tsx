@@ -1,7 +1,7 @@
 import { isNullish, nonNullish } from "@usenullish/nullish-common";
 import { OrganizationSubscriptionStatus, SubscriptionStatus } from "@usenullish/nullish-schema/db";
 import { useOrganization } from "~/context/contexts/organization.context";
-import { useSubscription } from "~/context/contexts/subscription.context";
+import { useOptionalSubscription } from "~/context/contexts/subscription.context";
 import { OrganizationDeletedBanner } from "~/components/banners/organization-deleted-banner";
 import { OrganizationGraceBanner } from "~/components/banners/organization-grace-banner";
 import { OrganizationTrialBanner } from "~/components/banners/organization-trial-banner";
@@ -9,7 +9,7 @@ import { SubscriptionEndingBanner } from "~/components/banners/subscription-endi
 
 export const OrganizationBanner = () => {
   const { deletedAt } = useOrganization();
-  const summary = useSubscription();
+  const summary = useOptionalSubscription();
 
   if (nonNullish(deletedAt)) {
     return <OrganizationDeletedBanner />;

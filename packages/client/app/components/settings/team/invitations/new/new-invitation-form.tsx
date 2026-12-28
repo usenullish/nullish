@@ -15,8 +15,8 @@ import { EMAIL_PLACEHOLDER } from "~/components/core/communication-fields";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useDefaultTemplateLanguages } from "~/kit/format/language.hooks";
 import { MembersLimitAlert } from "~/components/settings/team/invitations/new/members-limit-alert";
-import { useSettings } from "~/context/contexts/settings.context";
-import { useSubscription } from "~/context/contexts/subscription.context";
+import { useOptionalSettings } from "~/context/contexts/settings.context";
+import { useOptionalSubscription } from "~/context/contexts/subscription.context";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 import { testId } from "~/kit/tests/test.utils";
 import { testIds } from "~/kit/tests/test-ids.constants";
@@ -31,8 +31,8 @@ export const NewInvitationForm = ({
   pending: boolean;
 }) => {
   const { i18n } = useI18n();
-  const settings = useSettings();
-  const members = useSubscription()?.plan.rules?.members;
+  const settings = useOptionalSettings();
+  const members = useOptionalSubscription()?.plan.rules?.members;
   const languages = useDefaultTemplateLanguages();
 
   const emailId = useId();

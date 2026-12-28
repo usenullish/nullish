@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import { isNullish, nonNullish } from "@usenullish/nullish-common";
 import { SubscriptionProvider, SubscriptionStatus } from "@usenullish/nullish-schema/db";
 import { SUBSCRIPTION_PLANS_PATH } from "@usenullish/nullish-schema/server";
-import { useSubscription } from "~/context/contexts/subscription.context";
+import { useOptionalSubscription } from "~/context/contexts/subscription.context";
 import { useOrganization } from "~/context/contexts/organization.context";
 import { useIsOrganizationAdmin } from "~/context/hooks/memberships.hooks";
 import { OrganizationPath } from "~/navigation";
@@ -17,7 +17,7 @@ import { testIds } from "~/kit/tests/test-ids.constants";
 export const SubscriptionOverview = () => {
   const { i18n } = useI18n();
   const formatDate = useFormatDate();
-  const subscription = useSubscription();
+  const subscription = useOptionalSubscription();
   const organization = useOrganization();
   const admin = useIsOrganizationAdmin({ organizationId: organization.id });
 

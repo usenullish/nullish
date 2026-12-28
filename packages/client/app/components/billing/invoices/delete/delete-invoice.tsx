@@ -1,7 +1,7 @@
 import type { Api } from "@usenullish/nullish-schema/server";
 import { DeleteRecord } from "~/components/core/delete-record";
 import { InvoicesService } from "~/lib/services/invoices.services";
-import { useClients } from "~/context/contexts/clients.context";
+import { useOptionalClients } from "~/context/contexts/clients.context";
 import { useFormatDate } from "~/kit/format/date.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
@@ -19,7 +19,7 @@ export const DeleteInvoice = ({
 }) => {
   const { i18n } = useI18n();
   const formatDate = useFormatDate();
-  const clients = useClients();
+  const clients = useOptionalClients();
 
   const client = clients?.find(({ id }) => id === invoice.clientId);
 

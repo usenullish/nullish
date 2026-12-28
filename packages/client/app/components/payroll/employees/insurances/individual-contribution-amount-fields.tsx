@@ -15,7 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/ui/components/select";
-import { useAccountingSettings } from "~/context/contexts/accounting-settings.context";
+import { useOptionalAccountingSettings } from "~/context/contexts/accounting-settings.context";
 import { useCurrencyDecimals } from "~/kit/data/currencies.hooks";
 import { amountStep } from "~/kit/utils/amount.utils";
 import { NO_SPIN_BUTTON_CLASS } from "~/kit/utils/input.utils";
@@ -36,7 +36,7 @@ export const IndividualContributionAmountFields = ({
   payerDisabled?: boolean;
 }) => {
   const { i18n } = useI18n();
-  const accountingSettings = useAccountingSettings();
+  const accountingSettings = useOptionalAccountingSettings();
   const currencyDecimals = useCurrencyDecimals();
   const id = useId();
 

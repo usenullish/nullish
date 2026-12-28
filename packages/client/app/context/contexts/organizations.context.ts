@@ -8,4 +8,4 @@ export const OrganizationsContext =
     undefined,
   );
 
-export const useOrganizations = () => useContext(OrganizationsContext);
+export const useOptionalOrganizations = () => useContext(OrganizationsContext);

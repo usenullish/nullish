@@ -14,7 +14,7 @@ import { SortableHeader } from "~/components/core/sortable-header";
 import { Amount } from "~/components/core/amount";
 import { ContributionRateActions } from "~/components/settings/payroll/contributions/list/contribution-rate-actions";
 import { StatutoryAdminCostRateActions } from "~/components/settings/payroll/admin-costs/list/statutory-admin-cost-rate-actions";
-import { useAccountingSettings } from "~/context/contexts/accounting-settings.context";
+import { useOptionalAccountingSettings } from "~/context/contexts/accounting-settings.context";
 import { useFormatDate } from "~/kit/format/date.hooks";
 import { useFormatNumber } from "~/kit/format/number.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
@@ -30,7 +30,7 @@ export const ContributionRateSummariesTable = ({
   summaries: ContributionRateSummary[];
 }) => {
   const { i18n } = useI18n();
-  const accountingSettings = useAccountingSettings();
+  const accountingSettings = useOptionalAccountingSettings();
   const formatDate = useFormatDate();
   const formatNumber = useFormatNumber();
 

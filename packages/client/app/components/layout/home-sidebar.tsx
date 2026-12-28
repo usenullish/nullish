@@ -1,6 +1,6 @@
 import { Building, Plus } from "lucide-react";
 import { Link } from "react-router";
-import { useOrganizations } from "~/context/contexts/organizations.context";
+import { useOptionalOrganizations } from "~/context/contexts/organizations.context";
 import {
   Sidebar,
   SidebarContent,
@@ -22,7 +22,7 @@ import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const HomeSidebar = () => {
   const { i18n } = useI18n();
-  const organizations = useOrganizations();
+  const organizations = useOptionalOrganizations();
 
   return (
     <Sidebar collapsible="icon">

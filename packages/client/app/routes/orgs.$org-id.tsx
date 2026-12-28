@@ -1,5 +1,5 @@
 import type { Route } from "./+types/orgs.$org-id";
-import { useOrganizations } from "~/context/contexts/organizations.context";
+import { useOptionalOrganizations } from "~/context/contexts/organizations.context";
 import { isNullish } from "@usenullish/nullish-common";
 import { Navigate, Outlet, type ShouldRevalidateFunction } from "react-router";
 import { NonNullishOrganizationContext } from "~/context/contexts/organization.context";
@@ -28,7 +28,7 @@ export const shouldRevalidate: ShouldRevalidateFunction = ({
 }) => currentParams["org-id"] !== nextParams["org-id"] || currentUrl.href === nextUrl.href;
 
 const Layout = ({ loaderData }: Route.ComponentProps) => {
-  const organizations = useOrganizations();
+  const organizations = useOptionalOrganizations();
   const organization = organizations?.find((org) => org.id === loaderData.orgId);
 
   if (isNullish(organization)) {

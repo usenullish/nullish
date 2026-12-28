@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router";
 import { isEmptyString, type Option } from "@usenullish/nullish-common";
 import { useOrganization } from "~/context/contexts/organization.context";
 import { useIsOrganizationAdmin } from "~/context/hooks/memberships.hooks";
-import { useSettings } from "~/context/contexts/settings.context";
+import { useOptionalSettings } from "~/context/contexts/settings.context";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "~/ui/components/collapsible";
 import {
   DropdownMenu,
@@ -60,7 +60,7 @@ export const AppSidebar = () => {
   const { activeConversation } = useActiveConversation();
 
   const admin = useIsOrganizationAdmin({ organizationId: organization.id });
-  const settings = useSettings();
+  const settings = useOptionalSettings();
 
   const navigation = NAVIGATION.filter(
     (group) =>

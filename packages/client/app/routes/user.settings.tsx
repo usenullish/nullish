@@ -2,7 +2,7 @@ import { Link, Outlet, useLocation } from "react-router";
 import { isArrayEmpty } from "@usenullish/nullish-common";
 import { WizardLayout } from "~/components/layout/wizard-layout";
 import { useAssistant } from "~/context/contexts/assistant.context";
-import { useLlmUsage } from "~/context/contexts/llm-usage.context";
+import { useOptionalLlmUsage } from "~/context/contexts/llm-usage.context";
 import { Tabs, TabsList, TabsTrigger } from "~/ui/components/tabs";
 import { useI18n } from "~/kit/i18n/i18n.context";
 
@@ -12,7 +12,7 @@ const USAGE_PATH = "/user/settings/usage";
 const UserSettingsLayout = () => {
   const { i18n } = useI18n();
   const { enabled } = useAssistant();
-  const usage = useLlmUsage();
+  const usage = useOptionalLlmUsage();
 
   const location = useLocation();
   const from = location.state?.from?.pathname;
