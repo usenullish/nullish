@@ -1,12 +1,12 @@
 import type { Result } from "@usenullish/nullish-common";
-import type { ActionContext, UseActionStateFn } from "~/context/form/form";
+import type { ActionContext, FormAction } from "~/context/form/form";
 
 export const buildUseDeleteRecordAction = ({
   delete: deleteRecord,
 }: {
   delete: (context?: ActionContext) => Promise<Result<void>>;
-}): UseActionStateFn => {
-  const useDeleteRecordAction: UseActionStateFn = async (_prevState, _formData, context) => {
+}): FormAction => {
+  const useDeleteRecordAction: FormAction = async ({ context }) => {
     const result = await deleteRecord(context);
 
     if (result.status === "error") {

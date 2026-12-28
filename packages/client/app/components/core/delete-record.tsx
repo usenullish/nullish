@@ -42,8 +42,8 @@ export const DeleteRecord = ({
   const deleteRecordAction = buildUseDeleteRecordAction({ delete: deleteRecord });
 
   const deleteAction = useFormAction({
-    action: async (prevState, formData, context) => {
-      const state = await deleteRecordAction(prevState, formData, context);
+    action: async (args) => {
+      const state = await deleteRecordAction(args);
 
       if (state.name === "ready") {
         await (nonNullish(onDeleted) ? onDeleted() : revalidate());

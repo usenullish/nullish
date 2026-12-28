@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { createTokenSchema } from "@usenullish/nullish-common";
 import { ApiSchema } from "@usenullish/nullish-schema/server";
 import * as z from "zod";
@@ -47,11 +47,8 @@ export const buildUsePayslipStatutoryContributionEditAction = ({
   id,
 }: {
   id: string;
-}): UseActionStateFn => {
-  const usePayslipStatutoryContributionEditAction: UseActionStateFn = async (
-    _prevState,
-    formData,
-  ) => {
+}): FormAction => {
+  const usePayslipStatutoryContributionEditAction: FormAction = async ({ formData }) => {
     const result = await PayslipStatutoryContributionsService.create().update({
       id,
       values: FormPayslipStatutoryContributionEditSchema.parse(readBaseFormFields({ formData })),
@@ -71,11 +68,8 @@ export const buildUsePayslipOrganizationContributionEditAction = ({
   id,
 }: {
   id: string;
-}): UseActionStateFn => {
-  const usePayslipOrganizationContributionEditAction: UseActionStateFn = async (
-    _prevState,
-    formData,
-  ) => {
+}): FormAction => {
+  const usePayslipOrganizationContributionEditAction: FormAction = async ({ formData }) => {
     const result = await PayslipOrganizationContributionsService.create().update({
       id,
       values: FormPayslipOrganizationContributionEditSchema.parse(readBaseFormFields({ formData })),
@@ -91,12 +85,8 @@ export const buildUsePayslipOrganizationContributionEditAction = ({
   return usePayslipOrganizationContributionEditAction;
 };
 
-export const buildUsePayslipStatutoryAdminCostEditAction = ({
-  id,
-}: {
-  id: string;
-}): UseActionStateFn => {
-  const usePayslipStatutoryAdminCostEditAction: UseActionStateFn = async (_prevState, formData) => {
+export const buildUsePayslipStatutoryAdminCostEditAction = ({ id }: { id: string }): FormAction => {
+  const usePayslipStatutoryAdminCostEditAction: FormAction = async ({ formData }) => {
     const result = await PayslipStatutoryAdminCostsService.create().update({
       id,
       values: FormPayslipStatutoryAdminCostEditSchema.parse(readBaseFormFields({ formData })),
@@ -116,11 +106,8 @@ export const buildUsePayslipIndividualContributionEditAction = ({
   id,
 }: {
   id: string;
-}): UseActionStateFn => {
-  const usePayslipIndividualContributionEditAction: UseActionStateFn = async (
-    _prevState,
-    formData,
-  ) => {
+}): FormAction => {
+  const usePayslipIndividualContributionEditAction: FormAction = async ({ formData }) => {
     const result = await PayslipIndividualContributionsService.create().updateAmount({
       id,
       values: FormPayslipIndividualContributionEditSchema.parse({

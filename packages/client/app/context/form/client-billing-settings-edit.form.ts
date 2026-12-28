@@ -1,5 +1,5 @@
 import { isNullish, type Option, type Result } from "@usenullish/nullish-common";
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { ApiSchema } from "@usenullish/nullish-schema/server";
 import * as z from "zod";
 import { readTextFormField } from "~/context/form/_contact-details.form";
@@ -27,8 +27,8 @@ const FormClientBillingSettingsEditSchema =
 export const buildUseClientBillingSettingsEditAction = ({
   clientId,
   settingId,
-}: Omit<SaveClientBillingSettingsArgs, "formData">): UseActionStateFn => {
-  const useClientBillingSettingsEditAction: UseActionStateFn = async (_prevState, formData) => {
+}: Omit<SaveClientBillingSettingsArgs, "formData">): FormAction => {
+  const useClientBillingSettingsEditAction: FormAction = async ({ formData }) => {
     const result = await saveClientBillingSettings({ clientId, settingId, formData });
 
     if (result.status === "error") {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Api } from "@usenullish/nullish-schema/server";
-import { NonNullishOrganizationStreamContext } from "~/context/contexts/organization-stream.context";
+import { OrganizationStreamContext } from "~/context/contexts/organization-stream.context";
 import { OrganizationEventsStream } from "~/lib/streams/organization-events.stream";
 
 export const OrganizationStreamProvider = ({
@@ -26,8 +26,8 @@ export const OrganizationStreamProvider = ({
   }, [stream, organizationId]);
 
   return (
-    <NonNullishOrganizationStreamContext.Provider value={stream}>
+    <OrganizationStreamContext.Provider value={stream}>
       {children}
-    </NonNullishOrganizationStreamContext.Provider>
+    </OrganizationStreamContext.Provider>
   );
 };

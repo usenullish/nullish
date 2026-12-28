@@ -5,7 +5,7 @@ import { useNavigateBack } from "~/kit/router/navigate-back.hooks";
 import { Button } from "~/ui/components/button";
 import { Field, FieldGroup, FieldLabel } from "~/ui/components/field";
 import { Input } from "~/ui/components/input";
-import { type FormState, INIT_FORM_STATE, type UseActionStateFn } from "~/context/form/form";
+import { type FormState, INIT_FORM_STATE, type FormAction } from "~/context/form/form";
 import { useCurrencyDecimals } from "~/kit/data/currencies.hooks";
 import { amountStep } from "~/kit/utils/amount.utils";
 import { NO_SPIN_BUTTON_CLASS } from "~/kit/utils/input.utils";
@@ -23,7 +23,7 @@ export const PayslipContributionEdit = ({
   currency,
   payslipPath,
 }: {
-  editAction: UseActionStateFn;
+  editAction: FormAction;
   field: { name: "base" | "amount"; label: string; value: bigint };
   version: number;
   currency: Api["PayslipSummaries"]["Client"]["PayslipSummary"]["payslip"]["currency"];
@@ -38,8 +38,8 @@ export const PayslipContributionEdit = ({
   const decimals = currencyDecimals(currency);
 
   const editWithToastAction = useFormAction({
-    action: async (prevState, formData) => {
-      const state = await editAction(prevState, formData);
+    action: async (args) => {
+      const state = await editAction(args);
 
       if (state.name === "ready") {
         notifySuccess({ msg: i18n.payslip_contributions.toast.update_success });

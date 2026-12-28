@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import { ApiKeyAction, ApiKeyResource } from "@usenullish/nullish-schema/auth";
 import { type Result } from "@usenullish/nullish-common";
@@ -7,8 +7,8 @@ import { UserApiKeysService } from "~/lib/services/user+api-keys.services";
 
 type CreatedApiKey = Api["UserApiKeys"]["Client"]["CreateApiKeyResponse"];
 
-export const buildUseNewApiKeyAction = (): UseActionStateFn<CreatedApiKey> => {
-  const useNewApiKeyAction: UseActionStateFn<CreatedApiKey> = async (_prevState, formData) => {
+export const buildUseNewApiKeyAction = (): FormAction<CreatedApiKey> => {
+  const useNewApiKeyAction: FormAction<CreatedApiKey> = async ({ formData }) => {
     const result = await submitApiKey({ formData });
 
     if (result.status === "error") {

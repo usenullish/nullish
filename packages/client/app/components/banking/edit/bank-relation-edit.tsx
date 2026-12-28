@@ -27,8 +27,8 @@ export const BankRelationEdit = ({
   });
 
   const editWithToastAction = useFormAction({
-    action: async (prevState, formData) => {
-      const state = await editAction(prevState, formData);
+    action: async (args) => {
+      const state = await editAction(args);
 
       if (state.name === "ready") {
         await revalidate();

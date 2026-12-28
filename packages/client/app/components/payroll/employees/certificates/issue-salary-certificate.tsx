@@ -38,8 +38,8 @@ export const IssueSalaryCertificate = ({
   const issueAction = buildUseIssueSalaryCertificateAction({ salaryCertificateId: id, version });
 
   const issueWithRevalidateAction = useFormAction({
-    action: async (prevState, formData) => {
-      const state = await issueAction(prevState, formData);
+    action: async (args) => {
+      const state = await issueAction(args);
 
       if (state.name === "ready") {
         await revalidate();

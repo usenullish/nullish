@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import * as z from "zod";
 import { PositionsService } from "~/lib/services/employments+positions.services";
@@ -24,8 +24,8 @@ export const buildUsePositionEditAction = ({
   position: { id, startOn },
 }: {
   position: Pick<Api["Positions"]["Client"]["Position"], "id" | "startOn">;
-}): UseActionStateFn => {
-  const usePositionEditAction: UseActionStateFn = async (_prevState, formData) => {
+}): FormAction => {
+  const usePositionEditAction: FormAction = async ({ formData }) => {
     const { startOn: newStartOn } = FormDatesFieldsSchema.pick({ startOn: true }).parse({
       startOn: formData.get("startOn"),
     });

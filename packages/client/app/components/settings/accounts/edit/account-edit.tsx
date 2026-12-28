@@ -26,8 +26,8 @@ export const AccountEdit = ({
   });
 
   const editAction = useFormAction({
-    action: async (prevState, formData) => {
-      const state = await accountEditAction(prevState, formData);
+    action: async (args) => {
+      const state = await accountEditAction(args);
 
       if (state.name === "ready") {
         await revalidate();

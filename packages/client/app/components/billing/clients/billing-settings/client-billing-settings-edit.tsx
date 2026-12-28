@@ -97,8 +97,8 @@ export const ClientBillingSettingsEdit = ({
   });
 
   const saveWithNotifyAction = useFormAction({
-    action: async (prevState, formData) => {
-      const state = await saveAction(prevState, formData);
+    action: async (args) => {
+      const state = await saveAction(args);
 
       if (state.name === "ready") {
         await revalidate();

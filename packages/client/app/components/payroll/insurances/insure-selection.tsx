@@ -13,7 +13,7 @@ import { Field, FieldGroup, FieldLabel } from "~/ui/components/field";
 import { InsuranceSelect } from "~/components/payroll/insurances/insurance-select";
 import type { InsuranceWithRates } from "~/context/form/update-insurances.form";
 import { useI18n } from "~/kit/i18n/i18n.context";
-import { type FormState, INIT_FORM_STATE, type UseActionStateFn } from "~/context/form/form";
+import { type FormState, INIT_FORM_STATE, type FormAction } from "~/context/form/form";
 import { useFormAction } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 import { testId } from "~/kit/tests/test.utils";
@@ -31,7 +31,7 @@ export const InsureSelection = ({
   insurances: InsuranceWithRates[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  action: UseActionStateFn;
+  action: FormAction;
   onReady: (insuranceKey: string) => Promise<void>;
 }) => {
   const { i18n } = useI18n();

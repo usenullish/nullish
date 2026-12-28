@@ -22,8 +22,8 @@ export const NewAccountsSystem = ({
   });
 
   const createAction = useFormAction({
-    action: async (prevState, formData) => {
-      const state = await newAccountsSystemAction(prevState, formData);
+    action: async (args) => {
+      const state = await newAccountsSystemAction(args);
 
       if (state.name === "ready") {
         notifySuccess({ msg: i18n.system_accounts.toast.create_success });

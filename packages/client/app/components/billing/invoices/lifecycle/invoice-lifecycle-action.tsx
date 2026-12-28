@@ -1,6 +1,6 @@
 import { useActionState } from "react";
 import { useRevalidator } from "react-router";
-import { type FormState, INIT_FORM_STATE, type UseActionStateFn } from "~/context/form/form";
+import { type FormState, INIT_FORM_STATE, type FormAction } from "~/context/form/form";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -33,7 +33,7 @@ export const InvoiceLifecycleAction = ({
   label: string;
   title: string;
   description: string;
-  action: UseActionStateFn;
+  action: FormAction;
   successMsg: string;
   errorMsg: string;
   open: boolean;
@@ -45,8 +45,8 @@ export const InvoiceLifecycleAction = ({
   const { revalidate } = useRevalidator();
 
   const actionWithToast = useFormAction({
-    action: async (prevState, formData) => {
-      const state = await action(prevState, formData);
+    action: async (args) => {
+      const state = await action(args);
 
       if (state.name === "ready") {
         await revalidate();

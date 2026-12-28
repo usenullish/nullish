@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import * as z from "zod";
 import { EmploymentPositionsService } from "~/lib/services/employment-positions.services";
@@ -26,8 +26,8 @@ export const buildUseNewEmploymentAction = ({
   organizationId,
 }: ApiWithEmployeeIdArgs & {
   organizationId: Api["Organizations"]["Client"]["Organization"]["id"];
-}): UseActionStateFn => {
-  const useNewEmploymentAction: UseActionStateFn = async (_prevState, formData) => {
+}): FormAction => {
+  const useNewEmploymentAction: FormAction = async ({ formData }) => {
     const employmentPosition = FormCreateEmploymentPositionSchema.parse({
       employment: {
         ...readDatesFormFields({ formData }),

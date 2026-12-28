@@ -26,8 +26,8 @@ export const NewClient = ({
   const createAction = buildUseNewClientAction({ organizationId });
 
   const createWithToastAction = useFormAction<CreatedClient>({
-    action: async (prevState, formData, context) => {
-      const state = await createAction(prevState, formData, context);
+    action: async (args) => {
+      const state = await createAction(args);
 
       if (state.name !== "ready") {
         return state;

@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import { createTokenSchema, type Result } from "@usenullish/nullish-common";
 import { LinesService } from "~/lib/services/invoices+lines.services";
@@ -12,8 +12,8 @@ interface SubmitInvoiceArgs {
 
 export const buildUseNewLineAction = ({
   invoiceId,
-}: Pick<SubmitInvoiceArgs, "invoiceId">): UseActionStateFn => {
-  const useAction: UseActionStateFn = async (_prevState, formData) => {
+}: Pick<SubmitInvoiceArgs, "invoiceId">): FormAction => {
+  const useAction: FormAction = async ({ formData }) => {
     const result = await submitLine({ formData, invoiceId });
 
     if (result.status === "error") {

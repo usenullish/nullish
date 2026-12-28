@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { ApiSchema } from "@usenullish/nullish-schema/server";
 import * as z from "zod";
 import { BillingSettingsService } from "~/lib/services/billing+settings.services";
@@ -17,8 +17,8 @@ const FormBillingSettingsEditSchema =
 
 export const buildUseBillingSettingsEditAction = ({
   billingSettingId,
-}: ApiBillingSettingsWritableArgs): UseActionStateFn => {
-  const useBillingSettingsEditAction: UseActionStateFn = async (_prevState, formData) => {
+}: ApiBillingSettingsWritableArgs): FormAction => {
+  const useBillingSettingsEditAction: FormAction = async ({ formData }) => {
     const values = FormBillingSettingsEditSchema.parse({
       paymentTermDays: formData.get("paymentTermDays"),
       vatRateId: formData.get("vatRateId"),

@@ -37,8 +37,8 @@ export const CloseVatPeriod = ({
   const closeVatPeriodAction = buildUseCloseVatPeriodAction({ period });
 
   const closeAction = useFormAction({
-    action: async (prevState, formData) => {
-      const state = await closeVatPeriodAction(prevState, formData);
+    action: async (args) => {
+      const state = await closeVatPeriodAction(args);
 
       if (state.name === "ready") {
         await revalidate();

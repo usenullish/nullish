@@ -12,9 +12,18 @@ export interface ActionContext {
   streamId?: Option<DbNotification["Core"]["StreamId"]>;
 }
 
-// TODO: transform args into in object {prevState, formData, context}
+// We use a different shape than React (UseActionStateFn) that way components can
+// forward all the arguments at once, with fewer chances of forgetting the context,
+// and each action only picks those it needs.
+export interface FormActionArgs<T = undefined> {
+  prevState: FormState<T>;
+  formData: FormData;
+  context?: ActionContext;
+}
+
+export type FormAction<T = undefined> = (args: FormActionArgs<T>) => Promise<FormState<T>>;
+
 export type UseActionStateFn<T = undefined> = (
   prevState: FormState<T>,
   formData: FormData,
-  context?: ActionContext,
 ) => Promise<FormState<T>>;

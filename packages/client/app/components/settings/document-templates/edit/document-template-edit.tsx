@@ -24,8 +24,8 @@ export const DocumentTemplateEdit = ({
   });
 
   const editWithToastAction = useFormAction({
-    action: async (prevState, formData) => {
-      const state = await editAction(prevState, formData);
+    action: async (args) => {
+      const state = await editAction(args);
 
       if (state.name === "ready") {
         notifySuccess({ msg: i18n.document_templates.toast.update_success });

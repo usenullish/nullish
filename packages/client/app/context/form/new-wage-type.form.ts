@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import type { Result } from "@usenullish/nullish-common";
 import { WageTypesService } from "~/lib/services/wage-types.services";
@@ -11,8 +11,8 @@ interface SubmitWageTypeArgs {
 
 export const buildUseNewWageTypeAction = ({
   organizationId,
-}: Pick<SubmitWageTypeArgs, "organizationId">): UseActionStateFn => {
-  const useNewWageTypeAction: UseActionStateFn = async (_prevState, formData) => {
+}: Pick<SubmitWageTypeArgs, "organizationId">): FormAction => {
+  const useNewWageTypeAction: FormAction = async ({ formData }) => {
     const result = await submitWageType({ formData, organizationId });
 
     if (result.status === "error") {

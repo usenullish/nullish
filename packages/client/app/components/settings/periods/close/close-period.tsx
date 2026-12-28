@@ -42,8 +42,8 @@ export const ClosePeriod = ({
   const closePeriodAction = buildUseClosePeriodAction({ periodId: period.id });
 
   const closeAction = useFormAction({
-    action: async (prevState, formData) => {
-      const state = await closePeriodAction(prevState, formData);
+    action: async (args) => {
+      const state = await closePeriodAction(args);
 
       if (state.name === "ready") {
         await revalidate();

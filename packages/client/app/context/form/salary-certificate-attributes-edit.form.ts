@@ -1,5 +1,5 @@
 import * as z from "zod";
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { ApiSchema } from "@usenullish/nullish-schema/server";
 import { SalaryCertificateAttributesService } from "~/lib/services/salary-certificate-attributes.services";
 import type { ApiSalaryCertificateAttributesGetByIdArgs } from "~/lib/api/_employees";
@@ -15,11 +15,8 @@ const FormSalaryCertificateAttributesEditSchema =
 
 export const buildUseSalaryCertificateAttributesEditAction = ({
   id,
-}: ApiSalaryCertificateAttributesGetByIdArgs): UseActionStateFn => {
-  const useSalaryCertificateAttributesEditAction: UseActionStateFn = async (
-    _prevState,
-    formData,
-  ) => {
+}: ApiSalaryCertificateAttributesGetByIdArgs): FormAction => {
+  const useSalaryCertificateAttributesEditAction: FormAction = async ({ formData }) => {
     const values = FormSalaryCertificateAttributesEditSchema.parse({
       markers: formData.getAll("markers"),
       otherBenefits: readSingleLineFormField({ formData, key: "otherBenefits" }),

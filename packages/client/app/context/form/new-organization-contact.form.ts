@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import { type Result, withoutSpaces } from "@usenullish/nullish-common";
 import { OrganizationContactsService } from "~/lib/services/organization-contacts.services";
@@ -13,8 +13,8 @@ interface SubmitOrganizationContactArgs {
 
 export const buildUseNewOrganizationContactAction = ({
   organizationId,
-}: Pick<SubmitOrganizationContactArgs, "organizationId">): UseActionStateFn => {
-  const useNewOrganizationContactAction: UseActionStateFn = async (_prevState, formData) => {
+}: Pick<SubmitOrganizationContactArgs, "organizationId">): FormAction => {
+  const useNewOrganizationContactAction: FormAction = async ({ formData }) => {
     const result = await submitOrganizationContact({ formData, organizationId });
 
     if (result.status === "error") {

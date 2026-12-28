@@ -22,8 +22,8 @@ export const IndividualContributionAmountEdit = ({
   const editAction = buildUseIndividualContributionAmountEditAction({ amount });
 
   const editWithToastAction = useFormAction({
-    action: async (prevState, formData) => {
-      const state = await editAction(prevState, formData);
+    action: async (args) => {
+      const state = await editAction(args);
 
       if (state.name === "ready") {
         notifySuccess({ msg: i18n.insurances.toast.update_success });

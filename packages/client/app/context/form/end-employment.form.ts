@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { ApiSchema } from "@usenullish/nullish-schema/server";
 import * as z from "zod";
 import { EmploymentsService } from "~/lib/services/employees+employments.services";
@@ -9,10 +9,8 @@ const FormEndEmploymentSchema = ApiSchema.Employments.UpdateEmploymentRequestSch
   version: z.coerce.number(),
 });
 
-export const buildUseEndEmploymentAction = ({
-  id,
-}: ApiEmploymentsGetByIdArgs): UseActionStateFn => {
-  const useEndEmploymentAction: UseActionStateFn = async (_prevState, formData) => {
+export const buildUseEndEmploymentAction = ({ id }: ApiEmploymentsGetByIdArgs): FormAction => {
+  const useEndEmploymentAction: FormAction = async ({ formData }) => {
     const values = FormEndEmploymentSchema.parse({
       endOn: formData.get("endOn"),
       version: formData.get("version"),

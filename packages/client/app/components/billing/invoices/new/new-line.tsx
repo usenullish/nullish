@@ -24,8 +24,8 @@ export const NewLine = ({
   const createAction = buildUseNewLineAction({ invoiceId });
 
   const createWithToastAction = useFormAction({
-    action: async (prevState, formData) => {
-      const state = await createAction(prevState, formData);
+    action: async (args) => {
+      const state = await createAction(args);
 
       if (state.name === "ready") {
         notifySuccess({ msg: i18n.lines.toast.create_success });
