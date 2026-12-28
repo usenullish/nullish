@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { ApiSchema } from "@usenullish/nullish-schema/server";
 import * as z from "zod";
 import { TemplateContentsService } from "~/lib/services/document-templates+contents.services";
@@ -11,8 +11,8 @@ const FormTemplateContentEditSchema =
 
 export const buildUseTemplateContentEditAction = ({
   id,
-}: ApiTemplateContentsGetByIdArgs): UseActionStateFn => {
-  const useTemplateContentEditAction: UseActionStateFn = async (_prevState, formData) => {
+}: ApiTemplateContentsGetByIdArgs): FormAction => {
+  const useTemplateContentEditAction: FormAction = async ({ formData }) => {
     const htmlFile = formData.get("html");
     const html = htmlFile instanceof File && htmlFile.size > 0 ? await htmlFile.text() : undefined;
 

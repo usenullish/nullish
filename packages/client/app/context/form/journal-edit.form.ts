@@ -1,7 +1,7 @@
 import { isNullish } from "@usenullish/nullish-common";
 import { ApiSchema } from "@usenullish/nullish-schema/server";
 import * as z from "zod";
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import {
   type JournalPostingSide,
   readJournalPostingFormFields,
@@ -35,8 +35,8 @@ const FormJournalEditSchema = z.strictObject({
     .min(2),
 });
 
-export const buildUseJournalEditAction = ({ id }: ApiJournalGetByIdArgs): UseActionStateFn => {
-  const useJournalEditAction: UseActionStateFn = async (_prevState, formData) => {
+export const buildUseJournalEditAction = ({ id }: ApiJournalGetByIdArgs): FormAction => {
+  const useJournalEditAction: FormAction = async ({ formData }) => {
     const values = FormJournalEditSchema.parse({
       entry: {
         validOn: formData.get("validOn"),

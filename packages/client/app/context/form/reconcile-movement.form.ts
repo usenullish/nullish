@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import { emptyStringToNull } from "@usenullish/nullish-common";
 import * as z from "zod";
@@ -14,8 +14,8 @@ export const buildUseReconcileMovementWithInvoiceAction = ({
 }: {
   bankMovementId: BankMovementId;
   invoiceId: InvoiceId;
-}): UseActionStateFn => {
-  const useReconcileMovementWithInvoiceAction: UseActionStateFn = async () => {
+}): FormAction => {
+  const useReconcileMovementWithInvoiceAction: FormAction = async () => {
     const result = await BankMovementsService.create().reconcile({
       bankMovementId,
       reconciliation: { type: "invoice", invoiceId },
@@ -37,8 +37,8 @@ export const buildUseReconcileMovementWithPayslipAction = ({
 }: {
   bankMovementId: BankMovementId;
   payslipId: PayslipId;
-}): UseActionStateFn => {
-  const useReconcileMovementWithPayslipAction: UseActionStateFn = async () => {
+}): FormAction => {
+  const useReconcileMovementWithPayslipAction: FormAction = async () => {
     const result = await BankMovementsService.create().reconcile({
       bankMovementId,
       reconciliation: { type: "payslip", payslipId },
@@ -67,8 +67,8 @@ export const buildUseReconcileMovementWithAccountAction = ({
   bankMovementId,
 }: {
   bankMovementId: BankMovementId;
-}): UseActionStateFn => {
-  const useReconcileMovementWithAccountAction: UseActionStateFn = async (_prevState, formData) => {
+}): FormAction => {
+  const useReconcileMovementWithAccountAction: FormAction = async ({ formData }) => {
     const reconciliation = FormReconcileMovementWithAccountSchema.parse({
       type: "account",
       accountId: formData.get("accountId"),
@@ -95,8 +95,8 @@ export const buildUseIgnoreMovementAction = ({
   bankMovementId,
 }: {
   bankMovementId: BankMovementId;
-}): UseActionStateFn => {
-  const useIgnoreMovementAction: UseActionStateFn = async () => {
+}): FormAction => {
+  const useIgnoreMovementAction: FormAction = async () => {
     const result = await BankMovementsService.create().ignore({ bankMovementId });
 
     if (result.status === "error") {

@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import { type Result } from "@usenullish/nullish-common";
 import { SystemAccountsService } from "~/lib/services/accounts-system.services";
@@ -11,8 +11,8 @@ interface SubmitSystemAccountEditArgs {
 
 export const buildUseSystemAccountEditAction = ({
   systemAccountId,
-}: Pick<SubmitSystemAccountEditArgs, "systemAccountId">): UseActionStateFn => {
-  const useSystemAccountEditAction: UseActionStateFn = async (_prevState, formData) => {
+}: Pick<SubmitSystemAccountEditArgs, "systemAccountId">): FormAction => {
+  const useSystemAccountEditAction: FormAction = async ({ formData }) => {
     const result = await submitSystemAccountEdit({
       formData,
       systemAccountId,

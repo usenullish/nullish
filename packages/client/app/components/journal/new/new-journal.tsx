@@ -33,8 +33,8 @@ export const NewJournal = ({
   const createAction = buildUseNewJournalAction({ organizationId });
 
   const createWithToastAction = useFormAction<CreatedJournal>({
-    action: async (prevState, formData) => {
-      const state = await createAction(prevState, formData);
+    action: async (args) => {
+      const state = await createAction(args);
 
       if (state.name !== "ready") {
         return state;

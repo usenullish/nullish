@@ -17,8 +17,8 @@ export const NewOrganization = () => {
   const { refetch } = authClient.useSession();
 
   const newOrganizationAction = useFormAction<UseNewOrganizationResult>({
-    action: async (prevState, formData) => {
-      const state = await useNewOrganizationAction(prevState, formData);
+    action: async (args) => {
+      const state = await useNewOrganizationAction(args);
 
       if (state.name === "ready") {
         // Revalidate to load data and refetch to update the user's membership

@@ -22,8 +22,8 @@ export const NewContact = ({
   const createAction = buildUseNewContactAction({ clientId });
 
   const createWithToastAction = useFormAction({
-    action: async (prevState, formData) => {
-      const state = await createAction(prevState, formData);
+    action: async (args) => {
+      const state = await createAction(args);
 
       if (state.name === "ready") {
         notifySuccess({ msg: i18n.contacts.toast.create_success });

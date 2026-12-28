@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { BatchesService } from "~/lib/services/batches.services";
 import { parseExchangeRates } from "~/context/form/batch-exchange-rates.form";
@@ -9,11 +9,8 @@ export const buildUseAddMissingPayslipsAction = ({
   batchId,
 }: {
   batchId: Api["Batches"]["Client"]["Batch"]["id"];
-}): UseActionStateFn<DraftPayslipsResponse> => {
-  const useAddMissingPayslipsAction: UseActionStateFn<DraftPayslipsResponse> = async (
-    _prevState,
-    formData,
-  ) => {
+}): FormAction<DraftPayslipsResponse> => {
+  const useAddMissingPayslipsAction: FormAction<DraftPayslipsResponse> = async ({ formData }) => {
     const exchangeRates = parseExchangeRates({ formData });
 
     const result = await BatchesService.create().addMissing({ batchId, exchangeRates });

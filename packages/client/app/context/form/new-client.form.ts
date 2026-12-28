@@ -1,6 +1,6 @@
 import { type Result, withHttps, withoutSpaces } from "@usenullish/nullish-common";
 import { ClientsService } from "~/lib/services/clients.services";
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import type { ApiStreamArgs } from "~/lib/api/_api.browser";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import { readClientFormFields } from "~/context/form/_client.form";
@@ -14,12 +14,8 @@ type CreatedClient = Api["Clients"]["Client"]["CreateClientResponse"];
 
 export const buildUseNewClientAction = ({
   organizationId,
-}: Pick<SubmitClientArgs, "organizationId">): UseActionStateFn<CreatedClient> => {
-  const useNewClientAction: UseActionStateFn<CreatedClient> = async (
-    _prevState,
-    formData,
-    context,
-  ) => {
+}: Pick<SubmitClientArgs, "organizationId">): FormAction<CreatedClient> => {
+  const useNewClientAction: FormAction<CreatedClient> = async ({ formData, context }) => {
     const result = await submitClient({ formData, organizationId, streamId: context?.streamId });
 
     if (result.status === "error") {

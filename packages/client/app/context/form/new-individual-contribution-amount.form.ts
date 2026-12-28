@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { ApiSchema } from "@usenullish/nullish-schema/server";
 import { IndividualContributionAmountsService } from "~/lib/services/employments+individual-contribution-amounts.services";
 import { FormDatesFieldsSchema, readDatesFormFields } from "~/context/form/_employment.form";
@@ -17,11 +17,8 @@ const FormCreateIndividualContributionAmountSchema =
 
 export const buildUseNewIndividualContributionAmountAction = ({
   employmentId,
-}: ApiWithEmploymentIdArgs): UseActionStateFn => {
-  const useNewIndividualContributionAmountAction: UseActionStateFn = async (
-    _prevState,
-    formData,
-  ) => {
+}: ApiWithEmploymentIdArgs): FormAction => {
+  const useNewIndividualContributionAmountAction: FormAction = async ({ formData }) => {
     const values = FormCreateIndividualContributionAmountSchema.parse({
       ...readIndividualContributionAmountPayerAndCodeFormFields({ formData }),
       ...readDatesFormFields({ formData }),

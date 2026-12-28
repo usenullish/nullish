@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import * as z from "zod";
 import { IndividualContributionAmountsService } from "~/lib/services/employments+individual-contribution-amounts.services";
@@ -31,11 +31,8 @@ export const buildUseIndividualContributionAmountEditAction = ({
     Api["IndividualContributionAmounts"]["Client"]["IndividualContributionAmount"],
     "id" | "startOn"
   >;
-}): UseActionStateFn => {
-  const useIndividualContributionAmountEditAction: UseActionStateFn = async (
-    _prevState,
-    formData,
-  ) => {
+}): FormAction => {
+  const useIndividualContributionAmountEditAction: FormAction = async ({ formData }) => {
     const { startOn: newStartOn } = FormDatesFieldsSchema.pick({ startOn: true }).parse({
       startOn: formData.get("startOn"),
     });

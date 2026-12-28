@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import { type Result } from "@usenullish/nullish-common";
 import { SystemAccountsService } from "~/lib/services/accounts-system.services";
@@ -10,8 +10,8 @@ interface SubmitAccountsSystemArgs {
 
 export const buildUseNewAccountsSystemAction = ({
   organizationId,
-}: Pick<SubmitAccountsSystemArgs, "organizationId">): UseActionStateFn => {
-  const useNewAccountsSystemAction: UseActionStateFn = async (_prevState, formData) => {
+}: Pick<SubmitAccountsSystemArgs, "organizationId">): FormAction => {
+  const useNewAccountsSystemAction: FormAction = async ({ formData }) => {
     const result = await submitAccountsSystem({ formData, organizationId });
 
     if (result.status === "error") {

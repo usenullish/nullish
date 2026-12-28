@@ -54,8 +54,8 @@ export const CarryOverPayslips = ({
   const carryOverPayslipsAction = buildUseCarryOverPayslipsAction({ batchId: batch.id });
 
   const carryOverAction = useFormAction({
-    action: async (prevState, formData) => {
-      const state = await carryOverPayslipsAction(prevState, formData);
+    action: async (args) => {
+      const state = await carryOverPayslipsAction(args);
 
       if (state.name === "ready") {
         await revalidate();

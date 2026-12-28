@@ -20,8 +20,8 @@ export const NewVatSettings = ({
   const createAction = buildUseNewVatSettingsAction({ organizationId });
 
   const createWithToastAction = useFormAction({
-    action: async (prevState, formData) => {
-      const state = await createAction(prevState, formData);
+    action: async (args) => {
+      const state = await createAction(args);
 
       if (state.name === "ready") {
         notifySuccess({ msg: i18n.vat.toast.settings_create_success });

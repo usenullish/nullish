@@ -1,4 +1,4 @@
-import type { FormState, UseActionStateFn } from "~/context/form/form";
+import type { FormState, FormAction } from "~/context/form/form";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { InsuranceAction } from "@usenullish/nullish-schema/services";
 import { isArrayAtLeastOne } from "@usenullish/nullish-common";
@@ -48,8 +48,8 @@ export const buildUseInsureSelectionAction = ({
 }: {
   insurances: InsuranceWithRates[];
   summaries: InsuranceSummary[];
-}): UseActionStateFn => {
-  const useInsureSelectionAction: UseActionStateFn = async (_prevState, formData) => {
+}): FormAction => {
+  const useInsureSelectionAction: FormAction = async ({ formData }) => {
     const selected = formData.get("insurance")?.toString();
 
     const insurance = insurances.find(({ key }) => key === selected);
@@ -80,8 +80,8 @@ export const buildUseRemoveSelectionAction = ({
 }: {
   insurances: InsuranceWithRates[];
   summaries: InsuranceSummary[];
-}): UseActionStateFn => {
-  const useRemoveSelectionAction: UseActionStateFn = async (_prevState, formData) => {
+}): FormAction => {
+  const useRemoveSelectionAction: FormAction = async ({ formData }) => {
     const selected = formData.get("insurance")?.toString();
 
     const insurance = insurances.find(({ key }) => key === selected);

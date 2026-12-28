@@ -1,5 +1,5 @@
 import { InvoicesService } from "~/lib/services/invoices.services";
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import { emptyStringToNull, type Result } from "@usenullish/nullish-common";
 import { readPdfTemplate } from "~/context/form/pdf-template.form";
@@ -11,13 +11,12 @@ interface SubmitInvoiceArgs {
 
 export const buildUsePdfInvoiceAction = ({
   invoiceId,
-}: Pick<SubmitInvoiceArgs, "invoiceId">): UseActionStateFn<
+}: Pick<SubmitInvoiceArgs, "invoiceId">): FormAction<
   Api["Invoices"]["Client"]["PdfInvoiceResponse"]
 > => {
-  const useAction: UseActionStateFn<Api["Invoices"]["Client"]["PdfInvoiceResponse"]> = async (
-    _prevState,
+  const useAction: FormAction<Api["Invoices"]["Client"]["PdfInvoiceResponse"]> = async ({
     formData,
-  ) => {
+  }) => {
     const result = await submitGeneratePdfInvoice({ invoiceId, formData });
 
     if (result.status === "error") {

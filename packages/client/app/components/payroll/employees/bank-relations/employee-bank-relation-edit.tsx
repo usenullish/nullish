@@ -25,8 +25,8 @@ export const EmployeeBankRelationEdit = ({
   const editAction = buildUseEmployeeBankRelationEditAction({ id: bankRelation.id });
 
   const editWithToastAction = useFormAction({
-    action: async (prevState, formData) => {
-      const state = await editAction(prevState, formData);
+    action: async (args) => {
+      const state = await editAction(args);
 
       if (state.name === "ready") {
         notifySuccess({ msg: i18n.bank_relations.toast.update_success });

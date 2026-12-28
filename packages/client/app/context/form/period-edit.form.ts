@@ -1,4 +1,4 @@
-import type { UseActionStateFn } from "~/context/form/form";
+import type { FormAction } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import type { Result } from "@usenullish/nullish-common";
 import { PeriodsService } from "~/lib/services/periods.services";
@@ -11,8 +11,8 @@ interface SubmitPeriodEditArgs {
 
 export const buildUsePeriodEditAction = ({
   periodId,
-}: Pick<SubmitPeriodEditArgs, "periodId">): UseActionStateFn => {
-  const usePeriodEditAction: UseActionStateFn = async (_prevState, formData) => {
+}: Pick<SubmitPeriodEditArgs, "periodId">): FormAction => {
+  const usePeriodEditAction: FormAction = async ({ formData }) => {
     const result = await submitPeriodEdit({ formData, periodId });
 
     if (result.status === "error") {
