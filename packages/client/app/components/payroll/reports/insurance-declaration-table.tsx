@@ -14,7 +14,7 @@ import {
   DeclarationEmployeeCells,
   DeclarationEmployeeHeads,
 } from "~/components/payroll/reports/declaration-employee";
-import { useAccountingSettings } from "~/context/contexts/accounting-settings.context";
+import { useOptionalAccountingSettings } from "~/context/contexts/accounting-settings.context";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { testId } from "~/kit/tests/test.utils";
 import { testIds } from "~/kit/tests/test-ids.constants";
@@ -24,7 +24,7 @@ export const InsuranceDeclarationTable = ({
 }: Pick<Api["InsuranceDeclaration"]["Client"]["GetInsuranceDeclarationResponse"], "lines">) => {
   const { i18n } = useI18n();
   const insuranceLabel = useInsuranceLabel();
-  const accountingSettings = useAccountingSettings();
+  const accountingSettings = useOptionalAccountingSettings();
 
   return (
     <Table>

@@ -1,6 +1,6 @@
 import { convertStringToUlps, isNullish, type Option } from "@usenullish/nullish-common";
-import { useAccountingSettings } from "~/context/contexts/accounting-settings.context";
-import { useCurrencies } from "~/context/contexts/currencies.context";
+import { useOptionalAccountingSettings } from "~/context/contexts/accounting-settings.context";
+import { useOptionalCurrencies } from "~/context/contexts/currencies.context";
 import { useFormatAmount } from "~/kit/format/amount.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
@@ -15,8 +15,8 @@ export const ContributionRateSalaryLimits = ({
   maxSalary: string;
 }) => {
   const { i18n } = useI18n();
-  const accountingSettings = useAccountingSettings();
-  const currencies = useCurrencies();
+  const accountingSettings = useOptionalAccountingSettings();
+  const currencies = useOptionalCurrencies();
   const formatAmount = useFormatAmount();
 
   const currency = currencies?.find(({ code }) => code === accountingSettings?.baseCurrency);

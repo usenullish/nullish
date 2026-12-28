@@ -7,7 +7,7 @@ import {
   useReportHierarchy,
 } from "~/components/reports/account-balances-section.hook";
 import { ReportComputedAt, ReportPeriodSelect } from "~/components/reports/report-period";
-import { useAccountingSettings } from "~/context/contexts/accounting-settings.context";
+import { useOptionalAccountingSettings } from "~/context/contexts/accounting-settings.context";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { loadBalanceSheetData } from "~/context/loaders/balance-sheet.loader.server";
 import { PERIOD_ID_KEY } from "~/context/constants/periods.constants";
@@ -20,7 +20,7 @@ export const loader = async (args: Route.LoaderArgs) => {
 
 const BalanceSheetPage = ({ loaderData }: Route.ComponentProps) => {
   const { i18n } = useI18n();
-  const accountingSettings = useAccountingSettings();
+  const accountingSettings = useOptionalAccountingSettings();
   const { periods, period, balanceSheet, incomeStatement } = loaderData;
 
   const hierarchy = useReportHierarchy({ rows: [...balanceSheet, ...incomeStatement] });

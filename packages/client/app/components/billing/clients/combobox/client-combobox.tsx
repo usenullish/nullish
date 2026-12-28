@@ -8,7 +8,7 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "~/ui/components/combobox";
-import { useClients } from "~/context/contexts/clients.context";
+import { useOptionalClients } from "~/context/contexts/clients.context";
 import { useI18n } from "~/kit/i18n/i18n.context";
 
 type Client = Api["Clients"]["Client"]["GetClientsResponse"]["data"][number];
@@ -27,7 +27,7 @@ export const ClientCombobox = ({
   autoFocus?: boolean;
 }) => {
   const { i18n } = useI18n();
-  const clients = useClients();
+  const clients = useOptionalClients();
 
   const items = (clients ?? []).toSorted((a, b) => a.name.localeCompare(b.name, i18n.lang));
 

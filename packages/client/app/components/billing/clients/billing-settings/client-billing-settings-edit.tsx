@@ -16,7 +16,7 @@ import {
 } from "~/ui/components/select";
 import { IncomeAccountCombobox } from "~/components/billing/income-account/income-account-combobox";
 import { VatRateSelect } from "~/components/settings/vat/rates/select/vat-rate-select";
-import { useBillingSettings } from "~/context/contexts/billing-settings.context";
+import { useOptionalBillingSettings } from "~/context/contexts/billing-settings.context";
 import { useAccountsUi } from "~/kit/data/accounts.hooks";
 import { useFormatVatRate } from "~/kit/format/vat-rates.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
@@ -52,7 +52,7 @@ export const ClientBillingSettingsEdit = ({
   const { i18n } = useI18n();
   const { notifySuccess } = useNotify();
   const { revalidate } = useRevalidator();
-  const billingSettings = useBillingSettings();
+  const billingSettings = useOptionalBillingSettings();
   const { accounts } = useAccountsUi();
   const formatVatRate = useFormatVatRate();
   const paymentTermDaysId = useId();

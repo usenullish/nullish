@@ -3,8 +3,8 @@ import { isNullish } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { Amount } from "~/components/core/amount";
 import { Table, TableBody, TableCell, TableRow } from "~/ui/components/table";
-import { useAccounts } from "~/context/contexts/accounts.context";
-import { useAccountingSettings } from "~/context/contexts/accounting-settings.context";
+import { useOptionalAccounts } from "~/context/contexts/accounts.context";
+import { useOptionalAccountingSettings } from "~/context/contexts/accounting-settings.context";
 import { useAccountName } from "~/kit/data/accounts.hooks";
 
 const DEPTH_PADDINGS = ["pl-2", "pl-6", "pl-10", "pl-14", "pl-18", "pl-22"];
@@ -16,7 +16,7 @@ export type AccountBalance =
   Api["BalanceSheet"]["Client"]["GetBalanceSheetResponse"]["balanceSheet"][number];
 
 export const useReportHierarchy = ({ rows }: { rows: AccountBalance[] }) => {
-  const accounts = useAccounts();
+  const accounts = useOptionalAccounts();
 
   const parents = new Map<string, AccountBalance["parentId"]>([
     ...(accounts ?? []).map(({ id, parentId }) => [id, parentId] as const),
@@ -56,7 +56,7 @@ export const AccountBalancesSection = ({
   total: { label: string; amount: bigint };
   extra?: { label: string; amount: bigint }[];
 }) => {
-  const accountingSettings = useAccountingSettings();
+  const accountingSettings = useOptionalAccountingSettings();
   const accountName = useAccountName();
 
   const currency = accountingSettings?.baseCurrency;

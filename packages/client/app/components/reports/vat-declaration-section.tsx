@@ -8,7 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/ui/components/table";
-import { useAccountingSettings } from "~/context/contexts/accounting-settings.context";
+import { useOptionalAccountingSettings } from "~/context/contexts/accounting-settings.context";
 import { useI18n } from "~/kit/i18n/i18n.context";
 
 export interface VatDeclarationRow {
@@ -29,7 +29,7 @@ export const VatDeclarationSection = ({
   withTaxableBase?: boolean;
 }) => {
   const { i18n } = useI18n();
-  const accountingSettings = useAccountingSettings();
+  const accountingSettings = useOptionalAccountingSettings();
 
   const currency = accountingSettings?.baseCurrency;
 

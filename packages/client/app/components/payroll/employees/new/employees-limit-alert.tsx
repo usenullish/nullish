@@ -1,7 +1,7 @@
 import { TriangleAlert } from "lucide-react";
 import { isNullish, nonNullish } from "@usenullish/nullish-common";
 import { Alert, AlertDescription } from "~/ui/components/alert";
-import { useSubscription } from "~/context/contexts/subscription.context";
+import { useOptionalSubscription } from "~/context/contexts/subscription.context";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import { testId } from "~/kit/tests/test.utils";
@@ -9,7 +9,7 @@ import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const EmployeesLimitAlert = ({ className }: { className: string }) => {
   const { i18n } = useI18n();
-  const rules = useSubscription()?.plan.rules;
+  const rules = useOptionalSubscription()?.plan.rules;
 
   if (isNullish(rules)) {
     return null;

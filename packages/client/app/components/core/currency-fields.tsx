@@ -4,7 +4,7 @@ import { Field, FieldLabel } from "~/ui/components/field";
 import { Input } from "~/ui/components/input";
 import { CurrencyCombobox } from "~/components/core/currency-combobox";
 import { useCurrencyDecimals } from "~/kit/data/currencies.hooks";
-import { useAccountingSettings } from "~/context/contexts/accounting-settings.context";
+import { useOptionalAccountingSettings } from "~/context/contexts/accounting-settings.context";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { EXCHANGE_RATE_DECIMALS } from "@usenullish/nullish-schema/db";
 import { NO_SPIN_BUTTON_CLASS } from "~/kit/utils/input.utils";
@@ -24,7 +24,7 @@ export const CurrencyFields = ({
 }) => {
   const { i18n } = useI18n();
   const decimalsOf = useCurrencyDecimals();
-  const accountingSettings = useAccountingSettings();
+  const accountingSettings = useOptionalAccountingSettings();
   const currencyId = useId();
   const exchangeRateId = useId();
 

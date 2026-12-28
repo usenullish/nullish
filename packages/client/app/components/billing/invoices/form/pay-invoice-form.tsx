@@ -12,10 +12,10 @@ import {
   SelectValue,
 } from "~/ui/components/select";
 import { CurrencyFields } from "~/components/core/currency-fields";
-import { useBillingSettings } from "~/context/contexts/billing-settings.context";
+import { useOptionalBillingSettings } from "~/context/contexts/billing-settings.context";
 import {
   useInvoiceAmounts,
-  useInvoiceClientBillingSettings,
+  useOptionalInvoiceClientBillingSettings,
 } from "~/context/contexts/invoice.context";
 import { useCurrencyDecimals } from "~/kit/data/currencies.hooks";
 import { amountStep } from "~/kit/utils/amount.utils";
@@ -40,8 +40,8 @@ export const PayInvoiceForm = ({
   const validOnId = useId();
   const bankRelationId = useId();
   const [today] = useState(() => toLocalDateString(new Date()));
-  const billingSettings = useBillingSettings();
-  const clientBillingSettings = useInvoiceClientBillingSettings();
+  const billingSettings = useOptionalBillingSettings();
+  const clientBillingSettings = useOptionalInvoiceClientBillingSettings();
   const { balance } = useInvoiceAmounts();
 
   const bankRelationItems = [

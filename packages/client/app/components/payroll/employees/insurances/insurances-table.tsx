@@ -11,7 +11,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/ui/components/table";
-import { useCurrencies } from "~/context/contexts/currencies.context";
+import { useOptionalCurrencies } from "~/context/contexts/currencies.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useFormatDate } from "~/kit/format/date.hooks";
@@ -34,7 +34,7 @@ export const InsurancesTable = ({
   const { i18n } = useI18n();
   const formatDate = useFormatDate();
   const formatAmount = useFormatAmount();
-  const currencies = useCurrencies();
+  const currencies = useOptionalCurrencies();
   const insuranceLabel = useInsuranceLabel();
 
   const formatAmountPerPeriod = ({

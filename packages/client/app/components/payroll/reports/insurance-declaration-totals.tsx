@@ -3,7 +3,7 @@ import { isNullish } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { Amount } from "~/components/core/amount";
 import { insuranceKey } from "~/components/payroll/employees/insurances/_insurances";
-import { useAccountingSettings } from "~/context/contexts/accounting-settings.context";
+import { useOptionalAccountingSettings } from "~/context/contexts/accounting-settings.context";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import { testId } from "~/kit/tests/test.utils";
@@ -13,7 +13,7 @@ export const InsuranceDeclarationTotals = ({
   totals,
 }: Pick<Api["InsuranceDeclaration"]["Client"]["GetInsuranceDeclarationResponse"], "totals">) => {
   const { i18n } = useI18n();
-  const accountingSettings = useAccountingSettings();
+  const accountingSettings = useOptionalAccountingSettings();
 
   const insurances = [...Map.groupBy(totals, insuranceKey)];
 

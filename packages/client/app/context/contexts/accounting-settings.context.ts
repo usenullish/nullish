@@ -8,4 +8,4 @@ export const AccountingSettingsContext =
     Option<Api["AccountingSettings"]["Client"]["GetAccountingSettingsResponse"]["data"][number]>
   >(undefined);
 
-export const useAccountingSettings = () => useContext(AccountingSettingsContext);
+export const useOptionalAccountingSettings = () => useContext(AccountingSettingsContext);

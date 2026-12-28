@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import { isNullish } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { Pencil, Plus } from "lucide-react";
-import { useCurrencies } from "~/context/contexts/currencies.context";
+import { useOptionalCurrencies } from "~/context/contexts/currencies.context";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import { useFormatAmount } from "~/kit/format/amount.hooks";
@@ -24,7 +24,7 @@ export const PensionCell = ({
   focus: { id: string; tabIndex: number; onFocus: () => void };
 }) => {
   const { i18n } = useI18n();
-  const currencies = useCurrencies();
+  const currencies = useOptionalCurrencies();
   const formatAmount = useFormatAmount();
   const pensionPath = useInsurancePensionPath();
 

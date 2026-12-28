@@ -1,4 +1,4 @@
-import { useCurrencies } from "~/context/contexts/currencies.context";
+import { useOptionalCurrencies } from "~/context/contexts/currencies.context";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { isNullish, type Option } from "@usenullish/nullish-common";
 import { usePrivacy } from "~/kit/privacy/privacy.context";
@@ -12,7 +12,7 @@ export const Amount = ({
   currencyCode: Option<Api["Currencies"]["Client"]["Currency"]["code"]>;
 }) => {
   const { privacy } = usePrivacy();
-  const currencies = useCurrencies();
+  const currencies = useOptionalCurrencies();
   const formatAmount = useFormatAmount();
 
   if (privacy.enabled) {

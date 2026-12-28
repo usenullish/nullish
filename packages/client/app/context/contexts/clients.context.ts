@@ -6,4 +6,4 @@ import { useContext } from "react";
 export const ClientsContext =
   createContext<Option<Api["Clients"]["Client"]["GetClientsResponse"]["data"]>>(undefined);
 
-export const useClients = () => useContext(ClientsContext);
+export const useOptionalClients = () => useContext(ClientsContext);

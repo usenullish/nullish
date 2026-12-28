@@ -5,7 +5,7 @@ import { Badge } from "~/ui/components/badge";
 import { Button } from "~/ui/components/button";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
 import { Amount } from "~/components/core/amount";
-import { useAccountingSettings } from "~/context/contexts/accounting-settings.context";
+import { useOptionalAccountingSettings } from "~/context/contexts/accounting-settings.context";
 import { useFormatDate } from "~/kit/format/date.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { testId } from "~/kit/tests/test.utils";
@@ -20,7 +20,7 @@ export const PayslipDetails = ({
 }) => {
   const { i18n } = useI18n();
   const formatDate = useFormatDate();
-  const accountingSettings = useAccountingSettings();
+  const accountingSettings = useOptionalAccountingSettings();
 
   const rows = [
     {

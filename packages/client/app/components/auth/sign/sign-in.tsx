@@ -16,7 +16,7 @@ import { AUTH_NAVIGATION } from "~/navigation";
 import { useInvitationToken } from "~/kit/auth/auth-redirect.hook";
 import { useSessionExpired } from "~/kit/auth/sign-out.hook";
 import { useRedirectAfterSignIn } from "~/components/auth/sign/sign-in.hooks";
-import { useSettings } from "~/context/contexts/settings.context";
+import { useOptionalSettings } from "~/context/contexts/settings.context";
 import { testId } from "~/kit/tests/test.utils";
 import { testIds } from "~/kit/tests/test-ids.constants";
 
@@ -32,7 +32,7 @@ export const SignIn = () => {
   const [error, setError] = useState<Nullable<string>>(null);
   const [pending, setPending] = useState(false);
 
-  const settings = useSettings();
+  const settings = useOptionalSettings();
 
   const expired = useSessionExpired();
   const invitationToken = useInvitationToken();
