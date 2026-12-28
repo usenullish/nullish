@@ -1,9 +1,6 @@
-import type { Nullable, Result } from "@usenullish/nullish-common";
-import type * as z from "zod";
+import type { Result } from "@usenullish/nullish-common";
 import type { Records } from "../records";
-import type { EventsSchema } from "./_schemas";
-
-export type StreamId = z.infer<typeof EventsSchema.OrganizationsSchema.StreamIdSchema>;
+import type { Api } from "../server";
 
 export interface JoinArgs {
   channel: string;
@@ -14,11 +11,10 @@ export interface JoinedChannel<StreamEvent> {
   stream: (args: { signal: AbortSignal }) => AsyncGenerator<StreamEvent>;
 }
 
-export interface OrganizationStreamEvent {
-  type: z.infer<typeof EventsSchema.OrganizationsSchema.OrganizationEventTypeSchema>;
-  streamId: Nullable<StreamId>;
-}
-
 export interface StreamOrganizationEvents {
-  join(args: JoinArgs): Promise<Result<JoinedChannel<OrganizationStreamEvent>>>;
+  join(
+    args: JoinArgs,
+  ): Promise<
+    Result<JoinedChannel<Api["OrganizationsEvents"]["Server"]["OrganizationChangedEvent"]>>
+  >;
 }
