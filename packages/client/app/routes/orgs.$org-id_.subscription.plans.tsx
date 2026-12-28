@@ -3,7 +3,7 @@ import { Navigate } from "react-router";
 import { isNullish } from "@usenullish/nullish-common";
 import { SubscriptionStep } from "~/components/settings/subscription/subscription-step";
 import { SubscriptionPlans } from "~/components/settings/subscription/plans/subscription-plans";
-import { useOrganizations } from "~/context/contexts/organizations.context";
+import { useOptionalOrganizations } from "~/context/contexts/organizations.context";
 import { NonNullishOrganizationContext } from "~/context/contexts/organization.context";
 import { ExternalPlansServer } from "~/context/server/subscription+external-plans.server";
 import { CustomPlansServer } from "~/context/server/subscription+custom-plans.server";
@@ -31,7 +31,7 @@ export const loader = async (args: Route.LoaderArgs) => {
 // Outside the organization layout, so that the admins of a locked organization can pick a plan.
 const SubscriptionPlansPage = ({ params, loaderData }: Route.ComponentProps) => {
   const { i18n } = useI18n();
-  const organizations = useOrganizations();
+  const organizations = useOptionalOrganizations();
   const organization = organizations?.find(({ id }) => id === params["org-id"]);
 
   if (isNullish(organization)) {

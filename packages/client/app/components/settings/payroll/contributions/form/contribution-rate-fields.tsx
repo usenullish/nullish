@@ -24,7 +24,7 @@ import {
   SelectValue,
 } from "~/ui/components/select";
 import { ContributionRateSalaryLimits } from "~/components/settings/payroll/contributions/form/contribution-rate-salary-limits";
-import { useAccountingSettings } from "~/context/contexts/accounting-settings.context";
+import { useOptionalAccountingSettings } from "~/context/contexts/accounting-settings.context";
 import { useCurrencyDecimals } from "~/kit/data/currencies.hooks";
 import { amountStep } from "~/kit/utils/amount.utils";
 import { useI18n } from "~/kit/i18n/i18n.context";
@@ -66,7 +66,7 @@ export const ContributionRateFields = ({
   showMore?: boolean;
 }) => {
   const { i18n } = useI18n();
-  const accountingSettings = useAccountingSettings();
+  const accountingSettings = useOptionalAccountingSettings();
   const currencyDecimals = useCurrencyDecimals();
 
   const contributionId = useId();

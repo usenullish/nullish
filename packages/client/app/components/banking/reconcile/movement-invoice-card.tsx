@@ -3,7 +3,7 @@ import type { Api } from "@usenullish/nullish-schema/server";
 import { InvoiceStatus } from "@usenullish/nullish-schema/db";
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { buildUseReconcileMovementWithInvoiceAction } from "~/context/form/reconcile-movement.form";
-import { useClients } from "~/context/contexts/clients.context";
+import { useOptionalClients } from "~/context/contexts/clients.context";
 import { MovementDetails } from "~/components/banking/reconcile/movement-details";
 import { IgnoreMovement } from "~/components/banking/reconcile/ignore-movement";
 import { Amount } from "~/components/core/amount";
@@ -30,7 +30,7 @@ export const MovementInvoiceCard = ({
 }) => {
   const { i18n } = useI18n();
   const { notifySuccess } = useNotify();
-  const clients = useClients();
+  const clients = useOptionalClients();
   const [ignoreOpen, setIgnoreOpen] = useState(false);
 
   const client = clients?.find(({ id }) => id === invoice.clientId);

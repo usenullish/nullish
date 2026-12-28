@@ -13,7 +13,7 @@ import { BillingPeriod } from "@usenullish/nullish-schema/db";
 import { type Api, ApiSchema, SUBSCRIPTION_BILLING_PARAM } from "@usenullish/nullish-schema/server";
 import { PaymentsCheckoutService } from "~/lib/services/payments+checkout.services";
 import { useOrganization } from "~/context/contexts/organization.context";
-import { useCurrencies } from "~/context/contexts/currencies.context";
+import { useOptionalCurrencies } from "~/context/contexts/currencies.context";
 import { useIsOrganizationAdmin } from "~/context/hooks/memberships.hooks";
 import { errorReason } from "~/kit/error-drawer/errors.utils";
 import { useFormatAmount } from "~/kit/format/amount.hooks";
@@ -248,7 +248,7 @@ const PriceLabel = ({
 }) => {
   const { i18n } = useI18n();
   const formatAmount = useFormatAmount();
-  const currencies = useCurrencies();
+  const currencies = useOptionalCurrencies();
 
   const currency = currencies?.find((currency) => currency.code === code);
 

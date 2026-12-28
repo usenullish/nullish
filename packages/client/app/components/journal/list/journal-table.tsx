@@ -19,7 +19,7 @@ import { MovementJournalBadge } from "~/components/journal/movement-journal-badg
 import { BatchJournalBadge } from "~/components/journal/batch-journal-badge";
 import { PayslipJournalBadge } from "~/components/journal/payslip-journal-badge";
 import { useAccountsUi } from "~/kit/data/accounts.hooks";
-import { useAccountingSettings } from "~/context/contexts/accounting-settings.context";
+import { useOptionalAccountingSettings } from "~/context/contexts/accounting-settings.context";
 import { useOrganization } from "~/context/contexts/organization.context";
 import { AccountingPath } from "~/navigation";
 import { useFormatDate } from "~/kit/format/date.hooks";
@@ -33,7 +33,7 @@ type JournalSummary = Api["JournalSummaries"]["Client"]["JournalSummary"];
 export const JournalTable = ({ journalSummaries }: { journalSummaries: JournalSummary[] }) => {
   const { i18n } = useI18n();
   const formatDate = useFormatDate();
-  const accountingSettings = useAccountingSettings();
+  const accountingSettings = useOptionalAccountingSettings();
   const organization = useOrganization();
   const { accounts } = useAccountsUi();
 

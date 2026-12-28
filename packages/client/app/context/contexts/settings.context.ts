@@ -5,4 +5,4 @@ import type { Api } from "@usenullish/nullish-schema/server";
 export const SettingsContext =
   createContext<Option<Api["Settings"]["Client"]["Settings"]>>(undefined);
 
-export const useSettings = () => useContext(SettingsContext);
+export const useOptionalSettings = () => useContext(SettingsContext);

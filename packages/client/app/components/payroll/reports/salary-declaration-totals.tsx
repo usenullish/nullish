@@ -1,6 +1,6 @@
 import type { Api } from "@usenullish/nullish-schema/server";
 import { Amount } from "~/components/core/amount";
-import { useAccountingSettings } from "~/context/contexts/accounting-settings.context";
+import { useOptionalAccountingSettings } from "~/context/contexts/accounting-settings.context";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { testId } from "~/kit/tests/test.utils";
 import { testIds } from "~/kit/tests/test-ids.constants";
@@ -9,7 +9,7 @@ export const SalaryDeclarationTotals = ({
   totals: { socialSecurity, unemploymentInsurance, unemploymentInsuranceAboveMax, familyAllowance },
 }: Pick<Api["SalaryDeclaration"]["Client"]["GetSalaryDeclarationResponse"], "totals">) => {
   const { i18n } = useI18n();
-  const accountingSettings = useAccountingSettings();
+  const accountingSettings = useOptionalAccountingSettings();
 
   const currency = accountingSettings?.baseCurrency;
 

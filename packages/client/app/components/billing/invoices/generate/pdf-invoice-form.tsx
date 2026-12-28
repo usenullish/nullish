@@ -11,8 +11,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/ui/components/select";
-import { useBillingSettings } from "~/context/contexts/billing-settings.context";
-import { useInvoiceClientBillingSettings } from "~/context/contexts/invoice.context";
+import { useOptionalBillingSettings } from "~/context/contexts/billing-settings.context";
+import { useOptionalInvoiceClientBillingSettings } from "~/context/contexts/invoice.context";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 import { testId } from "~/kit/tests/test.utils";
@@ -34,8 +34,8 @@ export const PdfInvoiceForm = ({
   bankRelations: Api["BankRelations"]["Client"]["GetBankRelationsResponse"]["data"];
 }) => {
   const { i18n } = useI18n();
-  const billingSettings = useBillingSettings();
-  const clientBillingSettings = useInvoiceClientBillingSettings();
+  const billingSettings = useOptionalBillingSettings();
+  const clientBillingSettings = useOptionalInvoiceClientBillingSettings();
   const bankRelationId = useId();
 
   const bankRelationItems = [

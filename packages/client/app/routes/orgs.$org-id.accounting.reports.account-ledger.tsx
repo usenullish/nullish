@@ -4,7 +4,7 @@ import { AccountLedgerAccounts } from "~/components/reports/account-ledger-accou
 import { AccountLedgerTable } from "~/components/reports/account-ledger-table";
 import { ReportPeriodSelect } from "~/components/reports/report-period";
 import { Pagination } from "~/components/core/pagination";
-import { useAccountingSettings } from "~/context/contexts/accounting-settings.context";
+import { useOptionalAccountingSettings } from "~/context/contexts/accounting-settings.context";
 import { useAccountsUi } from "~/kit/data/accounts.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { loadAccountLedgerData } from "~/context/loaders/account-ledger.loader.server";
@@ -17,7 +17,7 @@ export const loader = async (args: Route.LoaderArgs) => {
 
 const AccountLedgerPage = ({ loaderData }: Route.ComponentProps) => {
   const { i18n } = useI18n();
-  const accountingSettings = useAccountingSettings();
+  const accountingSettings = useOptionalAccountingSettings();
   const { accounts } = useAccountsUi();
   const { periods, period, accountIds, accountId, postings, totals } = loaderData;
 

@@ -9,7 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/ui/components/table";
-import { useLlmUsage } from "~/context/contexts/llm-usage.context";
+import { useOptionalLlmUsage } from "~/context/contexts/llm-usage.context";
 import { UserReportsService } from "~/lib/services/user+reports.services";
 import { useFormatDate } from "~/kit/format/date.hooks";
 import { useLocale } from "~/kit/locale/locale.hooks";
@@ -26,7 +26,7 @@ export const ProfileUsage = () => {
   const formatDate = useFormatDate();
   const locale = useLocale();
   const formatNumber = useFormatNumber();
-  const initialUsage = useLlmUsage();
+  const initialUsage = useOptionalLlmUsage();
 
   const [usage, setUsage] = useState<LlmUsage>(initialUsage ?? []);
 
