@@ -6,7 +6,7 @@ import { NewApiKeyForm } from "~/components/user/api-keys/new/new-api-key-form";
 import { ApiKeyCreated } from "~/components/user/api-keys/new/api-key-created";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 
 type CreatedApiKey = Api["UserApiKeys"]["Client"]["CreateApiKeyResponse"];
 
@@ -16,7 +16,7 @@ export const NewApiKey = () => {
 
   const newApiKeyAction = buildUseNewApiKeyAction();
 
-  const createAction = useActionWithNotifyError<CreatedApiKey>({
+  const createAction = useFormAction<CreatedApiKey>({
     action: async (prevState, formData) => {
       const state = await newApiKeyAction(prevState, formData);
 

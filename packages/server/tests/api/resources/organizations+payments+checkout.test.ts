@@ -14,6 +14,7 @@ import { type DbInstance, openDb } from "@usenullish/nullish-db";
 import { createAuth } from "@usenullish/nullish-auth/server";
 import { ApiSchema, ErrorCode } from "@usenullish/nullish-schema/server";
 import { BillingPeriod, type PostgresDbInstance } from "@usenullish/nullish-schema/db";
+import type { StreamOrganizationEvents } from "@usenullish/nullish-schema/events";
 import type { TriggerJobs } from "@usenullish/nullish-schema/jobs";
 import { PaymentCancelStatus, type ProcessPayments } from "@usenullish/nullish-schema/payments";
 import { assertNonNullish, type Nullable, nonNullish } from "@usenullish/nullish-common";
@@ -80,6 +81,7 @@ describe("organization payments checkout", () => {
         storage: FsStorageProvider.create(),
         mail: null,
         payments,
+        events: { organizations: {} as StreamOrganizationEvents },
       }),
     );
     app.use("*", loadCallerMiddleware());

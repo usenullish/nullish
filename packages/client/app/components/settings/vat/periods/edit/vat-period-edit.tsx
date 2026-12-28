@@ -6,7 +6,7 @@ import { VatPeriodEditForm } from "~/components/settings/vat/periods/edit/vat-pe
 import { buildUseVatPeriodEditAction } from "~/context/form/vat-period-edit.form";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { AccountingPath } from "~/navigation";
 
 export const VatPeriodEdit = ({
@@ -23,7 +23,7 @@ export const VatPeriodEdit = ({
     vatPeriodId: period.id,
   });
 
-  const editWithToastAction = useActionWithNotifyError({
+  const editWithToastAction = useFormAction({
     action: async (prevState, formData) => {
       const state = await editAction(prevState, formData);
 

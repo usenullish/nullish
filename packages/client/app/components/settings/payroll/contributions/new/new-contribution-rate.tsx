@@ -7,7 +7,7 @@ import type { StatutoryContributionRate } from "~/components/settings/payroll/co
 import { ContributionRateForm } from "~/components/settings/payroll/contributions/form/contribution-rate-form";
 import { buildUseNewContributionRateAction } from "~/context/form/new-organization-contribution-rate.form";
 import { useI18n } from "~/kit/i18n/i18n.context";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { PayrollPath } from "~/navigation";
 
 export const NewContributionRate = ({
@@ -19,7 +19,7 @@ export const NewContributionRate = ({
 }) => {
   const { i18n } = useI18n();
 
-  const createAction = useActionWithNotifyError({
+  const createAction = useFormAction({
     action: buildUseNewContributionRateAction({ organizationId }),
     errorMsg: i18n.contributions.toast.create_error,
   });

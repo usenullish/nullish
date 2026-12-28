@@ -18,10 +18,14 @@ export class OnboardingStepsPage extends BankingPage {
     this.#organizationUrl = organizationUrl;
   }
 
-  async openHome(): Promise<void> {
+  protected get organizationUrl(): string {
     assertNonNullish(this.#organizationUrl);
 
-    await this.page.goto(this.#organizationUrl);
+    return this.#organizationUrl;
+  }
+
+  async openHome(): Promise<void> {
+    await this.page.goto(this.organizationUrl);
   }
 
   async assertTasksOpen({ tasks }: { tasks: OnboardingTask[] }): Promise<void> {

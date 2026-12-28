@@ -12,7 +12,7 @@ import {
 } from "~/components/payroll/employees/positions/position-fields";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 
 export const PositionEdit = ({
@@ -34,7 +34,7 @@ export const PositionEdit = ({
 
   const newPeriod = startOn > toLocalDateString(position.startOn);
 
-  const editWithToastAction = useActionWithNotifyError({
+  const editWithToastAction = useFormAction({
     action: async (prevState, formData) => {
       const state = await editAction(prevState, formData);
 

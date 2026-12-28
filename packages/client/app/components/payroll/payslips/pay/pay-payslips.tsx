@@ -14,7 +14,7 @@ import { DialogClose, DialogFooter } from "~/ui/components/dialog";
 import { FieldGroup } from "~/ui/components/field";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 import { testId } from "~/kit/tests/test.utils";
 import { testIds } from "~/kit/tests/test-ids.constants";
@@ -68,7 +68,7 @@ export const PayPayslips = ({
     [onPaid],
   );
 
-  const payAction = useActionWithNotifyError<PayPayslipsResponse>({
+  const payAction = useFormAction<PayPayslipsResponse>({
     action: buildUsePayPayslipsAction({ batchId: batch.id }),
     errorMsg: i18n.payslips.toast.pay_error,
   });

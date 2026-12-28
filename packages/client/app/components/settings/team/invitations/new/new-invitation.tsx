@@ -6,7 +6,7 @@ import { NewInvitationForm } from "~/components/settings/team/invitations/new/ne
 import { InvitationCreated } from "~/components/settings/team/invitations/new/invitation-created";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 
 type CreatedInvitation = Api["InvitationsCreate"]["Client"]["CreateInvitationResponse"];
 
@@ -20,7 +20,7 @@ export const NewInvitation = ({
 
   const newInvitationAction = buildUseNewInvitationAction({ organizationId });
 
-  const createAction = useActionWithNotifyError<CreatedInvitation>({
+  const createAction = useFormAction<CreatedInvitation>({
     action: async (prevState, formData) => {
       const state = await newInvitationAction(prevState, formData);
 

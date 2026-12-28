@@ -49,7 +49,7 @@ describe("permission guard", () => {
     permissions,
   }: {
     permissions: Extract<ApiCaller, { type: "api-key" }>["permissions"];
-  }): ApiCaller => ({ type: "api-key", userId: "api-key-owner", permissions });
+  }): ApiCaller => ({ type: "api-key", userId: "api-key-owner", permissions, streamId: null });
 
   const expectPassed = async ({ response, userId }: { response: Response; userId: string }) => {
     expect(response.status).toBe(200);

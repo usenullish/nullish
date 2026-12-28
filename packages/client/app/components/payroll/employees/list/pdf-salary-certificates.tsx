@@ -22,7 +22,7 @@ import {
 } from "~/ui/components/select";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 import { testId } from "~/kit/tests/test.utils";
 import { testIds } from "~/kit/tests/test-ids.constants";
@@ -76,7 +76,7 @@ export const PdfSalaryCertificates = ({
 
   const onDone = useCallback((state: JobState) => startTransition(() => setJobState(state)), []);
 
-  const generateAction = useActionWithNotifyError<PdfSalaryCertificatesResponse>({
+  const generateAction = useFormAction<PdfSalaryCertificatesResponse>({
     action: buildUsePdfSalaryCertificatesAction({
       orgId: organizationId,
       year: Number(selectedYear),

@@ -20,7 +20,7 @@ import { useI18n } from "~/kit/i18n/i18n.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import { useFormatDate } from "~/kit/format/date.hooks";
 import { useNotify } from "~/kit/notifications/notify.hook";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 
 export const ClosePeriod = ({
@@ -41,7 +41,7 @@ export const ClosePeriod = ({
 
   const closePeriodAction = buildUseClosePeriodAction({ periodId: period.id });
 
-  const closeAction = useActionWithNotifyError({
+  const closeAction = useFormAction({
     action: async (prevState, formData) => {
       const state = await closePeriodAction(prevState, formData);
 

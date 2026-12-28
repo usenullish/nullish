@@ -18,7 +18,7 @@ import { Field, FieldGroup } from "~/ui/components/field";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import { useFormatMonth } from "~/kit/format/date.hooks";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 import { PayrollPath } from "~/navigation";
 import { testId } from "~/kit/tests/test.utils";
@@ -121,7 +121,7 @@ const FinalizePayslipsAction = ({
 }) => {
   const { i18n } = useI18n();
 
-  const issueAction = useActionWithNotifyError<IssuePayslipsResponse>({
+  const issueAction = useFormAction<IssuePayslipsResponse>({
     action: buildUseIssuePayslipsAction({ batchId: batch.id }),
     errorMsg: i18n.payslips.toast.finalize_error,
   });

@@ -6,7 +6,7 @@ import { NewEmployeeForm } from "~/components/payroll/employees/new/new-employee
 import { employeeWizardPath } from "~/components/payroll/employees/wizard/employee-wizard-step";
 import { buildUseNewEmployeeAction } from "~/context/form/new-employee.form";
 import { useI18n } from "~/kit/i18n/i18n.context";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { useNotify } from "~/kit/notifications/notify.hook";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 
@@ -21,7 +21,7 @@ export const NewEmployee = ({
   const { notifySuccess } = useNotify();
   const createAction = buildUseNewEmployeeAction({ organizationId });
 
-  const createWithToastAction = useActionWithNotifyError<CreatedEmployee>({
+  const createWithToastAction = useFormAction<CreatedEmployee>({
     action: async (prevState, formData) => {
       const state = await createAction(prevState, formData);
 

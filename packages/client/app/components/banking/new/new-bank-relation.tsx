@@ -6,7 +6,7 @@ import { NewBankRelationForm } from "~/components/banking/new/new-bank-relation-
 import { buildUseNewBankRelationAction } from "~/context/form/new-bank-relation.form";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { BankingPath } from "~/navigation";
 
 type CreatedBankRelation = Api["BankRelations"]["Client"]["CreateBankRelationResponse"];
@@ -21,7 +21,7 @@ export const NewBankRelation = ({
 
   const createAction = buildUseNewBankRelationAction({ organizationId });
 
-  const createWithToastAction = useActionWithNotifyError<CreatedBankRelation>({
+  const createWithToastAction = useFormAction<CreatedBankRelation>({
     action: async (prevState, formData) => {
       const state = await createAction(prevState, formData);
 

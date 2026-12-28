@@ -14,7 +14,8 @@ export function defineDeleteHandler<R extends RouteConfig, Select, SelectId>({
   resourceKey: string;
 }): DefineOpenAPIHandler<R> {
   return _defineDeleteHandler<R, Select, SelectId>({
-    delete: async ({ db, userId, pKey }) => store({ db, userId }).delete({ pKey }),
+    delete: async ({ db, userId, streamId, pKey }) =>
+      store({ db, userId, streamId }).delete({ pKey }),
     pKeySchema,
     resourceKey,
   });

@@ -9,7 +9,7 @@ import { and, eq, getColumns, type SQL } from "drizzle-orm";
 import { type AnyPgColumn, type AnyPgTable } from "drizzle-orm/pg-core";
 import * as z from "zod";
 import { type DbListResult, type DbStoreInitArgs } from "../store";
-import { countMany, DbUserContext, selectMany } from "@usenullish/nullish-db";
+import { countMany, DbUserStreamContext, selectMany } from "@usenullish/nullish-db";
 import { type QueryArgs, queryArgsSchema, type QueryCount } from "@usenullish/nullish-schema/db";
 import { parseCount, parseFilters, parseQueryArgs } from "../_query/helpers";
 import type { DbRecordsFilters, DbRecordsSortField } from "./records";
@@ -17,7 +17,7 @@ import type { DbRecordsFilters, DbRecordsSortField } from "./records";
 export abstract class DbReadonlyRecords<
   TPrimaryKey extends string,
   TTable extends AnyPgTable & Record<TPrimaryKey, AnyPgColumn>,
-> extends DbUserContext {
+> extends DbUserStreamContext {
   readonly #table: TTable;
   readonly #pKey: TPrimaryKey;
 

@@ -6,7 +6,7 @@ import { buildUseNewLineAction } from "~/context/form/new-line.form";
 import { NewLineForm } from "~/components/billing/invoices/new/new-line-form";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { BillingPath } from "~/navigation";
 
 export const NewLine = ({
@@ -23,7 +23,7 @@ export const NewLine = ({
 
   const createAction = buildUseNewLineAction({ invoiceId });
 
-  const createWithToastAction = useActionWithNotifyError({
+  const createWithToastAction = useFormAction({
     action: async (prevState, formData) => {
       const state = await createAction(prevState, formData);
 

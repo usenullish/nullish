@@ -31,6 +31,7 @@ Dependencies flow top to bottom. A package never imports from a package below it
 | `jobs`, `storage` | Background jobs (PDF generation, migrations, emails such as the trial reminder) and file storage                                                                  |
 | `chat`            | LLM chat: the `openai` client and the tool loop over an MCP client, with no access to the engine or the database                                                  |
 | `metering`        | LLM usage limits: reserves, releases and records the usage through the admin services, for the server                                                             |
+| `events`          | Live updates: listens to the notifications of the database and broadcasts them as events to the open streams, for the server                                      |
 | `server`          | REST resources and MCP tools on top of the engine                                                                                                                 |
 | `client`          | API wrappers, services, loaders, forms, routes                                                                                                                    |
 | `cli`             | The CLI (organizations, users, subscription plans and products, instance rules)                                                                                   |

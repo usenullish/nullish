@@ -6,7 +6,7 @@ import { AccountsSystemEditForm } from "~/components/settings/accounts-system/ed
 import { buildUseSystemAccountEditAction } from "~/context/form/accounts-system-edit.form";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { AccountingPath } from "~/navigation";
 
 export const AccountsSystemEdit = ({
@@ -24,7 +24,7 @@ export const AccountsSystemEdit = ({
     systemAccountId,
   });
 
-  const editAction = useActionWithNotifyError({
+  const editAction = useFormAction({
     action: async (prevState, formData) => {
       const state = await systemAccountEditAction(prevState, formData);
 

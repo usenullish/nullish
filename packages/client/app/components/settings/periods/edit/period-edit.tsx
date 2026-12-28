@@ -6,7 +6,7 @@ import { PeriodEditForm } from "~/components/settings/periods/edit/period-edit-f
 import { buildUsePeriodEditAction } from "~/context/form/period-edit.form";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { AccountingPath } from "~/navigation";
 
 export const PeriodEdit = ({
@@ -21,7 +21,7 @@ export const PeriodEdit = ({
 
   const editAction = buildUsePeriodEditAction({ periodId: period.id });
 
-  const editWithToastAction = useActionWithNotifyError({
+  const editWithToastAction = useFormAction({
     action: async (prevState, formData) => {
       const state = await editAction(prevState, formData);
 

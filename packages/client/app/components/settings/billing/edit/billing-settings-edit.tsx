@@ -18,7 +18,7 @@ import { VatRateSelect } from "~/components/settings/vat/rates/select/vat-rate-s
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { NO_SPIN_BUTTON_CLASS } from "~/kit/utils/input.utils";
 import { useNotify } from "~/kit/notifications/notify.hook";
-import { useActionWithNotifyError } from "~/kit/data/form.hooks";
+import { useFormAction } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 import { selectableInvoiceVatRates } from "~/kit/utils/vat-rates.utils";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
@@ -65,7 +65,7 @@ export const BillingSettingsEdit = ({
     billingSettingId: billingSettings.id,
   });
 
-  const editAction = useActionWithNotifyError({
+  const editAction = useFormAction({
     action: async (prevState, formData) => {
       const state = await billingSettingsEditAction(prevState, formData);
 

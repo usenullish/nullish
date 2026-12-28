@@ -14,14 +14,14 @@ export function defineChildCreateHandler<R extends RouteConfig, Select>({
   resourceKey: string;
 }): DefineOpenAPIHandler<R> {
   return _defineCreateHandler<R, Select>({
-    insert: async ({ db, userId, context, values }) => {
+    insert: async ({ db, userId, streamId, context, values }) => {
       const parentId = context.req.param("parentId");
 
       if (isInvalidUuid(parentId)) {
         return { status: "error", err: new Error("Bad Request") };
       }
 
-      return await store({ db, userId, foreignKeyId: parentId }).insert({ values });
+      return await store({ db, userId, streamId, foreignKeyId: parentId }).insert({ values });
     },
     build,
     resourceKey,
