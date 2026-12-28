@@ -8,6 +8,7 @@ import { type StartedJobs, startJobs, type TriggeredJobs } from "@usenullish/nul
 import { FsStorageProvider } from "@usenullish/nullish-storage/fs";
 import { ApiSchema } from "@usenullish/nullish-schema/server";
 import type { PostgresDbInstance } from "@usenullish/nullish-schema/db";
+import type { StreamOrganizationEvents } from "@usenullish/nullish-schema/events";
 import { StoragePath } from "@usenullish/nullish-schema/jobs";
 import { assertNonNullish, nonNullish } from "@usenullish/nullish-common";
 import { envAuthSecret, envAuthUrl, envDataDir } from "@usenullish/nullish-env";
@@ -58,6 +59,7 @@ describe("organizations exports", () => {
         storage: FsStorageProvider.create(),
         mail: null,
         payments: null,
+        events: { organizations: {} as StreamOrganizationEvents },
       }),
     );
 

@@ -4,6 +4,7 @@ import type { Nullable, Nullish, Option } from "@usenullish/nullish-common";
 import type { Auth as AuthSession } from "@usenullish/nullish-auth/server";
 import type { Auth as AuthTypes } from "@usenullish/nullish-schema/auth";
 import type { TriggerJobs } from "@usenullish/nullish-schema/jobs";
+import type { StreamOrganizationEvents } from "@usenullish/nullish-schema/events";
 import type { SendMail } from "@usenullish/nullish-schema/mail";
 import type { ProcessPayments } from "@usenullish/nullish-schema/payments";
 import { Storage } from "@usenullish/nullish-storage";
@@ -16,6 +17,7 @@ export type DefineApi = (args: {
   storage: Storage;
   mail: Nullable<SendMail>;
   payments: Nullable<ProcessPayments>;
+  events: ApiEnv["Variables"]["workers"]["events"];
 }) => {
   fetch: Hono["fetch"];
 };
@@ -43,6 +45,7 @@ export type ApiEnv = {
       storage: Storage;
       mail: Nullable<SendMail>;
       payments: Nullable<ProcessPayments>;
+      events: { organizations: StreamOrganizationEvents };
     };
     auth: AuthSession;
     caller: Nullish<ApiCaller>;
