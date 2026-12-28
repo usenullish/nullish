@@ -24,8 +24,10 @@ describe("llm usage", () => {
 
   const request = async ({
     userId = TEST_USER_ID,
+    status = 200,
   }: {
     userId?: DbStoreInitArgs["userId"] | null;
+    status?: 200 | 400 | 422 | 500;
   } = {}): Promise<Response> => {
     const app = new Hono<ApiEnv>();
 
@@ -40,7 +42,7 @@ describe("llm usage", () => {
       await next();
     });
 
-    app.post("/chat", llmUsageLimitMiddleware, (context) => context.text("passed"));
+    app.post("/chat", llmUsageLimitMiddleware, (context) => context.text("passed", status));
 
     return await app.request("/chat", { method: "POST" });
   };
@@ -100,6 +102,18 @@ describe("llm usage", () => {
       expect(reservations).toHaveLength(1);
       expect(reservations[0]?.reservedTokens).toBe(16000n);
     });
+
+    test.each([400, 422, 500] as const)(
+      "releases the reservation of a request answered with %p",
+      async (status) => {
+        process.env.NULLISH_LLM_CHAT_TOKEN_LIMIT = "1000000";
+
+        const response = await request({ status });
+
+        expect(response.status).toBe(status);
+        expect(await reservationsOf(TEST_USER_ID)).toHaveLength(0);
+      },
+    );
 
     test("answers 429 with the period once the usage reaches the limit", async () => {
       process.env.NULLISH_LLM_CHAT_TOKEN_LIMIT = "1000";
