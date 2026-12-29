@@ -1,5 +1,5 @@
 import type { SelectManyFilterArgs, Tx } from "@usenullish/nullish-db";
-import { insertMany, selectMany, updateMany } from "@usenullish/nullish-db";
+import { countMany, insertMany, selectMany, updateMany } from "@usenullish/nullish-db";
 import { type Db, DbSchema } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import { and, eq, gte, inArray, lte, type SQL } from "drizzle-orm";
@@ -53,6 +53,20 @@ export const findInvoiceById = async ({
   return invoice;
 };
 
+interface OrganizationInvoicesArgs {
+  organizationId: SelectInvoice["organizationId"];
+  filters: Option<FilterInvoices>;
+}
+
+const buildOrganizationInvoicesWhere = ({
+  organizationId,
+  filters,
+}: OrganizationInvoicesArgs): Option<SQL> =>
+  and(
+    eq(DbSchema.Billing.Invoices.InvoicesSchema.organizationId, organizationId),
+    isNullish(filters) ? undefined : buildInvoicesWhere(filters),
+  );
+
 export const listInvoices = async ({
   tx,
   organizationId,
@@ -60,18 +74,24 @@ export const listInvoices = async ({
   ...queryArgs
 }: {
   tx: Tx;
-  organizationId: SelectInvoice["organizationId"];
-  filters: Option<FilterInvoices>;
-} & Required<SelectManyFilterArgs>): Promise<SelectInvoice[]> =>
+} & OrganizationInvoicesArgs &
+  Required<SelectManyFilterArgs>): Promise<SelectInvoice[]> =>
   await selectMany({
     tx,
     table: DbSchema.Billing.Invoices.InvoicesSchema,
     schema: RecordsSchema.Billing.InvoicesSchema.SelectInvoicesSchema,
-    where: and(
-      eq(DbSchema.Billing.Invoices.InvoicesSchema.organizationId, organizationId),
-      isNullish(filters) ? undefined : buildInvoicesWhere(filters),
-    ),
+    where: buildOrganizationInvoicesWhere({ organizationId, filters }),
     ...queryArgs,
+  });
+
+export const countInvoices = async ({
+  tx,
+  ...args
+}: { tx: Tx } & OrganizationInvoicesArgs): Promise<number> =>
+  await countMany({
+    tx,
+    table: DbSchema.Billing.Invoices.InvoicesSchema,
+    where: buildOrganizationInvoicesWhere(args),
   });
 
 export const getInvoice = async ({

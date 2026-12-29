@@ -36,7 +36,8 @@ export class InvoiceSummariesServer extends ServerLoader {
       errorFallbackMsg: "Unexpected error while loading the invoices",
       defaultSort: { field: "issueOn", direction: "desc" },
       filtersSchema: ApiSchema.InvoiceSummaries.GetInvoiceSummariesFiltersQuerySchema,
-      loaderWithOrgIdFn: this.#service.list,
+      loaderWithOrgIdFn: ({ query, ...rest }) =>
+        this.#service.list({ ...rest, query: { ...query, count: { mode: "exact" } } }),
     });
   }
 }

@@ -18,7 +18,7 @@ const OrganizationInvoicesPage = ({ loaderData }: Route.ComponentProps) => {
 
       <InvoicesTable invoices={invoices} />
 
-      <Pagination count={invoices.length} />
+      <Pagination count={invoices.length} total={loaderData?.pagination?.total} />
     </ListPage>
   );
 };

@@ -182,6 +182,82 @@ describe("invoice summaries", () => {
 
       expect(result).toEqual({ status: "success", result: { data: [] } });
     });
+
+    describe("count", () => {
+      let orgId: string;
+
+      beforeAll(async () => {
+        const { orgId: organizationId, clientId } = await setUpOrg();
+        orgId = organizationId;
+
+        await createInvoice({ orgId, clientId, unitPrice: 1000n });
+        await createInvoice({ orgId, clientId, unitPrice: 2000n });
+        const openId = await createInvoice({ orgId, clientId, unitPrice: 3000n });
+        await openInvoice(openId);
+      });
+
+      const list = (
+        args: Partial<Parameters<DbCollectionInvoiceSummaries["list"]>[0]>,
+      ): ReturnType<DbCollectionInvoiceSummaries["list"]> =>
+        DbCollectionInvoiceSummaries.create({
+          db,
+          userId: TEST_USER_ID,
+          foreignKeyId: orgId,
+        }).list({
+          pagination: { limit: 100, offset: 0 },
+          sort: { field: "createdAt", direction: "asc" },
+          ...args,
+        });
+
+      test("returns no total without count", async () => {
+        const result = await list({});
+
+        expect(result.status).toBe("success");
+        if (result.status !== "success") return;
+
+        expect(result.result.data).toHaveLength(3);
+        expect(result.result.pagination).toBeUndefined();
+      });
+
+      test("returns the total of the invoices beyond the page", async () => {
+        const result = await list({
+          pagination: { limit: 1, offset: 0 },
+          count: { mode: "exact" },
+        });
+
+        expect(result.status).toBe("success");
+        if (result.status !== "success") return;
+
+        expect(result.result.data).toHaveLength(1);
+        expect(result.result.pagination).toEqual({ total: 3 });
+      });
+
+      test("counts only the invoices matching the filters", async () => {
+        const result = await list({
+          filters: { status: InvoiceStatus.DRAFT },
+          pagination: { limit: 1, offset: 0 },
+          count: { mode: "exact" },
+        });
+
+        expect(result.status).toBe("success");
+        if (result.status !== "success") return;
+
+        expect(result.result.data).toHaveLength(1);
+        expect(result.result.pagination).toEqual({ total: 2 });
+      });
+
+      test("returns the total of a page without invoices", async () => {
+        const result = await list({
+          pagination: { limit: 100, offset: 100 },
+          count: { mode: "exact" },
+        });
+
+        expect(result).toEqual({
+          status: "success",
+          result: { data: [], pagination: { total: 3 } },
+        });
+      });
+    });
   });
 
   test("finds no summary for a missing invoice", async () => {

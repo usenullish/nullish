@@ -12,13 +12,13 @@ import { type Composites, CompositesSchema } from "@usenullish/nullish-schema/co
 import { getColumns } from "drizzle-orm";
 import type {
   DbCollectionStoreInitArgs,
-  DbListArgs,
   DbListResult,
+  DbListWithCountArgs,
   DbStoreInitArgs,
 } from "../../store";
 import { loadInvoiceSummaries } from "../_helpers/invoice-summaries";
-import { findInvoiceById, listInvoices } from "../_helpers/invoices";
-import { parseQueryArgs } from "../../_query/helpers";
+import { countInvoices, findInvoiceById, listInvoices } from "../_helpers/invoices";
+import { parseCount, parseQueryArgs } from "../../_query/helpers";
 
 type Invoice = Records["Billing"]["Invoices"]["Select"];
 type InvoiceSummary = Composites["InvoiceSummaries"]["Select"];
@@ -78,7 +78,10 @@ export class DbCollectionInvoiceSummaries extends DbUserContext {
     filters,
     pagination,
     sort,
-  }: DbListArgs<string, FilterInvoiceSummaries>): Promise<Result<DbListResult<InvoiceSummary>>> {
+    count,
+  }: DbListWithCountArgs<string, FilterInvoiceSummaries>): Promise<
+    Result<DbListResult<InvoiceSummary>>
+  > {
     return tryCatch(async () => {
       const queryArgs = parseQueryArgs({
         args: { pagination, sort },
@@ -91,25 +94,28 @@ export class DbCollectionInvoiceSummaries extends DbUserContext {
         ? undefined
         : CompositesSchema.InvoiceSummariesSchema.FilterInvoiceSummariesSchema.parse(filters);
 
-      return await this._withAuth<DbListResult<InvoiceSummary>>(async (tx) => {
-        const invoices = await listInvoices({
-          tx,
-          organizationId: this.#organizationId,
-          filters: parsedFilters,
-          ...queryArgs,
-        });
+      const { mode: countMode } = parseCount(count);
 
-        if (!isArrayAtLeastOne(invoices)) {
-          return { data: [] };
+      const args = { organizationId: this.#organizationId, filters: parsedFilters };
+
+      return await this._withAuth<DbListResult<InvoiceSummary>>(async (tx) => {
+        const invoices = await listInvoices({ tx, ...args, ...queryArgs });
+
+        const data = isArrayAtLeastOne(invoices)
+          ? await loadInvoiceSummaries({
+              tx,
+              organizationId: this.#organizationId,
+              invoices,
+            })
+          : [];
+
+        if (countMode !== "exact") {
+          return { data };
         }
 
-        const data = await loadInvoiceSummaries({
-          tx,
-          organizationId: this.#organizationId,
-          invoices,
-        });
+        const total = await countInvoices({ tx, ...args });
 
-        return { data };
+        return { data, pagination: { total } };
       });
     });
   }

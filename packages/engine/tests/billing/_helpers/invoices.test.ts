@@ -5,6 +5,7 @@ import { asc, eq } from "drizzle-orm";
 import { assertNonNullish } from "@usenullish/nullish-common";
 import { DbSchema, InvoiceStatus } from "@usenullish/nullish-schema/db";
 import {
+  countInvoices,
   findInvoiceById,
   getInvoice,
   insertInvoice,
@@ -203,6 +204,22 @@ describe("billing/_helpers/invoices", () => {
       );
 
       expect(result.map(({ id }) => id)).toEqual([februaryId]);
+    });
+
+    test("counts the invoices of the organization only", async () => {
+      const total = await db.transaction((tx) =>
+        countInvoices({ tx, organizationId: listOrgId, filters: undefined }),
+      );
+
+      expect(total).toBe(3);
+    });
+
+    test("counts the invoices matching the filters", async () => {
+      const total = await db.transaction((tx) =>
+        countInvoices({ tx, organizationId: listOrgId, filters: { clientId: firstClientId } }),
+      );
+
+      expect(total).toBe(2);
     });
   });
 
