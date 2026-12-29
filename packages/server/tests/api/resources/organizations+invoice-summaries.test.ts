@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { ApiSchema } from "@usenullish/nullish-schema/server";
 import { InvoiceSummariesHandlers } from "../../../src/api/resources/_organizations+invoice-summaries";
+import { createClient, createDraftInvoice } from "../../../../engine/tests/_test-utils";
 import { createDraftInvoiceWithLine, ResourceTest, testGet, testList } from "./_test-utils";
 
 describe("organization invoice summaries", () => {
@@ -27,11 +28,15 @@ describe("organization invoice summaries", () => {
   testGet({ context, schema, rootPath, resourceKey: "invoiceSummary", seed, idOf });
 
   test("returns the total of the invoices with count=exact", async () => {
-    await seed(context.organizationId);
-    await seed(context.organizationId);
+    const { db, organizationId } = context;
+
+    await seed(organizationId);
+
+    const clientId = await createClient(db, organizationId);
+    await createDraftInvoice(db, { organizationId, clientId });
 
     const response = await context.request({
-      path: `/organizations/${context.organizationId}/billing/invoice-summaries?limit=1&offset=0&sort=createdAt&direction=asc&count=exact`,
+      path: `/organizations/${organizationId}/billing/invoice-summaries?limit=1&offset=0&sort=createdAt&direction=asc&count=exact`,
       user: context.owner,
     });
 
@@ -40,7 +45,7 @@ describe("organization invoice summaries", () => {
     const { data, pagination } = listSchema.parse(await response.json());
 
     expect(data).toHaveLength(1);
-    expect(pagination?.total).toBeGreaterThanOrEqual(2);
+    expect(pagination).toEqual({ total: 2 });
   });
 
   test("returns the totals of the lines of the invoice", async () => {
