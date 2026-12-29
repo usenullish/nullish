@@ -106,20 +106,49 @@ describe("AccountLedgerReport", () => {
       expect(result.result.totals).toEqual({ baseDebit: 10000n, baseCredit: 0n, balance: 10000n });
     });
 
-    test("accepts the list query of the API without a count", async () => {
+    test("returns no pagination without a count", async () => {
       const query = { ...QUERY, count: undefined };
 
       const result = await report().list({ periodId, accountId, ...query });
 
-      expect(result.status).toBe("success");
+      if (result.status === "error") {
+        throw result.err;
+      }
+
+      expect(result.result.pagination).toBeUndefined();
     });
 
-    test("accepts the list query of the API with a count", async () => {
-      const query = { ...QUERY, count: { mode: "exact" as const } };
+    test("returns the total of the postings with a count, even on an empty page", async () => {
+      const query = {
+        ...QUERY,
+        pagination: { limit: 100, offset: 100 },
+        count: { mode: "exact" as const },
+      };
 
       const result = await report().list({ periodId, accountId, ...query });
 
-      expect(result.status).toBe("success");
+      if (result.status === "error") {
+        throw result.err;
+      }
+
+      expect(result.result.postings).toEqual([]);
+      expect(result.result.pagination).toEqual({ total: 1 });
+    });
+
+    test("counts only the postings matching the filters", async () => {
+      const result = await report().list({
+        periodId,
+        accountId,
+        ...QUERY,
+        filters: { reference: "unknown" },
+        count: { mode: "exact" },
+      });
+
+      if (result.status === "error") {
+        throw result.err;
+      }
+
+      expect(result.result.pagination).toEqual({ total: 0 });
     });
 
     test("returns an error for a sort field the report does not have", async () => {

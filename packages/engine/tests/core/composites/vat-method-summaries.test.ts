@@ -121,6 +121,25 @@ describe("DbCollectionVatMethodSummaries", () => {
     expect(result.result.data.map(({ period }) => period.startOn.getUTCFullYear())).toEqual([2024]);
   });
 
+  test("returns the total of the VAT methods beyond the page", async () => {
+    const result = await DbCollectionVatMethodSummaries.create({
+      db,
+      userId: TEST_USER_ID,
+      foreignKeyId: organizationId,
+    }).list({
+      pagination: { limit: 1, offset: 0 },
+      sort: { field: "startOn", direction: "desc" },
+      count: { mode: "exact" },
+    });
+
+    if (result.status === "error") {
+      throw result.err;
+    }
+
+    expect(result.result.data).toHaveLength(1);
+    expect(result.result.pagination).toEqual({ total: 3 });
+  });
+
   test("returns an error Result for a field that is not a column of the period", async () => {
     const result = await list({ field: "paymentMethod" });
 

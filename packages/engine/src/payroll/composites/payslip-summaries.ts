@@ -12,12 +12,12 @@ import type { Composites } from "@usenullish/nullish-schema/composites";
 import { getColumns } from "drizzle-orm";
 import type {
   DbCollectionStoreInitArgs,
-  DbListArgs,
   DbListResult,
+  DbListWithCountArgs,
   DbStoreInitArgs,
 } from "../../store";
-import { parseQueryArgs } from "../../_query/helpers";
-import { findPayslip, listPayslips } from "../_helpers/payslips";
+import { parseCount, parseQueryArgs } from "../../_query/helpers";
+import { countPayslips, findPayslip, listPayslips } from "../_helpers/payslips";
 import { loadPayslipSummaries } from "../_helpers/payslip-summaries";
 
 type Batch = Records["Payroll"]["Batches"]["Select"];
@@ -66,7 +66,11 @@ export class DbCollectionPayslipSummaries extends DbUserContext {
     return new this(args);
   }
 
-  list({ pagination, sort }: DbListArgs<string>): Promise<Result<DbListResult<PayslipSummary>>> {
+  list({
+    pagination,
+    sort,
+    count,
+  }: DbListWithCountArgs<string>): Promise<Result<DbListResult<PayslipSummary>>> {
     return tryCatch(async () => {
       const queryArgs = parseQueryArgs({
         args: { pagination, sort },
@@ -75,16 +79,24 @@ export class DbCollectionPayslipSummaries extends DbUserContext {
         pKey: DbSchema.Payroll.Payslips.PayslipsSchema.id,
       });
 
-      return await this._withAuth<DbListResult<PayslipSummary>>(async (tx) => {
-        const payslips = await listPayslips({ tx, batchId: this.#batchId, ...queryArgs });
+      const { mode: countMode } = parseCount(count);
 
-        if (!isArrayAtLeastOne(payslips)) {
-          return { data: [] };
+      const args = { batchId: this.#batchId };
+
+      return await this._withAuth<DbListResult<PayslipSummary>>(async (tx) => {
+        const payslips = await listPayslips({ tx, ...args, ...queryArgs });
+
+        const data = isArrayAtLeastOne(payslips)
+          ? await loadPayslipSummaries({ tx, payslips })
+          : [];
+
+        if (countMode !== "exact") {
+          return { data };
         }
 
-        const data = await loadPayslipSummaries({ tx, payslips });
+        const total = await countPayslips({ tx, ...args });
 
-        return { data };
+        return { data, pagination: { total } };
       });
     });
   }

@@ -22,7 +22,8 @@ export class BankRelationSummariesServer extends ServerLoader {
       args,
       errorFallbackMsg: "Unexpected error while loading the bank accounts",
       defaultSort: { field: "createdAt", direction: "asc" },
-      loaderWithOrgIdFn: this.#service.list,
+      loaderWithOrgIdFn: ({ query, ...rest }) =>
+        this.#service.list({ ...rest, query: { ...query, count: { mode: "exact" } } }),
     });
   }
 }

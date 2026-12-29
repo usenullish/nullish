@@ -4,10 +4,10 @@ import { DbSchema, queryArgsSchema } from "@usenullish/nullish-schema/db";
 import type { Records } from "@usenullish/nullish-schema/records";
 import { type Composites, CompositesSchema } from "@usenullish/nullish-schema/composites";
 import { getColumns } from "drizzle-orm";
-import type { DbCollectionStoreInitArgs, DbListArgs, DbListResult } from "../../store";
-import { parseQueryArgs } from "../../_query/helpers";
+import type { DbCollectionStoreInitArgs, DbListResult, DbListWithCountArgs } from "../../store";
+import { parseCount, parseQueryArgs } from "../../_query/helpers";
 import { loadEmployeeSummaries } from "../_helpers/employee-summaries";
-import { listEmployees } from "../_helpers/employees";
+import { countEmployees, listEmployees } from "../_helpers/employees";
 
 type EmployeeSummary = Composites["EmployeeSummaries"]["Select"];
 type FilterEmployeeSummaries = Composites["EmployeeSummaries"]["Filter"];
@@ -36,7 +36,10 @@ export class DbCollectionEmployeeSummaries extends DbUserContext {
     filters,
     pagination,
     sort,
-  }: DbListArgs<string, FilterEmployeeSummaries>): Promise<Result<DbListResult<EmployeeSummary>>> {
+    count,
+  }: DbListWithCountArgs<string, FilterEmployeeSummaries>): Promise<
+    Result<DbListResult<EmployeeSummary>>
+  > {
     return tryCatch(async () => {
       const queryArgs = parseQueryArgs({
         args: { pagination, sort },
@@ -49,21 +52,24 @@ export class DbCollectionEmployeeSummaries extends DbUserContext {
         ? undefined
         : CompositesSchema.EmployeeSummariesSchema.FilterEmployeeSummariesSchema.parse(filters);
 
-      return await this._withAuth<DbListResult<EmployeeSummary>>(async (tx) => {
-        const employees = await listEmployees({
-          tx,
-          organizationId: this.#organizationId,
-          filters: parsedFilters,
-          ...queryArgs,
-        });
+      const { mode: countMode } = parseCount(count);
 
-        if (!isArrayAtLeastOne(employees)) {
-          return { data: [] };
+      const args = { organizationId: this.#organizationId, filters: parsedFilters };
+
+      return await this._withAuth<DbListResult<EmployeeSummary>>(async (tx) => {
+        const employees = await listEmployees({ tx, ...args, ...queryArgs });
+
+        const data = isArrayAtLeastOne(employees)
+          ? await loadEmployeeSummaries({ tx, employees })
+          : [];
+
+        if (countMode !== "exact") {
+          return { data };
         }
 
-        const data = await loadEmployeeSummaries({ tx, employees });
+        const total = await countEmployees({ tx, ...args });
 
-        return { data };
+        return { data, pagination: { total } };
       });
     });
   }

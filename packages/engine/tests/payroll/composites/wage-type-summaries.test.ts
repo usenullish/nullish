@@ -264,6 +264,41 @@ describe("DbCollectionWageTypeSummaries", () => {
     expect(result.result.data.map(({ wageType: { code } }) => code)).toEqual(["1005"]);
   });
 
+  describe("count", () => {
+    const listWithCount = (filters?: { kind?: WageTypeKind; search?: string }) =>
+      DbCollectionWageTypeSummaries.create({
+        db,
+        userId: TEST_USER_ID,
+        foreignKeyId: organizationId,
+      }).list({
+        pagination: { limit: 1, offset: 0 },
+        sort: { field: "code", direction: "asc" },
+        filters,
+        count: { mode: "exact" },
+      });
+
+    test("returns the total of the wage types beyond the page", async () => {
+      const result = await listWithCount();
+
+      if (result.status === "error") {
+        throw result.err;
+      }
+
+      expect(result.result.data).toHaveLength(1);
+      expect(result.result.pagination).toEqual({ total: SEEDED_CODES.length });
+    });
+
+    test("counts only the wage types matching the filters", async () => {
+      const result = await listWithCount({ search: "1005" });
+
+      if (result.status === "error") {
+        throw result.err;
+      }
+
+      expect(result.result.pagination).toEqual({ total: 1 });
+    });
+  });
+
   test("returns an error Result for a field that is not a column of the wage type", async () => {
     const result = await list({ field: "purpose" });
 

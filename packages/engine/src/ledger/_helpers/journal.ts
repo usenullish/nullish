@@ -12,7 +12,7 @@ import {
 import { type Composites, CompositesSchema } from "@usenullish/nullish-schema/composites";
 import type { SelectManyFilterArgs, Tx } from "@usenullish/nullish-db";
 import { DbSchema } from "@usenullish/nullish-schema/db";
-import { selectMany, withOrderedValue } from "@usenullish/nullish-db";
+import { countMany, selectMany, withOrderedValue } from "@usenullish/nullish-db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import { and, asc, desc, eq, gte, inArray, lte, notInArray, sql, type SQL } from "drizzle-orm";
 import { ilikeContains } from "../../_query/helpers";
@@ -79,6 +79,30 @@ export const findJournalById = async ({
   return CompositesSchema.JournalSchema.SelectJournalSchema.parse({ entry, postings });
 };
 
+interface OrganizationJournalsArgs {
+  organizationId: SelectRecordJournal["organizationId"];
+  filters: Option<FilterCompositesJournal>;
+}
+
+const buildOrganizationJournalsWhere = ({
+  organizationId,
+  filters,
+}: OrganizationJournalsArgs): Option<SQL> =>
+  and(
+    eq(DbSchema.Ledger.Journal.JournalEntriesSchema.organizationId, organizationId),
+    isNullish(filters) ? undefined : buildJournalWhere(filters),
+  );
+
+export const countJournals = async ({
+  tx,
+  ...args
+}: { tx: Tx } & OrganizationJournalsArgs): Promise<number> =>
+  await countMany({
+    tx,
+    table: DbSchema.Ledger.Journal.JournalEntriesSchema,
+    where: buildOrganizationJournalsWhere(args),
+  });
+
 export const listJournals = async ({
   tx,
   organizationId,
@@ -86,17 +110,13 @@ export const listJournals = async ({
   ...queryArgs
 }: {
   tx: Tx;
-  organizationId: SelectRecordJournal["organizationId"];
-  filters: Option<FilterCompositesJournal>;
-} & Required<SelectManyFilterArgs>): Promise<SelectCompositesJournal[]> => {
+} & OrganizationJournalsArgs &
+  Required<SelectManyFilterArgs>): Promise<SelectCompositesJournal[]> => {
   const entries = await selectMany({
     tx,
     table: DbSchema.Ledger.Journal.JournalEntriesSchema,
     schema: RecordsSchema.Ledger.JournalEntriesSchema.SelectJournalEntriesSchema,
-    where: and(
-      eq(DbSchema.Ledger.Journal.JournalEntriesSchema.organizationId, organizationId),
-      isNullish(filters) ? undefined : buildJournalWhere(filters),
-    ),
+    where: buildOrganizationJournalsWhere({ organizationId, filters }),
     ...queryArgs,
   });
 

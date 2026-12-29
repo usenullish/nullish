@@ -20,7 +20,7 @@ const AccountLedgerPage = ({ loaderData }: Route.ComponentProps) => {
   const { i18n } = useI18n();
   const accountingSettings = useOptionalAccountingSettings();
   const { accounts } = useAccountsUi();
-  const { periods, period, accountIds, accountId, postings, totals } = loaderData;
+  const { periods, period, accountIds, accountId, postings, totals, total } = loaderData;
 
   if (isNullish(period)) {
     return <p className="text-xs text-muted-foreground">{i18n.periods.text.empty}</p>;
@@ -56,7 +56,7 @@ const AccountLedgerPage = ({ loaderData }: Route.ComponentProps) => {
             baseCurrency={accountingSettings?.baseCurrency}
           />
 
-          <Pagination count={postings.length} />
+          <Pagination count={postings.length} total={total} />
         </>
       )}
     </ListPage>

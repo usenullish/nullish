@@ -3,8 +3,13 @@ import { isNullish, type Result, tryCatch } from "@usenullish/nullish-common";
 import { queryArgsSchema } from "@usenullish/nullish-schema/db";
 import type { Records } from "@usenullish/nullish-schema/records";
 import { type Reports, ReportsSchema } from "@usenullish/nullish-schema/reports";
-import type { DbListArgs } from "../../store";
-import { listAccountLedger, totalAccountLedger } from "../_helpers/account-ledger";
+import type { DbListWithCountArgs } from "../../store";
+import { parseCount } from "../../_query/helpers";
+import {
+  countAccountLedger,
+  listAccountLedger,
+  totalAccountLedger,
+} from "../_helpers/account-ledger";
 
 type OrganizationId = Records["Core"]["Organizations"]["Select"]["id"];
 type AccountLedgerSortField = Reports["Ledger"]["AccountLedger"]["SortField"];
@@ -36,10 +41,11 @@ export class AccountLedgerReport extends DbUserContext {
     filters,
     pagination,
     sort,
+    count,
     periodId,
     accountId,
   }: Reports["Ledger"]["AccountLedger"]["Args"] &
-    DbListArgs<string, Reports["Ledger"]["AccountLedger"]["Filter"]>): Promise<
+    DbListWithCountArgs<string, Reports["Ledger"]["AccountLedger"]["Filter"]>): Promise<
     Result<Reports["Ledger"]["AccountLedger"]["Report"]>
   > {
     return tryCatch(async () => {
@@ -54,23 +60,26 @@ export class AccountLedgerReport extends DbUserContext {
         ? undefined
         : ReportsSchema.LedgerSchema.FilterAccountLedgerSchema.parse(filters);
 
+      const { mode: countMode } = parseCount(count);
+
+      const args = {
+        organizationId: this.#organizationId,
+        ...ledgerArgs,
+        filters: parsedFilters,
+      };
+
       return await this._withAuth(async (tx) => {
-        const postings = await listAccountLedger({
-          tx,
-          organizationId: this.#organizationId,
-          ...ledgerArgs,
-          ...queryArgs,
-          filters: parsedFilters,
-        });
+        const postings = await listAccountLedger({ tx, ...args, ...queryArgs });
 
-        const totals = await totalAccountLedger({
-          tx,
-          organizationId: this.#organizationId,
-          ...ledgerArgs,
-          filters: parsedFilters,
-        });
+        const totals = await totalAccountLedger({ tx, ...args });
 
-        return { postings, totals };
+        if (countMode !== "exact") {
+          return { postings, totals };
+        }
+
+        const total = await countAccountLedger({ tx, ...args });
+
+        return { postings, totals, pagination: { total } };
       });
     });
   }

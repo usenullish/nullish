@@ -13,6 +13,7 @@ import {
   WageRecurrence,
 } from "@usenullish/nullish-schema/db";
 import {
+  countBatches,
   hasDraftPayslips,
   findBatch,
   getBatch,
@@ -339,6 +340,33 @@ describe("payroll/_helpers/batches", () => {
       });
 
       expect(ids(rows)).toEqual([marchId]);
+    });
+  });
+
+  describe("countBatches", () => {
+    test("counts the batches of the organization only", async () => {
+      const otherOrganizationId = await createOrganization(db, TEST_OTHER_USER_ID);
+      await insertBatch({ id: otherOrganizationId });
+      await insertBatch();
+
+      const total = await db.transaction((tx) =>
+        countBatches({ tx, organizationId, filters: undefined }),
+      );
+
+      expect(total).toBe(1);
+    });
+
+    test("counts the batches matching the filters", async () => {
+      const marchId = await insertBatch();
+      await insertBatch({ startOn: new Date("2026-04-01"), endOn: new Date("2026-04-30") });
+      await insertBatch({ startOn: new Date("2025-04-01"), endOn: new Date("2025-04-30") });
+      await db.update(batches).set({ status: BatchStatus.ISSUED }).where(eq(batches.id, marchId));
+
+      const total = await db.transaction((tx) =>
+        countBatches({ tx, organizationId, filters: { status: BatchStatus.DRAFT, year: 2026 } }),
+      );
+
+      expect(total).toBe(1);
     });
   });
 

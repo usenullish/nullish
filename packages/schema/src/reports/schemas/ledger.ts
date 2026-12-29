@@ -47,6 +47,7 @@ export const AccountLedgerTotalsSchema = z.strictObject({
 export const AccountLedgerReportSchema = z.strictObject({
   postings: AccountLedgerSchema,
   totals: AccountLedgerTotalsSchema,
+  pagination: z.strictObject({ total: z.number() }).optional(),
 });
 
 export const AccountLedgerSortFieldSchema = AccountLedgerPostingSchema.keyof();

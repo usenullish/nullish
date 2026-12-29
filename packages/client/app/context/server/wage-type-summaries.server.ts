@@ -23,7 +23,8 @@ export class WageTypeSummariesServer extends ServerLoader {
       errorFallbackMsg: "Unexpected error while loading the wage types",
       defaultSort: { field: "code", direction: "asc" },
       filtersSchema: ApiSchema.WageTypeSummaries.GetWageTypeSummariesFiltersQuerySchema,
-      loaderWithOrgIdFn: this.#service.list,
+      loaderWithOrgIdFn: ({ query, ...rest }) =>
+        this.#service.list({ ...rest, query: { ...query, count: { mode: "exact" } } }),
     });
   }
 

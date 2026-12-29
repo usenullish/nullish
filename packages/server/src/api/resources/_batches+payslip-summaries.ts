@@ -67,7 +67,7 @@ export class PayslipSummariesHandlers extends Resource {
   }
 
   readonly #list = _defineListHandler<ListRoute, SelectPayslipSummaries>({
-    query: async ({ db, userId, context, pagination, sort }) => {
+    query: async ({ db, userId, context, pagination, sort, count }) => {
       const parentId = context.req.param("parentId");
 
       if (isInvalidUuid(parentId)) {
@@ -78,7 +78,7 @@ export class PayslipSummariesHandlers extends Resource {
         db,
         userId,
         foreignKeyId: parentId,
-      }).list({ pagination, sort });
+      }).list({ pagination, sort, count });
     },
     resourceKey: "payslipSummaries",
     build: ({ result }) =>

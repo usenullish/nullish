@@ -219,6 +219,39 @@ describe("payroll/composites/payslip-summaries", () => {
       expect(await list({ userId: TEST_OTHER_USER_ID })).toEqual([]);
     });
 
+    describe("count", () => {
+      const listWithCount = (pagination: { limit: number; offset: number }) =>
+        DbCollectionPayslipSummaries.create({
+          db,
+          userId: TEST_USER_ID,
+          foreignKeyId: batchId,
+        }).list({
+          pagination,
+          sort: { field: "createdAt", direction: "asc" },
+          count: { mode: "exact" },
+        });
+
+      test("returns the total of the payslips of the batch beyond the page", async () => {
+        const result = await listWithCount({ limit: 1, offset: 0 });
+
+        if (result.status === "error") {
+          throw result.err;
+        }
+
+        expect(result.result.data).toHaveLength(1);
+        expect(result.result.pagination).toEqual({ total: 2 });
+      });
+
+      test("returns the total of a page without payslips", async () => {
+        const result = await listWithCount({ limit: 100, offset: 100 });
+
+        expect(result).toEqual({
+          status: "success",
+          result: { data: [], pagination: { total: 2 } },
+        });
+      });
+    });
+
     test("returns a ZodError Result for an unknown sort field", async () => {
       const result = await DbCollectionPayslipSummaries.create({
         db,

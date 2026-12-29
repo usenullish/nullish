@@ -1,4 +1,4 @@
-import type { SelectManyFilterArgs, Tx } from "@usenullish/nullish-db";
+import { countMany, type SelectManyFilterArgs, type Tx } from "@usenullish/nullish-db";
 import { DbSchema } from "@usenullish/nullish-schema/db";
 import { type Records } from "@usenullish/nullish-schema/records";
 import { type Composites, CompositesSchema } from "@usenullish/nullish-schema/composites";
@@ -34,3 +34,16 @@ export const listVatMethodSummaries = async ({
     CompositesSchema.VatMethodSummariesSchema.SelectVatMethodSummariesSchema.parse(row),
   );
 };
+
+export const countVatMethodSummaries = async ({
+  tx,
+  organizationId,
+}: {
+  tx: Tx;
+  organizationId: Records["Core"]["VatMethods"]["Select"]["organizationId"];
+}): Promise<number> =>
+  await countMany({
+    tx,
+    table: DbSchema.Core.Vat.VatMethodsSchema,
+    where: eq(DbSchema.Core.Vat.VatMethodsSchema.organizationId, organizationId),
+  });

@@ -12,13 +12,13 @@ import { type Composites, CompositesSchema } from "@usenullish/nullish-schema/co
 import { getColumns } from "drizzle-orm";
 import type {
   DbCollectionStoreInitArgs,
-  DbListArgs,
   DbListResult,
+  DbListWithCountArgs,
   DbStoreInitArgs,
 } from "../../store";
 import { loadJournalSummaries } from "../_helpers/journal-summaries";
-import { findJournalById, listJournals } from "../_helpers/journal";
-import { parseQueryArgs } from "../../_query/helpers";
+import { countJournals, findJournalById, listJournals } from "../_helpers/journal";
+import { parseCount, parseQueryArgs } from "../../_query/helpers";
 
 type JournalEntry = Records["Ledger"]["JournalEntries"]["Select"];
 type JournalSummary = Composites["JournalSummaries"]["Select"];
@@ -74,7 +74,10 @@ export class DbCollectionJournalSummaries extends DbUserContext {
     filters,
     pagination,
     sort,
-  }: DbListArgs<string, FilterJournalSummaries>): Promise<Result<DbListResult<JournalSummary>>> {
+    count,
+  }: DbListWithCountArgs<string, FilterJournalSummaries>): Promise<
+    Result<DbListResult<JournalSummary>>
+  > {
     return tryCatch(async () => {
       const queryArgs = parseQueryArgs({
         args: { pagination, sort },
@@ -87,21 +90,24 @@ export class DbCollectionJournalSummaries extends DbUserContext {
         ? undefined
         : CompositesSchema.JournalSummariesSchema.FilterJournalSummariesSchema.parse(filters);
 
-      return await this._withAuth<DbListResult<JournalSummary>>(async (tx) => {
-        const journals = await listJournals({
-          tx,
-          organizationId: this.#organizationId,
-          filters: parsedFilters,
-          ...queryArgs,
-        });
+      const { mode: countMode } = parseCount(count);
 
-        if (!isArrayAtLeastOne(journals)) {
-          return { data: [] };
+      const args = { organizationId: this.#organizationId, filters: parsedFilters };
+
+      return await this._withAuth<DbListResult<JournalSummary>>(async (tx) => {
+        const journals = await listJournals({ tx, ...args, ...queryArgs });
+
+        const data = isArrayAtLeastOne(journals)
+          ? await loadJournalSummaries({ tx, journals })
+          : [];
+
+        if (countMode !== "exact") {
+          return { data };
         }
 
-        const data = await loadJournalSummaries({ tx, journals });
+        const total = await countJournals({ tx, ...args });
 
-        return { data };
+        return { data, pagination: { total } };
       });
     });
   }

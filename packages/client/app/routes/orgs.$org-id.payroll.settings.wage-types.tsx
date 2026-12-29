@@ -18,7 +18,7 @@ const PayrollWageTypesPage = ({ loaderData }: Route.ComponentProps) => {
 
       <WageTypeSummariesTable summaries={summaries} />
 
-      <Pagination count={summaries.length} />
+      <Pagination count={summaries.length} total={loaderData?.pagination?.total} />
     </ListPage>
   );
 };

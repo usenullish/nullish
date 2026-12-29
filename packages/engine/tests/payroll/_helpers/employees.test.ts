@@ -7,6 +7,7 @@ import { envDbUrl } from "@usenullish/nullish-env";
 import { CivilStatus, DbSchema, LegalSex } from "@usenullish/nullish-schema/db";
 import {
   buildEmployeesWhere,
+  countEmployees,
   getEmployee,
   hasEmployeeWithoutSocialInsuranceNumber,
   listEmployees,
@@ -196,6 +197,24 @@ describe("payroll/_helpers/employees", () => {
       const result = await list({ organizationId: otherOrganizationId });
 
       expect(result.map(({ firstName }) => firstName)).toEqual(["Marc"]);
+    });
+  });
+
+  describe("countEmployees", () => {
+    test("counts the employees of the organization only", async () => {
+      const total = await db.transaction((tx) =>
+        countEmployees({ tx, organizationId, filters: undefined }),
+      );
+
+      expect(total).toBe(3);
+    });
+
+    test("counts the employees matching the search", async () => {
+      const total = await db.transaction((tx) =>
+        countEmployees({ tx, organizationId, filters: { search: "must" } }),
+      );
+
+      expect(total).toBe(1);
     });
   });
 

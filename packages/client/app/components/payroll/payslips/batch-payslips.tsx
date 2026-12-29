@@ -27,12 +27,14 @@ type PayslipSummary = Api["PayslipSummaries"]["Client"]["PayslipSummary"];
 export const BatchPayslips = ({
   batchSummary,
   payslipSummaries,
+  total,
   bankRelations,
   templates,
   contents,
 }: {
   batchSummary: Api["BatchSummaries"]["Client"]["BatchSummary"];
   payslipSummaries: PayslipSummary[];
+  total?: number;
   bankRelations: Api["BankRelations"]["Client"]["GetBankRelationsResponse"]["data"];
   templates: Api["DocumentTemplates"]["Client"]["GetDocumentTemplatesResponse"]["data"];
   contents: Api["TemplateContents"]["Client"]["GetTemplateContentsResponse"]["data"];
@@ -197,7 +199,7 @@ export const BatchPayslips = ({
         onToggleAll={toggleAll}
       />
 
-      <Pagination count={payslipSummaries.length} />
+      <Pagination count={payslipSummaries.length} total={total} />
 
       <BatchTotals batchSummary={batchSummary} />
 

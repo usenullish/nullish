@@ -109,6 +109,25 @@ describe("organization payroll batch summaries", () => {
     expect(await listIds(`${LIST_QUERY}&year=2025`)).toEqual([]);
   });
 
+  test("returns the total of the batches with count=exact", async () => {
+    await seed();
+
+    const response = await context.request({
+      path: path({
+        organizationId: context.organizationId,
+        query: "limit=1&offset=0&sort=startOn&direction=asc&count=exact",
+      }),
+      user: context.owner,
+    });
+
+    expect(response.status).toBe(200);
+
+    const { data, pagination } = schema.parse(await response.json());
+
+    expect(data).toHaveLength(1);
+    expect(pagination).toEqual({ total: 2 });
+  });
+
   test("lists nothing for an organization without batches", async () => {
     expect(await listIds(LIST_QUERY)).toEqual([]);
   });

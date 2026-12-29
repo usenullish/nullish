@@ -46,7 +46,7 @@ export class WageTypeSummariesHandlers extends Resource {
   }
 
   readonly #list = _defineListHandler<ListRoute, SelectWageTypeSummaries, FilterWageTypeSummaries>({
-    query: async ({ db, userId, context, pagination, sort, filters }) => {
+    query: async ({ db, userId, context, pagination, sort, filters, count }) => {
       const parentId = context.req.param("parentId");
 
       if (isInvalidUuid(parentId)) {
@@ -57,7 +57,7 @@ export class WageTypeSummariesHandlers extends Resource {
         db,
         userId,
         foreignKeyId: parentId,
-      }).list({ pagination, sort, filters });
+      }).list({ pagination, sort, filters, count });
     },
     resourceKey: "wageTypeSummaries",
     filtersSchema: ApiSchema.WageTypeSummaries.GetWageTypeSummariesFiltersQuerySchema,

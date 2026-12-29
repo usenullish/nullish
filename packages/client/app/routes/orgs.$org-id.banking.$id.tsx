@@ -50,7 +50,7 @@ const BankMovementsPage = ({ loaderData }: Route.ComponentProps) => {
 
         <MovementsTable bankMovements={bankMovements} />
 
-        <Pagination count={bankMovements.length} />
+        <Pagination count={bankMovements.length} total={loaderData.movements?.pagination?.total} />
       </div>
     </div>
   );

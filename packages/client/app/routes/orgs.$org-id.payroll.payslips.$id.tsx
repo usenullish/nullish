@@ -21,6 +21,7 @@ export const loader = async (args: Route.LoaderArgs) => {
   return {
     batchSummary: batchSummary?.batchSummary,
     payslipSummaries: payslipSummaries?.data ?? [],
+    total: payslipSummaries?.pagination?.total,
     bankRelations: bankRelations?.data ?? [],
     templates: templates?.data ?? [],
     contents: contents?.data ?? [],
@@ -31,7 +32,7 @@ export const loader = async (args: Route.LoaderArgs) => {
 const PayrollBatchPage = ({ loaderData }: Route.ComponentProps) => {
   const organization = useOrganization();
 
-  const { batchSummary, payslipSummaries, bankRelations, templates, contents } = loaderData;
+  const { batchSummary, payslipSummaries, total, bankRelations, templates, contents } = loaderData;
 
   if (isNullish(batchSummary)) {
     return (
@@ -46,6 +47,7 @@ const PayrollBatchPage = ({ loaderData }: Route.ComponentProps) => {
     <BatchPayslips
       batchSummary={batchSummary}
       payslipSummaries={payslipSummaries}
+      total={total}
       bankRelations={bankRelations}
       templates={templates}
       contents={contents}

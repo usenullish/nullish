@@ -4,9 +4,9 @@ import { DbSchema, queryArgsSchema } from "@usenullish/nullish-schema/db";
 import { type Records } from "@usenullish/nullish-schema/records";
 import { type Composites } from "@usenullish/nullish-schema/composites";
 import { getColumns } from "drizzle-orm";
-import type { DbCollectionStoreInitArgs, DbListArgs, DbListResult } from "../../store";
-import { parseQueryArgs } from "../../_query/helpers";
-import { listWageTypeSummaries } from "../_helpers/wage-type-summaries";
+import type { DbCollectionStoreInitArgs, DbListResult, DbListWithCountArgs } from "../../store";
+import { parseCount, parseQueryArgs } from "../../_query/helpers";
+import { countWageTypeSummaries, listWageTypeSummaries } from "../_helpers/wage-type-summaries";
 
 type WageTypeSummary = Composites["WageTypeSummaries"]["Select"];
 type FilterWageTypeSummaries = Composites["WageTypeSummaries"]["Filter"];
@@ -35,7 +35,10 @@ export class DbCollectionWageTypeSummaries extends DbUserContext {
     pagination,
     sort,
     filters,
-  }: DbListArgs<string, FilterWageTypeSummaries>): Promise<Result<DbListResult<WageTypeSummary>>> {
+    count,
+  }: DbListWithCountArgs<string, FilterWageTypeSummaries>): Promise<
+    Result<DbListResult<WageTypeSummary>>
+  > {
     return tryCatch(async () => {
       const queryArgs = parseQueryArgs({
         args: { pagination, sort },
@@ -44,15 +47,20 @@ export class DbCollectionWageTypeSummaries extends DbUserContext {
         pKey: DbSchema.Payroll.WageTypes.WageTypesSchema.id,
       });
 
-      return await this._withAuth<DbListResult<WageTypeSummary>>(async (tx) => {
-        const data = await listWageTypeSummaries({
-          tx,
-          organizationId: this.#organizationId,
-          filters,
-          ...queryArgs,
-        });
+      const { mode: countMode } = parseCount(count);
 
-        return { data };
+      const args = { organizationId: this.#organizationId, filters };
+
+      return await this._withAuth<DbListResult<WageTypeSummary>>(async (tx) => {
+        const data = await listWageTypeSummaries({ tx, ...args, ...queryArgs });
+
+        if (countMode !== "exact") {
+          return { data };
+        }
+
+        const total = await countWageTypeSummaries({ tx, ...args });
+
+        return { data, pagination: { total } };
       });
     });
   }

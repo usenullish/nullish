@@ -30,7 +30,7 @@ const PayrollContributionsPage = ({ loaderData }: Route.ComponentProps) => {
 
       <ContributionRateSummariesTable summaries={summaries} />
 
-      <Pagination count={summaries.length} />
+      <Pagination count={summaries.length} total={loaderData.summaries?.pagination?.total} />
     </ListPage>
   );
 };

@@ -19,7 +19,7 @@ const PayrollPayslipsPage = ({ loaderData }: Route.ComponentProps) => {
 
       <BatchesTable batchSummaries={batchSummaries} />
 
-      <Pagination count={batchSummaries.length} />
+      <Pagination count={batchSummaries.length} total={loaderData?.pagination?.total} />
     </ListPage>
   );
 };

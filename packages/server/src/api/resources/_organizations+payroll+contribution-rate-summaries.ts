@@ -52,7 +52,7 @@ export class ContributionRateSummariesHandlers extends Resource {
     SelectContributionRateSummaries,
     FilterContributionRateSummaries
   >({
-    query: async ({ db, userId, context, pagination, sort, filters }) => {
+    query: async ({ db, userId, context, pagination, sort, filters, count }) => {
       const parentId = context.req.param("parentId");
 
       if (isInvalidUuid(parentId)) {
@@ -63,7 +63,7 @@ export class ContributionRateSummariesHandlers extends Resource {
         db,
         userId,
         foreignKeyId: parentId,
-      }).list({ pagination, sort, filters });
+      }).list({ pagination, sort, filters, count });
     },
     resourceKey: "contribution-rate-summaries",
     filtersSchema:

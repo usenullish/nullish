@@ -279,6 +279,78 @@ describe("journal summaries", () => {
 
       expect(result).toEqual({ status: "success", result: { data: [] } });
     });
+
+    describe("count", () => {
+      let orgId: string;
+
+      beforeAll(async () => {
+        const org = await setUpOrg();
+        orgId = org.orgId;
+
+        await insertJournalEntry({
+          ...org,
+          validOn: new Date("2026-01-10"),
+          reference: "RENT-JANUARY",
+        });
+        await insertJournalEntry({
+          ...org,
+          validOn: new Date("2026-02-10"),
+          reference: "RENT-FEBRUARY",
+        });
+        await insertJournalEntry({
+          ...org,
+          validOn: new Date("2026-03-10"),
+          reference: "INSURANCE",
+        });
+      });
+
+      const list = (
+        args: Partial<Parameters<DbCollectionJournalSummaries["list"]>[0]>,
+      ): ReturnType<DbCollectionJournalSummaries["list"]> =>
+        DbCollectionJournalSummaries.create({
+          db,
+          userId: TEST_USER_ID,
+          foreignKeyId: orgId,
+        }).list({ ...LIST_QUERY, ...args });
+
+      test("returns no total without count", async () => {
+        const result = await list({});
+
+        if (result.status === "error") {
+          throw result.err;
+        }
+
+        expect(result.result.data).toHaveLength(3);
+        expect(result.result.pagination).toBeUndefined();
+      });
+
+      test("returns the total of the entries matching the filters beyond the page", async () => {
+        const result = await list({
+          filters: { reference: "rent" },
+          pagination: { limit: 1, offset: 0 },
+          count: { mode: "exact" },
+        });
+
+        if (result.status === "error") {
+          throw result.err;
+        }
+
+        expect(result.result.data).toHaveLength(1);
+        expect(result.result.pagination).toEqual({ total: 2 });
+      });
+
+      test("returns the total of a page without entries", async () => {
+        const result = await list({
+          pagination: { limit: 100, offset: 100 },
+          count: { mode: "exact" },
+        });
+
+        expect(result).toEqual({
+          status: "success",
+          result: { data: [], pagination: { total: 3 } },
+        });
+      });
+    });
   });
 
   describe("postings order", () => {

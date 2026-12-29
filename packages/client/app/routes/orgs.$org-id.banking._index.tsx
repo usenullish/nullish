@@ -18,7 +18,7 @@ const BankPage = ({ loaderData }: Route.ComponentProps) => {
 
       <BankRelationsTable bankRelationSummaries={bankRelationSummaries} />
 
-      <Pagination count={bankRelationSummaries.length} />
+      <Pagination count={bankRelationSummaries.length} total={loaderData?.pagination?.total} />
     </ListPage>
   );
 };

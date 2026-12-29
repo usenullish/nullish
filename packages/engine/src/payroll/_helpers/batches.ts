@@ -7,6 +7,7 @@ import {
   type Option,
 } from "@usenullish/nullish-common";
 import {
+  countMany,
   existsMany,
   type SelectManyFilterArgs,
   selectMany,
@@ -16,7 +17,7 @@ import {
 import { BatchStatus, DbSchema, PayslipStatus } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import type { Composites } from "@usenullish/nullish-schema/composites";
-import { and, eq, gte, isNull, lte, or } from "drizzle-orm";
+import { and, eq, gte, isNull, lte, or, type SQL } from "drizzle-orm";
 import type { LockStrength } from "drizzle-orm/pg-core";
 
 type SelectBatch = Records["Payroll"]["Batches"]["Select"];
@@ -68,28 +69,48 @@ export const findBatch = async ({
   return batch;
 };
 
+type OrganizationBatchesArgs = { filters: Option<FilterBatchSummaries> } & Pick<
+  SelectBatch,
+  "organizationId"
+>;
+
+const buildOrganizationBatchesWhere = ({
+  organizationId,
+  filters,
+}: OrganizationBatchesArgs): Option<SQL> =>
+  and(
+    eq(batchesTable.organizationId, organizationId),
+    isNullish(filters?.status) ? undefined : eq(batchesTable.status, filters.status),
+    isNullish(filters?.year)
+      ? undefined
+      : and(
+          gte(batchesTable.startOn, firstDayOfYearFromYear(filters.year)),
+          lte(batchesTable.startOn, lastDayOfYearFromYear(filters.year)),
+        ),
+  );
+
 export const listBatches = async ({
   tx,
   organizationId,
   filters,
   ...queryArgs
-}: { tx: Tx; filters: Option<FilterBatchSummaries> } & Pick<SelectBatch, "organizationId"> &
-  Required<SelectManyFilterArgs>): Promise<SelectBatch[]> =>
+}: { tx: Tx } & OrganizationBatchesArgs & Required<SelectManyFilterArgs>): Promise<SelectBatch[]> =>
   await selectMany({
     tx,
     table: batchesTable,
     schema: RecordsSchema.Payroll.BatchesSchema.SelectBatchesSchema,
-    where: and(
-      eq(batchesTable.organizationId, organizationId),
-      isNullish(filters?.status) ? undefined : eq(batchesTable.status, filters.status),
-      isNullish(filters?.year)
-        ? undefined
-        : and(
-            gte(batchesTable.startOn, firstDayOfYearFromYear(filters.year)),
-            lte(batchesTable.startOn, lastDayOfYearFromYear(filters.year)),
-          ),
-    ),
+    where: buildOrganizationBatchesWhere({ organizationId, filters }),
     ...queryArgs,
+  });
+
+export const countBatches = async ({
+  tx,
+  ...args
+}: { tx: Tx } & OrganizationBatchesArgs): Promise<number> =>
+  await countMany({
+    tx,
+    table: batchesTable,
+    where: buildOrganizationBatchesWhere(args),
   });
 
 export const listWageCurrencies = async ({

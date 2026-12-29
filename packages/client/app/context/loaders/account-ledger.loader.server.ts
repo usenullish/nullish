@@ -17,6 +17,7 @@ export const loadAccountLedgerData = async (args: LoaderFunctionArgs) => {
       accountId: undefined,
       postings: [],
       totals: undefined,
+      total: undefined,
     };
   }
 
@@ -40,7 +41,11 @@ export const loadAccountLedgerData = async (args: LoaderFunctionArgs) => {
       query: { periodId: period.id, accountId },
     });
 
-    return { postings: ledger?.postings ?? [], totals: ledger?.totals };
+    return {
+      postings: ledger?.postings ?? [],
+      totals: ledger?.totals,
+      total: ledger?.pagination?.total,
+    };
   };
 
   if (nonNullish(requestedAccountId)) {
@@ -62,7 +67,15 @@ export const loadAccountLedgerData = async (args: LoaderFunctionArgs) => {
   const [accountId] = accountIds;
 
   if (isNullish(accountId)) {
-    return { periods, period, accountIds, accountId, postings: [], totals: undefined };
+    return {
+      periods,
+      period,
+      accountIds,
+      accountId,
+      postings: [],
+      totals: undefined,
+      total: undefined,
+    };
   }
 
   const results = await listPostings(accountId);

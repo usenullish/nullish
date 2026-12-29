@@ -3,7 +3,10 @@ import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
 import { asc, desc } from "drizzle-orm";
 import { DbSchema, VatPaymentMethod, VatRemunerationMethod } from "@usenullish/nullish-schema/db";
-import { listVatMethodSummaries } from "../../../src/core/_helpers/vat-method-summaries";
+import {
+  countVatMethodSummaries,
+  listVatMethodSummaries,
+} from "../../../src/core/_helpers/vat-method-summaries";
 import { envDbUrl } from "@usenullish/nullish-env";
 import { createOrganization, resetDb, seedUsers, TEST_USER_ID } from "../../_test-utils";
 
@@ -113,6 +116,14 @@ describe("core/_helpers/vat-method-summaries", () => {
       );
 
       expect(startYears(result)).toEqual([2024]);
+    });
+  });
+
+  describe("countVatMethodSummaries", () => {
+    test("counts the VAT methods of the organization only", async () => {
+      const total = await db.transaction((tx) => countVatMethodSummaries({ tx, organizationId }));
+
+      expect(total).toBe(3);
     });
   });
 });

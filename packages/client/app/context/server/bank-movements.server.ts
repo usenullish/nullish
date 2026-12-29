@@ -42,7 +42,8 @@ export class BankMovementsServer extends ServerLoader {
       },
       defaultSort: { field: "bookedOn", direction: "desc" },
       filtersSchema: ApiSchema.BankMovements.GetBankMovementsFiltersQuerySchema,
-      loaderWithIdFn: this.#service.list,
+      loaderWithIdFn: ({ query, ...rest }) =>
+        this.#service.list({ ...rest, query: { ...query, count: { mode: "exact" } } }),
     });
   }
 }
