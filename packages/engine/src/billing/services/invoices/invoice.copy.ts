@@ -23,7 +23,7 @@ export class CopyInvoiceService extends InvoiceService {
 
   copy(args: Services["Invoices"]["Copy"]["Args"]): Promise<Result<Invoice>> {
     return tryCatch(async () => {
-      return await this._withAuth(async (tx) => {
+      return await this._withAuthAndStream(async (tx) => {
         // 0. Validate the arguments
         const { clientId, issueOn } =
           ServicesSchema.InvoicesSchema.CopyInvoiceArgsSchema.parse(args);

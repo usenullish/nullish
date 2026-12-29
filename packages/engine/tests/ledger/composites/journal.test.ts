@@ -16,6 +16,7 @@ import { DbCollectionJournal, DbJournal } from "../../../src/ledger/composites/j
 import { DbPeriods } from "../../../src/ledger/records/periods";
 import { envDbUrl } from "@usenullish/nullish-env";
 import {
+  changesDuring,
   createClient,
   createDraftInvoice,
   createOrganization,
@@ -1074,6 +1075,43 @@ describe("DbJournal", () => {
       const result = await store.delete({ pKey: TEST_MISSING_ID });
 
       expect(result).toEqual({ status: "success", result: undefined });
+    });
+  });
+
+  describe.each([crypto.randomUUID(), undefined])("with the stream id %p", (streamId) => {
+    test("notifies the changes when inserting an entry", async () => {
+      const result = await changesDuring({
+        client,
+        fn: () =>
+          DbCollectionJournal.create({
+            db,
+            userId: TEST_USER_ID,
+            streamId,
+            foreignKeyId: orgId,
+          }).insert({ values: journalValues({}) }),
+      });
+
+      expect(result).toEqual({
+        status: "success",
+        changes: [{ table: "journal_entries", streamId: streamId ?? null }],
+      });
+    });
+
+    test("notifies the changes when deleting an entry", async () => {
+      const { journal } = await createCase();
+
+      const result = await changesDuring({
+        client,
+        fn: () =>
+          DbJournal.create({ db, userId: TEST_USER_ID, streamId }).delete({
+            pKey: journal.entry.id,
+          }),
+      });
+
+      expect(result).toEqual({
+        status: "success",
+        changes: [{ table: "journal_entries", streamId: streamId ?? null }],
+      });
     });
   });
 });

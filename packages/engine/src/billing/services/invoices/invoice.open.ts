@@ -80,7 +80,7 @@ export class OpenInvoiceService extends InvoiceService {
 
   #open(): Promise<Result<Invoice>> {
     return tryCatch(async () => {
-      return await this._withAuth(async (tx) => {
+      return await this._withAuthAndStream(async (tx) => {
         // 1. Load the invoice
         const invoice = await this._loadInvoice({ tx });
 

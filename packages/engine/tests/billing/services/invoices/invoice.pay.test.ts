@@ -20,6 +20,7 @@ import { PayInvoiceService } from "../../../../src/billing/services/invoices/inv
 import type { InvoiceServiceArgs } from "../../../../src/billing/services/invoices/_invoice";
 import { envDbUrl } from "@usenullish/nullish-env";
 import {
+  changesDuring,
   createBankRelation,
   createClient,
   createDraftInvoice,
@@ -1037,6 +1038,31 @@ describe("PayInvoiceService", () => {
       expect(row?.totalDebit).toBe(1000n);
       expect(row?.totalCredit).toBe(1000n);
       expect(row?.balance).toBe(0n);
+    });
+  });
+
+  describe.each([crypto.randomUUID(), undefined])("with the stream id %p", (streamId) => {
+    test("notifies the changes when paying an invoice", async () => {
+      const invoiceId = await openInvoice(orgId, clientId, { unitPrice: 1000n });
+
+      const result = await changesDuring({
+        client,
+        fn: () =>
+          PayInvoiceService.create({
+            db: db as unknown as InvoiceServiceArgs["db"],
+            userId: TEST_USER_ID,
+            streamId,
+            invoiceId: invoiceId as InvoiceServiceArgs["invoiceId"],
+          }).pay(makePayment({ amount: 1000n })),
+      });
+
+      expect(result).toEqual({
+        status: "success",
+        changes: [
+          { table: "invoices", streamId: streamId ?? null },
+          { table: "journal_entries", streamId: streamId ?? null },
+        ],
+      });
     });
   });
 });

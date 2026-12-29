@@ -33,7 +33,7 @@ export class VoidInvoiceService extends InvoiceService {
 
   #void(args: Services["Invoices"]["Void"]["Args"]): Promise<Result<Invoice>> {
     return tryCatch(async () => {
-      return await this._withAuth(async (tx) => {
+      return await this._withAuthAndStream(async (tx) => {
         // 0. Validate the arguments
         const voidArgs = ServicesSchema.InvoicesSchema.VoidInvoiceArgsSchema.parse(args);
 

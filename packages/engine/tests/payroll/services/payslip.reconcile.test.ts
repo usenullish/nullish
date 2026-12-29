@@ -17,6 +17,7 @@ import { envDbUrl } from "@usenullish/nullish-env";
 import { ReconcilePayslipService } from "../../../src/payroll/services/payslip.reconcile";
 import type { PayslipServiceArgs } from "../../../src/payroll/services/_payslip.with-payment";
 import {
+  changesDuring,
   TEST_USER_ID,
   createBankStatement,
   createOrganization,
@@ -419,6 +420,32 @@ describe("ReconcilePayslipService", () => {
       expect(result.status).toBe("error");
       expect(await loadMovementStatus(movementId)).toBe(BankMovementStatus.UNRECONCILED);
       expect(await loadPayslipStatus(payslipId)).toBe(PayslipStatus.DRAFT);
+    });
+  });
+
+  describe.each([crypto.randomUUID(), undefined])("with the stream id %p", (streamId) => {
+    test("notifies the changes when reconciling a payslip", async () => {
+      const payslipId = await createIssuedPayslip();
+      const movementId = await createMovement({ amount: -600000n });
+
+      const result = await changesDuring({
+        client,
+        fn: () =>
+          ReconcilePayslipService.create({
+            db: db as unknown as PayslipServiceArgs["db"],
+            userId: TEST_USER_ID,
+            streamId,
+            payslipId: payslipId as PayslipServiceArgs["payslipId"],
+          }).reconcile({ movementId }),
+      });
+
+      expect(result).toEqual({
+        status: "success",
+        changes: [
+          { table: "journal_entries", streamId: streamId ?? null },
+          { table: "movements", streamId: streamId ?? null },
+        ],
+      });
     });
   });
 });

@@ -17,6 +17,7 @@ import { envDbUrl } from "@usenullish/nullish-env";
 import { ImportStatementsService } from "../../../src/banking/services/statements.import";
 import { EngineError } from "../../../src/errors";
 import {
+  changesDuring,
   createBankRelation,
   createOrganization,
   resetDb,
@@ -322,6 +323,26 @@ describe("ImportStatementsService", () => {
       if (result.status !== "error") return;
       expect(result.err).toBeInstanceOf(EngineError);
       expect(result.err).toHaveProperty("message", expect.stringContaining("does not add up"));
+    });
+  });
+
+  describe.each([crypto.randomUUID(), undefined])("with the stream id %p", (streamId) => {
+    test("notifies the changes when importing statements", async () => {
+      const result = await changesDuring({
+        client,
+        fn: () =>
+          ImportStatementsService.create({
+            db,
+            userId: TEST_USER_ID,
+            streamId,
+            bankRelationId,
+          }).import({ file: encode(sample) }),
+      });
+
+      expect(result).toEqual({
+        status: "success",
+        changes: [{ table: "movements", streamId: streamId ?? null }],
+      });
     });
   });
 });

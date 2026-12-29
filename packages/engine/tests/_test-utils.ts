@@ -1,7 +1,7 @@
-import { CryptoHasher } from "bun";
+import { CryptoHasher, type SQL as BunSQL } from "bun";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sql";
-import { assertNonNullish, type Nullable } from "@usenullish/nullish-common";
+import { assertNonNullish, type Nullable, type Result } from "@usenullish/nullish-common";
 import {
   AccountType,
   castCurrencyValue,
@@ -11,6 +11,7 @@ import {
   DocumentType,
   InvoiceLineType,
   MigrationProvider,
+  NotificationChannel,
   type SystemAccountPurpose,
   type VatPaymentMethod,
   type VatRemunerationMethod,
@@ -115,6 +116,46 @@ export const waitFor = async <T>(
     value = await fn();
   }
   return value;
+};
+
+export const changesDuring = async ({
+  client,
+  fn,
+}: {
+  client: BunSQL;
+  fn: () => Promise<Result<unknown>>;
+}): Promise<{
+  status: Result<unknown>["status"];
+  changes: { table: string; streamId: Nullable<string> }[];
+}> => {
+  const end = crypto.randomUUID();
+  const payloads: string[] = [];
+  const { promise: ended, resolve } = Promise.withResolvers<void>();
+
+  const subscription = await client.listen(NotificationChannel.ORGANIZATION_CHANGES, (payload) => {
+    if (payload === end) {
+      resolve();
+      return;
+    }
+
+    payloads.push(payload);
+  });
+
+  try {
+    const { status } = await fn();
+    await client.notify(NotificationChannel.ORGANIZATION_CHANGES, end);
+    await ended;
+
+    return {
+      status,
+      changes: payloads
+        .map((payload) => JSON.parse(payload))
+        .map(({ table, streamId }) => ({ table, streamId }))
+        .toSorted((a, b) => a.table.localeCompare(b.table)),
+    };
+  } finally {
+    await subscription.unlisten();
+  }
 };
 
 export const seedUsers = (db: TestDb): Promise<unknown> =>

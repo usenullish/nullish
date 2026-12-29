@@ -8,6 +8,7 @@ import { envDbUrl } from "@usenullish/nullish-env";
 import { IgnoreMovementService } from "../../../src/banking/services/movement.ignore";
 import { EngineError } from "../../../src/errors";
 import {
+  changesDuring,
   TEST_MISSING_ID,
   TEST_USER_ID,
   createBankRelation,
@@ -92,5 +93,22 @@ describe("IgnoreMovementService", () => {
     const result = await ignore(TEST_MISSING_ID);
 
     expect(result.status).toBe("error");
+  });
+
+  describe.each([crypto.randomUUID(), undefined])("with the stream id %p", (streamId) => {
+    test("notifies the changes when ignoring a movement", async () => {
+      const movementId = await createMovement();
+
+      const result = await changesDuring({
+        client,
+        fn: () =>
+          IgnoreMovementService.create({ db, userId: TEST_USER_ID, streamId, movementId }).ignore(),
+      });
+
+      expect(result).toEqual({
+        status: "success",
+        changes: [{ table: "movements", streamId: streamId ?? null }],
+      });
+    });
   });
 });

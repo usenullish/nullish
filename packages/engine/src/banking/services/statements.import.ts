@@ -1,4 +1,4 @@
-import type { DbUserContextArgs, Tx } from "@usenullish/nullish-db";
+import type { DbUserStreamContextArgs, Tx } from "@usenullish/nullish-db";
 import {
   convertStringToUlps,
   isArrayAtLeastOne,
@@ -51,7 +51,7 @@ type ProcessedStatement = {
 
 type ImportedStatement = ProcessedStatement | { status: "ignored" };
 
-export type ImportStatementsServiceArgs = DbUserContextArgs & {
+export type ImportStatementsServiceArgs = DbUserStreamContextArgs & {
   bankRelationId: BankRelation["id"];
 };
 
@@ -77,7 +77,7 @@ export class ImportStatementsService extends ServiceContext {
     return tryCatch(async () => {
       const statementsToImport = this.#parse({ file });
 
-      return await this._withAuth(async (tx) => {
+      return await this._withAuthAndStream(async (tx) => {
         const { bankRelation, preparedStatements } = await this.#prepare({
           tx,
           statementsToImport,

@@ -18,6 +18,7 @@ import { OpenInvoiceService } from "../../../../src/billing/services/invoices/in
 import type { InvoiceServiceArgs } from "../../../../src/billing/services/invoices/_invoice";
 import { envDbUrl } from "@usenullish/nullish-env";
 import {
+  changesDuring,
   createClient,
   createDraftInvoice,
   createLine,
@@ -960,6 +961,32 @@ describe("OpenInvoiceService", () => {
       expect(row?.totalDebit).toBe(1000n);
       expect(row?.totalCredit).toBe(0n);
       expect(row?.balance).toBe(1000n);
+    });
+  });
+
+  describe.each([crypto.randomUUID(), undefined])("with the stream id %p", (streamId) => {
+    test("notifies the changes when opening an invoice", async () => {
+      const invoiceId = await createDraftInvoice(db, { organizationId: orgId, clientId });
+      await createLine(db, invoiceId, "Item line");
+
+      const result = await changesDuring({
+        client,
+        fn: () =>
+          OpenInvoiceService.create({
+            db: db as unknown as InvoiceServiceArgs["db"],
+            userId: TEST_USER_ID,
+            streamId,
+            invoiceId: invoiceId as InvoiceServiceArgs["invoiceId"],
+          }).open(),
+      });
+
+      expect(result).toEqual({
+        status: "success",
+        changes: [
+          { table: "invoices", streamId: streamId ?? null },
+          { table: "journal_entries", streamId: streamId ?? null },
+        ],
+      });
     });
   });
 });

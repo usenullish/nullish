@@ -18,6 +18,7 @@ import { OpenInvoiceService } from "../../../../src/billing/services/invoices/in
 import type { InvoiceServiceArgs } from "../../../../src/billing/services/invoices/_invoice";
 import { envDbUrl } from "@usenullish/nullish-env";
 import {
+  changesDuring,
   createClient,
   createClientBillingSettings,
   createDraftInvoice,
@@ -408,5 +409,24 @@ describe("CopyInvoiceService", () => {
 
     expect(result.status).toBe("error");
     expect(await invoicesOf(organizationId)).toHaveLength(1);
+  });
+
+  describe.each([crypto.randomUUID(), undefined])("with the stream id %p", (streamId) => {
+    test("notifies the changes when copying an invoice", async () => {
+      await createLine(db, invoiceId, "Item line");
+
+      const result = await changesDuring({
+        client,
+        fn: () => CopyInvoiceService.create({ ...serviceArgs({ invoiceId }), streamId }).copy(args),
+      });
+
+      expect(result).toEqual({
+        status: "success",
+        changes: [
+          { table: "invoices", streamId: streamId ?? null },
+          { table: "lines", streamId: streamId ?? null },
+        ],
+      });
+    });
   });
 });

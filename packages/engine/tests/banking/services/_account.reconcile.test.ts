@@ -16,6 +16,7 @@ import { envDbUrl } from "@usenullish/nullish-env";
 import { ReconcileAccountService } from "../../../src/banking/services/_account.reconcile";
 import { EngineError } from "../../../src/errors";
 import {
+  changesDuring,
   TEST_MISSING_ID,
   TEST_USER_ID,
   createBankRelation,
@@ -362,6 +363,31 @@ describe("ReconcileAccountService", () => {
       const result = await reconcile({ movementId: TEST_MISSING_ID, accountId: incomeAccountId });
 
       expect(result.status).toBe("error");
+    });
+  });
+
+  describe.each([crypto.randomUUID(), undefined])("with the stream id %p", (streamId) => {
+    test("notifies the changes when reconciling a movement with an account", async () => {
+      const movementId = await createMovement({ amount: 1000n });
+
+      const result = await changesDuring({
+        client,
+        fn: () =>
+          ReconcileAccountService.create({
+            db,
+            userId: TEST_USER_ID,
+            streamId,
+            movementId,
+          }).reconcile({ accountId: incomeAccountId, description: null }),
+      });
+
+      expect(result).toEqual({
+        status: "success",
+        changes: [
+          { table: "journal_entries", streamId: streamId ?? null },
+          { table: "movements", streamId: streamId ?? null },
+        ],
+      });
     });
   });
 });

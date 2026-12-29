@@ -5,7 +5,7 @@ import {
   type Nullable,
   type Option,
 } from "@usenullish/nullish-common";
-import type { DbUserContextArgs, Tx } from "@usenullish/nullish-db";
+import type { DbUserStreamContextArgs, Tx } from "@usenullish/nullish-db";
 import {
   EXCHANGE_RATE_ONE,
   PayslipJournalEntryType,
@@ -62,7 +62,7 @@ interface PreparePaymentPostingsArgs {
   payData: PayData;
 }
 
-export type PayslipServiceArgs = DbUserContextArgs & {
+export type PayslipServiceArgs = DbUserStreamContextArgs & {
   payslipId: Payslip["id"];
 };
 

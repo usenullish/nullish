@@ -18,6 +18,7 @@ import { ReconcileMovementService } from "../../../src/banking/services/movement
 import { OpenInvoiceService } from "../../../src/billing/services/invoices/invoice.open";
 import type { InvoiceServiceArgs } from "../../../src/billing/services/invoices/_invoice";
 import {
+  changesDuring,
   TEST_USER_ID,
   createBankRelation,
   createBankStatement,
@@ -280,6 +281,80 @@ describe("ReconcileMovementService", () => {
         .from(movementJournalEntries)
         .where(eq(movementJournalEntries.movementId, movementId));
       expect(links).toHaveLength(1);
+    });
+  });
+
+  describe.each([crypto.randomUUID(), undefined])("with the stream id %p", (streamId) => {
+    test("notifies the changes when reconciling with an invoice", async () => {
+      const invoiceId = await openInvoice();
+      const movementId = await createMovement({ amount: 1000n });
+
+      const result = await changesDuring({
+        client,
+        fn: () =>
+          ReconcileMovementService.create({
+            db,
+            userId: TEST_USER_ID,
+            streamId,
+            movementId,
+          }).reconcile({ type: "invoice", invoiceId }),
+      });
+
+      expect(result).toEqual({
+        status: "success",
+        changes: [
+          { table: "invoices", streamId: streamId ?? null },
+          { table: "journal_entries", streamId: streamId ?? null },
+          { table: "movements", streamId: streamId ?? null },
+        ],
+      });
+    });
+
+    test("notifies the changes when reconciling with a payslip", async () => {
+      const payslipId = await createIssuedPayslip();
+      const movementId = await createMovement({ amount: -600000n });
+
+      const result = await changesDuring({
+        client,
+        fn: () =>
+          ReconcileMovementService.create({
+            db,
+            userId: TEST_USER_ID,
+            streamId,
+            movementId,
+          }).reconcile({ type: "payslip", payslipId }),
+      });
+
+      expect(result).toEqual({
+        status: "success",
+        changes: [
+          { table: "journal_entries", streamId: streamId ?? null },
+          { table: "movements", streamId: streamId ?? null },
+        ],
+      });
+    });
+
+    test("notifies the changes when reconciling with an account", async () => {
+      const movementId = await createMovement({ amount: 1000n });
+
+      const result = await changesDuring({
+        client,
+        fn: () =>
+          ReconcileMovementService.create({
+            db,
+            userId: TEST_USER_ID,
+            streamId,
+            movementId,
+          }).reconcile({ type: "account", accountId: incomeAccountId, description: null }),
+      });
+
+      expect(result).toEqual({
+        status: "success",
+        changes: [
+          { table: "journal_entries", streamId: streamId ?? null },
+          { table: "movements", streamId: streamId ?? null },
+        ],
+      });
     });
   });
 });

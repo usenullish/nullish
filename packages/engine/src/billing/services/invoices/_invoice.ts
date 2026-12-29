@@ -1,5 +1,5 @@
 import { insertJournal } from "@usenullish/nullish-queries";
-import { type DbUserContextArgs, type Tx } from "@usenullish/nullish-db";
+import { type DbUserStreamContextArgs, type Tx } from "@usenullish/nullish-db";
 import { type Records } from "@usenullish/nullish-schema/records";
 import {
   InvoiceJournalEntryType,
@@ -54,7 +54,7 @@ type SystemAccountsByPurpose = Record<SystemAccountPurpose, Option<SystemAccount
 
 type InvoiceVatData = Omit<VatData, "methods"> & { methods: Option<VatData["methods"]> };
 
-export type InvoiceServiceArgs = DbUserContextArgs & { invoiceId: InvoiceId };
+export type InvoiceServiceArgs = DbUserStreamContextArgs & { invoiceId: InvoiceId };
 
 export interface VatSystemAccounts {
   remunerationReceived: SystemAccount;
