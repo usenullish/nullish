@@ -1,8 +1,8 @@
-import { expect } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { assertNonNullish } from "../../packages/common/src/asserts/nullish";
 import type { Option } from "../../packages/common/src/option";
 import { testIds } from "../../packages/client/app/kit/tests/test-ids.constants";
-import { TIMEOUT_AVERAGE } from "../_e2e.constants";
+import { EVENTS_URL, TIMEOUT_AVERAGE } from "../_e2e.constants";
 import { BankingPage } from "./banking.page";
 
 type OnboardingTask = "client" | "invoice" | "bankRelation";
@@ -22,6 +22,18 @@ export class OnboardingStepsPage extends BankingPage {
     assertNonNullish(this.#organizationUrl);
 
     return this.#organizationUrl;
+  }
+
+  protected async openConnectedTab({ url }: { url: string }): Promise<Page> {
+    const tab = await this.context.newPage();
+
+    const connected = tab.waitForResponse((response) => EVENTS_URL.test(response.url()));
+
+    await tab.goto(url);
+
+    expect((await connected).ok()).toBeTruthy();
+
+    return tab;
   }
 
   async openHome(): Promise<void> {

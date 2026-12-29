@@ -2,22 +2,16 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import { assertNonNullish } from "../../packages/common/src/asserts/nullish";
 import type { Option } from "../../packages/common/src/option";
 import { testIds } from "../../packages/client/app/kit/tests/test-ids.constants";
-import { EVENTS_URL, TIMEOUT_AVERAGE, TIMEOUT_LONG } from "../_e2e.constants";
+import { TIMEOUT_AVERAGE, TIMEOUT_LONG } from "../_e2e.constants";
 import { OnboardingStepsPage } from "./onboarding-steps.page";
 
 export class ClientsStreamPage extends OnboardingStepsPage {
   #otherTab: Option<Page>;
 
   async openClientsInOtherTab(): Promise<void> {
-    const otherTab = await this.context.newPage();
-
-    const connected = otherTab.waitForResponse((response) => EVENTS_URL.test(response.url()));
-
-    await otherTab.goto(`${this.organizationUrl}/billing/clients`);
-
-    expect((await connected).ok()).toBeTruthy();
-
-    this.#otherTab = otherTab;
+    this.#otherTab = await this.openConnectedTab({
+      url: `${this.organizationUrl}/billing/clients`,
+    });
   }
 
   async renameClient({ name }: { name: string }): Promise<void> {
