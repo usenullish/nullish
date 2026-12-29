@@ -7,8 +7,8 @@ interface SubmitInvoiceArgs {
 }
 
 export const buildUseOpenInvoiceAction = ({ invoiceId }: SubmitInvoiceArgs): FormAction => {
-  const useOpenInvoiceAction: FormAction = async () => {
-    const result = await InvoicesService.create().open({ invoiceId });
+  const useOpenInvoiceAction: FormAction = async ({ context }) => {
+    const result = await InvoicesService.create().open({ invoiceId, streamId: context?.streamId });
 
     if (result.status === "error") {
       return { name: "error" as const, err: result.err };

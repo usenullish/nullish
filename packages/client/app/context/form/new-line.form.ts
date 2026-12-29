@@ -1,11 +1,12 @@
 import type { FormAction } from "~/context/form/form";
+import type { ApiStreamArgs } from "~/lib/api/_api.browser";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import { createTokenSchema, type Result } from "@usenullish/nullish-common";
 import { LinesService } from "~/lib/services/invoices+lines.services";
 import * as z from "zod";
 import { readDecimalsFormField } from "~/context/form/_decimals.form";
 
-interface SubmitInvoiceArgs {
+interface SubmitInvoiceArgs extends ApiStreamArgs {
   formData: FormData;
   invoiceId: Api["Invoices"]["Client"]["Invoice"]["id"];
 }
@@ -13,8 +14,8 @@ interface SubmitInvoiceArgs {
 export const buildUseNewLineAction = ({
   invoiceId,
 }: Pick<SubmitInvoiceArgs, "invoiceId">): FormAction => {
-  const useAction: FormAction = async ({ formData }) => {
-    const result = await submitLine({ formData, invoiceId });
+  const useAction: FormAction = async ({ formData, context }) => {
+    const result = await submitLine({ formData, invoiceId, streamId: context?.streamId });
 
     if (result.status === "error") {
       return { name: "error" as const, err: result.err };
@@ -34,6 +35,7 @@ const FormCreateLineSchema = ApiSchema.Lines.CreateLineRequestSchema.extend({
 const submitLine = async ({
   formData,
   invoiceId,
+  streamId,
 }: SubmitInvoiceArgs): Promise<Result<Api["InvoicesLines"]["Client"]["CreateLineResponse"]>> => {
   // TODO: kind of duplicate new-journal.form
   const tokenSchema = createTokenSchema({
@@ -49,5 +51,5 @@ const submitLine = async ({
     unitPrice: getFormBigInt("unitPrice"),
   });
 
-  return await LinesService.create().submit({ line, invoiceId });
+  return await LinesService.create().submit({ line, invoiceId, streamId });
 };

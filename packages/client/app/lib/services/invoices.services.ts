@@ -1,6 +1,7 @@
 import { type Result, tryCatch } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { ApiInvoices } from "~/lib/api/invoices.api";
+import type { ApiStreamArgs } from "~/lib/api/_api.browser";
 import type { ApiWithInvoiceIdArgs } from "~/lib/api/_invoices";
 import { Service } from "./_services";
 
@@ -16,12 +17,13 @@ export class InvoicesService extends Service {
   submit = async ({
     invoice,
     organizationId,
+    streamId,
   }: {
     invoice: Api["Invoices"]["Client"]["CreateInvoiceBody"];
     organizationId: Api["Organizations"]["Client"]["Organization"]["id"];
-  }): Promise<Result<Api["Invoices"]["Client"]["CreateInvoiceResponse"]>> => {
+  } & ApiStreamArgs): Promise<Result<Api["Invoices"]["Client"]["CreateInvoiceResponse"]>> => {
     try {
-      const result = await ApiInvoices.create().submit({
+      const result = await ApiInvoices.create({ streamId }).submit({
         body: invoice,
         orgId: organizationId,
       });
@@ -35,13 +37,13 @@ export class InvoicesService extends Service {
   update = async ({
     values: body,
     invoiceId,
+    streamId,
   }: {
     values: Api["Invoices"]["Client"]["UpdateInvoiceBody"];
-  } & ApiWithInvoiceIdArgs): Promise<
-    Result<Api["Invoices"]["Client"]["UpdateInvoiceResponse"]>
-  > => {
+  } & ApiWithInvoiceIdArgs &
+    ApiStreamArgs): Promise<Result<Api["Invoices"]["Client"]["UpdateInvoiceResponse"]>> => {
     try {
-      const result = await ApiInvoices.create().update({ invoiceId, body });
+      const result = await ApiInvoices.create({ streamId }).update({ invoiceId, body });
 
       return { status: "success", result };
     } catch (err: unknown) {
@@ -51,11 +53,12 @@ export class InvoicesService extends Service {
 
   open = async ({
     invoiceId,
+    streamId,
   }: {
     invoiceId: Api["Invoices"]["Client"]["Invoice"]["id"];
-  }): Promise<Result<Api["Invoices"]["Client"]["OpenInvoiceResponse"]>> => {
+  } & ApiStreamArgs): Promise<Result<Api["Invoices"]["Client"]["OpenInvoiceResponse"]>> => {
     try {
-      const result = await ApiInvoices.create().open({
+      const result = await ApiInvoices.create({ streamId }).open({
         invoiceId,
       });
 
@@ -68,12 +71,13 @@ export class InvoicesService extends Service {
   pay = async ({
     invoiceId,
     payment: body,
+    streamId,
   }: {
     invoiceId: Api["Invoices"]["Client"]["Invoice"]["id"];
     payment: Api["Invoices"]["Client"]["PayInvoiceBody"];
-  }): Promise<Result<Api["Invoices"]["Client"]["PayInvoiceResponse"]>> => {
+  } & ApiStreamArgs): Promise<Result<Api["Invoices"]["Client"]["PayInvoiceResponse"]>> => {
     try {
-      const result = await ApiInvoices.create().pay({
+      const result = await ApiInvoices.create({ streamId }).pay({
         invoiceId,
         body,
       });
@@ -87,12 +91,13 @@ export class InvoicesService extends Service {
   copy = async ({
     invoiceId,
     args: body,
+    streamId,
   }: {
     invoiceId: Api["Invoices"]["Client"]["Invoice"]["id"];
     args: Api["Invoices"]["Client"]["CopyInvoiceBody"];
-  }): Promise<Result<Api["Invoices"]["Client"]["CopyInvoiceResponse"]>> => {
+  } & ApiStreamArgs): Promise<Result<Api["Invoices"]["Client"]["CopyInvoiceResponse"]>> => {
     try {
-      const result = await ApiInvoices.create().copy({
+      const result = await ApiInvoices.create({ streamId }).copy({
         invoiceId,
         body,
       });
@@ -106,12 +111,13 @@ export class InvoicesService extends Service {
   void = async ({
     invoiceId,
     args: body,
+    streamId,
   }: {
     invoiceId: Api["Invoices"]["Client"]["Invoice"]["id"];
     args: Api["Invoices"]["Client"]["VoidInvoiceBody"];
-  }): Promise<Result<Api["Invoices"]["Client"]["VoidInvoiceResponse"]>> => {
+  } & ApiStreamArgs): Promise<Result<Api["Invoices"]["Client"]["VoidInvoiceResponse"]>> => {
     try {
-      const result = await ApiInvoices.create().void({
+      const result = await ApiInvoices.create({ streamId }).void({
         invoiceId,
         body,
       });
@@ -125,12 +131,15 @@ export class InvoicesService extends Service {
   writeOff = async ({
     invoiceId,
     args: body,
+    streamId,
   }: {
     invoiceId: Api["Invoices"]["Client"]["Invoice"]["id"];
     args: Api["Invoices"]["Client"]["UncollectibleInvoiceBody"];
-  }): Promise<Result<Api["Invoices"]["Client"]["UncollectibleInvoiceResponse"]>> => {
+  } & ApiStreamArgs): Promise<
+    Result<Api["Invoices"]["Client"]["UncollectibleInvoiceResponse"]>
+  > => {
     try {
-      const result = await ApiInvoices.create().writeOff({
+      const result = await ApiInvoices.create({ streamId }).writeOff({
         invoiceId,
         body,
       });
@@ -179,9 +188,12 @@ export class InvoicesService extends Service {
     }
   };
 
-  delete = async ({ invoiceId }: ApiWithInvoiceIdArgs): Promise<Result<void>> => {
+  delete = async ({
+    invoiceId,
+    streamId,
+  }: ApiWithInvoiceIdArgs & ApiStreamArgs): Promise<Result<void>> => {
     return await tryCatch(async () => {
-      await ApiInvoices.create().delete({ invoiceId });
+      await ApiInvoices.create({ streamId }).delete({ invoiceId });
     });
   };
 }

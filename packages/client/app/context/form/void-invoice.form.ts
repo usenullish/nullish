@@ -7,8 +7,12 @@ interface SubmitInvoiceArgs {
 }
 
 export const buildUseVoidInvoiceAction = ({ invoiceId }: SubmitInvoiceArgs): FormAction => {
-  const useVoidInvoiceAction: FormAction = async () => {
-    const result = await InvoicesService.create().void({ invoiceId, args: { validOn: null } });
+  const useVoidInvoiceAction: FormAction = async ({ context }) => {
+    const result = await InvoicesService.create().void({
+      invoiceId,
+      args: { validOn: null },
+      streamId: context?.streamId,
+    });
 
     if (result.status === "error") {
       return { name: "error" as const, err: result.err };

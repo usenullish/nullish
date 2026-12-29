@@ -1,17 +1,17 @@
-import { Api as AppApi } from "~/lib/api/_api";
+import { ApiBrowser, type ApiStreamArgs } from "~/lib/api/_api.browser";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import { assertNotEmptyString } from "@usenullish/nullish-common";
 import { API_URL } from "~/env";
 import { encodeJsonBody } from "~/lib/utils/json";
 import type { ApiContactsGetByIdArgs, ApiWithClientIdArgs } from "~/lib/api/_clients";
 
-export class ApiContacts extends AppApi {
-  static create(): ApiContacts {
+export class ApiContacts extends ApiBrowser {
+  static create({ streamId }: ApiStreamArgs = {}): ApiContacts {
     const apiUrl = API_URL;
 
     assertNotEmptyString(apiUrl, "API_URL");
 
-    return new this({ apiUrl });
+    return new this({ apiUrl, streamId });
   }
 
   submit = async ({
@@ -25,6 +25,7 @@ export class ApiContacts extends AppApi {
       credentials: "include",
       headers: {
         "Content-Type": "application/json",
+        ...this._streamHeader(),
       },
       body: encodeJsonBody({
         schema: ApiSchema.Contacts.CreateContactRequestSchema,
@@ -55,6 +56,7 @@ export class ApiContacts extends AppApi {
       credentials: "include",
       headers: {
         "Content-Type": "application/json",
+        ...this._streamHeader(),
       },
       body: encodeJsonBody({
         schema: ApiSchema.Contacts.UpdateContactRequestSchema,
@@ -75,6 +77,7 @@ export class ApiContacts extends AppApi {
     const response = await fetch(`${this.apiUrl}/billing/contacts/${id}`, {
       method: "DELETE",
       credentials: "include",
+      headers: this._streamHeader(),
     });
 
     if (!response.ok) {

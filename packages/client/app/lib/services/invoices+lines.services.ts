@@ -3,6 +3,7 @@ import type { ApiListArgs } from "~/lib/api/_api";
 import { type Result, tryCatch } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { ApiInvoicesLinesSsr } from "~/lib/api/invoices+lines.ssr.api";
+import type { ApiStreamArgs } from "~/lib/api/_api.browser";
 import type { ApiInvoicesGetByIdArgs } from "~/lib/api/_invoices";
 import { ApiLines } from "~/lib/api/invoices+lines.api";
 import { Service } from "./_services";
@@ -33,12 +34,13 @@ export class LinesService extends Service {
   submit = async ({
     invoiceId,
     line,
+    streamId,
   }: {
     invoiceId: Api["Invoices"]["Client"]["Invoice"]["id"];
     line: Api["InvoicesLines"]["Client"]["CreateLineBody"];
-  }): Promise<Result<Api["InvoicesLines"]["Client"]["CreateLineResponse"]>> => {
+  } & ApiStreamArgs): Promise<Result<Api["InvoicesLines"]["Client"]["CreateLineResponse"]>> => {
     try {
-      const result = await ApiLines.create().submit({
+      const result = await ApiLines.create({ streamId }).submit({
         body: line,
         invoiceId,
       });
@@ -51,11 +53,12 @@ export class LinesService extends Service {
 
   delete = async ({
     lineId,
+    streamId,
   }: {
     lineId: NonNullable<Api["InvoicesLines"]["Client"]["GetLineResponse"]["line"]>["id"];
-  }): Promise<Result<void>> => {
+  } & ApiStreamArgs): Promise<Result<void>> => {
     return await tryCatch(async () => {
-      await ApiLines.create().delete({ lineId });
+      await ApiLines.create({ streamId }).delete({ lineId });
     });
   };
 }
