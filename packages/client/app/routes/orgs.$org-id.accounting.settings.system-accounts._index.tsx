@@ -18,7 +18,7 @@ const OrganizationSystemAccountsPage = ({ loaderData }: Route.ComponentProps) =>
 
       <AccountsSystemTable accounts={accounts} />
 
-      <Pagination count={accounts.length} />
+      <Pagination count={accounts.length} total={loaderData?.pagination?.total} />
     </ListPage>
   );
 };

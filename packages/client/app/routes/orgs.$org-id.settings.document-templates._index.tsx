@@ -18,7 +18,7 @@ const OrganizationDocumentTemplatesPage = ({ loaderData }: Route.ComponentProps)
 
       <DocumentTemplatesTable templates={templates} />
 
-      <Pagination count={templates.length} />
+      <Pagination count={templates.length} total={loaderData?.pagination?.total} />
     </ListPage>
   );
 };

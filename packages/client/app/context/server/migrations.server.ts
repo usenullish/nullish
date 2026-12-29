@@ -22,7 +22,8 @@ export class MigrationsServer extends ServerLoader {
       args,
       errorFallbackMsg: "Unexpected error while loading the migrations",
       defaultSort: { field: "createdAt", direction: "desc" },
-      loaderWithOrgIdFn: this.#service.list,
+      loaderWithOrgIdFn: ({ query, ...rest }) =>
+        this.#service.list({ ...rest, query: { ...query, count: { mode: "exact" } } }),
     });
   }
 

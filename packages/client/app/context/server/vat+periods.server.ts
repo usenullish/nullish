@@ -23,7 +23,8 @@ export class VatPeriodsServer extends ServerLoader {
       errorFallbackMsg: "Unexpected error while loading the VAT periods",
       defaultSort: { field: "startOn", direction: "desc" },
       filtersSchema: ApiSchema.VatPeriods.GetVatPeriodsFiltersQuerySchema,
-      loaderWithOrgIdFn: this.#service.list,
+      loaderWithOrgIdFn: ({ query, ...rest }) =>
+        this.#service.list({ ...rest, query: { ...query, count: { mode: "exact" } } }),
     });
   }
 

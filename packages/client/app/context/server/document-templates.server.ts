@@ -23,7 +23,8 @@ export class DocumentTemplatesServer extends ServerLoader {
       errorFallbackMsg: "Unexpected error while loading the document templates",
       defaultSort: { field: "createdAt", direction: "asc" },
       filtersSchema: ApiSchema.DocumentTemplates.GetDocumentTemplatesFiltersQuerySchema,
-      loaderWithOrgIdFn: this.#service.list,
+      loaderWithOrgIdFn: ({ query, ...rest }) =>
+        this.#service.list({ ...rest, query: { ...query, count: { mode: "exact" } } }),
     });
   }
 

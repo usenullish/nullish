@@ -26,8 +26,10 @@ import { WriteGuard } from "~/components/auth/guards/write-guard";
 
 export const AccountsTable = ({
   accounts,
+  total,
 }: {
   accounts: Api["Accounts"]["Client"]["Account"][];
+  total?: number;
 }) => {
   const { i18n } = useI18n();
   const organization = useOrganization();
@@ -101,7 +103,7 @@ export const AccountsTable = ({
         </TableBody>
       </Table>
 
-      <Pagination count={accounts.length} />
+      <Pagination count={accounts.length} total={total} />
     </ListPage>
   );
 };

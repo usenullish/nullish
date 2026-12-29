@@ -23,7 +23,8 @@ export class VatRatesServer extends ServerLoader {
       errorFallbackMsg: "Unexpected error while loading the VAT rates",
       defaultSort: { field: "createdAt", direction: "asc" },
       filtersSchema: ApiSchema.VatRates.GetVatRatesFiltersQuerySchema,
-      loaderWithOrgIdFn: this.#service.list,
+      loaderWithOrgIdFn: ({ query, ...rest }) =>
+        this.#service.list({ ...rest, query: { ...query, count: { mode: "exact" } } }),
     });
   }
 

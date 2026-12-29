@@ -15,7 +15,7 @@ const TeamMembersPage = ({ loaderData }: Route.ComponentProps) => {
     <ListPage>
       <TeamTable members={members} />
 
-      <Pagination count={members.length} />
+      <Pagination count={members.length} total={loaderData?.pagination?.total} />
     </ListPage>
   );
 };

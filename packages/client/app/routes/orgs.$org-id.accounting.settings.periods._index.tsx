@@ -18,7 +18,7 @@ const OrganizationPeriodsPage = ({ loaderData }: Route.ComponentProps) => {
 
       <PeriodsTable periods={periods} />
 
-      <Pagination count={periods.length} />
+      <Pagination count={periods.length} total={loaderData?.pagination?.total} />
     </ListPage>
   );
 };

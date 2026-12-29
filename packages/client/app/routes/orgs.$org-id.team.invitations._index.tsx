@@ -18,7 +18,7 @@ const TeamInvitationsPage = ({ loaderData }: Route.ComponentProps) => {
 
       <InvitationsTable invitations={invitations} />
 
-      <Pagination count={invitations.length} />
+      <Pagination count={invitations.length} total={loaderData?.pagination?.total} />
     </ListPage>
   );
 };

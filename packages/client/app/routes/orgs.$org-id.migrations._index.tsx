@@ -18,7 +18,7 @@ const OrganizationMigrationsPage = ({ loaderData }: Route.ComponentProps) => {
 
       <MigrationsTable migrations={migrations} />
 
-      <Pagination count={migrations.length} />
+      <Pagination count={migrations.length} total={loaderData?.pagination?.total} />
     </ListPage>
   );
 };

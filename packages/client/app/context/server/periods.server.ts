@@ -36,7 +36,8 @@ export class PeriodsServer extends ServerLoader {
       errorFallbackMsg: "Unexpected error while loading the periods",
       defaultSort: { field: "startOn", direction: "desc" },
       filtersSchema: ApiSchema.Periods.GetPeriodsFiltersQuerySchema,
-      loaderWithOrgIdFn: this.#service.list,
+      loaderWithOrgIdFn: ({ query, ...rest }) =>
+        this.#service.list({ ...rest, query: { ...query, count: { mode: "exact" } } }),
     });
   }
 

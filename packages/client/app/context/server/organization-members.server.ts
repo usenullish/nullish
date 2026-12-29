@@ -22,7 +22,8 @@ export class OrganizationMembersServer extends ServerLoader {
       args,
       errorFallbackMsg: "Unexpected error while loading the team",
       defaultSort: { field: "createdAt", direction: "asc" },
-      loaderWithOrgIdFn: this.#service.list,
+      loaderWithOrgIdFn: ({ query, ...rest }) =>
+        this.#service.list({ ...rest, query: { ...query, count: { mode: "exact" } } }),
     });
   }
 }

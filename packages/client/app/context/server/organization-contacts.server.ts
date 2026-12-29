@@ -23,7 +23,8 @@ export class OrganizationContactsServer extends ServerLoader {
       errorFallbackMsg: "Unexpected error while loading the organization contacts",
       defaultSort: { field: "lastName", direction: "asc" },
       filtersSchema: ApiSchema.OrganizationContacts.GetOrganizationContactsFiltersQuerySchema,
-      loaderWithOrgIdFn: this.#service.list,
+      loaderWithOrgIdFn: ({ query, ...rest }) =>
+        this.#service.list({ ...rest, query: { ...query, count: { mode: "exact" } } }),
     });
   }
 

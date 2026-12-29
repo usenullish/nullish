@@ -18,7 +18,7 @@ const OrganizationVatPeriodsPage = ({ loaderData }: Route.ComponentProps) => {
 
       <VatPeriodsTable periods={periods} />
 
-      <Pagination count={periods.length} />
+      <Pagination count={periods.length} total={loaderData?.pagination?.total} />
     </ListPage>
   );
 };

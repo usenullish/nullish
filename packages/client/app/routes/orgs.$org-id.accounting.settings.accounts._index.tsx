@@ -7,7 +7,7 @@ export const loader = async (args: Route.LoaderArgs) => {
 };
 
 const OrganizationAccountsPage = ({ loaderData }: Route.ComponentProps) => (
-  <AccountsTable accounts={loaderData?.data ?? []} />
+  <AccountsTable accounts={loaderData?.data ?? []} total={loaderData?.pagination?.total} />
 );
 
 export default OrganizationAccountsPage;

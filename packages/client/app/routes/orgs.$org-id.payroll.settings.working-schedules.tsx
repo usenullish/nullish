@@ -18,7 +18,7 @@ const PayrollWorkingSchedulesPage = ({ loaderData }: Route.ComponentProps) => {
 
       <WorkingSchedulesTable workingSchedules={workingSchedules} />
 
-      <Pagination count={workingSchedules.length} />
+      <Pagination count={workingSchedules.length} total={loaderData?.pagination?.total} />
     </ListPage>
   );
 };

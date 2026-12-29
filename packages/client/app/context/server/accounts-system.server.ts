@@ -23,7 +23,8 @@ export class SystemAccountsServer extends ServerLoader {
       errorFallbackMsg: "Unexpected error while loading the system-accounts",
       defaultSort: { field: "createdAt", direction: "asc" },
       filtersSchema: ApiSchema.SystemAccounts.GetSystemAccountsFiltersQuerySchema,
-      loaderWithOrgIdFn: this.#service.list,
+      loaderWithOrgIdFn: ({ query, ...rest }) =>
+        this.#service.list({ ...rest, query: { ...query, count: { mode: "exact" } } }),
     });
   }
 

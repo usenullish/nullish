@@ -18,7 +18,7 @@ const OrganizationVatRatesPage = ({ loaderData }: Route.ComponentProps) => {
 
       <VatRatesTable rates={rates} />
 
-      <Pagination count={rates.length} />
+      <Pagination count={rates.length} total={loaderData?.pagination?.total} />
     </ListPage>
   );
 };

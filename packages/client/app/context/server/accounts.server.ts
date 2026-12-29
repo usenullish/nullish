@@ -23,7 +23,8 @@ export class AccountsServer extends ServerLoader {
       errorFallbackMsg: "Unexpected error while loading the accounts",
       defaultSort: { field: "code", direction: "asc" },
       filtersSchema: ApiSchema.Accounts.GetAccountsFiltersQuerySchema,
-      loaderWithOrgIdFn: this.#service.list,
+      loaderWithOrgIdFn: ({ query, ...rest }) =>
+        this.#service.list({ ...rest, query: { ...query, count: { mode: "exact" } } }),
     });
   }
 
