@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { nonNullish, type Option } from "@usenullish/nullish-common";
+import type { Option } from "@usenullish/nullish-common";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -43,6 +43,9 @@ export const NestedSidebar = ({
 }) => {
   const { state } = useSidebar();
 
+  const mainGroups = navigation.filter(({ collapsible }) => collapsible !== true);
+  const panelGroups = activeGroup?.collapsible === true ? [activeGroup] : mainGroups;
+
   return (
     <Sidebar collapsible="icon">
       <div className="flex min-h-0 flex-1 overflow-hidden">
@@ -53,11 +56,7 @@ export const NestedSidebar = ({
 
           <SidebarContent>
             <SidebarGroup>
-              <GroupIcons
-                groups={navigation.filter(({ collapsible }) => collapsible !== true)}
-                activeGroup={activeGroup}
-                toPath={toPath}
-              />
+              <GroupIcons groups={mainGroups} activeGroup={activeGroup} toPath={toPath} />
             </SidebarGroup>
 
             <SidebarGroup className="mt-auto">
@@ -80,11 +79,18 @@ export const NestedSidebar = ({
               <OrganizationNameLink />
             </SidebarHeader>
 
-            {nonNullish(activeGroup) && (
-              <GroupPanel group={activeGroup} activePath={activePath} toPath={toPath} />
-            )}
+            <SidebarContent>
+              {panelGroups.map((group) => (
+                <GroupPanel
+                  key={group.label}
+                  group={group}
+                  activePath={activePath}
+                  toPath={toPath}
+                />
+              ))}
+            </SidebarContent>
 
-            <SidebarFooter className="mt-auto">
+            <SidebarFooter>
               <UserFooter />
             </SidebarFooter>
           </div>
@@ -183,7 +189,7 @@ const GroupDropdown = ({
 };
 
 const GroupPanel = ({
-  group: { label, items },
+  group: { label, labelHidden, items },
   activePath,
   toPath,
 }: {
@@ -194,21 +200,19 @@ const GroupPanel = ({
   const { i18n } = useI18n();
 
   return (
-    <SidebarContent>
-      <SidebarGroup>
-        <SidebarGroupLabel>{i18n.navigation[label]}</SidebarGroupLabel>
+    <SidebarGroup>
+      {labelHidden !== true && <SidebarGroupLabel>{i18n.navigation[label]}</SidebarGroupLabel>}
 
-        <SidebarMenu>
-          {items.map(({ title, path, icon: Icon }) => (
-            <SidebarMenuItem key={path}>
-              <SidebarMenuButton isActive={activePath === path} render={<Link to={toPath(path)} />}>
-                {Icon !== undefined && <Icon />}
-                <span>{i18n.navigation[title]}</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          ))}
-        </SidebarMenu>
-      </SidebarGroup>
-    </SidebarContent>
+      <SidebarMenu>
+        {items.map(({ title, path, icon: Icon }) => (
+          <SidebarMenuItem key={path}>
+            <SidebarMenuButton isActive={activePath === path} render={<Link to={toPath(path)} />}>
+              {Icon !== undefined && <Icon />}
+              <span>{i18n.navigation[title]}</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        ))}
+      </SidebarMenu>
+    </SidebarGroup>
   );
 };
