@@ -102,6 +102,11 @@ describe("core.notify_membership_deletions on core.memberships", () => {
   test("notifies each member when the organization is deleted", async () => {
     await addMember();
 
+    await db
+      .update(organizations)
+      .set({ deletedAt: new Date(Date.now() - 31 * 24 * 60 * 60 * 1000) })
+      .where(eq(organizations.id, organizationId));
+
     const notifications = await notificationsDuring(() =>
       db.delete(organizations).where(eq(organizations.id, organizationId)),
     );
