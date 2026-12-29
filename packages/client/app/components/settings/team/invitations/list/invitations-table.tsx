@@ -11,6 +11,7 @@ import { SortableHeader } from "~/components/core/sortable-header";
 import { InvitationActions } from "~/components/settings/team/invitations/list/invitation-actions";
 import { useFormatDate } from "~/kit/format/date.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { useScrollTopOnSearch } from "~/kit/router/scroll-top.hooks";
 
 export const InvitationsTable = ({
   invitations,
@@ -20,8 +21,10 @@ export const InvitationsTable = ({
   const { i18n } = useI18n();
   const formatDate = useFormatDate();
 
+  const containerRef = useScrollTopOnSearch();
+
   return (
-    <Table>
+    <Table containerRef={containerRef}>
       <TableHeader>
         <TableRow>
           <SortableHeader field="email" label={i18n.core.label.email} />

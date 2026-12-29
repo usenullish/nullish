@@ -1,5 +1,6 @@
 import type { Route } from "./+types/orgs.$org-id.settings.organization.contacts._index";
 import { OrganizationContactsServer } from "~/context/server/organization-contacts.server";
+import { ListPage } from "~/components/core/list-page";
 import { Pagination } from "~/components/core/pagination";
 import { OrganizationContactsTable } from "~/components/settings/organizations/contacts/list/organization-contacts-table";
 import { OrganizationContactsToolbar } from "~/components/settings/organizations/contacts/list/organization-contacts-toolbar";
@@ -12,13 +13,13 @@ const OrganizationContactsPage = ({ loaderData }: Route.ComponentProps) => {
   const contacts = loaderData?.data ?? [];
 
   return (
-    <div className="flex flex-col gap-4">
+    <ListPage>
       <OrganizationContactsToolbar />
 
       <OrganizationContactsTable contacts={contacts} />
 
       <Pagination count={contacts.length} />
-    </div>
+    </ListPage>
   );
 };
 

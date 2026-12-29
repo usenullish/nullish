@@ -11,6 +11,7 @@ import { SortableHeader } from "~/components/core/sortable-header";
 import { WorkingScheduleActions } from "~/components/settings/payroll/working-schedules/list/working-schedule-actions";
 import { useFormatWeeklyHours } from "~/kit/data/working-schedules.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { useScrollTopOnSearch } from "~/kit/router/scroll-top.hooks";
 
 export const WorkingSchedulesTable = ({
   workingSchedules,
@@ -20,8 +21,10 @@ export const WorkingSchedulesTable = ({
   const { i18n } = useI18n();
   const formatWeeklyHours = useFormatWeeklyHours();
 
+  const containerRef = useScrollTopOnSearch();
+
   return (
-    <Table>
+    <Table containerRef={containerRef}>
       <TableHeader>
         <TableRow>
           <SortableHeader field="weeklyHours" label={i18n.working_schedules.label.weekly_hours} />

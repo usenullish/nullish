@@ -1,5 +1,6 @@
 import type { Route } from "./+types/orgs.$org-id.payroll.settings.wage-types";
 import { WageTypeSummariesServer } from "~/context/server/wage-type-summaries.server";
+import { ListPage } from "~/components/core/list-page";
 import { Pagination } from "~/components/core/pagination";
 import { WageTypeSummariesTable } from "~/components/settings/payroll/wage-types/list/wage-type-summaries-table";
 import { WageTypesToolbar } from "~/components/settings/payroll/wage-types/list/wage-types-toolbar";
@@ -12,13 +13,13 @@ const PayrollWageTypesPage = ({ loaderData }: Route.ComponentProps) => {
   const summaries = loaderData?.data ?? [];
 
   return (
-    <div className="flex flex-col gap-4">
+    <ListPage>
       <WageTypesToolbar />
 
       <WageTypeSummariesTable summaries={summaries} />
 
       <Pagination count={summaries.length} />
-    </div>
+    </ListPage>
   );
 };
 

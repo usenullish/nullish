@@ -1,5 +1,6 @@
 import type { Route } from "./+types/orgs.$org-id.team.invitations._index";
 import { InvitationsServer } from "~/context/server/invitations.server";
+import { ListPage } from "~/components/core/list-page";
 import { Pagination } from "~/components/core/pagination";
 import { InvitationsTable } from "~/components/settings/team/invitations/list/invitations-table";
 import { InvitationsToolbar } from "~/components/settings/team/invitations/list/invitations-toolbar";
@@ -12,13 +13,13 @@ const TeamInvitationsPage = ({ loaderData }: Route.ComponentProps) => {
   const invitations = loaderData?.data ?? [];
 
   return (
-    <div className="flex flex-col gap-4">
+    <ListPage>
       <InvitationsToolbar />
 
       <InvitationsTable invitations={invitations} />
 
       <Pagination count={invitations.length} />
-    </div>
+    </ListPage>
   );
 };
 

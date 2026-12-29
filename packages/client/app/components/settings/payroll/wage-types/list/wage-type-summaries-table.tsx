@@ -15,6 +15,7 @@ import { WageTypeActions } from "~/components/settings/payroll/wage-types/list/w
 import { useOptionalAccounts } from "~/context/contexts/accounts.context";
 import { useAccountName } from "~/kit/data/accounts.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { useScrollTopOnSearch } from "~/kit/router/scroll-top.hooks";
 import { useCertificateBoxLabel } from "~/kit/data/wage-types.hooks";
 
 type WageTypeSummary = Api["WageTypeSummaries"]["Client"]["WageTypeSummary"];
@@ -38,8 +39,10 @@ export const WageTypeSummariesTable = ({ summaries }: { summaries: WageTypeSumma
     return account === undefined ? "" : `${account.code} · ${accountName(account)}`;
   };
 
+  const containerRef = useScrollTopOnSearch();
+
   return (
-    <Table>
+    <Table containerRef={containerRef}>
       <TableHeader>
         <TableRow>
           <SortableHeader field="code" label={i18n.core.label.code} />

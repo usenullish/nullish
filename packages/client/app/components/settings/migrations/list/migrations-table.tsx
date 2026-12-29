@@ -13,6 +13,7 @@ import { MigrationActions } from "~/components/settings/migrations/list/migratio
 import { MIGRATION_PROVIDER_NAMES } from "~/context/constants/migrations.constants";
 import { useFormatDateTime } from "~/kit/format/date.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { useScrollTopOnSearch } from "~/kit/router/scroll-top.hooks";
 
 export const MigrationsTable = ({
   migrations,
@@ -22,8 +23,10 @@ export const MigrationsTable = ({
   const { i18n } = useI18n();
   const formatDateTime = useFormatDateTime();
 
+  const containerRef = useScrollTopOnSearch();
+
   return (
-    <Table>
+    <Table containerRef={containerRef}>
       <TableHeader>
         <TableRow>
           <SortableHeader field="createdAt" label={i18n.migrations.label.created_at} />

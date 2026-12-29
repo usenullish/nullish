@@ -1,5 +1,6 @@
 import type { Route } from "./+types/orgs.$org-id.payroll.settings.working-schedules";
 import { WorkingSchedulesServer } from "~/context/server/working-schedules.server";
+import { ListPage } from "~/components/core/list-page";
 import { Pagination } from "~/components/core/pagination";
 import { WorkingSchedulesTable } from "~/components/settings/payroll/working-schedules/list/working-schedules-table";
 import { WorkingSchedulesToolbar } from "~/components/settings/payroll/working-schedules/list/working-schedules-toolbar";
@@ -12,13 +13,13 @@ const PayrollWorkingSchedulesPage = ({ loaderData }: Route.ComponentProps) => {
   const workingSchedules = loaderData?.data ?? [];
 
   return (
-    <div className="flex flex-col gap-4">
+    <ListPage>
       <WorkingSchedulesToolbar />
 
       <WorkingSchedulesTable workingSchedules={workingSchedules} />
 
       <Pagination count={workingSchedules.length} />
-    </div>
+    </ListPage>
   );
 };
 

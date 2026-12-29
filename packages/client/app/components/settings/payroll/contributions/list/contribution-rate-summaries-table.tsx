@@ -18,6 +18,7 @@ import { useOptionalAccountingSettings } from "~/context/contexts/accounting-set
 import { useFormatDate } from "~/kit/format/date.hooks";
 import { useFormatNumber } from "~/kit/format/number.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { useScrollTopOnSearch } from "~/kit/router/scroll-top.hooks";
 import { testId } from "~/kit/tests/test.utils";
 import { testIds } from "~/kit/tests/test-ids.constants";
 
@@ -48,8 +49,10 @@ export const ContributionRateSummariesTable = ({
   const maxSalaryOf = (summary: ContributionRateSummary) =>
     summary.type === ContributionRateType.ADMIN_COST ? null : summary.rate.annualMaxSalary;
 
+  const containerRef = useScrollTopOnSearch();
+
   return (
-    <Table>
+    <Table containerRef={containerRef}>
       <TableHeader>
         <TableRow>
           <SortableHeader field="contribution" label={i18n.contributions.label.contribution} />
