@@ -13,13 +13,13 @@
     "check": "tsc"
   },
   "dependencies": {
-    "@better-auth/api-key": "^1.7.18",
-    "@better-auth/drizzle-adapter": "^1.7.18",
+    "@better-auth/api-key": "^1.7.32",
+    "@better-auth/drizzle-adapter": "^1.7.32",
     "@usenullish/nullish-admin": "workspace:*",
     "@usenullish/nullish-common": "workspace:*",
     "@usenullish/nullish-engine": "workspace:*",
     "@usenullish/nullish-schema": "workspace:*",
-    "better-auth": "^1.7.18",
+    "better-auth": "^1.7.32",
     "zod": "^4.6"
   }
 }
