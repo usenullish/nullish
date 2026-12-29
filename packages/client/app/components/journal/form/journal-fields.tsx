@@ -25,6 +25,8 @@ import { CurrencyCombobox } from "~/components/core/currency-combobox";
 import { AccountCombobox } from "~/components/settings/accounts/combobox/account-combobox";
 import { useOptionalAccountingSettings } from "~/context/contexts/accounting-settings.context";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 import { EXCHANGE_RATE_DECIMALS, EXCHANGE_RATE_ONE } from "@usenullish/nullish-schema/db";
 import { useCurrencyDecimals } from "~/kit/data/currencies.hooks";
 import { useBaseAmount } from "~/kit/data/base-amount.hooks";
@@ -241,6 +243,7 @@ export const JournalFields = ({
             id={referenceInputId}
             name="reference"
             defaultValue={(journalEntry ?? template)?.entry.reference ?? undefined}
+            {...testId(testIds.journal.reference)}
           />
         </Field>
       </div>
@@ -274,7 +277,11 @@ export const JournalFields = ({
               : line.vatSide;
 
           return (
-            <div key={line.key} className={cn("grid grid-cols-1 gap-2", LINE_COLUMNS)}>
+            <div
+              key={line.key}
+              className={cn("grid grid-cols-1 gap-2", LINE_COLUMNS)}
+              {...testId(testIds.journal.line)}
+            >
               {nonNullish(decimals) && (
                 <input type="hidden" name={`postings[${i}].decimals`} value={decimals} />
               )}
@@ -355,6 +362,7 @@ export const JournalFields = ({
                 }
                 aria-label={i18n.core.label.amount}
                 required
+                {...testId(testIds.journal.amount)}
               />
 
               <CurrencyCombobox

@@ -9,6 +9,8 @@ import { Field, FieldError, FieldGroup } from "~/ui/components/field";
 import { JournalFields } from "~/components/journal/form/journal-fields";
 import { useJournalDescribed } from "~/components/journal/form/_journal-described.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 import { useSidebar } from "~/ui/components/sidebar";
 import { NetRateTaxMissing } from "~/components/settings/vat/rates/onboarding/net-rate-tax-missing";
 
@@ -66,7 +68,7 @@ export const NewJournalForm = ({
         <Field className="flex-col-reverse">
           <CreateMore checked={createMore} onCheckedChange={onCreateMoreChange} />
 
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" disabled={pending} {...testId(testIds.journal.create)}>
             {pending ? i18n.journal.state.creating : i18n.journal.action.create}
           </Button>
         </Field>

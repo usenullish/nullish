@@ -112,6 +112,13 @@ export const testIds = {
   },
   journal: {
     posting: "text-journal-posting",
+    line: "card-journal-line",
+    reference: "input-journal-reference",
+    amount: "input-journal-amount",
+    create: "btn-journal-create",
+    save: "btn-journal-save",
+    actions: "btn-journal-actions",
+    edit: "link-journal-edit",
   },
   bankRelations: {
     actions: "btn-bank-relation-actions",

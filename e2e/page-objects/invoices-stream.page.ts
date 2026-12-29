@@ -45,6 +45,24 @@ export class InvoicesStreamPage extends InvoicesPage {
     await expect(this.#postingsInOtherTab()).toHaveCount(2, TIMEOUT_LONG);
   }
 
+  async assertStaleInvoiceRefused({
+    stale,
+    current,
+  }: {
+    stale: string;
+    current: string;
+  }): Promise<void> {
+    await this.click(testIds.invoices.actions);
+    await this.click(testIds.invoices.edit);
+
+    await this.assertStaleSaveRefused({
+      input: testIds.invoices.dueOn,
+      save: testIds.invoices.save,
+      stale,
+      current,
+    });
+  }
+
   #inInvoiceTab(testId: TestId): Locator {
     assertNonNullish(this.#invoiceTab);
 

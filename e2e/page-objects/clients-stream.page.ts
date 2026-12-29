@@ -41,6 +41,23 @@ export class ClientsStreamPage extends OnboardingStepsPage {
     await expect(this.#clientsInOtherTab()).toHaveCount(0, TIMEOUT_LONG);
   }
 
+  async assertStaleClientRefused({
+    stale,
+    current,
+  }: {
+    stale: string;
+    current: string;
+  }): Promise<void> {
+    await this.click(testIds.clients.edit);
+
+    await this.assertStaleSaveRefused({
+      input: testIds.clients.name,
+      save: testIds.clients.save,
+      stale,
+      current,
+    });
+  }
+
   #clientsInOtherTab(): Locator {
     assertNonNullish(this.#otherTab);
 

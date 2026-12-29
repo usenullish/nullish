@@ -53,6 +53,14 @@ test("shows the new name of the client in the other tab", async () => {
   await clientsStreamPage.assertClientInOtherTab(renamedClient);
 });
 
+test("refuses to save over a change made since the form was opened", async () => {
+  const clientsStreamPage = getClientsStreamPage();
+
+  await clientsStreamPage.assertStaleClientRefused({ stale: "Refused", current: "Kept" });
+
+  await clientsStreamPage.assertClientInOtherTab({ name: "Kept" });
+});
+
 test("removes a deleted client from the other tab", async () => {
   const clientsStreamPage = getClientsStreamPage();
 

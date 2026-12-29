@@ -8,6 +8,8 @@ import { DeleteJournalEntry } from "~/components/journal/delete/delete-journal-e
 import { useOrganization } from "~/context/contexts/organization.context";
 import { AccountingPath } from "~/navigation";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
 
 export const JournalEntryActions = ({
@@ -37,6 +39,7 @@ export const JournalEntryActions = ({
   return (
     <RecordActions
       record={entry}
+      testId={testIds.journal.actions}
       items={
         <>
           <DropdownMenuItem
@@ -65,6 +68,7 @@ export const JournalEntryActions = ({
                       })}
                     />
                   }
+                  {...testId(testIds.journal.edit)}
                 >
                   {i18n.core.action.edit}
                 </DropdownMenuItem>

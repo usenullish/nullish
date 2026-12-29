@@ -21,6 +21,24 @@ export class ContactsStreamPage extends ClientsPage {
     await expect(this.#contactsInOtherTab()).toHaveCount(0, TIMEOUT_LONG);
   }
 
+  async assertStaleContactRefused({
+    stale,
+    current,
+  }: {
+    stale: string;
+    current: string;
+  }): Promise<void> {
+    await this.click(testIds.contacts.actions);
+    await this.click(testIds.contacts.edit);
+
+    await this.assertStaleSaveRefused({
+      input: testIds.contacts.lastName,
+      save: testIds.contacts.save,
+      stale,
+      current,
+    });
+  }
+
   #contactsInOtherTab(): Locator {
     assertNonNullish(this.#otherTab);
 

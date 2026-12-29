@@ -58,6 +58,14 @@ test("shows the new name of the contact in the other tab", async () => {
   await contactsStreamPage.assertContactInOtherTab(editedContact);
 });
 
+test("refuses to save over a change made since the form was opened", async () => {
+  const contactsStreamPage = getContactsStreamPage();
+
+  await contactsStreamPage.assertStaleContactRefused({ stale: "Refused", current: "Kept" });
+
+  await contactsStreamPage.assertContactInOtherTab({ lastName: "Kept" });
+});
+
 test("removes a deleted contact from the other tab", async () => {
   const contactsStreamPage = getContactsStreamPage();
 

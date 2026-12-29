@@ -8,6 +8,8 @@ import { VersionInput } from "~/components/core/version-input";
 import { JournalFields } from "~/components/journal/form/journal-fields";
 import { useJournalDescribed } from "~/components/journal/form/_journal-described.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 import { useSidebar } from "~/ui/components/sidebar";
 
 export const JournalEditForm = ({
@@ -56,7 +58,7 @@ export const JournalEditForm = ({
         )}
 
         <Field>
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" disabled={pending} {...testId(testIds.journal.save)}>
             {pending ? i18n.core.state.saving : i18n.core.action.save}
           </Button>
         </Field>

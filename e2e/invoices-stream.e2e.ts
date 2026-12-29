@@ -38,6 +38,8 @@ test("opens a draft invoice and the journal in other tabs", async () => {
 
   await invoicesStreamPage.createInvoice({ clientName: client.name });
 
+  invoicesStreamPage.rememberInvoice();
+
   await invoicesStreamPage.openInvoiceInOtherTab();
 
   await invoicesStreamPage.assertDraftInOtherTab();
@@ -55,6 +57,17 @@ test("shows an added line in the other tab", async () => {
   await invoicesStreamPage.addLine(line);
 
   await invoicesStreamPage.assertLineInOtherTab(line);
+});
+
+test("refuses to save over a change made since the form was opened", async () => {
+  const invoicesStreamPage = getInvoicesStreamPage();
+
+  await invoicesStreamPage.assertStaleInvoiceRefused({
+    stale: "2027-01-31",
+    current: "2027-02-28",
+  });
+
+  await invoicesStreamPage.assertDueOn({ dueOn: "2027-02-28" });
 });
 
 test("shows the invoice as open in the other tab", async () => {
