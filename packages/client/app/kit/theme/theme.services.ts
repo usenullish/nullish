@@ -1,25 +1,16 @@
 import * as z from "zod";
-import { createCookie, type LoaderFunctionArgs } from "react-router";
+import type { LoaderFunctionArgs } from "react-router";
+import { PreferenceCookie } from "~/kit/utils/preference-cookie.utils";
 
 const ThemeSchema = z.enum(["light", "dark", "system"]);
 export type Theme = z.infer<typeof ThemeSchema>;
 
-const themeCookie = createCookie("nullish-theme", {
-  maxAge: 31_536_000, // a year
-  path: "/",
-  sameSite: "lax",
-  secure: import.meta.env.PROD,
-});
+const themeCookie = PreferenceCookie.create({ name: "nullish-theme", schema: ThemeSchema });
 
 const DARK_QUERY = "(prefers-color-scheme: dark)";
 
-export const initTheme = async ({ request }: LoaderFunctionArgs): Promise<Theme> => {
-  const cookieHeader = request.headers.get("Cookie");
-  const cookie = await themeCookie.parse(cookieHeader);
-
-  const { success, data } = ThemeSchema.safeParse(cookie);
-  return success ? data : "system";
-};
+export const initTheme = async (args: LoaderFunctionArgs): Promise<Theme> =>
+  (await themeCookie.read(args)) ?? "system";
 
 export const applyTheme = ({ theme }: { theme: Theme }) => {
   const dark = theme === "dark" || (theme === "system" && matchMedia(DARK_QUERY).matches);
@@ -29,7 +20,7 @@ export const applyTheme = ({ theme }: { theme: Theme }) => {
 };
 
 export const saveTheme = async ({ theme }: { theme: Theme }) => {
-  document.cookie = await themeCookie.serialize(theme);
+  await themeCookie.save(theme);
 };
 
 export const watchSystemTheme = (): (() => void) => {
