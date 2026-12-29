@@ -152,7 +152,7 @@ Find the entry with `list_journal_summaries`: it also shows what an entry comes 
 
 - **Entry booked by hand, period open**: `update_journal_entry` or `delete_journal_entry`. An update replaces the whole entry: a posting left out is removed. Send back the postings to keep with their `id` and `version`, and leave out the ones nullish added for VAT (the `vatPostings` of the summary): they are calculated again.
 - **Entry booked by an invoice, a bank movement, payroll or a closing**: it is locked. Correct it where it comes from, e.g. void the invoice.
-- **Migrated entry**: it is locked. Book a new entry that reverses it, debit and credit swapped, then the right one.
+- **Imported entry**: it is locked. Book a new entry that reverses it, debit and credit swapped, then the right one.
 - **Closed period**: nothing can change anymore. Explain it to the user: the correction goes in the current period, and a fiduciary should confirm how.
 - **Closed VAT period**: nullish still accepts the change, but the declaration has probably been filed already. Ask the user before changing anything with VAT.
 

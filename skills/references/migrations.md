@@ -46,7 +46,7 @@ For Bexio and Banana, always use the import instead of booking the entries yours
 
 ## Import from Bexio or Banana
 
-The MCP tools do not run migrations. Either the user does it in the application, under **Migrations**, or you do it with the REST API. The pages `migration/bexio` and `migration/banana` say which files to export, and how. Only admins see the menu.
+The MCP tools do not run migrations. Either the user does it in the application, under **Migrations → Import**, or you do it with the REST API. The pages `migration/bexio` and `migration/banana` say which files to export, and how. Only admins see the menu.
 
 ### 1. Prepare
 
