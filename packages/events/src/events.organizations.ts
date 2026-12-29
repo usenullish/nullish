@@ -7,8 +7,10 @@ import type {
 import type { Api } from "@usenullish/nullish-schema/server";
 import { Events, type EventsArgs, EventsError } from "./events";
 import type { ListenerArgs } from "./listeners/_listener";
+import { Subscribers } from "./listeners/_subscribers";
 import { OrganizationStreamer } from "./listeners/organizations/streamer";
 import { OrganizationListener } from "./listeners/organizations/listener";
+import { MembershipListener } from "./listeners/memberships/listener";
 
 type OrganizationChangedEvent = Api["OrganizationsEvents"]["Server"]["OrganizationChangedEvent"];
 
@@ -25,11 +27,16 @@ export class OrganizationsEvents
 
   static async start(args: ListenerArgs): Promise<OrganizationsEvents> {
     const streamer = OrganizationStreamer.create();
-    const listener = OrganizationListener.create({ ...args, streamer });
+    const subscribers = Subscribers.create();
 
-    await listener.listen();
+    const listeners = [
+      OrganizationListener.create({ ...args, streamer }),
+      MembershipListener.create({ ...args, streamer, subscribers }),
+    ];
 
-    return new this({ ...args, streamer, listener });
+    await Promise.all(listeners.map((listener) => listener.listen()));
+
+    return new this({ ...args, streamer, subscribers, listeners });
   }
 
   protected override async _assertJoin({
