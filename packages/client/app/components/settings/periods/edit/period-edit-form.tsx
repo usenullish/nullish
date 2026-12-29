@@ -3,6 +3,7 @@ import { toLocalDateString } from "@usenullish/nullish-common";
 import { Button } from "~/ui/components/button";
 import { Field, FieldGroup } from "~/ui/components/field";
 import { PeriodFields } from "~/components/settings/periods/form/period-fields";
+import { VersionInput } from "~/components/core/version-input";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 
@@ -19,7 +20,7 @@ export const PeriodEditForm = ({
 
   return (
     <form onSubmit={buildFormSubmit({ onAction })} className="mx-auto w-full max-w-2xl py-10">
-      <input type="hidden" name="version" value={period.version} />
+      <VersionInput version={period.version} />
 
       <FieldGroup>
         <h1 className="text-xs font-medium">{i18n.periods.text.edit}</h1>

@@ -2,6 +2,7 @@ import type { Api } from "@usenullish/nullish-schema/server";
 import { Button } from "~/ui/components/button";
 import { Field, FieldGroup } from "~/ui/components/field";
 import { VatRateFields } from "~/components/settings/vat/rates/form/vat-rate-fields";
+import { VersionInput } from "~/components/core/version-input";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 
@@ -18,7 +19,7 @@ export const VatRateEditForm = ({
 
   return (
     <form onSubmit={buildFormSubmit({ onAction })} className="mx-auto w-full max-w-2xl py-10">
-      <input type="hidden" name="version" value={rate.version} />
+      <VersionInput version={rate.version} />
 
       <FieldGroup>
         <h1 className="text-xs font-medium">{i18n.vat.text.rate_edit}</h1>

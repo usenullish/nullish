@@ -5,6 +5,7 @@ import { Button } from "~/ui/components/button";
 import { Field, FieldGroup } from "~/ui/components/field";
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { TemplateContentFields } from "~/components/settings/document-templates/contents/template-content-fields";
+import { VersionInput } from "~/components/core/version-input";
 import { buildUseTemplateContentEditAction } from "~/context/form/template-content-edit.form";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
@@ -46,7 +47,7 @@ export const TemplateContentEdit = ({
 
   return (
     <form onSubmit={buildFormSubmit({ onAction })} className="mx-auto w-full max-w-2xl py-10">
-      <input type="hidden" name="version" value={content.version} />
+      <VersionInput version={content.version} />
 
       <FieldGroup>
         <h1 className="text-xs font-medium">{i18n.template_contents.text.edit_title}</h1>

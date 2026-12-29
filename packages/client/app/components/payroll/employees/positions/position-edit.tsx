@@ -10,6 +10,7 @@ import {
   PositionDatesFields,
   PositionFields,
 } from "~/components/payroll/employees/positions/position-fields";
+import { VersionInput } from "~/components/core/version-input";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
 import { useFormAction } from "~/kit/data/form.hooks";
@@ -56,7 +57,7 @@ export const PositionEdit = ({
 
   return (
     <form onSubmit={buildFormSubmit({ onAction })} className="mx-auto w-full max-w-2xl py-10">
-      <input type="hidden" name="version" value={position.version} />
+      <VersionInput version={position.version} />
 
       <FieldGroup>
         <h1 className="text-xs font-medium">{i18n.positions.text.edit_title}</h1>

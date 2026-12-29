@@ -15,6 +15,7 @@ import {
   exemptionWaiverEndYears,
   exemptionWaiverStartYears,
 } from "~/components/payroll/employees/exemptions/_exemptions";
+import { VersionInput } from "~/components/core/version-input";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 import { testId } from "~/kit/tests/test.utils";
@@ -94,7 +95,7 @@ export const ExemptionWaiverForm = ({
 
   return (
     <form onSubmit={buildFormSubmit({ onAction })} className="mx-auto w-full max-w-2xl py-10">
-      {waiver !== undefined && <input type="hidden" name="version" value={waiver.version} />}
+      {waiver !== undefined && <VersionInput version={waiver.version} />}
 
       <FieldGroup>
         <h1 className="text-xs font-medium">{title}</h1>

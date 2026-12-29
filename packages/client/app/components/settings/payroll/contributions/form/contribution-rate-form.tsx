@@ -8,6 +8,7 @@ import {
   ContributionRateFields,
   type StatutoryContributionRate,
 } from "~/components/settings/payroll/contributions/form/contribution-rate-fields";
+import { VersionInput } from "~/components/core/version-input";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 import { testId } from "~/kit/tests/test.utils";
@@ -34,7 +35,7 @@ export const ContributionRateForm = ({
 
   return (
     <form onSubmit={buildFormSubmit({ onAction })} className="mx-auto w-full max-w-2xl py-10">
-      {rate !== undefined && <input type="hidden" name="version" value={rate.version} />}
+      {rate !== undefined && <VersionInput version={rate.version} />}
 
       <FieldGroup>
         <h1 className="text-xs font-medium">{title}</h1>

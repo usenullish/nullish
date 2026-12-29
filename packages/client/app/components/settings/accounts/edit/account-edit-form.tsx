@@ -2,6 +2,7 @@ import type { Api } from "@usenullish/nullish-schema/server";
 import { Button } from "~/ui/components/button";
 import { Field, FieldGroup } from "~/ui/components/field";
 import { AccountFields } from "~/components/settings/accounts/form/account-fields";
+import { VersionInput } from "~/components/core/version-input";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 
@@ -18,7 +19,7 @@ export const AccountEditForm = ({
 
   return (
     <form onSubmit={buildFormSubmit({ onAction })} className="mx-auto w-full max-w-2xl py-10">
-      <input type="hidden" name="version" value={account.version} />
+      <VersionInput version={account.version} />
 
       <FieldGroup>
         <h1 className="text-xs font-medium">{i18n.accounts.text.edit_title}</h1>

@@ -13,6 +13,7 @@ import { useFormAction } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 import { testId } from "~/kit/tests/test.utils";
 import { testIds } from "~/kit/tests/test-ids.constants";
+import { VersionInput } from "~/components/core/version-input";
 
 const preventEnter = ($event: KeyboardEvent<HTMLTextAreaElement>) => {
   if ($event.key === "Enter") {
@@ -70,7 +71,7 @@ export const SalaryCertificateAttributesEdit = ({
 
   return (
     <form onSubmit={buildFormSubmit({ onAction })} className="mx-auto w-full max-w-2xl py-10">
-      <input type="hidden" name="version" value={attributes.version} />
+      <VersionInput version={attributes.version} />
 
       <FieldGroup>
         <h1 className="text-xs font-medium">{i18n.salary_certificates.text.edit}</h1>

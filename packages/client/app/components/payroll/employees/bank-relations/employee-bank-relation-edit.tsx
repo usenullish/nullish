@@ -6,6 +6,7 @@ import { Field, FieldGroup } from "~/ui/components/field";
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { buildUseEmployeeBankRelationEditAction } from "~/context/form/employee-bank-relation-edit.form";
 import { EmployeeBankRelationFields } from "~/components/payroll/employees/bank-relations/employee-bank-relation-fields";
+import { VersionInput } from "~/components/core/version-input";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
 import { useFormAction } from "~/kit/data/form.hooks";
@@ -46,7 +47,7 @@ export const EmployeeBankRelationEdit = ({
 
   return (
     <form onSubmit={buildFormSubmit({ onAction })} className="mx-auto w-full max-w-2xl py-10">
-      <input type="hidden" name="version" value={bankRelation.version} />
+      <VersionInput version={bankRelation.version} />
 
       <FieldGroup>
         <h1 className="text-xs font-medium">{i18n.bank_relations.text.edit_title}</h1>

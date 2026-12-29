@@ -10,6 +10,7 @@ import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
 import { useFormAction } from "~/kit/data/form.hooks";
 import { OrganizationDangerZone } from "~/components/settings/organizations/edit/organization-danger-zone";
+import { VersionInput } from "~/components/core/version-input";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 import { useIsOrganizationAdmin } from "~/context/hooks/memberships.hooks";
 
@@ -46,7 +47,7 @@ export const OrganizationEdit = ({
   return (
     <div className="mx-auto w-full max-w-2xl py-10">
       <form key={organization.version} onSubmit={buildFormSubmit({ onAction })}>
-        <input type="hidden" name="version" value={organization.version} />
+        <VersionInput version={organization.version} />
 
         <FieldGroup>
           <OrganizationFields organization={organization} />

@@ -22,6 +22,7 @@ import { useFormAction } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 import { selectableInvoiceVatRates } from "~/kit/utils/vat-rates.utils";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
+import { VersionInput } from "~/components/core/version-input";
 
 type VatRate = Api["VatRates"]["Client"]["VatRate"];
 type BankRelation = Api["BankRelations"]["Client"]["BankRelation"];
@@ -87,7 +88,7 @@ export const BillingSettingsEdit = ({
       onSubmit={buildFormSubmit({ onAction })}
       className="mx-auto w-full max-w-2xl py-10"
     >
-      <input type="hidden" name="version" value={billingSettings.version} />
+      <VersionInput version={billingSettings.version} />
 
       <FieldGroup>
         <Field>

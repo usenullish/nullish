@@ -6,6 +6,7 @@ import { Button } from "~/ui/components/button";
 import { Field, FieldGroup } from "~/ui/components/field";
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { EmployeeFields } from "~/components/payroll/employees/form/employee-fields";
+import { VersionInput } from "~/components/core/version-input";
 import { buildUseEmployeeEditAction } from "~/context/form/employee-edit.form";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useFormAction } from "~/kit/data/form.hooks";
@@ -49,7 +50,7 @@ export const EmployeeEdit = ({
 
   return (
     <form onSubmit={buildFormSubmit({ onAction })} className="mx-auto w-full max-w-2xl py-10">
-      <input type="hidden" name="version" value={employee.version} />
+      <VersionInput version={employee.version} />
 
       <FieldGroup>
         <h1 className="text-xs font-medium">{i18n.employees.text.edit_title}</h1>

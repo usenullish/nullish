@@ -17,6 +17,7 @@ import {
   recurrenceFromWageType,
 } from "~/components/payroll/employees/wages/wage-fields";
 import { useWageValues } from "~/components/payroll/employees/wages/_wage-values.hooks";
+import { VersionInput } from "~/components/core/version-input";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
 import { useFormAction } from "~/kit/data/form.hooks";
@@ -70,7 +71,7 @@ export const WageEdit = ({
 
   return (
     <form onSubmit={buildFormSubmit({ onAction })} className="mx-auto w-full max-w-2xl py-10">
-      <input type="hidden" name="version" value={wage.version} />
+      <VersionInput version={wage.version} />
 
       <FieldGroup>
         <h1 className="text-xs font-medium">{i18n.wages.text.edit_title}</h1>

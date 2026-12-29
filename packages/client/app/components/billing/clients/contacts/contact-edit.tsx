@@ -4,6 +4,7 @@ import { useNavigateBack } from "~/kit/router/navigate-back.hooks";
 import { Button } from "~/ui/components/button";
 import { Field, FieldGroup } from "~/ui/components/field";
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
+import { VersionInput } from "~/components/core/version-input";
 import { ContactFields } from "~/components/billing/clients/contacts/contact-fields";
 import { buildUseContactEditAction } from "~/context/form/contact-edit.form";
 import { useI18n } from "~/kit/i18n/i18n.context";
@@ -48,7 +49,7 @@ export const ContactEdit = ({
 
   return (
     <form onSubmit={buildFormSubmit({ onAction })} className="mx-auto w-full max-w-2xl py-10">
-      <input type="hidden" name="version" value={contact.version} />
+      <VersionInput version={contact.version} />
 
       <FieldGroup>
         <h1 className="text-xs font-medium">{i18n.contacts.text.edit_title}</h1>

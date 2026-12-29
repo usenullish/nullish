@@ -15,6 +15,7 @@ import { useFormAction } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 import { testId } from "~/kit/tests/test.utils";
 import { testIds } from "~/kit/tests/test-ids.constants";
+import { VersionInput } from "~/components/core/version-input";
 
 export const PayslipContributionEdit = ({
   editAction,
@@ -59,7 +60,7 @@ export const PayslipContributionEdit = ({
 
   return (
     <form onSubmit={buildFormSubmit({ onAction })} className="mx-auto w-full max-w-2xl py-10">
-      <input type="hidden" name="version" value={version} />
+      <VersionInput version={version} />
       {!isNullish(decimals) && <input type="hidden" name="decimals" value={decimals} />}
 
       <FieldGroup>

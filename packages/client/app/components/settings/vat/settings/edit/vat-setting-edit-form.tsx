@@ -5,6 +5,7 @@ import { VatSettingFields } from "~/components/settings/vat/settings/form/vat-se
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
+import { VersionInput } from "~/components/core/version-input";
 
 export const VatSettingEditForm = ({
   onAction,
@@ -19,7 +20,7 @@ export const VatSettingEditForm = ({
 
   return (
     <form onSubmit={buildFormSubmit({ onAction })} className="mx-auto w-full max-w-2xl py-10">
-      <input type="hidden" name="version" value={setting.version} />
+      <VersionInput version={setting.version} />
 
       <FieldGroup>
         <VatSettingFields setting={setting} />
