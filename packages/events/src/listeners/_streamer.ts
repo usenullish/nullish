@@ -19,11 +19,11 @@ export abstract class Streamer<StreamEvent> {
 
   async *stream({
     channel,
-    signal: subscriberSignal,
+    signals,
   }: Pick<JoinOrganizationArgs, "channel"> & {
-    signal: AbortSignal;
+    signals: AbortSignal[];
   }): AsyncGenerator<StreamEvent> {
-    const signal = AbortSignal.any([subscriberSignal, this.#controller.signal]);
+    const signal = AbortSignal.any([...signals, this.#controller.signal]);
 
     try {
       for await (const [event] of on(this.#emitter, channel, { signal })) {
