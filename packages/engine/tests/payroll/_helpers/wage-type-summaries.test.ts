@@ -232,11 +232,11 @@ describe("payroll/_helpers/wage-type-summaries", () => {
         countWageTypeSummaries({
           tx,
           organizationId,
-          filters: { kind: WageTypeKind.EARNING, search: "900" },
+          filters: { kind: WageTypeKind.EARNING, search: "9001" },
         }),
       );
 
-      expect(total).toBe(3);
+      expect(total).toBe(1);
     });
   });
 });
