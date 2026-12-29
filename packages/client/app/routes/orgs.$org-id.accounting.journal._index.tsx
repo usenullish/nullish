@@ -19,7 +19,7 @@ const JournalPage = ({ loaderData }: Route.ComponentProps) => {
 
       <JournalTable journalSummaries={journalSummaries} />
 
-      <Pagination count={journalSummaries.length} />
+      <Pagination count={journalSummaries.length} total={loaderData?.pagination?.total} />
     </ListPage>
   );
 };

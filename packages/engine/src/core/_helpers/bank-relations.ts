@@ -1,5 +1,5 @@
 import type { SelectManyFilterArgs, Tx } from "@usenullish/nullish-db";
-import { selectMany } from "@usenullish/nullish-db";
+import { countMany, selectMany } from "@usenullish/nullish-db";
 import { DbSchema } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import { eq } from "drizzle-orm";
@@ -36,4 +36,14 @@ export const listBankRelations = async ({
     schema: RecordsSchema.Core.BankSchema.SelectBankRelationsSchema,
     where: eq(DbSchema.Core.Bank.BankRelationsSchema.organizationId, organizationId),
     ...queryArgs,
+  });
+
+export const countBankRelations = async ({
+  tx,
+  organizationId,
+}: { tx: Tx } & Pick<SelectBankRelations, "organizationId">): Promise<number> =>
+  await countMany({
+    tx,
+    table: DbSchema.Core.Bank.BankRelationsSchema,
+    where: eq(DbSchema.Core.Bank.BankRelationsSchema.organizationId, organizationId),
   });

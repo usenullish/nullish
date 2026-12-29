@@ -69,6 +69,23 @@ describe("organization payroll employee summaries", () => {
     expect(data[0]?.employments.map(({ startOn }) => startOn)).toEqual([new Date("2026-03-01")]);
   });
 
+  test("returns the total of the employees with count=exact", async () => {
+    await seed(context.organizationId, "Muster");
+    await seed(context.organizationId, "Zbinden");
+
+    const response = await context.request({
+      path: `${childPath(context.organizationId)}?limit=1&offset=0&sort=lastName&direction=asc&count=exact`,
+      user: context.owner,
+    });
+
+    expect(response.status).toBe(200);
+
+    const { data, pagination } = schema.parse(await response.json());
+
+    expect(data).toHaveLength(1);
+    expect(pagination).toEqual({ total: 2 });
+  });
+
   test("returns the certificates of the employee", async () => {
     const employeeId = await seed(context.organizationId, "Zbinden");
 

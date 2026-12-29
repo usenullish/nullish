@@ -75,6 +75,23 @@ describe("organization wage type summaries", () => {
     expect(data.map(({ wageType: { code } }) => code)).toEqual(["5010", "5012"]);
   });
 
+  test("returns the total of the wage types with count=exact", async () => {
+    const response = await context.request({
+      path: path({
+        organizationId: context.organizationId,
+        query: "limit=1&offset=0&sort=code&direction=asc&kind=deduction&search=501&count=exact",
+      }),
+      user: context.owner,
+    });
+
+    expect(response.status).toBe(200);
+
+    const { data, pagination } = schema.parse(await response.json());
+
+    expect(data).toHaveLength(1);
+    expect(pagination).toEqual({ total: 2 });
+  });
+
   test("answers 400 for an unknown kind", async () => {
     const response = await context.request({
       path: path({

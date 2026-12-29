@@ -4,9 +4,12 @@ import { DbSchema, queryArgsSchema } from "@usenullish/nullish-schema/db";
 import { type Records } from "@usenullish/nullish-schema/records";
 import type { Composites } from "@usenullish/nullish-schema/composites";
 import { getColumns } from "drizzle-orm";
-import type { DbCollectionStoreInitArgs, DbListArgs, DbListResult } from "../../store";
-import { parseQueryArgs } from "../../_query/helpers";
-import { listContributionRateSummaries } from "../_helpers/contribution-rate-summaries";
+import type { DbCollectionStoreInitArgs, DbListResult, DbListWithCountArgs } from "../../store";
+import { parseCount, parseQueryArgs } from "../../_query/helpers";
+import {
+  countContributionRateSummaries,
+  listContributionRateSummaries,
+} from "../_helpers/contribution-rate-summaries";
 
 type ContributionRateSummary = Composites["ContributionRateSummaries"]["Select"];
 type FilterContributionRateSummaries = Composites["ContributionRateSummaries"]["Filter"];
@@ -39,7 +42,8 @@ export class DbCollectionContributionRateSummaries extends DbUserContext {
     pagination,
     sort,
     filters,
-  }: DbListArgs<string, FilterContributionRateSummaries>): Promise<
+    count,
+  }: DbListWithCountArgs<string, FilterContributionRateSummaries>): Promise<
     Result<DbListResult<ContributionRateSummary>>
   > {
     return tryCatch(async () => {
@@ -50,15 +54,20 @@ export class DbCollectionContributionRateSummaries extends DbUserContext {
         pKey: DbSchema.Payroll.OrganizationContributionRates.OrganizationContributionRatesSchema.id,
       });
 
-      return await this._withAuth<DbListResult<ContributionRateSummary>>(async (tx) => {
-        const data = await listContributionRateSummaries({
-          tx,
-          organizationId: this.#organizationId,
-          filters,
-          ...queryArgs,
-        });
+      const { mode: countMode } = parseCount(count);
 
-        return { data };
+      const args = { organizationId: this.#organizationId, filters };
+
+      return await this._withAuth<DbListResult<ContributionRateSummary>>(async (tx) => {
+        const data = await listContributionRateSummaries({ tx, ...args, ...queryArgs });
+
+        if (countMode !== "exact") {
+          return { data };
+        }
+
+        const total = await countContributionRateSummaries({ tx, ...args });
+
+        return { data, pagination: { total } };
       });
     });
   }

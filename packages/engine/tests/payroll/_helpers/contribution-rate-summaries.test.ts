@@ -11,7 +11,10 @@ import {
 } from "@usenullish/nullish-schema/db";
 import { ContributionRateType } from "@usenullish/nullish-schema/composites";
 import { assertNonNullish } from "@usenullish/nullish-common";
-import { listContributionRateSummaries } from "../../../src/payroll/_helpers/contribution-rate-summaries";
+import {
+  countContributionRateSummaries,
+  listContributionRateSummaries,
+} from "../../../src/payroll/_helpers/contribution-rate-summaries";
 import { envDbUrl } from "@usenullish/nullish-env";
 import { createOrganization, resetDb, seedUsers, TEST_USER_ID } from "../../_test-utils";
 
@@ -397,6 +400,49 @@ describe("payroll/_helpers/contribution-rate-summaries", () => {
 
       expect(result.every(({ type }) => type === ContributionRateType.STATUTORY)).toBeTrue();
       expect(result).toHaveLength(4);
+    });
+  });
+
+  describe("countContributionRateSummaries", () => {
+    let countOrganizationId: string;
+
+    beforeAll(async () => {
+      countOrganizationId = await createOrganization(db, TEST_USER_ID);
+
+      await db.insert(rates).values({
+        organizationId: countOrganizationId,
+        contribution: OrganizationContribution.FAMILY_ALLOWANCE,
+        startOn: new Date("2025-01-01"),
+        endOn: new Date("2025-12-31"),
+        payer: ContributionPayer.EMPLOYER,
+        rate: 1.6,
+      });
+
+      await db.insert(adminCostRates).values({
+        organizationId: countOrganizationId,
+        contribution: StatutoryContribution.SOCIAL_SECURITY,
+        startOn: new Date("2026-01-01"),
+        payer: ContributionPayer.EMPLOYER,
+        rate: 2.55,
+      });
+    });
+
+    const count = (filters?: Parameters<typeof countContributionRateSummaries>[0]["filters"]) =>
+      db.transaction((tx) =>
+        countContributionRateSummaries({ tx, organizationId: countOrganizationId, filters }),
+      );
+
+    test("counts the rates of the organization, the statutory ones and the admin costs", async () => {
+      expect(await count()).toBe(6);
+    });
+
+    test("filters the three kinds of rates by contribution", async () => {
+      expect(await count({ contribution: StatutoryContribution.SOCIAL_SECURITY })).toBe(3);
+      expect(await count({ contribution: OrganizationContribution.FAMILY_ALLOWANCE })).toBe(1);
+    });
+
+    test("leaves out the rates ended before endsFrom", async () => {
+      expect(await count({ endsFrom: new Date("2026-01-01") })).toBe(3);
     });
   });
 });

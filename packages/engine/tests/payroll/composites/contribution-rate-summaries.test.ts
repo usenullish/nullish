@@ -211,6 +211,33 @@ describe("contribution-rate-summaries", () => {
       ).toBe(6);
     });
 
+    test("returns the total of both tables beyond the page", async () => {
+      await seedRate({
+        organizationId: orgId,
+        contribution: OrganizationContribution.FAMILY_ALLOWANCE,
+        startOn: "2026-01-01",
+      });
+      await seedRate({
+        organizationId: otherOrgId,
+        contribution: OrganizationContribution.FAMILY_ALLOWANCE,
+        startOn: "2026-01-01",
+      });
+
+      const result = await store.list({
+        pagination: { limit: 1, offset: 0 },
+        sort: byContribution,
+        filters: undefined,
+        count: { mode: "exact" },
+      });
+
+      if (result.status === "error") {
+        throw result.err;
+      }
+
+      expect(result.result.data).toHaveLength(1);
+      expect(result.result.pagination).toEqual({ total: 5 });
+    });
+
     test("sorts by start date", async () => {
       await seedRate({
         organizationId: orgId,

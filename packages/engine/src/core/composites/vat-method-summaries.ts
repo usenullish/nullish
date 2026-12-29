@@ -4,9 +4,9 @@ import { DbSchema, queryArgsSchema } from "@usenullish/nullish-schema/db";
 import { type Records } from "@usenullish/nullish-schema/records";
 import { type Composites } from "@usenullish/nullish-schema/composites";
 import { getColumns } from "drizzle-orm";
-import type { DbCollectionStoreInitArgs, DbListArgs, DbListResult } from "../../store";
-import { parseQueryArgs } from "../../_query/helpers";
-import { listVatMethodSummaries } from "../_helpers/vat-method-summaries";
+import type { DbCollectionStoreInitArgs, DbListResult, DbListWithCountArgs } from "../../store";
+import { parseCount, parseQueryArgs } from "../../_query/helpers";
+import { countVatMethodSummaries, listVatMethodSummaries } from "../_helpers/vat-method-summaries";
 
 type VatMethodSummary = Composites["VatMethodSummaries"]["Select"];
 
@@ -30,7 +30,11 @@ export class DbCollectionVatMethodSummaries extends DbUserContext {
     return new this(args);
   }
 
-  list({ pagination, sort }: DbListArgs<string>): Promise<Result<DbListResult<VatMethodSummary>>> {
+  list({
+    pagination,
+    sort,
+    count,
+  }: DbListWithCountArgs<string>): Promise<Result<DbListResult<VatMethodSummary>>> {
     return tryCatch(async () => {
       const queryArgs = parseQueryArgs({
         args: { pagination, sort },
@@ -39,6 +43,8 @@ export class DbCollectionVatMethodSummaries extends DbUserContext {
         pKey: DbSchema.Core.Vat.VatMethodsSchema.id,
       });
 
+      const { mode: countMode } = parseCount(count);
+
       return await this._withAuth<DbListResult<VatMethodSummary>>(async (tx) => {
         const data = await listVatMethodSummaries({
           tx,
@@ -46,7 +52,13 @@ export class DbCollectionVatMethodSummaries extends DbUserContext {
           ...queryArgs,
         });
 
-        return { data };
+        if (countMode !== "exact") {
+          return { data };
+        }
+
+        const total = await countVatMethodSummaries({ tx, organizationId: this.#organizationId });
+
+        return { data, pagination: { total } };
       });
     });
   }

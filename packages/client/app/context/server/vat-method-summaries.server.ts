@@ -22,7 +22,8 @@ export class VatMethodSummariesServer extends ServerLoader {
       args,
       errorFallbackMsg: "Unexpected error while loading the VAT methods",
       defaultSort: { field: "startOn", direction: "desc" },
-      loaderWithOrgIdFn: this.#service.list,
+      loaderWithOrgIdFn: ({ query, ...rest }) =>
+        this.#service.list({ ...rest, query: { ...query, count: { mode: "exact" } } }),
     });
   }
 }

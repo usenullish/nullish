@@ -27,7 +27,8 @@ export class ContributionRateSummariesServer extends ServerLoader {
       defaultSort: { field: "contribution", direction: "asc" },
       filtersSchema:
         ApiSchema.ContributionRateSummaries.GetContributionRateSummariesFiltersQuerySchema,
-      loaderWithOrgIdFn: this.#service.list,
+      loaderWithOrgIdFn: ({ query, ...rest }) =>
+        this.#service.list({ ...rest, query: { ...query, count: { mode: "exact" } } }),
     });
   }
 

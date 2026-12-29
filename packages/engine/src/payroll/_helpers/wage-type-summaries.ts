@@ -1,4 +1,4 @@
-import { selectMany, type SelectManyFilterArgs, type Tx } from "@usenullish/nullish-db";
+import { countMany, selectMany, type SelectManyFilterArgs, type Tx } from "@usenullish/nullish-db";
 import { DbSchema } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import { type Composites, CompositesSchema } from "@usenullish/nullish-schema/composites";
@@ -8,11 +8,39 @@ import {
   notEmptyString,
   type Option,
 } from "@usenullish/nullish-common";
-import { and, asc, eq, inArray, or } from "drizzle-orm";
+import { and, asc, eq, inArray, or, type SQL } from "drizzle-orm";
 import { ilikeContains } from "../../_query/helpers";
 
 type WageTypeSummary = Composites["WageTypeSummaries"]["Select"];
 type FilterWageTypeSummaries = Composites["WageTypeSummaries"]["Filter"];
+
+interface OrganizationWageTypesArgs {
+  organizationId: Records["Payroll"]["WageTypes"]["Select"]["organizationId"];
+  filters: Option<FilterWageTypeSummaries>;
+}
+
+const wageTypes = DbSchema.Payroll.WageTypes.WageTypesSchema;
+
+const buildOrganizationWageTypesWhere = ({
+  organizationId,
+  filters,
+}: OrganizationWageTypesArgs): Option<SQL> =>
+  and(
+    eq(wageTypes.organizationId, organizationId),
+    isNullish(filters?.kind) ? undefined : eq(wageTypes.kind, filters.kind),
+    notEmptyString(filters?.search)
+      ? or(
+          ilikeContains({ column: wageTypes.code, value: filters.search }),
+          ilikeContains({ column: wageTypes.name, value: filters.search }),
+        )
+      : undefined,
+  );
+
+export const countWageTypeSummaries = async ({
+  tx,
+  ...args
+}: { tx: Tx } & OrganizationWageTypesArgs): Promise<number> =>
+  await countMany({ tx, table: wageTypes, where: buildOrganizationWageTypesWhere(args) });
 
 export const listWageTypeSummaries = async ({
   tx,
@@ -22,10 +50,8 @@ export const listWageTypeSummaries = async ({
   pagination: { limit, offset },
 }: {
   tx: Tx;
-  organizationId: Records["Payroll"]["WageTypes"]["Select"]["organizationId"];
-  filters: Option<FilterWageTypeSummaries>;
-} & Required<SelectManyFilterArgs>): Promise<WageTypeSummary[]> => {
-  const wageTypes = DbSchema.Payroll.WageTypes.WageTypesSchema;
+} & OrganizationWageTypesArgs &
+  Required<SelectManyFilterArgs>): Promise<WageTypeSummary[]> => {
   const wageTypeContributions = DbSchema.Payroll.WageTypes.WageTypeContributionsSchema;
   const wageTypeRecurrences = DbSchema.Payroll.WageTypes.WageTypeRecurrencesSchema;
   const systemWageTypes = DbSchema.Payroll.SystemWageTypes.SystemWageTypesSchema;
@@ -37,18 +63,7 @@ export const listWageTypeSummaries = async ({
     })
     .from(wageTypes)
     .leftJoin(systemWageTypes, eq(systemWageTypes.wageTypeId, wageTypes.id))
-    .where(
-      and(
-        eq(wageTypes.organizationId, organizationId),
-        isNullish(filters?.kind) ? undefined : eq(wageTypes.kind, filters.kind),
-        notEmptyString(filters?.search)
-          ? or(
-              ilikeContains({ column: wageTypes.code, value: filters.search }),
-              ilikeContains({ column: wageTypes.name, value: filters.search }),
-            )
-          : undefined,
-      ),
-    )
+    .where(buildOrganizationWageTypesWhere({ organizationId, filters }))
     .orderBy(...orderBy)
     .limit(limit)
     .offset(offset);

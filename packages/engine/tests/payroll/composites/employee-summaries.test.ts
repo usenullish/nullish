@@ -130,5 +130,58 @@ describe("payroll/composites/employee-summaries", () => {
     test("returns nothing to a user outside the organization", async () => {
       expect(await list({ userId: TEST_OTHER_USER_ID })).toEqual([]);
     });
+
+    describe("count", () => {
+      const listWithCount = ({
+        pagination,
+        filters,
+      }: {
+        pagination: { limit: number; offset: number };
+        filters?: { search?: string };
+      }) =>
+        DbCollectionEmployeeSummaries.create({
+          db,
+          userId: TEST_USER_ID,
+          foreignKeyId: orgId,
+        }).list({
+          pagination,
+          sort: { field: "lastName", direction: "asc" },
+          filters,
+          count: { mode: "exact" },
+        });
+
+      test("returns the total of the employees beyond the page", async () => {
+        const result = await listWithCount({ pagination: { limit: 1, offset: 0 } });
+
+        if (result.status === "error") {
+          throw result.err;
+        }
+
+        expect(result.result.data).toHaveLength(1);
+        expect(result.result.pagination).toEqual({ total: 2 });
+      });
+
+      test("counts only the employees matching the search", async () => {
+        const result = await listWithCount({
+          pagination: { limit: 100, offset: 0 },
+          filters: { search: "must" },
+        });
+
+        if (result.status === "error") {
+          throw result.err;
+        }
+
+        expect(result.result.pagination).toEqual({ total: 1 });
+      });
+
+      test("returns the total of a page without employees", async () => {
+        const result = await listWithCount({ pagination: { limit: 100, offset: 100 } });
+
+        expect(result).toEqual({
+          status: "success",
+          result: { data: [], pagination: { total: 2 } },
+        });
+      });
+    });
   });
 });

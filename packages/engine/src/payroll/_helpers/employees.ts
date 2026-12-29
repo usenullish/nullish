@@ -4,7 +4,13 @@ import {
   notEmptyString,
   type Option,
 } from "@usenullish/nullish-common";
-import { existsMany, selectMany, type SelectManyFilterArgs, type Tx } from "@usenullish/nullish-db";
+import {
+  countMany,
+  existsMany,
+  selectMany,
+  type SelectManyFilterArgs,
+  type Tx,
+} from "@usenullish/nullish-db";
 import { DbSchema } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import { and, eq, inArray, isNull, or, type SQL } from "drizzle-orm";
@@ -41,6 +47,20 @@ export const buildEmployeesWhere = ({ search }: FilterEmployees): Option<SQL> =>
       )
     : undefined;
 
+interface OrganizationEmployeesArgs {
+  organizationId: Employee["organizationId"];
+  filters: Option<FilterEmployees>;
+}
+
+const buildOrganizationEmployeesWhere = ({
+  organizationId,
+  filters,
+}: OrganizationEmployeesArgs): Option<SQL> =>
+  and(
+    eq(employeesTable.organizationId, organizationId),
+    isNullish(filters) ? undefined : buildEmployeesWhere(filters),
+  );
+
 export const listEmployees = async ({
   tx,
   organizationId,
@@ -48,18 +68,24 @@ export const listEmployees = async ({
   ...queryArgs
 }: {
   tx: Tx;
-  organizationId: Employee["organizationId"];
-  filters: Option<FilterEmployees>;
-} & Required<SelectManyFilterArgs>): Promise<Employee[]> =>
+} & OrganizationEmployeesArgs &
+  Required<SelectManyFilterArgs>): Promise<Employee[]> =>
   await selectMany({
     tx,
     table: employeesTable,
     schema: RecordsSchema.Payroll.EmployeesSchema.SelectEmployeesSchema,
-    where: and(
-      eq(employeesTable.organizationId, organizationId),
-      isNullish(filters) ? undefined : buildEmployeesWhere(filters),
-    ),
+    where: buildOrganizationEmployeesWhere({ organizationId, filters }),
     ...queryArgs,
+  });
+
+export const countEmployees = async ({
+  tx,
+  ...args
+}: { tx: Tx } & OrganizationEmployeesArgs): Promise<number> =>
+  await countMany({
+    tx,
+    table: employeesTable,
+    where: buildOrganizationEmployeesWhere(args),
   });
 
 export const hasEmployeeWithoutSocialInsuranceNumber = ({

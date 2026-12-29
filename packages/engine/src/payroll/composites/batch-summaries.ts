@@ -12,12 +12,12 @@ import type { Composites } from "@usenullish/nullish-schema/composites";
 import { getColumns } from "drizzle-orm";
 import type {
   DbCollectionStoreInitArgs,
-  DbListArgs,
   DbListResult,
+  DbListWithCountArgs,
   DbStoreInitArgs,
 } from "../../store";
-import { parseQueryArgs } from "../../_query/helpers";
-import { findBatch, listBatches } from "../_helpers/batches";
+import { parseCount, parseQueryArgs } from "../../_query/helpers";
+import { countBatches, findBatch, listBatches } from "../_helpers/batches";
 import { loadBatchSummaries } from "../_helpers/batch-summaries";
 
 type Batch = Records["Payroll"]["Batches"]["Select"];
@@ -78,7 +78,10 @@ export class DbCollectionBatchSummaries extends DbUserContext {
     pagination,
     sort,
     filters,
-  }: DbListArgs<string, FilterBatchSummaries>): Promise<Result<DbListResult<BatchSummary>>> {
+    count,
+  }: DbListWithCountArgs<string, FilterBatchSummaries>): Promise<
+    Result<DbListResult<BatchSummary>>
+  > {
     return tryCatch(async () => {
       const queryArgs = parseQueryArgs({
         args: { pagination, sort },
@@ -87,25 +90,28 @@ export class DbCollectionBatchSummaries extends DbUserContext {
         pKey: DbSchema.Payroll.Batches.BatchesSchema.id,
       });
 
-      return await this._withAuth<DbListResult<BatchSummary>>(async (tx) => {
-        const batches = await listBatches({
-          tx,
-          organizationId: this.#organizationId,
-          filters,
-          ...queryArgs,
-        });
+      const { mode: countMode } = parseCount(count);
 
-        if (!isArrayAtLeastOne(batches)) {
-          return { data: [] };
+      const args = { organizationId: this.#organizationId, filters };
+
+      return await this._withAuth<DbListResult<BatchSummary>>(async (tx) => {
+        const batches = await listBatches({ tx, ...args, ...queryArgs });
+
+        const data = isArrayAtLeastOne(batches)
+          ? await loadBatchSummaries({
+              tx,
+              organizationId: this.#organizationId,
+              batches,
+            })
+          : [];
+
+        if (countMode !== "exact") {
+          return { data };
         }
 
-        const data = await loadBatchSummaries({
-          tx,
-          organizationId: this.#organizationId,
-          batches,
-        });
+        const total = await countBatches({ tx, ...args });
 
-        return { data };
+        return { data, pagination: { total } };
       });
     });
   }

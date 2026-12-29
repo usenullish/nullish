@@ -53,9 +53,10 @@ export class BatchSummariesServer extends ServerLoader {
       errorFallbackMsg: "Unexpected error while loading the payroll batches",
       defaultSort: { field: "startOn", direction: "desc" },
       filtersSchema: ApiSchema.BatchSummaries.GetBatchSummariesFiltersQuerySchema,
-      loaderWithOrgIdFn: async (params) =>
+      loaderWithOrgIdFn: async ({ query, ...params }) =>
         await this.#service.list({
           ...params,
+          query: { ...query, count: { mode: "exact" } },
           filters: {
             ...params.filters,
             year: params.filters?.year ?? new Date().getFullYear(),
