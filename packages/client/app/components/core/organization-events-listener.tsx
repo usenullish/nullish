@@ -19,7 +19,6 @@ export const OrganizationEventsListener = ({ children }: { children: ReactNode }
   };
 
   useOrganizationEvent({ key: "clients.changed", callback: onOrganizationChange });
-  useOrganizationEvent({ key: "memberships.deleted", callback: onOrganizationChange });
 
   return <>{children}</>;
 };
