@@ -53,6 +53,12 @@ describe("buildEmailAndPasswordConfig", () => {
       });
     });
 
+    test("revokes the sessions when the password is reset", () => {
+      const { config } = build();
+
+      expect(config.emailAndPassword?.revokeSessionsOnPasswordReset).toBeTrue();
+    });
+
     test("does not set autoSignIn", () => {
       const { config } = build();
 

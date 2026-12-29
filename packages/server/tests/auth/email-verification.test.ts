@@ -1,10 +1,14 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, mock, test } from "bun:test";
 import { type DbInstance, openDb } from "@usenullish/nullish-db";
 import { createAuth } from "@usenullish/nullish-auth/server";
+import { assertNonNullish } from "@usenullish/nullish-common";
 import { envAuthSecret, envAuthUrl } from "@usenullish/nullish-env";
-import type { PostgresDbInstance } from "@usenullish/nullish-schema/db";
+import { DbSchema, type PostgresDbInstance } from "@usenullish/nullish-schema/db";
 import { MailType } from "@usenullish/nullish-schema/mail";
+import { eq } from "drizzle-orm";
 import { resetDb } from "../../../engine/tests/_test-utils";
+
+const { users, verifications } = DbSchema.Auth.Auth;
 
 describe("email verification", () => {
   let instance: DbInstance;
@@ -104,6 +108,42 @@ describe("email verification", () => {
       await auth.api.requestPasswordReset({ body: { email: "unknown@test.local" } });
 
       expect(send).not.toHaveBeenCalled();
+    });
+
+    test("signs out the sessions opened before the reset", async () => {
+      const { auth } = createAuthWithMail();
+
+      const { user } = await auth.api.signUpEmail({ body: { email, password, name: email } });
+      await db.update(users).set({ emailVerified: true }).where(eq(users.id, user.id));
+
+      const { headers } = await auth.api.signInEmail({
+        body: { email, password },
+        returnHeaders: true,
+      });
+
+      const [cookie] = (headers.get("set-cookie") ?? "").split(";");
+      assertNonNullish(cookie);
+
+      const getSession = () => auth.api.getSession({ headers: new Headers({ Cookie: cookie }) });
+
+      expect(await getSession()).not.toBeNull();
+
+      await auth.api.requestPasswordReset({ body: { email } });
+
+      const [verification] = await db
+        .select()
+        .from(verifications)
+        .where(eq(verifications.value, user.id));
+      assertNonNullish(verification);
+
+      await auth.api.resetPassword({
+        body: {
+          newPassword: "new-password-1234",
+          token: verification.identifier.replace("reset-password:", ""),
+        },
+      });
+
+      expect(await getSession()).toBeNull();
     });
   });
 });
