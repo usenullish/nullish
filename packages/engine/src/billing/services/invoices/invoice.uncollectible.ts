@@ -70,7 +70,7 @@ export class UncollectibleInvoiceService extends InvoiceService {
 
   #writeOff(args: Services["Invoices"]["Uncollectible"]["Args"]): Promise<Result<Invoice>> {
     return tryCatch(async () => {
-      return await this._withAuth(async (tx) => {
+      return await this._withAuthAndStream(async (tx) => {
         // 0. Validate the arguments
         const uncollectibleArgs =
           ServicesSchema.InvoicesSchema.UncollectibleInvoiceArgsSchema.parse(args);

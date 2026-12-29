@@ -2,6 +2,7 @@ import type { Cookie } from "~/lib/schemas/cookie";
 import type { ApiListArgs } from "~/lib/api/_api";
 import { type Result, tryCatch } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
+import type { ApiStreamArgs } from "~/lib/api/_api.browser";
 import { ApiContactsSsr } from "~/lib/api/clients+contacts.ssr.api";
 import type {
   ApiClientsGetByIdArgs,
@@ -37,12 +38,13 @@ export class ContactsService extends Service {
   submit = async ({
     clientId,
     contact,
+    streamId,
   }: {
     clientId: ApiWithClientIdArgs["clientId"];
     contact: Api["Contacts"]["Client"]["CreateContactBody"];
-  }): Promise<Result<Api["Contacts"]["Client"]["CreateContactResponse"]>> => {
+  } & ApiStreamArgs): Promise<Result<Api["Contacts"]["Client"]["CreateContactResponse"]>> => {
     try {
-      const result = await ApiContacts.create().submit({
+      const result = await ApiContacts.create({ streamId }).submit({
         body: contact,
         clientId,
       });
@@ -66,14 +68,14 @@ export class ContactsService extends Service {
 
   update = async ({
     values: body,
+    streamId,
     ...rest
   }: {
     values: Api["Contacts"]["Client"]["UpdateContactBody"];
-  } & ApiContactsGetByIdArgs): Promise<
-    Result<Api["Contacts"]["Client"]["UpdateContactResponse"]>
-  > => {
+  } & ApiContactsGetByIdArgs &
+    ApiStreamArgs): Promise<Result<Api["Contacts"]["Client"]["UpdateContactResponse"]>> => {
     try {
-      const result = await ApiContacts.create().update({
+      const result = await ApiContacts.create({ streamId }).update({
         ...rest,
         body,
       });
@@ -84,9 +86,12 @@ export class ContactsService extends Service {
     }
   };
 
-  delete = async ({ id }: ApiContactsGetByIdArgs): Promise<Result<void>> => {
+  delete = async ({
+    id,
+    streamId,
+  }: ApiContactsGetByIdArgs & ApiStreamArgs): Promise<Result<void>> => {
     return await tryCatch(async () => {
-      await ApiContacts.create().delete({ id });
+      await ApiContacts.create({ streamId }).delete({ id });
     });
   };
 }

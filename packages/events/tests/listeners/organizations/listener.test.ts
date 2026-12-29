@@ -99,7 +99,7 @@ describe("OrganizationListener", () => {
       JSON.stringify({
         organizationId: ORGANIZATION_ID,
         schema: "payroll",
-        table: "payslips",
+        table: "wage_types",
         streamId: null,
       }),
     );

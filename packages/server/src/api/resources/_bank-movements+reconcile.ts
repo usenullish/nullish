@@ -69,6 +69,7 @@ export class BankMovementsReconcileHandlers extends Resource {
       const result = await ReconcileMovementService.create({
         db: connection,
         userId: caller.userId,
+        streamId: caller.streamId,
         movementId: parentId,
       }).reconcile(values);
 

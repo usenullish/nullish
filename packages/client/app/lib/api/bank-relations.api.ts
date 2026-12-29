@@ -1,4 +1,4 @@
-import { Api as AppApi } from "~/lib/api/_api";
+import { ApiBrowser, type ApiStreamArgs } from "~/lib/api/_api.browser";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import { assertNotEmptyString } from "@usenullish/nullish-common";
 import { API_URL } from "~/env";
@@ -6,13 +6,13 @@ import { encodeJsonBody } from "~/lib/utils/json";
 import type { ApiOrganizationsWritableArgs } from "~/lib/api/_organizations";
 import type { ApiBankRelationsWritableArgs } from "~/lib/api/_bank-relations";
 
-export class ApiBankRelations extends AppApi {
-  static create(): ApiBankRelations {
+export class ApiBankRelations extends ApiBrowser {
+  static create({ streamId }: ApiStreamArgs = {}): ApiBankRelations {
     const apiUrl = API_URL;
 
     assertNotEmptyString(apiUrl, "API_URL");
 
-    return new this({ apiUrl });
+    return new this({ apiUrl, streamId });
   }
 
   update = async ({
@@ -95,6 +95,7 @@ export class ApiBankRelations extends AppApi {
       {
         method: "POST",
         credentials: "include",
+        headers: this._streamHeader(),
         body: formData,
       },
     );

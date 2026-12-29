@@ -9,10 +9,11 @@ interface SubmitInvoiceArgs {
 export const buildUseUncollectibleInvoiceAction = ({
   invoiceId,
 }: SubmitInvoiceArgs): FormAction => {
-  const useUncollectibleInvoiceAction: FormAction = async () => {
+  const useUncollectibleInvoiceAction: FormAction = async ({ context }) => {
     const result = await InvoicesService.create().writeOff({
       invoiceId,
       args: { validOn: null },
+      streamId: context?.streamId,
     });
 
     if (result.status === "error") {

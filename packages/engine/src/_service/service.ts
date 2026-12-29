@@ -1,9 +1,9 @@
-import { DbUserContext, type DbUserContextArgs } from "@usenullish/nullish-db";
+import { DbUserStreamContext, type DbUserStreamContextArgs } from "@usenullish/nullish-db";
 import type { Result } from "@usenullish/nullish-common";
 import { DbMaterializedView } from "@usenullish/nullish-schema/db";
 
-export abstract class ServiceContext extends DbUserContext {
-  protected constructor(args: DbUserContextArgs) {
+export abstract class ServiceContext extends DbUserStreamContext {
+  protected constructor(args: DbUserStreamContextArgs) {
     super(args);
   }
 

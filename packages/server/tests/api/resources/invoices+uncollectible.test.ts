@@ -8,6 +8,7 @@ import {
   invoiceStatus,
   ResourceTest,
   testInvoiceAction,
+  testStreamId,
 } from "./_test-utils";
 
 describe("invoice uncollectible", () => {
@@ -59,5 +60,20 @@ describe("invoice uncollectible", () => {
     expect(code).toBe(ErrorCode.REJECTED);
     expect(error).toContain(`Invoice ${invoiceId} is draft`);
     expect(context.consoleError).toHaveBeenCalled();
+  });
+
+  testStreamId({
+    name: "writing off an invoice",
+    db: () => context.db,
+    tables: ["invoices", "journal_entries"],
+    seed: () => createOpenInvoice(context),
+    request: ({ seeded: invoiceId, streamId }) =>
+      context.request({
+        path: `/billing/invoices/${invoiceId}/uncollectible`,
+        method: "POST",
+        user: context.owner,
+        body,
+        streamId,
+      }),
   });
 });

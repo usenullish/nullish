@@ -65,6 +65,7 @@ export class BankMovementsIgnoreHandlers extends Resource {
       const result = await IgnoreMovementService.create({
         db: connection,
         userId: caller.userId,
+        streamId: caller.streamId,
         movementId: parentId,
       }).ignore();
 

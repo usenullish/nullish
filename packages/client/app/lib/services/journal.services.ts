@@ -1,6 +1,7 @@
 import { type Result, tryCatch } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { ApiJournal } from "~/lib/api/journal.api";
+import type { ApiStreamArgs } from "~/lib/api/_api.browser";
 import type { ApiJournalGetByIdArgs } from "~/lib/api/_journal";
 import { Service } from "./_services";
 
@@ -16,12 +17,13 @@ export class JournalService extends Service {
   submit = async ({
     body,
     organizationId,
+    streamId,
   }: {
     body: Api["Journal"]["Client"]["CreateJournalEntryBody"];
     organizationId: Api["Organizations"]["Client"]["Organization"]["id"];
-  }): Promise<Result<Api["Journal"]["Client"]["CreateJournalEntryResponse"]>> => {
+  } & ApiStreamArgs): Promise<Result<Api["Journal"]["Client"]["CreateJournalEntryResponse"]>> => {
     try {
-      const result = await ApiJournal.create().submit({
+      const result = await ApiJournal.create({ streamId }).submit({
         body,
         orgId: organizationId,
       });
@@ -34,14 +36,14 @@ export class JournalService extends Service {
 
   update = async ({
     values: body,
+    streamId,
     ...rest
   }: {
     values: Api["Journal"]["Client"]["UpdateJournalEntryBody"];
-  } & ApiJournalGetByIdArgs): Promise<
-    Result<Api["Journal"]["Client"]["UpdateJournalEntryResponse"]>
-  > => {
+  } & ApiJournalGetByIdArgs &
+    ApiStreamArgs): Promise<Result<Api["Journal"]["Client"]["UpdateJournalEntryResponse"]>> => {
     try {
-      const result = await ApiJournal.create().update({
+      const result = await ApiJournal.create({ streamId }).update({
         ...rest,
         body,
       });
@@ -54,11 +56,12 @@ export class JournalService extends Service {
 
   delete = async ({
     journalEntryId,
+    streamId,
   }: {
     journalEntryId: Api["Journal"]["Client"]["GetJournalEntriesResponse"]["data"][number]["entry"]["id"];
-  }): Promise<Result<void>> => {
+  } & ApiStreamArgs): Promise<Result<void>> => {
     return await tryCatch(async () => {
-      await ApiJournal.create().delete({ journalEntryId });
+      await ApiJournal.create({ streamId }).delete({ journalEntryId });
     });
   };
 }

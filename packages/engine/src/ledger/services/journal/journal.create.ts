@@ -1,4 +1,4 @@
-import { type DbUserContextArgs, type Tx } from "@usenullish/nullish-db";
+import { type DbUserStreamContextArgs, type Tx } from "@usenullish/nullish-db";
 import { type Result, tryCatch } from "@usenullish/nullish-common";
 import { type Composites } from "@usenullish/nullish-schema/composites";
 import { type Records } from "@usenullish/nullish-schema/records";
@@ -12,7 +12,7 @@ type Organization = Records["Core"]["Organizations"]["Select"];
 
 type SelectJournal = Composites["Journal"]["Select"];
 
-export type CreateJournalServiceArgs = DbUserContextArgs & {
+export type CreateJournalServiceArgs = DbUserStreamContextArgs & {
   organizationId: Organization["id"];
 };
 
@@ -32,7 +32,7 @@ export class CreateJournalService extends JournalContext {
   create({ values }: { values: CreateJournalValues }): Promise<Result<SelectJournal>> {
     const create = async () => {
       return tryCatch(async () => {
-        return await this._withAuth(async (tx) => {
+        return await this._withAuthAndStream(async (tx) => {
           return await this.#create({ values, tx });
         });
       });

@@ -1,4 +1,4 @@
-import { type DbUserContextArgs } from "@usenullish/nullish-db";
+import { type DbUserStreamContextArgs } from "@usenullish/nullish-db";
 import { type Result, tryCatch } from "@usenullish/nullish-common";
 import { type Composites } from "@usenullish/nullish-schema/composites";
 import { getJournalEntry } from "../../_helpers/journal";
@@ -10,7 +10,7 @@ import { JournalWithoutVatUpdate } from "./_journal-without-vat.update";
 type SelectJournal = Composites["Journal"]["Select"];
 type UpdateJournal = Composites["Journal"]["Update"];
 
-export type UpdateJournalServiceArgs = DbUserContextArgs & {
+export type UpdateJournalServiceArgs = DbUserStreamContextArgs & {
   journalId: SelectJournal["entry"]["id"];
 };
 
@@ -35,7 +35,7 @@ export class UpdateJournalService extends JournalContext {
 
   #update({ values }: { values: UpdateJournal }): Promise<Result<SelectJournal>> {
     return tryCatch(async () => {
-      return await this._withAuth(async (tx) => {
+      return await this._withAuthAndStream(async (tx) => {
         // 1. Load the organization ID and at the same time ensure the user has access to it
         const { organizationId } = await getJournalEntry({ tx, journalId: this.#journalId });
 

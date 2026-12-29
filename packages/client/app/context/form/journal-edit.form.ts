@@ -36,7 +36,7 @@ const FormJournalEditSchema = z.strictObject({
 });
 
 export const buildUseJournalEditAction = ({ id }: ApiJournalGetByIdArgs): FormAction => {
-  const useJournalEditAction: FormAction = async ({ formData }) => {
+  const useJournalEditAction: FormAction = async ({ formData, context }) => {
     const values = FormJournalEditSchema.parse({
       entry: {
         validOn: formData.get("validOn"),
@@ -46,7 +46,11 @@ export const buildUseJournalEditAction = ({ id }: ApiJournalGetByIdArgs): FormAc
       postings: readJournalPostingsFormRows({ formData, readPosting }),
     });
 
-    const result = await JournalService.create().update({ id, values });
+    const result = await JournalService.create().update({
+      id,
+      values,
+      streamId: context?.streamId,
+    });
 
     if (result.status === "error") {
       return { name: "error" as const, err: result.err };

@@ -1,17 +1,17 @@
-import { Api as AppApi } from "~/lib/api/_api";
+import { ApiBrowser, type ApiStreamArgs } from "~/lib/api/_api.browser";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import { assertNotEmptyString } from "@usenullish/nullish-common";
 import { API_URL } from "~/env";
 import { encodeJsonBody } from "~/lib/utils/json";
 import type { ApiWithInvoiceIdArgs } from "~/lib/api/_invoices";
 
-export class ApiLines extends AppApi {
-  static create(): ApiLines {
+export class ApiLines extends ApiBrowser {
+  static create({ streamId }: ApiStreamArgs = {}): ApiLines {
     const apiUrl = API_URL;
 
     assertNotEmptyString(apiUrl, "API_URL");
 
-    return new this({ apiUrl });
+    return new this({ apiUrl, streamId });
   }
 
   submit = async ({
@@ -25,6 +25,7 @@ export class ApiLines extends AppApi {
       credentials: "include",
       headers: {
         "Content-Type": "application/json",
+        ...this._streamHeader(),
       },
       body: encodeJsonBody({
         schema: ApiSchema.Lines.CreateLineRequestSchema,
@@ -52,6 +53,7 @@ export class ApiLines extends AppApi {
     const response = await fetch(`${this.apiUrl}/billing/lines/${lineId}`, {
       method: "DELETE",
       credentials: "include",
+      headers: this._streamHeader(),
     });
 
     if (!response.ok) {

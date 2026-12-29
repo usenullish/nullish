@@ -14,13 +14,17 @@ const FormCopyInvoiceSchema = ApiSchema.InvoicesCopy.CopyInvoiceRequestSchema.ex
 export const buildUseCopyInvoiceAction = ({
   invoiceId,
 }: ApiWithInvoiceIdArgs): FormAction<CopiedInvoice> => {
-  const useCopyInvoiceAction: FormAction<CopiedInvoice> = async ({ formData }) => {
+  const useCopyInvoiceAction: FormAction<CopiedInvoice> = async ({ formData, context }) => {
     const args = FormCopyInvoiceSchema.parse({
       clientId: formData.get("clientId"),
       issueOn: toLocalDateString(new Date()),
     });
 
-    const result = await InvoicesService.create().copy({ invoiceId, args });
+    const result = await InvoicesService.create().copy({
+      invoiceId,
+      args,
+      streamId: context?.streamId,
+    });
 
     if (result.status === "error") {
       return { name: "error" as const, err: result.err };

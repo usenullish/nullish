@@ -4,7 +4,12 @@ import { and, eq } from "drizzle-orm";
 import { type DbInstance, openDb } from "@usenullish/nullish-db";
 import { createAuth } from "@usenullish/nullish-auth/server";
 import { OpenInvoiceService } from "@usenullish/nullish-engine/billing";
-import { ApiSchema, CommonSchema, ErrorCode } from "@usenullish/nullish-schema/server";
+import {
+  ApiSchema,
+  CommonSchema,
+  ErrorCode,
+  STREAM_ID_HEADER,
+} from "@usenullish/nullish-schema/server";
 import {
   AccountType,
   BankMovementStatus,
@@ -34,6 +39,7 @@ import {
   workingScheduleIdOf,
 } from "../../../../engine/tests/_test-utils";
 import { envAuthSecret, envAuthUrl } from "@usenullish/nullish-env";
+import { testStreamId } from "./_test-utils";
 
 const periods = DbSchema.Ledger.Periods.PeriodsSchema;
 const invoices = DbSchema.Billing.Invoices.InvoicesSchema;
@@ -75,11 +81,13 @@ describe("bank movements reconcile", () => {
     method = "GET",
     body,
     cookie: sessionCookie,
+    streamId,
   }: {
     path: string;
     method?: "GET" | "POST";
     body?: unknown;
     cookie?: string;
+    streamId?: string;
   }): Promise<Response> => {
     const app = new OpenAPIHono<ApiEnv>();
 
@@ -95,6 +103,7 @@ describe("bank movements reconcile", () => {
       method,
       headers: {
         ...(nonNullish(sessionCookie) && { Cookie: sessionCookie }),
+        ...(nonNullish(streamId) && { [STREAM_ID_HEADER]: streamId }),
         ...(nonNullish(body) && { "Content-Type": "application/json" }),
       },
       ...(nonNullish(body) && { body: JSON.stringify(body) }),
@@ -396,5 +405,56 @@ describe("bank movements reconcile", () => {
     } finally {
       consoleError.mockRestore();
     }
+  });
+
+  testStreamId({
+    name: "reconciling a movement with an invoice",
+    db: () => db,
+    tables: ["invoices", "journal_entries", "movements"],
+    seed: async () => ({
+      movementId: await createMovement({}),
+      invoiceId: (await openInvoice()).id,
+    }),
+    request: ({ seeded: { movementId, invoiceId }, streamId }) =>
+      request({
+        path: `/banking/movements/${movementId}/reconcile`,
+        method: "POST",
+        body: { type: "invoice", invoiceId },
+        cookie,
+        streamId,
+      }),
+  });
+
+  testStreamId({
+    name: "reconciling a movement with a payslip",
+    db: () => db,
+    tables: ["journal_entries", "movements"],
+    seed: async () => ({
+      movementId: await createMovement({ amount: -600000n }),
+      payslipId: await createIssuedPayslip(),
+    }),
+    request: ({ seeded: { movementId, payslipId }, streamId }) =>
+      request({
+        path: `/banking/movements/${movementId}/reconcile`,
+        method: "POST",
+        body: { type: "payslip", payslipId },
+        cookie,
+        streamId,
+      }),
+  });
+
+  testStreamId({
+    name: "reconciling a movement with an account",
+    db: () => db,
+    tables: ["journal_entries", "movements"],
+    seed: () => createMovement({}),
+    request: ({ seeded: movementId, streamId }) =>
+      request({
+        path: `/banking/movements/${movementId}/reconcile`,
+        method: "POST",
+        body: { type: "account", accountId: incomeAccountId, description: null },
+        cookie,
+        streamId,
+      }),
   });
 });

@@ -25,7 +25,9 @@ export const DeleteInvoice = ({
 
   return (
     <DeleteRecord
-      delete={() => InvoicesService.create().delete({ invoiceId: invoice.id })}
+      delete={(context) =>
+        InvoicesService.create().delete({ invoiceId: invoice.id, streamId: context?.streamId })
+      }
       texts={{
         title: replacePlaceholders(i18n.invoices.text.delete_title, {
           "{client}": client?.name ?? "",

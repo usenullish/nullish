@@ -21,6 +21,7 @@ import { UncollectibleInvoiceService } from "../../../../src/billing/services/in
 import type { InvoiceServiceArgs } from "../../../../src/billing/services/invoices/_invoice";
 import { envDbUrl } from "@usenullish/nullish-env";
 import {
+  changesDuring,
   createClient,
   createDraftInvoice,
   createLine,
@@ -675,6 +676,31 @@ describe("UncollectibleInvoiceService", () => {
       expect(row?.totalDebit).toBe(1000n);
       expect(row?.totalCredit).toBe(1000n);
       expect(row?.balance).toBe(0n);
+    });
+  });
+
+  describe.each([crypto.randomUUID(), undefined])("with the stream id %p", (streamId) => {
+    test("notifies the changes when writing off an invoice", async () => {
+      const invoiceId = await openInvoice(orgId, clientId, { unitPrice: 1000n });
+
+      const result = await changesDuring({
+        client,
+        fn: () =>
+          UncollectibleInvoiceService.create({
+            db: db as unknown as InvoiceServiceArgs["db"],
+            userId: TEST_USER_ID,
+            streamId,
+            invoiceId: invoiceId as InvoiceServiceArgs["invoiceId"],
+          }).writeOff(makeArgs()),
+      });
+
+      expect(result).toEqual({
+        status: "success",
+        changes: [
+          { table: "invoices", streamId: streamId ?? null },
+          { table: "journal_entries", streamId: streamId ?? null },
+        ],
+      });
     });
   });
 });

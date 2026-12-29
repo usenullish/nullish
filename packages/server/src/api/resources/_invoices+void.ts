@@ -71,6 +71,7 @@ export class InvoicesVoidHandlers extends Resource {
       const result = await VoidInvoiceService.create({
         db: connection,
         userId: caller.userId,
+        streamId: caller.streamId,
         invoiceId: parentId,
       }).void(values);
 

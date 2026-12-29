@@ -13,7 +13,7 @@ import type {
   DbListArgs,
   DbListResult,
 } from "../../store";
-import { DbUserContext } from "@usenullish/nullish-db";
+import { DbUserStreamContext } from "@usenullish/nullish-db";
 import { deleteJournal, findJournalById, listJournals, updateJournal } from "../_helpers/journal";
 import type { DbRecordsSortField } from "../../_records/records";
 import { queryArgsSchema } from "@usenullish/nullish-schema/db";
@@ -31,7 +31,7 @@ type FilterJournal = Composites["Journal"]["Filter"];
 type SelectOrganizations = Records["Core"]["Organizations"]["Select"];
 
 export class DbJournal
-  extends DbUserContext
+  extends DbUserStreamContext
   implements
     DbStore<SelectJournal, SelectJournalEntries["id"], UpdateJournal>,
     DbDeletableStore<SelectJournal, SelectJournalEntries["id"]>
@@ -59,7 +59,7 @@ export class DbJournal
   }): Promise<Result<Option<SelectJournal>>> {
     return tryCatch(async () => {
       const fn = async () => {
-        return await this._withAuth<Option<SelectJournal>>(async (tx) => {
+        return await this._withAuthAndStream<Option<SelectJournal>>(async (tx) => {
           return await deleteJournal({ tx, journalId });
         });
       };
@@ -80,7 +80,7 @@ export class DbJournal
   }): Promise<Result<SelectJournal>> {
     return tryCatch(async () => {
       const fn = async () => {
-        return await this._withAuth<SelectJournal>(async (tx) => {
+        return await this._withAuthAndStream<SelectJournal>(async (tx) => {
           return await updateJournal({ tx, journalId, values });
         });
       };
@@ -94,7 +94,7 @@ export class DbJournal
 }
 
 export class DbCollectionJournal
-  extends DbUserContext
+  extends DbUserStreamContext
   implements DbCollectionStore<SelectJournal, InsertJournal, JournalSortField, FilterJournal>
 {
   readonly #foreignKeyId: SelectOrganizations["id"];
@@ -152,7 +152,7 @@ export class DbCollectionJournal
   }): Promise<Result<SelectJournal>> {
     return tryCatch(async () => {
       const fn = async () => {
-        return await this._withAuth<SelectJournal>(async (tx) => {
+        return await this._withAuthAndStream<SelectJournal>(async (tx) => {
           return await insertJournal({
             values: {
               entry: { ...entry, organizationId: this.#foreignKeyId },

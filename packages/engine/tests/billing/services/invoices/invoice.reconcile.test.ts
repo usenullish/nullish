@@ -16,6 +16,7 @@ import { ReconcileInvoiceService } from "../../../../src/billing/services/invoic
 import type { InvoiceServiceArgs } from "../../../../src/billing/services/invoices/_invoice";
 import { envDbUrl } from "@usenullish/nullish-env";
 import {
+  changesDuring,
   TEST_USER_ID,
   createBankStatement,
   createClient,
@@ -323,6 +324,33 @@ describe("ReconcileInvoiceService", () => {
 
       expect(result.status).toBe("error");
       expect((await loadMovement(movementId)).status).toBe(BankMovementStatus.UNRECONCILED);
+    });
+  });
+
+  describe.each([crypto.randomUUID(), undefined])("with the stream id %p", (streamId) => {
+    test("notifies the changes when reconciling an invoice", async () => {
+      const invoiceId = await openInvoice();
+      const movementId = await createMovement({ amount: 1000n });
+
+      const result = await changesDuring({
+        client,
+        fn: () =>
+          ReconcileInvoiceService.create({
+            db: db as unknown as InvoiceServiceArgs["db"],
+            userId: TEST_USER_ID,
+            streamId,
+            invoiceId: invoiceId as InvoiceServiceArgs["invoiceId"],
+          }).reconcile({ movementId }),
+      });
+
+      expect(result).toEqual({
+        status: "success",
+        changes: [
+          { table: "invoices", streamId: streamId ?? null },
+          { table: "journal_entries", streamId: streamId ?? null },
+          { table: "movements", streamId: streamId ?? null },
+        ],
+      });
     });
   });
 });

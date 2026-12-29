@@ -8,6 +8,7 @@ import {
   invoiceStatus,
   ResourceTest,
   testInvoiceAction,
+  testStreamId,
 } from "./_test-utils";
 
 describe("invoice open", () => {
@@ -54,5 +55,19 @@ describe("invoice open", () => {
     expect(code).toBe(ErrorCode.REJECTED);
     expect(error).toBe(`Unexpected status: Invoice ${invoiceId} is open and not draft`);
     expect(context.consoleError).toHaveBeenCalled();
+  });
+
+  testStreamId({
+    name: "opening an invoice",
+    db: () => context.db,
+    tables: ["invoices", "journal_entries"],
+    seed: seed,
+    request: ({ seeded: invoiceId, streamId }) =>
+      context.request({
+        path: `/billing/invoices/${invoiceId}/open`,
+        method: "POST",
+        user: context.owner,
+        streamId,
+      }),
   });
 });

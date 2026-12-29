@@ -1,4 +1,4 @@
-import { Api as AppApi } from "~/lib/api/_api";
+import { ApiBrowser, type ApiStreamArgs } from "~/lib/api/_api.browser";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import { assertNotEmptyString } from "@usenullish/nullish-common";
 import { API_URL } from "~/env";
@@ -8,13 +8,13 @@ interface ApiWithBankMovementIdArgs {
   bankMovementId: Api["BankMovements"]["Client"]["BankMovement"]["id"];
 }
 
-export class ApiBankMovements extends AppApi {
-  static create(): ApiBankMovements {
+export class ApiBankMovements extends ApiBrowser {
+  static create({ streamId }: ApiStreamArgs = {}): ApiBankMovements {
     const apiUrl = API_URL;
 
     assertNotEmptyString(apiUrl, "API_URL");
 
-    return new this({ apiUrl });
+    return new this({ apiUrl, streamId });
   }
 
   reconcile = async ({
@@ -30,6 +30,7 @@ export class ApiBankMovements extends AppApi {
       credentials: "include",
       headers: {
         "Content-Type": "application/json",
+        ...this._streamHeader(),
       },
       body: encodeJsonBody({
         schema: ApiSchema.BankMovementsReconcile.ReconcileBankMovementRequestSchema,
@@ -59,6 +60,7 @@ export class ApiBankMovements extends AppApi {
       credentials: "include",
       headers: {
         "Content-Type": "application/json",
+        ...this._streamHeader(),
       },
     });
 

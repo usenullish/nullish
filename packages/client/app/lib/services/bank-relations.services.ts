@@ -1,5 +1,6 @@
 import type { Cookie } from "~/lib/schemas/cookie";
 import type { ApiListArgs } from "~/lib/api/_api";
+import type { ApiStreamArgs } from "~/lib/api/_api.browser";
 import { type Result, tryCatch } from "@usenullish/nullish-common";
 import { ApiBankRelationsSsr } from "~/lib/api/bank-relations.ssr.api";
 import type { Api } from "@usenullish/nullish-schema/server";
@@ -108,13 +109,16 @@ export class BankRelationsService extends Service {
   importStatements = async ({
     bankRelationId,
     file,
+    streamId,
   }: {
     file: Api["BankRelations"]["Client"]["ImportStatementsBody"]["file"];
-  } & ApiBankRelationsWritableArgs): Promise<
-    Result<Api["BankRelations"]["Client"]["ImportStatementsResponse"]>
-  > => {
+  } & ApiBankRelationsWritableArgs &
+    ApiStreamArgs): Promise<Result<Api["BankRelations"]["Client"]["ImportStatementsResponse"]>> => {
     return await tryCatch(async () => {
-      return await ApiBankRelations.create().importStatements({ bankRelationId, body: { file } });
+      return await ApiBankRelations.create({ streamId }).importStatements({
+        bankRelationId,
+        body: { file },
+      });
     });
   };
 

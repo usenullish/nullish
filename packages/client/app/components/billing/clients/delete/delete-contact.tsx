@@ -21,7 +21,9 @@ export const DeleteContact = ({
 
   return (
     <DeleteRecord
-      delete={() => ContactsService.create().delete({ id: contact.id })}
+      delete={(context) =>
+        ContactsService.create().delete({ id: contact.id, streamId: context?.streamId })
+      }
       texts={{
         title: replacePlaceholders(i18n.contacts.text.delete_title, {
           "{name}": [contact.firstName, contact.lastName].filter(nonNullish).join(" "),

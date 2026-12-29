@@ -8,12 +8,19 @@ type ImportStatementsResponse = Api["BankRelations"]["Client"]["ImportStatements
 export const buildUseImportStatementsAction = ({
   bankRelationId,
 }: ApiBankRelationsWritableArgs): FormAction<ImportStatementsResponse> => {
-  const useImportStatementsAction: FormAction<ImportStatementsResponse> = async ({ formData }) => {
+  const useImportStatementsAction: FormAction<ImportStatementsResponse> = async ({
+    formData,
+    context,
+  }) => {
     const { file } = ApiSchema.BankRelationsStatementsImport.ImportStatementsRequestSchema.parse({
       file: formData.get("file"),
     });
 
-    const result = await BankRelationsService.create().importStatements({ bankRelationId, file });
+    const result = await BankRelationsService.create().importStatements({
+      bankRelationId,
+      file,
+      streamId: context?.streamId,
+    });
 
     if (result.status === "error") {
       return { name: "error" as const, err: result.err };

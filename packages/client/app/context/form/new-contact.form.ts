@@ -1,11 +1,12 @@
 import { type Result, withoutSpaces } from "@usenullish/nullish-common";
 import type { FormAction } from "~/context/form/form";
+import type { ApiStreamArgs } from "~/lib/api/_api.browser";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import { readTextFormField } from "~/context/form/_contact-details.form";
 import { ContactsService } from "~/lib/services/clients+contacts.services";
 import type { ApiWithClientIdArgs } from "~/lib/api/_clients";
 
-interface SubmitContactArgs {
+interface SubmitContactArgs extends ApiStreamArgs {
   formData: FormData;
   clientId: ApiWithClientIdArgs["clientId"];
 }
@@ -13,8 +14,8 @@ interface SubmitContactArgs {
 export const buildUseNewContactAction = ({
   clientId,
 }: Pick<SubmitContactArgs, "clientId">): FormAction => {
-  const useNewContactAction: FormAction = async ({ formData }) => {
-    const result = await submitContact({ formData, clientId });
+  const useNewContactAction: FormAction = async ({ formData, context }) => {
+    const result = await submitContact({ formData, clientId, streamId: context?.streamId });
 
     if (result.status === "error") {
       return { name: "error" as const, err: result.err };
@@ -33,6 +34,7 @@ const FormCreateContactSchema = ApiSchema.Contacts.CreateContactRequestSchema.ex
 const submitContact = async ({
   formData,
   clientId,
+  streamId,
 }: SubmitContactArgs): Promise<Result<Api["Contacts"]["Client"]["CreateContactResponse"]>> => {
   const contact = FormCreateContactSchema.parse({
     lastName: formData.get("lastName"),
@@ -41,5 +43,5 @@ const submitContact = async ({
     phone: readTextFormField({ formData, key: "phone" }),
   });
 
-  return await ContactsService.create().submit({ clientId, contact });
+  return await ContactsService.create().submit({ clientId, contact, streamId });
 };

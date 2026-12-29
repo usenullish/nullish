@@ -17,6 +17,7 @@ import { CreateJournalService } from "../../../../src/ledger/services/journal/jo
 import { UpdateJournalService } from "../../../../src/ledger/services/journal/journal.update";
 import { envDbUrl } from "@usenullish/nullish-env";
 import {
+  changesDuring,
   createOrganization,
   createVatSettings,
   resetDb,
@@ -979,6 +980,57 @@ describe("journal VAT postings", () => {
       });
 
       expect(result.status).toBe("error");
+    });
+  });
+
+  describe.each([crypto.randomUUID(), undefined])("with the stream id %p", (streamId) => {
+    test("notifies the changes when creating an entry", async () => {
+      const { organizationId, ...accounts } = await createCase();
+
+      const result = await changesDuring({
+        client,
+        fn: () =>
+          CreateJournalService.create({
+            db,
+            userId: TEST_USER_ID,
+            streamId,
+            organizationId,
+          }).create({ values: purchase({ ...accounts, amount: 10000n, vatRateId: null }) }),
+      });
+
+      expect(result).toEqual({
+        status: "success",
+        changes: [{ table: "journal_entries", streamId: streamId ?? null }],
+      });
+    });
+
+    test("notifies the changes when updating an entry", async () => {
+      const { organizationId, ...accounts } = await createCase();
+      const { entry, postings } = await insertOrThrow({
+        organizationId,
+        values: purchase({ ...accounts, amount: 10000n, vatRateId: null }),
+      });
+
+      const result = await changesDuring({
+        client,
+        fn: () =>
+          UpdateJournalService.create({
+            db,
+            userId: TEST_USER_ID,
+            streamId,
+            journalId: entry.id,
+          }).update({
+            values: {
+              entry: { validOn: entry.validOn, reference: "UPDATED", version: entry.version },
+              postings: postings.map(toUpdatePosting),
+            },
+          }),
+      });
+
+      expect(result).toEqual({
+        status: "success",
+        changes: [{ table: "journal_entries", streamId: streamId ?? null }],
+      });
     });
   });
 });

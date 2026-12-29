@@ -46,7 +46,7 @@ export class ReconcileAccountService extends MovementService {
     vatRateId,
   }: ReconcileWithAccountArgs): Promise<Result<Movement>> {
     return tryCatch(async () => {
-      return await this._withAuth(async (tx) => {
+      return await this._withAuthAndStream(async (tx) => {
         const movement = await this._loadMovement({ tx });
 
         this._assertMovementUnreconciled({ movement });

@@ -11,13 +11,17 @@ const FormInvoiceEditSchema = ApiSchema.Invoices.UpdateInvoiceRequestSchema.exte
 });
 
 export const buildUseInvoiceEditAction = ({ invoiceId }: ApiWithInvoiceIdArgs): FormAction => {
-  const useInvoiceEditAction: FormAction = async ({ formData }) => {
+  const useInvoiceEditAction: FormAction = async ({ formData, context }) => {
     const values = FormInvoiceEditSchema.parse({
       ...readInvoiceFormFields({ formData }),
       version: formData.get("version"),
     });
 
-    const result = await InvoicesService.create().update({ invoiceId, values });
+    const result = await InvoicesService.create().update({
+      invoiceId,
+      values,
+      streamId: context?.streamId,
+    });
 
     if (result.status === "error") {
       return { name: "error" as const, err: result.err };

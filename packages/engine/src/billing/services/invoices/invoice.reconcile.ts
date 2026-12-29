@@ -38,7 +38,7 @@ export class ReconcileInvoiceService extends InvoiceWithPaymentService {
     movementId: SelectMovement["id"];
   }): Promise<Result<SelectMovement>> {
     return tryCatch(async () => {
-      return await this._withAuth(async (tx) => {
+      return await this._withAuthAndStream(async (tx) => {
         // 1. Load the movement
         const movement = await getMovement({
           tx,

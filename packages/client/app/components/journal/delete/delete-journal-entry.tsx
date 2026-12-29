@@ -21,7 +21,9 @@ export const DeleteJournalEntry = ({
 
   return (
     <DeleteRecord
-      delete={() => JournalService.create().delete({ journalEntryId: entry.id })}
+      delete={(context) =>
+        JournalService.create().delete({ journalEntryId: entry.id, streamId: context?.streamId })
+      }
       texts={{
         title: replacePlaceholders(i18n.journal.text.delete_title, {
           "{name}": entry.reference ?? formatDate(entry.validOn),

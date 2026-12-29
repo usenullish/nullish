@@ -69,6 +69,7 @@ export class InvoicesPayHandlers extends Resource {
       const result = await PayInvoiceService.create({
         db: connection,
         userId: caller.userId,
+        streamId: caller.streamId,
         invoiceId: parentId,
       }).pay(values);
 

@@ -1,4 +1,4 @@
-import { Api as AppApi } from "~/lib/api/_api";
+import { ApiBrowser, type ApiStreamArgs } from "~/lib/api/_api.browser";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import { assertNotEmptyString } from "@usenullish/nullish-common";
 import { API_URL } from "~/env";
@@ -6,13 +6,13 @@ import { encodeJsonBody } from "~/lib/utils/json";
 import type { ApiWithInvoiceIdArgs } from "~/lib/api/_invoices";
 import type { ApiOrganizationsWritableArgs } from "~/lib/api/_organizations";
 
-export class ApiInvoices extends AppApi {
-  static create(): ApiInvoices {
+export class ApiInvoices extends ApiBrowser {
+  static create({ streamId }: ApiStreamArgs = {}): ApiInvoices {
     const apiUrl = API_URL;
 
     assertNotEmptyString(apiUrl, "API_URL");
 
-    return new this({ apiUrl });
+    return new this({ apiUrl, streamId });
   }
 
   submit = async ({
@@ -28,6 +28,7 @@ export class ApiInvoices extends AppApi {
       credentials: "include",
       headers: {
         "Content-Type": "application/json",
+        ...this._streamHeader(),
       },
       body: encodeJsonBody({
         schema: ApiSchema.Invoices.CreateInvoiceRequestSchema,
@@ -58,6 +59,7 @@ export class ApiInvoices extends AppApi {
       credentials: "include",
       headers: {
         "Content-Type": "application/json",
+        ...this._streamHeader(),
       },
       body: encodeJsonBody({
         schema: ApiSchema.Invoices.UpdateInvoiceRequestSchema,
@@ -85,6 +87,7 @@ export class ApiInvoices extends AppApi {
       credentials: "include",
       headers: {
         "Content-Type": "application/json",
+        ...this._streamHeader(),
       },
     });
 
@@ -111,6 +114,7 @@ export class ApiInvoices extends AppApi {
       credentials: "include",
       headers: {
         "Content-Type": "application/json",
+        ...this._streamHeader(),
       },
       body: encodeJsonBody({
         schema: ApiSchema.InvoicesPay.PayInvoiceRequestSchema,
@@ -141,6 +145,7 @@ export class ApiInvoices extends AppApi {
       credentials: "include",
       headers: {
         "Content-Type": "application/json",
+        ...this._streamHeader(),
       },
       body: encodeJsonBody({
         schema: ApiSchema.InvoicesCopy.CopyInvoiceRequestSchema,
@@ -171,6 +176,7 @@ export class ApiInvoices extends AppApi {
       credentials: "include",
       headers: {
         "Content-Type": "application/json",
+        ...this._streamHeader(),
       },
       body: encodeJsonBody({
         schema: ApiSchema.InvoicesVoid.VoidInvoiceRequestSchema,
@@ -201,6 +207,7 @@ export class ApiInvoices extends AppApi {
       credentials: "include",
       headers: {
         "Content-Type": "application/json",
+        ...this._streamHeader(),
       },
       body: encodeJsonBody({
         schema: ApiSchema.InvoicesUncollectible.UncollectibleInvoiceRequestSchema,
@@ -276,6 +283,7 @@ export class ApiInvoices extends AppApi {
     const response = await fetch(`${this.apiUrl}/billing/invoices/${invoiceId}`, {
       method: "DELETE",
       credentials: "include",
+      headers: this._streamHeader(),
     });
 
     if (!response.ok) {

@@ -1,4 +1,4 @@
-import { Api as AppApi } from "~/lib/api/_api";
+import { ApiBrowser, type ApiStreamArgs } from "~/lib/api/_api.browser";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
 import { assertNotEmptyString } from "@usenullish/nullish-common";
 import { API_URL } from "~/env";
@@ -6,13 +6,13 @@ import { encodeJsonBody } from "~/lib/utils/json";
 import type { ApiOrganizationsWritableArgs } from "~/lib/api/_organizations";
 import type { ApiJournalGetByIdArgs } from "~/lib/api/_journal";
 
-export class ApiJournal extends AppApi {
-  static create(): ApiJournal {
+export class ApiJournal extends ApiBrowser {
+  static create({ streamId }: ApiStreamArgs = {}): ApiJournal {
     const apiUrl = API_URL;
 
     assertNotEmptyString(apiUrl, "API_URL");
 
-    return new this({ apiUrl });
+    return new this({ apiUrl, streamId });
   }
 
   submit = async ({
@@ -28,6 +28,7 @@ export class ApiJournal extends AppApi {
       credentials: "include",
       headers: {
         "Content-Type": "application/json",
+        ...this._streamHeader(),
       },
       body: encodeJsonBody({
         schema: ApiSchema.Journal.CreateJournalEntryRequestSchema,
@@ -58,6 +59,7 @@ export class ApiJournal extends AppApi {
       credentials: "include",
       headers: {
         "Content-Type": "application/json",
+        ...this._streamHeader(),
       },
       body: encodeJsonBody({
         schema: ApiSchema.Journal.UpdateJournalEntryRequestSchema,
@@ -82,6 +84,7 @@ export class ApiJournal extends AppApi {
     const response = await fetch(`${this.apiUrl}/accounting/journal/${journalEntryId}`, {
       method: "DELETE",
       credentials: "include",
+      headers: this._streamHeader(),
     });
 
     if (!response.ok) {

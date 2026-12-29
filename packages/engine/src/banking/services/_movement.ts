@@ -1,4 +1,4 @@
-import type { DbUserContextArgs, Tx } from "@usenullish/nullish-db";
+import type { DbUserStreamContextArgs, Tx } from "@usenullish/nullish-db";
 import { BankMovementStatus } from "@usenullish/nullish-schema/db";
 import type { Records } from "@usenullish/nullish-schema/records";
 import { EngineError } from "../../errors";
@@ -7,7 +7,7 @@ import { getMovement, updateMovement } from "../_helpers/movements";
 
 type Movement = Records["Banking"]["Movements"]["Select"];
 
-export type MovementServiceArgs = DbUserContextArgs & { movementId: Movement["id"] };
+export type MovementServiceArgs = DbUserStreamContextArgs & { movementId: Movement["id"] };
 
 class MovementAlreadyReconciledError extends EngineError {}
 

@@ -19,7 +19,9 @@ export const DeleteLine = ({
 
   return (
     <DeleteRecord
-      delete={() => LinesService.create().delete({ lineId: line.id })}
+      delete={(context) =>
+        LinesService.create().delete({ lineId: line.id, streamId: context?.streamId })
+      }
       texts={{
         title: replacePlaceholders(i18n.lines.text.delete_title, { "{name}": line.description }),
         description: i18n.lines.text.delete_description,
