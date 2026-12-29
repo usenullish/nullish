@@ -8,7 +8,7 @@ Live updates: tells the open pages that something changed in the database, whoev
 
 ## Architecture
 
-Each instance of the server has one listener and one streamer per kind of events, created once on start and shared by all the users. Only the streams multiply, one per open page:
+Each instance of the server has one listener per Postgres channel and one streamer per kind of events, created once on start and shared by all the users. Only the streams multiply, one per open page:
 
 ```
 Postgres channel ──> 1 listener ──> 1 streamer ──> stream (page A, organization 1)
@@ -16,7 +16,7 @@ Postgres channel ──> 1 listener ──> 1 streamer ──> stream (page A, o
                                                └─> stream (page C, organization 2)
 ```
 
-- **One subscription to Postgres**, whatever the number of users, organizations and pages. Opening a page never adds another one.
+- **One subscription per Postgres channel**, whatever the number of users, organizations and pages. Opening a page never adds another one.
 - **One emitter in the streamer.** The channel a page joins, e.g. the id of an organization, is only a key of this emitter: nothing is created for an organization, and a change only reaches the streams which joined its key.
 - **A stream is light**: a listener on the emitter, removed when the page disconnects.
 - **Several instances of the server** need nothing more: Postgres notifies each of them, and each one broadcasts to its own streams.
@@ -29,13 +29,15 @@ Each kind of events extends three base classes:
 - `Listener` (`src/listeners/_listener.ts`): listens to one Postgres channel and validates the payloads. An invalid one is logged and skipped. A subclass implements `notify`.
 - `Streamer` (`src/listeners/_streamer.ts`): broadcasts the events to the streams of a channel.
 
+`Subscribers` (`src/listeners/_subscribers.ts`) keeps who opened each stream, so that a listener can disconnect a user from a channel.
+
 The Postgres channels, the payloads, the event types and the interfaces the API uses live in `nullish-schema/events`.
 
 ## Rules
 
 - **No data.** An event only tells what changed, never the data itself. The page loads it again through the API, where row-level security applies.
 - **Access.** Row-level security protects the rows of a table, and a notification is not one: whoever listens to the channel receives them all. The server listens once for all the users, so `_assertJoin` checks, when a page joins, that the user can read what the channel stands for, e.g. the organization. The policies in the database decide.
-- **Checked once, on purpose.** The access is checked when a page joins, not for each event: that would cost a query per open page for each change. At worst, a member removed from an organization while their page is open still receives events, until the stream ends. They hold no data, and the page cannot load the data again: row-level security refuses it.
+- **Checked once, on purpose.** The access is checked when a page joins, not for each event: that would cost a query per open page for each change. Instead, the database notifies the deleted memberships (`membership_deletions`): `MembershipListener` broadcasts `memberships.deleted` to the organization, without telling who was removed, then disconnects the streams of the removed member.
 - **No filter.** Every stream of a channel gets every event, the one which made the change included. The client decides what to do with it.
 
 ## Stream id

@@ -30,7 +30,7 @@ describe("OrganizationListener", () => {
   let consoleError: Mock<typeof console.error>;
 
   const stream = (organizationId: string) =>
-    streamer.stream({ channel: organizationId, signal: controller.signal });
+    streamer.stream({ channel: organizationId, signals: [controller.signal] });
 
   const notify = async (payload: string) =>
     await db.connection.$client.notify(NotificationChannel.ORGANIZATION_CHANGES, payload);
@@ -148,7 +148,7 @@ describe("OrganizationListener", () => {
     await closedListener.close();
 
     const missed = closedStreamer
-      .stream({ channel: ORGANIZATION_ID, signal: controller.signal })
+      .stream({ channel: ORGANIZATION_ID, signals: [controller.signal] })
       .next();
     const changed = stream(ORGANIZATION_ID).next();
 

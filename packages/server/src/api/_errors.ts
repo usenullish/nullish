@@ -5,6 +5,7 @@ import { EngineError } from "@usenullish/nullish-engine";
 import { LlmUsageLimitError } from "@usenullish/nullish-metering";
 import { type Common, ErrorCode } from "@usenullish/nullish-schema/server";
 import * as z from "zod";
+import { EventsError } from "@usenullish/nullish-events";
 
 const SERIALIZATION_FAILURE = "40001";
 
@@ -22,14 +23,18 @@ export const errorResponse = <Status extends ContentfulStatusCode>({
 }: Common["Error"] & { context: Pick<Context, "json">; status: Status }) =>
   context.json({ error, code }, status);
 
-// Only business errors raised by the engine and validation issues are exposed to the caller, so it
-// can correct its next call. Unexpected errors (e.g. database errors) are only logged.
+// Only business errors raised by the engine or the events and validation issues are exposed to the
+// caller, so it can correct its next call. Unexpected errors (e.g. database errors) are only logged.
 export const toApiError = ({ err, fallback }: { err: unknown; fallback: string }): ApiError => {
   if (err instanceof z.ZodError) {
     return { status: 400, code: ErrorCode.VALIDATION, error: z.prettifyError(err) };
   }
 
   if (err instanceof EngineError && err.message !== "") {
+    return { status: 422, code: ErrorCode.REJECTED, error: err.message };
+  }
+
+  if (err instanceof EventsError && err.message !== "") {
     return { status: 422, code: ErrorCode.REJECTED, error: err.message };
   }
 

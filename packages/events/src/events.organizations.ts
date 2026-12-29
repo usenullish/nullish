@@ -1,20 +1,18 @@
 import { isNullish, type Result } from "@usenullish/nullish-common";
-import { EngineError } from "@usenullish/nullish-engine";
 import { DbOrganizations } from "@usenullish/nullish-engine/core";
 import type {
   JoinOrganizationArgs,
   StreamOrganizationEvents,
 } from "@usenullish/nullish-schema/events";
 import type { Api } from "@usenullish/nullish-schema/server";
-import { Events, type EventsArgs } from "./events";
+import { Events, type EventsArgs, EventsError } from "./events";
 import type { ListenerArgs } from "./listeners/_listener";
+import { Subscribers } from "./listeners/_subscribers";
 import { OrganizationStreamer } from "./listeners/organizations/streamer";
 import { OrganizationListener } from "./listeners/organizations/listener";
+import { MembershipListener } from "./listeners/memberships/listener";
 
 type OrganizationChangedEvent = Api["OrganizationsEvents"]["Server"]["OrganizationChangedEvent"];
-
-// TODO: move and rename EngineError
-class OrganizationNotFoundError extends EngineError {}
 
 export class OrganizationsEvents
   extends Events<OrganizationChangedEvent>
@@ -29,11 +27,16 @@ export class OrganizationsEvents
 
   static async start(args: ListenerArgs): Promise<OrganizationsEvents> {
     const streamer = OrganizationStreamer.create();
-    const listener = OrganizationListener.create({ ...args, streamer });
+    const subscribers = Subscribers.create();
 
-    await listener.listen();
+    const listeners = [
+      OrganizationListener.create({ ...args, streamer }),
+      MembershipListener.create({ ...args, streamer, subscribers }),
+    ];
 
-    return new this({ ...args, streamer, listener });
+    await Promise.all(listeners.map((listener) => listener.listen()));
+
+    return new this({ ...args, streamer, subscribers, listeners });
   }
 
   protected override async _assertJoin({
@@ -53,7 +56,7 @@ export class OrganizationsEvents
     if (isNullish(organization.result)) {
       return {
         status: "error",
-        err: new OrganizationNotFoundError(`Organization ${organizationId} not found`),
+        err: new EventsError(`Organization ${organizationId} not found`),
       };
     }
 
