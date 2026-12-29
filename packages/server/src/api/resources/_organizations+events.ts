@@ -149,10 +149,8 @@ export class OrganizationsEventsHandlers extends Resource {
 
         await streamConnected();
 
-        // TODO: maybe we can have another event to close listener when memberships are removed
         // The membership is not checked again, it would cost a query per open stream for each change.
-        // A user removed from the organization meanwhile can still get the event until the stream closes,
-        // but it contains no data and fetching the data again fails.
+        // Instead, the stream ends when the user is removed from the organization.
         const streamMessages = async (
           $event: Api["OrganizationsEvents"]["Server"]["OrganizationChangedEvent"],
         ) => {
