@@ -4,6 +4,8 @@ import type * as z from "zod";
 import type { Listener } from "./listeners/_listener";
 import type { Streamer } from "./listeners/_streamer";
 
+export class EventsError extends Error {}
+
 export interface EventsArgs<StreamEvent> {
   streamer: Streamer<StreamEvent>;
   listener: Listener<z.ZodType>;

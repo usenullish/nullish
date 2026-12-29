@@ -6,15 +6,12 @@ import type {
   StreamOrganizationEvents,
 } from "@usenullish/nullish-schema/events";
 import type { Api } from "@usenullish/nullish-schema/server";
-import { Events, type EventsArgs } from "./events";
+import { Events, type EventsArgs, EventsError } from "./events";
 import type { ListenerArgs } from "./listeners/_listener";
 import { OrganizationStreamer } from "./listeners/organizations/streamer";
 import { OrganizationListener } from "./listeners/organizations/listener";
 
 type OrganizationChangedEvent = Api["OrganizationsEvents"]["Server"]["OrganizationChangedEvent"];
-
-// TODO: move and rename EngineError
-class OrganizationNotFoundError extends EngineError {}
 
 export class OrganizationsEvents
   extends Events<OrganizationChangedEvent>
@@ -53,7 +50,7 @@ export class OrganizationsEvents
     if (isNullish(organization.result)) {
       return {
         status: "error",
-        err: new OrganizationNotFoundError(`Organization ${organizationId} not found`),
+        err: new EventsError(`Organization ${organizationId} not found`),
       };
     }
 
