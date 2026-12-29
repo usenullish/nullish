@@ -157,6 +157,54 @@ describe("OrganizationsEvents", () => {
     });
   });
 
+  describe("removed member", () => {
+    const DELETED = {
+      done: false,
+      value: { type: "memberships.deleted", streamId: null },
+    } as const;
+
+    const removeMember = async (args: { organizationId: string; userId: string }) =>
+      await db.connection.$client.notify(
+        NotificationChannel.MEMBERSHIP_DELETIONS,
+        JSON.stringify({ streamId: null, ...args }),
+      );
+
+    test("sends a last event to each of their streams and ends them", async () => {
+      const first = await join({ organizationId });
+      const second = await join({ organizationId });
+      const last = [first.next(), second.next()];
+
+      await removeMember({ organizationId, userId: TEST_USER_ID });
+
+      expect(await Promise.all(last)).toEqual([DELETED, DELETED]);
+      expect(await first.next()).toEqual(DONE);
+      expect(await second.next()).toEqual(DONE);
+    });
+
+    test("keeps the streams of the other members", async () => {
+      const streamId = crypto.randomUUID();
+      const stayed = await join({ organizationId });
+      const deleted = stayed.next();
+
+      await removeMember({ organizationId, userId: TEST_OTHER_USER_ID });
+      expect(await deleted).toEqual(DELETED);
+
+      const changed = stayed.next();
+      await notify({ organizationId, streamId });
+      expect(await changed).toEqual({ done: false, value: { type: "clients.changed", streamId } });
+    });
+
+    test("keeps their streams of another organization", async () => {
+      const streamId = crypto.randomUUID();
+      const changed = (await join({ organizationId: siblingOrganizationId })).next();
+
+      await removeMember({ organizationId, userId: TEST_USER_ID });
+      await notify({ organizationId: siblingOrganizationId, streamId });
+
+      expect(await changed).toEqual({ done: false, value: { type: "clients.changed", streamId } });
+    });
+  });
+
   describe("close", () => {
     test("ends the open streams", async () => {
       const closing = await OrganizationsEvents.start({ db });
