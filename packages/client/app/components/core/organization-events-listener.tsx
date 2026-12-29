@@ -19,6 +19,11 @@ export const OrganizationEventsListener = ({ children }: { children: ReactNode }
   };
 
   useOrganizationEvent({ key: "clients.changed", callback: onOrganizationChange });
+  useOrganizationEvent({ key: "contacts.changed", callback: onOrganizationChange });
+  useOrganizationEvent({ key: "invoices.changed", callback: onOrganizationChange });
+  useOrganizationEvent({ key: "invoice_lines.changed", callback: onOrganizationChange });
+  useOrganizationEvent({ key: "movements.changed", callback: onOrganizationChange });
+  useOrganizationEvent({ key: "journal_entries.changed", callback: onOrganizationChange });
   useOrganizationEvent({ key: "memberships.deleted", callback: onOrganizationChange });
 
   return <>{children}</>;
