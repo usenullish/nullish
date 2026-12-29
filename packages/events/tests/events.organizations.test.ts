@@ -1,6 +1,5 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from "bun:test";
 import { type DbInstance, openDb } from "@usenullish/nullish-db";
-import { EngineError } from "@usenullish/nullish-engine";
 import { NotificationChannel } from "@usenullish/nullish-schema/db";
 import {
   createClient,
@@ -11,6 +10,7 @@ import {
   TEST_OTHER_USER_ID,
   TEST_USER_ID,
 } from "../../engine/tests/_test-utils";
+import { EventsError } from "../src/events";
 import { OrganizationsEvents } from "../src/events.organizations";
 
 const DONE = { done: true, value: undefined } as const;
@@ -140,7 +140,7 @@ describe("OrganizationsEvents", () => {
         return;
       }
 
-      expect(result.err).toBeInstanceOf(EngineError);
+      expect(result.err).toBeInstanceOf(EventsError);
       expect(result.err).toHaveProperty("message", `Organization ${otherOrganizationId} not found`);
     });
 
@@ -152,7 +152,7 @@ describe("OrganizationsEvents", () => {
         return;
       }
 
-      expect(result.err).toBeInstanceOf(EngineError);
+      expect(result.err).toBeInstanceOf(EventsError);
       expect(result.err).toHaveProperty("message", `Organization ${TEST_MISSING_ID} not found`);
     });
   });
