@@ -7,6 +7,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/ui/components/table";
+import { ListEmpty } from "~/components/core/list-empty";
 import { SortableHeader } from "~/components/core/sortable-header";
 import { MigrationStatusBadge } from "~/components/settings/migrations/list/migration-status-badge";
 import { MigrationActions } from "~/components/settings/migrations/list/migration-actions";
@@ -40,7 +41,7 @@ export const MigrationsTable = ({
         {migrations.length === 0 ? (
           <TableRow>
             <TableCell colSpan={4} className="text-muted-foreground">
-              {i18n.migrations.text.empty}
+              <ListEmpty label={i18n.migrations.text.empty} />
             </TableCell>
           </TableRow>
         ) : (

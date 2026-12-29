@@ -8,6 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/ui/components/table";
+import { ListEmpty } from "~/components/core/list-empty";
 import { Badge } from "~/ui/components/badge";
 import { SortableHeader } from "~/components/core/sortable-header";
 import { BankRelationActions } from "~/components/banking/list/bank-relation-actions";
@@ -44,7 +45,7 @@ export const BankRelationsTable = ({
         {bankRelationSummaries.length === 0 ? (
           <TableRow>
             <TableCell colSpan={6} className="text-muted-foreground">
-              {i18n.bank_relations.text.empty}
+              <ListEmpty label={i18n.bank_relations.text.empty} />
             </TableCell>
           </TableRow>
         ) : (

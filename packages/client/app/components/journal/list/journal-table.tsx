@@ -9,6 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/ui/components/table";
+import { ListEmpty } from "~/components/core/list-empty";
 import { PostingAmount } from "~/components/journal/posting-amount";
 import { SortableHeader } from "~/components/core/sortable-header";
 import { JournalEntryActions } from "~/components/journal/list/journal-entry-actions";
@@ -60,7 +61,7 @@ export const JournalTable = ({ journalSummaries }: { journalSummaries: JournalSu
         {journalSummaries.length === 0 ? (
           <TableRow>
             <TableCell colSpan={8} className="text-muted-foreground">
-              {i18n.journal.text.empty}
+              <ListEmpty label={i18n.journal.text.empty} />
             </TableCell>
           </TableRow>
         ) : (

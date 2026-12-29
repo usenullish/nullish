@@ -7,6 +7,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/ui/components/table";
+import { ListEmpty } from "~/components/core/list-empty";
 import { SortableHeader } from "~/components/core/sortable-header";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useScrollTopOnSearch } from "~/kit/router/scroll-top.hooks";
@@ -73,7 +74,7 @@ export const EmployeesTable = ({
         {employeeSummaries.length === 0 ? (
           <TableRow>
             <TableCell colSpan={canWrite ? 8 : 7} className="text-muted-foreground">
-              {i18n.employees.text.empty}
+              <ListEmpty label={i18n.employees.text.empty} />
             </TableCell>
           </TableRow>
         ) : (

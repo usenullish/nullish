@@ -8,6 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/ui/components/table";
+import { ListEmpty } from "~/components/core/list-empty";
 import { Badge } from "~/ui/components/badge";
 import { Amount } from "~/components/core/amount";
 import { SortableHeader } from "~/components/core/sortable-header";
@@ -76,7 +77,7 @@ export const PayslipsTable = ({
         {payslipSummaries.length === 0 ? (
           <TableRow>
             <TableCell colSpan={selectable ? 8 : 7} className="text-muted-foreground">
-              {i18n.payslips.text.empty}
+              <ListEmpty label={i18n.payslips.text.empty} />
             </TableCell>
           </TableRow>
         ) : (

@@ -8,6 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/ui/components/table";
+import { ListEmpty } from "~/components/core/list-empty";
 import { useFormatLanguage } from "~/kit/format/language.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import type { Api } from "@usenullish/nullish-schema/server";
@@ -34,7 +35,7 @@ export const TemplateContentsTable = ({
         {contents.length === 0 ? (
           <TableRow>
             <TableCell colSpan={2} className="text-muted-foreground">
-              {i18n.template_contents.text.empty}
+              <ListEmpty label={i18n.template_contents.text.empty} />
             </TableCell>
           </TableRow>
         ) : (

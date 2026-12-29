@@ -8,6 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/ui/components/table";
+import { ListEmpty } from "~/components/core/list-empty";
 import { DropdownMenuItem } from "~/ui/components/dropdown-menu";
 import { SortableHeader } from "~/components/core/sortable-header";
 import { RecordActions } from "~/components/core/record-actions";
@@ -45,7 +46,7 @@ export const VatRatesTable = ({ rates }: { rates: Api["VatRates"]["Client"]["Vat
         {rates.length === 0 ? (
           <TableRow>
             <TableCell colSpan={7} className="text-muted-foreground">
-              {i18n.vat.text.rates_empty}
+              <ListEmpty label={i18n.vat.text.rates_empty} />
             </TableCell>
           </TableRow>
         ) : (

@@ -8,6 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/ui/components/table";
+import { ListEmpty } from "~/components/core/list-empty";
 import { Amount } from "~/components/core/amount";
 import { SortableHeader } from "~/components/core/sortable-header";
 import { InvoiceActions } from "~/components/billing/invoices/list/invoice-actions";
@@ -50,7 +51,7 @@ export const InvoicesTable = ({
         {invoices.length === 0 ? (
           <TableRow>
             <TableCell colSpan={8} className="text-muted-foreground">
-              {i18n.invoices.text.empty}
+              <ListEmpty label={i18n.invoices.text.empty} />
             </TableCell>
           </TableRow>
         ) : (

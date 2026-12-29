@@ -8,6 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/ui/components/table";
+import { ListEmpty } from "~/components/core/list-empty";
 import { Badge } from "~/ui/components/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/ui/components/tooltip";
 import { SortableHeader } from "~/components/core/sortable-header";
@@ -60,6 +61,14 @@ export const WageTypeSummariesTable = ({ summaries }: { summaries: WageTypeSumma
       </TableHeader>
 
       <TableBody>
+        {summaries.length === 0 && (
+          <TableRow>
+            <TableCell colSpan={8} className="text-muted-foreground">
+              <ListEmpty label={i18n.wage_types.text.empty} />
+            </TableCell>
+          </TableRow>
+        )}
+
         {summaries.map((summary) => {
           const { wageType, contributions, systemPurpose } = summary;
 

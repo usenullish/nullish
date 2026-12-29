@@ -8,6 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/ui/components/table";
+import { ListEmpty } from "~/components/core/list-empty";
 import { DropdownMenuItem } from "~/ui/components/dropdown-menu";
 import { RecordActions } from "~/components/core/record-actions";
 import { useOrganization } from "~/context/contexts/organization.context";
@@ -44,7 +45,7 @@ export const VatMethodsTable = ({
         {vatMethodSummaries.length === 0 ? (
           <TableRow>
             <TableCell colSpan={4} className="text-muted-foreground">
-              {i18n.vat.text.methods_empty}
+              <ListEmpty label={i18n.vat.text.methods_empty} />
             </TableCell>
           </TableRow>
         ) : (

@@ -9,6 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/ui/components/table";
+import { ListEmpty } from "~/components/core/list-empty";
 import { Badge } from "~/ui/components/badge";
 import { SortableHeader } from "~/components/core/sortable-header";
 import { Amount } from "~/components/core/amount";
@@ -67,6 +68,14 @@ export const ContributionRateSummariesTable = ({
       </TableHeader>
 
       <TableBody>
+        {summaries.length === 0 && (
+          <TableRow>
+            <TableCell colSpan={8} className="text-muted-foreground">
+              <ListEmpty label={i18n.contributions.text.empty} />
+            </TableCell>
+          </TableRow>
+        )}
+
         {summaries.map((summary) => {
           const { rate } = summary;
           const minSalary = minSalaryOf(summary);

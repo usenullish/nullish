@@ -7,6 +7,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/ui/components/table";
+import { ListEmpty } from "~/components/core/list-empty";
 import { SortableHeader } from "~/components/core/sortable-header";
 import { InvitationActions } from "~/components/settings/team/invitations/list/invitation-actions";
 import { useFormatDate } from "~/kit/format/date.hooks";
@@ -35,16 +36,24 @@ export const InvitationsTable = ({
       </TableHeader>
 
       <TableBody>
-        {invitations.map((invitation) => (
-          <TableRow key={invitation.id}>
-            <TableCell>{invitation.email}</TableCell>
-            <TableCell>{i18n.team.role[invitation.role]}</TableCell>
-            <TableCell>{formatDate(invitation.expiresAt)}</TableCell>
-            <TableCell className="w-px">
-              <InvitationActions invitation={invitation} />
+        {invitations.length === 0 ? (
+          <TableRow>
+            <TableCell colSpan={4} className="text-muted-foreground">
+              <ListEmpty label={i18n.invitations.text.empty} />
             </TableCell>
           </TableRow>
-        ))}
+        ) : (
+          invitations.map((invitation) => (
+            <TableRow key={invitation.id}>
+              <TableCell>{invitation.email}</TableCell>
+              <TableCell>{i18n.team.role[invitation.role]}</TableCell>
+              <TableCell>{formatDate(invitation.expiresAt)}</TableCell>
+              <TableCell className="w-px">
+                <InvitationActions invitation={invitation} />
+              </TableCell>
+            </TableRow>
+          ))
+        )}
       </TableBody>
     </Table>
   );

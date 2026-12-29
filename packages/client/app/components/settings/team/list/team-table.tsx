@@ -36,24 +36,32 @@ export const TeamTable = ({
       </TableHeader>
 
       <TableBody>
-        {members.map((member) => (
-          <TableRow key={member.id} {...testId(testIds.members.member)}>
-            <TableCell className="whitespace-normal">
-              <div className="flex items-center gap-2">
-                <Avatar className="size-6">
-                  <AvatarImage src={member.image ?? undefined} alt={member.name} />
-                  <AvatarFallback>{member.name.charAt(0).toUpperCase()}</AvatarFallback>
-                </Avatar>
-                {member.name}
-              </div>
-            </TableCell>
-            <TableCell>{member.email}</TableCell>
-            <TableCell>{i18n.team.role[member.role]}</TableCell>
-            <TableCell className="w-px">
-              <TeamMemberActions member={member} />
+        {members.length === 0 ? (
+          <TableRow>
+            <TableCell colSpan={4} className="text-muted-foreground">
+              {i18n.core.text.no_results}
             </TableCell>
           </TableRow>
-        ))}
+        ) : (
+          members.map((member) => (
+            <TableRow key={member.id} {...testId(testIds.members.member)}>
+              <TableCell className="whitespace-normal">
+                <div className="flex items-center gap-2">
+                  <Avatar className="size-6">
+                    <AvatarImage src={member.image ?? undefined} alt={member.name} />
+                    <AvatarFallback>{member.name.charAt(0).toUpperCase()}</AvatarFallback>
+                  </Avatar>
+                  {member.name}
+                </div>
+              </TableCell>
+              <TableCell>{member.email}</TableCell>
+              <TableCell>{i18n.team.role[member.role]}</TableCell>
+              <TableCell className="w-px">
+                <TeamMemberActions member={member} />
+              </TableCell>
+            </TableRow>
+          ))
+        )}
       </TableBody>
     </Table>
   );

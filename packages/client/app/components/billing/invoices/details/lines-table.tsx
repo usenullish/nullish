@@ -10,6 +10,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/ui/components/table";
+import { ListEmpty } from "~/components/core/list-empty";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { testId } from "~/kit/tests/test.utils";
 import { testIds } from "~/kit/tests/test-ids.constants";
@@ -40,7 +41,7 @@ export const LinesTable = ({
         {lines.length === 0 ? (
           <TableRow>
             <TableCell colSpan={6} className="text-muted-foreground">
-              {i18n.lines.text.empty}
+              <ListEmpty label={i18n.lines.text.empty} />
             </TableCell>
           </TableRow>
         ) : (

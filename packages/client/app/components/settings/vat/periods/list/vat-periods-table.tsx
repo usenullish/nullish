@@ -9,6 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/ui/components/table";
+import { ListEmpty } from "~/components/core/list-empty";
 import { SortableHeader } from "~/components/core/sortable-header";
 import { VatPeriodActions } from "~/components/settings/vat/periods/list/vat-period-actions";
 import { useFormatDate } from "~/kit/format/date.hooks";
@@ -40,7 +41,7 @@ export const VatPeriodsTable = ({
         {periods.length === 0 ? (
           <TableRow>
             <TableCell colSpan={4} className="text-muted-foreground">
-              {i18n.vat.text.periods_empty}
+              <ListEmpty label={i18n.vat.text.periods_empty} />
             </TableCell>
           </TableRow>
         ) : (

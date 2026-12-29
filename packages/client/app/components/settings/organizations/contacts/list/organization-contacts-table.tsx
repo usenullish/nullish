@@ -7,6 +7,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/ui/components/table";
+import { ListEmpty } from "~/components/core/list-empty";
 import { SortableHeader } from "~/components/core/sortable-header";
 import { OrganizationContactActions } from "~/components/settings/organizations/contacts/list/organization-contact-actions";
 import { useI18n } from "~/kit/i18n/i18n.context";
@@ -39,7 +40,7 @@ export const OrganizationContactsTable = ({
         {contacts.length === 0 ? (
           <TableRow>
             <TableCell colSpan={7} className="text-muted-foreground">
-              {i18n.contacts.text.empty}
+              <ListEmpty label={i18n.contacts.text.empty} />
             </TableCell>
           </TableRow>
         ) : (

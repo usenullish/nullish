@@ -7,6 +7,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/ui/components/table";
+import { ListEmpty } from "~/components/core/list-empty";
 import { Amount } from "~/components/core/amount";
 import { SortableHeader } from "~/components/core/sortable-header";
 import { MovementStatusBadge } from "~/components/banking/movements/movement-status-badge";
@@ -40,7 +41,7 @@ export const MovementsTable = ({
         {bankMovements.length === 0 ? (
           <TableRow>
             <TableCell colSpan={7} className="text-muted-foreground">
-              {i18n.bank_movements.text.empty}
+              <ListEmpty label={i18n.bank_movements.text.empty} />
             </TableCell>
           </TableRow>
         ) : (

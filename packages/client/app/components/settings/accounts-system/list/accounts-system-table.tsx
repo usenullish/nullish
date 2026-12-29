@@ -10,6 +10,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/ui/components/table";
+import { ListEmpty } from "~/components/core/list-empty";
 import { SortableHeader } from "~/components/core/sortable-header";
 import { useOrganization } from "~/context/contexts/organization.context";
 import { AccountingPath } from "~/navigation";
@@ -46,7 +47,7 @@ export const AccountsSystemTable = ({
         {accounts.length === 0 ? (
           <TableRow>
             <TableCell colSpan={3} className="text-muted-foreground">
-              {i18n.system_accounts.text.empty}
+              <ListEmpty label={i18n.system_accounts.text.empty} />
             </TableCell>
           </TableRow>
         ) : (

@@ -764,6 +764,7 @@ const I18nContributionsSchema = z.strictObject({
     applies_from: z.string(),
   }),
   text: z.strictObject({
+    empty: z.string(),
     statutory: z.string(),
     edit: z.string(),
     delete_title: z.string(),
@@ -1074,6 +1075,7 @@ const I18nInvitationsSchema = z.strictObject({
   state: z.strictObject({ creating: z.string(), accepting: z.string(), declining: z.string() }),
   label: z.strictObject({ expires_on: z.string() }),
   text: z.strictObject({
+    empty: z.string(),
     create_title: z.string(),
     created_title: z.string(),
     created_description: z.string(),
@@ -1311,6 +1313,7 @@ const I18nWage_typesSchema = z.strictObject({
     no_certificate_box: z.string(),
   }),
   text: z.strictObject({
+    empty: z.string(),
     system: z.string(),
     edit: z.string(),
     delete_title: z.string(),
@@ -1361,6 +1364,7 @@ const I18nWage_typesSchema = z.strictObject({
 const I18nWorking_schedulesSchema = z.strictObject({
   label: z.strictObject({ weekly_hours: z.string() }),
   text: z.strictObject({
+    empty: z.string(),
     weekly_hours: z.string(),
     edit: z.string(),
     delete_title: z.string(),
