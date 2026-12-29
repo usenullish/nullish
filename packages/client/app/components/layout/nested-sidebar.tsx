@@ -21,7 +21,11 @@ import {
   SidebarRail,
   useSidebar,
 } from "~/ui/components/sidebar";
-import type { NavigationGroup, NavigationItem } from "~/navigation";
+import {
+  ASSISTANT_NAVIGATION_GROUP,
+  type NavigationGroup,
+  type NavigationItem,
+} from "~/navigation";
 import { OrganizationAvatarSwitcher, OrganizationNameLink } from "./organization-switcher";
 import { UserAvatarMenu, UserFooter } from "./user-menu";
 import { useI18n } from "~/kit/i18n/i18n.context";
@@ -44,7 +48,10 @@ export const NestedSidebar = ({
   const { state } = useSidebar();
 
   const mainGroups = navigation.filter(({ collapsible }) => collapsible !== true);
-  const panelGroups = activeGroup?.collapsible === true ? [activeGroup] : mainGroups;
+  const panelGroups =
+    activeGroup?.collapsible === true
+      ? [activeGroup]
+      : mainGroups.filter((group) => group !== ASSISTANT_NAVIGATION_GROUP);
 
   return (
     <Sidebar collapsible="icon">
@@ -189,7 +196,7 @@ const GroupDropdown = ({
 };
 
 const GroupPanel = ({
-  group: { label, labelHidden, items },
+  group: { label, items },
   activePath,
   toPath,
 }: {
@@ -201,7 +208,7 @@ const GroupPanel = ({
 
   return (
     <SidebarGroup>
-      {labelHidden !== true && <SidebarGroupLabel>{i18n.navigation[label]}</SidebarGroupLabel>}
+      <SidebarGroupLabel>{i18n.navigation[label]}</SidebarGroupLabel>
 
       <SidebarMenu>
         {items.map(({ title, path, icon: Icon }) => (
