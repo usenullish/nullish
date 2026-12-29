@@ -18,10 +18,7 @@ const OrganizationClientsPage = ({ loaderData }: Route.ComponentProps) => {
 
       <ClientsTable clients={clients} />
 
-      <Pagination
-        count={clients.length}
-        total={loaderData?.pagination?.total}
-      />
+      <Pagination count={clients.length} total={loaderData?.pagination?.total} />
     </ListPage>
   );
 };
