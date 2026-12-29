@@ -34,6 +34,12 @@ import { testIds } from "~/kit/tests/test-ids.constants";
 
 type ToPath = (path: NavigationItem["path"]) => string;
 
+const ACTIVE_ICON_CLASS =
+  "data-active:bg-primary/20! data-active:hover:bg-primary/25! dark:data-active:bg-primary/35! dark:data-active:hover:bg-primary/45!" as const;
+
+const ACTIVE_LINK_CLASS =
+  "data-active:bg-transparent data-active:text-primary! dark:data-active:text-primary-soft!" as const;
+
 export const NestedSidebar = ({
   navigation,
   activeGroup,
@@ -61,7 +67,7 @@ export const NestedSidebar = ({
             <OrganizationAvatarSwitcher />
           </SidebarHeader>
 
-          <SidebarContent>
+          <SidebarContent className="group-data-[collapsible=icon]:overflow-auto">
             <SidebarGroup>
               <GroupIcons groups={mainGroups} activeGroup={activeGroup} toPath={toPath} />
             </SidebarGroup>
@@ -150,6 +156,7 @@ const GroupLink = ({
     <SidebarMenuButton
       tooltip={{ children: i18n.navigation[label], hidden: false }}
       isActive={isActive}
+      className={ACTIVE_ICON_CLASS}
       render={<Link to={toPath(items[0]?.path ?? "")} />}
       {...testId(`${testIds.navigation.organization}-${label}`)}
     >
@@ -173,7 +180,13 @@ const GroupDropdown = ({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={<SidebarMenuButton tooltip={i18n.navigation[label]} isActive={isActive} />}
+        render={
+          <SidebarMenuButton
+            tooltip={i18n.navigation[label]}
+            isActive={isActive}
+            className={ACTIVE_ICON_CLASS}
+          />
+        }
       >
         {Icon !== undefined && <Icon />}
         <span className="sr-only">{i18n.navigation[label]}</span>
@@ -213,7 +226,11 @@ const GroupPanel = ({
       <SidebarMenu>
         {items.map(({ title, path, icon: Icon }) => (
           <SidebarMenuItem key={path}>
-            <SidebarMenuButton isActive={activePath === path} render={<Link to={toPath(path)} />}>
+            <SidebarMenuButton
+              isActive={activePath === path}
+              className={ACTIVE_LINK_CLASS}
+              render={<Link to={toPath(path)} />}
+            >
               {Icon !== undefined && <Icon />}
               <span>{i18n.navigation[title]}</span>
             </SidebarMenuButton>
