@@ -119,6 +119,31 @@ describe("seed_default_accounts_for_organization", () => {
     expect(annualResult.accountId).toBe(account.id);
   });
 
+  test.each(Object.values(LegalForm))(
+    "seeds the securities accounts under their group for a %s",
+    async (legalForm) => {
+      const organizationId = await createOrganization(db, { legalForm });
+
+      const parents = [
+        ["106", "10"],
+        ["1060", "106"],
+        ["1069", "106"],
+        ["140", "14"],
+        ["1400", "140"],
+        ["1409", "140"],
+        ["1440", "140"],
+      ] as const;
+
+      for (const [code, parentCode] of parents) {
+        const account = await accountByCode(db, organizationId, code);
+        const parent = await accountByCode(db, organizationId, parentCode);
+
+        expect(account.type).toBe(AccountType.ASSET);
+        expect(account.parentId).toBe(parent.id);
+      }
+    },
+  );
+
   test("creates every system account for a sole proprietorship", async () => {
     const organizationId = await createOrganization(db, {
       legalForm: LegalForm.SOLE_PROPRIETORSHIP,
