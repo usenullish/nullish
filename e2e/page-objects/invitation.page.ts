@@ -7,7 +7,7 @@ import { consumeLink } from "../_mailpit";
 import { TIMEOUT_AVERAGE } from "../_e2e.constants";
 
 export class InvitationPage extends OnboardingPage {
-  get #organizationPath(): string {
+  protected get organizationPath(): string {
     const [, organizationId] = /\/orgs\/([^/]+)/.exec(new URL(this.page.url()).pathname) ?? [];
 
     assertNonNullish(organizationId);
@@ -18,7 +18,7 @@ export class InvitationPage extends OnboardingPage {
   async invite({ email }: { email: string }): Promise<void> {
     await expect(this.page).toHaveURL(/\/orgs\/[^/]+\/setup\/vat$/);
 
-    await this.page.goto(`${this.#organizationPath}/team/invitations/new`);
+    await this.page.goto(`${this.organizationPath}/team/invitations/new`);
 
     await this.page.getByTestId(testIds.invitations.email).fill(email);
 

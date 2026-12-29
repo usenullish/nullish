@@ -3,3 +3,5 @@ const TIMEOUT_BASE = 1500;
 export const TIMEOUT_SHORT = { timeout: TIMEOUT_BASE };
 export const TIMEOUT_AVERAGE = { timeout: 2 * TIMEOUT_BASE };
 export const TIMEOUT_LONG = { timeout: 4 * TIMEOUT_BASE };
+
+export const EVENTS_URL = /\/organizations\/[0-9a-f-]{36}\/events$/;

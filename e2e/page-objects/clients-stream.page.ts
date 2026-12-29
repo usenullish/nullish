@@ -2,10 +2,8 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import { assertNonNullish } from "../../packages/common/src/asserts/nullish";
 import type { Option } from "../../packages/common/src/option";
 import { testIds } from "../../packages/client/app/kit/tests/test-ids.constants";
-import { TIMEOUT_AVERAGE, TIMEOUT_LONG } from "../_e2e.constants";
+import { EVENTS_URL, TIMEOUT_AVERAGE, TIMEOUT_LONG } from "../_e2e.constants";
 import { OnboardingStepsPage } from "./onboarding-steps.page";
-
-const EVENTS_URL = /\/organizations\/[0-9a-f-]{36}\/events$/;
 
 export class ClientsStreamPage extends OnboardingStepsPage {
   #otherTab: Option<Page>;

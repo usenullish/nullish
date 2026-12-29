@@ -11,6 +11,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "~/ui/components/avatar";
 import { SortableHeader } from "~/components/core/sortable-header";
 import { TeamMemberActions } from "~/components/settings/team/list/team-member-actions";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const TeamTable = ({
   members,
@@ -32,7 +34,7 @@ export const TeamTable = ({
 
       <TableBody>
         {members.map((member) => (
-          <TableRow key={member.id}>
+          <TableRow key={member.id} {...testId(testIds.members.member)}>
             <TableCell className="whitespace-normal">
               <div className="flex items-center gap-2">
                 <Avatar className="size-6">
