@@ -75,6 +75,25 @@ describe("organization contribution rate summaries", () => {
     expect(organization.rate.createdAt).toBeInstanceOf(Date);
   });
 
+  test("returns the total of the rates with count=exact", async () => {
+    await seed(context.organizationId);
+
+    const response = await context.request({
+      path: path({
+        organizationId: context.organizationId,
+        query: "limit=1&offset=0&sort=contribution&direction=asc&count=exact",
+      }),
+      user: context.owner,
+    });
+
+    expect(response.status).toBe(200);
+
+    const { data, pagination } = schema.parse(await response.json());
+
+    expect(data).toHaveLength(1);
+    expect(pagination).toEqual({ total: 5 });
+  });
+
   test("lists the admin cost rates of the organization, decoded", async () => {
     await context.db.insert(adminCostRates).values({
       organizationId: context.organizationId,

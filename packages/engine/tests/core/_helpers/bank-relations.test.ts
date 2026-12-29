@@ -1,7 +1,11 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
-import { getBankRelation, listBankRelations } from "../../../src/core/_helpers/bank-relations";
+import {
+  countBankRelations,
+  getBankRelation,
+  listBankRelations,
+} from "../../../src/core/_helpers/bank-relations";
 import { envDbUrl } from "@usenullish/nullish-env";
 import {
   createBankRelation,
@@ -81,6 +85,12 @@ describe("listBankRelations", () => {
     );
 
     expect(bankRelations).toHaveLength(1);
+  });
+
+  test("counts the bank relations of the organization only", async () => {
+    const total = await db.transaction((tx) => countBankRelations({ tx, organizationId }));
+
+    expect(total).toBe(2);
   });
 });
 

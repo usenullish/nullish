@@ -89,6 +89,39 @@ describe("DbCollectionBankRelationSummaries", () => {
 
     expect(result).toEqual({ status: "success", result: { data: [] } });
   });
+
+  describe("count", () => {
+    const listWithCount = (pagination: { limit: number; offset: number }) =>
+      DbCollectionBankRelationSummaries.create({
+        db,
+        userId: TEST_USER_ID,
+        foreignKeyId: organizationId,
+      }).list({
+        pagination,
+        sort: { field: "createdAt", direction: "asc" },
+        count: { mode: "exact" },
+      });
+
+    test("returns the total of the bank relations beyond the page", async () => {
+      const result = await listWithCount({ limit: 1, offset: 0 });
+
+      if (result.status === "error") {
+        throw result.err;
+      }
+
+      expect(result.result.data).toHaveLength(1);
+      expect(result.result.pagination).toEqual({ total: 2 });
+    });
+
+    test("returns the total of a page without bank relations", async () => {
+      const result = await listWithCount({ limit: 100, offset: 100 });
+
+      expect(result).toEqual({
+        status: "success",
+        result: { data: [], pagination: { total: 2 } },
+      });
+    });
+  });
 });
 
 describe("DbCollectionBankRelationSummaries balance", () => {

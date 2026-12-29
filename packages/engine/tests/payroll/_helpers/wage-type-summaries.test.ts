@@ -11,7 +11,10 @@ import {
   WageTypeKind,
 } from "@usenullish/nullish-schema/db";
 import { assertNonNullish, type Nullable } from "@usenullish/nullish-common";
-import { listWageTypeSummaries } from "../../../src/payroll/_helpers/wage-type-summaries";
+import {
+  countWageTypeSummaries,
+  listWageTypeSummaries,
+} from "../../../src/payroll/_helpers/wage-type-summaries";
 import { envDbUrl } from "@usenullish/nullish-env";
 import {
   createOrganization,
@@ -212,6 +215,28 @@ describe("payroll/_helpers/wage-type-summaries", () => {
       const result = await list({ limit: 10, offset: 1000 });
 
       expect(result).toEqual([]);
+    });
+  });
+
+  describe("countWageTypeSummaries", () => {
+    test("counts each wage type of the organization once", async () => {
+      const total = await db.transaction((tx) =>
+        countWageTypeSummaries({ tx, organizationId, filters: undefined }),
+      );
+
+      expect(total).toBe((await list()).length);
+    });
+
+    test("counts the wage types matching the filters", async () => {
+      const total = await db.transaction((tx) =>
+        countWageTypeSummaries({
+          tx,
+          organizationId,
+          filters: { kind: WageTypeKind.EARNING, search: "9001" },
+        }),
+      );
+
+      expect(total).toBe(1);
     });
   });
 });

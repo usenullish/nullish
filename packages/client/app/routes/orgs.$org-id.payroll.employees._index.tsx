@@ -21,7 +21,11 @@ const PayrollEmployeesPage = ({ loaderData }: Route.ComponentProps) => {
 
   return (
     <WorkingScheduleGuard workingSchedules={loaderData.workingSchedules}>
-      <EmployeesList employeeSummaries={employeeSummaries} contacts={contacts} />
+      <EmployeesList
+        employeeSummaries={employeeSummaries}
+        total={loaderData.employeeSummaries?.pagination?.total}
+        contacts={contacts}
+      />
     </WorkingScheduleGuard>
   );
 };

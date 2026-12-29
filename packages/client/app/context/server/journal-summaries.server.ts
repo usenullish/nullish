@@ -36,7 +36,8 @@ export class JournalSummariesServer extends ServerLoader {
       errorFallbackMsg: "Unexpected error while loading the journal",
       defaultSort: { field: "validOn", direction: "desc" },
       filtersSchema: ApiSchema.JournalSummaries.GetJournalSummariesFiltersQuerySchema,
-      loaderWithOrgIdFn: this.#service.list,
+      loaderWithOrgIdFn: ({ query, ...rest }) =>
+        this.#service.list({ ...rest, query: { ...query, count: { mode: "exact" } } }),
     });
   }
 }

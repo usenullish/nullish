@@ -22,9 +22,11 @@ type EmployeeSummary = Api["EmployeeSummaries"]["Client"]["EmployeeSummary"];
 
 export const EmployeesList = ({
   employeeSummaries,
+  total,
   contacts,
 }: {
   employeeSummaries: EmployeeSummary[];
+  total?: number;
   contacts: Api["OrganizationContacts"]["Client"]["OrganizationContact"][];
 }) => {
   const { i18n } = useI18n();
@@ -118,7 +120,7 @@ export const EmployeesList = ({
         onToggleAll={toggleAll}
       />
 
-      <Pagination count={employeeSummaries.length} />
+      <Pagination count={employeeSummaries.length} total={total} />
 
       <IssueSalaryCertificates
         organizationId={organization.id}

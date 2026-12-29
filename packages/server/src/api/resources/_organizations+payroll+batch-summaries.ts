@@ -48,7 +48,7 @@ export class OrganizationBatchSummariesHandlers extends Resource {
   }
 
   readonly #list = _defineListHandler<ListRoute, SelectBatchSummaries, FilterBatchSummaries>({
-    query: async ({ db, userId, context, pagination, sort, filters }) => {
+    query: async ({ db, userId, context, pagination, sort, filters, count }) => {
       const parentId = context.req.param("parentId");
 
       if (isInvalidUuid(parentId)) {
@@ -59,7 +59,7 @@ export class OrganizationBatchSummariesHandlers extends Resource {
         db,
         userId,
         foreignKeyId: parentId,
-      }).list({ pagination, sort, filters });
+      }).list({ pagination, sort, filters, count });
     },
     resourceKey: "batch-summaries",
     filtersSchema: ApiSchema.BatchSummaries.GetBatchSummariesFiltersQuerySchema,

@@ -46,9 +46,11 @@ describe("organization VAT method summaries", () => {
   const list = async ({
     cookie: sessionCookie,
     direction = "desc",
+    query = "",
   }: {
     cookie?: string;
     direction?: "asc" | "desc";
+    query?: string;
   }): Promise<Response> => {
     const app = new OpenAPIHono<ApiEnv>();
 
@@ -59,7 +61,7 @@ describe("organization VAT method summaries", () => {
     VatMethodSummariesHandlers.create({ app }).register();
 
     return await app.request(
-      `/organizations/${organizationId}/accounting/vat/method-summaries?limit=100&offset=0&sort=startOn&direction=${direction}`,
+      `/organizations/${organizationId}/accounting/vat/method-summaries?limit=100&offset=0&sort=startOn&direction=${direction}${query}`,
       { headers: { ...(nonNullish(sessionCookie) && { Cookie: sessionCookie }) } },
     );
   };
@@ -143,6 +145,18 @@ describe("organization VAT method summaries", () => {
 
     expect(response.status).toBe(200);
     expect(await startYears(response)).toEqual([2023, 2024, 2025]);
+  });
+
+  test("returns the total of the VAT methods with count=exact", async () => {
+    const response = await list({ cookie, query: "&count=exact" });
+
+    expect(response.status).toBe(200);
+
+    const { pagination } = ApiSchema.VatMethodSummaries.GetVatMethodSummariesResponseSchema.parse(
+      await response.json(),
+    );
+
+    expect(pagination).toEqual({ total: 3 });
   });
 
   test("lists no VAT method to a user outside the organization", async () => {

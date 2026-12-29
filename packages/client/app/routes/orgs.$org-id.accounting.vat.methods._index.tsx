@@ -20,7 +20,10 @@ const OrganizationVatMethodsPage = ({ loaderData }: Route.ComponentProps) => {
 
       <VatMethodsTable vatMethodSummaries={vatMethodSummaries} />
 
-      <Pagination count={vatMethodSummaries.length} />
+      <Pagination
+        count={vatMethodSummaries.length}
+        total={loaderData.vatMethodSummaries?.pagination?.total}
+      />
     </ListPage>
   );
 };

@@ -1,4 +1,4 @@
-import type { SelectManyFilterArgs, Tx } from "@usenullish/nullish-db";
+import { countMany, type SelectManyFilterArgs, type Tx } from "@usenullish/nullish-db";
 import { castText, DbSchema } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import { type Composites, ContributionRateType } from "@usenullish/nullish-schema/composites";
@@ -34,6 +34,72 @@ const filtersWhere = ({
       : or(isNull(endOnColumn), gte(endOnColumn, filters.endsFrom)),
   );
 
+interface ContributionRatesArgs {
+  organizationId: Records["Core"]["Organizations"]["Select"]["id"];
+  filters: Option<FilterContributionRateSummaries>;
+}
+
+const organizationRates =
+  DbSchema.Payroll.OrganizationContributionRates.OrganizationContributionRatesSchema;
+const statutoryRates = DbSchema.Payroll.StatutoryContributionRates.StatutoryContributionRatesSchema;
+const adminCostRates = DbSchema.Payroll.StatutoryAdminCostRates.StatutoryAdminCostRatesSchema;
+
+const organizationRatesWhere = ({
+  organizationId,
+  filters,
+}: ContributionRatesArgs): SQL | undefined =>
+  and(
+    eq(organizationRates.organizationId, organizationId),
+    filtersWhere({
+      contributionColumn: organizationRates.contribution,
+      endOnColumn: organizationRates.endOn,
+      filters,
+    }),
+  );
+
+const statutoryRatesWhere = ({
+  filters,
+}: Pick<ContributionRatesArgs, "filters">): SQL | undefined =>
+  filtersWhere({
+    contributionColumn: statutoryRates.contribution,
+    endOnColumn: statutoryRates.endOn,
+    filters,
+  });
+
+const adminCostRatesWhere = ({ organizationId, filters }: ContributionRatesArgs): SQL | undefined =>
+  and(
+    eq(adminCostRates.organizationId, organizationId),
+    filtersWhere({
+      contributionColumn: adminCostRates.contribution,
+      endOnColumn: adminCostRates.endOn,
+      filters,
+    }),
+  );
+
+export const countContributionRateSummaries = async ({
+  tx,
+  organizationId,
+  filters,
+}: { tx: Tx } & ContributionRatesArgs): Promise<number> => {
+  const organizationTotal = await countMany({
+    tx,
+    table: organizationRates,
+    where: organizationRatesWhere({ organizationId, filters }),
+  });
+  const statutoryTotal = await countMany({
+    tx,
+    table: statutoryRates,
+    where: statutoryRatesWhere({ filters }),
+  });
+  const adminCostTotal = await countMany({
+    tx,
+    table: adminCostRates,
+    where: adminCostRatesWhere({ organizationId, filters }),
+  });
+
+  return organizationTotal + statutoryTotal + adminCostTotal;
+};
+
 export const listContributionRateSummaries = async ({
   tx,
   organizationId,
@@ -42,15 +108,8 @@ export const listContributionRateSummaries = async ({
   pagination: { limit, offset },
 }: {
   tx: Tx;
-  organizationId: Records["Core"]["Organizations"]["Select"]["id"];
-  filters: Option<FilterContributionRateSummaries>;
-} & Required<SelectManyFilterArgs>): Promise<ContributionRateSummary[]> => {
-  const organizationRates =
-    DbSchema.Payroll.OrganizationContributionRates.OrganizationContributionRatesSchema;
-  const statutoryRates =
-    DbSchema.Payroll.StatutoryContributionRates.StatutoryContributionRatesSchema;
-  const adminCostRates = DbSchema.Payroll.StatutoryAdminCostRates.StatutoryAdminCostRatesSchema;
-
+} & ContributionRatesArgs &
+  Required<SelectManyFilterArgs>): Promise<ContributionRateSummary[]> => {
   const organizationSelect = tx
     .select({
       type: sql<ContributionRateType>`${ContributionRateType.ORGANIZATION}::text`.as("type"),
@@ -85,16 +144,7 @@ export const listContributionRateSummaries = async ({
       >`${organizationRates.version}`.mapWith(organizationRates.version),
     })
     .from(organizationRates)
-    .where(
-      and(
-        eq(organizationRates.organizationId, organizationId),
-        filtersWhere({
-          contributionColumn: organizationRates.contribution,
-          endOnColumn: organizationRates.endOn,
-          filters,
-        }),
-      ),
-    );
+    .where(organizationRatesWhere({ organizationId, filters }));
 
   const statutorySelect = tx
     .select({
@@ -124,13 +174,7 @@ export const listContributionRateSummaries = async ({
       version: sql<Nullable<OrganizationContributionRate["version"]>>`NULL`.as("version"),
     })
     .from(statutoryRates)
-    .where(
-      filtersWhere({
-        contributionColumn: statutoryRates.contribution,
-        endOnColumn: statutoryRates.endOn,
-        filters,
-      }),
-    );
+    .where(statutoryRatesWhere({ filters }));
 
   const adminCostSelect = tx
     .select({
@@ -170,16 +214,7 @@ export const listContributionRateSummaries = async ({
       ),
     })
     .from(adminCostRates)
-    .where(
-      and(
-        eq(adminCostRates.organizationId, organizationId),
-        filtersWhere({
-          contributionColumn: adminCostRates.contribution,
-          endOnColumn: adminCostRates.endOn,
-          filters,
-        }),
-      ),
-    );
+    .where(adminCostRatesWhere({ organizationId, filters }));
 
   const rows = await organizationSelect
     .unionAll(statutorySelect)
