@@ -8,6 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/ui/components/table";
+import { ListEmpty } from "~/components/core/list-empty";
 import { DropdownMenuItem } from "~/ui/components/dropdown-menu";
 import { SortableHeader } from "~/components/core/sortable-header";
 import { RecordActions } from "~/components/core/record-actions";
@@ -16,6 +17,7 @@ import { AccountingPath } from "~/navigation";
 import { useFormatDate } from "~/kit/format/date.hooks";
 import { useFormatNumber } from "~/kit/format/number.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { useScrollTopOnSearch } from "~/kit/router/scroll-top.hooks";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
 
 export const VatRatesTable = ({ rates }: { rates: Api["VatRates"]["Client"]["VatRate"][] }) => {
@@ -24,8 +26,10 @@ export const VatRatesTable = ({ rates }: { rates: Api["VatRates"]["Client"]["Vat
   const formatDate = useFormatDate();
   const formatNumber = useFormatNumber();
 
+  const containerRef = useScrollTopOnSearch();
+
   return (
-    <Table>
+    <Table containerRef={containerRef}>
       <TableHeader>
         <TableRow>
           <SortableHeader field="code" label={i18n.core.label.code} />
@@ -42,7 +46,7 @@ export const VatRatesTable = ({ rates }: { rates: Api["VatRates"]["Client"]["Vat
         {rates.length === 0 ? (
           <TableRow>
             <TableCell colSpan={7} className="text-muted-foreground">
-              {i18n.vat.text.rates_empty}
+              <ListEmpty label={i18n.vat.text.rates_empty} />
             </TableCell>
           </TableRow>
         ) : (

@@ -9,10 +9,12 @@ import {
   TableHeader,
   TableRow,
 } from "~/ui/components/table";
+import { ListEmpty } from "~/components/core/list-empty";
 import { SortableHeader } from "~/components/core/sortable-header";
 import { VatPeriodActions } from "~/components/settings/vat/periods/list/vat-period-actions";
 import { useFormatDate } from "~/kit/format/date.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { useScrollTopOnSearch } from "~/kit/router/scroll-top.hooks";
 
 export const VatPeriodsTable = ({
   periods,
@@ -22,8 +24,10 @@ export const VatPeriodsTable = ({
   const { i18n } = useI18n();
   const formatDate = useFormatDate();
 
+  const containerRef = useScrollTopOnSearch();
+
   return (
-    <Table>
+    <Table containerRef={containerRef}>
       <TableHeader>
         <TableRow>
           <SortableHeader field="startOn" label={i18n.core.label.from} />
@@ -37,7 +41,7 @@ export const VatPeriodsTable = ({
         {periods.length === 0 ? (
           <TableRow>
             <TableCell colSpan={4} className="text-muted-foreground">
-              {i18n.vat.text.periods_empty}
+              <ListEmpty label={i18n.vat.text.periods_empty} />
             </TableCell>
           </TableRow>
         ) : (

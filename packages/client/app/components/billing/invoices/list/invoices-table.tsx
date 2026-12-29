@@ -8,6 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/ui/components/table";
+import { ListEmpty } from "~/components/core/list-empty";
 import { Amount } from "~/components/core/amount";
 import { SortableHeader } from "~/components/core/sortable-header";
 import { InvoiceActions } from "~/components/billing/invoices/list/invoice-actions";
@@ -16,6 +17,7 @@ import { useOptionalClients } from "~/context/contexts/clients.context";
 import { useOptionalAccountingSettings } from "~/context/contexts/accounting-settings.context";
 import { useFormatDate } from "~/kit/format/date.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { useScrollTopOnSearch } from "~/kit/router/scroll-top.hooks";
 
 export const InvoicesTable = ({
   invoices,
@@ -26,11 +28,12 @@ export const InvoicesTable = ({
   const formatDate = useFormatDate();
   const clients = useOptionalClients();
   const accountingSettings = useOptionalAccountingSettings();
+  const containerRef = useScrollTopOnSearch();
 
   const clientNames = new Map((clients ?? []).map(({ id, name }) => [id, name]));
 
   return (
-    <Table>
+    <Table containerRef={containerRef}>
       <TableHeader>
         <TableRow>
           <SortableHeader field="issueOn" label={i18n.invoices.label.issue_date} />
@@ -48,7 +51,7 @@ export const InvoicesTable = ({
         {invoices.length === 0 ? (
           <TableRow>
             <TableCell colSpan={8} className="text-muted-foreground">
-              {i18n.invoices.text.empty}
+              <ListEmpty label={i18n.invoices.text.empty} />
             </TableCell>
           </TableRow>
         ) : (

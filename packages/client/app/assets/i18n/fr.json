@@ -3,6 +3,7 @@
     "text": {
       "no_currency": "Aucune devise trouvée.",
       "no_language": "Aucune langue trouvée.",
+      "no_results": "Aucun résultat.",
       "created": "{name} ajouté"
     },
     "action": {
@@ -844,6 +845,7 @@
       "applies_from": "S'applique dès"
     },
     "text": {
+      "empty": "Aucun taux de cotisation pour l'instant.",
       "statutory": "Fixé par la loi",
       "edit": "Modifier le taux de cotisation",
       "delete_title": "Supprimer {name} ?",
@@ -1222,6 +1224,7 @@
       "expires_on": "Expire le"
     },
     "text": {
+      "empty": "Aucune invitation pour l'instant.",
       "create_title": "Inviter un membre",
       "created_title": "Lien d'invitation",
       "created_description": "Copie ce lien maintenant et partage-le avec {email}, il ne sera plus affiché. Il ne peut être accepté qu'en se connectant avec cet e-mail, jusqu'au {date}.",
@@ -1467,6 +1470,7 @@
       "no_certificate_box": "Aucune"
     },
     "text": {
+      "empty": "Aucun genre de salaire pour l'instant.",
       "system": "Salaires",
       "edit": "Modifier le genre de salaire",
       "delete_title": "Supprimer {name} ?",
@@ -1525,6 +1529,7 @@
       "weekly_hours": "Heures par semaine"
     },
     "text": {
+      "empty": "Aucun horaire de travail pour l'instant.",
       "weekly_hours": "{hours} h",
       "edit": "Modifier l'horaire de travail",
       "delete_title": "Supprimer {name} ?",

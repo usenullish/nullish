@@ -7,9 +7,11 @@ import {
   TableHeader,
   TableRow,
 } from "~/ui/components/table";
+import { ListEmpty } from "~/components/core/list-empty";
 import { SortableHeader } from "~/components/core/sortable-header";
 import { OrganizationContactActions } from "~/components/settings/organizations/contacts/list/organization-contact-actions";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { useScrollTopOnSearch } from "~/kit/router/scroll-top.hooks";
 
 export const OrganizationContactsTable = ({
   contacts,
@@ -18,8 +20,10 @@ export const OrganizationContactsTable = ({
 }) => {
   const { i18n } = useI18n();
 
+  const containerRef = useScrollTopOnSearch();
+
   return (
-    <Table>
+    <Table containerRef={containerRef}>
       <TableHeader>
         <TableRow>
           <SortableHeader field="type" label={i18n.contacts.label.area} />
@@ -36,7 +40,7 @@ export const OrganizationContactsTable = ({
         {contacts.length === 0 ? (
           <TableRow>
             <TableCell colSpan={7} className="text-muted-foreground">
-              {i18n.contacts.text.empty}
+              <ListEmpty label={i18n.contacts.text.empty} />
             </TableCell>
           </TableRow>
         ) : (

@@ -14,6 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/ui/components/table";
+import { ListEmpty } from "~/components/core/list-empty";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { usePayslipLineContributionLabel } from "~/components/payroll/payslips/_payslip-line-contribution-label.hooks";
 import { useFormatNumber } from "~/kit/format/number.hooks";
@@ -85,7 +86,7 @@ export const PayslipLinesTable = ({
           {lineContributionSummaries.length === 0 ? (
             <TableRow>
               <TableCell colSpan={8} className="text-muted-foreground">
-                {i18n.lines.text.empty}
+                <ListEmpty label={i18n.lines.text.empty} />
               </TableCell>
             </TableRow>
           ) : (

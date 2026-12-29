@@ -1,5 +1,6 @@
 import type { Route } from "./+types/orgs.$org-id.team.members._index";
 import { OrganizationMembersServer } from "~/context/server/organization-members.server";
+import { ListPage } from "~/components/core/list-page";
 import { Pagination } from "~/components/core/pagination";
 import { TeamTable } from "~/components/settings/team/list/team-table";
 
@@ -11,11 +12,11 @@ const TeamMembersPage = ({ loaderData }: Route.ComponentProps) => {
   const members = loaderData?.data ?? [];
 
   return (
-    <div className="flex flex-col gap-4">
+    <ListPage>
       <TeamTable members={members} />
 
       <Pagination count={members.length} />
-    </div>
+    </ListPage>
   );
 };
 

@@ -3,6 +3,7 @@
     "text": {
       "no_currency": "Keine Währung gefunden.",
       "no_language": "Keine Sprache gefunden.",
+      "no_results": "Keine Ergebnisse.",
       "created": "{name} hinzugefügt"
     },
     "action": {
@@ -844,6 +845,7 @@
       "applies_from": "Gilt ab"
     },
     "text": {
+      "empty": "Noch kein Beitragssatz.",
       "statutory": "Gesetzlich festgelegt",
       "edit": "Beitragssatz bearbeiten",
       "delete_title": "{name} löschen?",
@@ -1222,6 +1224,7 @@
       "expires_on": "Läuft ab am"
     },
     "text": {
+      "empty": "Noch keine Einladung.",
       "create_title": "Mitglied einladen",
       "created_title": "Einladungslink",
       "created_description": "Kopiere diesen Link jetzt und teile ihn mit {email}, er wird nicht mehr angezeigt. Er kann nur bis zum {date} angenommen werden, indem man sich mit dieser E-Mail anmeldet.",
@@ -1467,6 +1470,7 @@
       "no_certificate_box": "Keine"
     },
     "text": {
+      "empty": "Noch keine Lohnart.",
       "system": "Lohnbuchhaltung",
       "edit": "Lohnart bearbeiten",
       "delete_title": "{name} löschen?",
@@ -1525,6 +1529,7 @@
       "weekly_hours": "Wochenstunden"
     },
     "text": {
+      "empty": "Noch kein Arbeitszeitmodell.",
       "weekly_hours": "{hours} Std.",
       "edit": "Arbeitszeitmodell bearbeiten",
       "delete_title": "{name} löschen?",

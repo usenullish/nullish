@@ -2,6 +2,7 @@ import { startTransition, useCallback, useState } from "react";
 import { Link } from "react-router";
 import { Plus } from "lucide-react";
 import type { Api } from "@usenullish/nullish-schema/server";
+import { ListPage } from "~/components/core/list-page";
 import { MoreActions } from "~/components/core/more-actions";
 import { Pagination } from "~/components/core/pagination";
 import { FilterText, ListFilters } from "~/components/core/list-filters";
@@ -62,7 +63,7 @@ export const EmployeesList = ({
     );
 
   return (
-    <div className="flex flex-col gap-4">
+    <ListPage>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <ListFilters>
           <FilterText name="search" label={i18n.core.label.search} />
@@ -134,6 +135,6 @@ export const EmployeesList = ({
         open={pdfOpen}
         onOpenChange={setPdfOpen}
       />
-    </div>
+    </ListPage>
   );
 };

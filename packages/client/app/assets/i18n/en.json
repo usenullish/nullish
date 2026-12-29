@@ -3,6 +3,7 @@
     "text": {
       "no_currency": "No currency found.",
       "no_language": "No language found.",
+      "no_results": "No results.",
       "created": "{name} added"
     },
     "action": {
@@ -844,6 +845,7 @@
       "applies_from": "Applies from"
     },
     "text": {
+      "empty": "No contribution rate yet.",
       "statutory": "Set by law",
       "edit": "Edit contribution rate",
       "delete_title": "Delete {name}?",
@@ -1222,6 +1224,7 @@
       "expires_on": "Expires on"
     },
     "text": {
+      "empty": "No invitation yet.",
       "create_title": "Invite a member",
       "created_title": "Invitation link",
       "created_description": "Copy this link now and share it with {email}, it will not be shown again. It can only be accepted by signing in with this email, until {date}.",
@@ -1467,6 +1470,7 @@
       "no_certificate_box": "None"
     },
     "text": {
+      "empty": "No wage type yet.",
       "system": "Payroll",
       "edit": "Edit wage type",
       "delete_title": "Delete {name}?",
@@ -1525,6 +1529,7 @@
       "weekly_hours": "Weekly hours"
     },
     "text": {
+      "empty": "No working schedule yet.",
       "weekly_hours": "{hours} h",
       "edit": "Edit working schedule",
       "delete_title": "Delete {name}?",

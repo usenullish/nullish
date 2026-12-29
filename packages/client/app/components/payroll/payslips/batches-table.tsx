@@ -8,11 +8,13 @@ import {
   TableHeader,
   TableRow,
 } from "~/ui/components/table";
+import { ListEmpty } from "~/components/core/list-empty";
 import { Badge } from "~/ui/components/badge";
 import { SortableHeader } from "~/components/core/sortable-header";
 import { Amount } from "~/components/core/amount";
 import { useFormatMonth } from "~/kit/format/date.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { useScrollTopOnSearch } from "~/kit/router/scroll-top.hooks";
 import { BatchActions } from "~/components/payroll/payslips/batch-actions";
 import { testId } from "~/kit/tests/test.utils";
 import { testIds } from "~/kit/tests/test-ids.constants";
@@ -25,8 +27,10 @@ export const BatchesTable = ({
   const { i18n } = useI18n();
   const formatMonth = useFormatMonth();
 
+  const containerRef = useScrollTopOnSearch();
+
   return (
-    <Table>
+    <Table containerRef={containerRef}>
       <TableHeader>
         <TableRow>
           <SortableHeader field="startOn" label={i18n.payslips.label.month} />
@@ -42,7 +46,7 @@ export const BatchesTable = ({
         {batchSummaries.length === 0 ? (
           <TableRow>
             <TableCell colSpan={6} className="text-muted-foreground">
-              {i18n.payslips.text.batches_empty}
+              <ListEmpty label={i18n.payslips.text.batches_empty} />
             </TableCell>
           </TableRow>
         ) : (

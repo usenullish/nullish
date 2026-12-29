@@ -7,12 +7,14 @@ import {
   TableHeader,
   TableRow,
 } from "~/ui/components/table";
+import { ListEmpty } from "~/components/core/list-empty";
 import { SortableHeader } from "~/components/core/sortable-header";
 import { MigrationStatusBadge } from "~/components/settings/migrations/list/migration-status-badge";
 import { MigrationActions } from "~/components/settings/migrations/list/migration-actions";
 import { MIGRATION_PROVIDER_NAMES } from "~/context/constants/migrations.constants";
 import { useFormatDateTime } from "~/kit/format/date.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { useScrollTopOnSearch } from "~/kit/router/scroll-top.hooks";
 
 export const MigrationsTable = ({
   migrations,
@@ -22,8 +24,10 @@ export const MigrationsTable = ({
   const { i18n } = useI18n();
   const formatDateTime = useFormatDateTime();
 
+  const containerRef = useScrollTopOnSearch();
+
   return (
-    <Table>
+    <Table containerRef={containerRef}>
       <TableHeader>
         <TableRow>
           <SortableHeader field="createdAt" label={i18n.migrations.label.created_at} />
@@ -37,7 +41,7 @@ export const MigrationsTable = ({
         {migrations.length === 0 ? (
           <TableRow>
             <TableCell colSpan={4} className="text-muted-foreground">
-              {i18n.migrations.text.empty}
+              <ListEmpty label={i18n.migrations.text.empty} />
             </TableCell>
           </TableRow>
         ) : (

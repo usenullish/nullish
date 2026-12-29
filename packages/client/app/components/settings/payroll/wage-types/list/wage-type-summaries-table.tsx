@@ -8,6 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/ui/components/table";
+import { ListEmpty } from "~/components/core/list-empty";
 import { Badge } from "~/ui/components/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/ui/components/tooltip";
 import { SortableHeader } from "~/components/core/sortable-header";
@@ -15,6 +16,7 @@ import { WageTypeActions } from "~/components/settings/payroll/wage-types/list/w
 import { useOptionalAccounts } from "~/context/contexts/accounts.context";
 import { useAccountName } from "~/kit/data/accounts.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { useScrollTopOnSearch } from "~/kit/router/scroll-top.hooks";
 import { useCertificateBoxLabel } from "~/kit/data/wage-types.hooks";
 
 type WageTypeSummary = Api["WageTypeSummaries"]["Client"]["WageTypeSummary"];
@@ -38,8 +40,10 @@ export const WageTypeSummariesTable = ({ summaries }: { summaries: WageTypeSumma
     return account === undefined ? "" : `${account.code} · ${accountName(account)}`;
   };
 
+  const containerRef = useScrollTopOnSearch();
+
   return (
-    <Table>
+    <Table containerRef={containerRef}>
       <TableHeader>
         <TableRow>
           <SortableHeader field="code" label={i18n.core.label.code} />
@@ -57,6 +61,14 @@ export const WageTypeSummariesTable = ({ summaries }: { summaries: WageTypeSumma
       </TableHeader>
 
       <TableBody>
+        {summaries.length === 0 && (
+          <TableRow>
+            <TableCell colSpan={8} className="text-muted-foreground">
+              <ListEmpty label={i18n.wage_types.text.empty} />
+            </TableCell>
+          </TableRow>
+        )}
+
         {summaries.map((summary) => {
           const { wageType, contributions, systemPurpose } = summary;
 

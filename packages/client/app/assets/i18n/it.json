@@ -3,6 +3,7 @@
     "text": {
       "no_currency": "Nessuna valuta trovata.",
       "no_language": "Nessuna lingua trovata.",
+      "no_results": "Nessun risultato.",
       "created": "{name} aggiunto"
     },
     "action": {
@@ -844,6 +845,7 @@
       "applies_from": "Si applica dal"
     },
     "text": {
+      "empty": "Ancora nessuna aliquota di contributo.",
       "statutory": "Fissati per legge",
       "edit": "Modifica l'aliquota di contributo",
       "delete_title": "Eliminare {name}?",
@@ -1222,6 +1224,7 @@
       "expires_on": "Scade il"
     },
     "text": {
+      "empty": "Ancora nessun invito.",
       "create_title": "Invita un membro",
       "created_title": "Link d'invito",
       "created_description": "Copia questo link ora e condividilo con {email}, non verrà più mostrato. Può essere accettato solo accedendo con questa e-mail, fino al {date}.",
@@ -1467,6 +1470,7 @@
       "no_certificate_box": "Nessuna"
     },
     "text": {
+      "empty": "Ancora nessun genere di salario.",
       "system": "Salari",
       "edit": "Modifica il genere di salario",
       "delete_title": "Eliminare {name}?",
@@ -1525,6 +1529,7 @@
       "weekly_hours": "Ore settimanali"
     },
     "text": {
+      "empty": "Ancora nessun modello di orario.",
       "weekly_hours": "{hours} h",
       "edit": "Modifica il modello di orario",
       "delete_title": "Eliminare {name}?",

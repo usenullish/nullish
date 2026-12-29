@@ -9,6 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/ui/components/table";
+import { ListEmpty } from "~/components/core/list-empty";
 import { PostingAmount } from "~/components/journal/posting-amount";
 import { SortableHeader } from "~/components/core/sortable-header";
 import { JournalEntryActions } from "~/components/journal/list/journal-entry-actions";
@@ -24,6 +25,7 @@ import { useOrganization } from "~/context/contexts/organization.context";
 import { AccountingPath } from "~/navigation";
 import { useFormatDate } from "~/kit/format/date.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { useScrollTopOnSearch } from "~/kit/router/scroll-top.hooks";
 import { testId } from "~/kit/tests/test.utils";
 import { testIds } from "~/kit/tests/test-ids.constants";
 import { nonNullish, shortenWithMiddleEllipsis } from "@usenullish/nullish-common";
@@ -36,11 +38,12 @@ export const JournalTable = ({ journalSummaries }: { journalSummaries: JournalSu
   const accountingSettings = useOptionalAccountingSettings();
   const organization = useOrganization();
   const { accounts } = useAccountsUi();
+  const containerRef = useScrollTopOnSearch();
 
   const labels = new Map(accounts.map(({ account, label }) => [account.id, label]));
 
   return (
-    <Table>
+    <Table containerRef={containerRef}>
       <TableHeader>
         <TableRow>
           <SortableHeader field="number" label={i18n.core.label.number} />
@@ -58,7 +61,7 @@ export const JournalTable = ({ journalSummaries }: { journalSummaries: JournalSu
         {journalSummaries.length === 0 ? (
           <TableRow>
             <TableCell colSpan={8} className="text-muted-foreground">
-              {i18n.journal.text.empty}
+              <ListEmpty label={i18n.journal.text.empty} />
             </TableCell>
           </TableRow>
         ) : (

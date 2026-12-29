@@ -1,3 +1,4 @@
+import type { ReactElement, ReactNode } from "react";
 import {
   ChevronsUpDown,
   Eye,
@@ -27,10 +28,12 @@ import {
 } from "~/ui/components/dropdown-menu";
 import {
   SidebarMenu,
+  SidebarMenuAction,
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
 } from "~/ui/components/sidebar";
+import { Tooltip, TooltipContent, TooltipTrigger } from "~/ui/components/tooltip";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { usePrivacy } from "~/kit/privacy/privacy.context";
 import { type Languages, LanguagesSchema } from "~/kit/i18n/lang";
@@ -42,8 +45,79 @@ const LANGUAGE_NAMES: Record<Languages, string> = {
   it: "Italiano",
 };
 
-export const UserMenu = () => {
+export const UserMenu = () => (
+  <UserDropdown trigger={<SidebarMenuButton size="lg" />}>
+    <UserAvatar />
+    <UserIdentity />
+    <ChevronsUpDown className="ml-auto" />
+  </UserDropdown>
+);
+
+export const UserAvatarMenu = () => {
   const user = useUser();
+
+  return (
+    <UserDropdown trigger={<SidebarMenuButton size="lg" className="size-8 p-0" />}>
+      <UserAvatar />
+      <span className="sr-only">{user?.name ?? ""}</span>
+    </UserDropdown>
+  );
+};
+
+export const UserFooter = () => {
+  const signOut = useSignOut();
+  const { i18n } = useI18n();
+
+  return (
+    <SidebarMenu>
+      <SidebarMenuItem>
+        <div className="flex h-8 items-center overflow-hidden pr-8 pl-2 text-xs">
+          <UserIdentity />
+        </div>
+
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <SidebarMenuAction
+                className="right-1.5 text-muted-foreground"
+                aria-label={i18n.auth.action.sign_out}
+                onClick={signOut}
+              />
+            }
+          >
+            <LogOut />
+          </TooltipTrigger>
+          <TooltipContent>{i18n.auth.action.sign_out}</TooltipContent>
+        </Tooltip>
+      </SidebarMenuItem>
+    </SidebarMenu>
+  );
+};
+
+const UserAvatar = () => {
+  const user = useUser();
+  const name = user?.name ?? "";
+
+  return (
+    <Avatar className="size-8">
+      <AvatarImage src={user?.image ?? undefined} alt={name} />
+      <AvatarFallback>{name.charAt(0).toUpperCase()}</AvatarFallback>
+    </Avatar>
+  );
+};
+
+const UserIdentity = () => {
+  const user = useUser();
+
+  return (
+    <div className="grid flex-1 text-left leading-tight">
+      <span className="truncate font-medium">{user?.name ?? ""}</span>
+      <span className="truncate text-xs text-muted-foreground">{user?.email ?? ""}</span>
+    </div>
+  );
+};
+
+const UserDropdown = ({ trigger, children }: { trigger: ReactElement; children: ReactNode }) => {
   const signOut = useSignOut();
   const { isMobile } = useSidebar();
   const { i18n, switchLang } = useI18n();
@@ -57,30 +131,11 @@ export const UserMenu = () => {
     }
   };
 
-  const name = user?.name ?? "";
-  const email = user?.email ?? "";
-
-  const identity = (
-    <>
-      <Avatar className="size-8">
-        <AvatarImage src={user?.image ?? undefined} alt={name} />
-        <AvatarFallback>{name.charAt(0).toUpperCase()}</AvatarFallback>
-      </Avatar>
-      <div className="grid flex-1 text-left leading-tight">
-        <span className="truncate font-medium">{name}</span>
-        <span className="truncate text-xs text-muted-foreground">{email}</span>
-      </div>
-    </>
-  );
-
   return (
     <SidebarMenu>
       <SidebarMenuItem>
         <DropdownMenu>
-          <DropdownMenuTrigger render={<SidebarMenuButton size="lg" />}>
-            {identity}
-            <ChevronsUpDown className="ml-auto" />
-          </DropdownMenuTrigger>
+          <DropdownMenuTrigger render={trigger}>{children}</DropdownMenuTrigger>
 
           <DropdownMenuContent
             className="min-w-56"
@@ -89,7 +144,8 @@ export const UserMenu = () => {
           >
             <DropdownMenuGroup>
               <DropdownMenuLabel className="flex items-center gap-2 text-foreground">
-                {identity}
+                <UserAvatar />
+                <UserIdentity />
               </DropdownMenuLabel>
             </DropdownMenuGroup>
 

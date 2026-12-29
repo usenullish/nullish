@@ -7,8 +7,10 @@ import {
   TableHeader,
   TableRow,
 } from "~/ui/components/table";
+import { ListEmpty } from "~/components/core/list-empty";
 import { SortableHeader } from "~/components/core/sortable-header";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { useScrollTopOnSearch } from "~/kit/router/scroll-top.hooks";
 import { useOrganization } from "~/context/contexts/organization.context";
 import { EmployeeActions } from "~/components/payroll/employees/list/employee-actions";
 import { PayrollPath } from "~/navigation";
@@ -35,6 +37,7 @@ export const EmployeesTable = ({
   const { i18n } = useI18n();
   const organization = useOrganization();
   const canWrite = useCanWrite({ organizationId: organization.id });
+  const containerRef = useScrollTopOnSearch();
 
   const isSelected = ({ employee: { id } }: EmployeeSummary) => selection.has(id);
 
@@ -45,7 +48,7 @@ export const EmployeesTable = ({
     PayrollPath.create({ organizationId: organization.id }).toEmployee({ employeeId: id });
 
   return (
-    <Table>
+    <Table containerRef={containerRef}>
       <TableHeader>
         <TableRow>
           {canWrite && (
@@ -71,7 +74,7 @@ export const EmployeesTable = ({
         {employeeSummaries.length === 0 ? (
           <TableRow>
             <TableCell colSpan={canWrite ? 8 : 7} className="text-muted-foreground">
-              {i18n.employees.text.empty}
+              <ListEmpty label={i18n.employees.text.empty} />
             </TableCell>
           </TableRow>
         ) : (

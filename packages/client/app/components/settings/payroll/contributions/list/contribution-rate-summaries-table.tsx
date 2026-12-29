@@ -9,6 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/ui/components/table";
+import { ListEmpty } from "~/components/core/list-empty";
 import { Badge } from "~/ui/components/badge";
 import { SortableHeader } from "~/components/core/sortable-header";
 import { Amount } from "~/components/core/amount";
@@ -18,6 +19,7 @@ import { useOptionalAccountingSettings } from "~/context/contexts/accounting-set
 import { useFormatDate } from "~/kit/format/date.hooks";
 import { useFormatNumber } from "~/kit/format/number.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { useScrollTopOnSearch } from "~/kit/router/scroll-top.hooks";
 import { testId } from "~/kit/tests/test.utils";
 import { testIds } from "~/kit/tests/test-ids.constants";
 
@@ -48,8 +50,10 @@ export const ContributionRateSummariesTable = ({
   const maxSalaryOf = (summary: ContributionRateSummary) =>
     summary.type === ContributionRateType.ADMIN_COST ? null : summary.rate.annualMaxSalary;
 
+  const containerRef = useScrollTopOnSearch();
+
   return (
-    <Table>
+    <Table containerRef={containerRef}>
       <TableHeader>
         <TableRow>
           <SortableHeader field="contribution" label={i18n.contributions.label.contribution} />
@@ -64,6 +68,14 @@ export const ContributionRateSummariesTable = ({
       </TableHeader>
 
       <TableBody>
+        {summaries.length === 0 && (
+          <TableRow>
+            <TableCell colSpan={8} className="text-muted-foreground">
+              <ListEmpty label={i18n.contributions.text.empty} />
+            </TableCell>
+          </TableRow>
+        )}
+
         {summaries.map((summary) => {
           const { rate } = summary;
           const minSalary = minSalaryOf(summary);

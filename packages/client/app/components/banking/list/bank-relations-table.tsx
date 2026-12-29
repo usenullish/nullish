@@ -8,10 +8,12 @@ import {
   TableHeader,
   TableRow,
 } from "~/ui/components/table";
+import { ListEmpty } from "~/components/core/list-empty";
 import { Badge } from "~/ui/components/badge";
 import { SortableHeader } from "~/components/core/sortable-header";
 import { BankRelationActions } from "~/components/banking/list/bank-relation-actions";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { useScrollTopOnSearch } from "~/kit/router/scroll-top.hooks";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import { Amount } from "~/components/core/amount";
 import { useFormatDate } from "~/kit/format/date.hooks";
@@ -24,8 +26,10 @@ export const BankRelationsTable = ({
   const { i18n } = useI18n();
   const formatDate = useFormatDate();
 
+  const containerRef = useScrollTopOnSearch();
+
   return (
-    <Table>
+    <Table containerRef={containerRef}>
       <TableHeader>
         <TableRow>
           <SortableHeader field="name" label={i18n.core.label.name} />
@@ -41,7 +45,7 @@ export const BankRelationsTable = ({
         {bankRelationSummaries.length === 0 ? (
           <TableRow>
             <TableCell colSpan={6} className="text-muted-foreground">
-              {i18n.bank_relations.text.empty}
+              <ListEmpty label={i18n.bank_relations.text.empty} />
             </TableCell>
           </TableRow>
         ) : (

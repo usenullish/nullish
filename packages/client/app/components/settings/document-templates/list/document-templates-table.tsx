@@ -7,8 +7,10 @@ import {
   TableHeader,
   TableRow,
 } from "~/ui/components/table";
+import { ListEmpty } from "~/components/core/list-empty";
 import { SortableHeader } from "~/components/core/sortable-header";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { useScrollTopOnSearch } from "~/kit/router/scroll-top.hooks";
 import { DocumentTemplateActions } from "~/components/settings/document-templates/list/document-template-actions";
 
 export const DocumentTemplatesTable = ({
@@ -18,8 +20,10 @@ export const DocumentTemplatesTable = ({
 }) => {
   const { i18n } = useI18n();
 
+  const containerRef = useScrollTopOnSearch();
+
   return (
-    <Table>
+    <Table containerRef={containerRef}>
       <TableHeader>
         <TableRow>
           <SortableHeader field="type" label={i18n.core.label.type} />
@@ -32,7 +36,7 @@ export const DocumentTemplatesTable = ({
         {templates.length === 0 ? (
           <TableRow>
             <TableCell colSpan={3} className="text-muted-foreground">
-              {i18n.document_templates.text.empty}
+              <ListEmpty label={i18n.document_templates.text.empty} />
             </TableCell>
           </TableRow>
         ) : (
