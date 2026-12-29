@@ -1,5 +1,4 @@
 import { isNullish, type Result } from "@usenullish/nullish-common";
-import { EngineError } from "@usenullish/nullish-engine";
 import { DbOrganizations } from "@usenullish/nullish-engine/core";
 import type {
   JoinOrganizationArgs,
