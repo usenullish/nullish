@@ -38,8 +38,10 @@ export class JournalUpdateHandlers extends Resource {
     Composites["Journal"]["Select"],
     Composites["Journal"]["Select"]["entry"]["id"]
   >({
-    update: async ({ db, userId, values, pKey }) =>
-      await UpdateJournalService.create({ db, userId, journalId: pKey }).update({ values }),
+    update: async ({ db, userId, streamId, values, pKey }) =>
+      await UpdateJournalService.create({ db, userId, streamId, journalId: pKey }).update({
+        values,
+      }),
     pKeySchema: ApiSchema.Journal.GetJournalEntriesRequestSchema.shape.entry.shape.id,
     resourceKey: "journal",
     build: ({ result: journalEntry }) => ({

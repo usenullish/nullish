@@ -8,6 +8,7 @@ import {
   BANK_STATEMENT_FILE_MAX_SIZE,
   CommonSchema,
   ErrorCode,
+  STREAM_ID_HEADER,
 } from "@usenullish/nullish-schema/server";
 import type { PostgresDbInstance } from "@usenullish/nullish-schema/db";
 import { assertNonNullish, nonNullish } from "@usenullish/nullish-common";
@@ -23,6 +24,7 @@ import {
   resetDb,
 } from "../../../../engine/tests/_test-utils";
 import { envAuthSecret, envAuthUrl } from "@usenullish/nullish-env";
+import { testStreamId } from "./_test-utils";
 
 const UBS_IBAN = "CH710023023099999999R";
 
@@ -31,6 +33,7 @@ describe("bank-relations statements import", () => {
   let db: PostgresDbInstance;
   let auth: ReturnType<typeof createAuth>;
 
+  let userId: string;
   let cookie: string;
   let bankRelationId: string;
   let sample: Blob;
@@ -65,11 +68,13 @@ describe("bank-relations statements import", () => {
     file,
     accountId = bankRelationId,
     cookie: sessionCookie,
+    streamId,
     app = createApp(),
   }: {
     file: Blob;
     accountId?: string;
     cookie?: string;
+    streamId?: string;
     app?: OpenAPIHono<ApiEnv>;
   }): Promise<Response> => {
     const body = new FormData();
@@ -77,7 +82,10 @@ describe("bank-relations statements import", () => {
 
     return await app.request(`/banking/relations/${accountId}/statements/import`, {
       method: "POST",
-      headers: { ...(nonNullish(sessionCookie) && { Cookie: sessionCookie }) },
+      headers: {
+        ...(nonNullish(sessionCookie) && { Cookie: sessionCookie }),
+        ...(nonNullish(streamId) && { [STREAM_ID_HEADER]: streamId }),
+      },
       body,
     });
   };
@@ -104,6 +112,7 @@ describe("bank-relations statements import", () => {
     await resetDb(db);
 
     const user = await signUp({ email: "bank-statements@test.local" });
+    userId = user.id;
     cookie = user.cookie;
 
     const organizationId = await createOrganization(db, user.id);
@@ -177,5 +186,15 @@ describe("bank-relations statements import", () => {
       statuses.slice(0, RATE_LIMITS.statementsImport).every((status) => status === 200),
     ).toBeTrue();
     expect(statuses.at(-1)).toBe(429);
+  });
+
+  testStreamId({
+    name: "importing statements",
+    db: () => db,
+    tables: ["movements"],
+    seed: async () =>
+      await createBankRelation(db, await createOrganization(db, userId), { iban: UBS_IBAN }),
+    request: ({ seeded: accountId, streamId }) =>
+      upload({ file: sample, accountId, cookie, streamId }),
   });
 });

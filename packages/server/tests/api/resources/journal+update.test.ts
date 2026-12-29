@@ -3,7 +3,12 @@ import { OpenAPIHono } from "@hono/zod-openapi";
 import { and, eq } from "drizzle-orm";
 import { type DbInstance, openDb } from "@usenullish/nullish-db";
 import { createAuth } from "@usenullish/nullish-auth/server";
-import { ApiSchema, CommonSchema, ErrorCode } from "@usenullish/nullish-schema/server";
+import {
+  ApiSchema,
+  CommonSchema,
+  ErrorCode,
+  STREAM_ID_HEADER,
+} from "@usenullish/nullish-schema/server";
 import {
   DbSchema,
   type PostgresDbInstance,
@@ -22,6 +27,7 @@ import { CreateJournalService } from "@usenullish/nullish-engine/ledger";
 import type { Composites } from "@usenullish/nullish-schema/composites";
 import { createOrganization, resetDb } from "../../../../engine/tests/_test-utils";
 import { envAuthSecret, envAuthUrl } from "@usenullish/nullish-env";
+import { testStreamId } from "./_test-utils";
 
 type SelectJournal = Composites["Journal"]["Select"];
 
@@ -63,10 +69,12 @@ describe("journal update", () => {
     path,
     body,
     cookie: sessionCookie,
+    streamId,
   }: {
     path: string;
     body: unknown;
     cookie?: string;
+    streamId?: string;
   }): Promise<Response> => {
     const app = new OpenAPIHono<ApiEnv>();
 
@@ -82,6 +90,7 @@ describe("journal update", () => {
       method: "PATCH",
       headers: {
         ...(nonNullish(sessionCookie) && { Cookie: sessionCookie }),
+        ...(nonNullish(streamId) && { [STREAM_ID_HEADER]: streamId }),
         "Content-Type": "application/json",
       },
       body: JSON.stringify(body),
@@ -324,5 +333,19 @@ describe("journal update", () => {
     } finally {
       consoleError.mockRestore();
     }
+  });
+
+  testStreamId({
+    name: "updating a journal entry",
+    db: () => db,
+    tables: ["journal_entries"],
+    seed: createPurchase,
+    request: async ({ seeded: journal, streamId }) =>
+      await request({
+        path: `/accounting/journal/${journal.entry.id}`,
+        body: await doubled(journal),
+        cookie,
+        streamId,
+      }),
   });
 });

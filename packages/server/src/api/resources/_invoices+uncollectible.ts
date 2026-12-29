@@ -73,6 +73,7 @@ export class InvoicesUncollectibleHandlers extends Resource {
       const result = await UncollectibleInvoiceService.create({
         db: connection,
         userId: caller.userId,
+        streamId: caller.streamId,
         invoiceId: parentId,
       }).writeOff(values);
 

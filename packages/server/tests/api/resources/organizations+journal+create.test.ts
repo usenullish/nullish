@@ -3,7 +3,12 @@ import { OpenAPIHono } from "@hono/zod-openapi";
 import { and, eq } from "drizzle-orm";
 import { type DbInstance, openDb } from "@usenullish/nullish-db";
 import { createAuth } from "@usenullish/nullish-auth/server";
-import { ApiSchema, CommonSchema, ErrorCode } from "@usenullish/nullish-schema/server";
+import {
+  ApiSchema,
+  CommonSchema,
+  ErrorCode,
+  STREAM_ID_HEADER,
+} from "@usenullish/nullish-schema/server";
 import {
   DbSchema,
   type PostgresDbInstance,
@@ -19,6 +24,7 @@ import { loadCallerMiddleware } from "../../../src/api/middlewares/caller";
 import { JournalCreateHandlers } from "../../../src/api/resources/_organizations+journal+create";
 import { createOrganization, resetDb } from "../../../../engine/tests/_test-utils";
 import { envAuthSecret, envAuthUrl } from "@usenullish/nullish-env";
+import { testStreamId } from "./_test-utils";
 
 const periods = DbSchema.Ledger.Periods.PeriodsSchema;
 const systemAccounts = DbSchema.Ledger.SystemAccounts.SystemAccountsSchema;
@@ -57,10 +63,12 @@ describe("journal create", () => {
     path,
     body,
     cookie: sessionCookie,
+    streamId,
   }: {
     path: string;
     body: unknown;
     cookie?: string;
+    streamId?: string;
   }): Promise<Response> => {
     const app = new OpenAPIHono<ApiEnv>();
 
@@ -76,6 +84,7 @@ describe("journal create", () => {
       method: "POST",
       headers: {
         ...(nonNullish(sessionCookie) && { Cookie: sessionCookie }),
+        ...(nonNullish(streamId) && { [STREAM_ID_HEADER]: streamId }),
         "Content-Type": "application/json",
       },
       body: JSON.stringify(body),
@@ -284,5 +293,19 @@ describe("journal create", () => {
     } finally {
       consoleError.mockRestore();
     }
+  });
+
+  testStreamId({
+    name: "creating a journal entry",
+    db: () => db,
+    tables: ["journal_entries"],
+    seed: async () => purchase(),
+    request: ({ seeded: body, streamId }) =>
+      request({
+        path: `/organizations/${organizationId}/accounting/journal`,
+        body,
+        cookie,
+        streamId,
+      }),
   });
 });

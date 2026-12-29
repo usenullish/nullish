@@ -3,7 +3,12 @@ import { OpenAPIHono } from "@hono/zod-openapi";
 import { sql } from "drizzle-orm";
 import { type DbInstance, openDb } from "@usenullish/nullish-db";
 import { createAuth } from "@usenullish/nullish-auth/server";
-import { ApiSchema, CommonSchema, ErrorCode } from "@usenullish/nullish-schema/server";
+import {
+  ApiSchema,
+  CommonSchema,
+  ErrorCode,
+  STREAM_ID_HEADER,
+} from "@usenullish/nullish-schema/server";
 import {
   BankMovementStatus,
   DbSchema,
@@ -24,6 +29,7 @@ import {
   resetDb,
 } from "../../../../engine/tests/_test-utils";
 import { envAuthSecret, envAuthUrl } from "@usenullish/nullish-env";
+import { testStreamId } from "./_test-utils";
 
 const movements = DbSchema.Banking.Movements.MovementsSchema;
 
@@ -55,12 +61,14 @@ describe("bank movements ignore", () => {
     method = "GET",
     body,
     cookie: sessionCookie,
+    streamId,
     authorization,
   }: {
     path: string;
     method?: "GET" | "POST";
     body?: unknown;
     cookie?: string;
+    streamId?: string;
     authorization?: string;
   }): Promise<Response> => {
     const app = new OpenAPIHono<ApiEnv>();
@@ -77,6 +85,7 @@ describe("bank movements ignore", () => {
       method,
       headers: {
         ...(nonNullish(sessionCookie) && { Cookie: sessionCookie }),
+        ...(nonNullish(streamId) && { [STREAM_ID_HEADER]: streamId }),
         ...(nonNullish(authorization) && { Authorization: authorization }),
         ...(nonNullish(body) && { "Content-Type": "application/json" }),
       },
@@ -237,5 +246,19 @@ describe("bank movements ignore", () => {
       );
       expect(bankMovement.status).toBe(BankMovementStatus.IGNORED);
     });
+  });
+
+  testStreamId({
+    name: "ignoring a movement",
+    db: () => db,
+    tables: ["movements"],
+    seed: () => createMovement({}),
+    request: ({ seeded: movementId, streamId }) =>
+      request({
+        path: `/banking/movements/${movementId}/ignore`,
+        method: "POST",
+        cookie,
+        streamId,
+      }),
   });
 });

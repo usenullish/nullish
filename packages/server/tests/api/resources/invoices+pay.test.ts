@@ -8,6 +8,7 @@ import {
   invoiceStatus,
   ResourceTest,
   testInvoiceAction,
+  testStreamId,
 } from "./_test-utils";
 
 describe("invoice pay", () => {
@@ -80,5 +81,20 @@ describe("invoice pay", () => {
     expect(code).toBe(ErrorCode.REJECTED);
     expect(error).toContain(`Invoice ${invoiceId} is draft`);
     expect(context.consoleError).toHaveBeenCalled();
+  });
+
+  testStreamId({
+    name: "paying an invoice",
+    db: () => context.db,
+    tables: ["invoices", "journal_entries"],
+    seed: () => createOpenInvoice(context),
+    request: ({ seeded: invoiceId, streamId }) =>
+      context.request({
+        path: `/billing/invoices/${invoiceId}/pay`,
+        method: "POST",
+        user: context.owner,
+        body,
+        streamId,
+      }),
   });
 });

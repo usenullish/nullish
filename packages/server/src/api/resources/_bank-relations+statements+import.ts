@@ -95,6 +95,7 @@ export class BankRelationsStatementsImportHandlers extends Resource {
         const result = await ImportStatementsService.create({
           db: connection,
           userId: caller.userId,
+          streamId: caller.streamId,
           bankRelationId: parentId,
         }).import({ file: await file.bytes() });
 

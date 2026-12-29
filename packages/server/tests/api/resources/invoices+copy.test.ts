@@ -4,7 +4,13 @@ import { ApiSchema } from "@usenullish/nullish-schema/server";
 import { DbSchema, InvoiceStatus } from "@usenullish/nullish-schema/db";
 import { InvoicesCopyHandlers } from "../../../src/api/resources/_invoices+copy";
 import { createClient } from "../../../../engine/tests/_test-utils";
-import { createOpenInvoice, invoiceStatus, ResourceTest, testInvoiceAction } from "./_test-utils";
+import {
+  createOpenInvoice,
+  invoiceStatus,
+  ResourceTest,
+  testInvoiceAction,
+  testStreamId,
+} from "./_test-utils";
 
 const lines = DbSchema.Billing.Invoices.LinesSchema;
 
@@ -64,5 +70,23 @@ describe("invoice copy", () => {
     });
 
     expect(response.status).toBe(400);
+  });
+
+  testStreamId({
+    name: "copying an invoice",
+    db: () => context.db,
+    tables: ["invoices", "lines"],
+    seed: async () => ({
+      invoiceId: await createOpenInvoice(context),
+      clientId: await createClient(context.db, context.organizationId),
+    }),
+    request: ({ seeded: { invoiceId, clientId }, streamId }) =>
+      context.request({
+        path: `/billing/invoices/${invoiceId}/copy`,
+        method: "POST",
+        user: context.owner,
+        body: body({ clientId }),
+        streamId,
+      }),
   });
 });

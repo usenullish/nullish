@@ -14,6 +14,7 @@ import { eq } from "drizzle-orm";
 import type * as z from "zod";
 import { type DbInstance, openDb } from "@usenullish/nullish-db";
 import { createAuth } from "@usenullish/nullish-auth/server";
+import { STREAM_ID_HEADER } from "@usenullish/nullish-schema/server";
 import { OpenInvoiceService } from "@usenullish/nullish-engine/billing";
 import { CreateJournalService } from "@usenullish/nullish-engine/ledger";
 import {
@@ -36,6 +37,7 @@ import { loadCallerMiddleware } from "../../../src/api/middlewares/caller";
 import { loadWorkersMiddleware } from "../../../src/api/middlewares/workers";
 import type { ResourceClass } from "../../../src/api/resources/_factories/resource";
 import {
+  changesDuring,
   createClient,
   createDraftInvoice,
   createLine,
@@ -69,6 +71,7 @@ interface RequestArgs {
   method?: "GET" | "POST" | "PATCH" | "DELETE";
   user?: TestUser;
   body?: unknown;
+  streamId?: string;
   app?: App;
 }
 
@@ -156,6 +159,7 @@ export class ResourceTest {
     method = "GET",
     user,
     body,
+    streamId,
     app = this.createApp(),
   }: RequestArgs): Promise<Response> =>
     await app.request(path, {
@@ -163,6 +167,7 @@ export class ResourceTest {
       headers: {
         ...(nonNullish(user) && { Cookie: user.cookie }),
         ...(nonNullish(body) && { "Content-Type": "application/json" }),
+        ...(nonNullish(streamId) && { [STREAM_ID_HEADER]: streamId }),
       },
       ...(nonNullish(body) && { body: JSON.stringify(body) }),
     });
@@ -661,6 +666,43 @@ export const testDelete = ({
       expect(response.status).toBe(400);
     });
   });
+
+export const testStreamId = <T>({
+  name,
+  db,
+  tables,
+  seed,
+  request,
+}: {
+  name: string;
+  db: () => PostgresDbInstance;
+  tables: string[];
+  seed: () => Promise<T>;
+  request: (args: { seeded: T; streamId?: string }) => Promise<Response>;
+}) => {
+  test.each([crypto.randomUUID(), undefined])(
+    `notifies the changes when ${name} with the stream id %p`,
+    async (streamId) => {
+      const seeded = await seed();
+
+      const result = await changesDuring({
+        client: db().$client,
+        fn: async () => {
+          const response = await request({ seeded, streamId });
+
+          return response.ok
+            ? { status: "success", result: undefined }
+            : { status: "error", err: new Error(await response.text()) };
+        },
+      });
+
+      expect(result).toEqual({
+        status: "success",
+        changes: tables.map((table) => ({ table, streamId: streamId ?? null })),
+      });
+    },
+  );
+};
 
 export const testInvoiceAction = ({
   context,

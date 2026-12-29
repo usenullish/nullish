@@ -10,6 +10,7 @@ import {
   testDelete,
   testGet,
   testList,
+  testStreamId,
 } from "./_test-utils";
 
 const periods = DbSchema.Ledger.Periods.PeriodsSchema;
@@ -72,5 +73,19 @@ describe("organization journal", () => {
     const found = await context.request({ path: `${rootPath}/${entryId}`, user: context.owner });
 
     expect(found.status).toBe(200);
+  });
+
+  testStreamId({
+    name: "deleting a journal entry",
+    db: () => context.db,
+    tables: ["journal_entries"],
+    seed: () => seed(context.organizationId),
+    request: ({ seeded: entryId, streamId }) =>
+      context.request({
+        path: `${rootPath}/${entryId}`,
+        method: "DELETE",
+        user: context.owner,
+        streamId,
+      }),
   });
 });

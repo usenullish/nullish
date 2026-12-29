@@ -38,7 +38,7 @@ export class JournalCreateHandlers extends Resource {
   }
 
   readonly #create = _defineCreateHandler<CreateRoute, Composites["Journal"]["Select"]>({
-    insert: async ({ db, userId, context, values }) => {
+    insert: async ({ db, userId, streamId, context, values }) => {
       const parentId = context.req.param("parentId");
 
       if (isInvalidUuid(parentId)) {
@@ -48,6 +48,7 @@ export class JournalCreateHandlers extends Resource {
       return await CreateJournalService.create({
         db,
         userId,
+        streamId,
         organizationId: parentId,
       }).create({
         values,
