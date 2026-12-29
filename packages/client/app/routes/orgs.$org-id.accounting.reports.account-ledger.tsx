@@ -3,6 +3,7 @@ import { isNullish, nonNullish } from "@usenullish/nullish-common";
 import { AccountLedgerAccounts } from "~/components/reports/account-ledger-accounts";
 import { AccountLedgerTable } from "~/components/reports/account-ledger-table";
 import { ReportPeriodSelect } from "~/components/reports/report-period";
+import { ListPage } from "~/components/core/list-page";
 import { Pagination } from "~/components/core/pagination";
 import { useOptionalAccountingSettings } from "~/context/contexts/accounting-settings.context";
 import { useAccountsUi } from "~/kit/data/accounts.hooks";
@@ -36,7 +37,7 @@ const AccountLedgerPage = ({ loaderData }: Route.ComponentProps) => {
   const current = activeAccounts.find(({ account: { id } }) => id === accountId);
 
   return (
-    <div className="flex flex-col gap-4">
+    <ListPage>
       <div className="flex flex-wrap items-center gap-2">
         <ReportPeriodSelect periods={periods} period={period} name={PERIOD_ID_KEY} />
 
@@ -58,7 +59,7 @@ const AccountLedgerPage = ({ loaderData }: Route.ComponentProps) => {
           <Pagination count={postings.length} />
         </>
       )}
-    </div>
+    </ListPage>
   );
 };
 

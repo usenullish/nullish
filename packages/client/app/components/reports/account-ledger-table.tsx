@@ -121,7 +121,7 @@ export const AccountLedgerTable = ({
       </TableBody>
 
       {postings.length > 0 && nonNullish(totals) && (
-        <TableFooter>
+        <TableFooter className="md:sticky md:bottom-0 md:z-10 md:border-t-0 md:bg-background md:before:absolute md:before:inset-x-0 md:before:top-0 md:before:border-t md:before:border-border">
           <TableRow>
             <TableCell colSpan={4}>{i18n.reports.label.total}</TableCell>
             <TableCell className="text-right tabular-nums">
