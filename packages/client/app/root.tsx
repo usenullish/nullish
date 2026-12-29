@@ -27,6 +27,7 @@ import { DEFAULT_KIT, initKit } from "~/kit/init";
 import { I18nProvider } from "~/kit/i18n/i18n-provider";
 import { NotificationsProvider } from "~/kit/notifications/notifications-provider";
 import { PrivacyProvider } from "~/kit/privacy/privacy-provider";
+import { SidebarStateProvider } from "~/kit/sidebar/sidebar-state-provider";
 import { ActiveConversationProvider } from "~/kit/chat/active-conversation-provider";
 import { EnvironmentContext } from "~/kit/environment/environment.context";
 import { LegalContext } from "~/kit/legal/legal.context";
@@ -149,30 +150,32 @@ export default function App({ loaderData }: Route.ComponentProps) {
     DEFAULT_SETTINGS,
   ];
 
-  const { theme, i18n, privacy, environment, legal } = kit;
+  const { theme, i18n, privacy, sidebarState, environment, legal } = kit;
 
   return (
     <ThemeProvider initialTheme={theme}>
       <NotificationsProvider>
         <I18nProvider initialI18n={i18n}>
           <PrivacyProvider initialPrivacy={privacy}>
-            <EnvironmentContext.Provider value={environment}>
-              <LegalContext.Provider value={legal}>
-                <SettingsContext.Provider value={settingsResult?.settings}>
-                  <ActiveConversationProvider>
-                    <OrganizationsContext.Provider value={organizationsResult?.data}>
-                      <CurrenciesContext.Provider value={currenciesResult?.data}>
-                        <LlmUsageContext.Provider value={llmUsageResult?.llmUsage}>
-                          <AssistantContext.Provider value={assistantResult?.assistant}>
-                            <Outlet />
-                          </AssistantContext.Provider>
-                        </LlmUsageContext.Provider>
-                      </CurrenciesContext.Provider>
-                    </OrganizationsContext.Provider>
-                  </ActiveConversationProvider>
-                </SettingsContext.Provider>
-              </LegalContext.Provider>
-            </EnvironmentContext.Provider>
+            <SidebarStateProvider initialSidebarState={sidebarState}>
+              <EnvironmentContext.Provider value={environment}>
+                <LegalContext.Provider value={legal}>
+                  <SettingsContext.Provider value={settingsResult?.settings}>
+                    <ActiveConversationProvider>
+                      <OrganizationsContext.Provider value={organizationsResult?.data}>
+                        <CurrenciesContext.Provider value={currenciesResult?.data}>
+                          <LlmUsageContext.Provider value={llmUsageResult?.llmUsage}>
+                            <AssistantContext.Provider value={assistantResult?.assistant}>
+                              <Outlet />
+                            </AssistantContext.Provider>
+                          </LlmUsageContext.Provider>
+                        </CurrenciesContext.Provider>
+                      </OrganizationsContext.Provider>
+                    </ActiveConversationProvider>
+                  </SettingsContext.Provider>
+                </LegalContext.Provider>
+              </EnvironmentContext.Provider>
+            </SidebarStateProvider>
           </PrivacyProvider>
         </I18nProvider>
       </NotificationsProvider>

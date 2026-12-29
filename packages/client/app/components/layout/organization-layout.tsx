@@ -16,10 +16,12 @@ import { OrganizationRootPath } from "~/navigation";
 import { isBreadcrumbHandle } from "~/kit/router/route-handle";
 import { useActiveConversation } from "~/kit/chat/active-conversation.context";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { useSidebarState } from "~/kit/sidebar/sidebar.context";
 import { OrganizationBanner } from "~/components/banners/organization-banner";
 
 export const OrganizationLayout = ({ children }: { children: React.ReactNode }) => {
   const { i18n } = useI18n();
+  const { sidebarState, setOpen } = useSidebarState();
   const organization = useOrganization();
   const { pathname } = useLocation();
 
@@ -40,7 +42,7 @@ export const OrganizationLayout = ({ children }: { children: React.ReactNode }) 
       : breadcrumb.back({ organizationId: organization.id, params: match.params });
 
   return (
-    <SidebarProvider>
+    <SidebarProvider open={sidebarState.open} onOpenChange={setOpen}>
       <AppSidebar />
 
       <SidebarInset className="h-svh min-w-0">

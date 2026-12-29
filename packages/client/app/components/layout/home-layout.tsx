@@ -12,13 +12,15 @@ import { SidebarInset, SidebarProvider, SidebarTrigger } from "~/ui/components/s
 import { HeaderActions } from "~/components/layout/header-actions";
 import { HomeSidebar } from "./home-sidebar";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { useSidebarState } from "~/kit/sidebar/sidebar.context";
 import { UnscopedPath } from "~/navigation";
 
 export const HomeLayout = ({ page, children }: { page?: string; children: React.ReactNode }) => {
   const { i18n } = useI18n();
+  const { sidebarState, setOpen } = useSidebarState();
 
   return (
-    <SidebarProvider>
+    <SidebarProvider open={sidebarState.open} onOpenChange={setOpen}>
       <HomeSidebar />
 
       <SidebarInset>
