@@ -1,7 +1,15 @@
 import * as z from "zod";
 import { DbNotificationSchema } from "../../db";
 
-export const OrganizationEventTypeSchema = z.enum(["clients.changed", "memberships.deleted"]);
+export const OrganizationEventTypeSchema = z.enum([
+  "clients.changed",
+  "contacts.changed",
+  "invoices.changed",
+  "invoice_lines.changed",
+  "movements.changed",
+  "journal_entries.changed",
+  "memberships.deleted",
+]);
 
 export const OrganizationChangedEventSchema = z.strictObject({
   type: OrganizationEventTypeSchema,
