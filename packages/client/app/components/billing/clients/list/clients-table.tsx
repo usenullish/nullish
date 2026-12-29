@@ -15,6 +15,7 @@ import { BillingPath } from "~/navigation";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { testId } from "~/kit/tests/test.utils";
 import { testIds } from "~/kit/tests/test-ids.constants";
+import { useScrollTopOnSearch } from "~/kit/router/scroll-top.hooks";
 
 export const ClientsTable = ({
   clients,
@@ -23,12 +24,13 @@ export const ClientsTable = ({
 }) => {
   const { i18n } = useI18n();
   const organization = useOrganization();
+  const containerRef = useScrollTopOnSearch();
 
   const clientPath = (id: string) =>
     BillingPath.create({ organizationId: organization.id }).to({ path: `/clients/${id}` });
 
   return (
-    <Table>
+    <Table containerRef={containerRef}>
       <TableHeader>
         <TableRow>
           <SortableHeader field="name" label={i18n.core.label.name} />

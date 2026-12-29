@@ -1,5 +1,6 @@
 import type { Route } from "./+types/orgs.$org-id.billing.clients._index";
 import { ClientsServer } from "~/context/server/clients.server";
+import { ListPage } from "~/components/core/list-page";
 import { Pagination } from "~/components/core/pagination";
 import { ClientsTable } from "~/components/billing/clients/list/clients-table";
 import { ClientsToolbar } from "~/components/billing/clients/list/clients-toolbar";
@@ -12,13 +13,13 @@ const OrganizationClientsPage = ({ loaderData }: Route.ComponentProps) => {
   const clients = loaderData?.data ?? [];
 
   return (
-    <div className="flex flex-col gap-4">
+    <ListPage>
       <ClientsToolbar />
 
       <ClientsTable clients={clients} />
 
       <Pagination count={clients.length} />
-    </div>
+    </ListPage>
   );
 };
 

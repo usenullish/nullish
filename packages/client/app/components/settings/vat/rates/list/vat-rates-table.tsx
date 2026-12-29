@@ -16,6 +16,7 @@ import { AccountingPath } from "~/navigation";
 import { useFormatDate } from "~/kit/format/date.hooks";
 import { useFormatNumber } from "~/kit/format/number.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { useScrollTopOnSearch } from "~/kit/router/scroll-top.hooks";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
 
 export const VatRatesTable = ({ rates }: { rates: Api["VatRates"]["Client"]["VatRate"][] }) => {
@@ -24,8 +25,10 @@ export const VatRatesTable = ({ rates }: { rates: Api["VatRates"]["Client"]["Vat
   const formatDate = useFormatDate();
   const formatNumber = useFormatNumber();
 
+  const containerRef = useScrollTopOnSearch();
+
   return (
-    <Table>
+    <Table containerRef={containerRef}>
       <TableHeader>
         <TableRow>
           <SortableHeader field="code" label={i18n.core.label.code} />

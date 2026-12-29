@@ -14,6 +14,7 @@ import { useOrganization } from "~/context/contexts/organization.context";
 import { AccountingPath } from "~/navigation";
 import { useFormatDate } from "~/kit/format/date.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { useScrollTopOnSearch } from "~/kit/router/scroll-top.hooks";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
 import { SortableHeader } from "~/components/core/sortable-header";
 
@@ -26,8 +27,10 @@ export const VatMethodsTable = ({
   const organization = useOrganization();
   const formatDate = useFormatDate();
 
+  const containerRef = useScrollTopOnSearch();
+
   return (
-    <Table>
+    <Table containerRef={containerRef}>
       <TableHeader>
         <TableRow>
           <SortableHeader field="startOn" label={i18n.periods.label.period} />

@@ -15,6 +15,7 @@ import { useOrganization } from "~/context/contexts/organization.context";
 import { AccountingPath } from "~/navigation";
 import { useAccountsUi } from "~/kit/data/accounts.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { useScrollTopOnSearch } from "~/kit/router/scroll-top.hooks";
 import { shortenWithMiddleEllipsis } from "@usenullish/nullish-common";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
 
@@ -29,8 +30,10 @@ export const AccountsSystemTable = ({
 
   const labels = new Map(accountsUi.map(({ account, label }) => [account.id, label]));
 
+  const containerRef = useScrollTopOnSearch();
+
   return (
-    <Table>
+    <Table containerRef={containerRef}>
       <TableHeader>
         <TableRow>
           <TableHead>{i18n.system_accounts.label.account}</TableHead>

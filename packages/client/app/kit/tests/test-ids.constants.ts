@@ -136,6 +136,11 @@ export const testIds = {
     bookPayslip: "btn-bank-movement-book-payslip",
     ignore: "btn-bank-movement-ignore",
   },
+  members: {
+    member: "text-member",
+    actions: "btn-member-actions",
+    delete: "btn-member-delete",
+  },
   invitations: {
     email: "input-invitation-email",
     submit: "btn-invitation-create",

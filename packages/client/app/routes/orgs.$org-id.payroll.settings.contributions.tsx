@@ -1,5 +1,6 @@
 import type { Route } from "./+types/orgs.$org-id.payroll.settings.contributions";
 import { ContributionRateSummariesServer } from "~/context/server/contribution-rate-summaries.server";
+import { ListPage } from "~/components/core/list-page";
 import { Pagination } from "~/components/core/pagination";
 import { ContributionRateSummariesTable } from "~/components/settings/payroll/contributions/list/contribution-rate-summaries-table";
 import { ENDS_FROM_KEY } from "~/context/constants/contributions.constants";
@@ -24,13 +25,13 @@ const PayrollContributionsPage = ({ loaderData }: Route.ComponentProps) => {
   const summaries = loaderData.summaries?.data ?? [];
 
   return (
-    <div className="flex flex-col gap-4">
+    <ListPage>
       <ContributionRatesToolbar endsFrom={loaderData.endsFrom} />
 
       <ContributionRateSummariesTable summaries={summaries} />
 
       <Pagination count={summaries.length} />
-    </div>
+    </ListPage>
   );
 };
 

@@ -1,6 +1,7 @@
 import type { Route } from "./+types/orgs.$org-id.accounting.settings.periods._index";
 import { PeriodsServer } from "~/context/server/periods.server";
 import { PeriodsTable } from "~/components/settings/periods/list/periods-table";
+import { ListPage } from "~/components/core/list-page";
 import { Pagination } from "~/components/core/pagination";
 import { PeriodsToolbar } from "~/components/settings/periods/list/periods-toolbar";
 
@@ -12,13 +13,13 @@ const OrganizationPeriodsPage = ({ loaderData }: Route.ComponentProps) => {
   const periods = loaderData?.data ?? [];
 
   return (
-    <div className="flex flex-col gap-4">
+    <ListPage>
       <PeriodsToolbar />
 
       <PeriodsTable periods={periods} />
 
       <Pagination count={periods.length} />
-    </div>
+    </ListPage>
   );
 };
 

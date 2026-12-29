@@ -1,5 +1,6 @@
 import type { Route } from "./+types/orgs.$org-id.payroll.payslips._index";
 import { BatchSummariesServer } from "~/context/server/batch-summaries.server";
+import { ListPage } from "~/components/core/list-page";
 import { Pagination } from "~/components/core/pagination";
 import { BatchesTable } from "~/components/payroll/payslips/batches-table";
 import { BatchesToolbar } from "~/components/payroll/payslips/batches-toolbar";
@@ -13,13 +14,13 @@ const PayrollPayslipsPage = ({ loaderData }: Route.ComponentProps) => {
   const batchSummaries = loaderData?.data ?? [];
 
   return (
-    <div className="flex flex-col gap-4">
+    <ListPage>
       <BatchesToolbar />
 
       <BatchesTable batchSummaries={batchSummaries} />
 
       <Pagination count={batchSummaries.length} />
-    </div>
+    </ListPage>
   );
 };
 
