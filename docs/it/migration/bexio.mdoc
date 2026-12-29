@@ -6,7 +6,7 @@ head:
     content: "Passare da Bexio: migrare contabilità e fatture | nullish"
 ---
 
-Lasci Bexio? Non ripartire da zero, porta con te i tuoi dati. Esporti qualche file da Bexio, lo aggiungi a una migrazione in nullish e la lanci.
+Lasci Bexio? Non ripartire da zero, porta con te i tuoi dati. Esporti qualche file da Bexio, lo aggiungi a un'importazione in nullish e la lanci.
 
 ## Cosa puoi portare
 
@@ -40,7 +40,7 @@ Arrivano solo le fatture **pagate**. Quelle aperte lasciale in Bexio finché non
 
 ## Prima di iniziare
 
-La migrazione non crea né gli esercizi né la configurazione IVA: preparali prima.
+L'importazione non crea né gli esercizi né la configurazione IVA: preparali prima.
 
 - **Periodi**: un [periodo](/it/accounting/periods/) per ogni anno del tuo giornale e per la data dei saldi d'apertura. Devono essere aperti.
 - **IVA**: se nelle tue registrazioni c'è IVA, il [numero IVA e i metodi](/it/accounting/vat/) per ciascuno di quegli anni.
@@ -55,42 +55,42 @@ Se manca qualcosa, nullish ti dice cosa, ad esempio per quali anni serve un peri
 - **Giornale**: vai su **Accounting → Reports**, seleziona il **Fiscal year** e clicca sull'icona **Download as Excel File**.
 - **Fatture**: vai su **Sales → Invoices** e clicca sull'icona **Export current list**, quella che sembra un pulsante di download.
 
-## Lanciare una migrazione
+## Lanciare un'importazione
 
-Il menu **Migrazioni** lo vedono solo gli admin.
+Il menu **Importazione** lo vedono solo gli admin.
 
 {% steps %}
 
-1. Vai su **Migrazioni**, scegli **Avvia una migrazione** e seleziona **Bexio** come fonte.
+1. Vai su **Importazione**, scegli **Avvia un'importazione** e seleziona **Bexio** come fonte.
 
 2. Per ogni esportazione scegli **Aggiungi un file** e indica di che tipo è. Per i saldi d'apertura aggiungi anche la data a cui si riferiscono.
 
-3. Scegli **Esegui la migrazione**.
+3. Scegli **Esegui l'importazione**.
 
 {% /steps %}
 
-Una migrazione è tutto o niente: o entra tutto, o non entra nulla e nullish ti spiega perché. Sistema il problema, per esempio un periodo che manca, e scegli **Riprova**.
+Un'importazione è tutto o niente: o entra tutto, o non entra nulla e nullish ti spiega perché. Sistema il problema, per esempio un periodo che manca, e scegli **Riprova**.
 
 {% aside type="tip" %}
 Per esempio, se leggi "The journal references unresolvable VAT codes: UN81/62 (6.20%)", aggiungi quell'[aliquota IVA](/it/accounting/vat/#aliquote), qui il codice `UN81` con un'aliquota saldo del 6,2 %, e scegli **Riprova**.
 {% /aside %}
 
-## Migrare a lotti
+## Importare a lotti
 
 Non serve portare tutto in un colpo. Ogni file può pesare al massimo 500 KB, quindi uno storico lungo di solito arriva a pezzi:
 
-- **Più file di giornale in una migrazione**: esporta il giornale anno per anno, o trimestre per trimestre, e aggiungi tutti i file.
-- **Più migrazioni, una dopo l'altra**: ad esempio prima conti e clienti, poi una migrazione per ogni anno, con giornale e fatture.
+- **Più file di giornale in un'importazione**: esporta il giornale anno per anno, o trimestre per trimestre, e aggiungi tutti i file.
+- **Più importazioni, una dopo l'altra**: ad esempio prima conti e clienti, poi un'importazione per ogni anno, con giornale e fatture.
 
-Ogni migrazione riparte da quelle prima: i conti che hai già vengono ripresi, i clienti abbinati per nome e le fatture ritrovano le loro registrazioni anche se il giornale è arrivato con una migrazione precedente.
+Ogni importazione riparte da quelle prima: i conti che hai già vengono ripresi, i clienti abbinati per nome e le fatture ritrovano le loro registrazioni anche se il giornale è arrivato con un'importazione precedente.
 
 {% aside type="tip" %}
-Se un file di giornale o di saldi d'apertura ha lo stesso nome di uno già usato in una migrazione precedente,
+Se un file di giornale o di saldi d'apertura ha lo stesso nome di uno già usato in un'importazione precedente,
 nullish te lo segnala: così non lo importi due volte.
 {% /aside %}
 
-## Dopo la migrazione
+## Dopo l'importazione
 
-Le registrazioni importate sono segnate come migrate e non si possono modificare: il tuo storico resta esattamente com'era in Bexio.
+Le registrazioni sono segnate come importate e non si possono modificare: il tuo storico resta esattamente com'era in Bexio.
 
 Se le registrazioni di chiusura degli esercizi passati sono arrivate con il giornale, chiudi quegli esercizi con **Segna solo come chiuso**: così niente viene registrato due volte. Vedi [periodi e chiusura annuale](/it/accounting/periods/#segna-solo-come-chiuso).

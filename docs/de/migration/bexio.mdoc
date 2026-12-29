@@ -6,7 +6,7 @@ head:
     content: "Von Bexio wechseln: Buchhaltung und Rechnungen migrieren | nullish"
 ---
 
-Du wechselst von Bexio? Nimm deine Daten mit, statt bei null anzufangen. Ein paar Dateien aus Bexio exportieren, in nullish einer Migration hinzufügen, ausführen, fertig.
+Du wechselst von Bexio? Nimm deine Daten mit, statt bei null anzufangen. Ein paar Dateien aus Bexio exportieren, in nullish einem Import hinzufügen, ausführen, fertig.
 
 ## Was du mitbringen kannst
 
@@ -40,7 +40,7 @@ Importiert werden nur **bezahlte** Rechnungen. Offene Rechnungen lässt du in Be
 
 ## Bevor du loslegst
 
-Deine Jahre und die MWST-Einstellungen legt die Migration nicht an. Richte sie also zuerst ein:
+Deine Jahre und die MWST-Einstellungen legt der Import nicht an. Richte sie also zuerst ein:
 
 - **Perioden**: eine [Periode](/de/accounting/periods/) für jedes Jahr, das dein Journal abdeckt, und für das Datum deiner Eröffnungssalden. Sie müssen offen sein.
 - **MWST**: falls deine Buchungen MWST enthalten, deine [MWST-Nummer und Methoden](/de/accounting/vat/) für jedes dieser Jahre.
@@ -55,42 +55,42 @@ Fehlt etwas, sagt dir nullish genau was, z. B. für welche Jahre noch eine Perio
 - **Journal**: Geh zu **Accounting → Reports**, wähle das **Fiscal year** und klicke auf das Symbol **Download as Excel File**.
 - **Rechnungen**: Geh zu **Sales → Invoices** und klicke auf das Symbol **Export current list**, das aussieht wie ein Download-Knopf.
 
-## Eine Migration ausführen
+## Einen Import ausführen
 
-Das Menü **Migrationen** sehen nur Admins.
+Das Menü **Import** sehen nur Admins.
 
 {% steps %}
 
-1. Geh zu **Migrationen**, wähle **Migration starten** und wähle **Bexio** als Quelle.
+1. Geh zu **Import**, wähle **Import starten** und wähle **Bexio** als Quelle.
 
 2. Wähle für jeden Export **Datei hinzufügen** und gib den Typ an. Bei den Eröffnungssalden kommt noch der Stichtag dazu.
 
-3. Wähle **Migration ausführen**.
+3. Wähle **Import ausführen**.
 
 {% /steps %}
 
-Eine Migration gilt ganz oder gar nicht: Entweder wird alles importiert oder nichts, und dann sagt dir nullish, warum. Behebe das Problem, etwa eine fehlende Periode, und wähle **Nochmals ausführen**.
+Ein Import gilt ganz oder gar nicht: Entweder wird alles übernommen oder nichts, und dann sagt dir nullish, warum. Behebe das Problem, etwa eine fehlende Periode, und wähle **Nochmals ausführen**.
 
 {% aside type="tip" %}
 Steht da zum Beispiel «The journal references unresolvable VAT codes: UN81/62 (6.20%)», füge diesen [MWST-Satz](/de/accounting/vat/#sätze) hinzu, hier den Code `UN81` mit einem Saldosteuersatz von 6,2 %, und wähle **Nochmals ausführen**.
 {% /aside %}
 
-## In Etappen migrieren
+## In Etappen importieren
 
 Du musst nicht alles auf einmal mitnehmen. Jede Datei darf höchstens 500 KB gross sein, eine lange Historie kommt also meist in mehreren Teilen:
 
-- **Mehrere Journaldateien in einer Migration**: Exportiere das Journal Jahr für Jahr oder Quartal für Quartal und füge alle hinzu.
-- **Mehrere Migrationen nacheinander**: z. B. zuerst Konten und Kunden, dann eine Migration pro Jahr mit seinem Journal und seinen Rechnungen.
+- **Mehrere Journaldateien in einem Import**: Exportiere das Journal Jahr für Jahr oder Quartal für Quartal und füge alle hinzu.
+- **Mehrere Importe nacheinander**: z. B. zuerst Konten und Kunden, dann ein Import pro Jahr mit seinem Journal und seinen Rechnungen.
 
-Spätere Migrationen bauen auf früheren auf: Bestehende Konten werden wiederverwendet, Kunden über den Namen zugeordnet, und Rechnungen finden ihre Buchungen auch dann, wenn das Journal mit einer früheren Migration kam.
+Spätere Importe bauen auf früheren auf: Bestehende Konten werden wiederverwendet, Kunden über den Namen zugeordnet, und Rechnungen finden ihre Buchungen auch dann, wenn das Journal mit einem früheren Import kam.
 
 {% aside type="tip" %}
-Heisst eine Journal- oder Eröffnungssaldendatei gleich wie eine aus einer früheren Migration, warnt dich
+Heisst eine Journal- oder Eröffnungssaldendatei gleich wie eine aus einem früheren Import, warnt dich
 nullish, damit du nichts doppelt importierst.
 {% /aside %}
 
-## Nach der Migration
+## Nach dem Import
 
-Importierte Buchungen sind als migriert markiert und lassen sich nicht bearbeiten. So bleibt deine Historie genau wie in Bexio.
+Deine Buchungen sind als importiert markiert und lassen sich nicht bearbeiten. So bleibt deine Historie genau wie in Bexio.
 
 Sind die Abschlussbuchungen früherer Jahre mit dem Journal gekommen, schliess diese Jahre mit **Nur als abgeschlossen markieren** ab, damit nichts doppelt gebucht wird. Siehe [Perioden und Jahresabschluss](/de/accounting/periods/#nur-als-abgeschlossen-markieren).

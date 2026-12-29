@@ -6,7 +6,7 @@ head:
     content: "Switch from Bexio: migrate your accounting and invoices | nullish"
 ---
 
-Switching from Bexio? Bring your data along instead of starting from scratch. You export a few files from Bexio, add them to a migration in nullish, and run it.
+Switching from Bexio? Bring your data along instead of starting from scratch. You export a few files from Bexio, add them to an import in nullish, and run it.
 
 ## What you can bring
 
@@ -40,7 +40,7 @@ Only **paid** invoices are imported. Keep your open invoices in Bexio until they
 
 ## Before you start
 
-The migration doesn't create your years or your VAT setup, so prepare them first:
+The import doesn't create your years or your VAT setup, so prepare them first:
 
 - **Periods**: one [period](/en/accounting/periods/) for each year your journal covers, and for the date of your opening balances. They must be open.
 - **VAT**: if your entries carry VAT, your [VAT number and methods](/en/accounting/vat/) for each of those years.
@@ -55,42 +55,42 @@ If something's missing, nullish tells you exactly what, e.g. which years need a 
 - **Journal**: go to **Accounting → Reports**, select the **Fiscal year** and click the **Download as Excel File** icon.
 - **Invoices**: go to **Sales → Invoices** and click the **Export current list** icon, the one that looks like a download button.
 
-## Run a migration
+## Run an import
 
-The **Migrations** menu is only visible to admins.
+The **Import** menu is only visible to admins.
 
 {% steps %}
 
-1. Go to **Migrations**, choose **Start a migration** and pick **Bexio** as the source.
+1. Go to **Import**, choose **Start an import** and pick **Bexio** as the source.
 
 2. Choose **Add a file** for each export and pick its type. For the opening balances, also enter the date they apply to.
 
-3. Choose **Run the migration**.
+3. Choose **Run the import**.
 
 {% /steps %}
 
-A migration is all or nothing: either everything is imported, or nothing is and nullish tells you why. Fix the issue, for example a missing period, and choose **Run it again**.
+An import is all or nothing: either everything comes in, or nothing does and nullish tells you why. Fix the issue, for example a missing period, and choose **Run it again**.
 
 {% aside type="tip" %}
 For example, if it says "The journal references unresolvable VAT codes: UN81/62 (6.20%)", add that [VAT rate](/en/accounting/vat/#rates), here the code `UN81` with a net rate of 6.2 %, and choose **Run it again**.
 {% /aside %}
 
-## Migrate in batches
+## Import in batches
 
 You don't have to bring everything at once. Each file can be up to 500 KB, so a long history usually comes in several pieces:
 
-- **Several journal files in one migration**: export the journal year by year, or quarter by quarter, and add them all.
-- **Several migrations, one after the other**: e.g. accounts and clients first, then one migration per year with its journal and invoices.
+- **Several journal files in one import**: export the journal year by year, or quarter by quarter, and add them all.
+- **Several imports, one after the other**: e.g. accounts and clients first, then one import per year with its journal and invoices.
 
-Later migrations build on earlier ones: accounts you already have are reused, clients are matched by name, and invoices find their entries even when the journal came in an earlier migration.
+Later imports build on earlier ones: accounts you already have are reused, clients are matched by name, and invoices find their entries even when the journal came in an earlier import.
 
 {% aside type="tip" %}
 nullish warns you when a journal or opening balances file has the same name as one from an earlier
-migration, so you don't import it twice.
+import, so you don't import it twice.
 {% /aside %}
 
-## After the migration
+## After the import
 
-Your imported entries are marked as migrated and can't be edited, so your history stays exactly as it was in Bexio.
+Your entries are marked as imported and can't be edited, so your history stays exactly as it was in Bexio.
 
 If the closing entries of your past years came along in the journal, close those years with **Only mark it as closed**, so nothing is booked twice. See [periods and year-end closing](/en/accounting/periods/#only-mark-it-as-closed).

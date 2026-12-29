@@ -200,6 +200,7 @@
     "members": "Members",
     "invitations": "Invitations",
     "migrations": "Migrations",
+    "import": "Import",
     "subscription": "Subscription",
     "plans": "Plans",
     "export": "Export",
@@ -576,7 +577,7 @@
       "details": "Journal entry details",
       "edit_title": "Edit journal entry",
       "missing_description": "Add a reference or a description on at least one line.",
-      "migrated": "Migrated"
+      "migrated": "Imported"
     },
     "toast": {
       "create_success": "The journal entry is created.",
@@ -723,7 +724,7 @@
       "close_title": "Close this period?",
       "close_description": "Once closed, no entry can be booked or changed from {start} to {end}. This cannot be undone.",
       "edit": "Edit period",
-      "status_only_hint": "No closing entries are created. Handy when they're already in your books, e.g. after a migration."
+      "status_only_hint": "No closing entries are created. Handy when they're already in your books, e.g. after an import."
     },
     "toast": {
       "create_success": "The period is created.",
@@ -1285,10 +1286,10 @@
   },
   "migrations": {
     "action": {
-      "create": "Start a migration",
+      "create": "Start an import",
       "add_file": "Add a file",
       "replace_file": "Replace file",
-      "run": "Run the migration",
+      "run": "Run the import",
       "retry": "Run it again",
       "continue": "Continue"
     },
@@ -1296,7 +1297,7 @@
       "creating": "Starting…",
       "uploading": "Uploading…",
       "starting": "Starting…",
-      "running": "Migrating your data…"
+      "running": "Importing your data…"
     },
     "label": {
       "file": "File",
@@ -1318,38 +1319,38 @@
       "invoices": "Invoices"
     },
     "text": {
-      "probably_imported": "Probably already imported in a previous migration.",
-      "details": "Migration details",
-      "title": "Migration from {provider}",
-      "description": "Add the file exported from {provider}, then run the migration.",
-      "empty": "No migration yet.",
+      "probably_imported": "Probably already imported earlier.",
+      "details": "Import details",
+      "title": "Import from {provider}",
+      "description": "Add the file exported from {provider}, then run the import.",
+      "empty": "No import yet.",
       "empty_files": "No file yet.",
       "upload_title": "Add a file",
       "replace_title": "Replace {name}",
       "upload_description": "Pick a file exported from {provider}. Up to {size} KB.",
-      "delete_title": "Delete this migration?",
-      "delete_description": "The migration and its files are deleted. This action is irreversible.",
+      "delete_title": "Delete this import?",
+      "delete_description": "The import and its files are deleted. This action is irreversible.",
       "delete_file_title": "Delete {name}?",
-      "delete_file_description": "The file is removed from the migration. This action is irreversible.",
-      "succeeded": "All done, your data is migrated",
-      "failed": "This migration failed and imported nothing",
+      "delete_file_description": "The file is removed from the import. This action is irreversible.",
+      "succeeded": "All done, your data is imported",
+      "failed": "This import failed, nothing was added",
       "timeout": "It's taking a while. Come back in a moment to check how it went.",
-      "create_error": "The migration could not be started.",
+      "create_error": "The import could not be started.",
       "upload_error": "The file could not be uploaded.",
-      "run_error": "The migration could not be run.",
-      "new_title": "New migration",
+      "run_error": "The import could not be run.",
+      "new_title": "New import",
       "source_title": "Where does your data come from?"
     },
     "toast": {
-      "delete_success": "The migration is deleted.",
-      "delete_error": "The migration could not be deleted.",
+      "delete_success": "The import is deleted.",
+      "delete_error": "The import could not be deleted.",
       "delete_file_success": "The file is deleted.",
       "delete_file_error": "The file could not be deleted."
     },
     "step": {
       "source": "Source",
       "files": "Files",
-      "processing": "Migration",
+      "processing": "Import",
       "result": "Result"
     }
   },

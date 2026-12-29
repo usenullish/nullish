@@ -200,6 +200,7 @@
     "members": "Membri",
     "invitations": "Inviti",
     "migrations": "Migrazioni",
+    "import": "Importazione",
     "subscription": "Abbonamento",
     "plans": "Piani",
     "export": "Esportazione",
@@ -576,7 +577,7 @@
       "details": "Dettagli della registrazione",
       "edit_title": "Modifica registrazione",
       "missing_description": "Aggiungi un riferimento o una descrizione in almeno una riga.",
-      "migrated": "Migrata"
+      "migrated": "Importata"
     },
     "toast": {
       "create_success": "La registrazione è stata creata.",
@@ -723,7 +724,7 @@
       "close_title": "Chiudere questo periodo?",
       "close_description": "Una volta chiuso, dal {start} al {end} non sarà più possibile registrare o modificare alcuna scrittura. L'operazione è irreversibile.",
       "edit": "Modifica il periodo",
-      "status_only_hint": "Non viene creata nessuna scrittura di chiusura. Comodo quando sono già nella tua contabilità, ad es. dopo una migrazione."
+      "status_only_hint": "Non viene creata nessuna scrittura di chiusura. Comodo quando sono già nella tua contabilità, ad es. dopo un'importazione."
     },
     "toast": {
       "create_success": "Il periodo è stato creato.",
@@ -1285,10 +1286,10 @@
   },
   "migrations": {
     "action": {
-      "create": "Avvia una migrazione",
+      "create": "Avvia un'importazione",
       "add_file": "Aggiungi un file",
       "replace_file": "Sostituisci il file",
-      "run": "Esegui la migrazione",
+      "run": "Esegui l'importazione",
       "retry": "Riprova",
       "continue": "Continua"
     },
@@ -1296,7 +1297,7 @@
       "creating": "Avvio…",
       "uploading": "Caricamento…",
       "starting": "Avvio…",
-      "running": "Migrazione dei tuoi dati…"
+      "running": "Importazione dei tuoi dati…"
     },
     "label": {
       "file": "File",
@@ -1318,38 +1319,38 @@
       "invoices": "Fatture"
     },
     "text": {
-      "probably_imported": "Probabilmente già importato in una migrazione precedente.",
-      "details": "Dettagli della migrazione",
-      "title": "Migrazione da {provider}",
-      "description": "Aggiungi il file esportato da {provider}, poi esegui la migrazione.",
-      "empty": "Ancora nessuna migrazione.",
+      "probably_imported": "Probabilmente già importato in precedenza.",
+      "details": "Dettagli dell'importazione",
+      "title": "Importazione da {provider}",
+      "description": "Aggiungi il file esportato da {provider}, poi esegui l'importazione.",
+      "empty": "Ancora nessuna importazione.",
       "empty_files": "Ancora nessun file.",
       "upload_title": "Aggiungi un file",
       "replace_title": "Sostituisci {name}",
       "upload_description": "Scegli un file esportato da {provider}. Fino a {size} KB.",
-      "delete_title": "Eliminare questa migrazione?",
-      "delete_description": "La migrazione e i suoi file vengono eliminati. Questa azione è irreversibile.",
+      "delete_title": "Eliminare questa importazione?",
+      "delete_description": "L'importazione e i suoi file vengono eliminati. Questa azione è irreversibile.",
       "delete_file_title": "Eliminare {name}?",
-      "delete_file_description": "Il file viene rimosso dalla migrazione. Questa azione è irreversibile.",
-      "succeeded": "Fatto, i tuoi dati sono migrati",
-      "failed": "Questa migrazione non è riuscita e non ha importato nulla",
+      "delete_file_description": "Il file viene rimosso dall'importazione. Questa azione è irreversibile.",
+      "succeeded": "Fatto, i tuoi dati sono importati",
+      "failed": "Questa importazione non è riuscita, non è stato aggiunto nulla",
       "timeout": "Ci vuole un po'. Torna tra poco per vedere com'è andata.",
-      "create_error": "Non è stato possibile avviare la migrazione.",
+      "create_error": "Non è stato possibile avviare l'importazione.",
       "upload_error": "Non è stato possibile caricare il file.",
-      "run_error": "Non è stato possibile eseguire la migrazione.",
-      "new_title": "Nuova migrazione",
+      "run_error": "Non è stato possibile eseguire l'importazione.",
+      "new_title": "Nuova importazione",
       "source_title": "Da dove arrivano i tuoi dati?"
     },
     "toast": {
-      "delete_success": "La migrazione è eliminata.",
-      "delete_error": "Non è stato possibile eliminare la migrazione.",
+      "delete_success": "L'importazione è eliminata.",
+      "delete_error": "Non è stato possibile eliminare l'importazione.",
       "delete_file_success": "Il file è eliminato.",
       "delete_file_error": "Non è stato possibile eliminare il file."
     },
     "step": {
       "source": "Fonte",
       "files": "File",
-      "processing": "Migrazione",
+      "processing": "Importazione",
       "result": "Risultato"
     }
   },

@@ -107,7 +107,7 @@ export const MIGRATIONS_NAVIGATION_GROUP: NavigationGroup = {
   label: "migrations",
   icon: DatabaseArrowUp,
   collapsible: true,
-  items: [{ title: "migrations", path: "/migrations", icon: DatabaseArrowUp }],
+  items: [{ title: "import", path: "/migrations", icon: DatabaseArrowUp }],
 };
 
 export const ASSISTANT_NAVIGATION_GROUP: NavigationGroup = {

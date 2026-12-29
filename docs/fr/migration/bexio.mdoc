@@ -6,7 +6,7 @@ head:
     content: "Quitter Bexio : migrer ta comptabilité et tes factures | nullish"
 ---
 
-Tu quittes Bexio ? Emporte tes données plutôt que de repartir de zéro. Tu exportes quelques fichiers de Bexio, tu les ajoutes à une migration dans nullish, et tu la lances.
+Tu quittes Bexio ? Emporte tes données plutôt que de repartir de zéro. Tu exportes quelques fichiers de Bexio, tu les ajoutes à une importation dans nullish, et tu la lances.
 
 ## Ce que tu peux reprendre
 
@@ -40,7 +40,7 @@ Seules les factures **payées** sont importées. Laisse tes factures ouvertes da
 
 ## Avant de commencer
 
-La migration ne crée ni tes exercices ni ta configuration TVA. Prépare-les d'abord :
+L'importation ne crée ni tes exercices ni ta configuration TVA. Prépare-les d'abord :
 
 - **Exercices** : un [exercice](/fr/accounting/periods/) pour chaque année de ton journal, et pour la date de tes soldes d'ouverture. Ils doivent être ouverts.
 - **TVA** : si tes écritures contiennent de la TVA, ton [numéro TVA et tes méthodes](/fr/accounting/vat/) pour chacune de ces années.
@@ -55,42 +55,42 @@ S'il manque quelque chose, nullish te dit exactement quoi, p. ex. pour quelles a
 - **Journal** : va dans **Accounting → Reports**, choisis le **Fiscal year** et clique sur l'icône **Download as Excel File**.
 - **Factures** : va dans **Sales → Invoices** et clique sur l'icône **Export current list**, celle qui a l'air d'un bouton de téléchargement.
 
-## Lancer une migration
+## Lancer une importation
 
-Seuls les admins voient le menu **Migrations**.
+Seuls les admins voient le menu **Importation**.
 
 {% steps %}
 
-1. Va dans **Migrations**, choisis **Lancer une migration** et prends **Bexio** comme source.
+1. Va dans **Importation**, choisis **Lancer une importation** et prends **Bexio** comme source.
 
 2. Choisis **Ajouter un fichier** pour chaque export et indique son type. Pour les soldes d'ouverture, saisis aussi leur date.
 
-3. Choisis **Lancer la migration**.
+3. Choisis **Lancer l'importation**.
 
 {% /steps %}
 
-Une migration, c'est tout ou rien : soit tout passe, soit rien ne passe et nullish te dit pourquoi. Corrige le problème, par exemple un exercice manquant, et choisis **Relancer**.
+Une importation, c'est tout ou rien : soit tout passe, soit rien ne passe et nullish te dit pourquoi. Corrige le problème, par exemple un exercice manquant, et choisis **Relancer**.
 
 {% aside type="tip" %}
 Par exemple, si tu vois « The journal references unresolvable VAT codes: UN81/62 (6.20%) », ajoute ce [taux de TVA](/fr/accounting/vat/#taux), ici le code `UN81` avec un taux net de 6,2 %, et choisis **Relancer**.
 {% /aside %}
 
-## Migrer par lots
+## Importer par lots
 
 Pas besoin de tout reprendre d'un coup. Un fichier peut faire au plus 500 Ko, alors un long historique arrive souvent en plusieurs morceaux :
 
-- **Plusieurs fichiers de journal dans une migration** : exporte le journal année par année, ou trimestre par trimestre, et ajoute-les tous.
-- **Plusieurs migrations à la suite** : p. ex. d'abord les comptes et les clients, puis une migration par année avec son journal et ses factures.
+- **Plusieurs fichiers de journal dans une importation** : exporte le journal année par année, ou trimestre par trimestre, et ajoute-les tous.
+- **Plusieurs importations à la suite** : p. ex. d'abord les comptes et les clients, puis une importation par année avec son journal et ses factures.
 
-Chaque migration reprend là où les précédentes se sont arrêtées : les comptes existants sont réutilisés, les clients retrouvés par leur nom, et les factures retrouvent leurs écritures même si le journal est arrivé dans une migration d'avant.
+Chaque importation reprend là où les précédentes se sont arrêtées : les comptes existants sont réutilisés, les clients retrouvés par leur nom, et les factures retrouvent leurs écritures même si le journal est arrivé dans une importation d'avant.
 
 {% aside type="tip" %}
 nullish te prévient quand un fichier de journal ou de soldes d'ouverture porte le même nom qu'un fichier
-d'une migration précédente, pour que tu ne l'importes pas deux fois.
+d'une importation précédente, pour que tu ne l'importes pas deux fois.
 {% /aside %}
 
-## Après la migration
+## Après l'importation
 
-Tes écritures importées sont marquées comme migrées et ne peuvent pas être modifiées : ton historique reste tel quel, comme dans Bexio.
+Tes écritures sont marquées comme importées et ne peuvent pas être modifiées : ton historique reste tel quel, comme dans Bexio.
 
 Si les écritures de bouclement de tes années passées sont arrivées avec le journal, boucle ces années avec **Juste la marquer comme clôturée**, pour ne rien comptabiliser deux fois. Voir [exercices et bouclement annuel](/fr/accounting/periods/#juste-la-marquer-comme-clôturée).

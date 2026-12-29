@@ -191,6 +191,7 @@ const I18nNavigationSchema = z.strictObject({
   members: z.string(),
   invitations: z.string(),
   migrations: z.string(),
+  import: z.string(),
   subscription: z.string(),
   plans: z.string(),
   export: z.string(),
