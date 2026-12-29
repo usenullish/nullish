@@ -6,6 +6,7 @@ import { assertNonNullish } from "@usenullish/nullish-common";
 import { AccountType, DbSchema, EXCHANGE_RATE_ONE } from "@usenullish/nullish-schema/db";
 import type { Composites } from "@usenullish/nullish-schema/composites";
 import {
+  countJournals,
   deleteJournal,
   findJournalById,
   getJournalEntry,
@@ -594,6 +595,26 @@ describe("ledger/_helpers/journal", () => {
       );
 
       expect(journals.map(({ entry: { id } }) => id)).toEqual([februaryId]);
+    });
+
+    test("counts the entries of the organization only", async () => {
+      const total = await db.transaction((tx) =>
+        countJournals({ tx, organizationId: listOrgId, filters: undefined }),
+      );
+
+      expect(total).toBe(3);
+    });
+
+    test("counts the entries matching the filters", async () => {
+      const total = await db.transaction((tx) =>
+        countJournals({
+          tx,
+          organizationId: listOrgId,
+          filters: { reference: "rent", accountId: expenseAccountId },
+        }),
+      );
+
+      expect(total).toBe(1);
     });
   });
 });

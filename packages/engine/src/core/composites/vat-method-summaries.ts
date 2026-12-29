@@ -45,18 +45,16 @@ export class DbCollectionVatMethodSummaries extends DbUserContext {
 
       const { mode: countMode } = parseCount(count);
 
+      const args = { organizationId: this.#organizationId };
+
       return await this._withAuth<DbListResult<VatMethodSummary>>(async (tx) => {
-        const data = await listVatMethodSummaries({
-          tx,
-          organizationId: this.#organizationId,
-          ...queryArgs,
-        });
+        const data = await listVatMethodSummaries({ tx, ...args, ...queryArgs });
 
         if (countMode !== "exact") {
           return { data };
         }
 
-        const total = await countVatMethodSummaries({ tx, organizationId: this.#organizationId });
+        const total = await countVatMethodSummaries({ tx, ...args });
 
         return { data, pagination: { total } };
       });
