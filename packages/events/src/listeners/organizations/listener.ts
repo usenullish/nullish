@@ -13,6 +13,11 @@ type SchemaTable = `${Payload["schema"]}.${Payload["table"]}`;
 
 const EVENT_TYPES: Partial<Record<SchemaTable, OrganizationChangedEvent["type"]>> = {
   "billing.clients": "clients.changed",
+  "billing.contacts": "contacts.changed",
+  "billing.invoices": "invoices.changed",
+  "billing.lines": "invoice_lines.changed",
+  "banking.movements": "movements.changed",
+  "ledger.journal_entries": "journal_entries.changed",
 };
 
 type OrganizationListenerArgs = ListenerArgs & { streamer: OrganizationStreamer };
