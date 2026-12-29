@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { EngineError } from "@usenullish/nullish-engine";
+import { EventsError } from "@usenullish/nullish-events";
 import * as z from "zod";
 import { ErrorCode } from "@usenullish/nullish-schema/server";
 import { toApiError } from "../../src/api/_errors";
@@ -19,6 +20,24 @@ describe("toApiError", () => {
 
   test("hides an engine error without a message behind the fallback", () => {
     expect(toApiError({ err: new EngineError(), fallback: FALLBACK })).toEqual({
+      status: 500,
+      code: ErrorCode.UNEXPECTED,
+      error: FALLBACK,
+    });
+  });
+
+  test("exposes the message of an events error as rejected", () => {
+    const err = new EventsError("Organization not found");
+
+    expect(toApiError({ err, fallback: FALLBACK })).toEqual({
+      status: 422,
+      code: ErrorCode.REJECTED,
+      error: "Organization not found",
+    });
+  });
+
+  test("hides an events error without a message behind the fallback", () => {
+    expect(toApiError({ err: new EventsError(), fallback: FALLBACK })).toEqual({
       status: 500,
       code: ErrorCode.UNEXPECTED,
       error: FALLBACK,
