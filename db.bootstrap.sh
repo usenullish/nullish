@@ -6,7 +6,7 @@ PRE_DIR="./packages/db/bootstrap/pre"
 POST_DIR="./packages/db/bootstrap/post"
 OUT_DIR="./packages/db/migrations"
 
-LAST_KEPT_MIGRATION="20261229110856_trigger_notify_membership_deletions"
+LAST_KEPT_MIGRATION="20261229153153_seed_organization_securities_accounts"
 
 SCHEMA_NAME="${1:-schema_init}"
 
