@@ -62,6 +62,23 @@ describe("organization account ledger report", () => {
     expect(totals.baseCredit).toBe(0n);
   });
 
+  test("returns the total of the postings with count=exact", async () => {
+    const { periodId, debitAccountId: accountId } = await seed();
+    await createJournalEntry(context);
+
+    const response = await list({
+      params: { periodId, accountId, limit: "1", count: "exact" },
+      user: context.owner,
+    });
+
+    expect(response.status).toBe(200);
+
+    const { postings, pagination } = GetAccountLedgerResponseSchema.parse(await response.json());
+
+    expect(postings).toHaveLength(1);
+    expect(pagination).toEqual({ total: 2 });
+  });
+
   test("lists the postings matching the filters", async () => {
     const { periodId, debitAccountId: accountId } = await seed();
 

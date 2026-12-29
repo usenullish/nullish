@@ -269,6 +269,7 @@ export const encodeAccountLedgerPostingResponse = (
 export const encodeAccountLedgerResponse = ({
   postings,
   totals,
+  pagination,
 }: Reports["Ledger"]["AccountLedger"]["Report"]) => ({
   postings: postings.map(encodeAccountLedgerPostingResponse),
   totals: {
@@ -278,6 +279,7 @@ export const encodeAccountLedgerResponse = ({
       ? encodeWithCodecs({ schema: BigIntCodec, value: totals.balance })
       : null,
   },
+  pagination,
 });
 
 export const encodePreviewStatementsResponse = ({

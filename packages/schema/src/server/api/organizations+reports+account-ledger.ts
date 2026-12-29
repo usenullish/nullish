@@ -2,6 +2,7 @@ import { BigIntCodec, DateCodec, DateStringCodec } from "@usenullish/nullish-com
 import * as z from "zod";
 import { RecordsSchema } from "../../records";
 import { ReportsSchema } from "../../reports";
+import { PaginationResponseSchema } from "../common/query";
 
 export const GetAccountLedgerQuerySchema = ReportsSchema.LedgerSchema.AccountLedgerArgsSchema;
 
@@ -48,4 +49,5 @@ export const AccountLedgerTotalsResponseSchema =
 export const GetAccountLedgerResponseSchema = z.strictObject({
   postings: z.array(AccountLedgerPostingResponseSchema),
   totals: AccountLedgerTotalsResponseSchema,
+  pagination: PaginationResponseSchema.optional(),
 });

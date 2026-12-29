@@ -72,13 +72,14 @@ export class OrganizationsReportsAccountLedger extends Resource {
         });
       }
 
-      const { limit, offset, sort, direction, ...params } = context.req.query();
+      const { limit, offset, sort, direction, count, ...params } = context.req.query();
 
       const parsedListQuery = CommonSchema.Query.ListQuerySchema.safeParse({
         limit,
         offset,
         sort,
         direction,
+        count,
       });
 
       const parsedQuery = AccountLedgerQuerySchema.safeParse(params);

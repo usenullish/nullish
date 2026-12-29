@@ -4,7 +4,13 @@ import {
   assertNonNullish,
   type Option,
 } from "@usenullish/nullish-common";
-import { type SelectManyFilterArgs, selectMany, type Tx, updateMany } from "@usenullish/nullish-db";
+import {
+  countMany,
+  type SelectManyFilterArgs,
+  selectMany,
+  type Tx,
+  updateMany,
+} from "@usenullish/nullish-db";
 import { type Db, DbSchema } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import { and, eq, inArray } from "drizzle-orm";
@@ -46,6 +52,12 @@ export const listPayslips = async ({
     where: eq(payslipsTable.batchId, batchId),
     ...queryArgs,
   });
+
+export const countPayslips = async ({
+  tx,
+  batchId,
+}: { tx: Tx } & Pick<Payslip, "batchId">): Promise<number> =>
+  await countMany({ tx, table: payslipsTable, where: eq(payslipsTable.batchId, batchId) });
 
 export const listPayslipsByBankRelations = async ({
   tx,

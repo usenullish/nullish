@@ -25,7 +25,8 @@ export class PayslipSummariesServer extends ServerLoader {
         missingId: "Missing batch ID",
       },
       defaultSort: { field: "createdAt", direction: "asc" },
-      loaderWithIdFn: this.#service.list,
+      loaderWithIdFn: ({ query, ...rest }) =>
+        this.#service.list({ ...rest, query: { ...query, count: { mode: "exact" } } }),
     });
   }
 

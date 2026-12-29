@@ -6,6 +6,7 @@ import { assertNonNullish } from "@usenullish/nullish-common";
 import { envDbUrl } from "@usenullish/nullish-env";
 import { CivilStatus, DbSchema, LegalSex, PayslipStatus } from "@usenullish/nullish-schema/db";
 import {
+  countPayslips,
   findPayslip,
   getPayslip,
   getPayslipAggregates,
@@ -287,6 +288,16 @@ describe("payroll/_helpers/payslips", () => {
 
     test("returns nothing for a missing batch", async () => {
       expect(await list({ batchId: TEST_MISSING_ID, orderBy: byCreation, pagination })).toEqual([]);
+    });
+  });
+
+  describe("countPayslips", () => {
+    test("counts the payslips of the batch only", async () => {
+      expect(await db.transaction((tx) => countPayslips({ tx, batchId }))).toBe(2);
+    });
+
+    test("counts nothing for a batch without payslips", async () => {
+      expect(await db.transaction((tx) => countPayslips({ tx, batchId: emptyBatchId }))).toBe(0);
     });
   });
 

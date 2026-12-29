@@ -53,8 +53,12 @@ export class OrganizationsServer extends ServerLoader {
       errorFallbackMsg: "Unexpected error while loading the account ledger of the organization",
       defaultSort: { field: "validOn", direction: "desc" },
       filtersSchema: ApiSchema.AccountLedger.GetAccountLedgerFiltersQuerySchema.strip(),
-      loaderWithOrgIdFn: (params) =>
-        this.#reportsService.listAccountLedger({ ...params, ...query }),
+      loaderWithOrgIdFn: ({ query: listQuery, ...rest }) =>
+        this.#reportsService.listAccountLedger({
+          ...rest,
+          ...query,
+          query: { ...listQuery, count: { mode: "exact" } },
+        }),
     });
   }
 

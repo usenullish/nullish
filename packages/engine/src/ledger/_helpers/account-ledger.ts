@@ -14,6 +14,7 @@ import {
   and,
   asc,
   between,
+  count,
   desc,
   eq,
   gte,
@@ -179,6 +180,22 @@ export const listAccountLedger = async ({
   return ReportsSchema.LedgerSchema.AccountLedgerSchema.parse(
     rows.map(({ position: _, ...posting }) => posting),
   );
+};
+
+export const countAccountLedger = async ({
+  filters,
+  ...args
+}: AccountLedgerArgs & {
+  filters: Option<FilterAccountLedger>;
+}): Promise<number> => {
+  const ledger = accountLedgerSubquery(args);
+
+  const [row] = await args.tx
+    .select({ total: count() })
+    .from(ledger)
+    .where(accountLedgerWhere({ ledger, filters }));
+
+  return row?.total ?? 0;
 };
 
 export const totalAccountLedger = async ({

@@ -116,6 +116,27 @@ describe("batch payslip summaries", () => {
     expect(summary?.aggregates).toEqual({ grossAmount: 0n, toPayAmount: 0n });
   });
 
+  test("returns the total of the payslips with count=exact", async () => {
+    const batchId = await createBatch();
+    await createPayslip(batchId);
+    await createPayslip(batchId);
+
+    const response = await context.request({
+      path: path({
+        batchId,
+        query: "limit=1&offset=0&sort=createdAt&direction=asc&count=exact",
+      }),
+      user: context.owner,
+    });
+
+    expect(response.status).toBe(200);
+
+    const { data, pagination } = schema.parse(await response.json());
+
+    expect(data).toHaveLength(1);
+    expect(pagination).toEqual({ total: 2 });
+  });
+
   test("lists nothing for a batch without payslips", async () => {
     const batchId = await createBatch();
     await createPayslip(await createBatch());
