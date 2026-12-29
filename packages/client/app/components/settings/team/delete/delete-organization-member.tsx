@@ -3,6 +3,7 @@ import { DeleteRecord } from "~/components/core/delete-record";
 import { OrganizationMembersService } from "~/lib/services/organization-members.services";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const DeleteOrganizationMember = ({
   member,
@@ -26,6 +27,7 @@ export const DeleteOrganizationMember = ({
       }}
       open={open}
       onOpenChange={onOpenChange}
+      testId={`${testIds.members.delete}-confirm`}
     />
   );
 };
