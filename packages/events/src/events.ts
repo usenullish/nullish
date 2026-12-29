@@ -3,21 +3,25 @@ import type { JoinOrganizationArgs, JoinedChannel } from "@usenullish/nullish-sc
 import type * as z from "zod";
 import type { Listener } from "./listeners/_listener";
 import type { Streamer } from "./listeners/_streamer";
+import type { Subscribers } from "./listeners/_subscribers";
 
 export class EventsError extends Error {}
 
 export interface EventsArgs<StreamEvent> {
   streamer: Streamer<StreamEvent>;
-  listener: Listener<z.ZodType>;
+  listeners: Listener<z.ZodType>[];
+  subscribers: Subscribers;
 }
 
 export abstract class Events<StreamEvent> {
   readonly #streamer: Streamer<StreamEvent>;
-  readonly #listener: Listener<z.ZodType>;
+  readonly #listeners: Listener<z.ZodType>[];
+  readonly #subscribers: Subscribers;
 
-  protected constructor({ streamer, listener }: EventsArgs<StreamEvent>) {
+  protected constructor({ streamer, listeners, subscribers }: EventsArgs<StreamEvent>) {
     this.#streamer = streamer;
-    this.#listener = listener;
+    this.#listeners = listeners;
+    this.#subscribers = subscribers;
   }
 
   async join({
@@ -31,15 +35,32 @@ export abstract class Events<StreamEvent> {
     }
 
     const stream = ({ signal }: { signal: AbortSignal }) =>
-      this.#streamer.stream({ channel, signal });
+      this.#stream({ channel, userId, signal });
 
     return { status: "success", result: { stream } };
+  }
+
+  async *#stream({
+    channel,
+    userId,
+    signal,
+  }: JoinOrganizationArgs & { signal: AbortSignal }): AsyncGenerator<StreamEvent> {
+    const subscriber = this.#subscribers.add({ channel, userId });
+
+    try {
+      yield* this.#streamer.stream({
+        channel,
+        signals: [signal, subscriber.controller.signal],
+      });
+    } finally {
+      this.#subscribers.remove(subscriber);
+    }
   }
 
   protected abstract _assertJoin(args: JoinOrganizationArgs): Promise<Result<void>>;
 
   async close(): Promise<void> {
     this.#streamer.close();
-    await this.#listener.close();
+    await Promise.all(this.#listeners.map((listener) => listener.close()));
   }
 }
