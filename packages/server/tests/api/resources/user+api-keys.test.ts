@@ -4,13 +4,14 @@ import { sql } from "drizzle-orm";
 import { type DbInstance, openDb } from "@usenullish/nullish-db";
 import { createAuth } from "@usenullish/nullish-auth/server";
 import { ApiKeyAction, ApiKeyResource } from "@usenullish/nullish-schema/auth";
-import type { Api } from "@usenullish/nullish-schema/server";
+import { type Api, ErrorCode } from "@usenullish/nullish-schema/server";
 import type { PostgresDbInstance } from "@usenullish/nullish-schema/db";
 import { assertNonNullish, nonNullish } from "@usenullish/nullish-common";
 import type { ApiEnv } from "../../../src/api/types/api";
 import { loadDbMiddleware } from "../../../src/api/middlewares/db";
 import { loadAuthMiddleware } from "../../../src/api/middlewares/auth";
 import { loadCallerMiddleware } from "../../../src/api/middlewares/caller";
+import { RATE_LIMITS } from "../../../src/api/middlewares/rate-limit";
 import { UserApiKeysHandlers } from "../../../src/api/resources/_user+api-keys";
 import { resetDb } from "../../../../engine/tests/_test-utils";
 import { envAuthSecret, envAuthUrl } from "@usenullish/nullish-env";
@@ -19,6 +20,8 @@ type ApiKeys = Api["UserApiKeys"]["Server"]["GetApiKeysResponse"];
 type CreatedApiKey = Api["UserApiKeys"]["Server"]["CreateApiKeyResponse"];
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
+
+const PASSWORD = "password-1234";
 
 describe("user api-keys", () => {
   let instance: DbInstance;
@@ -31,7 +34,7 @@ describe("user api-keys", () => {
 
   const signUp = async ({ email }: { email: string }): Promise<{ id: string; cookie: string }> => {
     const { headers, response } = await auth.api.signUpEmail({
-      body: { email, password: "password-1234", name: email },
+      body: { email, password: PASSWORD, name: email },
       returnHeaders: true,
     });
 
@@ -41,27 +44,35 @@ describe("user api-keys", () => {
     return { id: response.user.id, cookie: sessionCookie };
   };
 
-  const request = async ({
-    method,
-    path = "/user/api-keys",
-    cookie,
-    authorization,
-    body,
-  }: {
-    method: "GET" | "POST" | "DELETE";
-    path?: string;
-    cookie?: string;
-    authorization?: string;
-    body?: unknown;
-  }): Promise<Response> => {
+  const createApp = () => {
     const app = new OpenAPIHono<ApiEnv>();
 
     app.use("*", loadDbMiddleware({ db: instance }));
     app.use("*", loadAuthMiddleware({ db: instance, mail: null }));
     app.use("*", loadCallerMiddleware());
 
-    UserApiKeysHandlers.create({ app }).register();
+    const handlers = UserApiKeysHandlers.create({ app });
+    handlers.useCustomMiddleware();
+    handlers.register();
 
+    return app;
+  };
+
+  const request = async ({
+    method,
+    path = "/user/api-keys",
+    cookie,
+    authorization,
+    body,
+    app = createApp(),
+  }: {
+    method: "GET" | "POST" | "DELETE";
+    path?: string;
+    cookie?: string;
+    authorization?: string;
+    body?: unknown;
+    app?: ReturnType<typeof createApp>;
+  }): Promise<Response> => {
     return await app.request(path, {
       method,
       headers: {
@@ -80,7 +91,11 @@ describe("user api-keys", () => {
     cookie: string;
     body: Record<string, unknown>;
   }): Promise<CreatedApiKey> => {
-    const response = await request({ method: "POST", cookie, body });
+    const response = await request({
+      method: "POST",
+      cookie,
+      body: { ...body, password: PASSWORD },
+    });
 
     expect(response.status).toBe(201);
 
@@ -145,6 +160,7 @@ describe("user api-keys", () => {
           name: "No session",
           expiresInDays: 7,
           permissions: { [ApiKeyResource.MCP]: [ApiKeyAction.READ] },
+          password: PASSWORD,
         },
       });
 
@@ -210,12 +226,75 @@ describe("user api-keys", () => {
             name: "Write only",
             expiresInDays: 7,
             permissions: { [resource]: [ApiKeyAction.WRITE] },
+            password: PASSWORD,
           },
         });
 
         expect(response.status).toBe(400);
       },
     );
+
+    test("answers 422 to a wrong password and creates no key", async () => {
+      const response = await request({
+        method: "POST",
+        cookie,
+        body: {
+          name: "Wrong password",
+          expiresInDays: 7,
+          permissions: { [ApiKeyResource.MCP]: [ApiKeyAction.READ] },
+          password: "wrong-password",
+        },
+      });
+
+      expect(response.status).toBe(422);
+      expect(await response.json()).toEqual({
+        error: "Invalid password",
+        code: ErrorCode.REJECTED,
+      });
+
+      const { apiKeys } = await list({ cookie });
+      expect(apiKeys.map(({ name }) => name)).not.toContain("Wrong password");
+    });
+
+    test("limits the attempts", async () => {
+      const app = createApp();
+      const statuses: number[] = [];
+
+      for (const _ of Array.from({ length: RATE_LIMITS.apiKeysCreate + 1 })) {
+        const { status } = await request({
+          method: "POST",
+          cookie,
+          app,
+          body: {
+            name: "Attempt",
+            expiresInDays: 7,
+            permissions: { [ApiKeyResource.MCP]: [ApiKeyAction.READ] },
+            password: "wrong-password",
+          },
+        });
+
+        statuses.push(status);
+      }
+
+      expect(
+        statuses.slice(0, RATE_LIMITS.apiKeysCreate).every((status) => status === 422),
+      ).toBeTrue();
+      expect(statuses.at(-1)).toBe(429);
+    });
+
+    test("answers 400 without a password", async () => {
+      const response = await request({
+        method: "POST",
+        cookie,
+        body: {
+          name: "No password",
+          expiresInDays: 7,
+          permissions: { [ApiKeyResource.MCP]: [ApiKeyAction.READ] },
+        },
+      });
+
+      expect(response.status).toBe(400);
+    });
 
     test("expires after the requested number of days", async () => {
       const before = Date.now();

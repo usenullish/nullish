@@ -1,5 +1,6 @@
 import { useActionState } from "react";
-import type { Api } from "@usenullish/nullish-schema/server";
+import { type Api, ErrorCode } from "@usenullish/nullish-schema/server";
+import { ApiError } from "~/lib/api/_api";
 import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
 import { buildUseNewApiKeyAction } from "~/context/form/new-api-key.form";
 import { NewApiKeyForm } from "~/components/user/api-keys/new/new-api-key-form";
@@ -38,5 +39,10 @@ export const NewApiKey = () => {
     return <ApiKeyCreated created={state.result} />;
   }
 
-  return <NewApiKeyForm onAction={onAction} pending={pending} />;
+  const invalidPassword =
+    state.name === "error" &&
+    state.err instanceof ApiError &&
+    state.err.code === ErrorCode.REJECTED;
+
+  return <NewApiKeyForm onAction={onAction} pending={pending} invalidPassword={invalidPassword} />;
 };

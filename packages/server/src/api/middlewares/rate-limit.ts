@@ -13,6 +13,7 @@ export const RATE_LIMITS = {
   datasetsUpload: 10,
   migrationsRun: 5,
   exportsGenerate: 1,
+  apiKeysCreate: 5,
 } as const;
 
 const WINDOW_MS = 60 * 1000; // Remember a request for a minute

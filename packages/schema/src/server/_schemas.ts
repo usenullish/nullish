@@ -93,6 +93,7 @@ import * as BankMovementsIgnoreSchema from "./api/bank-movements+ignore";
 import * as BankMovementSummariesSchema from "./api/bank-movement-summaries";
 import * as ErrorSchema from "./common/error";
 import * as ParamsSchema from "./common/params";
+import * as PasswordSchema from "./common/password";
 import * as QuerySchema from "./common/query";
 import * as LedgerReportsSchema from "./api/organizations+reports+ledger";
 import * as AccountBalancesView from "./api/organizations+reports+account-balances";
@@ -246,6 +247,7 @@ const ApiSchema = {
 const CommonSchema = {
   Error: ErrorSchema,
   Params: ParamsSchema,
+  Password: PasswordSchema,
   Query: QuerySchema,
 };
 

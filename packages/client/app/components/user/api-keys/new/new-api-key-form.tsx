@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, ViewTransition } from "react";
 import {
   API_KEY_DEFAULT_EXPIRATION_DAYS,
   API_KEY_MAX_EXPIRATION_DAYS,
@@ -6,7 +6,7 @@ import {
   ApiKeyResource,
 } from "@usenullish/nullish-schema/auth";
 import { Button } from "~/ui/components/button";
-import { Field, FieldGroup, FieldLabel } from "~/ui/components/field";
+import { Field, FieldError, FieldGroup, FieldLabel } from "~/ui/components/field";
 import { Input } from "~/ui/components/input";
 import {
   Select,
@@ -29,9 +29,11 @@ const EXPIRATION_DAYS = [
 export const NewApiKeyForm = ({
   onAction,
   pending,
+  invalidPassword,
 }: {
   onAction: (payload: FormData) => void;
   pending: boolean;
+  invalidPassword: boolean;
 }) => {
   const { i18n } = useI18n();
 
@@ -39,6 +41,7 @@ export const NewApiKeyForm = ({
   const expirationId = useId();
   const resourceId = useId();
   const accessId = useId();
+  const passwordId = useId();
 
   const expirations = EXPIRATION_DAYS.map((days) => ({
     value: `${days}`,
@@ -115,6 +118,24 @@ export const NewApiKeyForm = ({
             </SelectContent>
           </Select>
         </Field>
+
+        <Field>
+          <FieldLabel htmlFor={passwordId}>{i18n.auth.label.password}</FieldLabel>
+          <Input
+            id={passwordId}
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            ignorePasswordManagers={false}
+            required
+          />
+        </Field>
+
+        {invalidPassword && (
+          <ViewTransition>
+            <FieldError>{i18n.auth.error.invalid_password}</FieldError>
+          </ViewTransition>
+        )}
 
         <Field>
           <Button type="submit" disabled={pending}>

@@ -6,6 +6,8 @@ import { defineDeleteRoute, defineGetRoute, definePostRoute } from "./_factories
 import type { DefineOpenAPIHandler } from "../types/openapi";
 import type { ApiEnv } from "../types/api";
 import { errorResponse, toApiError } from "../_errors";
+import { assertPasswordMiddleware } from "../middlewares/password";
+import { RATE_LIMITS, userRateLimitMiddleware } from "../middlewares/rate-limit";
 
 const route = {
   spec: { tag: "User" },
@@ -58,6 +60,15 @@ export class UserApiKeysHandlers extends Resource {
 
   static create(args: Omit<ResourceArgs, "paths">): UserApiKeysHandlers {
     return new this(args);
+  }
+
+  override useCustomMiddleware() {
+    this.app.on(
+      "POST",
+      this._toHonoPath(createRoute.path),
+      userRateLimitMiddleware({ limit: RATE_LIMITS.apiKeysCreate }),
+      assertPasswordMiddleware,
+    );
   }
 
   override register(): void {

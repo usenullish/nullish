@@ -41,6 +41,7 @@ const submitApiKey = async ({
     expiresInDays: formData.get("expiresInDays"),
     resource: formData.get("resource"),
     access: formData.get("access"),
+    password: formData.get("password"),
   });
 
   const permissions: Api["UserApiKeys"]["Client"]["CreateApiKeyBody"]["permissions"] = {
