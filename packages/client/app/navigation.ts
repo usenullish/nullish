@@ -11,7 +11,6 @@ import {
   IdCard,
   Landmark,
   LayoutTemplate,
-  ListChecks,
   type LucideIcon,
   MailPlus,
   Percent,
@@ -116,18 +115,6 @@ export const ASSISTANT_NAVIGATION_GROUP: NavigationGroup = {
   labelHidden: true,
   icon: Sparkles,
   items: [{ title: "assistant", path: "", match: "/conversations", icon: Sparkles }],
-};
-
-export const ONBOARDING_NAVIGATION_ITEM: NavigationItem = {
-  title: "get_started",
-  path: "",
-  icon: ListChecks,
-};
-
-export const CHAT_NAVIGATION_ITEM: NavigationItem = {
-  title: "chat",
-  path: "/conversations",
-  icon: Sparkles,
 };
 
 export const NAVIGATION: NavigationGroup[] = [

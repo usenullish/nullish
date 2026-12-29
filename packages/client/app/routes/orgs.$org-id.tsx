@@ -12,7 +12,6 @@ import { AccountingSettingsContext } from "~/context/contexts/accounting-setting
 import { BillingSettingsContext } from "~/context/contexts/billing-settings.context";
 import { ClientsContext } from "~/context/contexts/clients.context";
 import { OrganizationStreamProvider } from "~/context/providers/organization-stream-provider";
-import { OnboardingContext } from "~/context/contexts/onboarding.context";
 import { SubscriptionContext } from "~/context/contexts/subscription.context";
 import { loadOrganizationData } from "~/context/loaders/organization.loader.server";
 import { UnscopedPath } from "~/navigation";
@@ -46,13 +45,11 @@ const Layout = ({ loaderData }: Route.ComponentProps) => {
                 <AccountingSettingsContext.Provider value={loaderData.accountingSettings}>
                   <BillingSettingsContext.Provider value={loaderData.billingSettings}>
                     <ClientsContext.Provider value={loaderData.clients}>
-                      <OnboardingContext.Provider value={loaderData.onboarding}>
-                        <OrganizationLayout>
-                          <WriteRouteGuard>
-                            <Outlet />
-                          </WriteRouteGuard>
-                        </OrganizationLayout>
-                      </OnboardingContext.Provider>
+                      <OrganizationLayout>
+                        <WriteRouteGuard>
+                          <Outlet />
+                        </WriteRouteGuard>
+                      </OrganizationLayout>
                     </ClientsContext.Provider>
                   </BillingSettingsContext.Provider>
                 </AccountingSettingsContext.Provider>

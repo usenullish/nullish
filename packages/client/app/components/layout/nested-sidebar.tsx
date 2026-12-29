@@ -13,6 +13,7 @@ import {
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
@@ -21,16 +22,13 @@ import {
   useSidebar,
 } from "~/ui/components/sidebar";
 import type { NavigationGroup, NavigationItem } from "~/navigation";
-import { OrganizationSwitcher } from "./organization-switcher";
-import { UserMenu } from "./user-menu";
+import { OrganizationAvatarSwitcher, OrganizationNameLink } from "./organization-switcher";
+import { UserAvatarMenu, UserFooter } from "./user-menu";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { testId } from "~/kit/tests/test.utils";
 import { testIds } from "~/kit/tests/test-ids.constants";
 
 type ToPath = (path: NavigationItem["path"]) => string;
-
-const AVATAR_ONLY_CLASS =
-  "**:data-[sidebar=menu-button]:size-8! **:data-[sidebar=menu-button]:p-0!" as const;
 
 export const NestedSidebar = ({
   navigation,
@@ -49,8 +47,8 @@ export const NestedSidebar = ({
     <Sidebar collapsible="icon">
       <div className="flex min-h-0 flex-1 overflow-hidden">
         <div className="flex w-(--sidebar-width-icon) shrink-0 flex-col">
-          <SidebarHeader className={AVATAR_ONLY_CLASS}>
-            <OrganizationSwitcher />
+          <SidebarHeader>
+            <OrganizationAvatarSwitcher />
           </SidebarHeader>
 
           <SidebarContent>
@@ -71,13 +69,25 @@ export const NestedSidebar = ({
             </SidebarGroup>
           </SidebarContent>
 
-          <SidebarFooter className={AVATAR_ONLY_CLASS}>
-            <UserMenu />
+          <SidebarFooter>
+            <UserAvatarMenu />
           </SidebarFooter>
         </div>
 
-        {state === "expanded" && nonNullish(activeGroup) && (
-          <GroupPanel group={activeGroup} activePath={activePath} toPath={toPath} />
+        {state === "expanded" && (
+          <div className="flex w-[calc(var(--sidebar-width)-var(--sidebar-width-icon))] shrink-0 flex-col border-l">
+            <SidebarHeader className="h-12 justify-center border-b py-0">
+              <OrganizationNameLink />
+            </SidebarHeader>
+
+            {nonNullish(activeGroup) && (
+              <GroupPanel group={activeGroup} activePath={activePath} toPath={toPath} />
+            )}
+
+            <SidebarFooter className="mt-auto">
+              <UserFooter />
+            </SidebarFooter>
+          </div>
         )}
       </div>
 
@@ -184,28 +194,21 @@ const GroupPanel = ({
   const { i18n } = useI18n();
 
   return (
-    <div className="flex w-[calc(var(--sidebar-width)-var(--sidebar-width-icon))] shrink-0 flex-col border-l">
-      <div className="flex h-12 shrink-0 items-center border-b px-4 text-xs font-medium">
-        {i18n.navigation[label]}
-      </div>
+    <SidebarContent>
+      <SidebarGroup>
+        <SidebarGroupLabel>{i18n.navigation[label]}</SidebarGroupLabel>
 
-      <SidebarContent>
-        <SidebarGroup>
-          <SidebarMenu>
-            {items.map(({ title, path, icon: Icon }) => (
-              <SidebarMenuItem key={path}>
-                <SidebarMenuButton
-                  isActive={activePath === path}
-                  render={<Link to={toPath(path)} />}
-                >
-                  {Icon !== undefined && <Icon />}
-                  <span>{i18n.navigation[title]}</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            ))}
-          </SidebarMenu>
-        </SidebarGroup>
-      </SidebarContent>
-    </div>
+        <SidebarMenu>
+          {items.map(({ title, path, icon: Icon }) => (
+            <SidebarMenuItem key={path}>
+              <SidebarMenuButton isActive={activePath === path} render={<Link to={toPath(path)} />}>
+                {Icon !== undefined && <Icon />}
+                <span>{i18n.navigation[title]}</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ))}
+        </SidebarMenu>
+      </SidebarGroup>
+    </SidebarContent>
   );
 };

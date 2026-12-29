@@ -6,14 +6,6 @@ import { useIsOrganizationAdmin } from "~/context/hooks/memberships.hooks";
 import { useOptionalSettings } from "~/context/contexts/settings.context";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "~/ui/components/collapsible";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from "~/ui/components/dropdown-menu";
-import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
@@ -30,7 +22,6 @@ import {
   useSidebar,
 } from "~/ui/components/sidebar";
 import {
-  ASSISTANT_NAVIGATION_GROUP,
   NAVIGATION,
   type NavigationGroup,
   type NavigationItem,
@@ -40,7 +31,6 @@ import {
   SUBSCRIPTION_NAVIGATION_GROUP,
   TEAM_NAVIGATION_GROUP,
 } from "~/navigation";
-import { useAssistantNavigation } from "./assistant-navigation.hooks";
 import { NestedSidebar } from "./nested-sidebar";
 import { OrganizationSwitcher } from "./organization-switcher";
 import { UserMenu } from "./user-menu";
@@ -62,7 +52,6 @@ export const AppSidebar = () => {
   const active = rootPath.findActiveItem({ pathname });
   const activeGroup = rootPath.findActiveGroup({ pathname });
   const { activeConversation } = useActiveConversation();
-  const assistant = useAssistantNavigation();
 
   const admin = useIsOrganizationAdmin({ organizationId: organization.id });
   const settings = useOptionalSettings();
@@ -92,16 +81,12 @@ export const AppSidebar = () => {
   };
 
   if (!isMobile) {
-    const assistantActive = activeGroup === ASSISTANT_NAVIGATION_GROUP;
-
     return (
       <NestedSidebar
-        navigation={navigation.map((group) =>
-          group === ASSISTANT_NAVIGATION_GROUP ? assistant.group : group,
-        )}
-        activeGroup={assistantActive ? assistant.group : activeGroup}
-        activePath={assistantActive ? assistant.activePath : active?.path}
-        toPath={assistant.toPath}
+        navigation={navigation}
+        activeGroup={activeGroup}
+        activePath={active?.path}
+        toPath={toPath}
       />
     );
   }
@@ -212,46 +197,7 @@ const CollapsibleGroup = ({
   activePath: Option<NavigationItem["path"]>;
 }) => {
   const { i18n } = useI18n();
-  const { state, isMobile } = useSidebar();
   const containsActive = items.some(({ path }) => path === activePath);
-
-  if (state === "collapsed" && !isMobile) {
-    return (
-      <SidebarMenuItem>
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <SidebarMenuButton tooltip={i18n.navigation[label]} isActive={containsActive} />
-            }
-          >
-            {Icon !== undefined && <Icon />}
-            <span>{i18n.navigation[label]}</span>
-          </DropdownMenuTrigger>
-
-          <DropdownMenuContent className="min-w-56" side="right" align="start">
-            <DropdownMenuGroup>
-              <DropdownMenuLabel>{i18n.navigation[label]}</DropdownMenuLabel>
-
-              {items.map(({ title, path }) => (
-                <DropdownMenuItem
-                  key={path}
-                  render={
-                    <Link
-                      to={OrganizationPath.create({ organizationId }).to({
-                        path,
-                      })}
-                    />
-                  }
-                >
-                  {i18n.navigation[title]}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </SidebarMenuItem>
-    );
-  }
 
   return (
     <Collapsible defaultOpen={containsActive} render={<SidebarMenuItem />}>
