@@ -413,6 +413,8 @@ describe("CopyInvoiceService", () => {
 
   describe.each([crypto.randomUUID(), undefined])("with the stream id %p", (streamId) => {
     test("notifies the changes when copying an invoice", async () => {
+      await createLine(db, invoiceId, "Item line");
+
       const result = await changesDuring({
         client,
         fn: () => CopyInvoiceService.create({ ...serviceArgs({ invoiceId }), streamId }).copy(args),
