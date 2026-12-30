@@ -12,7 +12,7 @@ import {
   tryCatchSync,
 } from "@usenullish/nullish-common";
 import * as z from "zod";
-import { ORGANIZATION_ID_ARG } from "./_constants";
+import { OrganizationIdArg } from "./_constants";
 
 const FunctionParametersPropertiesSchema = z.record(z.string(), z.unknown());
 
@@ -68,7 +68,10 @@ export class ChatTool {
   get takesOrganizationId(): boolean {
     const { parameters } = this;
 
-    return nonNullish(parameters?.properties) && ORGANIZATION_ID_ARG in parameters.properties;
+    return (
+      nonNullish(parameters?.properties) &&
+      OrganizationIdArg.ORGANIZATION_ID in parameters.properties
+    );
   }
 }
 

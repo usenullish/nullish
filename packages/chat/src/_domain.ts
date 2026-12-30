@@ -1,23 +1,26 @@
 import type { ChatCompletionFunctionTool } from "openai/resources/chat/completions";
 import { ChatTool } from "./_tools";
-import { isNullish, nonNullish, type Option } from "@usenullish/nullish-common";
+import { isNullish, nonNullish, type Nullable } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
 import {
   CREATE_ORGANIZATION_TOOL,
-  ID_ARG,
   LIST_ORGANIZATIONS_TOOL,
-  ORGANIZATION_ID_ARG,
   ORGANIZATION_TOOLS,
+  OrganizationIdArg,
 } from "./_constants";
 
 type ChatDomain = Api["Chat"]["Client"]["ChatDomain"];
 
-const findOrganizationIdArg = ({ tool }: { tool: ChatTool }): Option<string> => {
+const findOrganizationIdArg = ({ tool }: { tool: ChatTool }): Nullable<OrganizationIdArg> => {
   if (ORGANIZATION_TOOLS.includes(tool.name)) {
-    return ID_ARG;
+    return OrganizationIdArg.ID;
   }
 
-  return tool.takesOrganizationId ? ORGANIZATION_ID_ARG : undefined;
+  if (tool.takesOrganizationId) {
+    return OrganizationIdArg.ORGANIZATION_ID;
+  }
+
+  return null;
 };
 
 // The organization is set by the chat on each call, so the model never has to pass it and cannot

@@ -1,5 +1,9 @@
-export const ORGANIZATION_ID_ARG = "organizationId";
-export const ID_ARG = "id";
+export enum OrganizationIdArg {
+  // The tools of the organization itself, e.g. get_organization
+  ID = "id",
+  // The tools of what belongs to an organization, e.g. list_invoices
+  ORGANIZATION_ID = "organizationId",
+}
 
 // Upper bound of model calls for one answer, so that a model looping on tool calls cannot run forever
 export const MAX_ROUNDS = 8;
