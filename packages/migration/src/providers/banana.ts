@@ -13,6 +13,7 @@ import {
 } from "@usenullish/nullish-common";
 import * as z from "zod";
 import { AccountType, ClientType, MigrationProvider } from "@usenullish/nullish-schema/db";
+import { BANANA_GROUPS_MAX_DEPTH } from "../_constants";
 import { countryCode } from "../_countries";
 import { ForeignAccounting, type ForeignAccountingBalancesFilter } from "../provider";
 import { type Migration, MigrationSchema } from "@usenullish/nullish-schema/migration";
@@ -169,6 +170,8 @@ export class Banana {
           return undefined;
         }
 
+        this.#assertGroupsDepth({ visited });
+
         if (
           nonNullish(mapGroupType(group)) &&
           groupCode !== code &&
@@ -270,6 +273,8 @@ export class Banana {
           return false;
         }
 
+        this.#assertGroupsDepth({ visited });
+
         return (
           groupCode === customersGroup ||
           isCustomer({ groupCode: parentGroups.get(groupCode), visited: [...visited, groupCode] })
@@ -346,6 +351,12 @@ export class Banana {
 
   async prepareInvoices(): Promise<Result<Migration["ForeignEncoded"]["Invoices"]>> {
     return { status: "error", err: new Error("The invoices of Banana are not supported.") };
+  }
+
+  #assertGroupsDepth({ visited }: { visited: string[] }) {
+    if (visited.length >= BANANA_GROUPS_MAX_DEPTH) {
+      throw new Error(`The groups have more than ${BANANA_GROUPS_MAX_DEPTH} levels.`);
+    }
   }
 
   #isOpeningDate({ bytes, validOn }: { bytes: Uint8Array; validOn: Date }): boolean {

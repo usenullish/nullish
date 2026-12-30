@@ -1,6 +1,7 @@
 import { assertNonNullish } from "@usenullish/nullish-common";
 import { AccountType, ClientType } from "@usenullish/nullish-schema/db";
 import { describe, expect, test } from "bun:test";
+import { BANANA_GROUPS_MAX_DEPTH } from "../../src/_constants";
 import { Banana } from "../../src/providers/banana";
 
 const ACCOUNTS_COLUMNS = ["Section", "Group", "Account", "Description", "BClass", "Gr", "Opening"];
@@ -44,6 +45,12 @@ const findAccount = async ({ rows, code }: { rows: unknown[][]; code: string }) 
 
   return account;
 };
+
+const groupsChain = (levels: number): { Group: string; Gr: string }[] =>
+  Array.from({ length: levels }, (_, i) => ({
+    Group: `G${i}`,
+    Gr: i < levels - 1 ? `G${i + 1}` : "",
+  }));
 
 describe("Banana", () => {
   test("books the balances of the expenses and income as well", () => {
@@ -135,6 +142,40 @@ describe("Banana", () => {
       });
 
       expect(parentCode).toBeUndefined();
+    });
+
+    test("reads groups with as many levels as the maximum", async () => {
+      const accounts = await prepareAccounts([
+        ["", "", "1020", "Bank", "1", "G0", 0],
+        ...groupsChain(BANANA_GROUPS_MAX_DEPTH).map(({ Group, Gr }) => [
+          "",
+          Group,
+          "",
+          "",
+          "",
+          Gr,
+          0,
+        ]),
+      ]);
+
+      expect(accounts).toHaveLength(1);
+    });
+
+    test("returns an error when the groups have more levels than the maximum", async () => {
+      await expect(
+        prepareAccounts([
+          ["", "", "1020", "Bank", "1", "G0", 0],
+          ...groupsChain(BANANA_GROUPS_MAX_DEPTH + 1).map(({ Group, Gr }) => [
+            "",
+            Group,
+            "",
+            "",
+            "",
+            Gr,
+            0,
+          ]),
+        ]),
+      ).rejects.toThrow("The groups have more than 50 levels.");
     });
 
     test("ignores sections, empty rows, cost centers and off-balance accounts", async () => {
@@ -435,6 +476,29 @@ describe("Banana", () => {
       });
 
       expect(clients).toEqual([]);
+    });
+
+    test("reads groups with as many levels as the maximum", async () => {
+      const clients = await prepareClients({
+        accounts: [
+          { Account: "110001", Description: "Client A", BClass: "1", Gr: "G0" },
+          ...groupsChain(BANANA_GROUPS_MAX_DEPTH),
+        ],
+        customersGroup: `G${BANANA_GROUPS_MAX_DEPTH - 1}`,
+      });
+
+      expect(clients).toHaveLength(1);
+    });
+
+    test("returns an error when the groups have more levels than the maximum", async () => {
+      await expect(
+        prepareClients({
+          accounts: [
+            { Account: "110001", Description: "Client A", BClass: "1", Gr: "G0" },
+            ...groupsChain(BANANA_GROUPS_MAX_DEPTH + 1),
+          ],
+        }),
+      ).rejects.toThrow("The groups have more than 50 levels.");
     });
 
     test("converts a company and its contact", async () => {
