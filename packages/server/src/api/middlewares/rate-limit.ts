@@ -27,6 +27,8 @@ export const MCP_RATE_LIMITS = {
   generate_salary_certificates_pdf: RATE_LIMITS.pdfGenerate,
 } as const;
 
+export const MCP_MAX_BATCH_SIZE = 100;
+
 const WINDOW_MS = 60 * 1000; // Remember a request for a minute
 
 // Limits the requests of a user, whether authenticated by a session or an API key, so that adding
@@ -68,6 +70,16 @@ export const mcpRateLimitMiddleware = () => {
     if (body.status === "error") {
       await next();
       return;
+    }
+
+    // @see https://github.com/honojs/middleware/issues/2471
+    if (Array.isArray(body.result) && body.result.length > MCP_MAX_BATCH_SIZE) {
+      return errorResponse({
+        context,
+        error: `A request cannot contain more than ${MCP_MAX_BATCH_SIZE} messages.`,
+        code: ErrorCode.VALIDATION,
+        status: 400,
+      });
     }
 
     // A request can contain several tool calls

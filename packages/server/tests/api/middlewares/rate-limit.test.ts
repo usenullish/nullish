@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import { ErrorCode } from "@usenullish/nullish-schema/server";
 import type { ApiEnv } from "../../../src/api/types/api";
 import {
+  MCP_MAX_BATCH_SIZE,
   MCP_RATE_LIMITS,
   mcpRateLimitMiddleware,
   userRateLimitMiddleware,
@@ -230,6 +231,27 @@ describe("mcpRateLimitMiddleware", () => {
     const response = await post({ app, body: JSON.stringify([call, call]) });
 
     expect(response.status).toBe(429);
+  });
+
+  describe("batch size", () => {
+    const batch = (size: number) =>
+      JSON.stringify(Array.from({ length: size }, () => toolCall("list_invoices")));
+
+    test("accepts a request with the maximum number of messages", async () => {
+      const response = await post({ app: createMcpApp(), body: batch(MCP_MAX_BATCH_SIZE) });
+
+      expect(response.status).toBe(200);
+    });
+
+    test("refuses a request with more messages than the maximum", async () => {
+      const response = await post({ app: createMcpApp(), body: batch(MCP_MAX_BATCH_SIZE + 1) });
+
+      expect(response.status).toBe(400);
+      expect(await response.json()).toEqual({
+        error: "A request cannot contain more than 100 messages.",
+        code: ErrorCode.VALIDATION,
+      });
+    });
   });
 
   test("counts each tool separately", async () => {
