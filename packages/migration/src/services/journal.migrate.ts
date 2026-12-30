@@ -24,7 +24,6 @@ type VatRate = Records["Core"]["VatRates"]["Select"];
 type CurrenciesByCode = Map<Currency["code"], Currency>;
 
 type ForeignJournal = Migration["Foreign"]["Journal"];
-type ForeignJournalLine = Migration["Foreign"]["JournalLine"];
 
 interface JournalEntryToCreate {
   validOn: JournalEntry["validOn"];
@@ -108,14 +107,11 @@ const assertJournalEntriesAccounts = ({
     accounts.map((account) => [account.code, account]),
   );
 
-  const uniqueCodes = journal.reduce<
-    Set<ForeignJournalLine["codes"]["debit"] | ForeignJournalLine["codes"]["credit"]>
-  >((acc, { lines }) => {
-    const debits = lines.flatMap(({ codes: { debit } }) => debit);
-    const credits = lines.flatMap(({ codes: { credit } }) => credit);
-
-    return new Set([...acc, ...debits, ...credits]);
-  }, new Set());
+  const uniqueCodes = new Set(
+    journal.flatMap(({ lines }) =>
+      lines.flatMap(({ codes: { debit, credit } }) => [debit, credit]),
+    ),
+  );
 
   const unknownCodes = [...uniqueCodes].filter((code) => isNullish(accountByCode.get(code)));
 
@@ -230,7 +226,7 @@ const buildJournalEntries = ({
     accounts.map((account) => [account.code, account]),
   );
 
-  return journal.reduce<JournalEntryToCreate[]>((acc, { reference, validOn, lines }) => {
+  return journal.flatMap<JournalEntryToCreate>(({ reference, validOn, lines }) => {
     const postings = lines
       .filter(({ amount }) => amount !== 0)
       .flatMap<OpeningPosting>(
@@ -293,9 +289,9 @@ const buildJournalEntries = ({
       );
 
     if (!isArrayAtLeastOne(postings)) {
-      return acc;
+      return [];
     }
 
-    return [...acc, { validOn, reference, postings }];
-  }, []);
+    return [{ validOn, reference, postings }];
+  });
 };
