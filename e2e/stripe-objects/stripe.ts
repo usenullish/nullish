@@ -7,22 +7,39 @@ export const assertStripePortal = async ({ page }: { page: Page }): Promise<void
   await expect(page).toHaveURL(STRIPE_PORTAL_URL, { timeout: 15_000 });
 };
 
+const openPlanOnStripe = async ({ page }: { page: Page }): Promise<void> => {
+  await page.locator('a[data-testid^="overview-active-plan-"]').click();
+};
+
 export const cancelOnStripe = async ({ page }: { page: Page }): Promise<void> => {
-  await page.locator('[data-test="cancel-subscription"]').click();
+  await openPlanOnStripe({ page });
 
-  await page.getByRole("button", { name: "Continuer vers l'annulation" }).click();
+  await page.locator('[data-testid="cancel-subscription-button"]').click();
 
-  await page.locator('[data-testid="confirm"]').click();
+  await page
+    .locator('[data-testid="cancel-subscription-v2-page"]')
+    .getByRole("button", { name: /^(Résilier|Confirmer)/ })
+    .click();
+
+  await expect(page.locator('[data-testid="cancel-subscription-confirmed-page"]')).toBeVisible({
+    timeout: 15_000,
+  });
 };
 
 export const renewOnStripe = async ({ page }: { page: Page }): Promise<void> => {
-  await page.locator('[data-test="renew-subscription"]').click();
+  await openPlanOnStripe({ page });
 
-  await page.locator('[data-testid="confirm"]').click();
+  await page.locator('[data-testid="reactivate-subscription-button"]').click();
+
+  const reactivatePage = page.locator('[data-testid="reactivate-subscription-page"]');
+
+  await reactivatePage.getByRole("button", { name: /^Réactiver/ }).click();
+
+  await expect(reactivatePage).toBeHidden({ timeout: 15_000 });
 };
 
 export const leaveStripePortal = async ({ page }: { page: Page }): Promise<void> => {
-  await page.getByRole("link", { name: /^nullish/ }).click();
+  await page.locator('[data-testid="return-url-link"]').click();
 };
 
 export const payOnStripe = async ({
