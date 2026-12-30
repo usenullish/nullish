@@ -320,6 +320,7 @@
       "address": "Address",
       "care_of": "Care of",
       "street": "Street",
+      "building_number": "Building number",
       "postal_code": "Postal code",
       "city": "City",
       "country": "Country",

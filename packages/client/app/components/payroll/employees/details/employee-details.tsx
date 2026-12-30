@@ -31,7 +31,7 @@ export const EmployeeDetails = ({
 
   const address = [
     employee.careOf,
-    employee.address,
+    [employee.address, employee.buildingNumber].filter(nonNullish).join(" "),
     [employee.postalCode, employee.city].filter(nonNullish).join(" "),
     nonNullish(employee.country) ? formatCountry(employee.country) : null,
   ].filter((line): line is string => nonNullish(line) && !isEmptyString(line));

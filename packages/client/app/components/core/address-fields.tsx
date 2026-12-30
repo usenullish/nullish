@@ -8,6 +8,7 @@ import { useI18n } from "~/kit/i18n/i18n.context";
 export interface AddressValues {
   careOf: Nullable<string>;
   address: Nullable<string>;
+  buildingNumber: Nullable<string>;
   postalCode: Nullable<string>;
   city: Nullable<string>;
   country: Nullable<string>;
@@ -28,15 +29,28 @@ export const AddressFields = ({ values }: { values?: AddressValues }) => {
         <Input id={fieldId("careOf")} name="careOf" defaultValue={values?.careOf ?? undefined} />
       </Field>
 
-      <Field>
-        <FieldLabel htmlFor={fieldId("address")}>{i18n.organizations.label.street}</FieldLabel>
-        <Input
-          id={fieldId("address")}
-          name="address"
-          autoComplete="street-address"
-          defaultValue={values?.address ?? undefined}
-        />
-      </Field>
+      <div className="grid grid-cols-[2fr_1fr] gap-4">
+        <Field>
+          <FieldLabel htmlFor={fieldId("address")}>{i18n.organizations.label.street}</FieldLabel>
+          <Input
+            id={fieldId("address")}
+            name="address"
+            autoComplete="street-address"
+            defaultValue={values?.address ?? undefined}
+          />
+        </Field>
+
+        <Field>
+          <FieldLabel htmlFor={fieldId("buildingNumber")}>
+            {i18n.organizations.label.building_number}
+          </FieldLabel>
+          <Input
+            id={fieldId("buildingNumber")}
+            name="buildingNumber"
+            defaultValue={values?.buildingNumber ?? undefined}
+          />
+        </Field>
+      </div>
 
       <div className="grid grid-cols-[1fr_2fr] gap-4">
         <Field>

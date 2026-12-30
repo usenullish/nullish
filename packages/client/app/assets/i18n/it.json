@@ -320,6 +320,7 @@
       "address": "Indirizzo",
       "care_of": "Presso",
       "street": "Via",
+      "building_number": "Numero",
       "postal_code": "NPA",
       "city": "Località",
       "country": "Paese",

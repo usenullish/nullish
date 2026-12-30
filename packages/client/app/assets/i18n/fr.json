@@ -320,6 +320,7 @@
       "address": "Adresse",
       "care_of": "Aux bons soins de",
       "street": "Rue",
+      "building_number": "Numéro",
       "postal_code": "NPA",
       "city": "Localité",
       "country": "Pays",

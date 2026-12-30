@@ -267,16 +267,29 @@ export const EmployeeFields = ({
           />
         </Field>
 
-        <Field>
-          <FieldLabel htmlFor={fieldId("address")}>{i18n.organizations.label.street}</FieldLabel>
-          <Input
-            id={fieldId("address")}
-            name="address"
-            defaultValue={employee?.address ?? undefined}
-            autoComplete="street-address"
-            {...testId(testIds.employees.address)}
-          />
-        </Field>
+        <div className="grid grid-cols-[2fr_1fr] gap-4">
+          <Field>
+            <FieldLabel htmlFor={fieldId("address")}>{i18n.organizations.label.street}</FieldLabel>
+            <Input
+              id={fieldId("address")}
+              name="address"
+              defaultValue={employee?.address ?? undefined}
+              autoComplete="street-address"
+              {...testId(testIds.employees.address)}
+            />
+          </Field>
+
+          <Field>
+            <FieldLabel htmlFor={fieldId("buildingNumber")}>
+              {i18n.organizations.label.building_number}
+            </FieldLabel>
+            <Input
+              id={fieldId("buildingNumber")}
+              name="buildingNumber"
+              defaultValue={employee?.buildingNumber ?? undefined}
+            />
+          </Field>
+        </div>
 
         <div className="grid grid-cols-[1fr_2fr] gap-4">
           <Field>

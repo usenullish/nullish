@@ -301,6 +301,7 @@ const I18nOrganizationsSchema = z.strictObject({
     address: z.string(),
     care_of: z.string(),
     street: z.string(),
+    building_number: z.string(),
     postal_code: z.string(),
     city: z.string(),
     country: z.string(),

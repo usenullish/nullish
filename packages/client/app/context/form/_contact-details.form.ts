@@ -9,6 +9,7 @@ export const readAddressFormFields = ({ formData }: { formData: FormData }) => {
   return {
     careOf: text("careOf"),
     address: text("address"),
+    buildingNumber: text("buildingNumber"),
     postalCode: text("postalCode"),
     city: text("city"),
     country: text("country")?.toUpperCase() ?? null,

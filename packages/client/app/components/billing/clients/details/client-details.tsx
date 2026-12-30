@@ -28,7 +28,7 @@ export const ClientDetails = ({
 
   const address = [
     client.careOf,
-    client.address,
+    [client.address, client.buildingNumber].filter(nonNullish).join(" "),
     [client.postalCode, client.city].filter(nonNullish).join(" "),
     nonNullish(client.country) ? formatCountry(client.country) : null,
   ].filter((line): line is string => nonNullish(line) && !isEmptyString(line));
