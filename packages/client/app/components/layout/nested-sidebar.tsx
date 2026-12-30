@@ -27,7 +27,7 @@ import {
   type NavigationItem,
 } from "~/navigation";
 import { OrganizationAvatarSwitcher, OrganizationNameLink } from "./organization-switcher";
-import { UserAvatarMenu, UserFooter } from "./user-menu";
+import { UserAvatarMenu } from "./user-menu";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { testId } from "~/kit/tests/test.utils";
 import { testIds } from "~/kit/tests/test-ids.constants";
@@ -102,10 +102,6 @@ export const NestedSidebar = ({
                 />
               ))}
             </SidebarContent>
-
-            <SidebarFooter>
-              <UserFooter />
-            </SidebarFooter>
           </div>
         )}
       </div>

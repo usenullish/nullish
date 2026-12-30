@@ -64,36 +64,6 @@ export const UserAvatarMenu = () => {
   );
 };
 
-export const UserFooter = () => {
-  const signOut = useSignOut();
-  const { i18n } = useI18n();
-
-  return (
-    <SidebarMenu>
-      <SidebarMenuItem>
-        <div className="flex h-8 items-center overflow-hidden pr-8 pl-2 text-xs">
-          <UserIdentity />
-        </div>
-
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <SidebarMenuAction
-                className="right-1.5 text-muted-foreground"
-                aria-label={i18n.auth.action.sign_out}
-                onClick={signOut}
-              />
-            }
-          >
-            <LogOut />
-          </TooltipTrigger>
-          <TooltipContent>{i18n.auth.action.sign_out}</TooltipContent>
-        </Tooltip>
-      </SidebarMenuItem>
-    </SidebarMenu>
-  );
-};
-
 const UserAvatar = () => {
   const user = useUser();
   const name = user?.name ?? "";
