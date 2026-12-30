@@ -36,6 +36,7 @@ export const buildEmailAndPasswordConfig = ({
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: true,
+      revokeSessionsOnPasswordReset: true,
       sendResetPassword: async ({ user: { email }, url }, request) => {
         const linkResult = buildApiPrefixedUrl({ url });
 
