@@ -17,6 +17,7 @@ import { initWebhooks } from "./webhooks";
 import { llmUsageLimitMiddleware } from "./middlewares/llm-usage";
 import { assertLlmEnabledMiddleware } from "./middlewares/llm-enabled";
 import { assertLlmSubscriptionMiddleware } from "./middlewares/llm-subscription";
+import { mcpBodyLimitMiddleware } from "./middlewares/mcp-body-limit";
 import {
   mcpRateLimitMiddleware,
   RATE_LIMITS,
@@ -49,7 +50,7 @@ export const defineApi: DefineApi = ({ db, jobs, storage, mail, payments, events
     llmUsageLimitMiddleware,
   );
 
-  app.on("POST", "/mcp", mcpRateLimitMiddleware());
+  app.on("POST", "/mcp", mcpBodyLimitMiddleware, mcpRateLimitMiddleware());
 
   app.on(["POST", "GET"], "/auth/*", defineAuth);
 
