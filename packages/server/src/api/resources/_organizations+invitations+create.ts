@@ -10,6 +10,7 @@ import { Resource, type ResourceArgs, ResourceProvider } from "./_factories/reso
 import { definePostRoute } from "./_factories/crud-route-config";
 import type { DefineOpenAPIHandler, Response201 } from "../types/openapi";
 import { errorResponse, toApiError } from "../_errors";
+import { DAILY_RATE_LIMITS, userDailyRateLimitMiddleware } from "../middlewares/rate-limit";
 
 const createRoute = definePostRoute({
   spec: { tag: "Invitations" },
@@ -37,6 +38,14 @@ export class InvitationsCreateHandlers extends Resource {
 
   static create(args: Omit<ResourceArgs, "paths">): InvitationsCreateHandlers {
     return new this(args);
+  }
+
+  override useCustomMiddleware() {
+    this.app.on(
+      "POST",
+      this._toHonoPath(createRoute.path),
+      userDailyRateLimitMiddleware({ limit: DAILY_RATE_LIMITS.invitationsCreate }),
+    );
   }
 
   override register(): void {

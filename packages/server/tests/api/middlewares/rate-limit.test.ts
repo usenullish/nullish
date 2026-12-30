@@ -6,6 +6,7 @@ import {
   MCP_MAX_BATCH_SIZE,
   MCP_RATE_LIMITS,
   mcpRateLimitMiddleware,
+  userDailyRateLimitMiddleware,
   userRateLimitMiddleware,
 } from "../../../src/api/middlewares/rate-limit";
 import { TEST_OTHER_USER_ID, TEST_USER_ID } from "../../../../engine/tests/_test-utils";
@@ -144,6 +145,29 @@ describe("userRateLimitMiddleware", () => {
 
       expect(responses.map(({ status }) => status)).toEqual([200, 200, 200]);
     });
+  });
+});
+
+describe("userDailyRateLimitMiddleware", () => {
+  test("limits the requests of a user over a day", async () => {
+    const app = new Hono<ApiEnv>();
+
+    app.use("*", async (context, next) => {
+      context.set("caller", {
+        type: "user",
+        userId: TEST_USER_ID,
+      } as ApiEnv["Variables"]["caller"]);
+      await next();
+    });
+
+    app.use("*", userDailyRateLimitMiddleware({ limit: LIMIT }));
+
+    app.get("/", (context) => context.text("passed"));
+
+    const responses = await requestTimes({ app, times: LIMIT + 1 });
+
+    expect(responses.map(({ status }) => status)).toEqual([200, 200, 429]);
+    expect(responses[0]?.headers.get("RateLimit-Policy")).toBe(`${LIMIT};w=86400`);
   });
 });
 

@@ -20,6 +20,11 @@ export const RATE_LIMITS = {
   apiKeysCreate: 5,
 } as const;
 
+// Requests per day and per user
+export const DAILY_RATE_LIMITS = {
+  invitationsCreate: 10,
+} as const;
+
 export const MCP_RATE_LIMITS = {
   generate_organization_export: RATE_LIMITS.exportsGenerate,
   generate_invoice_pdf: RATE_LIMITS.pdfGenerate,
@@ -30,6 +35,7 @@ export const MCP_RATE_LIMITS = {
 export const MCP_MAX_BATCH_SIZE = 100;
 
 const WINDOW_MS = 60 * 1000; // Remember a request for a minute
+const DAILY_WINDOW_MS = 24 * 60 * WINDOW_MS; // Remember a request for a day
 
 // Limits the requests of a user, whether authenticated by a session or an API key, so that adding
 // API keys does not raise the budget - i.e. whenever a user calls with a session or with any of their api-key.
@@ -37,9 +43,15 @@ const WINDOW_MS = 60 * 1000; // Remember a request for a minute
 // better-auth verifies it (API_KEY_CONFIG.rateLimit).
 // Requests without a caller (auth routes, health, docs) are left out, and every request in
 // development, which the E2E tests run in and where they would exceed the limit.
-export const userRateLimitMiddleware = ({ limit }: { limit: number }) =>
+export const userRateLimitMiddleware = ({
+  limit,
+  windowMs = WINDOW_MS,
+}: {
+  limit: number;
+  windowMs?: number;
+}) =>
   rateLimiter<ApiEnv>({
-    windowMs: WINDOW_MS,
+    windowMs,
     limit,
     standardHeaders: "draft-7",
     skip: (context) => process.env.NODE_ENV === "development" || isNullish(context.var.caller),
@@ -55,6 +67,9 @@ export const userRateLimitMiddleware = ({ limit }: { limit: number }) =>
         status: 429,
       }),
   });
+
+export const userDailyRateLimitMiddleware = ({ limit }: { limit: number }) =>
+  userRateLimitMiddleware({ limit, windowMs: DAILY_WINDOW_MS });
 
 export const mcpRateLimitMiddleware = () => {
   const limiters = new Map(
