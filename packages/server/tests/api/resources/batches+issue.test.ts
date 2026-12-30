@@ -3,6 +3,7 @@ import { assertNonNullish } from "@usenullish/nullish-common";
 import { ApiSchema } from "@usenullish/nullish-schema/server";
 import { BatchStatus, CivilStatus, DbSchema, LegalSex } from "@usenullish/nullish-schema/db";
 import { eq } from "drizzle-orm";
+import { RATE_LIMITS } from "../../../src/api/middlewares/rate-limit";
 import { BatchesIssueHandlers } from "../../../src/api/resources/_batches+issue";
 import { insertEmployment, ResourceTest, type TestUser, workingScheduleIdOf } from "./_test-utils";
 import { TEST_JOB_ID, TestJobs, TestStorage } from "./_test-workers";
@@ -81,8 +82,16 @@ describe("batch issue", () => {
     });
   };
 
-  const issue = ({ batchId, user }: { batchId: string; user?: TestUser }): Promise<Response> =>
-    context.request({ path: `/payroll/batches/${batchId}/issue`, method: "POST", user });
+  const issue = ({
+    batchId,
+    user,
+    app,
+  }: {
+    batchId: string;
+    user?: TestUser;
+    app?: ReturnType<typeof context.createApp>;
+  }): Promise<Response> =>
+    context.request({ path: `/payroll/batches/${batchId}/issue`, method: "POST", user, app });
 
   beforeEach(() => {
     jobs.reset();
@@ -165,5 +174,24 @@ describe("batch issue", () => {
 
     expect(response.status).toBe(400);
     expect(jobs.triggered).toEqual([]);
+  });
+
+  test("limits the issues", async () => {
+    const batchId = await seed();
+    await createDraftPayslip({ batchId });
+    const app = context.createApp();
+    const statuses: number[] = [];
+
+    for (const _ of Array.from({ length: RATE_LIMITS.payslipsIssue + 1 })) {
+      const response = await issue({ batchId, user: context.owner, app });
+
+      statuses.push(response.status);
+    }
+
+    expect(
+      statuses.slice(0, RATE_LIMITS.payslipsIssue).every((status) => status === 200),
+    ).toBeTrue();
+    expect(statuses.at(-1)).toBe(429);
+    expect(jobs.triggered).toHaveLength(RATE_LIMITS.payslipsIssue);
   });
 });

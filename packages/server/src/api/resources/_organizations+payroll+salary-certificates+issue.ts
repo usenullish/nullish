@@ -7,6 +7,7 @@ import { JobsSalaryCertificatesIssueService } from "@usenullish/nullish-engine/p
 import { errorResponse, toApiError } from "../_errors";
 import { withRest } from "../guards/rest";
 import { withPermission } from "../guards/permission";
+import { RATE_LIMITS, userRateLimitMiddleware } from "../middlewares/rate-limit";
 
 const actionRoute = defineActionWithRequestBodyRoute({
   path: "/organizations/{parentId}/payroll/salary-certificates/issue",
@@ -33,6 +34,13 @@ export class SalaryCertificatesIssueJobsHandlers extends Resource {
 
   static create(args: Omit<ResourceArgs, "paths">): SalaryCertificatesIssueJobsHandlers {
     return new this(args);
+  }
+
+  override useCustomMiddleware() {
+    this.app.use(
+      this._toHonoPath(actionRoute.path),
+      userRateLimitMiddleware({ limit: RATE_LIMITS.salaryCertificatesIssue }),
+    );
   }
 
   override register(): void {

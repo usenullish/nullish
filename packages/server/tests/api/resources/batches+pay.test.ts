@@ -10,6 +10,7 @@ import {
   PayslipStatus,
 } from "@usenullish/nullish-schema/db";
 import { eq } from "drizzle-orm";
+import { RATE_LIMITS } from "../../../src/api/middlewares/rate-limit";
 import { BatchesPayHandlers } from "../../../src/api/resources/_batches+pay";
 import { insertEmployment, ResourceTest, type TestUser, workingScheduleIdOf } from "./_test-utils";
 import { TEST_JOB_ID, TestJobs, TestStorage } from "./_test-workers";
@@ -114,16 +115,19 @@ describe("batch pay", () => {
     batchId,
     payslipIds,
     user,
+    app,
   }: {
     batchId: string;
     payslipIds: string[];
     user?: TestUser;
+    app?: ReturnType<typeof context.createApp>;
   }): Promise<Response> =>
     context.request({
       path: `/payroll/batches/${batchId}/pay`,
       method: "POST",
       body: { ...payment, payslipIds },
       user,
+      app,
     });
 
   beforeEach(() => {
@@ -238,5 +242,22 @@ describe("batch pay", () => {
 
     expect(response.status).toBe(400);
     expect(jobs.triggered).toEqual([]);
+  });
+
+  test("limits the payments", async () => {
+    const batchId = await seed();
+    const payslipId = await issueBatch({ batchId });
+    const app = context.createApp();
+    const statuses: number[] = [];
+
+    for (const _ of Array.from({ length: RATE_LIMITS.payslipsPay + 1 })) {
+      const response = await pay({ batchId, payslipIds: [payslipId], user: context.owner, app });
+
+      statuses.push(response.status);
+    }
+
+    expect(statuses.slice(0, RATE_LIMITS.payslipsPay).every((status) => status === 200)).toBeTrue();
+    expect(statuses.at(-1)).toBe(429);
+    expect(jobs.triggered).toHaveLength(RATE_LIMITS.payslipsPay);
   });
 });

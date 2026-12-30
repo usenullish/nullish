@@ -7,6 +7,7 @@ import { JobsBatchPayService } from "@usenullish/nullish-engine/payroll";
 import { errorResponse, toApiError } from "../_errors";
 import { withRest } from "../guards/rest";
 import { withPermission } from "../guards/permission";
+import { RATE_LIMITS, userRateLimitMiddleware } from "../middlewares/rate-limit";
 
 const actionRoute = defineActionWithRequestBodyRoute({
   path: "/payroll/batches/{parentId}/pay",
@@ -33,6 +34,13 @@ export class BatchesPayHandlers extends Resource {
 
   static create(args: Omit<ResourceArgs, "paths">): BatchesPayHandlers {
     return new this(args);
+  }
+
+  override useCustomMiddleware() {
+    this.app.use(
+      this._toHonoPath(actionRoute.path),
+      userRateLimitMiddleware({ limit: RATE_LIMITS.payslipsPay }),
+    );
   }
 
   override register(): void {

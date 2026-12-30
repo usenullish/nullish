@@ -7,6 +7,7 @@ import type { Response200 } from "../types/openapi";
 import { errorResponse, toApiError } from "../_errors";
 import { withRest } from "../guards/rest";
 import { withPermission } from "../guards/permission";
+import { RATE_LIMITS, userRateLimitMiddleware } from "../middlewares/rate-limit";
 
 const actionRoute = defineActionWithRequestBodyRoute({
   path: "/payroll/batches/{parentId}/drafts",
@@ -36,6 +37,13 @@ export class BatchesDraftsHandlers extends Resource {
 
   static create(args: Omit<ResourceArgs, "paths">): BatchesDraftsHandlers {
     return new this(args);
+  }
+
+  override useCustomMiddleware() {
+    this.app.use(
+      this._toHonoPath(actionRoute.path),
+      userRateLimitMiddleware({ limit: RATE_LIMITS.payslipsDraft }),
+    );
   }
 
   override register(): void {

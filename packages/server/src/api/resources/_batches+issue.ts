@@ -7,6 +7,7 @@ import { JobsBatchIssueService } from "@usenullish/nullish-engine/payroll";
 import { errorResponse, toApiError } from "../_errors";
 import { withRest } from "../guards/rest";
 import { withPermission } from "../guards/permission";
+import { RATE_LIMITS, userRateLimitMiddleware } from "../middlewares/rate-limit";
 
 const actionRoute = defineActionWithoutRequestBodyRoute({
   path: "/payroll/batches/{parentId}/issue",
@@ -32,6 +33,13 @@ export class BatchesIssueHandlers extends Resource {
 
   static create(args: Omit<ResourceArgs, "paths">): BatchesIssueHandlers {
     return new this(args);
+  }
+
+  override useCustomMiddleware() {
+    this.app.use(
+      this._toHonoPath(actionRoute.path),
+      userRateLimitMiddleware({ limit: RATE_LIMITS.payslipsIssue }),
+    );
   }
 
   override register(): void {

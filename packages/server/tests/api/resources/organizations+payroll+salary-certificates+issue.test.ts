@@ -3,6 +3,7 @@ import { assertNonNullish } from "@usenullish/nullish-common";
 import { ApiSchema } from "@usenullish/nullish-schema/server";
 import { ISSUE_SALARY_CERTIFICATES_MAX } from "@usenullish/nullish-schema/services";
 import { CivilStatus, DbSchema, LegalSex } from "@usenullish/nullish-schema/db";
+import { RATE_LIMITS } from "../../../src/api/middlewares/rate-limit";
 import { SalaryCertificatesIssueJobsHandlers } from "../../../src/api/resources/_organizations+payroll+salary-certificates+issue";
 import { ResourceTest, type TestUser } from "./_test-utils";
 import { TEST_JOB_ID, TestJobs, TestStorage } from "./_test-workers";
@@ -50,16 +51,19 @@ describe("organization salary certificates issue", () => {
     organizationId = context.organizationId,
     employeeIds,
     user,
+    app,
   }: {
     organizationId?: string;
     employeeIds: string[];
     user?: TestUser;
+    app?: ReturnType<typeof context.createApp>;
   }): Promise<Response> =>
     context.request({
       path: `/organizations/${organizationId}/payroll/salary-certificates/issue`,
       method: "POST",
       body: { year: 2026, employeeIds },
       user,
+      app,
     });
 
   beforeEach(() => {
@@ -145,5 +149,23 @@ describe("organization salary certificates issue", () => {
 
     expect(response.status).toBe(400);
     expect(jobs.triggered).toEqual([]);
+  });
+
+  test("limits the issues", async () => {
+    const employeeIds = [await seed()];
+    const app = context.createApp();
+    const statuses: number[] = [];
+
+    for (const _ of Array.from({ length: RATE_LIMITS.salaryCertificatesIssue + 1 })) {
+      const response = await issue({ employeeIds, user: context.owner, app });
+
+      statuses.push(response.status);
+    }
+
+    expect(
+      statuses.slice(0, RATE_LIMITS.salaryCertificatesIssue).every((status) => status === 200),
+    ).toBeTrue();
+    expect(statuses.at(-1)).toBe(429);
+    expect(jobs.triggered).toHaveLength(RATE_LIMITS.salaryCertificatesIssue);
   });
 });

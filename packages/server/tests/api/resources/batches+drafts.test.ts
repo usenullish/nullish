@@ -9,6 +9,7 @@ import {
   WageRecurrence,
 } from "@usenullish/nullish-schema/db";
 import { and, eq } from "drizzle-orm";
+import { RATE_LIMITS } from "../../../src/api/middlewares/rate-limit";
 import { BatchesDraftsHandlers } from "../../../src/api/resources/_batches+drafts";
 import { insertEmployment, ResourceTest, type TestUser, workingScheduleIdOf } from "./_test-utils";
 import { TEST_JOB_ID, TestJobs, TestStorage } from "./_test-workers";
@@ -97,12 +98,20 @@ describe("batch drafts", () => {
     batchId,
     user,
     body = { exchangeRates: [] },
+    app,
   }: {
     batchId: string;
     user?: TestUser;
     body?: unknown;
+    app?: ReturnType<typeof context.createApp>;
   }): Promise<Response> =>
-    context.request({ path: `/payroll/batches/${batchId}/drafts`, method: "POST", user, body });
+    context.request({
+      path: `/payroll/batches/${batchId}/drafts`,
+      method: "POST",
+      user,
+      body,
+      app,
+    });
 
   beforeEach(() => {
     jobs.reset();
@@ -222,5 +231,23 @@ describe("batch drafts", () => {
 
     expect(response.status).toBe(400);
     expect(jobs.triggered).toEqual([]);
+  });
+
+  test("limits the draftings", async () => {
+    const batchId = await seed();
+    const app = context.createApp();
+    const statuses: number[] = [];
+
+    for (const _ of Array.from({ length: RATE_LIMITS.payslipsDraft + 1 })) {
+      const response = await draft({ batchId, user: context.owner, app });
+
+      statuses.push(response.status);
+    }
+
+    expect(
+      statuses.slice(0, RATE_LIMITS.payslipsDraft).every((status) => status === 200),
+    ).toBeTrue();
+    expect(statuses.at(-1)).toBe(429);
+    expect(jobs.triggered).toHaveLength(RATE_LIMITS.payslipsDraft);
   });
 });

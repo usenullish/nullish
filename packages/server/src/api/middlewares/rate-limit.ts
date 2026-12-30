@@ -12,6 +12,10 @@ import { errorResponse } from "../_errors";
 export const RATE_LIMITS = {
   api: 300,
   pdfGenerate: 10,
+  payslipsDraft: 10,
+  payslipsIssue: 10,
+  payslipsPay: 10,
+  salaryCertificatesIssue: 10,
   statementsImport: 5,
   statementsPreview: 10,
   datasetsUpload: 10,
@@ -30,6 +34,11 @@ export const MCP_RATE_LIMITS = {
   generate_invoice_pdf: RATE_LIMITS.pdfGenerate,
   generate_payslips_pdf: RATE_LIMITS.pdfGenerate,
   generate_salary_certificates_pdf: RATE_LIMITS.pdfGenerate,
+  generate_payslips: RATE_LIMITS.payslipsDraft,
+  add_missing_payslips: RATE_LIMITS.payslipsDraft,
+  issue_payslips: RATE_LIMITS.payslipsIssue,
+  pay_payslips: RATE_LIMITS.payslipsPay,
+  issue_salary_certificates: RATE_LIMITS.salaryCertificatesIssue,
 } as const;
 
 export const MCP_MAX_BATCH_SIZE = 100;
