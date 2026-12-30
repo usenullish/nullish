@@ -8,6 +8,7 @@ import {
   SalaryCertificateBox,
   SalaryCertificateStatus,
 } from "@usenullish/nullish-schema/db";
+import { PDF_PAYSLIPS_MAX } from "@usenullish/nullish-schema/services";
 import {
   InvoiceTemplateDataSchema,
   PayslipTemplateDataSchema,
@@ -423,6 +424,31 @@ describe("PDF_PAYSLIPS_TEMPLATES", () => {
       });
 
       expect(html.match(/<article/g)).toHaveLength(2);
+    });
+
+    test(`renders ${PDF_PAYSLIPS_MAX} payslips of 40 lines within the limits`, async () => {
+      const data = toPayslipData(
+        Array.from({ length: PDF_PAYSLIPS_MAX }, () => PayslipStatus.ISSUED),
+      );
+
+      const repeat = <T>(lines: T[]): T[] => Array.from({ length: 10 }, () => lines).flat();
+
+      const html = await renderHtmlTemplate({
+        template,
+        data: {
+          nullish: {
+            ...data.nullish,
+            payslips: data.nullish.payslips.map((payslip) => ({
+              ...payslip,
+              lines: repeat(payslip.lines),
+              deductions: repeat(payslip.deductions),
+              otherLines: repeat(payslip.otherLines),
+            })),
+          },
+        },
+      });
+
+      expect(html.match(/<article/g)).toHaveLength(PDF_PAYSLIPS_MAX);
     });
   });
 });
