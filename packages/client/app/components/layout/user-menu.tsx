@@ -28,12 +28,10 @@ import {
 } from "~/ui/components/dropdown-menu";
 import {
   SidebarMenu,
-  SidebarMenuAction,
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
 } from "~/ui/components/sidebar";
-import { Tooltip, TooltipContent, TooltipTrigger } from "~/ui/components/tooltip";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { usePrivacy } from "~/kit/privacy/privacy.context";
 import { type Languages, LanguagesSchema } from "~/kit/i18n/lang";
