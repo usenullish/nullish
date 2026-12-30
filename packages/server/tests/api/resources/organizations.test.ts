@@ -15,8 +15,74 @@ import { loadDbMiddleware } from "../../../src/api/middlewares/db";
 import { loadAuthMiddleware } from "../../../src/api/middlewares/auth";
 import { loadCallerMiddleware } from "../../../src/api/middlewares/caller";
 import { loadWorkersMiddleware } from "../../../src/api/middlewares/workers";
+import { DAILY_RATE_LIMITS } from "../../../src/api/middlewares/rate-limit";
 import { OrganizationsHandlers } from "../../../src/api/resources/_organizations";
-import { resetDb } from "../../../../engine/tests/_test-utils";
+import { resetDb, TEST_USER_ID } from "../../../../engine/tests/_test-utils";
+
+describe("create organization limit", () => {
+  const createApp = () => {
+    const app = new OpenAPIHono<ApiEnv>();
+
+    app.use("*", async (context, next) => {
+      context.set("caller", {
+        type: "user",
+        userId: TEST_USER_ID,
+      } as ApiEnv["Variables"]["caller"]);
+      await next();
+    });
+
+    const resource = OrganizationsHandlers.create({ app });
+    resource.useCustomMiddleware();
+
+    app.get("/organizations", (context) => context.text("listed"));
+
+    resource.register();
+
+    return app;
+  };
+
+  const createTimes = async ({
+    app,
+    times,
+  }: {
+    app: ReturnType<typeof createApp>;
+    times: number;
+  }): Promise<number[]> => {
+    const statuses: number[] = [];
+
+    for (const _ of Array.from({ length: times })) {
+      const { status } = await app.request("/organizations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: "Created Org", legalForm: "not-a-legal-form" }),
+      });
+      statuses.push(status);
+    }
+
+    return statuses;
+  };
+
+  test("answers 429 above the daily limit", async () => {
+    const statuses = await createTimes({
+      app: createApp(),
+      times: DAILY_RATE_LIMITS.organizationsCreate + 1,
+    });
+
+    expect(statuses).toEqual([
+      ...Array.from({ length: DAILY_RATE_LIMITS.organizationsCreate }, () => 400),
+      429,
+    ]);
+  });
+
+  test("does not limit listing the organizations", async () => {
+    const app = createApp();
+    await createTimes({ app, times: DAILY_RATE_LIMITS.organizationsCreate + 1 });
+
+    const response = await app.request("/organizations");
+
+    expect(response.status).toBe(200);
+  });
+});
 
 describe("organizations", () => {
   let instance: DbInstance;

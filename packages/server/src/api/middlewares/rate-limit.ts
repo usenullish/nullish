@@ -23,6 +23,7 @@ export const RATE_LIMITS = {
 // Requests per day and per user
 export const DAILY_RATE_LIMITS = {
   invitationsCreate: 10,
+  organizationsCreate: 10,
 } as const;
 
 export const MCP_RATE_LIMITS = {
@@ -30,6 +31,10 @@ export const MCP_RATE_LIMITS = {
   generate_invoice_pdf: RATE_LIMITS.pdfGenerate,
   generate_payslips_pdf: RATE_LIMITS.pdfGenerate,
   generate_salary_certificates_pdf: RATE_LIMITS.pdfGenerate,
+} as const;
+
+export const MCP_DAILY_RATE_LIMITS = {
+  create_organization: DAILY_RATE_LIMITS.organizationsCreate,
 } as const;
 
 export const MCP_MAX_BATCH_SIZE = 100;
@@ -72,12 +77,14 @@ export const userDailyRateLimitMiddleware = ({ limit }: { limit: number }) =>
   userRateLimitMiddleware({ limit, windowMs: DAILY_WINDOW_MS });
 
 export const mcpRateLimitMiddleware = () => {
-  const limiters = new Map(
-    Object.entries(MCP_RATE_LIMITS).map(([tool, limit]) => [
-      tool,
-      userRateLimitMiddleware({ limit }),
-    ]),
-  );
+  const limiters = new Map([
+    ...Object.entries(MCP_RATE_LIMITS).map(
+      ([tool, limit]) => [tool, userRateLimitMiddleware({ limit })] as const,
+    ),
+    ...Object.entries(MCP_DAILY_RATE_LIMITS).map(
+      ([tool, limit]) => [tool, userDailyRateLimitMiddleware({ limit })] as const,
+    ),
+  ]);
 
   return createMiddleware<ApiEnv>(async (context, next) => {
     const body = await tryCatch(async () => await context.req.json<unknown>());

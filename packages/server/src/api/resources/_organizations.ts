@@ -16,6 +16,7 @@ import {
   defineListRoute,
   definePatchRoute,
 } from "./_factories/crud-route-config";
+import { DAILY_RATE_LIMITS, userDailyRateLimitMiddleware } from "../middlewares/rate-limit";
 
 const route = {
   path: "/organizations",
@@ -84,6 +85,14 @@ export class OrganizationsHandlers extends RouteResource<{
 
   static create(args: Omit<ResourceArgs, "paths">): OrganizationsHandlers {
     return new this(args);
+  }
+
+  override useCustomMiddleware() {
+    this.app.on(
+      "POST",
+      this._toHonoPath(createRoute.path),
+      userDailyRateLimitMiddleware({ limit: DAILY_RATE_LIMITS.organizationsCreate }),
+    );
   }
 
   protected override readonly defineList = {

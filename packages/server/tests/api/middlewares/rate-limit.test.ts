@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import { ErrorCode } from "@usenullish/nullish-schema/server";
 import type { ApiEnv } from "../../../src/api/types/api";
 import {
+  MCP_DAILY_RATE_LIMITS,
   MCP_MAX_BATCH_SIZE,
   MCP_RATE_LIMITS,
   mcpRateLimitMiddleware,
@@ -235,6 +236,19 @@ describe("mcpRateLimitMiddleware", () => {
 
     expect(statuses).toEqual([...Array.from({ length: limit }, () => 200), 429]);
   });
+
+  test.each(Object.entries(MCP_DAILY_RATE_LIMITS))(
+    "limits %s to %d calls over a day",
+    async (name, limit) => {
+      const app = createMcpApp();
+
+      const response = await callTool({ app, name });
+      const statuses = await callToolTimes({ app, name, times: limit });
+
+      expect(response.headers.get("RateLimit-Policy")).toBe(`${limit};w=86400`);
+      expect(statuses).toEqual([...Array.from({ length: limit - 1 }, () => 200), 429]);
+    },
+  );
 
   test("answers with a limited error once the limit is reached", async () => {
     const app = createMcpApp();
