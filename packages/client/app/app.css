@@ -6,6 +6,7 @@
 @import "./ui/ui.css";
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant table-actions (&.w-px:last-child:not(.text-right));
 
 @theme inline {
   --font-heading: var(--font-mono);
