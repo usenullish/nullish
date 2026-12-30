@@ -90,6 +90,7 @@ const { fetch: apiFetch } = defineApi({
 
 const apiServer = Bun.serve({
   port: 3000,
+  maxRequestBodySize: 4 * 1024 * 1024, // 4Mb. Bun default is 128Mb
   fetch: apiFetch,
   hostname: process.env.NODE_ENV === "development" ? "127.0.0.1" : "0.0.0.0",
 });
