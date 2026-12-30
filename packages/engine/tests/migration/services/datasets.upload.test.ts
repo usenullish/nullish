@@ -19,6 +19,7 @@ import {
   MigrationStatus,
 } from "@usenullish/nullish-schema/db";
 import { envDbUrl } from "@usenullish/nullish-env";
+import { createForeignAccountingProvider } from "@usenullish/nullish-migration";
 import { UploadDatasetsService } from "../../../src/migration/services/datasets.upload";
 import { EngineError } from "../../../src/errors";
 import {
@@ -381,6 +382,52 @@ describe("UploadDatasetsService", () => {
 
       expect(rows).toHaveLength(3);
       expect(rows.every(({ name }) => name === "banana-2.jcsv")).toBeTrue();
+    });
+
+    test("reads the file once for several datasets of the same type", async () => {
+      const bexioMigrationId = await createMigration(db, organizationId, TEST_USER_ID);
+
+      await db.insert(datasets).values(
+        ["2025.xlsx", "2026.xlsx"].map((name) => ({
+          organizationId,
+          migrationId: bexioMigrationId,
+          type: MigrationDatasetType.JOURNAL,
+          name,
+          data: [],
+        })),
+      );
+
+      const provider = createForeignAccountingProvider({ provider: MigrationProvider.BEXIO });
+
+      if (provider.status === "error") {
+        throw provider.err;
+      }
+
+      const prepareJournal = spyOn(
+        Object.getPrototypeOf(provider.result),
+        "prepareJournal",
+      ).mockResolvedValue({ status: "success", result: [] });
+
+      const result = await UploadDatasetsService.create({
+        db,
+        userId: TEST_USER_ID,
+        migrationId: bexioMigrationId,
+      }).replace({
+        source: "bundle",
+        upload: { file: new Uint8Array(), name: "journal.xlsx" },
+      });
+
+      const calls = prepareJournal.mock.calls.length;
+      prepareJournal.mockRestore();
+
+      expect(calls).toBe(1);
+      expect(result.status).toBe("success");
+      if (result.status !== "success") return;
+
+      expect(result.result.map(({ name, version }) => ({ name, version }))).toEqual([
+        { name: "journal.xlsx", version: 2 },
+        { name: "journal.xlsx", version: 2 },
+      ]);
     });
 
     test("returns an EngineError when the migration has no datasets to replace", async () => {

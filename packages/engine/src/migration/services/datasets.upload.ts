@@ -120,34 +120,52 @@ export class UploadDatasetsService extends ServiceContext {
         this.#assertDraft({ migration });
 
         const update = async ({
-          dataset,
-          upload,
+          id,
+          name,
+          data,
         }: {
-          dataset: Dataset;
-          upload: UploadDatasetArgs;
-        }): Promise<UploadDatasetResult> => {
-          const data = await this.#parseDataset({ migration, args: upload });
-
+          data: InsertDatasets["data"];
+        } & Pick<Dataset, "id"> &
+          Pick<UploadDatasetArgs, "name">): Promise<UploadDatasetResult> => {
           const { data: _data, ...replaced } = await updateDataset({
             tx,
-            id: dataset.id,
-            values: { name: upload.name, data },
+            id,
+            values: { name, data },
           });
 
           return replaced;
         };
 
         if (args.source === "dataset") {
-          const dataset = await this.#getAndAssertDataset({ tx, migration, args });
+          const { id } = await this.#getAndAssertDataset({ tx, migration, args });
+          const data = await this.#parseDataset({
+            migration,
+            args: args.upload,
+          });
 
-          return await update({ dataset, upload: args.upload });
+          return await update({ id, name: args.upload.name, data });
         }
 
         const datasets = await this.#getAndAssertBundle({ tx, migration });
+        const distinctTypes = [
+          ...new Map(datasets.map((dataset) => [dataset.type, dataset])).values(),
+        ];
+
+        const bundle = await this.#parseBundle({
+          migration,
+          args: {
+            ...args.upload,
+            datasets: distinctTypes.map((dataset) =>
+              this.#replaceArgs({ dataset, file: args.upload }),
+            ),
+          },
+        });
 
         return await Promise.all(
-          datasets.map(async (dataset) =>
-            update({ dataset, upload: this.#replaceArgs({ dataset, file: args.upload }) }),
+          bundle.flatMap(({ type, name, data }) =>
+            datasets
+              .filter((dataset) => dataset.type === type)
+              .map(({ id }) => update({ id, name, data })),
           ),
         );
       });
