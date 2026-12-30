@@ -7,9 +7,13 @@ import { UserApiKeysService } from "~/lib/services/user+api-keys.services";
 
 type CreatedApiKey = Api["UserApiKeys"]["Client"]["CreateApiKeyResponse"];
 
-export const buildUseNewApiKeyAction = (): FormAction<CreatedApiKey> => {
+export const buildUseNewApiKeyAction = ({
+  apiKey,
+}: {
+  apiKey: FormData;
+}): FormAction<CreatedApiKey> => {
   const useNewApiKeyAction: FormAction<CreatedApiKey> = async ({ formData }) => {
-    const result = await submitApiKey({ formData });
+    const result = await submitApiKey({ apiKey, formData });
 
     if (result.status === "error") {
       return { name: "error" as const, err: result.err };
@@ -32,15 +36,17 @@ const FormCreateApiKeySchema = ApiSchema.UserApiKeys.CreateApiKeyRequestSchema.o
 });
 
 const submitApiKey = async ({
+  apiKey,
   formData,
 }: {
+  apiKey: FormData;
   formData: FormData;
 }): Promise<Result<CreatedApiKey>> => {
   const { resource, access, ...values } = FormCreateApiKeySchema.parse({
-    name: formData.get("name"),
-    expiresInDays: formData.get("expiresInDays"),
-    resource: formData.get("resource"),
-    access: formData.get("access"),
+    name: apiKey.get("name"),
+    expiresInDays: apiKey.get("expiresInDays"),
+    resource: apiKey.get("resource"),
+    access: apiKey.get("access"),
     password: formData.get("password"),
   });
 

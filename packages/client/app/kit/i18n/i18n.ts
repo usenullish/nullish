@@ -1027,6 +1027,7 @@ const I18nApi_keysSchema = z.strictObject({
   text: z.strictObject({
     title: z.string(),
     create_title: z.string(),
+    password_description: z.string(),
     created_title: z.string(),
     empty: z.string(),
     created_description: z.string(),

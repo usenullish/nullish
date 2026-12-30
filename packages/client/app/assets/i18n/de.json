@@ -1146,6 +1146,7 @@
     "text": {
       "title": "API-Schlüssel",
       "create_title": "API-Schlüssel erstellen",
+      "password_description": "Bestätige mit deinem Passwort.",
       "created_title": "Dein API-Schlüssel wurde erstellt",
       "empty": "Noch kein API-Schlüssel.",
       "created_description": "Kopiere diesen Schlüssel jetzt, er wird nicht mehr angezeigt.",

@@ -1,48 +1,50 @@
-import { useActionState } from "react";
-import { type Api, ErrorCode } from "@usenullish/nullish-schema/server";
-import { ApiError } from "~/lib/api/_api";
-import { type FormState, INIT_FORM_STATE } from "~/context/form/form";
-import { buildUseNewApiKeyAction } from "~/context/form/new-api-key.form";
+import { useState } from "react";
+import { nonNullish, type Option } from "@usenullish/nullish-common";
+import type { Api } from "@usenullish/nullish-schema/server";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "~/ui/components/dialog";
 import { NewApiKeyForm } from "~/components/user/api-keys/new/new-api-key-form";
+import { NewApiKeyPasswordForm } from "~/components/user/api-keys/new/new-api-key-password-form";
 import { ApiKeyCreated } from "~/components/user/api-keys/new/api-key-created";
 import { useI18n } from "~/kit/i18n/i18n.context";
-import { useNotify } from "~/kit/notifications/notify.hook";
-import { useFormAction } from "~/kit/data/form.hooks";
 
 type CreatedApiKey = Api["UserApiKeys"]["Client"]["CreateApiKeyResponse"];
 
 export const NewApiKey = () => {
   const { i18n } = useI18n();
-  const { notifySuccess } = useNotify();
 
-  const newApiKeyAction = buildUseNewApiKeyAction();
+  const [open, setOpen] = useState(false);
+  const [apiKey, setApiKey] = useState<Option<FormData>>(undefined);
+  const [created, setCreated] = useState<Option<CreatedApiKey>>(undefined);
 
-  const createAction = useFormAction<CreatedApiKey>({
-    action: async (args) => {
-      const state = await newApiKeyAction(args);
-
-      if (state.name === "ready") {
-        notifySuccess({ msg: i18n.api_keys.toast.create_success });
-      }
-
-      return state;
-    },
-    errorMsg: i18n.api_keys.toast.create_error,
-  });
-
-  const [state, onAction, pending] = useActionState<FormState<CreatedApiKey>, FormData>(
-    createAction,
-    INIT_FORM_STATE,
-  );
-
-  if (state.name === "ready") {
-    return <ApiKeyCreated created={state.result} />;
+  if (nonNullish(created)) {
+    return <ApiKeyCreated created={created} />;
   }
 
-  const invalidPassword =
-    state.name === "error" &&
-    state.err instanceof ApiError &&
-    state.err.code === ErrorCode.REJECTED;
+  const confirm = (formData: FormData) => {
+    setApiKey(formData);
+    setOpen(true);
+  };
 
-  return <NewApiKeyForm onAction={onAction} pending={pending} invalidPassword={invalidPassword} />;
+  return (
+    <>
+      <NewApiKeyForm onAction={confirm} />
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{i18n.api_keys.text.create_title}</DialogTitle>
+            <DialogDescription>{i18n.api_keys.text.password_description}</DialogDescription>
+          </DialogHeader>
+
+          {nonNullish(apiKey) && <NewApiKeyPasswordForm apiKey={apiKey} onCreated={setCreated} />}
+        </DialogContent>
+      </Dialog>
+    </>
+  );
 };

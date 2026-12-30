@@ -49,7 +49,7 @@ export const assertPasswordMiddleware = createMiddleware<ApiEnv>(async (context,
       return errorResponse({
         context,
         error: "Invalid password",
-        code: ErrorCode.REJECTED,
+        code: ErrorCode.INVALID_PASSWORD,
         status: 422,
       });
     }

@@ -1146,6 +1146,7 @@
     "text": {
       "title": "Clés API",
       "create_title": "Créer une clé API",
+      "password_description": "Confirme avec ton mot de passe.",
       "created_title": "Ta clé API est créée",
       "empty": "Aucune clé API pour l'instant.",
       "created_description": "Copie cette clé maintenant, elle ne sera plus affichée.",

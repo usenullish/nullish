@@ -1146,6 +1146,7 @@
     "text": {
       "title": "Chiavi API",
       "create_title": "Crea una chiave API",
+      "password_description": "Conferma con la tua password.",
       "created_title": "La tua chiave API è stata creata",
       "empty": "Ancora nessuna chiave API.",
       "created_description": "Copia questa chiave ora, non verrà più mostrata.",

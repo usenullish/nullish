@@ -4,6 +4,7 @@ export enum ErrorCode {
   VALIDATION = "validation",
   CONFLICT = "conflict",
   REJECTED = "rejected",
+  INVALID_PASSWORD = "invalid_password",
   LIMITED = "limited",
   UNEXPECTED = "unexpected",
 }

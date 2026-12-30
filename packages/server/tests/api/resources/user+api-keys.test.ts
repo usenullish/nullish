@@ -249,7 +249,7 @@ describe("user api-keys", () => {
       expect(response.status).toBe(422);
       expect(await response.json()).toEqual({
         error: "Invalid password",
-        code: ErrorCode.REJECTED,
+        code: ErrorCode.INVALID_PASSWORD,
       });
 
       const { apiKeys } = await list({ cookie });

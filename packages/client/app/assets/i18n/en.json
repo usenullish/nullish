@@ -1146,6 +1146,7 @@
     "text": {
       "title": "API keys",
       "create_title": "Create an API key",
+      "password_description": "Confirm with your password.",
       "created_title": "Your API key is created",
       "empty": "No API key yet.",
       "created_description": "Copy this key now, it will not be shown again.",
