@@ -11,6 +11,8 @@ import { Input } from "~/ui/components/input";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 type CreatedApiKey = Api["UserApiKeys"]["Client"]["CreateApiKeyResponse"];
 
@@ -67,18 +69,19 @@ export const NewApiKeyPasswordForm = ({
             autoComplete="current-password"
             ignorePasswordManagers={false}
             required
+            {...testId(testIds.apiKeys.password)}
           />
         </Field>
 
         {nonNullish(error) && (
           <ViewTransition>
-            <FieldError>{error}</FieldError>
+            <FieldError {...testId(testIds.apiKeys.invalidPassword)}>{error}</FieldError>
           </ViewTransition>
         )}
       </FieldGroup>
 
       <DialogFooter>
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" disabled={pending} {...testId(testIds.apiKeys.confirm)}>
           {pending ? i18n.api_keys.state.creating : i18n.api_keys.action.create}
         </Button>
       </DialogFooter>

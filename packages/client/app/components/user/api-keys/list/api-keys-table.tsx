@@ -13,6 +13,8 @@ import {
 import { ApiKeyActions } from "~/components/user/api-keys/list/api-key-actions";
 import { useFormatDate, useFormatDateTime } from "~/kit/format/date.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 type ApiKey = Api["UserApiKeys"]["Client"]["ApiKey"];
 
@@ -63,7 +65,7 @@ export const ApiKeysTable = ({ apiKeys }: { apiKeys: ApiKey[] }) => {
           </TableRow>
         ) : (
           apiKeys.map((apiKey) => (
-            <TableRow key={apiKey.id}>
+            <TableRow key={apiKey.id} {...testId(testIds.apiKeys.apiKey)}>
               <TableCell className="whitespace-normal">{apiKey.name}</TableCell>
               <TableCell className="font-mono">{apiKey.start}…</TableCell>
               <TableCell>{resourceLabel(apiKey)}</TableCell>
