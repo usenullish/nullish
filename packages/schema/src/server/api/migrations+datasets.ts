@@ -49,7 +49,15 @@ const DatasetTypeSchema = z.enum(MigrationDatasetType);
 // A multipart/form can't send a list of objects, so the datasets travel as plain fields: the types, repeated,
 // and one date used by the balances. UploadBundleRequestSchema turns them back into datasets.
 const UploadBundleMultipartFormSchema = UploadFileRequestSchema.extend({
-  types: z.union([DatasetTypeSchema, z.array(DatasetTypeSchema).min(1)]),
+  types: z.union([
+    DatasetTypeSchema,
+    z
+      .array(DatasetTypeSchema)
+      .min(1)
+      .refine((types) => new Set(types).size === types.length, {
+        message: "Each type can only be sent once",
+      }),
+  ]),
   validOn: z.iso.date().optional(),
 }).refine(
   ({ types, validOn }) =>
