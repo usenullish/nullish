@@ -85,9 +85,53 @@ describe("chat", () => {
       );
 
       expect(events).toEqual([]);
+      expect(fetchSpy).not.toHaveBeenCalled();
       expect(consoleErrorSpy).not.toHaveBeenCalled();
 
       consoleErrorSpy.mockRestore();
+    });
+
+    const streamAndAbortOn = async (type: ChatStreamEvent["type"]): Promise<ChatStreamEvent[]> => {
+      const controller = new AbortController();
+      const events: ChatStreamEvent[] = [];
+
+      for await (const event of Chat.create({ mcp }).stream({
+        domain: ORGANIZATION_DOMAIN,
+        history: [],
+        message: MESSAGE,
+        signal: controller.signal,
+      })) {
+        events.push(event);
+
+        if (event.type === type) {
+          controller.abort();
+        }
+      }
+
+      return events;
+    };
+
+    test("still streams the usage when aborted in the middle of an answer", async () => {
+      fetchSpy = mockLlm([
+        textAnswerWithUsage({ text: "Hello.", promptTokens: 120, completionTokens: 8 }),
+      ]);
+
+      expect(await streamAndAbortOn("text")).toEqual([
+        { type: "text", delta: "Hello." },
+        { type: "usage", model: expect.any(String), inputTokens: 120n, outputTokens: 8n },
+      ]);
+      expect(fetchSpy.mock.calls[0]?.[1]?.signal?.aborted).toBeFalse();
+    });
+
+    test("does not call the model again when aborted during a tool call", async () => {
+      fetchSpy = mockLlm([
+        toolCallAnswer({ id: "call_1", name: "count_clients", args: "{}" }),
+        textAnswer("Three."),
+      ]);
+
+      await streamAndAbortOn("tool_call");
+
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
     });
   });
 

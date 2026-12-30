@@ -178,18 +178,18 @@ export class Chat {
     signal?: AbortSignal;
   }): AsyncGenerator<ChatEvent, Result<ChatTurn>> {
     try {
-      const stream = await this.#openai.chat.completions.create(
-        {
-          model: this.#model,
-          messages: conversation,
-          tools,
-          stream: true,
-          stream_options: { include_usage: true },
-          reasoning_effort: "none",
-          max_tokens: MAX_OUTPUT_TOKENS,
-        },
-        { signal },
-      );
+      signal?.throwIfAborted();
+
+      // The signal is not passed on: the usage comes last, so an aborted call would not be recorded
+      const stream = await this.#openai.chat.completions.create({
+        model: this.#model,
+        messages: conversation,
+        tools,
+        stream: true,
+        stream_options: { include_usage: true },
+        reasoning_effort: "none",
+        max_tokens: MAX_OUTPUT_TOKENS,
+      });
 
       let content = "";
       const drafts = new Map<number, ToolCallDraft>();
