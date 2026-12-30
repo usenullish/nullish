@@ -18,6 +18,8 @@ import {
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 const EXPIRATION_DAYS = [
   API_KEY_DEFAULT_EXPIRATION_DAYS,
@@ -54,7 +56,13 @@ export const NewApiKeyForm = ({ onAction }: { onAction: (payload: FormData) => v
       <FieldGroup>
         <Field>
           <FieldLabel htmlFor={nameId}>{i18n.core.label.name}</FieldLabel>
-          <Input id={nameId} name="name" maxLength={32} required />
+          <Input
+            id={nameId}
+            name="name"
+            maxLength={32}
+            required
+            {...testId(testIds.apiKeys.name)}
+          />
         </Field>
 
         <Field>
@@ -111,7 +119,9 @@ export const NewApiKeyForm = ({ onAction }: { onAction: (payload: FormData) => v
         </Field>
 
         <Field>
-          <Button type="submit">{i18n.api_keys.action.create}</Button>
+          <Button type="submit" {...testId(testIds.apiKeys.create)}>
+            {i18n.api_keys.action.create}
+          </Button>
         </Field>
       </FieldGroup>
     </form>

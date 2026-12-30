@@ -17,6 +17,8 @@ import { useI18n } from "~/kit/i18n/i18n.context";
 import { useNotify } from "~/kit/notifications/notify.hook";
 import { useFormAction } from "~/kit/data/form.hooks";
 import { buildFormSubmit } from "~/kit/utils/form.utils";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const DeleteApiKey = ({
   apiKey,
@@ -60,7 +62,11 @@ export const DeleteApiKey = ({
 
           <AlertDialogFooter>
             <AlertDialogCancel disabled={pending}>{i18n.core.action.cancel}</AlertDialogCancel>
-            <AlertDialogAction type="submit" disabled={pending}>
+            <AlertDialogAction
+              type="submit"
+              disabled={pending}
+              {...testId(`${testIds.apiKeys.delete}-confirm`)}
+            >
               {pending ? i18n.api_keys.state.deleting : i18n.api_keys.action.delete}
             </AlertDialogAction>
           </AlertDialogFooter>

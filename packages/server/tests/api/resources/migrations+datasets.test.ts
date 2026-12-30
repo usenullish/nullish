@@ -442,6 +442,15 @@ describe("migrations datasets upload", () => {
 
       expect(response.status).toBe(400);
     });
+
+    test.each([MigrationDatasetType.CLIENTS, MigrationDatasetType.JOURNAL])(
+      "answers 400 to the type %s sent twice",
+      async (type) => {
+        const response = await uploadBundle({ types: [type, type], cookie: bundleCookie });
+
+        expect(response.status).toBe(400);
+      },
+    );
   });
 
   describe("bundle replace", () => {

@@ -14,6 +14,8 @@ import {
 } from "~/ui/components/input-group";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { useCopy } from "~/kit/utils/copy.hook";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const ApiKeyCreated = ({
   created: { key },
@@ -34,7 +36,13 @@ export const ApiKeyCreated = ({
       <Field>
         <FieldLabel htmlFor={keyId}>{i18n.api_keys.text.created_title}</FieldLabel>
         <InputGroup>
-          <InputGroupInput id={keyId} value={key} readOnly className="font-mono" />
+          <InputGroupInput
+            id={keyId}
+            value={key}
+            readOnly
+            className="font-mono"
+            {...testId(testIds.apiKeys.key)}
+          />
           <InputGroupAddon align="inline-end">
             <InputGroupButton size="icon-xs" aria-label={i18n.core.action.copy} onClick={copy}>
               <CopyIcon copied={copied} />
@@ -49,7 +57,11 @@ export const ApiKeyCreated = ({
       </Alert>
 
       <Field>
-        <Button nativeButton={false} render={<Link to="/user/api-keys" />}>
+        <Button
+          nativeButton={false}
+          render={<Link to="/user/api-keys" />}
+          {...testId(testIds.apiKeys.done)}
+        >
           {i18n.api_keys.action.done}
         </Button>
       </Field>
