@@ -65,4 +65,34 @@ describe("renderHtmlTemplate", () => {
       renderHtmlTemplate({ template: "[% if missing %]yes[% else %]no[% endif %]", data: {} }),
     ).resolves.toBe("no");
   });
+
+  test("rejects a property which is inherited", async () => {
+    await expect(
+      renderHtmlTemplate({
+        template: "[[ client.name ]]",
+        data: { client: Object.create({ name: "nullish" }) },
+      }),
+    ).rejects.toThrow("undefined variable: client.name");
+  });
+
+  test("rejects a template which is too long", async () => {
+    await expect(
+      renderHtmlTemplate({ template: "x".repeat(5_000_001), data: {} }),
+    ).rejects.toThrow("parse length limit exceeded");
+  });
+
+  test("rejects a loop over a huge range", async () => {
+    await expect(
+      renderHtmlTemplate({ template: "[% for i in (1..1000000000) %]x[% endfor %]", data: {} }),
+    ).rejects.toThrow("memory alloc limit exceeded");
+  });
+
+  test("rejects nested loops which take too long", async () => {
+    await expect(
+      renderHtmlTemplate({
+        template: `${"[% for item in items %]".repeat(12)}${"[% endfor %]".repeat(12)}`,
+        data: { items: Array.from({ length: 10 }) },
+      }),
+    ).rejects.toThrow("template render limit exceeded");
+  });
 });
