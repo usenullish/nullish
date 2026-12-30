@@ -6,14 +6,15 @@ const CENTRAL_HEADER = Buffer.from([0x50, 0x4b, 0x01, 0x02]);
 const toExcel = async ({
   padding = 0,
   files = {},
-}: { padding?: number; files?: Record<string, string> } = {}): Promise<Buffer> =>
+  rows = "",
+}: { padding?: number; files?: Record<string, string>; rows?: string } = {}): Promise<Buffer> =>
   Buffer.from(
     await new Bun.Archive(
       {
         "xl/workbook.xml": `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="A" sheetId="1" r:id="rId1"/></sheets></workbook>`,
         "xl/_rels/workbook.xml.rels": `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`,
         ...files,
-        "xl/worksheets/sheet1.xml": `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1"><v>42</v></c></row></sheetData>${" ".repeat(padding)}</worksheet>`,
+        "xl/worksheets/sheet1.xml": `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1"><v>42</v></c></row>${rows}</sheetData>${" ".repeat(padding)}</worksheet>`,
       },
       { format: "zip" },
     ).bytes(),
@@ -56,5 +57,26 @@ describe("readExcel", () => {
     const bytes = declareSheetSize({ bytes: await toExcel({ padding }), size });
 
     await expect(readExcel(bytes)).rejects.toThrow();
+  });
+
+  test("reads a file with empty cells within the maximum", async () => {
+    const rows = await readExcel(
+      await toExcel({ rows: `<row r="1000"><c r="Z1000"><v>1</v></c></row>` }),
+    );
+
+    expect(rows).toHaveLength(1000);
+    expect(rows.at(-1)?.at(-1)).toBe(1);
+  });
+
+  test.each([
+    ["cell too far to the right", `<row r="2"><c r="BA2"><v>1</v></c></row>`],
+    ["cell too far down", `<row r="100000"><c r="A100000"><v>1</v></c></row>`],
+    ["row too far down without cells", `<row r="100000"></row>`],
+    ["prefixed position", `<row><c x:r="ZZ10000"><v>1</v></c></row>`],
+    ["position in single quotes", `<row><c r='ZZ10000'><v>1</v></c></row>`],
+    ["position encoded", `<row><c r="&#90;Z10000"><v>1</v></c></row>`],
+    ["position in another notation", `<row r="1e9"></row>`],
+  ])("refuses a file with a %s", async (_, rows) => {
+    await expect(readExcel(await toExcel({ rows }))).rejects.toThrow("too far away");
   });
 });
