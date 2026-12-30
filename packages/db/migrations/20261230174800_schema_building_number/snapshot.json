@@ -1,0 +1,89 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "6ee5d97d-74df-4a8e-94a4-f89c737830e5",
+  "prevIds": ["4f597685-091d-416d-8469-c2687b240de8"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "billing", "clients", "building_number"],
+      "writes": [
+        "s|col|billing.clients.building_number",
+        "n|col|billing.clients.building_number",
+        "e|col|billing.clients.building_number"
+      ],
+      "reads": ["n|tbl|billing.clients", "n|sch|billing"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "payroll", "employees", "building_number"],
+      "writes": [
+        "s|col|payroll.employees.building_number",
+        "n|col|payroll.employees.building_number",
+        "e|col|payroll.employees.building_number"
+      ],
+      "reads": ["n|tbl|payroll.employees", "n|sch|payroll"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "core", "organizations", "building_number"],
+      "writes": [
+        "s|col|core.organizations.building_number",
+        "n|col|core.organizations.building_number",
+        "e|col|core.organizations.building_number"
+      ],
+      "reads": ["n|tbl|core.organizations", "n|sch|core"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "billing",
+        "table": "clients",
+        "name": "building_number",
+        "type": "varchar(16)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "employees",
+        "name": "building_number",
+        "type": "varchar(16)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "organizations",
+        "name": "building_number",
+        "type": "varchar(16)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}
