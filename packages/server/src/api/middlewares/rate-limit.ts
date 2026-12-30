@@ -1,5 +1,9 @@
 import { rateLimiter } from "hono-rate-limiter";
-import { assertNonNullish, isNullish } from "@usenullish/nullish-common";
+import { every } from "hono/combine";
+import { createMiddleware } from "hono/factory";
+// eslint-disable-next-line import/extensions
+import { CallToolRequestSchema } from "@modelcontextprotocol/sdk/types.js";
+import { assertNonNullish, isNullish, tryCatch } from "@usenullish/nullish-common";
 import { ErrorCode } from "@usenullish/nullish-schema/server";
 import type { ApiEnv } from "../types/api";
 import { errorResponse } from "../_errors";
@@ -14,6 +18,13 @@ export const RATE_LIMITS = {
   migrationsRun: 5,
   exportsGenerate: 1,
   apiKeysCreate: 5,
+} as const;
+
+export const MCP_RATE_LIMITS = {
+  generate_organization_export: RATE_LIMITS.exportsGenerate,
+  generate_invoice_pdf: RATE_LIMITS.pdfGenerate,
+  generate_payslips_pdf: RATE_LIMITS.pdfGenerate,
+  generate_salary_certificates_pdf: RATE_LIMITS.pdfGenerate,
 } as const;
 
 const WINDOW_MS = 60 * 1000; // Remember a request for a minute
@@ -42,3 +53,29 @@ export const userRateLimitMiddleware = ({ limit }: { limit: number }) =>
         status: 429,
       }),
   });
+
+export const mcpRateLimitMiddleware = () => {
+  const limiters = new Map(
+    Object.entries(MCP_RATE_LIMITS).map(([tool, limit]) => [
+      tool,
+      userRateLimitMiddleware({ limit }),
+    ]),
+  );
+
+  return createMiddleware<ApiEnv>(async (context, next) => {
+    const body = await tryCatch(async () => await context.req.json<unknown>());
+
+    if (body.status === "error") {
+      await next();
+      return;
+    }
+
+    // A request can contain several tool calls
+    const toolLimiters = [body.result].flat().flatMap((message) => {
+      const { success, data } = CallToolRequestSchema.safeParse(message);
+      return success ? (limiters.get(data.params.name) ?? []) : [];
+    });
+
+    return await every(...toolLimiters)(context, next);
+  });
+};

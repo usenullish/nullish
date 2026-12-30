@@ -17,7 +17,11 @@ import { initWebhooks } from "./webhooks";
 import { llmUsageLimitMiddleware } from "./middlewares/llm-usage";
 import { assertLlmEnabledMiddleware } from "./middlewares/llm-enabled";
 import { assertLlmSubscriptionMiddleware } from "./middlewares/llm-subscription";
-import { RATE_LIMITS, userRateLimitMiddleware } from "./middlewares/rate-limit";
+import {
+  mcpRateLimitMiddleware,
+  RATE_LIMITS,
+  userRateLimitMiddleware,
+} from "./middlewares/rate-limit";
 import { noRobotsMiddleware } from "./middlewares/robots";
 
 export const defineApi: DefineApi = ({ db, jobs, storage, mail, payments, events }) => {
@@ -44,6 +48,8 @@ export const defineApi: DefineApi = ({ db, jobs, storage, mail, payments, events
     assertLlmSubscriptionMiddleware,
     llmUsageLimitMiddleware,
   );
+
+  app.on("POST", "/mcp", mcpRateLimitMiddleware());
 
   app.on(["POST", "GET"], "/auth/*", defineAuth);
 
