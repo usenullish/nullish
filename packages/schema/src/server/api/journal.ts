@@ -5,6 +5,9 @@ import { PaginationResponseSchema } from "../common/query";
 import { withAuditFieldsCodecs } from "./_audit";
 import { BigIntCodec, DateCodec, DateStringCodec } from "@usenullish/nullish-common";
 
+// Same as DB rule
+const POSTINGS_MAX = 1000;
+
 const withDebitCreditCodecs = <T extends z.ZodRawShape>(schema: z.ZodObject<T>) =>
   schema.extend({
     debit: BigIntCodec,
@@ -55,7 +58,8 @@ export const CreateJournalEntryRequestSchema = z.strictObject({
         }),
       ),
     )
-    .min(2),
+    .min(2)
+    .max(POSTINGS_MAX),
 });
 
 const [UpdatePostingSchema, NewPostingSchema] =
@@ -70,7 +74,8 @@ export const UpdateJournalEntryRequestSchema = z.strictObject({
         withDebitCreditCodecs(NewPostingSchema),
       ]),
     )
-    .min(2),
+    .min(2)
+    .max(POSTINGS_MAX),
 });
 
 export const GetJournalEntriesFiltersSchema =
