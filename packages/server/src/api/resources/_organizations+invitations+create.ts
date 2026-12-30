@@ -3,15 +3,13 @@ import {
   ApiSchema,
   CommonSchema,
   encodeInvitationResponse,
-  type InvitationMailStatus,
+  ErrorCode,
 } from "@usenullish/nullish-schema/server";
-import type { Records } from "@usenullish/nullish-schema/records";
-import { isInvalidUuid, type Nullable } from "@usenullish/nullish-common";
+import { isInvalidUuid } from "@usenullish/nullish-common";
 import { Resource, type ResourceArgs, ResourceProvider } from "./_factories/resource";
 import { definePostRoute } from "./_factories/crud-route-config";
-import { _defineCreateHandler } from "../handlers/_create";
-
-type Invitation = Records["Core"]["Invitations"]["Select"];
+import type { DefineOpenAPIHandler, Response201 } from "../types/openapi";
+import { errorResponse, toApiError } from "../_errors";
 
 const createRoute = definePostRoute({
   spec: { tag: "Invitations" },
@@ -42,44 +40,65 @@ export class InvitationsCreateHandlers extends Resource {
   }
 
   override register(): void {
-    this.registerRoute({ route: createRoute, handler: this.#create });
+    this.registerRoute({ route: createRoute, handler: this.#defineCreate });
   }
 
-  readonly #create = _defineCreateHandler<
-    CreateRoute,
-    {
-      invitation: Invitation;
-      token: string;
-      link: string;
-      mail: Nullable<InvitationMailStatus>;
+  #defineCreate: DefineOpenAPIHandler<CreateRoute> = async (context) => {
+    const {
+      req,
+      var: {
+        db: { connection },
+        workers: { mail },
+        caller,
+      },
+    } = context;
+
+    // TODO: refactor common pattern. Maybe a middleware?
+    if (caller?.type !== "user") {
+      return errorResponse({
+        context,
+        error: "Unauthorized",
+        code: ErrorCode.UNAUTHORIZED,
+        status: 401,
+      });
     }
-  >({
-    insert: async ({ db, userId, context, values: { language, ...invitation } }) => {
-      const parentId = context.req.param("parentId");
 
-      if (isInvalidUuid(parentId)) {
-        return { status: "error", err: new Error("Bad Request") };
-      }
+    const parentId = req.param("parentId");
 
-      const {
-        var: {
-          workers: { mail },
-        },
-      } = context;
+    if (isInvalidUuid(parentId)) {
+      return errorResponse({
+        context,
+        error: "Bad Request",
+        code: ErrorCode.VALIDATION,
+        status: 400,
+      });
+    }
 
-      return await CreateInvitationService.create({
-        db,
-        userId,
-        organizationId: parentId,
-        mail,
-      }).create({ invitation, language });
-    },
-    resourceKey: "invitation",
-    build: ({ result: { invitation, token, link, mail } }) => ({
-      invitation: encodeInvitationResponse(invitation),
-      token,
-      link,
+    const { language, ...invitation } = req.valid("json");
+
+    const result = await CreateInvitationService.create({
+      db: connection,
+      userId: caller.userId,
+      organizationId: parentId,
       mail,
-    }),
-  });
+    }).create({ invitation, language });
+
+    if (result.status === "error") {
+      console.error(result.err);
+      return errorResponse({
+        context,
+        ...toApiError({
+          err: result.err,
+          fallback: "Failed to create invitation",
+        }),
+      });
+    }
+
+    const build = (): Response201<CreateRoute> => ({
+      ...result.result,
+      invitation: encodeInvitationResponse(result.result.invitation),
+    });
+
+    return context.json(build(), 201);
+  };
 }
