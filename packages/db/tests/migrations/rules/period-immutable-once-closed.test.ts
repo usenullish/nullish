@@ -66,8 +66,8 @@ describe("check_period_immutable_once_closed", () => {
     const periodId = await createPeriod(db, organizationId, {
       startOn: new Date("2026-01-01"),
       endOn: new Date("2026-01-31"),
-      status: PeriodStatus.CLOSED,
     });
+    await db.update(periods).set({ status: PeriodStatus.CLOSED }).where(eq(periods.id, periodId));
 
     const error = await db
       .update(periods)
@@ -82,8 +82,8 @@ describe("check_period_immutable_once_closed", () => {
     const periodId = await createPeriod(db, organizationId, {
       startOn: new Date("2026-01-01"),
       endOn: new Date("2026-01-31"),
-      status: PeriodStatus.CLOSED,
     });
+    await db.update(periods).set({ status: PeriodStatus.CLOSED }).where(eq(periods.id, periodId));
 
     const error = await db
       .delete(periods)

@@ -1,6 +1,5 @@
 import { describe, expect, test } from "bun:test";
 import { ApiSchema } from "@usenullish/nullish-schema/server";
-import { PeriodStatus } from "@usenullish/nullish-schema/db";
 import { PeriodsHandlers } from "../../../src/api/resources/_organizations+periods";
 import {
   createPeriod,
@@ -32,7 +31,6 @@ describe("organization periods", () => {
   };
 
   const values = {
-    status: PeriodStatus.OPEN,
     startOn: { __date__: "2026-01-01" },
     endOn: { __date__: "2026-12-31" },
   };

@@ -1,7 +1,6 @@
 import { PeriodsService } from "~/lib/services/periods.services";
 import type { FormAction } from "~/context/form/form";
 import { type Api, ApiSchema } from "@usenullish/nullish-schema/server";
-import { PeriodStatus } from "@usenullish/nullish-schema/db";
 import { type Result } from "@usenullish/nullish-common";
 import * as z from "zod";
 
@@ -38,7 +37,6 @@ const submitPeriod = async ({
   const period = FormCreatePeriodSchema.parse({
     startOn: formData.get("startOn"),
     endOn: formData.get("endOn"),
-    status: PeriodStatus.OPEN,
   });
 
   return await PeriodsService.create().submit({ organizationId, period });

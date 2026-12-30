@@ -10,6 +10,7 @@ import {
   createOrganization,
   createPeriod,
   journalEntries,
+  periods,
   resetDb,
   seedUsers,
 } from "../_test-utils";
@@ -42,11 +43,11 @@ describe("check_journal_entry_period_open", () => {
   });
 
   test("rejects a journal entry that falls within a closed period", async () => {
-    await createPeriod(db, organizationId, {
+    const periodId = await createPeriod(db, organizationId, {
       startOn: new Date("2026-01-01"),
       endOn: new Date("2026-01-31"),
-      status: PeriodStatus.CLOSED,
     });
+    await db.update(periods).set({ status: PeriodStatus.CLOSED }).where(eq(periods.id, periodId));
 
     const error = await createJournalEntry(db, organizationId, new Date("2026-01-15")).catch(
       (e: unknown) => e,

@@ -115,7 +115,6 @@ describe("periods", () => {
         values: {
           startOn: new Date("2026-01-01"),
           endOn: new Date("2026-12-31"),
-          status: PeriodStatus.OPEN,
         },
       });
 
@@ -143,7 +142,6 @@ describe("periods", () => {
         values: {
           startOn: new Date("2026-01-01"),
           endOn: new Date("2026-12-31"),
-          status: PeriodStatus.OPEN,
         },
       });
 
@@ -212,7 +210,6 @@ describe("periods", () => {
         values: {
           startOn: new Date("2026-01-01"),
           endOn: new Date("2026-12-31"),
-          status: PeriodStatus.OPEN,
         },
       });
 
@@ -253,7 +250,6 @@ describe("periods", () => {
         values: {
           startOn: new Date("2024-01-01"),
           endOn: new Date("2024-12-31"),
-          status: PeriodStatus.OPEN,
         },
       });
 
@@ -274,7 +270,6 @@ describe("periods", () => {
         values: {
           startOn: new Date("2025-01-01"),
           endOn: new Date("2025-12-31"),
-          status: PeriodStatus.OPEN,
         },
       });
 

@@ -18,6 +18,7 @@ export const SelectPeriodsSchema = createSelectSchema(PeriodsSchema, refinePerio
 export const InsertPeriodsSchema = createInsertSchema(PeriodsSchema, refinePeriodStatusEnums).omit({
   ...ORGANIZATION_ID_OMIT_FIELD,
   ...INSERT_OMIT_FIELDS,
+  status: true,
 });
 export const UpdatePeriodsSchema = createUpdateSchema(PeriodsSchema, refinePeriodStatusEnums)
   .omit({
