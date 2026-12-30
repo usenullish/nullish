@@ -307,26 +307,25 @@ export class Bexio {
         };
       });
 
-      const entries = [...Map.groupBy(journalEntries, ({ key }) => key).values()].reduce<
-        Migration["Foreign"]["JournalEntry"][]
-      >((acc, group) => {
+      const entries = [...Map.groupBy(journalEntries, ({ key }) => key).values()].flatMap<
+        Migration["Foreign"]["JournalEntry"]
+      >((group) => {
         const [first] = group;
 
         if (isNullish(first)) {
-          return acc;
+          return [];
         }
 
         const { reference, validOn } = first;
 
         return [
-          ...acc,
           {
             reference,
             validOn,
             lines: group.map(({ line }) => line),
           },
         ];
-      }, []);
+      });
 
       return encodeWithCodecs({
         schema: MigrationSchema.Foreign.ForeignJournalSchema,
