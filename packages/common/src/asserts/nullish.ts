@@ -1,5 +1,3 @@
-import * as z from "zod";
-
 /**
  * Checks if a given argument is null or undefined.
  *
@@ -8,7 +6,7 @@ import * as z from "zod";
  * @returns {argument is undefined | null} `true` if the argument is null or undefined; otherwise, `false`.
  */
 export const isNullish = <T>(argument: T | undefined | null): argument is undefined | null =>
-  z.null().or(z.undefined()).validate(argument);
+  argument === null || argument === undefined;
 
 /**
  * Checks if a given argument is neither null nor undefined.
