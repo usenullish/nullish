@@ -9,9 +9,12 @@ const {
   SelectWageTypeRecurrencesSchema,
 } = RecordsSchema.Payroll.WageTypesSchema;
 
-const ContributionsSchema = z.array(SelectWageTypeContributionsSchema.shape.contribution);
+const { contribution } = SelectWageTypeContributionsSchema.shape;
+const { recurrence } = SelectWageTypeRecurrencesSchema.shape;
 
-const RecurrencesSchema = z.array(SelectWageTypeRecurrencesSchema.shape.recurrence);
+const ContributionsSchema = z.array(contribution).max(contribution.options.length);
+
+const RecurrencesSchema = z.array(recurrence).max(recurrence.options.length);
 
 const NotEmptyRecurrencesSchema = RecurrencesSchema.min(1);
 
