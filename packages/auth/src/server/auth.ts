@@ -38,6 +38,10 @@ export const createAuth = ({
     baseURL,
     secret,
     basePath: BASE_PATH,
+    // We use the apiKey plugin but, we create, list and delete keys ourselves
+    disabledPaths: ["create", "update", "get", "list", "delete"].map(
+      (path) => `/api-key/${path}`,
+    ),
     session: SESSION,
     advanced: {
       cookiePrefix: COOKIE_PREFIX,

@@ -25,5 +25,6 @@ Authentication with better-auth: the server configuration, the React client and 
 
 - API keys let developers connect their own LLM to the MCP server. They are provided by the `@better-auth/api-key` plugin, configured with `API_KEY_CONFIG`.
 - Permissions are a resource with a list of actions, e.g. `{ mcp: ["read", "write"] }`. The enums (`ApiKeyResource`, `ApiKeyAction`) and the Zod schema live in `nullish-schema/auth`, since the server and the client use them too. A new resource is a new `ApiKeyResource` value.
-- `permissions` is a server-only property of the plugin: a key created from the client always gets the default permissions (read). A key with other permissions is created by our server with `auth.api.createApiKey`.
+- The plugin's own URLs (`/auth/api-key/*`) are closed with `disabledPaths`, because they do not ask for the password. The keys are created, listed and deleted by our server with `auth.api`, which `disabledPaths` does not affect.
+- `permissions` is a server-only property of the plugin, passed by our server to `auth.api.createApiKey`.
 - Keys are owned by the user (`references: "user"`), not by an organization: organization-owned keys depend on better-auth's `organization` plugin, which we do not use, and the engine always runs as a user (row-level security). An optional organization is stored in the key's metadata.
