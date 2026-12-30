@@ -126,9 +126,9 @@ export class OrganizationsEventsHandlers extends Resource {
         controller.abort();
       });
 
-      // TODO: to be reviewed
       const maxDuration = setTimeout(() => {
-        controller.abort();
+        // Not the controller: it would not end a write nobody reads, e.g. after a HEAD request
+        stream.abort();
       }, MAX_DURATION_MS);
 
       try {

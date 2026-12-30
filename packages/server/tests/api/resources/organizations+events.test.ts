@@ -4,6 +4,7 @@ import { assertNonNullish, nonNullish, type Nullable } from "@usenullish/nullish
 import { DbInstance } from "@usenullish/nullish-db";
 import { envDbUrl } from "@usenullish/nullish-env";
 import { NotificationChannel } from "@usenullish/nullish-schema/db";
+import type { StreamOrganizationEvents } from "@usenullish/nullish-schema/events";
 import type { TriggerJobs } from "@usenullish/nullish-schema/jobs";
 import { ErrorCode } from "@usenullish/nullish-schema/server";
 import type { Storage } from "@usenullish/nullish-storage";
@@ -19,6 +20,68 @@ const CONNECTED =
 
 const changedBy = (streamId: Nullable<string>): string =>
   `event: clients.changed\ndata: ${JSON.stringify({ type: "clients.changed", streamId })}\n\n`;
+
+describe("organization events maximum duration", () => {
+  const MAX_DURATION_MS = 15 * 60 * 1000;
+
+  test.each(["GET", "HEAD"])("ends a %s stream whose events are not read", async (method) => {
+    const setTimeout = spyOn(globalThis, "setTimeout");
+
+    const streaming = Promise.withResolvers<void>();
+    const released = Promise.withResolvers<void>();
+
+    const organizations = {
+      join: async () => ({
+        status: "success",
+        result: {
+          stream: async function* ({ signal }: { signal: AbortSignal }) {
+            while (!signal.aborted) {
+              streaming.resolve();
+              yield { type: "clients.changed", streamId: null };
+            }
+          },
+        },
+      }),
+    } as unknown as StreamOrganizationEvents;
+
+    const app = new OpenAPIHono<ApiEnv>();
+
+    app.use("*", async (context, next) => {
+      context.set("caller", {
+        type: "user",
+        userId: crypto.randomUUID(),
+      } as ApiEnv["Variables"]["caller"]);
+      context.set("usage", { type: "events", reservation: { release: released.resolve } });
+      context.set("workers", {
+        events: { organizations },
+      } as ApiEnv["Variables"]["workers"]);
+      await next();
+    });
+
+    OrganizationsEventsHandlers.create({ app }).register();
+
+    try {
+      const response = await app.request(
+        `/organizations/${crypto.randomUUID()}/events`,
+        { method },
+        { server: { timeout: mock() } },
+      );
+
+      expect(response.status).toBe(200);
+
+      await streaming.promise;
+
+      const maxDuration = setTimeout.mock.calls.find(([, delay]) => delay === MAX_DURATION_MS);
+      assertNonNullish(maxDuration);
+      const [end] = maxDuration;
+      end();
+
+      expect(await released.promise).toBeUndefined();
+    } finally {
+      setTimeout.mockRestore();
+    }
+  });
+});
 
 describe("organization events", () => {
   const context = ResourceTest.init({ resource: OrganizationsEventsHandlers });
