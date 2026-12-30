@@ -7,4 +7,5 @@ export * from "./constants/migration";
 export * from "./constants/payments";
 export * from "./constants/paths";
 export * from "./constants/invitations";
+export * from "./constants/chat";
 export type * from "./_types";

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Api } from "@usenullish/nullish-schema/server";
+import { type Api, CHAT_MESSAGE_MAX_LENGTH } from "@usenullish/nullish-schema/server";
 import { ArrowUp, LoaderCircle } from "lucide-react";
 import { cn } from "cn";
 import {
@@ -246,6 +246,7 @@ export const Chat = ({
         <PromptInputTextarea
           placeholder={enabled ? placeholder : i18n.chat.label.placeholder_disabled}
           aria-label={enabled ? placeholder : i18n.chat.label.placeholder_disabled}
+          maxLength={CHAT_MESSAGE_MAX_LENGTH}
           {...testId(testIds.chat.prompt)}
         />
 

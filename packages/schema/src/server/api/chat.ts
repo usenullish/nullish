@@ -2,6 +2,7 @@ import * as z from "zod";
 import { BigIntCodec, NotEmptyStringSchema } from "@usenullish/nullish-common";
 import { OrganizationSchema } from "./organizations";
 import { RecordsSchema } from "../../records";
+import { CHAT_MESSAGE_MAX_LENGTH } from "../constants/chat";
 
 export const ChatMessageSchema = z.strictObject({
   role: z.enum(["user", "assistant"]),
@@ -23,7 +24,7 @@ const ConversationIdSchema =
 export const ChatRequestSchema = z.strictObject({
   domain: ChatDomainSchema,
   conversationId: ConversationIdSchema.optional(),
-  message: ChatMessageSchema.shape.content,
+  message: ChatMessageSchema.shape.content.max(CHAT_MESSAGE_MAX_LENGTH),
 });
 
 export const ChatEventSchema = z.discriminatedUnion("type", [
