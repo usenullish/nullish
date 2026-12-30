@@ -404,7 +404,7 @@ export class Bexio {
         firstName?: Option<string>;
       }): string => [firstName, name].filter(notEmptyString).join(" ").trim();
 
-      const clients = rows.reduce<Migration["Foreign"]["Client"][]>((acc, row) => {
+      const clients = rows.map<Migration["Foreign"]["Client"]>((row) => {
         const type = clientType(row[4]);
 
         const companyOrLastName = this.#csvCell(row[5]);
@@ -447,24 +447,21 @@ export class Bexio {
           clientContact({ row, startIndex: 57 }),
         ].filter(nonNullish);
 
-        return [
-          ...acc,
-          {
-            type,
-            name,
-            careOf,
-            address,
-            postalCode,
-            city,
-            country,
-            email,
-            phone,
-            website,
-            vatNumber,
-            contacts,
-          },
-        ];
-      }, []);
+        return {
+          type,
+          name,
+          careOf,
+          address,
+          postalCode,
+          city,
+          country,
+          email,
+          phone,
+          website,
+          vatNumber,
+          contacts,
+        };
+      });
 
       const allCompaniesContactNames = new Set(
         clients.flatMap(({ contacts }) =>
