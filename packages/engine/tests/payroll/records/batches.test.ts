@@ -198,35 +198,10 @@ describe("batches", () => {
       expect(result.result.version).toBe(2);
     });
 
-    test("closes a batch without payslips", async () => {
-      const result = await store.update({
-        pKey: batchId,
-        values: { version: 1, status: BatchStatus.ISSUED },
-      });
-
-      if (result.status === "error") {
-        expect(true).toBeFalse();
-        return;
-      }
-
-      expect(result.result.status).toBe(BatchStatus.ISSUED);
-    });
-
-    test("closes a batch whose payslips are all issued", async () => {
-      await seedPayslip({ organizationId: orgId, batchId, status: PayslipStatus.ISSUED });
-
-      const result = await store.update({
-        pKey: batchId,
-        values: { version: 1, status: BatchStatus.ISSUED },
-      });
-
-      expect(result.status).toBe("success");
-    });
-
     test("returns an error Result on a stale version", async () => {
       const result = await store.update({
         pKey: batchId,
-        values: { version: 999, status: BatchStatus.ISSUED },
+        values: { version: 999, startOn: new Date("2026-04-01"), endOn: new Date("2026-04-30") },
       });
 
       expect(result.status).toBe("error");
@@ -235,7 +210,7 @@ describe("batches", () => {
     test("returns an error Result for a batch of another organization", async () => {
       const result = await store.update({
         pKey: otherBatchId,
-        values: { version: 1, status: BatchStatus.ISSUED },
+        values: { version: 1, startOn: new Date("2026-04-01"), endOn: new Date("2026-04-30") },
       });
 
       expect(result.status).toBe("error");
@@ -267,28 +242,6 @@ describe("batches", () => {
         const result = await store.update({
           pKey: batchId,
           values: { version: 1, startOn: new Date("2026-04-01"), endOn: new Date("2026-04-30") },
-        });
-
-        expect(result.status).toBe("error");
-      });
-
-      test("returns an error for closing a batch with a draft payslip", async () => {
-        await seedPayslip({ organizationId: orgId, batchId });
-
-        const result = await store.update({
-          pKey: batchId,
-          values: { version: 1, status: BatchStatus.ISSUED },
-        });
-
-        expect(result.status).toBe("error");
-      });
-
-      test("returns an error for setting an issued batch back to draft", async () => {
-        await db.update(batches).set({ status: BatchStatus.ISSUED }).where(eq(batches.id, batchId));
-
-        const result = await store.update({
-          pKey: batchId,
-          values: { version: 1, status: BatchStatus.DRAFT },
         });
 
         expect(result.status).toBe("error");

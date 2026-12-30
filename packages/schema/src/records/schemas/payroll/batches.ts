@@ -26,6 +26,7 @@ export const UpdateBatchesSchema = createUpdateSchema(BatchesSchema, refineBatch
   .omit({
     ...ORGANIZATION_ID_OMIT_FIELD,
     ...UPDATE_OMIT_FIELDS,
+    status: true,
   })
   .partial()
   .required(UPDATE_REQUIRED_FIELDS);
