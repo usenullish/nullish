@@ -4,6 +4,7 @@ import { countryCode } from "./_country";
 const commonAddressFields = () => ({
   careOf: pg.text(),
   address: pg.text(),
+  buildingNumber: pg.varchar({ length: 16 }),
 });
 
 export const addressFieldsOptional = () => ({

@@ -34,7 +34,7 @@ const WithholdingTaxCodeSchema = z
   .max(16)
   .describe("Withholding tax tariff code (QST-Tarifcode), e.g. A0N. Empty when not subject to it.");
 
-const { careOf, address, postalCode, city, country } = AddressSchema.shape;
+const { careOf, address, buildingNumber, postalCode, city, country } = AddressSchema.shape;
 
 const EmployeeFieldsSchema = z.strictObject({
   lastName: EmployeeNameSchema,
@@ -45,6 +45,7 @@ const EmployeeFieldsSchema = z.strictObject({
   withholdingTaxCode: WithholdingTaxCodeSchema.nullish(),
   careOf,
   address,
+  buildingNumber,
   postalCode: postalCode.unwrap().unwrap(),
   city: city.unwrap().unwrap(),
   country: country.unwrap().unwrap(),

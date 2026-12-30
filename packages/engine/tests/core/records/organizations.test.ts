@@ -115,7 +115,8 @@ describe("organizations", () => {
     test("stores the address and communication fields", async () => {
       const values = {
         careOf: "c/o Fiduciaire Exemple SA",
-        address: "Rue du Marché 1",
+        address: "Rue du Marché",
+        buildingNumber: "1",
         postalCode: "3000",
         city: "Bern",
         country: "CH",
@@ -143,6 +144,18 @@ describe("organizations", () => {
       expect(result.status).toBe("error");
     });
 
+    test("returns an error Result for a building number longer than 16 characters", async () => {
+      const result = await store.insert({
+        values: {
+          name: "Long Building Number Org",
+          legalForm: LegalForm.LLC,
+          buildingNumber: "1".repeat(17),
+        },
+      });
+
+      expect(result.status).toBe("error");
+    });
+
     test("leaves the address and communication fields null when they are omitted", async () => {
       const result = await store.insert({
         values: { name: "Inserted Bare Org", legalForm: LegalForm.LLC },
@@ -156,6 +169,7 @@ describe("organizations", () => {
       expect(result.result).toMatchObject({
         careOf: null,
         address: null,
+        buildingNumber: null,
         postalCode: null,
         city: null,
         country: null,
