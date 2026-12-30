@@ -1,4 +1,4 @@
-import { isArrayExactlyOne, isNullish, type Option } from "@usenullish/nullish-common";
+import { isArrayExactlyOne, isNullish, type Option, tryCatch } from "@usenullish/nullish-common";
 import {
   PaymentCancelStatus,
   PaymentEventType,
@@ -55,13 +55,47 @@ export type PaymentEvent<ProviderPaymentEvent, ProviderInvoiceEvent> =
   | { type: PaymentEventType.PAYMENT; providerEvent: ProviderPaymentEvent }
   | { type: PaymentEventType.INVOICE; providerEvent: ProviderInvoiceEvent };
 
+// Stripe has rate limits and prices do not change that often
+// @see https://docs.stripe.com/rate-limits
+const PLANS_CACHE_MS = 5 * 60 * 1000;
+
+interface CachedPlans {
+  plans: Promise<Payments["Plan"][]>;
+  cachedAt: ReturnType<typeof Date.now>;
+}
+
 export abstract class PaymentProvider<
   ProviderPaymentEvent,
   ProviderInvoiceEvent,
 > implements ProcessPayments {
+  #cachedPlans: Option<CachedPlans>;
+
   protected constructor() {}
 
   async listPlans(): Promise<Payments["Plan"][]> {
+    const now = Date.now();
+
+    if (isNullish(this.#cachedPlans) || now - this.#cachedPlans.cachedAt >= PLANS_CACHE_MS) {
+      // We cache the promise, not its result, so that concurrent requests share the same calls to the provider.
+      this.#cachedPlans = { plans: this.#listPlansToCache(), cachedAt: now };
+    }
+
+    return await this.#cachedPlans.plans;
+  }
+
+  async #listPlansToCache(): Promise<Payments["Plan"][]> {
+    const result = await tryCatch(async () => await this.#listPlans());
+
+    if (result.status === "error") {
+      // Do not keep an error in the cache
+      this.#cachedPlans = undefined;
+      throw result.err;
+    }
+
+    return result.result;
+  }
+
+  async #listPlans(): Promise<Payments["Plan"][]> {
     // 1. Load the products linked with a plan
     const result = await withDbContext(async (dbContext) => {
       return await ExternalProductsService.create({

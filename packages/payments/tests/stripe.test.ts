@@ -1,4 +1,13 @@
-import { afterEach, beforeEach, describe, expect, mock, spyOn, test } from "bun:test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  mock,
+  setSystemTime,
+  spyOn,
+  test,
+} from "bun:test";
 import Stripe from "stripe";
 import { isNullish, type Nullable } from "@usenullish/nullish-common";
 import {
@@ -934,6 +943,78 @@ describe("StripePaymentProvider", () => {
 
       await expect(StripePaymentProvider.create().listPlans()).rejects.toThrow(err);
       expect(fetchSpy).not.toHaveBeenCalled();
+    });
+
+    describe("cache", () => {
+      const START = new Date("2026-12-30T10:00:00Z").getTime();
+      const CACHE_MS = 5 * 60 * 1000;
+
+      const mockPrice = ({ id }: { id: string }) => {
+        mockPlans([planOf({ externalProductId: "prod_10users" })]);
+        mockStripe({ prices: { prod_10users: [priceOf({ id })] } });
+      };
+
+      const listPriceIds = async (provider: ReturnType<typeof StripePaymentProvider.create>) =>
+        (await provider.listPlans()).flatMap(({ prices }) => prices.map(({ priceId }) => priceId));
+
+      beforeEach(() => {
+        setSystemTime(new Date(START));
+      });
+
+      afterEach(() => {
+        setSystemTime();
+      });
+
+      test("asks Stripe once for the requests of the next five minutes", async () => {
+        const provider = StripePaymentProvider.create();
+
+        mockPrice({ id: "price_monthly" });
+        expect(await listPriceIds(provider)).toEqual(["price_monthly"]);
+
+        setSystemTime(new Date(START + CACHE_MS - 1));
+        expect(await listPriceIds(provider)).toEqual(["price_monthly"]);
+
+        expect(fetchSpy).toHaveBeenCalledTimes(1);
+        expect(withDbContext).toHaveBeenCalledTimes(1);
+      });
+
+      test("asks Stripe once for concurrent requests", async () => {
+        const provider = StripePaymentProvider.create();
+
+        mockPrice({ id: "price_monthly" });
+
+        expect(await Promise.all([listPriceIds(provider), listPriceIds(provider)])).toEqual([
+          ["price_monthly"],
+          ["price_monthly"],
+        ]);
+        expect(fetchSpy).toHaveBeenCalledTimes(1);
+      });
+
+      test("returns the new prices after five minutes", async () => {
+        const provider = StripePaymentProvider.create();
+
+        mockPrice({ id: "price_old" });
+        expect(await listPriceIds(provider)).toEqual(["price_old"]);
+
+        setSystemTime(new Date(START + CACHE_MS));
+
+        mockPrice({ id: "price_new" });
+        expect(await listPriceIds(provider)).toEqual(["price_new"]);
+      });
+
+      test("does not keep an error", async () => {
+        const provider = StripePaymentProvider.create();
+        const err = new Error("Cannot list the plans");
+
+        withDbContext.mockImplementationOnce(
+          async () =>
+            ({ status: "error", err }) as unknown as Awaited<ReturnType<typeof withDbContext>>,
+        );
+        await expect(provider.listPlans()).rejects.toThrow(err);
+
+        mockPrice({ id: "price_monthly" });
+        expect(await listPriceIds(provider)).toEqual(["price_monthly"]);
+      });
     });
   });
 });
