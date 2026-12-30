@@ -1,22 +1,37 @@
 import type { ChatCompletionFunctionTool } from "openai/resources/chat/completions";
 import { ChatTool } from "./_tools";
-import { isNullish } from "@usenullish/nullish-common";
+import { isNullish, nonNullish, type Option } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
-import { CREATE_ORGANIZATION_TOOL, ORGANIZATION_ID_ARG } from "./_constants";
+import {
+  CREATE_ORGANIZATION_TOOL,
+  ID_ARG,
+  LIST_ORGANIZATIONS_TOOL,
+  ORGANIZATION_ID_ARG,
+  ORGANIZATION_TOOLS,
+} from "./_constants";
 
 type ChatDomain = Api["Chat"]["Client"]["ChatDomain"];
+
+const findOrganizationIdArg = ({ tool }: { tool: ChatTool }): Option<string> => {
+  if (ORGANIZATION_TOOLS.includes(tool.name)) {
+    return ID_ARG;
+  }
+
+  return tool.takesOrganizationId ? ORGANIZATION_ID_ARG : undefined;
+};
 
 // The organization is set by the chat on each call, so the model never has to pass it and cannot
 // pass another one - in other word: this is for the model. Without it, every organization tool would
 // show an organizationId argument marked as required. The model would then have to fill in a value it doesn't need.
 const omitOrganizationId = ({ tool }: { tool: ChatTool }): ChatTool => {
   const { parameters } = tool;
+  const organizationIdArg = findOrganizationIdArg({ tool });
 
-  if (isNullish(parameters?.properties) || !(ORGANIZATION_ID_ARG in parameters.properties)) {
+  if (isNullish(parameters?.properties) || isNullish(organizationIdArg)) {
     return tool;
   }
 
-  const { [ORGANIZATION_ID_ARG]: _, ...otherProperties } = parameters.properties;
+  const { [organizationIdArg]: _, ...otherProperties } = parameters.properties;
 
   const restrictedTool: ChatCompletionFunctionTool = {
     ...tool.definition,
@@ -25,7 +40,7 @@ const omitOrganizationId = ({ tool }: { tool: ChatTool }): ChatTool => {
       parameters: {
         ...parameters,
         properties: otherProperties,
-        required: parameters.required?.filter((key) => key !== ORGANIZATION_ID_ARG),
+        required: parameters.required?.filter((key) => key !== organizationIdArg),
       },
     },
   };
@@ -47,7 +62,9 @@ export const domainTools = ({
     return chatTools;
   }
 
-  return chatTools.map((tool) => omitOrganizationId({ tool }));
+  const orgChatTools = chatTools.filter(({ name }) => name !== LIST_ORGANIZATIONS_TOOL);
+
+  return orgChatTools.map((tool) => omitOrganizationId({ tool }));
 };
 
 export const domainArgs = ({
@@ -56,7 +73,10 @@ export const domainArgs = ({
 }: {
   tool: ChatTool;
   domain: ChatDomain;
-}): Record<string, unknown> =>
-  domain.type === "organization" && tool.takesOrganizationId
-    ? { [ORGANIZATION_ID_ARG]: domain.organizationId }
+}): Record<string, unknown> => {
+  const organizationIdArg = findOrganizationIdArg({ tool });
+
+  return domain.type === "organization" && nonNullish(organizationIdArg)
+    ? { [organizationIdArg]: domain.organizationId }
     : {};
+};

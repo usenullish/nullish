@@ -295,7 +295,9 @@ describe("chat", () => {
 
       expect(tools.every(({ type }) => type === "function")).toBeTrue();
       expect(tools.map(({ function: { name } }) => name).toSorted()).toEqual(
-        TEST_TOOLS.filter((name) => name !== "create_organization").toSorted(),
+        TEST_TOOLS.filter(
+          (name) => !["list_organizations", "create_organization"].includes(name),
+        ).toSorted(),
       );
     });
   });
@@ -366,24 +368,61 @@ describe("chat", () => {
       expect(messages.at(-1)?.content).toBe(`invoices of ${ORGANIZATION_ID}`);
     });
 
-    test("refuses a tool outside of the domain without calling it", async () => {
+    describe.each(["get_organization", "update_organization"])("%s", (name) => {
+      test("hides the id from the model in the organization domain", async () => {
+        fetchSpy = mockLlm([textAnswer("Hello.")]);
+
+        await stream();
+
+        expect(toolParameters({ call: 0, name })).toMatchObject({ properties: {}, required: [] });
+        expect(toolParameters({ call: 0, name })).not.toHaveProperty("properties.id");
+      });
+
+      test("ignores the id passed by the model in the organization domain", async () => {
+        fetchSpy = mockLlm([
+          toolCallAnswer({
+            id: "call_1",
+            name,
+            args: JSON.stringify({ id: "22222222-2222-4222-8222-222222222222" }),
+          }),
+          textAnswer("Done."),
+        ]);
+
+        await stream();
+
+        const { messages } = requestBody(1);
+
+        expect(messages.at(-1)?.content).toBe(`${name} ${ORGANIZATION_ID}`);
+      });
+    });
+
+    test("keeps the id of the other tools in the organization domain", async () => {
       fetchSpy = mockLlm([
-        toolCallAnswer({
-          id: "call_1",
-          name: "create_organization",
-          args: JSON.stringify({ values: { name: "Demo" } }),
-        }),
+        toolCallAnswer({ id: "call_1", name: "get_invoice", args: JSON.stringify({ id: "1" }) }),
+        textAnswer("Done."),
+      ]);
+
+      await stream();
+
+      expect(toolParameters({ call: 0, name: "get_invoice" })).toHaveProperty("properties.id");
+
+      const { messages } = requestBody(1);
+
+      expect(messages.at(-1)?.content).toBe("get_invoice 1");
+    });
+
+    test.each([
+      ["create_organization", { values: { name: "Demo" } }],
+      ["list_organizations", {}],
+    ])("refuses %s in the organization domain without calling it", async (name, args) => {
+      fetchSpy = mockLlm([
+        toolCallAnswer({ id: "call_1", name, args: JSON.stringify(args) }),
         textAnswer("Sorry."),
       ]);
 
       const events = await stream();
 
-      expect(events).toContainEqual(
-        expect.objectContaining({
-          type: "tool_error",
-          name: "create_organization",
-        }),
-      );
+      expect(events).toContainEqual(expect.objectContaining({ type: "tool_error", name }));
 
       const { messages } = requestBody(1);
 
@@ -391,6 +430,23 @@ describe("chat", () => {
     });
 
     describe("unscoped", () => {
+      test("calls get_organization with the id passed by the model", async () => {
+        fetchSpy = mockLlm([
+          toolCallAnswer({
+            id: "call_1",
+            name: "get_organization",
+            args: JSON.stringify({ id: ORGANIZATION_ID }),
+          }),
+          textAnswer("Done."),
+        ]);
+
+        await stream({ domain: { type: "unscoped" } });
+
+        const { messages } = requestBody(1);
+
+        expect(messages.at(-1)?.content).toBe(`get_organization ${ORGANIZATION_ID}`);
+      });
+
       test("keeps the organizationId argument for the model", async () => {
         fetchSpy = mockLlm([textAnswer("Hello.")]);
 

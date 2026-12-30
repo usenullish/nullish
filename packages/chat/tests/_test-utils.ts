@@ -118,7 +118,10 @@ export const TEST_TOOLS = [
   "multi",
   "empty",
   "count_invoices",
+  "get_invoice",
   "list_organizations",
+  "get_organization",
+  "update_organization",
   "create_organization",
 ];
 
@@ -171,11 +174,23 @@ export const connectMcp = async (): Promise<Client> => {
     }),
   );
 
+  const registerToolWithId = (name: string) =>
+    server.registerTool(
+      name,
+      { description: "Takes the ID of a record.", inputSchema: { id: z.string() } },
+      async ({ id }) => ({ content: [{ type: "text", text: `${name} ${id}` }] }),
+    );
+
+  registerToolWithId("get_invoice");
+
   server.registerTool(
     "list_organizations",
     { description: "Lists the organizations.", annotations: { readOnlyHint: true } },
     async () => ({ content: [{ type: "text", text: "[]" }] }),
   );
+
+  registerToolWithId("get_organization");
+  registerToolWithId("update_organization");
 
   server.registerTool(
     "create_organization",
