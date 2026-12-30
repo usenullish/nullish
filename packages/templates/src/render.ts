@@ -15,7 +15,7 @@ const LIMIT_OPTIONS: Pick<
   // the maximum time for one render, in milliseconds (2 seconds)
   renderLimit: 2_000,
   // the maximum amount of data a render can create. liquidjs's own count, not bytes.
-  memoryLimit: 10_000_000,
+  memoryLimit: 500_000,
   // an unknown variable is an error instead of an empty text
   strictVariables: true,
   // a template only sees the data we pass, not what JavaScript objects inherit.
