@@ -80,6 +80,29 @@ describe("organization payroll batches", () => {
     expect(batch.startOn).toBeInstanceOf(Date);
   });
 
+  test("keeps the status of the batch on update", async () => {
+    const id = await seed(context.organizationId);
+
+    const response = await context.request({
+      path: `/payroll/batches/${id}`,
+      method: "PATCH",
+      user: context.owner,
+      body: {
+        version: 1,
+        startOn: { __date__: "2026-06-01" },
+        endOn: { __date__: "2026-06-30" },
+        status: BatchStatus.ISSUED,
+      },
+    });
+
+    expect(response.status).toBe(200);
+
+    const { batch } = ApiSchema.Batches.UpdateBatchResponseSchema.parse(await response.json());
+
+    expect(batch.status).toBe(BatchStatus.DRAFT);
+    expect(batch.startOn).toEqual(new Date("2026-06-01"));
+  });
+
   test("refuses a batch that does not cover a calendar month", async () => {
     const response = await context.request({
       path: childPath(context.organizationId),
