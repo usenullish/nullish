@@ -5,6 +5,7 @@ import * as InvitationsSchema from "./schemas/core/invitations";
 import * as PeriodsSchema from "./schemas/ledger/periods";
 import * as AccountsSchema from "./schemas/ledger/accounts";
 import * as SystemAccountsSchema from "./schemas/ledger/accounts-system";
+import * as AccountAggregatesSchema from "./schemas/ledger/account-aggregates";
 import * as JournalSchema from "./schemas/ledger/journal";
 import * as PeriodJournalSchema from "./schemas/ledger/period-journal";
 import * as PostingManualVatPostingsSchema from "./schemas/ledger/posting-manual-vat-postings";
@@ -86,6 +87,7 @@ const DbSchema = {
     Periods: PeriodsSchema,
     Accounts: AccountsSchema,
     SystemAccounts: SystemAccountsSchema,
+    AccountAggregates: AccountAggregatesSchema,
     Journal: JournalSchema,
     PeriodJournal: PeriodJournalSchema,
     PostingManualVatPostings: PostingManualVatPostingsSchema,

@@ -35,3 +35,9 @@ export const periodIdReference = () =>
     .uuid()
     .references(() => PeriodsSchema.id)
     .notNull();
+
+export const periodIdCascadeReference = () =>
+  pg
+    .uuid()
+    .references(() => PeriodsSchema.id, { onDelete: "cascade" })
+    .notNull();

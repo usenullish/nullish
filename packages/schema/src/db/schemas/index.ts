@@ -18,6 +18,7 @@ export * from "./core/contacts";
 export * from "./ledger/_schema";
 export * from "./ledger/accounts";
 export * from "./ledger/accounts-system";
+export * from "./ledger/account-aggregates";
 export * from "./ledger/journal";
 export * from "./ledger/periods";
 export * from "./ledger/period-journal";
