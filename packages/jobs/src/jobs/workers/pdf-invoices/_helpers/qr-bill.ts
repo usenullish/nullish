@@ -18,21 +18,38 @@ type TemplateContent = Records["Core"]["TemplateContents"]["Select"];
 
 type OrganizationAddress = Pick<
   Organization,
-  "name" | "address" | "postalCode" | "city" | "country"
+  "name" | "address" | "buildingNumber" | "postalCode" | "city" | "country"
 >;
-type ClientAddress = Pick<Client, "name" | "address" | "postalCode" | "city" | "country">;
+type ClientAddress = Pick<
+  Client,
+  "name" | "address" | "buildingNumber" | "postalCode" | "city" | "country"
+>;
 type Address = OrganizationAddress | ClientAddress;
 
 // TODO: constants for CHF and EUR
 const isSupportedCurrency = (code: Currency["code"]): code is Data["currency"] =>
   ["CHF", "EUR"].includes(code);
 
-const toDebtor = ({ name, address, postalCode, city, country }: Address): Option<Debtor> => {
+const toDebtor = ({
+  name,
+  address,
+  buildingNumber,
+  postalCode,
+  city,
+  country,
+}: Address): Option<Debtor> => {
   if (isNullish(address) || isNullish(postalCode) || isNullish(city) || isNullish(country)) {
     return undefined;
   }
 
-  return { name, address, zip: postalCode, city, country };
+  return {
+    name,
+    address,
+    buildingNumber: buildingNumber ?? undefined,
+    zip: postalCode,
+    city,
+    country,
+  };
 };
 
 // The list of languages supported by swissqrbill which the library exposes as type only

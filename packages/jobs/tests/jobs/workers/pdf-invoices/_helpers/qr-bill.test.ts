@@ -8,6 +8,7 @@ const organization = {
   id: crypto.randomUUID(),
   name: "Acme AG",
   address: "Bahnhofstrasse 1",
+  buildingNumber: null,
   postalCode: "8001",
   city: "Zürich",
   country: "CH",
@@ -17,6 +18,7 @@ const client = {
   id: crypto.randomUUID(),
   name: "Client SA",
   address: "Rue du Lac 2",
+  buildingNumber: null,
   postalCode: "1003",
   city: "Lausanne",
   country: "CH",
@@ -102,6 +104,36 @@ describe("buildQrBill", () => {
     });
 
     expect(qrBill).toBeNull();
+  });
+
+  test("prints the building numbers after the streets", () => {
+    const qrBill = buildQrBill({
+      language: "en",
+      invoice,
+      organization: { ...organization, address: "Bahnhofstrasse", buildingNumber: "7a" },
+      client: { ...client, address: "Rue du Lac", buildingNumber: "12" },
+      bankRelation,
+      currency: CHF,
+      total: 100n,
+    });
+
+    expect(qrBill?.svg).toContain("Bahnhofstrasse 7a");
+    expect(qrBill?.svg).toContain("Rue du Lac 12");
+  });
+
+  test("prints the address alone without a building number", () => {
+    const qrBill = buildQrBill({
+      language: "en",
+      invoice,
+      organization,
+      client,
+      bankRelation,
+      currency: CHF,
+      total: 100n,
+    });
+
+    expect(qrBill?.svg).toContain("Bahnhofstrasse 1<");
+    expect(qrBill?.svg).toContain("Rue du Lac 2<");
   });
 
   test("leaves the debtor out when the address of the client is incomplete", () => {
