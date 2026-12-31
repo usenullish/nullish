@@ -16,6 +16,7 @@ type ClientFields = Pick<
   | "name"
   | "careOf"
   | "address"
+  | "buildingNumber"
   | "postalCode"
   | "city"
   | "country"
@@ -121,6 +122,7 @@ const toClientFields = (foreignClient: ForeignClient): ClientFields => ({
   name: foreignClient.name,
   careOf: foreignClient.careOf ?? null,
   address: foreignClient.address ?? null,
+  buildingNumber: foreignClient.buildingNumber ?? null,
   postalCode: foreignClient.postalCode ?? null,
   city: foreignClient.city ?? null,
   country: foreignClient.country ?? null,

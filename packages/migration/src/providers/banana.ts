@@ -17,6 +17,7 @@ import { BANANA_GROUPS_MAX_DEPTH } from "../_constants";
 import { countryCode } from "../_countries";
 import { ForeignAccounting, type ForeignAccountingBalancesFilter } from "../provider";
 import { type Migration, MigrationSchema } from "@usenullish/nullish-schema/migration";
+import { RecordsSchema } from "@usenullish/nullish-schema/records";
 
 const JcsvTableSchema = z.object({ table: z.object({ name: z.string() }) });
 
@@ -62,6 +63,9 @@ const ClientRowSchema = AccountRowSchema.extend({
   Website: z.string().optional(),
   VatNumber: z.string().optional(),
 });
+
+const BuildingNumberSchema =
+  RecordsSchema.Billing.ClientsSchema.InsertClientsSchema.shape.buildingNumber.unwrap().unwrap();
 
 type AccountRow = z.infer<typeof AccountRowSchema>;
 type ClientRow = z.infer<typeof ClientRowSchema>;
@@ -323,10 +327,19 @@ export class Banana {
         // The database only accepts Swiss VAT numbers
         const vatNumber = VatNumberSchema.safeParse(cell(row.VatNumber)).data;
 
+        const street = cell(row.Street);
+
+        const buildingNumber = nonNullish(street)
+          ? BuildingNumberSchema.safeParse(cell(row.BuildingNumber)).data
+          : undefined;
+
         return {
           type: isIndividual ? ClientType.INDIVIDUAL : ClientType.COMPANY,
           name: clientName,
-          address: join(row.Street, row.BuildingNumber) ?? cell(row.POBox),
+          address: nonNullish(buildingNumber)
+            ? street
+            : (join(street, row.BuildingNumber) ?? cell(row.POBox)),
+          buildingNumber,
           postalCode: cell(row.PostalCode),
           city: cell(row.Locality),
           country: mapCountry(row),

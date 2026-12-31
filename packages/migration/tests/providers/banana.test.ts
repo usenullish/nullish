@@ -530,7 +530,8 @@ describe("Banana", () => {
         {
           type: ClientType.COMPANY,
           name: "Muster AG",
-          address: "Musterstrasse 1",
+          address: "Musterstrasse",
+          buildingNumber: "1",
           postalCode: "8000",
           city: "Zürich",
           country: "CH",
@@ -566,6 +567,30 @@ describe("Banana", () => {
           address: "Postfach 1",
           country: "CH",
           phone: "+41 44 000 00 00",
+          contacts: [],
+        },
+      ]);
+    });
+
+    test("keeps a building number longer than 16 characters in the address", async () => {
+      const clients = await prepareClients({
+        accounts: [
+          {
+            Account: "110001",
+            BClass: "1",
+            Gr: "110A",
+            OrganisationName: "Muster AG",
+            Street: "Musterstrasse",
+            BuildingNumber: "1, second floor left",
+          },
+        ],
+      });
+
+      expect(clients).toEqual([
+        {
+          type: ClientType.COMPANY,
+          name: "Muster AG",
+          address: "Musterstrasse 1, second floor left",
           contacts: [],
         },
       ]);

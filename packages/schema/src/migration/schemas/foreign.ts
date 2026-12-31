@@ -71,6 +71,7 @@ export const ForeignClientSchema = z.strictObject({
   name: NotEmptyStringSchema,
   careOf: z.string().optional(),
   address: z.string().optional(),
+  buildingNumber: z.string().optional(),
   postalCode: z.string().optional(),
   city: z.string().optional(),
   country: CountrySchema.optional(),

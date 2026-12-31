@@ -376,6 +376,26 @@ export class Bexio {
         return { lastName, firstName, email, phone };
       };
 
+      // Bexio exports the street, the building number and sometimes a P.O. box in a single cell, on several lines.
+      // Only an address which is without doubt a street followed by its number is split.
+      const clientAddress = (
+        value: Option<string>,
+      ): Pick<Migration["Foreign"]["Client"], "address" | "buildingNumber"> => {
+        const address = value?.split(/\s*[\r\n]+\s*/).join(", ");
+
+        if (
+          isNullish(address) ||
+          /^(postfach|case postale|casella postale|cp|p\.?\s?o\.?\s?box)\b/i.test(address)
+        ) {
+          return { address };
+        }
+
+        const [, street, buildingNumber] =
+          address.match(/^([^\d,]+?)\s+(\d{1,4}\s?[a-z]?)$/i) ?? [];
+
+        return isNullish(street) ? { address } : { address: street, buildingNumber };
+      };
+
       const clientType = (value: Option<string>): Migration["Foreign"]["Client"]["type"] => {
         const type = this.#csvCell(value);
 
@@ -421,7 +441,7 @@ export class Bexio {
             ? careOfOrFirstName
             : undefined;
 
-        const address = this.#csvCell(row[9]);
+        const { address, buildingNumber } = clientAddress(this.#csvCell(row[9]));
         const postalCode = this.#csvCell(row[10]);
         const city = this.#csvCell(row[11]);
 
@@ -451,6 +471,7 @@ export class Bexio {
           name,
           careOf,
           address,
+          buildingNumber,
           postalCode,
           city,
           country,

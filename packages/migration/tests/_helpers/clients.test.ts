@@ -52,7 +52,8 @@ describe("clients services", () => {
               type: ClientType.COMPANY,
               name: "Full Client",
               careOf: null,
-              address: "Alte Jonastrasse 24",
+              address: "Alte Jonastrasse",
+              buildingNumber: "24",
               postalCode: "8640",
               city: "Rapperswil",
               country: "CH",
@@ -69,7 +70,8 @@ describe("clients services", () => {
 
       const created = await clientByName(db, orgId, "Full Client");
       expect(created.organizationId).toBe(orgId);
-      expect(created.address).toBe("Alte Jonastrasse 24");
+      expect(created.address).toBe("Alte Jonastrasse");
+      expect(created.buildingNumber).toBe("24");
       expect(created.postalCode).toBe("8640");
       expect(created.city).toBe("Rapperswil");
       expect(created.country).toBe("CH");
@@ -91,6 +93,7 @@ describe("clients services", () => {
               name: "Invalid Vat Client",
               careOf: null,
               address: null,
+              buildingNumber: null,
               postalCode: null,
               city: null,
               country: null,
@@ -117,6 +120,7 @@ describe("clients services", () => {
               name: "Bare Client",
               careOf: null,
               address: null,
+              buildingNumber: null,
               postalCode: null,
               city: null,
               country: null,
@@ -154,6 +158,7 @@ describe("clients services", () => {
               name: "Batch Client 1",
               careOf: null,
               address: null,
+              buildingNumber: null,
               postalCode: null,
               city: null,
               country: null,
@@ -167,6 +172,7 @@ describe("clients services", () => {
               name: "Batch Client 2",
               careOf: null,
               address: null,
+              buildingNumber: null,
               postalCode: null,
               city: null,
               country: null,
@@ -212,6 +218,7 @@ describe("clients services", () => {
               name: "Other Org Client",
               careOf: null,
               address: null,
+              buildingNumber: null,
               postalCode: null,
               city: null,
               country: null,
@@ -257,6 +264,7 @@ describe("clients services", () => {
               name: "Client To Update",
               careOf: null,
               address: "Original address",
+              buildingNumber: null,
               postalCode: "1000",
               city: "Original city",
               country: "CH",
@@ -338,6 +346,7 @@ describe("clients services", () => {
               name: "Client With Contact",
               careOf: null,
               address: null,
+              buildingNumber: null,
               postalCode: null,
               city: null,
               country: null,
@@ -385,6 +394,7 @@ describe("clients services", () => {
               name: "Client With Several Contacts",
               careOf: null,
               address: null,
+              buildingNumber: null,
               postalCode: null,
               city: null,
               country: null,
@@ -431,6 +441,7 @@ describe("clients services", () => {
               name: "Client For Listing Contacts",
               careOf: null,
               address: null,
+              buildingNumber: null,
               postalCode: null,
               city: null,
               country: null,
@@ -477,6 +488,7 @@ describe("clients services", () => {
               name: "Client Without Contacts",
               careOf: null,
               address: null,
+              buildingNumber: null,
               postalCode: null,
               city: null,
               country: null,

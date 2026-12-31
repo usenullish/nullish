@@ -13,6 +13,7 @@ type ClientFields = Pick<
   | "name"
   | "careOf"
   | "address"
+  | "buildingNumber"
   | "postalCode"
   | "city"
   | "country"
