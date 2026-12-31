@@ -125,6 +125,10 @@ describe("check_period_no_journal_entries", () => {
   test("lets an organization with journal entries be deleted", async () => {
     await createJournalEntry(db, organizationId, new Date("2026-03-15"));
 
+    await db
+      .update(organizations)
+      .set({ deletedAt: new Date(Date.now() - 31 * 24 * 60 * 60 * 1000) })
+      .where(eq(organizations.id, organizationId));
     await db.delete(organizations).where(eq(organizations.id, organizationId));
 
     const rows = await db.select().from(periods).where(eq(periods.id, periodId));
