@@ -23,7 +23,7 @@ type VatSettings = Records["Core"]["VatSettings"]["Select"];
 type TemplateContent = Records["Core"]["TemplateContents"]["Select"];
 type Amounts = Composites["InvoiceSummaries"]["Amounts"];
 
-type Address = "careOf" | "address" | "postalCode" | "city" | "country";
+type Address = "careOf" | "address" | "buildingNumber" | "postalCode" | "city" | "country";
 
 export const buildInvoiceTemplateData = ({
   language,
@@ -82,6 +82,7 @@ export const buildInvoiceTemplateData = ({
         name: organization.name,
         careOf: organization.careOf,
         address: organization.address,
+        buildingNumber: organization.buildingNumber,
         postalCode: organization.postalCode,
         city: organization.city,
         country: toCountry(organization.country),
@@ -95,6 +96,7 @@ export const buildInvoiceTemplateData = ({
         name: client.name,
         careOf: client.careOf,
         address: client.address,
+        buildingNumber: client.buildingNumber,
         postalCode: client.postalCode,
         city: client.city,
         country: toCountry(client.country),

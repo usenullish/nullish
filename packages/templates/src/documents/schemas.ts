@@ -10,6 +10,7 @@ const { SelectInvoicesSchema, SelectLinesSchema } = RecordsSchema.Billing.Invoic
 const ADDRESS_FIELDS = {
   careOf: true,
   address: true,
+  buildingNumber: true,
   postalCode: true,
   city: true,
 } as const;

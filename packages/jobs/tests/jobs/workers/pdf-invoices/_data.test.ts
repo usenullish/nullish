@@ -6,6 +6,7 @@ const organization = {
   name: "Acme Inc.",
   careOf: null,
   address: "1 Main Street",
+  buildingNumber: null,
   postalCode: "10001",
   city: "New York",
   country: "US",
@@ -17,7 +18,8 @@ const organization = {
 const client = {
   name: "Client LLC",
   careOf: "c/o Jane Doe",
-  address: "2 Side Street",
+  address: "Side Street",
+  buildingNumber: "2",
   postalCode: "94105",
   city: "San Francisco",
   country: "US",
