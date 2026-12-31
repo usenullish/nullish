@@ -5,7 +5,7 @@ import { organizationIdReference } from "../core/organizations";
 import { organizationReadonlyPolicies } from "../_policies";
 import { currencyValue } from "../_currency";
 import { accountIdCascadeReference } from "./accounts";
-import { periodIdCascadeReference } from "./periods";
+import { periodIdReference } from "./periods";
 
 /**
  * The totals of an account per period, in the base currency, computed by triggers and never written
@@ -17,7 +17,7 @@ export const AccountAggregatesSchema = LedgerSchema.table(
     id: primaryKey(),
     organizationId: organizationIdReference(),
     accountId: accountIdCascadeReference(),
-    periodId: periodIdCascadeReference(),
+    periodId: periodIdReference(),
     totalDebit: currencyValue().notNull().default(0n),
     totalCredit: currencyValue().notNull().default(0n),
   },
