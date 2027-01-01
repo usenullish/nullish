@@ -42,6 +42,22 @@ export class MigrationPage extends OnboardingPage {
     await expect(this.page).toHaveURL(periodsPath);
   }
 
+  async editPeriod({ startOn, endOn }: { startOn: string; endOn: string }): Promise<void> {
+    const periodsPath = `${this.#organizationPath}/accounting/settings/periods`;
+
+    await this.page.goto(periodsPath);
+
+    await this.click(testIds.periods.actions);
+    await this.click(testIds.periods.edit);
+
+    await this.page.getByTestId(testIds.periods.startOn).fill(startOn);
+    await this.page.getByTestId(testIds.periods.endOn).fill(endOn);
+
+    await this.click(testIds.periods.save);
+
+    await expect(this.page).toHaveURL(periodsPath);
+  }
+
   async createNetRateTax({
     code,
     rate,
