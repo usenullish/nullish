@@ -1,0 +1,431 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "96aba0bf-e467-4255-b670-ef1c9550bd53",
+  "prevIds": ["d74b5dc5-a503-4839-bb1d-0dc59d6c7b8e"],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "ledger", "account_aggregates"],
+      "writes": [
+        "s|tbl|ledger.account_aggregates",
+        "n|tbl|ledger.account_aggregates",
+        "e|tbl|ledger.account_aggregates",
+        "n|rel|ledger.account_aggregates",
+        "n|type|ledger.account_aggregates",
+        "n|rel|ledger.account_aggregates_pkey",
+        "n|rel|ledger.account_aggregates_account_period_uq"
+      ],
+      "reads": ["n|sch|ledger"]
+    },
+    {
+      "statementType": "drop_view",
+      "statementTarget": ["view", "ledger", "account_balances"],
+      "writes": [
+        "s|view|ledger.account_balances",
+        "n|view|ledger.account_balances",
+        "e|view|ledger.account_balances",
+        "n|rel|ledger.account_balances",
+        "n|type|ledger.account_balances"
+      ],
+      "reads": ["n|sch|ledger"]
+    },
+    {
+      "statementType": "drop_view",
+      "statementTarget": ["view", "ledger", "balance_sheet"],
+      "writes": [
+        "s|view|ledger.balance_sheet",
+        "n|view|ledger.balance_sheet",
+        "e|view|ledger.balance_sheet",
+        "n|rel|ledger.balance_sheet",
+        "n|type|ledger.balance_sheet"
+      ],
+      "reads": ["n|sch|ledger"]
+    },
+    {
+      "statementType": "drop_view",
+      "statementTarget": ["view", "ledger", "income_statement"],
+      "writes": [
+        "s|view|ledger.income_statement",
+        "n|view|ledger.income_statement",
+        "e|view|ledger.income_statement",
+        "n|rel|ledger.income_statement",
+        "n|type|ledger.income_statement"
+      ],
+      "reads": ["n|sch|ledger"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "ledger",
+        "account_aggregates",
+        "account_aggregates_org_period_idx"
+      ],
+      "writes": [
+        "s|idx|ledger.account_aggregates_org_period_idx",
+        "n|idx|ledger.account_aggregates_org_period_idx",
+        "e|idx|ledger.account_aggregates_org_period_idx",
+        "n|rel|ledger.account_aggregates_org_period_idx"
+      ],
+      "reads": [
+        "n|tbl|ledger.account_aggregates",
+        "n|sch|ledger",
+        "n|col|ledger.account_aggregates.organization_id",
+        "n|col|ledger.account_aggregates.period_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "ledger", "account_aggregates"],
+      "writes": [
+        "s|fk|ledger.account_aggregates.account_aggregates_organization_id_organizations_id_fkey",
+        "n|fk|ledger.account_aggregates.account_aggregates_organization_id_organizations_id_fkey",
+        "e|fk|ledger.account_aggregates.account_aggregates_organization_id_organizations_id_fkey",
+        "n|con|ledger.account_aggregates.account_aggregates_organization_id_organizations_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|ledger.account_aggregates",
+        "n|sch|ledger",
+        "n|tbl|core.organizations",
+        "n|sch|core",
+        "n|col|ledger.account_aggregates.organization_id",
+        "n|col|core.organizations.id",
+        "e|uniqueness|core.organizations.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "ledger", "account_aggregates"],
+      "writes": [
+        "s|fk|ledger.account_aggregates.account_aggregates_account_id_accounts_id_fkey",
+        "n|fk|ledger.account_aggregates.account_aggregates_account_id_accounts_id_fkey",
+        "e|fk|ledger.account_aggregates.account_aggregates_account_id_accounts_id_fkey",
+        "n|con|ledger.account_aggregates.account_aggregates_account_id_accounts_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|ledger.account_aggregates",
+        "n|sch|ledger",
+        "n|tbl|ledger.accounts",
+        "n|sch|ledger",
+        "n|col|ledger.account_aggregates.account_id",
+        "n|col|ledger.accounts.id",
+        "e|uniqueness|ledger.accounts.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "ledger", "account_aggregates"],
+      "writes": [
+        "s|fk|ledger.account_aggregates.account_aggregates_period_id_periods_id_fkey",
+        "n|fk|ledger.account_aggregates.account_aggregates_period_id_periods_id_fkey",
+        "e|fk|ledger.account_aggregates.account_aggregates_period_id_periods_id_fkey",
+        "n|con|ledger.account_aggregates.account_aggregates_period_id_periods_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|ledger.account_aggregates",
+        "n|sch|ledger",
+        "n|tbl|ledger.periods",
+        "n|sch|ledger",
+        "n|col|ledger.account_aggregates.period_id",
+        "n|col|ledger.periods.id",
+        "e|uniqueness|ledger.periods.id"
+      ]
+    },
+    {
+      "statementType": "create_view",
+      "statementTarget": ["view", "ledger", "account_balances"],
+      "writes": [
+        "s|view|ledger.account_balances",
+        "n|view|ledger.account_balances",
+        "e|view|ledger.account_balances",
+        "n|rel|ledger.account_balances",
+        "n|type|ledger.account_balances"
+      ],
+      "reads": ["n|sch|ledger"]
+    },
+    {
+      "statementType": "create_view",
+      "statementTarget": ["view", "ledger", "balance_sheet"],
+      "writes": [
+        "s|view|ledger.balance_sheet",
+        "n|view|ledger.balance_sheet",
+        "e|view|ledger.balance_sheet",
+        "n|rel|ledger.balance_sheet",
+        "n|type|ledger.balance_sheet"
+      ],
+      "reads": ["n|sch|ledger"]
+    },
+    {
+      "statementType": "create_view",
+      "statementTarget": ["view", "ledger", "income_statement"],
+      "writes": [
+        "s|view|ledger.income_statement",
+        "n|view|ledger.income_statement",
+        "e|view|ledger.income_statement",
+        "n|rel|ledger.income_statement",
+        "n|type|ledger.income_statement"
+      ],
+      "reads": ["n|sch|ledger"]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "ledger", "account_aggregates"],
+      "writes": [
+        "s|pol|ledger.account_aggregates.account_aggregates_select_policy",
+        "n|pol|ledger.account_aggregates.account_aggregates_select_policy",
+        "e|pol|ledger.account_aggregates.account_aggregates_select_policy"
+      ],
+      "reads": [
+        "n|tbl|ledger.account_aggregates",
+        "n|sch|ledger",
+        "n|role|authenticated_user",
+        "e|rls|ledger.account_aggregates"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "ledger",
+        "name": "account_aggregates",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "ledger",
+        "table": "account_aggregates",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "ledger",
+        "table": "account_aggregates",
+        "name": "organization_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "ledger",
+        "table": "account_aggregates",
+        "name": "account_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "ledger",
+        "table": "account_aggregates",
+        "name": "period_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "ledger",
+        "table": "account_aggregates",
+        "name": "total_debit",
+        "type": "numeric(78,0)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'0'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "ledger",
+        "table": "account_aggregates",
+        "name": "total_credit",
+        "type": "numeric(78,0)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'0'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "ledger",
+        "table": "account_aggregates",
+        "name": "account_aggregates_org_period_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "organization_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "period_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "ledger",
+        "table": "account_aggregates",
+        "name": "account_aggregates_organization_id_organizations_id_fkey",
+        "nameExplicit": false,
+        "columns": ["organization_id"],
+        "schemaTo": "core",
+        "tableTo": "organizations",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "ledger",
+        "table": "account_aggregates",
+        "name": "account_aggregates_account_id_accounts_id_fkey",
+        "nameExplicit": false,
+        "columns": ["account_id"],
+        "schemaTo": "ledger",
+        "tableTo": "accounts",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "ledger",
+        "table": "account_aggregates",
+        "name": "account_aggregates_period_id_periods_id_fkey",
+        "nameExplicit": false,
+        "columns": ["period_id"],
+        "schemaTo": "ledger",
+        "tableTo": "periods",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "ledger",
+        "table": "account_aggregates",
+        "name": "account_aggregates_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "ledger",
+        "table": "account_aggregates",
+        "name": "account_aggregates_account_period_uq",
+        "nameExplicit": true,
+        "columns": ["account_id", "period_id"],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "ledger",
+        "table": "account_aggregates",
+        "name": "account_aggregates_select_policy",
+        "as": "PERMISSIVE",
+        "for": "SELECT",
+        "roles": ["authenticated_user"],
+        "using": "\"ledger\".\"account_aggregates\".\"organization_id\" IN (\n  SELECT organization_id FROM core.memberships\n  WHERE user_id = auth.current_user_id()\n)",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "views\u0000[\"ledger\",\"account_balances\"]",
+      "set": {
+        "definition": "select \"ledger\".\"account_aggregates\".\"organization_id\", \"ledger\".\"account_aggregates\".\"period_id\", \"ledger\".\"accounts\".\"id\" as \"account_id\", \"ledger\".\"accounts\".\"parent_id\", \"ledger\".\"accounts\".\"code\", \"ledger\".\"accounts\".\"name\", \"ledger\".\"accounts\".\"type\", (sum(\"ledger\".\"account_aggregates\".\"total_debit\"))::numeric(78, 0) as \"total_debit\", (sum(\"ledger\".\"account_aggregates\".\"total_credit\"))::numeric(78, 0) as \"total_credit\", (\n          CASE\n            WHEN \"ledger\".\"accounts\".\"type\" = 'asset' OR \"ledger\".\"accounts\".\"type\" = 'expense'\n            THEN sum(\"ledger\".\"account_aggregates\".\"total_debit\") - sum(\"ledger\".\"account_aggregates\".\"total_credit\")\n            ELSE sum(\"ledger\".\"account_aggregates\".\"total_credit\") - sum(\"ledger\".\"account_aggregates\".\"total_debit\")\n          END\n        )::numeric(78, 0) as \"balance\" from \"ledger\".\"account_aggregates\" cross join lateral (\n  WITH RECURSIVE account_closure AS (\n    -- Base case: The account maps to itself\n    SELECT\n      \"ledger\".\"accounts\".\"id\" AS ancestor_id,\n      \"ledger\".\"accounts\".\"parent_id\" AS parent_id\n    FROM \"ledger\".\"accounts\"\n    WHERE \"ledger\".\"accounts\".\"id\" = \"ledger\".\"account_aggregates\".\"account_id\"\n\n    UNION ALL\n\n    -- Recursive step: Step up the tree using parent_id\n    SELECT\n      curr.id AS ancestor_id,\n      curr.parent_id\n    FROM account_closure child\n    JOIN \"ledger\".\"accounts\" curr ON curr.id = child.parent_id\n  )\n  SELECT ancestor_id FROM account_closure\n) AS account_closure inner join \"ledger\".\"accounts\" on \"ledger\".\"accounts\".\"id\" = account_closure.ancestor_id where \"ledger\".\"account_aggregates\".\"organization_id\" IN (\n  SELECT organization_id FROM core.memberships\n  WHERE user_id = auth.current_user_id()\n) group by \"ledger\".\"account_aggregates\".\"organization_id\", \"ledger\".\"account_aggregates\".\"period_id\", \"ledger\".\"accounts\".\"id\" having ((sum(\"ledger\".\"account_aggregates\".\"total_debit\") != 0) or (sum(\"ledger\".\"account_aggregates\".\"total_credit\") != 0)) order by \"ledger\".\"accounts\".\"code\""
+      }
+    },
+    {
+      "op": "alter",
+      "key": "views\u0000[\"ledger\",\"balance_sheet\"]",
+      "set": {
+        "definition": "select \"organization_id\", \"period_id\", \"account_id\", \"parent_id\", \"code\", \"name\", \"type\", \"total_debit\", \"total_credit\", \"balance\" from \"ledger\".\"account_balances\" where ((\"account_balances\".\"type\" in ('asset', 'liability', 'equity')) and (\"account_balances\".\"balance\" != 0)) order by \"account_balances\".\"code\""
+      }
+    },
+    {
+      "op": "alter",
+      "key": "views\u0000[\"ledger\",\"income_statement\"]",
+      "set": {
+        "definition": "select \"organization_id\", \"period_id\", \"account_id\", \"parent_id\", \"code\", \"name\", \"type\", \"total_debit\", \"total_credit\", \"balance\" from \"ledger\".\"account_balances\" where ((\"account_balances\".\"type\" in ('income', 'expense')) and (\"account_balances\".\"balance\" != 0)) order by \"account_balances\".\"code\""
+      }
+    }
+  ]
+}
