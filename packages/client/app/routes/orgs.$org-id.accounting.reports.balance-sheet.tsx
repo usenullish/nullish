@@ -6,7 +6,7 @@ import {
   AccountBalancesSection,
   useReportHierarchy,
 } from "~/components/reports/account-balances-section.hook";
-import { ReportComputedAt, ReportPeriodSelect } from "~/components/reports/report-period";
+import { ReportPeriodSelect } from "~/components/reports/report-period";
 import { useOptionalAccountingSettings } from "~/context/contexts/accounting-settings.context";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { loadBalanceSheetData } from "~/context/loaders/balance-sheet.loader.server";
@@ -53,7 +53,6 @@ const BalanceSheetPage = ({ loaderData }: Route.ComponentProps) => {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <ReportPeriodSelect periods={periods} period={period} name={PERIOD_ID_KEY} />
-        <ReportComputedAt computedAt={balanceSheet.at(0)?.computedAt} />
       </div>
 
       {totalAssets !== totalLiabilitiesAndEquity && (

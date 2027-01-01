@@ -1090,7 +1090,6 @@
       "tax_calculation": "II. Calcul de l'impôt",
       "corrections": "III. Corrections",
       "other_flows": "IV. Autres mouvements de fonds",
-      "computed_at": "Calculé le {date}",
       "not_balanced": "Les actifs et les passifs ne sont pas équilibrés.",
       "account_ledger_empty": "Aucune écriture sur ce compte pour la période."
     },

@@ -1090,7 +1090,6 @@
       "tax_calculation": "II. Tax calculation",
       "corrections": "III. Corrections",
       "other_flows": "IV. Other cash flows",
-      "computed_at": "Computed on {date}",
       "not_balanced": "Assets and liabilities do not balance.",
       "account_ledger_empty": "No posting on this account for the period."
     },

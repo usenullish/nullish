@@ -1,5 +1,5 @@
 import { useSearchParams } from "react-router";
-import { isNullish, type Nullable, type Option } from "@usenullish/nullish-common";
+import { isNullish, type Nullable } from "@usenullish/nullish-common";
 import type { Api } from "@usenullish/nullish-schema/server";
 import {
   Select,
@@ -8,9 +8,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/ui/components/select";
-import { useFormatDate, useFormatDateTime } from "~/kit/format/date.hooks";
+import { useFormatDate } from "~/kit/format/date.hooks";
 import { useI18n } from "~/kit/i18n/i18n.context";
-import { replacePlaceholders } from "~/kit/i18n/i18n.utils";
 
 // An accounting or a VAT period
 type Period = Pick<Api["Periods"]["Client"]["Period"], "id" | "startOn" | "endOn">;
@@ -73,22 +72,5 @@ export const ReportPeriodSelect = ({
         ))}
       </SelectContent>
     </Select>
-  );
-};
-
-export const ReportComputedAt = ({ computedAt }: { computedAt: Option<Date> }) => {
-  const { i18n } = useI18n();
-  const formatDateTime = useFormatDateTime();
-
-  if (isNullish(computedAt)) {
-    return null;
-  }
-
-  return (
-    <p className="text-xs text-muted-foreground">
-      {replacePlaceholders(i18n.reports.text.computed_at, {
-        "{date}": formatDateTime(computedAt),
-      })}
-    </p>
   );
 };
