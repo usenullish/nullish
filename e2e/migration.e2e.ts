@@ -33,6 +33,12 @@ test("onboards a new user with an organization subject to VAT", async () => {
   await migrationPage.assertOnboardingVisible();
 });
 
+test("moves the first period to the year of the exports", async () => {
+  const migrationPage = getMigrationPage();
+
+  await migrationPage.movePeriod({ startOn: "2026-01-01", endOn: "2026-12-31" });
+});
+
 test("creates the net rate tax booked by the journal", async () => {
   const migrationPage = getMigrationPage();
 

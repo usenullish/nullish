@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { afterAll, afterEach, beforeAll, describe, expect, setSystemTime, test } from "bun:test";
 import { and, desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
@@ -235,6 +235,10 @@ describe("UncollectibleInvoiceService", () => {
   });
 
   describe("lifecycle", () => {
+    afterEach(() => {
+      setSystemTime();
+    });
+
     test("writes off a fully-open invoice with no payments and rejects a second write-off", async () => {
       const invId = await openInvoice(orgId, clientId, { unitPrice: 1000n });
 
@@ -299,6 +303,8 @@ describe("UncollectibleInvoiceService", () => {
     });
 
     test("defaults validOn to the current date when passed null", async () => {
+      setSystemTime(new Date("2026-03-01"));
+
       const invId = await openInvoice(orgId, clientId, { unitPrice: 1000n });
 
       const result = await uncollectibleService(invId).writeOff(makeArgs({ validOn: null }));
