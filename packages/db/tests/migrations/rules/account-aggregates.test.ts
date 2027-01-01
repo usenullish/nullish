@@ -312,7 +312,7 @@ describe("refresh account aggregates", () => {
       .where(eq(periods.id, periodId))
       .catch((e: unknown) => e);
 
-    expect(causeMessage(error)).toContain("account_aggregates_period_id_periods_id_fkey");
+    expect(causeMessage(error)).toContain("has journal entries and cannot be deleted");
     expect(await aggregatesOf({ accountId: assetId, periodId })).toEqual([
       { totalDebit: 10000n, totalCredit: 0n },
     ]);
@@ -321,6 +321,10 @@ describe("refresh account aggregates", () => {
   test("lets an organization with postings be deleted", async () => {
     await createSale({ amount: 10000n });
 
+    await db
+      .update(organizations)
+      .set({ deletedAt: new Date(Date.now() - 31 * 24 * 60 * 60 * 1000) })
+      .where(eq(organizations.id, organizationId));
     await db.delete(organizations).where(eq(organizations.id, organizationId));
 
     expect(await aggregatesOf({ accountId: assetId, periodId })).toHaveLength(0);
