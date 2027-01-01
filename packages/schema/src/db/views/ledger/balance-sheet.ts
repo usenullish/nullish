@@ -1,8 +1,7 @@
 import { LedgerSchema } from "../../schemas";
 import { and, inArray, sql } from "drizzle-orm";
 import { BALANCE_SHEET_ACCOUNT_TYPES } from "../../constants/accounts";
-import { AccountBalancesMaterializedView } from "../../materialized-views/ledger/account-balances";
-import { userBelongsToOrg } from "../../schemas/_policies";
+import { AccountBalancesView } from "./account-balances";
 
 // = Bilan
 export const BalanceSheetView = LedgerSchema.view("balance_sheet")
@@ -10,15 +9,12 @@ export const BalanceSheetView = LedgerSchema.view("balance_sheet")
   .as((qb) =>
     qb
       .select()
-      .from(AccountBalancesMaterializedView)
+      .from(AccountBalancesView)
       .where(
         and(
-          userBelongsToOrg({
-            organizationId: AccountBalancesMaterializedView.organizationId,
-          }),
-          inArray(AccountBalancesMaterializedView.type, BALANCE_SHEET_ACCOUNT_TYPES),
-          sql`${AccountBalancesMaterializedView.balance} != 0`,
+          inArray(AccountBalancesView.type, BALANCE_SHEET_ACCOUNT_TYPES),
+          sql`${AccountBalancesView.balance} != 0`,
         ),
       )
-      .orderBy(AccountBalancesMaterializedView.code),
+      .orderBy(AccountBalancesView.code),
   );

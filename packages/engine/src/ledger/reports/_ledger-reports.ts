@@ -1,5 +1,5 @@
-import type { AnyPgColumn, AnyPgView } from "drizzle-orm/pg-core";
-import { and, eq, getColumns } from "drizzle-orm";
+import type { AnyPgColumn, AnyPgView, SelectedFields } from "drizzle-orm/pg-core";
+import { and, eq, getColumns, type SQLWrapper } from "drizzle-orm";
 import { castCurrencyValue } from "@usenullish/nullish-schema/db";
 import { type Result } from "@usenullish/nullish-common";
 import type * as z from "zod";
@@ -7,12 +7,12 @@ import { type DbReportArgs, DbReports } from "../../_reports/reports";
 import type { Records } from "@usenullish/nullish-schema/records";
 import type { Reports } from "@usenullish/nullish-schema/reports";
 
-export type LedgerView = AnyPgView<{ selectedFields: Record<string, AnyPgColumn> }> & {
+export type LedgerView = AnyPgView<{ selectedFields: SelectedFields }> & {
   organizationId: AnyPgColumn;
   periodId: AnyPgColumn;
-  totalDebit: AnyPgColumn;
-  totalCredit: AnyPgColumn;
-  balance: AnyPgColumn;
+  totalDebit: SQLWrapper;
+  totalCredit: SQLWrapper;
+  balance: SQLWrapper;
 };
 
 type SelectOrganizations = Records["Core"]["Organizations"]["Select"];
