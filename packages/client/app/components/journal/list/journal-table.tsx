@@ -10,7 +10,9 @@ import {
   TableRow,
 } from "~/ui/components/table";
 import { ListEmpty } from "~/components/core/list-empty";
-import { PostingAmount } from "~/components/journal/posting-amount";
+import { TruncatedText } from "~/components/core/truncated-text";
+import { postingLines } from "~/components/journal/_posting-lines";
+import { PostingLineCells } from "~/components/journal/posting-line-cells";
 import { SortableHeader } from "~/components/core/sortable-header";
 import { JournalEntryActions } from "~/components/journal/list/journal-entry-actions";
 import { CopyEntryTagButton } from "~/components/journal/entry-tag";
@@ -19,8 +21,7 @@ import { PeriodJournalBadge } from "~/components/journal/period-journal-badge";
 import { MovementJournalBadge } from "~/components/journal/movement-journal-badge";
 import { BatchJournalBadge } from "~/components/journal/batch-journal-badge";
 import { PayslipJournalBadge } from "~/components/journal/payslip-journal-badge";
-import { useAccountsUi } from "~/kit/data/accounts.hooks";
-import { useOptionalAccountingSettings } from "~/context/contexts/accounting-settings.context";
+import { useOptionalAccounts } from "~/context/contexts/accounts.context";
 import { useOrganization } from "~/context/contexts/organization.context";
 import { AccountingPath } from "~/navigation";
 import { useFormatDate } from "~/kit/format/date.hooks";
@@ -28,19 +29,17 @@ import { useI18n } from "~/kit/i18n/i18n.context";
 import { useScrollTopOnSearch } from "~/kit/router/scroll-top.hooks";
 import { testId } from "~/kit/tests/test.utils";
 import { testIds } from "~/kit/tests/test-ids.constants";
-import { nonNullish, shortenWithMiddleEllipsis } from "@usenullish/nullish-common";
+import { nonNullish } from "@usenullish/nullish-common";
 
 type JournalSummary = Api["JournalSummaries"]["Client"]["JournalSummary"];
 
 export const JournalTable = ({ journalSummaries }: { journalSummaries: JournalSummary[] }) => {
   const { i18n } = useI18n();
   const formatDate = useFormatDate();
-  const accountingSettings = useOptionalAccountingSettings();
   const organization = useOrganization();
-  const { accounts } = useAccountsUi();
   const containerRef = useScrollTopOnSearch();
 
-  const labels = new Map(accounts.map(({ account, label }) => [account.id, label]));
+  const accounts = new Map((useOptionalAccounts() ?? []).map((account) => [account.id, account]));
 
   return (
     <Table containerRef={containerRef}>
@@ -49,10 +48,10 @@ export const JournalTable = ({ journalSummaries }: { journalSummaries: JournalSu
           <SortableHeader field="number" label={i18n.core.label.number} />
           <SortableHeader field="validOn" label={i18n.core.label.date} />
           <SortableHeader field="reference" label={i18n.core.label.reference} />
-          <TableHead>{i18n.journal.label.account}</TableHead>
+          <TableHead>{i18n.core.label.debit}</TableHead>
+          <TableHead>{i18n.core.label.credit}</TableHead>
           <TableHead>{i18n.core.label.description}</TableHead>
-          <TableHead className="text-right">{i18n.core.label.debit}</TableHead>
-          <TableHead className="text-right">{i18n.core.label.credit}</TableHead>
+          <TableHead className="text-right">{i18n.core.label.amount}</TableHead>
           <TableHead className="w-px" />
         </TableRow>
       </TableHeader>
@@ -74,14 +73,19 @@ export const JournalTable = ({ journalSummaries }: { journalSummaries: JournalSu
               movementJournal,
               batchJournal,
               payslipJournal,
+              vatPostings,
             }) =>
-              postings.map((posting, i) => {
+              postingLines({ entry, postings, vatPostings }).map((postingLine, i, lines) => {
                 const first = i === 0;
+
+                const {
+                  line: { debit, credit },
+                } = postingLine;
 
                 return (
                   <TableRow
-                    key={posting.id}
-                    className={cn("group", i < postings.length - 1 && "border-b-0")}
+                    key={debit?.id ?? credit?.id}
+                    className={cn("group", i < lines.length - 1 && "border-b-0")}
                     {...testId(testIds.journal.posting)}
                   >
                     <TableCell className="tabular-nums">
@@ -115,7 +119,9 @@ export const JournalTable = ({ journalSummaries }: { journalSummaries: JournalSu
                           ) : nonNullish(payslipJournal) ? (
                             <PayslipJournalBadge payslipJournal={payslipJournal} />
                           ) : (
-                            entry.reference
+                            nonNullish(entry.reference) && (
+                              <TruncatedText text={entry.reference} className="max-w-40" />
+                            )
                           )}
                           {nonNullish(movementJournal) && (
                             <MovementJournalBadge movementJournal={movementJournal} />
@@ -123,25 +129,7 @@ export const JournalTable = ({ journalSummaries }: { journalSummaries: JournalSu
                         </div>
                       )}
                     </TableCell>
-                    <TableCell className="whitespace-normal">
-                      {labels.get(posting.accountId) ??
-                        shortenWithMiddleEllipsis({ text: posting.accountId })}
-                    </TableCell>
-                    <TableCell className="whitespace-normal">{posting.description}</TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      <PostingAmount
-                        posting={posting}
-                        amount={posting.debit}
-                        baseCurrency={accountingSettings?.baseCurrency}
-                      />
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      <PostingAmount
-                        posting={posting}
-                        amount={posting.credit}
-                        baseCurrency={accountingSettings?.baseCurrency}
-                      />
-                    </TableCell>
+                    <PostingLineCells postingLine={postingLine} accounts={accounts} truncate />
                     <TableCell className="w-px">
                       {first ? (
                         <JournalEntryActions

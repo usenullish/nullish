@@ -33,35 +33,37 @@ const toComparableEntries = (entries: JournalEntry[]) =>
     })),
   );
 
-const toPosting = ([, , , account = "", , debit = "", credit = ""]: string[]): JournalPosting => {
-  const [code = ""] = account.split(" · ");
-  const [debitAmount = "", debitRate] = debit.split("×");
-  const [creditAmount = "", creditRate] = credit.split("×");
+const toPostings = ([, , , debit = "", credit = "", , amount = ""]: string[]): JournalPosting[] => {
+  const [debitCode = ""] = debit.trim().split(/\s/);
+  const [creditCode = ""] = credit.trim().split(/\s/);
+  const [value = "", rate] = amount.split("×");
 
-  return {
-    account: code,
-    debitInCents: toCents(debitAmount),
-    creditInCents: toCents(creditAmount),
-    exchangeRate: Number(debitRate ?? creditRate ?? 1),
-  };
+  const amountInCents = toCents(value);
+  const exchangeRate = Number(rate ?? 1);
+
+  return [
+    ...(debitCode === ""
+      ? []
+      : [{ account: debitCode, debitInCents: amountInCents, exchangeRate }]),
+    ...(creditCode === ""
+      ? []
+      : [{ account: creditCode, creditInCents: amountInCents, exchangeRate }]),
+  ];
 };
 
 const toEntries = (rows: string[][]): JournalEntry[] =>
   rows.reduce<JournalEntry[]>((entries, cells) => {
     const [number = "", , reference = ""] = cells;
-    const posting = toPosting(cells);
+    const postings = toPostings(cells);
     const current = entries.at(-1);
 
     if (number.trim() !== "" || current === undefined) {
-      return [
-        ...entries,
-        { reference: reference.trim().replace(/\s+/g, " "), postings: [posting] },
-      ];
+      return [...entries, { reference: reference.trim().replace(/\s+/g, " "), postings }];
     }
 
     return [
       ...entries.slice(0, -1),
-      { reference: current.reference, postings: [...current.postings, posting] },
+      { reference: current.reference, postings: [...current.postings, ...postings] },
     ];
   }, []);
 

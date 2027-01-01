@@ -42,7 +42,7 @@ export class InvoicesStreamPage extends InvoicesPage {
   }
 
   async assertPostingsInOtherTab(): Promise<void> {
-    await expect(this.#postingsInOtherTab()).toHaveCount(2, TIMEOUT_LONG);
+    await expect(this.#postingsInOtherTab()).toHaveCount(1, TIMEOUT_LONG);
   }
 
   async assertStaleInvoiceRefused({
