@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
 import { SQL as BunSQL } from "bun";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { AccountType, EXCHANGE_RATE_ONE, PeriodStatus } from "@usenullish/nullish-schema/db";
 import { envDbUrl } from "@usenullish/nullish-env";
@@ -65,7 +65,10 @@ describe("check_posting_period_open", () => {
   });
 
   test("rejects a posting once no period covers the entry's date", async () => {
-    await db.delete(periods).where(eq(periods.organizationId, organizationId));
+    await db.transaction(async (tx) => {
+      await tx.execute(sql`SET LOCAL session_replication_role = replica`);
+      await tx.delete(periods).where(eq(periods.organizationId, organizationId));
+    });
 
     const error = await db
       .insert(postings)
