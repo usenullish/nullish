@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { afterAll, afterEach, beforeAll, describe, expect, setSystemTime, test } from "bun:test";
 import { and, desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
@@ -172,6 +172,10 @@ describe("VoidInvoiceService", () => {
   });
 
   describe("lifecycle", () => {
+    afterEach(() => {
+      setSystemTime();
+    });
+
     test("voids a fully-open invoice and rejects a second void attempt", async () => {
       const invId = await openInvoice(orgId, clientId, { unitPrice: 1000n });
 
@@ -224,6 +228,8 @@ describe("VoidInvoiceService", () => {
     });
 
     test("defaults validOn to the current date when passed null", async () => {
+      setSystemTime(new Date("2026-03-01"));
+
       const invId = await openInvoice(orgId, clientId, { unitPrice: 1000n });
 
       const result = await voidService(invId).void(makeArgs({ validOn: null }));
