@@ -36,3 +36,9 @@ export const AccountsSchema = LedgerSchema.table(
 export const accountIdReferenceOptional = () => pg.uuid().references(() => AccountsSchema.id);
 
 export const accountIdReference = () => accountIdReferenceOptional().notNull();
+
+export const accountIdCascadeReference = () =>
+  pg
+    .uuid()
+    .references(() => AccountsSchema.id, { onDelete: "cascade" })
+    .notNull();

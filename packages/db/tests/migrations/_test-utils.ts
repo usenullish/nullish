@@ -51,6 +51,7 @@ export const accounts = DbSchema.Ledger.Accounts.AccountsSchema;
 export const journalEntries = DbSchema.Ledger.Journal.JournalEntriesSchema;
 export const postings = DbSchema.Ledger.Journal.PostingsSchema;
 export const systemAccounts = DbSchema.Ledger.SystemAccounts.SystemAccountsSchema;
+export const accountAggregates = DbSchema.Ledger.AccountAggregates.AccountAggregatesSchema;
 export const currencies = DbSchema.Core.Currencies.CurrenciesSchema;
 export const invoices = DbSchema.Billing.Invoices.InvoicesSchema;
 export const bankStatements = DbSchema.Banking.Statements.StatementsSchema;
