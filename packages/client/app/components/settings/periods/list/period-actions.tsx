@@ -9,6 +9,8 @@ import { useOrganization } from "~/context/contexts/organization.context";
 import { AccountingPath } from "~/navigation";
 import { useI18n } from "~/kit/i18n/i18n.context";
 import { WriteGuard } from "~/components/auth/guards/write-guard";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const PeriodActions = ({ period }: { period: Api["Periods"]["Client"]["Period"] }) => {
   const { i18n } = useI18n();
@@ -20,6 +22,7 @@ export const PeriodActions = ({ period }: { period: Api["Periods"]["Client"]["Pe
   return (
     <RecordActions
       record={period}
+      testId={testIds.periods.actions}
       items={
         closable && (
           <>
@@ -32,6 +35,7 @@ export const PeriodActions = ({ period }: { period: Api["Periods"]["Client"]["Pe
                     }).toSettings({ path: `/periods/${period.id}` })}
                   />
                 }
+                {...testId(testIds.periods.edit)}
               >
                 {i18n.core.action.edit}
               </DropdownMenuItem>
