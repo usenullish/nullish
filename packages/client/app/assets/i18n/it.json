@@ -1090,7 +1090,6 @@
       "tax_calculation": "II. Calcolo dell'imposta",
       "corrections": "III. Correzioni",
       "other_flows": "IV. Altri flussi di mezzi",
-      "computed_at": "Calcolato il {date}",
       "not_balanced": "Attivi e passivi non sono in equilibrio.",
       "account_ledger_empty": "Nessuna registrazione su questo conto nel periodo."
     },

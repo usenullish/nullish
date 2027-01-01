@@ -1090,7 +1090,6 @@
       "tax_calculation": "II. Steuerberechnung",
       "corrections": "III. Korrekturen",
       "other_flows": "IV. Andere Mittelflüsse",
-      "computed_at": "Berechnet am {date}",
       "not_balanced": "Aktiven und Passiven sind nicht ausgeglichen.",
       "account_ledger_empty": "Keine Buchung auf diesem Konto in der Periode."
     },

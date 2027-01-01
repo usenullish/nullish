@@ -980,7 +980,6 @@ const I18nReportsSchema = z.strictObject({
     tax_calculation: z.string(),
     corrections: z.string(),
     other_flows: z.string(),
-    computed_at: z.string(),
     not_balanced: z.string(),
     account_ledger_empty: z.string(),
   }),

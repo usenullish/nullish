@@ -6,7 +6,6 @@ import {
   BigIntCodec,
   isInvalidUuid,
   type Result,
-  TimestampCodec,
   encodeWithCodecs,
 } from "@usenullish/nullish-common";
 import {
@@ -266,6 +265,5 @@ export class OrganizationsReports extends Resource {
     totalDebit: encodeWithCodecs({ schema: BigIntCodec, value: data.totalDebit }),
     totalCredit: encodeWithCodecs({ schema: BigIntCodec, value: data.totalCredit }),
     balance: encodeWithCodecs({ schema: BigIntCodec, value: data.balance }),
-    computedAt: encodeWithCodecs({ schema: TimestampCodec, value: data.computedAt }),
   });
 }

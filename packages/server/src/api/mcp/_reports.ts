@@ -16,7 +16,7 @@ import {
   encodeAccountLedgerResponse,
 } from "@usenullish/nullish-schema/server";
 import type { Views } from "@usenullish/nullish-schema/views";
-import { BigIntCodec, TimestampCodec, encodeWithCodecs } from "@usenullish/nullish-common";
+import { BigIntCodec, encodeWithCodecs } from "@usenullish/nullish-common";
 import * as z from "zod";
 import { toJsonSchema } from "../types/json-response";
 import { READ_ONLY_TOOL, McpTools, type McpToolsInitArgs } from "./_tools";
@@ -258,6 +258,5 @@ export class McpToolsReports extends McpTools {
     totalDebit: encodeWithCodecs({ schema: BigIntCodec, value: data.totalDebit }),
     totalCredit: encodeWithCodecs({ schema: BigIntCodec, value: data.totalCredit }),
     balance: encodeWithCodecs({ schema: BigIntCodec, value: data.balance }),
-    computedAt: encodeWithCodecs({ schema: TimestampCodec, value: data.computedAt }),
   });
 }

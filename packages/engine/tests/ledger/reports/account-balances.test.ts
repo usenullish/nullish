@@ -316,21 +316,6 @@ describe("account-balances", () => {
     expect(income?.balance).toBe(10923n);
   });
 
-  test("returns the time the balances were computed", async () => {
-    const result = await AccountBalancesReport.create({
-      db: db as unknown as DbLedgerReportsArgs["db"],
-      userId: TEST_USER_ID,
-      organizationId: orgId,
-    }).list({ periodId });
-
-    if (result.status === "error") {
-      expect(true).toBeFalse();
-      return;
-    }
-
-    expect(result.result.every(({ computedAt }) => computedAt instanceof Date)).toBeTrue();
-  });
-
   describe("across periods", () => {
     let periodsOrgId: string;
     let firstPeriodId: string;
