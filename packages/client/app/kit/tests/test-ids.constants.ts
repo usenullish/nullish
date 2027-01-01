@@ -54,6 +54,13 @@ export const testIds = {
     startOn: "input-vat-rate-start-on",
     submit: "btn-vat-rate-create",
   },
+  periods: {
+    actions: "btn-period-actions",
+    edit: "link-period-edit",
+    startOn: "input-period-start-on",
+    endOn: "input-period-end-on",
+    save: "btn-period-save",
+  },
   migration: {
     source: "btn-migration-source",
     next: "btn-migration-next",
