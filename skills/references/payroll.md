@@ -55,7 +55,7 @@ If salaries were already paid this year with another software, set everything up
   "contribution": "sickness_insurance",
   "payer": "employee_and_employer",
   "rate": 0.5,
-  "startOn": { "__date__": "2026-01-01" }
+  "startOn": { "__date__": "2027-01-01" }
 }
 ```
 
@@ -100,7 +100,7 @@ A wage is a wage type, a quantity, a unit price and how often it is paid:
 {
   "wageTypeId": "<id of 1000>",
   "recurrence": "monthly",
-  "startOn": { "__date__": "2026-01-01" },
+  "startOn": { "__date__": "2027-01-01" },
   "quantity": 1,
   "unitPrice": { "__bigint__": "500000" },
   "currency": "CHF"
