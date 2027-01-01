@@ -2,6 +2,8 @@ import { useId } from "react";
 import { Field, FieldLabel } from "~/ui/components/field";
 import { Input } from "~/ui/components/input";
 import { useI18n } from "~/kit/i18n/i18n.context";
+import { testId } from "~/kit/tests/test.utils";
+import { testIds } from "~/kit/tests/test-ids.constants";
 
 export const PeriodFields = ({
   defaultStartOn,
@@ -24,12 +26,20 @@ export const PeriodFields = ({
           type="date"
           defaultValue={defaultStartOn}
           required
+          {...testId(testIds.periods.startOn)}
         />
       </Field>
 
       <Field>
         <FieldLabel htmlFor={endOnInputId}>{i18n.core.label.end_date}</FieldLabel>
-        <Input id={endOnInputId} name="endOn" type="date" defaultValue={defaultEndOn} required />
+        <Input
+          id={endOnInputId}
+          name="endOn"
+          type="date"
+          defaultValue={defaultEndOn}
+          required
+          {...testId(testIds.periods.endOn)}
+        />
       </Field>
     </div>
   );
