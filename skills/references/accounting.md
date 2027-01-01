@@ -99,7 +99,7 @@ For example, printer paper paid CHF 25.00 from the bank, without VAT:
 ```json
 {
   "entry": {
-    "validOn": { "__date__": "2026-03-12" },
+    "validOn": { "__date__": "2027-03-12" },
     "reference": "R-1042"
   },
   "postings": [

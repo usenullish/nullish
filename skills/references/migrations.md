@@ -71,7 +71,7 @@ The base URL, the key and the full schemas are on the page `developers/api`.
 | Follow it                | `GET /migrations/{migrationId}/run/jobs/{jobId}` until `completed` or `failed`                 |
 
 - The types are `accounts`, `clients`, `balances`, `journal` and `invoices`. Banana only has the first three.
-- `balances` also needs `validOn`, a plain date such as `2026-01-01`.
+- `balances` also needs `validOn`, a plain date such as `2027-01-01`.
 - A file can be up to 500 KB. For a long history, export the journal by year or by quarter and add several files.
 
 For example, with Banana:
@@ -81,7 +81,7 @@ curl https://api.nullish.ch/migrations/<migrationId>/bundles \
   -H "Authorization: Bearer $NULLISH_API_KEY" \
   -F "file=@export.jcsv" \
   -F "types=accounts" -F "types=clients" -F "types=balances" \
-  -F "validOn=2026-01-01"
+  -F "validOn=2027-01-01"
 ```
 
 Show the user what will be imported and wait for their agreement before running it. **A migration that succeeded cannot be undone**: its entries are locked and it cannot be deleted.

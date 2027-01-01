@@ -30,7 +30,7 @@ Never book any of these by hand. The income is earned when the invoice is issued
 ### What a Swiss invoice contains
 
 - The name and address of both the company and the client.
-- The issue date, and the date or period of the service if it is different. nullish has no field for it: put it in the description of a line, e.g. "Consulting, March 2026".
+- The issue date, and the date or period of the service if it is different. nullish has no field for it: put it in the description of a line, e.g. "Consulting, March 2027".
 - What was delivered: a description, a quantity and a price.
 - With VAT: the VAT number of the company, the rate and the amount of the tax.
 - The due date.
@@ -97,7 +97,7 @@ For example, 7.5 hours at CHF 150.00:
 ```json
 {
   "type": "item",
-  "description": "Consulting, March 2026",
+  "description": "Consulting, March 2027",
   "quantity": 7.5,
   "unitPrice": { "__bigint__": "15000" }
 }
