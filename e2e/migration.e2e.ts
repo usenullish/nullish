@@ -39,6 +39,12 @@ test("moves the first period to the year of the exports", async () => {
   await migrationPage.movePeriod({ startOn: "2026-01-01", endOn: "2026-12-31" });
 });
 
+test("sets the period to the year of the imported data", async () => {
+  const migrationPage = getMigrationPage();
+
+  await migrationPage.editPeriod({ startOn: "2026-01-01", endOn: "2026-12-31" });
+});
+
 test("creates the net rate tax booked by the journal", async () => {
   const migrationPage = getMigrationPage();
 
