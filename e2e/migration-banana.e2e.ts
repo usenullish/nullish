@@ -25,6 +25,12 @@ test("onboards a new user with an organization", async () => {
   await migrationPage.assertOnboardingVisible();
 });
 
+test("moves the first period to the year of the export", async () => {
+  const migrationPage = getMigrationPage();
+
+  await migrationPage.movePeriod({ startOn: "2026-01-01", endOn: "2026-12-31" });
+});
+
 test("starts a migration from Banana", async () => {
   const migrationPage = getMigrationPage();
 
