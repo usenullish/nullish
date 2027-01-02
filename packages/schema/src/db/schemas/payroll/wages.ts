@@ -12,6 +12,7 @@ import { WageTypeRecurrencesSchema, wageTypeIdReference } from "./wage-types";
 import { wageRecurrence } from "./recurrence";
 import { employmentIdCascadeReference } from "./employments";
 import { QUANTITY_DECIMALS } from "../../constants/invoices";
+import { CheckConstraint } from "../../constants/constraints";
 
 /**
  * Grundlohndaten: the recurring salary of an employment, e.g. the monthly salary or the child
@@ -50,12 +51,12 @@ export const WagesSchema = PayrollSchema.table(
       columns: [table.wageTypeId, table.recurrence],
       foreignColumns: [WageTypeRecurrencesSchema.wageTypeId, WageTypeRecurrencesSchema.recurrence],
     }),
-    pg.check("wages_end_after_start", sql`${table.endOn} >= ${table.startOn}`),
+    pg.check(CheckConstraint.WAGES_END_AFTER_START, sql`${table.endOn} >= ${table.startOn}`),
     pg.check(
-      "wages_one_time_single_day",
+      CheckConstraint.WAGES_ONE_TIME_SINGLE_DAY,
       sql`${table.recurrence} != 'one_time' OR (${table.endOn} IS NOT NULL AND ${table.endOn} = ${table.startOn})`,
     ),
-    pg.check("wages_quantity_non_negative", sql`${table.quantity} >= 0`),
-    pg.check("wages_unit_price_non_negative", sql`${table.unitPrice} >= 0`),
+    pg.check(CheckConstraint.WAGES_QUANTITY_NON_NEGATIVE, sql`${table.quantity} >= 0`),
+    pg.check(CheckConstraint.WAGES_UNIT_PRICE_NON_NEGATIVE, sql`${table.unitPrice} >= 0`),
   ],
 );

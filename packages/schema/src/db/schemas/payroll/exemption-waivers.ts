@@ -7,6 +7,7 @@ import { auditFields } from "../_audit";
 import { organizationPolicies } from "../_policies";
 import { employmentIdCascadeReference } from "./employments";
 import { ExemptionWaiverType } from "../../constants/contributions";
+import { CheckConstraint } from "../../constants/constraints";
 
 export const exemptionWaiverType = PayrollSchema.enum("exemption_waiver_type", ExemptionWaiverType);
 
@@ -39,6 +40,9 @@ export const ExemptionWaiversSchema = PayrollSchema.table(
       organizationId: table.organizationId,
       tableName: "exemption_waivers",
     }),
-    pg.check("exemption_waivers_end_after_start", sql`${table.endYear} >= ${table.startYear}`),
+    pg.check(
+      CheckConstraint.EXEMPTION_WAIVERS_END_AFTER_START,
+      sql`${table.endYear} >= ${table.startYear}`,
+    ),
   ],
 );

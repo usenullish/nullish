@@ -10,6 +10,7 @@ import { currencyValue } from "../_currency";
 import { legalSex } from "./employees";
 import { OrganizationContribution } from "../../constants/contributions";
 import { contributionPayerFields, contributionRateFields } from "./contributions";
+import { CheckConstraint } from "../../constants/constraints";
 
 export const organizationContribution = PayrollSchema.enum(
   "organization_contribution",
@@ -58,16 +59,19 @@ export const OrganizationContributionRatesSchema = PayrollSchema.table(
       tableName: "organization_contribution_rates",
     }),
     pg.check(
-      "organization_contribution_rates_end_after_start",
+      CheckConstraint.ORGANIZATION_CONTRIBUTION_RATES_END_AFTER_START,
       sql`${table.endOn} >= ${table.startOn}`,
     ),
-    pg.check("organization_contribution_rates_rate_non_negative", sql`${table.rate} >= 0`),
     pg.check(
-      "organization_contribution_rates_annual_min_salary_non_negative",
+      CheckConstraint.ORGANIZATION_CONTRIBUTION_RATES_RATE_NON_NEGATIVE,
+      sql`${table.rate} >= 0`,
+    ),
+    pg.check(
+      CheckConstraint.ORGANIZATION_CONTRIBUTION_RATES_ANNUAL_MIN_SALARY_NON_NEGATIVE,
       sql`${table.annualMinSalary} >= 0`,
     ),
     pg.check(
-      "organization_contribution_rates_annual_max_salary_above_min",
+      CheckConstraint.ORGANIZATION_CONTRIBUTION_RATES_ANNUAL_MAX_SALARY_ABOVE_MIN,
       sql`${table.annualMaxSalary} > COALESCE(${table.annualMinSalary}, 0)`,
     ),
   ],

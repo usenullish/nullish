@@ -8,6 +8,7 @@ import { organizationPolicies } from "../_policies";
 import { date } from "../_temporal";
 import { contributionAdminPayerFields, contributionRateFields } from "./contributions";
 import { StatutoryAdminCostContribution } from "../../constants/contributions";
+import { CheckConstraint } from "../../constants/constraints";
 
 export const statutoryAdminCostContribution = PayrollSchema.enum(
   "statutory_admin_cost_contribution",
@@ -40,8 +41,11 @@ export const StatutoryAdminCostRatesSchema = PayrollSchema.table(
       organizationId: table.organizationId,
       tableName: "statutory_admin_cost_rates",
     }),
-    pg.check("statutory_admin_cost_rates_end_after_start", sql`${table.endOn} >= ${table.startOn}`),
-    pg.check("statutory_admin_cost_rates_rate_non_negative", sql`${table.rate} >= 0`),
+    pg.check(
+      CheckConstraint.STATUTORY_ADMIN_COST_RATES_END_AFTER_START,
+      sql`${table.endOn} >= ${table.startOn}`,
+    ),
+    pg.check(CheckConstraint.STATUTORY_ADMIN_COST_RATES_RATE_NON_NEGATIVE, sql`${table.rate} >= 0`),
   ],
 );
 

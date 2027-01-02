@@ -5,6 +5,7 @@ import * as pg from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { auditFields } from "../_audit";
 import { organizationPolicies } from "../_policies";
+import { CheckConstraint } from "../../constants/constraints";
 
 /**
  * Arbeitszeitmodell (CompanyWorkingTime): the weekly hours of a full-time employment in the
@@ -27,9 +28,12 @@ export const WorkingSchedulesSchema = PayrollSchema.table(
       tableName: "working_schedules",
     }),
     pg.index("working_schedules_organization_idx").on(table.organizationId),
-    pg.check("working_schedules_weekly_hours_positive", sql`${table.weeklyHours} > 0`),
+    pg.check(
+      CheckConstraint.WORKING_SCHEDULES_WEEKLY_HOURS_POSITIVE,
+      sql`${table.weeklyHours} > 0`,
+    ),
     // 168 hours in a week
-    pg.check("working_schedules_weekly_hours_max", sql`${table.weeklyHours} <= 168`),
+    pg.check(CheckConstraint.WORKING_SCHEDULES_WEEKLY_HOURS_MAX, sql`${table.weeklyHours} <= 168`),
   ],
 );
 

@@ -5,6 +5,7 @@ import { auditFields } from "../_audit";
 import * as pg from "drizzle-orm/pg-core";
 import { organizationPolicies } from "../_policies";
 import { billingChecks, billingFields } from "../_billing";
+import { CheckConstraint } from "../../constants/constraints";
 
 export const BillingSettingsSchema = CoreSchema.table(
   "billing_settings",
@@ -19,7 +20,7 @@ export const BillingSettingsSchema = CoreSchema.table(
     pg.uniqueIndex("billing_settings_org_uidx").on(table.organizationId),
     ...billingChecks({
       column: table.paymentTermDays,
-      tableName: "billing_settings",
+      constraint: CheckConstraint.BILLING_SETTINGS_PAYMENT_TERM_DAYS_NON_NEGATIVE,
     }),
     ...organizationPolicies({
       organizationId: table.organizationId,

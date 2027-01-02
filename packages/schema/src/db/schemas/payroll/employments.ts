@@ -9,6 +9,7 @@ import { date } from "../_temporal";
 import { WorkingTime } from "../../constants/employees";
 import { employeeIdCascadeReference } from "./employees";
 import { workingScheduleIdReference } from "./working-schedules";
+import { CheckConstraint } from "../../constants/constraints";
 
 export const workingTime = PayrollSchema.enum("working_time", WorkingTime);
 
@@ -42,7 +43,7 @@ export const EmploymentsSchema = PayrollSchema.table(
       tableName: "employments",
     }),
     pg.index("employments_employee_idx").on(table.employeeId),
-    pg.check("employments_end_after_start", sql`${table.endOn} >= ${table.startOn}`),
+    pg.check(CheckConstraint.EMPLOYMENTS_END_AFTER_START, sql`${table.endOn} >= ${table.startOn}`),
   ],
 );
 
@@ -90,12 +91,12 @@ export const PositionsSchema = PayrollSchema.table(
     }),
     pg.index("positions_employment_idx").on(table.employmentId),
     pg.index("positions_working_schedule_idx").on(table.workingScheduleId),
-    pg.check("positions_end_after_start", sql`${table.endOn} >= ${table.startOn}`),
+    pg.check(CheckConstraint.POSITIONS_END_AFTER_START, sql`${table.endOn} >= ${table.startOn}`),
     pg.check(
-      "positions_activity_rate_if_steady",
+      CheckConstraint.POSITIONS_ACTIVITY_RATE_IF_STEADY,
       sql`(${table.workingTime} = 'steady') = (${table.activityRate} IS NOT NULL)`,
     ),
-    pg.check("positions_activity_rate_positive", sql`${table.activityRate} > 0`),
+    pg.check(CheckConstraint.POSITIONS_ACTIVITY_RATE_POSITIVE, sql`${table.activityRate} > 0`),
   ],
 );
 

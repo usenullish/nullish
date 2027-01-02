@@ -9,6 +9,7 @@ import { addressFields } from "../_address";
 import { contactFields } from "../_communication";
 import { date } from "../_temporal";
 import { CivilStatus, LegalSex, ResidenceCategory } from "../../constants/employees";
+import { CheckConstraint } from "../../constants/constraints";
 
 export const legalSex = PayrollSchema.enum("legal_sex", LegalSex);
 
@@ -61,24 +62,30 @@ export const EmployeesSchema = PayrollSchema.table(
     ),
     pg.check("employees_last_name_not_blank", sql`btrim(${table.lastName}) <> ''`),
     pg.check("employees_first_name_not_blank", sql`btrim(${table.firstName}) <> ''`),
-    pg.check("employees_nationality_format", sql`${table.nationality} ~ '^([A-Z]{2}|11|22)$'`),
+    pg.check(
+      CheckConstraint.EMPLOYEES_NATIONALITY_FORMAT,
+      sql`${table.nationality} ~ '^([A-Z]{2}|11|22)$'`,
+    ),
     pg.check(
       "employees_withholding_tax_code_not_blank",
       sql`btrim(${table.withholdingTaxCode}) <> ''`,
     ),
     pg.check(
-      "employees_residence_category_unless_swiss",
+      CheckConstraint.EMPLOYEES_RESIDENCE_CATEGORY_UNLESS_SWISS,
       sql`(${table.nationality} = 'CH') = (${table.residenceCategory} IS NULL)`,
     ),
     pg.check(
-      "employees_civil_status_on_unless_single_or_unknown",
+      CheckConstraint.EMPLOYEES_CIVIL_STATUS_ON_UNLESS_SINGLE_OR_UNKNOWN,
       sql`(${table.civilStatus} IN ('single', 'unknown')) = (${table.civilStatusOn} IS NULL)`,
     ),
     pg.check(
-      "employees_civil_status_on_after_born_on",
+      CheckConstraint.EMPLOYEES_CIVIL_STATUS_ON_AFTER_BORN_ON,
       sql`${table.civilStatusOn} >= ${table.bornOn}`,
     ),
-    pg.check("employees_language", sql`${table.language} IN ('de', 'fr', 'it', 'en')`),
+    pg.check(
+      CheckConstraint.EMPLOYEES_LANGUAGE,
+      sql`${table.language} IN ('de', 'fr', 'it', 'en')`,
+    ),
   ],
 );
 

@@ -148,6 +148,12 @@ describe("organization contribution rates", () => {
       );
     });
 
+    test("rejects a negative minimum salary", async () => {
+      expect(causeMessage(await errorOf({ annualMinSalary: -1n }))).toContain(
+        "organization_contribution_rates_annual_min_salary_non_negative",
+      );
+    });
+
     test("rejects a maximum salary below the minimum", async () => {
       expect(
         causeMessage(await errorOf({ annualMinSalary: 9900000n, annualMaxSalary: 9000000n })),

@@ -7,6 +7,7 @@ import { auditFields } from "../_audit";
 import { organizationPolicies } from "../_policies";
 import { date } from "../_temporal";
 import { BatchStatus } from "../../constants/batches";
+import { CheckConstraint } from "../../constants/constraints";
 
 export const batchStatus = PayrollSchema.enum("batch_status", BatchStatus);
 
@@ -34,7 +35,7 @@ export const BatchesSchema = PayrollSchema.table(
     }),
     pg.index("batches_organization_idx").on(table.organizationId),
     pg.check(
-      "batches_calendar_month",
+      CheckConstraint.BATCHES_CALENDAR_MONTH,
       sql`${table.startOn} = date_trunc('month', ${table.startOn})::date AND ${table.endOn} = (date_trunc('month', ${table.startOn}) + interval '1 month - 1 day')::date`,
     ),
   ],
