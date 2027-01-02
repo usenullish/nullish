@@ -1,8 +1,14 @@
 import * as z from "zod";
-import { CheckConstraint, CHECK_CONSTRAINT_MESSAGES } from "@usenullish/nullish-schema/db";
+import {
+  CheckConstraint,
+  CHECK_CONSTRAINT_MESSAGES,
+  UniqueConstraint,
+  UNIQUE_CONSTRAINT_MESSAGES,
+} from "@usenullish/nullish-schema/db";
 
 const RULE_VIOLATION = "R0001";
 const CONSTRAINT_VIOLATION = "23514";
+const UNIQUE_VIOLATION = "23505";
 
 const RuleViolationErrorSchema = z
   .object({
@@ -21,9 +27,20 @@ const ConstraintViolationErrorSchema = z
     constraint,
   }));
 
+const UniqueViolationErrorSchema = z
+  .object({
+    errno: z.literal(UNIQUE_VIOLATION),
+    constraint: z.enum(UniqueConstraint),
+  })
+  .transform(({ constraint }) => ({
+    message: UNIQUE_CONSTRAINT_MESSAGES[constraint],
+    constraint,
+  }));
+
 const ErrorSchema = z.discriminatedUnion("errno", [
   RuleViolationErrorSchema,
   ConstraintViolationErrorSchema,
+  UniqueViolationErrorSchema,
 ]);
 
 export const ViolationSchema = z.union([

@@ -7,7 +7,7 @@ import { primaryKey } from "../_common";
 import { organizationPolicies } from "../_policies";
 import { date } from "../_temporal";
 import { PeriodStatus } from "../../constants/periods";
-import { CheckConstraint } from "../../constants/constraints";
+import { CheckConstraint, UniqueConstraint } from "../../constants/constraints";
 
 export const periodStatus = LedgerSchema.enum("period_status", PeriodStatus);
 
@@ -26,7 +26,7 @@ export const PeriodsSchema = LedgerSchema.table(
       organizationId: table.organizationId,
       tableName: "periods",
     }),
-    pg.uniqueIndex("periods_org_start_uq").on(table.organizationId, table.startOn),
+    pg.uniqueIndex(UniqueConstraint.PERIODS_ORG_START_UQ).on(table.organizationId, table.startOn),
     pg.check(CheckConstraint.PERIODS_END_AFTER_START, sql`${table.endOn} >= ${table.startOn}`),
   ],
 );

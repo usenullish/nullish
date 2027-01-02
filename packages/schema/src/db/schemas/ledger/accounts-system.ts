@@ -6,6 +6,7 @@ import { organizationIdReference } from "../core/organizations";
 import { accountIdReference } from "./accounts";
 import { organizationPolicies } from "../_policies";
 import { SystemAccountPurpose } from "../../constants/accounts-system";
+import { UniqueConstraint } from "../../constants/constraints";
 
 export const systemAccountPurpose = LedgerSchema.enum(
   "system_account_purpose_v2",
@@ -22,8 +23,12 @@ export const SystemAccountsSchema = LedgerSchema.table(
     ...auditFields(),
   },
   (table) => [
-    pg.uniqueIndex("system_accounts_org_purpose_uidx").on(table.organizationId, table.purpose),
-    pg.uniqueIndex("system_accounts_org_account_uidx").on(table.organizationId, table.accountId),
+    pg
+      .uniqueIndex(UniqueConstraint.SYSTEM_ACCOUNTS_ORG_PURPOSE_UIDX)
+      .on(table.organizationId, table.purpose),
+    pg
+      .uniqueIndex(UniqueConstraint.SYSTEM_ACCOUNTS_ORG_ACCOUNT_UIDX)
+      .on(table.organizationId, table.accountId),
     ...organizationPolicies({
       organizationId: table.organizationId,
       tableName: "system_accounts",

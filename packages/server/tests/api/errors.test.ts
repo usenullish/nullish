@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { EngineError } from "@usenullish/nullish-engine";
 import { EventsError } from "@usenullish/nullish-events";
 import * as z from "zod";
-import { CheckConstraint } from "@usenullish/nullish-schema/db";
+import { CheckConstraint, UniqueConstraint } from "@usenullish/nullish-schema/db";
 import { ErrorCode } from "@usenullish/nullish-schema/server";
 import { toApiError } from "../../src/api/_errors";
 
@@ -89,6 +89,19 @@ describe("toApiError", () => {
       status: 500,
       code: ErrorCode.UNEXPECTED,
       error: FALLBACK,
+    });
+  });
+
+  test("exposes a unique violation of the database as rejected with its constraint", () => {
+    const err = new Error("Failed query", {
+      cause: { errno: "23505", constraint: UniqueConstraint.ACCOUNTS_ORG_CODE_UIDX },
+    });
+
+    expect(toApiError({ err, fallback: FALLBACK })).toEqual({
+      status: 422,
+      code: ErrorCode.REJECTED,
+      error: "An account with this number already exists",
+      constraint: UniqueConstraint.ACCOUNTS_ORG_CODE_UIDX,
     });
   });
 

@@ -7,6 +7,7 @@ import { currencyFields } from "../_monetary";
 import { organizationPolicies } from "../_policies";
 import * as pg from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
+import { UniqueConstraint } from "../../constants/constraints";
 
 export const BatchExchangeRatesSchema = PayrollSchema.table(
   "batch_exchange_rates",
@@ -18,7 +19,9 @@ export const BatchExchangeRatesSchema = PayrollSchema.table(
     ...auditFields(),
   },
   (table) => [
-    pg.uniqueIndex("batch_exchange_rates_batch_currency_uidx").on(table.batchId, table.currency),
+    pg
+      .uniqueIndex(UniqueConstraint.BATCH_EXCHANGE_RATES_BATCH_CURRENCY_UIDX)
+      .on(table.batchId, table.currency),
     pg.check("batch_exchange_rates_exchange_rate_positive", sql`${table.exchangeRate} > 0`),
     ...organizationPolicies({
       organizationId: table.organizationId,

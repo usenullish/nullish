@@ -7,6 +7,7 @@ import * as pg from "drizzle-orm/pg-core";
 import { auditFields } from "../_audit";
 import { organizationPolicies } from "../_policies";
 import { ibanFormatCheck } from "../_bank";
+import { UniqueConstraint } from "../../constants/constraints";
 
 export const BankRelationsSchema = CoreSchema.table(
   "bank_relations",
@@ -27,10 +28,12 @@ export const BankRelationsSchema = CoreSchema.table(
       organizationId: table.organizationId,
       tableName: "bank_relations",
     }),
-    pg.uniqueIndex("bank_relations_org_iban_uidx").on(table.organizationId, table.iban),
+    pg
+      .uniqueIndex(UniqueConstraint.BANK_RELATIONS_ORG_IBAN_UIDX)
+      .on(table.organizationId, table.iban),
     pg.check("bank_relations_iban_format", ibanFormatCheck(table.iban)),
     pg
-      .uniqueIndex("bank_relations_org_invoice_iban_uidx")
+      .uniqueIndex(UniqueConstraint.BANK_RELATIONS_ORG_INVOICE_IBAN_UIDX)
       .on(table.organizationId, table.invoiceIban),
     pg.check("bank_relations_invoice_iban_format", ibanFormatCheck(table.invoiceIban)),
   ],

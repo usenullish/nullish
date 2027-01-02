@@ -93,3 +93,65 @@ export const CHECK_CONSTRAINT_MESSAGES: Record<CheckConstraint, string> = {
   [CheckConstraint.STATUTORY_ADMIN_COST_RATES_RATE_NON_NEGATIVE]:
     "The administration cost rate cannot be negative",
 };
+
+export enum UniqueConstraint {
+  ACCOUNTS_ORG_CODE_UIDX = "accounts_org_code_uidx",
+  SYSTEM_ACCOUNTS_ORG_PURPOSE_UIDX = "system_accounts_org_purpose_uidx",
+  SYSTEM_ACCOUNTS_ORG_ACCOUNT_UIDX = "system_accounts_org_account_uidx",
+  PERIODS_ORG_START_UQ = "periods_org_start_uq",
+  VAT_PERIODS_ORG_START_UIDX = "vat_periods_org_start_uidx",
+  VAT_SETTINGS_ORG_UIDX = "vat_settings_org_uidx",
+  VAT_METHODS_PERIOD_UIDX = "vat_methods_period_uidx",
+  BILLING_SETTINGS_ORG_UIDX = "billing_settings_org_uidx",
+  ACCOUNTING_SETTINGS_ORG_UIDX = "accounting_settings_org_uidx",
+  CLIENT_BILLING_SETTINGS_CLIENT_UIDX = "client_billing_settings_client_uidx",
+  BANK_RELATIONS_ORG_IBAN_UIDX = "bank_relations_org_iban_uidx",
+  BANK_RELATIONS_ORG_INVOICE_IBAN_UIDX = "bank_relations_org_invoice_iban_uidx",
+  STATEMENTS_BANK_RELATION_BANK_STATEMENT_UIDX = "statements_bank_relation_bank_statement_uidx",
+  DOCUMENT_TEMPLATES_ORG_TYPE_NAME_UQ = "document_templates_org_type_name_uq",
+  TEMPLATE_CONTENTS_TEMPLATE_LANGUAGE_UQ = "template_contents_template_language_uq",
+  INVITATIONS_ORG_EMAIL_UIDX = "invitations_org_email_uidx",
+  EMPLOYEES_ORGANIZATION_SOCIAL_INSURANCE_NUMBER_UIDX = "employees_organization_social_insurance_number_uidx",
+  BANK_RELATIONS_EMPLOYEE_ACTIVE_UIDX = "bank_relations_employee_active_uidx",
+  WAGE_TYPES_ORGANIZATION_CODE_UIDX = "wage_types_organization_code_uidx",
+  SYSTEM_WAGE_TYPES_ORG_PURPOSE_UIDX = "system_wage_types_org_purpose_uidx",
+  SYSTEM_WAGE_TYPES_ORG_WAGE_TYPE_UIDX = "system_wage_types_org_wage_type_uidx",
+  EMPLOYMENT_CONTRIBUTIONS_UNIQUE = "employment_contributions_unique",
+  BATCH_EXCHANGE_RATES_BATCH_CURRENCY_UIDX = "batch_exchange_rates_batch_currency_uidx",
+}
+
+export const UNIQUE_CONSTRAINT_MESSAGES: Record<UniqueConstraint, string> = {
+  [UniqueConstraint.ACCOUNTS_ORG_CODE_UIDX]: "An account with this number already exists",
+  [UniqueConstraint.SYSTEM_ACCOUNTS_ORG_PURPOSE_UIDX]: "This purpose already has an account",
+  [UniqueConstraint.SYSTEM_ACCOUNTS_ORG_ACCOUNT_UIDX]: "This account already has a purpose",
+  [UniqueConstraint.PERIODS_ORG_START_UQ]: "A period already starts on this date",
+  [UniqueConstraint.VAT_PERIODS_ORG_START_UIDX]: "A VAT period already starts on this date",
+  [UniqueConstraint.VAT_SETTINGS_ORG_UIDX]: "The organization already has VAT settings",
+  [UniqueConstraint.VAT_METHODS_PERIOD_UIDX]: "The period already has VAT methods",
+  [UniqueConstraint.BILLING_SETTINGS_ORG_UIDX]: "The organization already has billing settings",
+  [UniqueConstraint.ACCOUNTING_SETTINGS_ORG_UIDX]:
+    "The organization already has accounting settings",
+  [UniqueConstraint.CLIENT_BILLING_SETTINGS_CLIENT_UIDX]: "The client already has billing settings",
+  [UniqueConstraint.BANK_RELATIONS_ORG_IBAN_UIDX]: "A bank account with this IBAN already exists",
+  [UniqueConstraint.BANK_RELATIONS_ORG_INVOICE_IBAN_UIDX]:
+    "Another bank account already uses this IBAN for invoices",
+  [UniqueConstraint.STATEMENTS_BANK_RELATION_BANK_STATEMENT_UIDX]:
+    "This bank statement is already imported",
+  [UniqueConstraint.DOCUMENT_TEMPLATES_ORG_TYPE_NAME_UQ]:
+    "A template with this name already exists",
+  [UniqueConstraint.TEMPLATE_CONTENTS_TEMPLATE_LANGUAGE_UQ]:
+    "The template already has a content in this language",
+  [UniqueConstraint.INVITATIONS_ORG_EMAIL_UIDX]: "This email is already invited",
+  [UniqueConstraint.EMPLOYEES_ORGANIZATION_SOCIAL_INSURANCE_NUMBER_UIDX]:
+    "An employee with this social insurance number already exists",
+  [UniqueConstraint.BANK_RELATIONS_EMPLOYEE_ACTIVE_UIDX]:
+    "The employee already has an active bank account",
+  [UniqueConstraint.WAGE_TYPES_ORGANIZATION_CODE_UIDX]:
+    "A wage type with this number already exists",
+  [UniqueConstraint.SYSTEM_WAGE_TYPES_ORG_PURPOSE_UIDX]: "This purpose already has a wage type",
+  [UniqueConstraint.SYSTEM_WAGE_TYPES_ORG_WAGE_TYPE_UIDX]: "This wage type already has a purpose",
+  [UniqueConstraint.EMPLOYMENT_CONTRIBUTIONS_UNIQUE]:
+    "The employment already has this contribution",
+  [UniqueConstraint.BATCH_EXCHANGE_RATES_BATCH_CURRENCY_UIDX]:
+    "The payslips already have an exchange rate for this currency",
+};

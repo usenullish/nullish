@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { assertNonNullish } from "@usenullish/nullish-common";
-import { ApiSchema } from "@usenullish/nullish-schema/server";
-import { DbSchema } from "@usenullish/nullish-schema/db";
+import { ApiSchema, CommonSchema } from "@usenullish/nullish-schema/server";
+import { DbSchema, UniqueConstraint } from "@usenullish/nullish-schema/db";
 import { VatSettingsHandlers } from "../../../src/api/resources/_organizations+vat+settings";
 import { ResourceTest, testCreate, testGet, testList, testUpdate } from "./_test-utils";
 
@@ -58,7 +58,11 @@ describe("organization VAT settings", () => {
       body: { vatNumber: "CHE-123.456.789 MWST" },
     });
 
-    expect(response.status).toBe(500);
+    expect(response.status).toBe(422);
+
+    const { constraint } = CommonSchema.Error.ErrorSchema.parse(await response.json());
+
+    expect(constraint).toBe(UniqueConstraint.VAT_SETTINGS_ORG_UIDX);
     expect(context.consoleError).toHaveBeenCalled();
   });
 });

@@ -5,6 +5,7 @@ import { currencyCodeReference } from "./currencies";
 import { auditFields } from "../_audit";
 import * as pg from "drizzle-orm/pg-core";
 import { organizationPolicies } from "../_policies";
+import { UniqueConstraint } from "../../constants/constraints";
 
 export const AccountingSettingsSchema = CoreSchema.table(
   "accounting_settings",
@@ -15,7 +16,7 @@ export const AccountingSettingsSchema = CoreSchema.table(
     ...auditFields(),
   },
   (table) => [
-    pg.uniqueIndex("accounting_settings_org_uidx").on(table.organizationId),
+    pg.uniqueIndex(UniqueConstraint.ACCOUNTING_SETTINGS_ORG_UIDX).on(table.organizationId),
     ...organizationPolicies({
       organizationId: table.organizationId,
       tableName: "accounting_settings",

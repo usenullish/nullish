@@ -6,6 +6,7 @@ import { LedgerSchema } from "./_schema";
 import { primaryKey } from "../_common";
 import { organizationPolicies } from "../_policies";
 import { AccountType } from "../../constants/accounts";
+import { UniqueConstraint } from "../../constants/constraints";
 
 export const accountType = LedgerSchema.enum("account_type", AccountType);
 
@@ -25,7 +26,7 @@ export const AccountsSchema = LedgerSchema.table(
     ...auditFields(),
   },
   (table) => [
-    pg.uniqueIndex("accounts_org_code_uidx").on(table.organizationId, table.code),
+    pg.uniqueIndex(UniqueConstraint.ACCOUNTS_ORG_CODE_UIDX).on(table.organizationId, table.code),
     ...organizationPolicies({
       organizationId: table.organizationId,
       tableName: "accounts",

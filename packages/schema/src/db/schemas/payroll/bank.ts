@@ -8,6 +8,7 @@ import { sql } from "drizzle-orm";
 import { auditFields } from "../_audit";
 import { organizationPolicies } from "../_policies";
 import { timestamp } from "../_temporal";
+import { UniqueConstraint } from "../../constants/constraints";
 
 export const EmployeeBankRelationsSchema = PayrollSchema.table(
   "bank_relations",
@@ -31,7 +32,7 @@ export const EmployeeBankRelationsSchema = PayrollSchema.table(
     }),
     pg.index("bank_relations_employee_idx").on(table.employeeId),
     pg
-      .uniqueIndex("bank_relations_employee_active_uidx")
+      .uniqueIndex(UniqueConstraint.BANK_RELATIONS_EMPLOYEE_ACTIVE_UIDX)
       .on(table.employeeId)
       .where(sql`${table.disabledAt} IS NULL`),
     pg.check("bank_relations_iban_format", ibanFormatCheck(table.iban)),

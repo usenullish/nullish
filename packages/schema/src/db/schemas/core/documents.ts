@@ -7,7 +7,7 @@ import { auditFields } from "../_audit";
 import { sql } from "drizzle-orm";
 import { organizationPolicies } from "../_policies";
 import { languageCode } from "../_language";
-import { CheckConstraint } from "../../constants/constraints";
+import { CheckConstraint, UniqueConstraint } from "../../constants/constraints";
 
 export const documentType = CoreSchema.enum("document_type_v2", DocumentType);
 
@@ -26,7 +26,7 @@ export const DocumentTemplatesSchema = CoreSchema.table(
       tableName: "document_templates",
     }),
     pg
-      .uniqueIndex("document_templates_org_type_name_uq")
+      .uniqueIndex(UniqueConstraint.DOCUMENT_TEMPLATES_ORG_TYPE_NAME_UQ)
       .on(table.organizationId, table.type, table.name),
   ],
 );
@@ -52,7 +52,9 @@ export const TemplateContentsSchema = CoreSchema.table(
       organizationId: table.organizationId,
       tableName: "template_contents",
     }),
-    pg.uniqueIndex("template_contents_template_language_uq").on(table.templateId, table.language),
+    pg
+      .uniqueIndex(UniqueConstraint.TEMPLATE_CONTENTS_TEMPLATE_LANGUAGE_UQ)
+      .on(table.templateId, table.language),
     // Enforces max 256 KB (256 * 1024 = 262,144 characters in UTF-8)
     pg.check(
       CheckConstraint.TEMPLATE_CONTENTS_HTML_MAX_LENGTH,
