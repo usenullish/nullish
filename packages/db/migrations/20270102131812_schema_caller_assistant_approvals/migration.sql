@@ -1,4 +1,4 @@
-CREATE TYPE "chat"."approval_status" AS ENUM('pending', 'granted', 'denied');
+CREATE TYPE "chat"."approval_status" AS ENUM('pending', 'granted', 'denied', 'skipped');
 
 --> statement-breakpoint
 CREATE TABLE "chat"."approvals" (
