@@ -93,7 +93,7 @@ export class McpToolsJournal extends McpTools {
       title: "create_journal_entry",
       annotations: WRITE_TOOL,
       description:
-        "Creates a journal entry with its postings for an organization. Amounts are expressed in the smallest currency unit and the postings must balance (total debit equals total credit). The entry needs a reference or at least one posting with a description.",
+        "Creates a journal entry with its postings for an organization. Amounts are expressed in the smallest currency unit and the postings must balance (total debit equals total credit). Each posting needs either a debit or a credit above 0, not both: leave out an account without an amount. The entry needs a reference or at least one posting with a description.",
       inputSchema: z.strictObject({
         organizationId: ApiSchema.Organizations.OrganizationSchema.shape.id,
         values: ApiSchema.Journal.CreateJournalEntryRequestSchema,
@@ -117,7 +117,7 @@ export class McpToolsJournal extends McpTools {
       title: "update_journal_entry",
       annotations: UPDATE_TOOL,
       description:
-        "Updates a journal entry and its postings: a posting with an ID is updated, one without is added and the postings left out are removed. The current versions of the entry and of the updated postings must be provided for optimistic locking. The entry needs a reference or at least one posting with a description.",
+        "Updates a journal entry and its postings: a posting with an ID is updated, one without is added and the postings left out are removed. The current versions of the entry and of the updated postings must be provided for optimistic locking. Each posting needs either a debit or a credit above 0, not both: leave out an account without an amount. The entry needs a reference or at least one posting with a description.",
       inputSchema: z.strictObject({
         id: ApiSchema.Journal.GetJournalEntriesRequestSchema.shape.entry.shape.id,
         values: ApiSchema.Journal.UpdateJournalEntryRequestSchema,
