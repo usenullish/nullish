@@ -2,7 +2,7 @@ import { Queue, Worker, type Job as BullJob, type PostgresPoolConfig } from "bul
 import { assertNonNullish, type Result, tryCatch } from "@usenullish/nullish-common";
 import { JOB_QUEUES_SCHEMA, ScheduledJobKey } from "../constants";
 import type { JobArgs } from "../_types";
-import { RuleViolationSchema } from "@usenullish/nullish-db";
+import { ViolationSchema } from "@usenullish/nullish-db";
 import * as z from "zod";
 import { createScheduledJobStateSchema, TriggeredJobKey } from "@usenullish/nullish-schema/jobs";
 
@@ -76,7 +76,7 @@ export abstract class Job<
         const result = await tryCatch(async () => await this.worker({ payload: job.data }));
 
         if (result.status === "error") {
-          const ruleViolation = RuleViolationSchema.safeParse(result.err);
+          const ruleViolation = ViolationSchema.safeParse(result.err);
           throw ruleViolation.success
             ? new Error(ruleViolation.data.message, { cause: result.err })
             : result.err;

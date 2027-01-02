@@ -9,6 +9,7 @@ import { organizationPolicies } from "../_policies";
 import { currencyValue } from "../_currency";
 import { monetaryFields } from "../_monetary";
 import { date } from "../_temporal";
+import { CheckConstraint } from "../../constants/constraints";
 
 export const JournalEntriesSchema = LedgerSchema.table(
   "journal_entries",
@@ -57,8 +58,14 @@ export const PostingsSchema = LedgerSchema.table(
     ...auditFields(),
   },
   (table) => [
-    pg.check("debit_or_credit_not_both", sql`NOT (${table.debit} > 0 AND ${table.credit} > 0)`),
-    pg.check("debit_or_credit_one_positive", sql`(${table.debit} > 0) OR (${table.credit} > 0)`),
+    pg.check(
+      CheckConstraint.DEBIT_OR_CREDIT_NOT_BOTH,
+      sql`NOT (${table.debit} > 0 AND ${table.credit} > 0)`,
+    ),
+    pg.check(
+      CheckConstraint.DEBIT_OR_CREDIT_ONE_POSITIVE,
+      sql`(${table.debit} > 0) OR (${table.credit} > 0)`,
+    ),
     ...organizationPolicies({
       organizationId: table.organizationId,
       tableName: "postings",

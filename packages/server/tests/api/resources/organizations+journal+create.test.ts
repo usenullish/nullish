@@ -10,6 +10,7 @@ import {
   STREAM_ID_HEADER,
 } from "@usenullish/nullish-schema/server";
 import {
+  CheckConstraint,
   DbSchema,
   type PostgresDbInstance,
   SystemAccountPurpose,
@@ -294,6 +295,50 @@ describe("journal create", () => {
       consoleError.mockRestore();
     }
   });
+
+  test.each([
+    ["no amount", { debit: 0n, credit: 0n }, CheckConstraint.DEBIT_OR_CREDIT_ONE_POSITIVE],
+    [
+      "a debit and a credit",
+      { debit: 100n, credit: 100n },
+      CheckConstraint.DEBIT_OR_CREDIT_NOT_BOTH,
+    ],
+  ])(
+    "answers 422 with the constraint for a posting with %s",
+    async (_, { debit, credit }, constraint) => {
+      const consoleError = spyOn(console, "error").mockImplementation(() => {});
+
+      try {
+        const body = purchase();
+
+        const response = await request({
+          path: `/organizations/${organizationId}/accounting/journal`,
+          body: {
+            ...body,
+            postings: [
+              ...body.postings.map(({ vatRateId: _, ...posting }) => posting),
+              {
+                accountId: bankId,
+                description: "Invalid",
+                currency: "CHF",
+                debit: { __bigint__: `${debit}` },
+                credit: { __bigint__: `${credit}` },
+              },
+            ],
+          },
+          cookie,
+        });
+
+        expect(response.status).toBe(422);
+        const error = CommonSchema.Error.ErrorSchema.parse(await response.json());
+        expect(error.code).toBe(ErrorCode.REJECTED);
+        expect(error.constraint).toBe(constraint);
+        expect(consoleError).toHaveBeenCalled();
+      } finally {
+        consoleError.mockRestore();
+      }
+    },
+  );
 
   testStreamId({
     name: "creating a journal entry",

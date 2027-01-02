@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { EngineError } from "@usenullish/nullish-engine";
 import { EventsError } from "@usenullish/nullish-events";
 import * as z from "zod";
+import { CheckConstraint } from "@usenullish/nullish-schema/db";
 import { ErrorCode } from "@usenullish/nullish-schema/server";
 import { toApiError } from "../../src/api/_errors";
 
@@ -63,6 +64,31 @@ describe("toApiError", () => {
       status: 422,
       code: ErrorCode.REJECTED,
       error: "The journal entry does not balance",
+    });
+  });
+
+  test("exposes a failed check of the database as rejected with its constraint", () => {
+    const err = new Error("Failed query", {
+      cause: { errno: "23514", constraint: CheckConstraint.DEBIT_OR_CREDIT_ONE_POSITIVE },
+    });
+
+    expect(toApiError({ err, fallback: FALLBACK })).toEqual({
+      status: 422,
+      code: ErrorCode.REJECTED,
+      error: "Each posting needs a debit or a credit above 0",
+      constraint: CheckConstraint.DEBIT_OR_CREDIT_ONE_POSITIVE,
+    });
+  });
+
+  test("hides a failed check which is not listed behind the fallback", () => {
+    const err = new Error("Failed query", {
+      cause: { errno: "23514", constraint: "unknown_check" },
+    });
+
+    expect(toApiError({ err, fallback: FALLBACK })).toEqual({
+      status: 500,
+      code: ErrorCode.UNEXPECTED,
+      error: FALLBACK,
     });
   });
 
