@@ -11,6 +11,7 @@ import * as z from "zod";
 import { toJsonSchema } from "../types/json-response";
 import {
   DELETE_TOOL,
+  DESTRUCTIVE_TOOL,
   READ_ONLY_TOOL,
   UPDATE_TOOL,
   WRITE_TOOL,
@@ -143,7 +144,7 @@ export class McpToolsIndividualContributionAmounts extends McpTools {
   #registerChangeIndividualContributionAmount() {
     this.registerTool({
       title: "change_individual_contribution_amount",
-      annotations: WRITE_TOOL,
+      annotations: DESTRUCTIVE_TOOL,
       description:
         "Changes an individual contribution amount of an employment from a date, e.g. the new BVG contribution sent by the pension fund: ends the amount the day before and adds a new amount of the same contribution, code and payer from that date, without an end. The date must be after the start of the amount. Refused while a draft payslip covers the change.",
       inputSchema: z.strictObject({

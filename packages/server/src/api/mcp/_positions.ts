@@ -11,6 +11,7 @@ import * as z from "zod";
 import { toJsonSchema } from "../types/json-response";
 import {
   DELETE_TOOL,
+  DESTRUCTIVE_TOOL,
   READ_ONLY_TOOL,
   UPDATE_TOOL,
   WRITE_TOOL,
@@ -131,7 +132,7 @@ export class McpToolsPositions extends McpTools {
   #registerChangePosition() {
     this.registerTool({
       title: "change_position",
-      annotations: WRITE_TOOL,
+      annotations: DESTRUCTIVE_TOOL,
       description:
         "Changes the working time of an employment from a date, e.g. when the employee becomes Kader or reduces their activity rate: ends the position the day before and adds a new position from that date, without an end. The date must be after the start of the position. With a steady working time, the activity rate (in %) is required; with an unsteady one, it must be empty.",
       inputSchema: z.strictObject({
