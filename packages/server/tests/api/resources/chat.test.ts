@@ -17,7 +17,7 @@ import type { StreamOrganizationEvents } from "@usenullish/nullish-schema/events
 import type { TriggerJobs } from "@usenullish/nullish-schema/jobs";
 import type { Storage } from "@usenullish/nullish-storage";
 import type { ApiEnv } from "../../../src/api/types/api";
-import { nonNullish } from "@usenullish/nullish-common";
+import { assertNonNullish, nonNullish } from "@usenullish/nullish-common";
 import { ChatHandlers } from "../../../src/api/resources/_chat";
 import {
   createClient,
@@ -37,12 +37,14 @@ import {
 import { type Api, ChatMode } from "@usenullish/nullish-schema/server";
 import type { Records } from "@usenullish/nullish-schema/records";
 import {
+  ApprovalStatus,
+  ClientType,
   DbSchema,
   MembershipRole,
   MessageRole,
   type PostgresDbInstance,
 } from "@usenullish/nullish-schema/db";
-import { DbCollectionMessages } from "@usenullish/nullish-engine/chat";
+import { DbCollectionMessages, MessageService } from "@usenullish/nullish-engine/chat";
 import { DbLlmUsages } from "@usenullish/nullish-engine/metering";
 import { LlmMeter } from "@usenullish/nullish-metering";
 import { eq } from "drizzle-orm";
@@ -50,6 +52,9 @@ import { eq } from "drizzle-orm";
 type ChatEvent = Api["Chat"]["Client"]["ChatEvent"];
 
 const llmReservations = DbSchema.Metering.LlmReservations.LlmReservationsSchema;
+const messages = DbSchema.Chat.Messages.MessagesSchema;
+const approvals = DbSchema.Chat.Approvals.ApprovalsSchema;
+const clients = DbSchema.Billing.Clients.ClientsSchema;
 
 const LIST_QUERY = { limit: 100, offset: 0, sort: "createdAt", direction: "asc" };
 
@@ -463,6 +468,90 @@ describe("chat", () => {
 
       expect(names).toContain("list_clients");
       expect(names.every((name) => name.startsWith("list_") || name.startsWith("get_"))).toBeTrue();
+    });
+  });
+
+  describe("approval", () => {
+    const requestChange = async (): Promise<ChatEvent[]> => {
+      fetchSpy = mockLlm([
+        toolCallAnswer({
+          id: "call_1",
+          name: "create_client",
+          args: JSON.stringify({ values: { type: ClientType.COMPANY, name: "Approval AG" } }),
+        }),
+      ]);
+
+      return await readEvents(
+        await request({
+          body: JSON.stringify({
+            domain: {
+              type: "organization",
+              organizationId: orgId,
+              mode: ChatMode.READ_WRITE,
+            },
+            message: "Create the client Approval AG",
+          }),
+        }),
+      );
+    };
+
+    const messagesOf = async (events: ChatEvent[]) => {
+      const conversationId = events.flatMap((event) =>
+        event.type === "conversation" ? [event.conversationId] : [],
+      )[0];
+      assertNonNullish(conversationId);
+
+      return await db
+        .select({ role: messages.role, toolCalls: messages.toolCalls, status: approvals.status })
+        .from(messages)
+        .leftJoin(approvals, eq(approvals.messageId, messages.id))
+        .where(eq(messages.conversationId, conversationId))
+        .orderBy(messages.position);
+    };
+
+    const findCreatedClients = () =>
+      db.select().from(clients).where(eq(clients.name, "Approval AG"));
+
+    test("saves the requested change with a pending approval, without running it", async () => {
+      const events = await requestChange();
+
+      expect(events).toEqual([
+        { type: "conversation", conversationId: expect.any(String) },
+        { type: "done" },
+      ]);
+
+      expect(await messagesOf(events)).toEqual([
+        { role: MessageRole.USER, toolCalls: null, status: null },
+        {
+          role: MessageRole.ASSISTANT,
+          toolCalls: [expect.objectContaining({ id: "call_1" })],
+          status: ApprovalStatus.PENDING,
+        },
+      ]);
+
+      expect(await findCreatedClients()).toHaveLength(0);
+    });
+
+    test("ends with an error when the approval cannot be saved", async () => {
+      const consoleErrorSpy = spyOn(console, "error").mockImplementation(() => {});
+      const recordSpy = spyOn(MessageService.prototype, "recordWithApproval").mockResolvedValue({
+        status: "error",
+        err: new Error("rejected"),
+      });
+
+      try {
+        expect(await requestChange()).toEqual([
+          { type: "conversation", conversationId: expect.any(String) },
+          {
+            type: "error",
+            message: "The change could not be submitted for your approval. Please try again.",
+          },
+        ]);
+        expect(consoleErrorSpy).toHaveBeenCalled();
+      } finally {
+        recordSpy.mockRestore();
+        consoleErrorSpy.mockRestore();
+      }
     });
   });
 

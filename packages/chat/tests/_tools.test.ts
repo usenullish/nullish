@@ -71,11 +71,26 @@ describe("tools", () => {
     test("leaves the annotations empty when the tool has none", async () => {
       const result = await listTools({ mcp });
 
-      const fail =
-        result.status === "success" ? result.result.find(({ name }) => name === "fail") : undefined;
+      const multi =
+        result.status === "success"
+          ? result.result.find(({ name }) => name === "multi")
+          : undefined;
 
-      expect(fail).toBeDefined();
-      expect(fail?.annotations).toBeUndefined();
+      expect(multi).toBeDefined();
+      expect(multi?.annotations).toBeUndefined();
+    });
+
+    test.each([
+      ["echo", "only reads", false],
+      ["create_organization", "changes data", true],
+      ["multi", "has no annotations", true],
+    ])("tells whether %s needs an approval, as it %s", async (tool, _, needsApproval) => {
+      const result = await listTools({ mcp });
+
+      const found =
+        result.status === "success" ? result.result.find(({ name }) => name === tool) : undefined;
+
+      expect(found?.needsApproval).toBe(needsApproval);
     });
 
     test("does not send the annotations to the model", async () => {

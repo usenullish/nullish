@@ -1,4 +1,4 @@
-import { encodeWithCodecs, isNullish } from "@usenullish/nullish-common";
+import { encodeWithCodecs, isNullish, type Result } from "@usenullish/nullish-common";
 import { getBunServer } from "hono/bun";
 import { streamSSE } from "hono/streaming";
 import { Chat, type ChatStreamEvent, MAX_CHAT_DURATION_SECONDS } from "@usenullish/nullish-chat";
@@ -167,6 +167,19 @@ export class ChatHandlers extends Resource {
       }
     };
 
+    const recordApproval = async (
+      values: Records["Chat"]["Messages"]["Insert"],
+    ): Promise<Result<void>> => {
+      const result = await messageService.recordWithApproval({ message: values });
+
+      if (result.status === "error") {
+        console.error(result.err);
+        return result;
+      }
+
+      return { status: "success", result: undefined };
+    };
+
     // Bun serve has a default of 10s timeout, that's why we are defining a longer timeout for this request.
     // https://bun.com/guides/http/sse
     // The chat itself gap the number of rounds. We set 5min - and not zero - as worst case scenario.
@@ -204,11 +217,15 @@ export class ChatHandlers extends Resource {
 
         await streamConversationId();
 
-        // Send the events to the client and records message or usage into the DB
-        const streamMessages = async ($event: ChatStreamEvent) => {
+        // Send the events to the client and records message, approval or usage into the DB
+        const streamMessages = async ($event: ChatStreamEvent): Promise<Result<void>> => {
           if ($event.type === "message") {
             await recordMessage($event.message);
-            return;
+            return { status: "success", result: undefined };
+          }
+
+          if ($event.type === "approval_request") {
+            return await recordApproval($event.message);
           }
 
           if ($event.type === "usage") {
@@ -220,7 +237,7 @@ export class ChatHandlers extends Resource {
           }
 
           if (controller.signal.aborted) {
-            return;
+            return { status: "success", result: undefined };
           }
 
           await stream.writeSSE({
@@ -229,6 +246,8 @@ export class ChatHandlers extends Resource {
               encodeWithCodecs({ schema: ApiSchema.Chat.ChatEventSchema, value: $event }),
             ),
           });
+
+          return { status: "success", result: undefined };
         };
 
         for await (const $event of Chat.create({ mcp: client }).stream({
@@ -240,7 +259,15 @@ export class ChatHandlers extends Resource {
           message,
           signal: controller.signal,
         })) {
-          await streamMessages($event);
+          const result = await streamMessages($event);
+
+          if (result.status === "error") {
+            await streamMessages({
+              type: "error",
+              message: "The change could not be submitted for your approval. Please try again.",
+            });
+            break;
+          }
         }
       } finally {
         clearInterval(heartbeat);

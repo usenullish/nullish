@@ -9,6 +9,7 @@ import {
   textAnswer,
   textAnswerWithUsage,
   toolCallAnswer,
+  toolCallsAnswer,
   toolCallWithoutNameAnswer,
 } from "./_test-utils";
 import { MAX_OUTPUT_TOKENS } from "../src/_constants";
@@ -45,7 +46,9 @@ describe("chat", () => {
   const stream = async (
     args: Partial<Pick<Parameters<Chat["stream"]>[0], "domain" | "history">> = {},
   ): Promise<ChatEvent[]> =>
-    (await streamAll(args)).flatMap((event) => (event.type === "message" ? [] : [event]));
+    (await streamAll(args)).flatMap((event) =>
+      event.type === "message" || event.type === "approval_request" ? [] : [event],
+    );
 
   const storedMessages = (events: ChatStreamEvent[]) =>
     events.flatMap((event) => (event.type === "message" ? [event.message] : []));
@@ -412,32 +415,33 @@ describe("chat", () => {
       expect(messages.at(-1)?.content).toBe(`invoices of ${ORGANIZATION_ID}`);
     });
 
-    describe.each(["get_organization", "update_organization"])("%s", (name) => {
-      test("hides the id from the model in the organization domain", async () => {
+    test.each(["get_organization", "update_organization"])(
+      "hides the id of %s from the model in the organization domain",
+      async (name) => {
         fetchSpy = mockLlm([textAnswer("Hello.")]);
 
         await stream();
 
         expect(toolParameters({ call: 0, name })).toMatchObject({ properties: {}, required: [] });
         expect(toolParameters({ call: 0, name })).not.toHaveProperty("properties.id");
-      });
+      },
+    );
 
-      test("ignores the id passed by the model in the organization domain", async () => {
-        fetchSpy = mockLlm([
-          toolCallAnswer({
-            id: "call_1",
-            name,
-            args: JSON.stringify({ id: "22222222-2222-4222-8222-222222222222" }),
-          }),
-          textAnswer("Done."),
-        ]);
+    test("ignores the id of get_organization passed by the model in the organization domain", async () => {
+      fetchSpy = mockLlm([
+        toolCallAnswer({
+          id: "call_1",
+          name: "get_organization",
+          args: JSON.stringify({ id: "22222222-2222-4222-8222-222222222222" }),
+        }),
+        textAnswer("Done."),
+      ]);
 
-        await stream();
+      await stream();
 
-        const { messages } = requestBody(1);
+      const { messages } = requestBody(1);
 
-        expect(messages.at(-1)?.content).toBe(`${name} ${ORGANIZATION_ID}`);
-      });
+      expect(messages.at(-1)?.content).toBe(`get_organization ${ORGANIZATION_ID}`);
     });
 
     test("keeps the id of the other tools in the organization domain", async () => {
@@ -683,6 +687,69 @@ describe("chat", () => {
         type: "error",
         message: "The assistant did not answer within the allowed steps.",
       });
+    });
+  });
+
+  describe("approval", () => {
+    const update = { id: "call_1", name: "update_organization", args: "{}" };
+    const echo = { id: "call_2", name: "echo", args: JSON.stringify({ text: "hello" }) };
+
+    const toolCallOf = ({ id, name, args }: typeof update) => ({
+      id,
+      type: "function" as const,
+      function: { name, arguments: args },
+    });
+
+    test.each([
+      ["a tool that changes data", [update]],
+      ["a tool without annotations", [{ id: "call_1", name: "multi", args: "{}" }]],
+      ["a change requested before a read", [update, echo]],
+      ["a change requested after a read", [echo, update]],
+    ])("stops without running any tool for %s", async (_, calls) => {
+      fetchSpy = mockLlm([toolCallsAnswer(calls)]);
+      const callToolSpy = spyOn(mcp, "callTool");
+
+      const events = await streamAll();
+
+      expect(events).toEqual([
+        {
+          type: "approval_request",
+          message: {
+            role: MessageRole.ASSISTANT,
+            content: null,
+            toolCalls: calls.map(toolCallOf),
+          },
+        },
+        { type: "done" },
+      ]);
+      expect(callToolSpy).not.toHaveBeenCalled();
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+    });
+
+    test("runs the reads of the previous rounds before stopping", async () => {
+      fetchSpy = mockLlm([toolCallsAnswer([echo]), toolCallsAnswer([update])]);
+
+      const events = await streamAll();
+
+      expect(events.map(({ type }) => type)).toEqual([
+        "message",
+        "tool_call",
+        "tool_result",
+        "message",
+        "approval_request",
+        "done",
+      ]);
+    });
+
+    test("does not ask for a tool that is not available", async () => {
+      fetchSpy = mockLlm([
+        toolCallsAnswer([{ id: "call_1", name: "create_organization", args: "{}" }]),
+        textAnswer("Sorry."),
+      ]);
+
+      const events = await streamAll();
+
+      expect(events.map(({ type }) => type)).not.toContain("approval_request");
     });
   });
 

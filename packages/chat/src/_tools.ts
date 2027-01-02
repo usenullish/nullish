@@ -59,6 +59,10 @@ export class ChatTool {
     return this.#annotations;
   }
 
+  get needsApproval(): boolean {
+    return this.#annotations?.readOnlyHint !== true;
+  }
+
   get parameters(): Option<z.infer<typeof FunctionParametersSchema>> {
     const { data } = FunctionParametersSchema.safeParse(this.#definition.function.parameters);
 
