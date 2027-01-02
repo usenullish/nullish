@@ -1,0 +1,53 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
+import { SQL as BunSQL } from "bun";
+import { eq } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/bun-sql";
+import { ApprovalStatus } from "@usenullish/nullish-schema/db";
+import { envDbUrl } from "@usenullish/nullish-env";
+import { approvals, causeMessage, createApproval, resetDb, seedUsers } from "../_test-utils";
+
+const client = new BunSQL(envDbUrl());
+const db = drizzle({ client });
+
+const setStatus = (approvalId: string, status: ApprovalStatus) =>
+  db.update(approvals).set({ status }).where(eq(approvals.id, approvalId)).returning();
+
+describe("check_approval_status_transition", () => {
+  let approvalId: string;
+
+  beforeAll(async () => {
+    await resetDb(db);
+    await seedUsers(db);
+  });
+
+  afterAll(async () => {
+    await resetDb(db);
+    await client.close();
+  });
+
+  beforeEach(async () => {
+    approvalId = await createApproval(db);
+  });
+
+  test.each([[ApprovalStatus.GRANTED], [ApprovalStatus.DENIED]])(
+    "allows pending -> %s",
+    async (status) => {
+      const [row] = await setStatus(approvalId, status);
+
+      expect(row?.status).toBe(status);
+    },
+  );
+
+  test.each([
+    [ApprovalStatus.GRANTED, ApprovalStatus.PENDING],
+    [ApprovalStatus.GRANTED, ApprovalStatus.DENIED],
+    [ApprovalStatus.DENIED, ApprovalStatus.PENDING],
+    [ApprovalStatus.DENIED, ApprovalStatus.GRANTED],
+  ])("rejects %s -> %s", async (from, to) => {
+    await setStatus(approvalId, from);
+
+    const error = await setStatus(approvalId, to).catch((e: unknown) => e);
+
+    expect(causeMessage(error)).toContain("Invalid approval status transition");
+  });
+});

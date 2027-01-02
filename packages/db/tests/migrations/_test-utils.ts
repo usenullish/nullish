@@ -9,6 +9,7 @@ import {
   DbSchema,
   InvoiceJournalEntryType,
   InvoiceLineType,
+  MessageRole,
   MigrationDatasetType,
   MigrationProvider,
   PeriodJournalEntryType,
@@ -57,6 +58,9 @@ export const bankStatements = DbSchema.Banking.Statements.StatementsSchema;
 export const bankMovements = DbSchema.Banking.Movements.MovementsSchema;
 export const bankMovementJournalEntries =
   DbSchema.Banking.MovementJournal.MovementJournalEntriesSchema;
+export const conversations = DbSchema.Chat.Conversations.ConversationsSchema;
+export const messages = DbSchema.Chat.Messages.MessagesSchema;
+export const approvals = DbSchema.Chat.Approvals.ApprovalsSchema;
 export const migrations = DbSchema.Migration.Migrations.MigrationsSchema;
 export const migrationDatasets = DbSchema.Migration.Datasets.DatasetsSchema;
 export const employees = DbSchema.Payroll.Employees.EmployeesSchema;
@@ -605,6 +609,29 @@ export const createMigration = async (db: TestDb, organizationId: string): Promi
     .insert(migrations)
     .values({ organizationId, userId: TEST_USER_ID, provider: MigrationProvider.BEXIO })
     .returning();
+  assertNonNullish(row);
+  return row.id;
+};
+
+export const createMessage = async (db: TestDb): Promise<string> => {
+  const [conversation] = await db
+    .insert(conversations)
+    .values({ userId: TEST_USER_ID, title: "Conversation" })
+    .returning();
+  assertNonNullish(conversation);
+
+  const [message] = await db
+    .insert(messages)
+    .values({ conversationId: conversation.id, position: 0, role: MessageRole.ASSISTANT })
+    .returning();
+  assertNonNullish(message);
+  return message.id;
+};
+
+export const createApproval = async (db: TestDb): Promise<string> => {
+  const messageId = await createMessage(db);
+
+  const [row] = await db.insert(approvals).values({ messageId }).returning();
   assertNonNullish(row);
   return row.id;
 };
