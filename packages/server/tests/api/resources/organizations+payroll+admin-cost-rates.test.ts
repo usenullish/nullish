@@ -1,7 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import { assertNonNullish } from "@usenullish/nullish-common";
-import { ApiSchema } from "@usenullish/nullish-schema/server";
-import { ContributionPayer, DbSchema, StatutoryContribution } from "@usenullish/nullish-schema/db";
+import { ApiSchema, CommonSchema } from "@usenullish/nullish-schema/server";
+import {
+  ContributionPayer,
+  DbSchema,
+  ExclusionConstraint,
+  StatutoryContribution,
+} from "@usenullish/nullish-schema/db";
 import { StatutoryAdminCostRatesHandlers } from "../../../src/api/resources/_organizations+payroll+admin-cost-rates";
 import { ResourceTest, testCreate, testDelete, testGet, testList, testUpdate } from "./_test-utils";
 
@@ -106,7 +111,11 @@ describe("organization payroll admin cost rates", () => {
       body: { ...body, rate: 2.6 },
     });
 
-    expect(response.status).toBe(500);
+    expect(response.status).toBe(422);
+
+    const { constraint } = CommonSchema.Error.ErrorSchema.parse(await response.json());
+
+    expect(constraint).toBe(ExclusionConstraint.STATUTORY_ADMIN_COST_RATES_NO_OVERLAP);
     expect(context.consoleError).toHaveBeenCalled();
   });
 });

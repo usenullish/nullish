@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { ApiSchema, CommonSchema } from "@usenullish/nullish-schema/server";
-import { UniqueConstraint } from "@usenullish/nullish-schema/db";
+import { ExclusionConstraint, UniqueConstraint } from "@usenullish/nullish-schema/db";
 import { PeriodsHandlers } from "../../../src/api/resources/_organizations+periods";
 import {
   createPeriod,
@@ -79,7 +79,11 @@ describe("organization periods", () => {
       body: { ...values, startOn: { __date__: "2026-06-01" } },
     });
 
-    expect(response.status).toBe(500);
+    expect(response.status).toBe(422);
+
+    const { constraint } = CommonSchema.Error.ErrorSchema.parse(await response.json());
+
+    expect(constraint).toBe(ExclusionConstraint.PERIODS_NO_OVERLAP);
     expect(context.consoleError).toHaveBeenCalled();
   });
 });

@@ -2,6 +2,8 @@ import * as z from "zod";
 import {
   CheckConstraint,
   CHECK_CONSTRAINT_MESSAGES,
+  ExclusionConstraint,
+  EXCLUSION_CONSTRAINT_MESSAGES,
   UniqueConstraint,
   UNIQUE_CONSTRAINT_MESSAGES,
 } from "@usenullish/nullish-schema/db";
@@ -9,6 +11,7 @@ import {
 const RULE_VIOLATION = "R0001";
 const CONSTRAINT_VIOLATION = "23514";
 const UNIQUE_VIOLATION = "23505";
+const EXCLUSION_VIOLATION = "23P01";
 
 const RuleViolationErrorSchema = z
   .object({
@@ -37,10 +40,21 @@ const UniqueViolationErrorSchema = z
     constraint,
   }));
 
+const ExclusionViolationErrorSchema = z
+  .object({
+    errno: z.literal(EXCLUSION_VIOLATION),
+    constraint: z.enum(ExclusionConstraint),
+  })
+  .transform(({ constraint }) => ({
+    message: EXCLUSION_CONSTRAINT_MESSAGES[constraint],
+    constraint,
+  }));
+
 const ErrorSchema = z.discriminatedUnion("errno", [
   RuleViolationErrorSchema,
   ConstraintViolationErrorSchema,
   UniqueViolationErrorSchema,
+  ExclusionViolationErrorSchema,
 ]);
 
 export const ViolationSchema = z.union([
