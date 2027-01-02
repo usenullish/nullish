@@ -8,11 +8,7 @@ import * as pg from "drizzle-orm/pg-core";
 import { type ColumnType, sql } from "drizzle-orm";
 import { authenticatedUser } from "./_roles";
 
-const callerCanWritePolicies = ({
-  tableName,
-}: {
-  tableName: string;
-}) => {
+const callerCanWritePolicies = ({ tableName }: { tableName: string }) => {
   return [
     pg.pgPolicy(`${tableName}_caller_insert_policy`, {
       as: "restrictive",
