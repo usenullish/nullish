@@ -97,6 +97,17 @@ describe("check_vat_period_within_ledger_period", () => {
     expect(causeMessage(error)).toContain("has no covering ledger period");
   });
 
+  test("leaves a VAT period ending before it starts to vat_periods_end_after_start", async () => {
+    await createPeriod(db, organizationId, { startOn: new Date("2026-01-01") });
+
+    const error = await createVatPeriod(db, organizationId, {
+      startOn: new Date("2026-06-30"),
+      endOn: new Date("2026-01-01"),
+    }).catch((e: unknown) => e);
+
+    expect(causeMessage(error)).toContain("vat_periods_end_after_start");
+  });
+
   test("accepts a VAT period within an open ledger period", async () => {
     await createPeriod(db, organizationId, { startOn: new Date("2026-01-01") });
 

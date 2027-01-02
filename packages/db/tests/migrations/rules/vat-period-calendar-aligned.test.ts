@@ -65,6 +65,15 @@ describe("check_vat_period_calendar_aligned", () => {
     expect(causeMessage(error)).toContain("must fall within a single 6-month calendar period");
   });
 
+  test("leaves a VAT period ending before it starts to vat_periods_end_after_start", async () => {
+    const error = await createVatPeriod(db, organizationId, {
+      startOn: new Date("2027-07-01"),
+      endOn: new Date("2027-01-31"),
+    }).catch((e: unknown) => e);
+
+    expect(causeMessage(error)).toContain("vat_periods_end_after_start");
+  });
+
   test("accepts a net rate VAT period spanning the first semester", async () => {
     const vatPeriodId = await createVatPeriod(db, organizationId, {
       startOn: new Date("2027-01-01"),
