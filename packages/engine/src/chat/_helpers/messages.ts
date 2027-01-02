@@ -2,11 +2,12 @@ import type { SelectManyFilterArgs, Tx } from "@usenullish/nullish-db";
 import { selectMany } from "@usenullish/nullish-db";
 import { DbSchema, MessageRole } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
-import { and, eq, isNotNull, lt, ne, type SQL } from "drizzle-orm";
-import { isNullish, nonNullish, type Option } from "@usenullish/nullish-common";
+import { and, eq, isNotNull, lt, ne, sql, type SQL } from "drizzle-orm";
+import { assertNonNullish, isNullish, nonNullish, type Option } from "@usenullish/nullish-common";
 
 type Conversation = Records["Chat"]["Conversations"]["Select"];
 type Message = Records["Chat"]["Messages"]["Select"];
+type InsertMessages = Records["Chat"]["Messages"]["Insert"];
 type FilterMessages = Records["Chat"]["Messages"]["Filter"];
 
 export const buildMessagesWhere = ({ positionBefore, textOnly }: FilterMessages): Option<SQL> => {
@@ -40,3 +41,28 @@ export const listMessages = async ({
     ),
     ...queryArgs,
   });
+
+export const insertMessage = async ({
+  tx,
+  conversationId,
+  values,
+}: {
+  tx: Tx;
+  conversationId: Conversation["id"];
+  values: InsertMessages;
+}): Promise<Message> => {
+  const table = DbSchema.Chat.Messages.MessagesSchema;
+
+  const [row] = await tx
+    .insert(table)
+    .values({
+      ...values,
+      conversationId,
+      position: sql`(SELECT COALESCE(MAX(${table.position}), -1) + 1 FROM ${table} WHERE ${table.conversationId} = ${conversationId})`,
+    })
+    .returning();
+
+  assertNonNullish(row);
+
+  return RecordsSchema.Chat.MessagesSchema.SelectMessagesSchema.parse(row);
+};

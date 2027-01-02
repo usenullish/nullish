@@ -84,6 +84,18 @@ export const toolCallAnswer = ({
     chunk({ tool_calls: [{ index: 0, function: { arguments: args.slice(5) } }] }),
   ]);
 
+export const toolCallsAnswer = (calls: { id: string; name: string; args: string }[]): Response =>
+  sse([
+    chunk({
+      tool_calls: calls.map(({ id, name, args }, index) => ({
+        index,
+        id,
+        type: "function",
+        function: { name, arguments: args },
+      })),
+    }),
+  ]);
+
 export const toolCallWithoutNameAnswer = ({ id }: { id: string }): Response =>
   sse([chunk({ tool_calls: [{ index: 0, id, type: "function", function: { arguments: "{}" } }] })]);
 
@@ -140,15 +152,23 @@ export const connectMcp = async (): Promise<Client> => {
     async ({ text }) => ({ content: [{ type: "text", text: `echo: ${text}` }] }),
   );
 
-  server.registerTool("count_clients", { description: "Counts the clients." }, async () => ({
-    content: [],
-    structuredContent: { count: 3 },
-  }));
+  server.registerTool(
+    "count_clients",
+    { description: "Counts the clients.", annotations: { readOnlyHint: true } },
+    async () => ({
+      content: [],
+      structuredContent: { count: 3 },
+    }),
+  );
 
-  server.registerTool("fail", { description: "Always fails." }, async () => ({
-    isError: true,
-    content: [{ type: "text", text: "Something failed." }],
-  }));
+  server.registerTool(
+    "fail",
+    { description: "Always fails.", annotations: { readOnlyHint: true } },
+    async () => ({
+      isError: true,
+      content: [{ type: "text", text: "Something failed." }],
+    }),
+  );
 
   server.registerTool("multi", { description: "Returns several parts." }, async () => ({
     content: [
@@ -174,14 +194,18 @@ export const connectMcp = async (): Promise<Client> => {
     }),
   );
 
-  const registerToolWithId = (name: string) =>
+  const registerToolWithId = ({ name, readOnlyHint }: { name: string; readOnlyHint: boolean }) =>
     server.registerTool(
       name,
-      { description: "Takes the ID of a record.", inputSchema: { id: z.string() } },
+      {
+        description: "Takes the ID of a record.",
+        inputSchema: { id: z.string() },
+        annotations: { readOnlyHint },
+      },
       async ({ id }) => ({ content: [{ type: "text", text: `${name} ${id}` }] }),
     );
 
-  registerToolWithId("get_invoice");
+  registerToolWithId({ name: "get_invoice", readOnlyHint: true });
 
   server.registerTool(
     "list_organizations",
@@ -189,8 +213,8 @@ export const connectMcp = async (): Promise<Client> => {
     async () => ({ content: [{ type: "text", text: "[]" }] }),
   );
 
-  registerToolWithId("get_organization");
-  registerToolWithId("update_organization");
+  registerToolWithId({ name: "get_organization", readOnlyHint: true });
+  registerToolWithId({ name: "update_organization", readOnlyHint: false });
 
   server.registerTool(
     "create_organization",

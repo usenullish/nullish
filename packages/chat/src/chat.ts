@@ -28,7 +28,10 @@ import * as z from "zod";
 type ChatDomain = Api["Chat"]["Client"]["ChatDomain"];
 type ChatEvent = Api["Chat"]["Client"]["ChatEvent"];
 
-export type ChatStreamEvent = ChatEvent | { type: "message"; message: ChatHistoryMessage };
+export type ChatStreamEvent =
+  | ChatEvent
+  | { type: "message"; message: ChatHistoryMessage }
+  | { type: "approval_request"; message: ChatHistoryMessage };
 
 interface ToolCallDraft {
   id?: string;
@@ -118,16 +121,26 @@ export class Chat {
         return;
       }
 
+      const toolCallsMessage: ChatHistoryMessage = {
+        role: MessageRole.ASSISTANT,
+        content: isEmptyString(content) ? null : content,
+        toolCalls,
+      };
+
+      const needsApproval = toolCalls.some(
+        ({ function: fn }) => tools.find(({ name }) => name === fn.name)?.needsApproval === true,
+      );
+
+      // None of the tools runs, not even those that only read: there is one approval per message
+      if (needsApproval) {
+        yield { type: "approval_request", message: toolCallsMessage };
+        yield { type: "done" };
+        return;
+      }
+
       conversation.push({ role: "assistant", content, tool_calls: toolCalls });
 
-      yield {
-        type: "message",
-        message: {
-          role: MessageRole.ASSISTANT,
-          content: isEmptyString(content) ? null : content,
-          toolCalls,
-        },
-      };
+      yield { type: "message", message: toolCallsMessage };
 
       for (const { id, function: fn } of toolCalls) {
         yield { type: "tool_call", name: fn.name };

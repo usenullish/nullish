@@ -1,5 +1,5 @@
-import { and, eq, getColumns, sql } from "drizzle-orm";
-import { assertNonNullish, type Result, tryCatch } from "@usenullish/nullish-common";
+import { and, eq, getColumns } from "drizzle-orm";
+import { type Result, tryCatch } from "@usenullish/nullish-common";
 import { DbUserContext } from "@usenullish/nullish-db";
 import { DbSchema, queryArgsSchema } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
@@ -11,7 +11,7 @@ import type {
 } from "../../store";
 import type { DbRecordsSortField } from "../../_records/records";
 import { parseFilters, parseQueryArgs } from "../../_query/helpers";
-import { buildMessagesWhere } from "../_helpers/messages";
+import { buildMessagesWhere, insertMessage } from "../_helpers/messages";
 
 type SelectMessages = Records["Chat"]["Messages"]["Select"];
 type InsertMessages = Records["Chat"]["Messages"]["Insert"];
@@ -85,20 +85,9 @@ export class DbCollectionMessages
 
   insert({ values }: { values: InsertMessages }): Promise<Result<SelectMessages>> {
     return tryCatch(async () => {
-      return await this._withAuth(async (tx) => {
-        const [row] = await tx
-          .insert(this.#table)
-          .values({
-            ...values,
-            conversationId: this.#conversationId,
-            position: sql`(SELECT COALESCE(MAX(${this.#table.position}), -1) + 1 FROM ${this.#table} WHERE ${this.#table.conversationId} = ${this.#conversationId})`,
-          })
-          .returning();
-
-        assertNonNullish(row);
-
-        return RecordsSchema.Chat.MessagesSchema.SelectMessagesSchema.parse(row);
-      });
+      return await this._withAuth(
+        async (tx) => await insertMessage({ tx, conversationId: this.#conversationId, values }),
+      );
     });
   }
 }

@@ -3,7 +3,7 @@ import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
 import { asc, desc } from "drizzle-orm";
 import { DbSchema, MessageRole } from "@usenullish/nullish-schema/db";
-import { listMessages } from "../../../src/chat/_helpers/messages";
+import { insertMessage, listMessages } from "../../../src/chat/_helpers/messages";
 import { DbConversations } from "../../../src/chat/records/conversations";
 import { DbCollectionMessages } from "../../../src/chat/records/messages";
 import type { DbStoreInitArgs } from "../../../src/store";
@@ -170,6 +170,59 @@ describe("chat/_helpers/messages", () => {
       );
 
       expect(result.map(({ content }) => content)).toEqual(["First", "Second"]);
+    });
+  });
+
+  describe("insertMessage", () => {
+    const insert = ({
+      conversationId: id,
+      values,
+    }: Omit<Parameters<typeof insertMessage>[0], "tx">) =>
+      db.transaction((tx) => insertMessage({ tx, conversationId: id, values }));
+
+    test("starts at the position 0 in a conversation without messages", async () => {
+      const id = await createConversation([]);
+
+      const message = await insert({
+        conversationId: id,
+        values: { role: MessageRole.USER, content: "First" },
+      });
+
+      expect(message).toMatchObject({
+        conversationId: id,
+        position: 0,
+        role: MessageRole.USER,
+        content: "First",
+      });
+    });
+
+    test("adds the message after the last one of its own conversation", async () => {
+      const id = await createConversation(["First", "Second"]);
+
+      const message = await insert({
+        conversationId: id,
+        values: { role: MessageRole.ASSISTANT, content: "Third" },
+      });
+
+      expect(message.position).toBe(2);
+    });
+
+    test("keeps the tool calls", async () => {
+      const toolCalls = [
+        {
+          id: "call_1",
+          type: "function" as const,
+          function: { name: "void_invoice", arguments: "{}" },
+        },
+      ];
+
+      const message = await insert({
+        conversationId: await createConversation([]),
+        values: { role: MessageRole.ASSISTANT, content: null, toolCalls },
+      });
+
+      expect(message.content).toBeNull();
+      expect(message.toolCalls).toEqual(toolCalls);
     });
   });
 });
