@@ -241,6 +241,13 @@ describe("caller policies", () => {
         approvalId: await createAnsweredApproval(ApprovalStatus.DENIED),
       }),
     ],
+    [
+      "the assistant with a skipped approval",
+      async () => ({
+        caller: "assistant",
+        approvalId: await createAnsweredApproval(ApprovalStatus.SKIPPED),
+      }),
+    ],
     ["a missing caller", async () => ({ caller: null, approvalId: null })],
   ])("%s", (_, createCaller) => {
     let caller: Caller;
