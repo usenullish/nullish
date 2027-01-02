@@ -613,10 +613,16 @@ export const createMigration = async (db: TestDb, organizationId: string): Promi
   return row.id;
 };
 
-export const createMessage = async (db: TestDb): Promise<string> => {
+export const createMessage = async (
+  db: TestDb,
+  {
+    userId = TEST_USER_ID,
+    organizationId = null,
+  }: { userId?: string; organizationId?: Nullable<string> } = {},
+): Promise<string> => {
   const [conversation] = await db
     .insert(conversations)
-    .values({ userId: TEST_USER_ID, title: "Conversation" })
+    .values({ userId, organizationId, title: "Conversation" })
     .returning();
   assertNonNullish(conversation);
 
@@ -628,8 +634,11 @@ export const createMessage = async (db: TestDb): Promise<string> => {
   return message.id;
 };
 
-export const createApproval = async (db: TestDb): Promise<string> => {
-  const messageId = await createMessage(db);
+export const createApproval = async (
+  db: TestDb,
+  options: Parameters<typeof createMessage>[1] = {},
+): Promise<string> => {
+  const messageId = await createMessage(db, options);
 
   const [row] = await db.insert(approvals).values({ messageId }).returning();
   assertNonNullish(row);
