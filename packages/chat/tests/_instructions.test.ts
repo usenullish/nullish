@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { Api } from "@usenullish/nullish-schema/server";
+import { type Api, ChatMode } from "@usenullish/nullish-schema/server";
 import { instructions } from "../src/_instructions";
 
 const ORGANIZATION_ID = "11111111-1111-4111-8111-111111111111";
@@ -9,7 +9,7 @@ type ChatDomain = Api["Chat"]["Client"]["ChatDomain"];
 const ORGANIZATION_DOMAIN: ChatDomain = {
   type: "organization",
   organizationId: ORGANIZATION_ID,
-  readOnly: false,
+  mode: ChatMode.READ_WRITE,
 };
 const UNSCOPED_DOMAIN: ChatDomain = { type: "unscoped" };
 
@@ -28,9 +28,9 @@ describe("instructions", () => {
     });
 
     test("tells the model it can only read when edits are off", () => {
-      expect(instructions({ domain: { ...ORGANIZATION_DOMAIN, readOnly: true } })).toContain(
-        "You can only read data, not create, change or delete it.",
-      );
+      expect(
+        instructions({ domain: { ...ORGANIZATION_DOMAIN, mode: ChatMode.READ_ONLY } }),
+      ).toContain("You can only read data, not create, change or delete it.");
     });
 
     test("does not tell the model it can only read when edits are allowed", () => {
@@ -41,7 +41,9 @@ describe("instructions", () => {
       const other = "22222222-2222-4222-8222-222222222222";
 
       expect(
-        instructions({ domain: { type: "organization", organizationId: other, readOnly: false } }),
+        instructions({
+          domain: { type: "organization", organizationId: other, mode: ChatMode.READ_WRITE },
+        }),
       ).toBe(instructions({ domain: ORGANIZATION_DOMAIN }).replace(ORGANIZATION_ID, other));
     });
   });
