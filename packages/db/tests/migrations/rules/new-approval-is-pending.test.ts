@@ -25,7 +25,7 @@ describe("check_new_approval_is_pending", () => {
     messageId = await createMessage(db);
   });
 
-  test.each([[ApprovalStatus.GRANTED], [ApprovalStatus.DENIED]])(
+  test.each([[ApprovalStatus.GRANTED], [ApprovalStatus.DENIED], [ApprovalStatus.SKIPPED]])(
     "rejects creating an approval with status %s",
     async (status) => {
       const error = await db
