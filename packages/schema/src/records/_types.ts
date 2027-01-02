@@ -223,6 +223,7 @@ interface Records {
     };
     Approvals: {
       Select: z.infer<typeof RecordsSchema.Chat.ApprovalsSchema.SelectApprovalsSchema>;
+      Update: z.infer<typeof RecordsSchema.Chat.ApprovalsSchema.UpdateApprovalsSchema>;
     };
   };
   Migration: {

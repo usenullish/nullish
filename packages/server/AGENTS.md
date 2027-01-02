@@ -19,4 +19,5 @@ REST API and MCP server on top of the engine.
 ## Chat
 
 - `POST /chat` (`src/api/resources/_chat.ts`) takes `ApiSchema.Chat.ChatRequestSchema` (the organization and the conversation) and streams the events of `nullish-chat` as server-sent events.
+- `POST /chat/approvals/{id}/deny` (`_chat+approvals+deny.ts`) answers a pending approval. Only the signed-in user can, not an API key.
 - The chat gets an in-process MCP client (`McpHandler.create({ … }).connect()`) and goes through the same row-level security as any other agent.
