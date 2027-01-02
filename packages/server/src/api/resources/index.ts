@@ -124,6 +124,7 @@ import { ChatHandlers } from "./_chat";
 import { ConversationsHandlers } from "./_chat+conversations";
 import { OrganizationConversationsHandlers } from "./_organizations+conversations";
 import { MessagesHandlers } from "./_chat+conversations+messages";
+import { ApprovalsDenyHandlers } from "./_chat+approvals+deny";
 import { UserApiKeysHandlers } from "./_user+api-keys";
 import { UserReportsLlmUsage } from "./_user+reports+llm-usage";
 import { UserAssistant } from "./_user+assistant";
@@ -269,6 +270,7 @@ const RESOURCES = [
   ConversationsHandlers,
   OrganizationConversationsHandlers,
   MessagesHandlers,
+  ApprovalsDenyHandlers,
   UserApiKeysHandlers,
   UserReportsLlmUsage,
   UserAssistant,

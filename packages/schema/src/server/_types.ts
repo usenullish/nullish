@@ -1573,6 +1573,15 @@ interface Api {
       GetMessagesResponse: z.infer<typeof ApiSchema.Messages.GetMessagesResponseSchema>;
     };
   };
+  ApprovalsDeny: {
+    Server: {
+      DenyApprovalResponse: z.input<typeof ApiSchema.ApprovalsDeny.DenyApprovalResponseSchema>;
+    };
+    Client: {
+      DenyApprovalRequest: z.infer<typeof ApiSchema.ApprovalsDeny.DenyApprovalRequestSchema>;
+      DenyApprovalResponse: z.infer<typeof ApiSchema.ApprovalsDeny.DenyApprovalResponseSchema>;
+    };
+  };
   Currencies: {
     Server: {
       GetCurrenciesRequest: z.input<typeof ApiSchema.Currencies.GetCurrenciesRequestSchema>;

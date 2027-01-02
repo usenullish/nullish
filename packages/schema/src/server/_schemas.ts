@@ -108,6 +108,7 @@ import * as InsuranceDeclarationSchema from "./api/organizations+reports+insuran
 import * as ChatSchema from "./api/chat";
 import * as ConversationsSchema from "./api/chat+conversations";
 import * as MessagesSchema from "./api/chat+conversations+messages";
+import * as ApprovalsDenySchema from "./api/chat+approvals+deny";
 import * as UserApiKeysSchema from "./api/user+api-keys";
 import * as LlmUsageSchema from "./api/user+reports+llm-usage";
 import * as AssistantSchema from "./api/user+assistant";
@@ -229,6 +230,7 @@ const ApiSchema = {
   Chat: ChatSchema,
   Conversations: ConversationsSchema,
   Messages: MessagesSchema,
+  ApprovalsDeny: ApprovalsDenySchema,
   UserApiKeys: UserApiKeysSchema,
   LlmUsage: LlmUsageSchema,
   Assistant: AssistantSchema,
