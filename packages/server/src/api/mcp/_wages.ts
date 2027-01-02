@@ -7,6 +7,7 @@ import * as z from "zod";
 import { toJsonSchema } from "../types/json-response";
 import {
   DELETE_TOOL,
+  DESTRUCTIVE_TOOL,
   READ_ONLY_TOOL,
   UPDATE_TOOL,
   WRITE_TOOL,
@@ -122,7 +123,7 @@ export class McpToolsWages extends McpTools {
   #registerChangeWage() {
     this.registerTool({
       title: "change_wage",
-      annotations: WRITE_TOOL,
+      annotations: DESTRUCTIVE_TOOL,
       description:
         "Changes a wage of an employment from a date, e.g. a raise: ends the wage the day before and adds a new wage of the same wage type from that date, without an end. The date must be after the start of the wage. Refused while a draft payslip covers the change.",
       inputSchema: z.strictObject({

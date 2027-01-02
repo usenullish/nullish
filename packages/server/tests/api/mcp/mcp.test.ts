@@ -415,7 +415,7 @@ describe("mcp", () => {
       expect(readOnly).toEqual(expected);
     });
 
-    test("annotates the updates, the deletions, the invoice lifecycle, the bank movement actions and the payslips issuing as destructive", async () => {
+    test("annotates the updates, the deletions, the changes from a date, the invoice lifecycle, the bank movement actions and the payslips issuing as destructive", async () => {
       const {
         result: { tools },
       } = await request<ToolsListResponse>({ method: "tools/list" });
@@ -428,6 +428,7 @@ describe("mcp", () => {
       const expected = [
         ...EXPECTED_TOOLS.filter((name) => name.startsWith("update_")),
         ...EXPECTED_TOOLS.filter((name) => name.startsWith("delete_")),
+        ...EXPECTED_TOOLS.filter((name) => name.startsWith("change_")),
         "open_invoice",
         "pay_invoice",
         "void_invoice",
