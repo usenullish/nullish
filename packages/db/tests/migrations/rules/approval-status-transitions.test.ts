@@ -38,16 +38,33 @@ describe("check_approval_status_transition", () => {
     },
   );
 
+  test("rejects pending -> pending", async () => {
+    const error = await setStatus(approvalId, ApprovalStatus.PENDING).catch((e: unknown) => e);
+
+    expect(causeMessage(error)).toContain("Invalid approval status transition");
+  });
+
   test.each([
     [ApprovalStatus.GRANTED, ApprovalStatus.PENDING],
+    [ApprovalStatus.GRANTED, ApprovalStatus.GRANTED],
     [ApprovalStatus.GRANTED, ApprovalStatus.DENIED],
     [ApprovalStatus.DENIED, ApprovalStatus.PENDING],
     [ApprovalStatus.DENIED, ApprovalStatus.GRANTED],
+    [ApprovalStatus.DENIED, ApprovalStatus.DENIED],
   ])("rejects %s -> %s", async (from, to) => {
     await setStatus(approvalId, from);
 
     const error = await setStatus(approvalId, to).catch((e: unknown) => e);
 
     expect(causeMessage(error)).toContain("Invalid approval status transition");
+  });
+
+  test("accepts only one of two identical answers at the same time", async () => {
+    const results = await Promise.allSettled([
+      setStatus(approvalId, ApprovalStatus.GRANTED),
+      setStatus(approvalId, ApprovalStatus.GRANTED),
+    ]);
+
+    expect(results.filter(({ status }) => status === "fulfilled")).toHaveLength(1);
   });
 });
