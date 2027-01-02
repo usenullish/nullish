@@ -1,0 +1,5286 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "e916d16d-a767-428e-b6d0-6d30a4672f00",
+  "prevIds": ["9b1bdcc9-71ba-4846-9913-49ee13f15665"],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "chat", "approval_status"],
+      "writes": [
+        "s|enum|chat.approval_status",
+        "n|enum|chat.approval_status",
+        "e|enum|chat.approval_status",
+        "n|type|chat.approval_status"
+      ],
+      "reads": ["n|sch|chat"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "chat", "approvals"],
+      "writes": [
+        "s|tbl|chat.approvals",
+        "n|tbl|chat.approvals",
+        "e|tbl|chat.approvals",
+        "n|rel|chat.approvals",
+        "n|type|chat.approvals",
+        "n|rel|chat.approvals_pkey"
+      ],
+      "reads": ["n|sch|chat", "n|enum|chat.approval_status"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "chat", "approvals", "approvals_message_uidx"],
+      "writes": [
+        "s|idx|chat.approvals_message_uidx",
+        "n|idx|chat.approvals_message_uidx",
+        "e|idx|chat.approvals_message_uidx",
+        "n|rel|chat.approvals_message_uidx"
+      ],
+      "reads": ["n|tbl|chat.approvals", "n|sch|chat", "n|col|chat.approvals.message_id"]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "chat", "approvals"],
+      "writes": [
+        "s|fk|chat.approvals.approvals_message_id_messages_id_fkey",
+        "n|fk|chat.approvals.approvals_message_id_messages_id_fkey",
+        "e|fk|chat.approvals.approvals_message_id_messages_id_fkey",
+        "n|con|chat.approvals.approvals_message_id_messages_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|chat.approvals",
+        "n|sch|chat",
+        "n|tbl|chat.messages",
+        "n|sch|chat",
+        "n|col|chat.approvals.message_id",
+        "n|col|chat.messages.id",
+        "e|uniqueness|chat.messages.id"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "core", "accounting_settings"],
+      "writes": [
+        "s|pol|core.accounting_settings.accounting_settings_caller_insert_policy",
+        "n|pol|core.accounting_settings.accounting_settings_caller_insert_policy",
+        "e|pol|core.accounting_settings.accounting_settings_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|core.accounting_settings",
+        "n|sch|core",
+        "n|role|authenticated_user",
+        "e|rls|core.accounting_settings"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "core", "accounting_settings"],
+      "writes": [
+        "s|pol|core.accounting_settings.accounting_settings_caller_update_policy",
+        "n|pol|core.accounting_settings.accounting_settings_caller_update_policy",
+        "e|pol|core.accounting_settings.accounting_settings_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|core.accounting_settings",
+        "n|sch|core",
+        "n|role|authenticated_user",
+        "e|rls|core.accounting_settings"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "core", "accounting_settings"],
+      "writes": [
+        "s|pol|core.accounting_settings.accounting_settings_caller_delete_policy",
+        "n|pol|core.accounting_settings.accounting_settings_caller_delete_policy",
+        "e|pol|core.accounting_settings.accounting_settings_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|core.accounting_settings",
+        "n|sch|core",
+        "n|role|authenticated_user",
+        "e|rls|core.accounting_settings"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "ledger", "accounts"],
+      "writes": [
+        "s|pol|ledger.accounts.accounts_caller_insert_policy",
+        "n|pol|ledger.accounts.accounts_caller_insert_policy",
+        "e|pol|ledger.accounts.accounts_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|ledger.accounts",
+        "n|sch|ledger",
+        "n|role|authenticated_user",
+        "e|rls|ledger.accounts"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "ledger", "accounts"],
+      "writes": [
+        "s|pol|ledger.accounts.accounts_caller_update_policy",
+        "n|pol|ledger.accounts.accounts_caller_update_policy",
+        "e|pol|ledger.accounts.accounts_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|ledger.accounts",
+        "n|sch|ledger",
+        "n|role|authenticated_user",
+        "e|rls|ledger.accounts"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "ledger", "accounts"],
+      "writes": [
+        "s|pol|ledger.accounts.accounts_caller_delete_policy",
+        "n|pol|ledger.accounts.accounts_caller_delete_policy",
+        "e|pol|ledger.accounts.accounts_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|ledger.accounts",
+        "n|sch|ledger",
+        "n|role|authenticated_user",
+        "e|rls|ledger.accounts"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "chat", "approvals"],
+      "writes": [
+        "s|pol|chat.approvals.approvals_select_policy",
+        "n|pol|chat.approvals.approvals_select_policy",
+        "e|pol|chat.approvals.approvals_select_policy"
+      ],
+      "reads": [
+        "n|tbl|chat.approvals",
+        "n|sch|chat",
+        "n|role|authenticated_user",
+        "e|rls|chat.approvals"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "chat", "approvals"],
+      "writes": [
+        "s|pol|chat.approvals.approvals_insert_policy",
+        "n|pol|chat.approvals.approvals_insert_policy",
+        "e|pol|chat.approvals.approvals_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|chat.approvals",
+        "n|sch|chat",
+        "n|role|authenticated_user",
+        "e|rls|chat.approvals"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "chat", "approvals"],
+      "writes": [
+        "s|pol|chat.approvals.approvals_update_policy",
+        "n|pol|chat.approvals.approvals_update_policy",
+        "e|pol|chat.approvals.approvals_update_policy"
+      ],
+      "reads": [
+        "n|tbl|chat.approvals",
+        "n|sch|chat",
+        "n|role|authenticated_user",
+        "e|rls|chat.approvals"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "core", "bank_relations"],
+      "writes": [
+        "s|pol|core.bank_relations.bank_relations_caller_insert_policy",
+        "n|pol|core.bank_relations.bank_relations_caller_insert_policy",
+        "e|pol|core.bank_relations.bank_relations_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|core.bank_relations",
+        "n|sch|core",
+        "n|role|authenticated_user",
+        "e|rls|core.bank_relations"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "core", "bank_relations"],
+      "writes": [
+        "s|pol|core.bank_relations.bank_relations_caller_update_policy",
+        "n|pol|core.bank_relations.bank_relations_caller_update_policy",
+        "e|pol|core.bank_relations.bank_relations_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|core.bank_relations",
+        "n|sch|core",
+        "n|role|authenticated_user",
+        "e|rls|core.bank_relations"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "core", "bank_relations"],
+      "writes": [
+        "s|pol|core.bank_relations.bank_relations_caller_delete_policy",
+        "n|pol|core.bank_relations.bank_relations_caller_delete_policy",
+        "e|pol|core.bank_relations.bank_relations_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|core.bank_relations",
+        "n|sch|core",
+        "n|role|authenticated_user",
+        "e|rls|core.bank_relations"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "batch_exchange_rates"],
+      "writes": [
+        "s|pol|payroll.batch_exchange_rates.batch_exchange_rates_caller_insert_policy",
+        "n|pol|payroll.batch_exchange_rates.batch_exchange_rates_caller_insert_policy",
+        "e|pol|payroll.batch_exchange_rates.batch_exchange_rates_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.batch_exchange_rates",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.batch_exchange_rates"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "batch_exchange_rates"],
+      "writes": [
+        "s|pol|payroll.batch_exchange_rates.batch_exchange_rates_caller_update_policy",
+        "n|pol|payroll.batch_exchange_rates.batch_exchange_rates_caller_update_policy",
+        "e|pol|payroll.batch_exchange_rates.batch_exchange_rates_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.batch_exchange_rates",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.batch_exchange_rates"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "batch_exchange_rates"],
+      "writes": [
+        "s|pol|payroll.batch_exchange_rates.batch_exchange_rates_caller_delete_policy",
+        "n|pol|payroll.batch_exchange_rates.batch_exchange_rates_caller_delete_policy",
+        "e|pol|payroll.batch_exchange_rates.batch_exchange_rates_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.batch_exchange_rates",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.batch_exchange_rates"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "batch_journal_entries"],
+      "writes": [
+        "s|pol|payroll.batch_journal_entries.batch_journal_entries_caller_insert_policy",
+        "n|pol|payroll.batch_journal_entries.batch_journal_entries_caller_insert_policy",
+        "e|pol|payroll.batch_journal_entries.batch_journal_entries_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.batch_journal_entries",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.batch_journal_entries"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "batch_journal_entries"],
+      "writes": [
+        "s|pol|payroll.batch_journal_entries.batch_journal_entries_caller_update_policy",
+        "n|pol|payroll.batch_journal_entries.batch_journal_entries_caller_update_policy",
+        "e|pol|payroll.batch_journal_entries.batch_journal_entries_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.batch_journal_entries",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.batch_journal_entries"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "batch_journal_entries"],
+      "writes": [
+        "s|pol|payroll.batch_journal_entries.batch_journal_entries_caller_delete_policy",
+        "n|pol|payroll.batch_journal_entries.batch_journal_entries_caller_delete_policy",
+        "e|pol|payroll.batch_journal_entries.batch_journal_entries_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.batch_journal_entries",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.batch_journal_entries"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "batches"],
+      "writes": [
+        "s|pol|payroll.batches.batches_caller_insert_policy",
+        "n|pol|payroll.batches.batches_caller_insert_policy",
+        "e|pol|payroll.batches.batches_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.batches",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.batches"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "batches"],
+      "writes": [
+        "s|pol|payroll.batches.batches_caller_update_policy",
+        "n|pol|payroll.batches.batches_caller_update_policy",
+        "e|pol|payroll.batches.batches_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.batches",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.batches"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "batches"],
+      "writes": [
+        "s|pol|payroll.batches.batches_caller_delete_policy",
+        "n|pol|payroll.batches.batches_caller_delete_policy",
+        "e|pol|payroll.batches.batches_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.batches",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.batches"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "core", "billing_settings"],
+      "writes": [
+        "s|pol|core.billing_settings.billing_settings_caller_insert_policy",
+        "n|pol|core.billing_settings.billing_settings_caller_insert_policy",
+        "e|pol|core.billing_settings.billing_settings_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|core.billing_settings",
+        "n|sch|core",
+        "n|role|authenticated_user",
+        "e|rls|core.billing_settings"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "core", "billing_settings"],
+      "writes": [
+        "s|pol|core.billing_settings.billing_settings_caller_update_policy",
+        "n|pol|core.billing_settings.billing_settings_caller_update_policy",
+        "e|pol|core.billing_settings.billing_settings_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|core.billing_settings",
+        "n|sch|core",
+        "n|role|authenticated_user",
+        "e|rls|core.billing_settings"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "core", "billing_settings"],
+      "writes": [
+        "s|pol|core.billing_settings.billing_settings_caller_delete_policy",
+        "n|pol|core.billing_settings.billing_settings_caller_delete_policy",
+        "e|pol|core.billing_settings.billing_settings_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|core.billing_settings",
+        "n|sch|core",
+        "n|role|authenticated_user",
+        "e|rls|core.billing_settings"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "billing", "client_billing_settings"],
+      "writes": [
+        "s|pol|billing.client_billing_settings.client_billing_settings_caller_insert_policy",
+        "n|pol|billing.client_billing_settings.client_billing_settings_caller_insert_policy",
+        "e|pol|billing.client_billing_settings.client_billing_settings_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|billing.client_billing_settings",
+        "n|sch|billing",
+        "n|role|authenticated_user",
+        "e|rls|billing.client_billing_settings"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "billing", "client_billing_settings"],
+      "writes": [
+        "s|pol|billing.client_billing_settings.client_billing_settings_caller_update_policy",
+        "n|pol|billing.client_billing_settings.client_billing_settings_caller_update_policy",
+        "e|pol|billing.client_billing_settings.client_billing_settings_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|billing.client_billing_settings",
+        "n|sch|billing",
+        "n|role|authenticated_user",
+        "e|rls|billing.client_billing_settings"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "billing", "client_billing_settings"],
+      "writes": [
+        "s|pol|billing.client_billing_settings.client_billing_settings_caller_delete_policy",
+        "n|pol|billing.client_billing_settings.client_billing_settings_caller_delete_policy",
+        "e|pol|billing.client_billing_settings.client_billing_settings_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|billing.client_billing_settings",
+        "n|sch|billing",
+        "n|role|authenticated_user",
+        "e|rls|billing.client_billing_settings"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "billing", "clients"],
+      "writes": [
+        "s|pol|billing.clients.clients_caller_insert_policy",
+        "n|pol|billing.clients.clients_caller_insert_policy",
+        "e|pol|billing.clients.clients_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|billing.clients",
+        "n|sch|billing",
+        "n|role|authenticated_user",
+        "e|rls|billing.clients"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "billing", "clients"],
+      "writes": [
+        "s|pol|billing.clients.clients_caller_update_policy",
+        "n|pol|billing.clients.clients_caller_update_policy",
+        "e|pol|billing.clients.clients_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|billing.clients",
+        "n|sch|billing",
+        "n|role|authenticated_user",
+        "e|rls|billing.clients"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "billing", "clients"],
+      "writes": [
+        "s|pol|billing.clients.clients_caller_delete_policy",
+        "n|pol|billing.clients.clients_caller_delete_policy",
+        "e|pol|billing.clients.clients_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|billing.clients",
+        "n|sch|billing",
+        "n|role|authenticated_user",
+        "e|rls|billing.clients"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "billing", "contacts"],
+      "writes": [
+        "s|pol|billing.contacts.contacts_caller_insert_policy",
+        "n|pol|billing.contacts.contacts_caller_insert_policy",
+        "e|pol|billing.contacts.contacts_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|billing.contacts",
+        "n|sch|billing",
+        "n|role|authenticated_user",
+        "e|rls|billing.contacts"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "billing", "contacts"],
+      "writes": [
+        "s|pol|billing.contacts.contacts_caller_update_policy",
+        "n|pol|billing.contacts.contacts_caller_update_policy",
+        "e|pol|billing.contacts.contacts_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|billing.contacts",
+        "n|sch|billing",
+        "n|role|authenticated_user",
+        "e|rls|billing.contacts"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "billing", "contacts"],
+      "writes": [
+        "s|pol|billing.contacts.contacts_caller_delete_policy",
+        "n|pol|billing.contacts.contacts_caller_delete_policy",
+        "e|pol|billing.contacts.contacts_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|billing.contacts",
+        "n|sch|billing",
+        "n|role|authenticated_user",
+        "e|rls|billing.contacts"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "migration", "datasets"],
+      "writes": [
+        "s|pol|migration.datasets.datasets_caller_insert_policy",
+        "n|pol|migration.datasets.datasets_caller_insert_policy",
+        "e|pol|migration.datasets.datasets_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|migration.datasets",
+        "n|sch|migration",
+        "n|role|authenticated_user",
+        "e|rls|migration.datasets"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "migration", "datasets"],
+      "writes": [
+        "s|pol|migration.datasets.datasets_caller_update_policy",
+        "n|pol|migration.datasets.datasets_caller_update_policy",
+        "e|pol|migration.datasets.datasets_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|migration.datasets",
+        "n|sch|migration",
+        "n|role|authenticated_user",
+        "e|rls|migration.datasets"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "migration", "datasets"],
+      "writes": [
+        "s|pol|migration.datasets.datasets_caller_delete_policy",
+        "n|pol|migration.datasets.datasets_caller_delete_policy",
+        "e|pol|migration.datasets.datasets_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|migration.datasets",
+        "n|sch|migration",
+        "n|role|authenticated_user",
+        "e|rls|migration.datasets"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "core", "document_templates"],
+      "writes": [
+        "s|pol|core.document_templates.document_templates_caller_insert_policy",
+        "n|pol|core.document_templates.document_templates_caller_insert_policy",
+        "e|pol|core.document_templates.document_templates_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|core.document_templates",
+        "n|sch|core",
+        "n|role|authenticated_user",
+        "e|rls|core.document_templates"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "core", "document_templates"],
+      "writes": [
+        "s|pol|core.document_templates.document_templates_caller_update_policy",
+        "n|pol|core.document_templates.document_templates_caller_update_policy",
+        "e|pol|core.document_templates.document_templates_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|core.document_templates",
+        "n|sch|core",
+        "n|role|authenticated_user",
+        "e|rls|core.document_templates"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "core", "document_templates"],
+      "writes": [
+        "s|pol|core.document_templates.document_templates_caller_delete_policy",
+        "n|pol|core.document_templates.document_templates_caller_delete_policy",
+        "e|pol|core.document_templates.document_templates_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|core.document_templates",
+        "n|sch|core",
+        "n|role|authenticated_user",
+        "e|rls|core.document_templates"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "bank_relations"],
+      "writes": [
+        "s|pol|payroll.bank_relations.bank_relations_caller_insert_policy",
+        "n|pol|payroll.bank_relations.bank_relations_caller_insert_policy",
+        "e|pol|payroll.bank_relations.bank_relations_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.bank_relations",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.bank_relations"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "bank_relations"],
+      "writes": [
+        "s|pol|payroll.bank_relations.bank_relations_caller_update_policy",
+        "n|pol|payroll.bank_relations.bank_relations_caller_update_policy",
+        "e|pol|payroll.bank_relations.bank_relations_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.bank_relations",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.bank_relations"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "bank_relations"],
+      "writes": [
+        "s|pol|payroll.bank_relations.bank_relations_caller_delete_policy",
+        "n|pol|payroll.bank_relations.bank_relations_caller_delete_policy",
+        "e|pol|payroll.bank_relations.bank_relations_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.bank_relations",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.bank_relations"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "employees"],
+      "writes": [
+        "s|pol|payroll.employees.employees_caller_insert_policy",
+        "n|pol|payroll.employees.employees_caller_insert_policy",
+        "e|pol|payroll.employees.employees_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.employees",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.employees"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "employees"],
+      "writes": [
+        "s|pol|payroll.employees.employees_caller_update_policy",
+        "n|pol|payroll.employees.employees_caller_update_policy",
+        "e|pol|payroll.employees.employees_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.employees",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.employees"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "employees"],
+      "writes": [
+        "s|pol|payroll.employees.employees_caller_delete_policy",
+        "n|pol|payroll.employees.employees_caller_delete_policy",
+        "e|pol|payroll.employees.employees_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.employees",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.employees"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "employment_contributions"],
+      "writes": [
+        "s|pol|payroll.employment_contributions.employment_contributions_caller_insert_policy",
+        "n|pol|payroll.employment_contributions.employment_contributions_caller_insert_policy",
+        "e|pol|payroll.employment_contributions.employment_contributions_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.employment_contributions",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.employment_contributions"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "employment_contributions"],
+      "writes": [
+        "s|pol|payroll.employment_contributions.employment_contributions_caller_update_policy",
+        "n|pol|payroll.employment_contributions.employment_contributions_caller_update_policy",
+        "e|pol|payroll.employment_contributions.employment_contributions_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.employment_contributions",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.employment_contributions"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "employment_contributions"],
+      "writes": [
+        "s|pol|payroll.employment_contributions.employment_contributions_caller_delete_policy",
+        "n|pol|payroll.employment_contributions.employment_contributions_caller_delete_policy",
+        "e|pol|payroll.employment_contributions.employment_contributions_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.employment_contributions",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.employment_contributions"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "employments"],
+      "writes": [
+        "s|pol|payroll.employments.employments_caller_insert_policy",
+        "n|pol|payroll.employments.employments_caller_insert_policy",
+        "e|pol|payroll.employments.employments_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.employments",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.employments"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "employments"],
+      "writes": [
+        "s|pol|payroll.employments.employments_caller_update_policy",
+        "n|pol|payroll.employments.employments_caller_update_policy",
+        "e|pol|payroll.employments.employments_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.employments",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.employments"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "employments"],
+      "writes": [
+        "s|pol|payroll.employments.employments_caller_delete_policy",
+        "n|pol|payroll.employments.employments_caller_delete_policy",
+        "e|pol|payroll.employments.employments_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.employments",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.employments"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "exemption_waivers"],
+      "writes": [
+        "s|pol|payroll.exemption_waivers.exemption_waivers_caller_insert_policy",
+        "n|pol|payroll.exemption_waivers.exemption_waivers_caller_insert_policy",
+        "e|pol|payroll.exemption_waivers.exemption_waivers_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.exemption_waivers",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.exemption_waivers"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "exemption_waivers"],
+      "writes": [
+        "s|pol|payroll.exemption_waivers.exemption_waivers_caller_update_policy",
+        "n|pol|payroll.exemption_waivers.exemption_waivers_caller_update_policy",
+        "e|pol|payroll.exemption_waivers.exemption_waivers_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.exemption_waivers",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.exemption_waivers"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "exemption_waivers"],
+      "writes": [
+        "s|pol|payroll.exemption_waivers.exemption_waivers_caller_delete_policy",
+        "n|pol|payroll.exemption_waivers.exemption_waivers_caller_delete_policy",
+        "e|pol|payroll.exemption_waivers.exemption_waivers_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.exemption_waivers",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.exemption_waivers"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "individual_contribution_amounts"],
+      "writes": [
+        "s|pol|payroll.individual_contribution_amounts.individual_contribution_amounts_caller_insert_policy",
+        "n|pol|payroll.individual_contribution_amounts.individual_contribution_amounts_caller_insert_policy",
+        "e|pol|payroll.individual_contribution_amounts.individual_contribution_amounts_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.individual_contribution_amounts",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.individual_contribution_amounts"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "individual_contribution_amounts"],
+      "writes": [
+        "s|pol|payroll.individual_contribution_amounts.individual_contribution_amounts_caller_update_policy",
+        "n|pol|payroll.individual_contribution_amounts.individual_contribution_amounts_caller_update_policy",
+        "e|pol|payroll.individual_contribution_amounts.individual_contribution_amounts_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.individual_contribution_amounts",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.individual_contribution_amounts"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "individual_contribution_amounts"],
+      "writes": [
+        "s|pol|payroll.individual_contribution_amounts.individual_contribution_amounts_caller_delete_policy",
+        "n|pol|payroll.individual_contribution_amounts.individual_contribution_amounts_caller_delete_policy",
+        "e|pol|payroll.individual_contribution_amounts.individual_contribution_amounts_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.individual_contribution_amounts",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.individual_contribution_amounts"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "billing", "invoice_journal_entries"],
+      "writes": [
+        "s|pol|billing.invoice_journal_entries.invoice_journal_entries_caller_insert_policy",
+        "n|pol|billing.invoice_journal_entries.invoice_journal_entries_caller_insert_policy",
+        "e|pol|billing.invoice_journal_entries.invoice_journal_entries_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|billing.invoice_journal_entries",
+        "n|sch|billing",
+        "n|role|authenticated_user",
+        "e|rls|billing.invoice_journal_entries"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "billing", "invoice_journal_entries"],
+      "writes": [
+        "s|pol|billing.invoice_journal_entries.invoice_journal_entries_caller_update_policy",
+        "n|pol|billing.invoice_journal_entries.invoice_journal_entries_caller_update_policy",
+        "e|pol|billing.invoice_journal_entries.invoice_journal_entries_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|billing.invoice_journal_entries",
+        "n|sch|billing",
+        "n|role|authenticated_user",
+        "e|rls|billing.invoice_journal_entries"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "billing", "invoice_journal_entries"],
+      "writes": [
+        "s|pol|billing.invoice_journal_entries.invoice_journal_entries_caller_delete_policy",
+        "n|pol|billing.invoice_journal_entries.invoice_journal_entries_caller_delete_policy",
+        "e|pol|billing.invoice_journal_entries.invoice_journal_entries_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|billing.invoice_journal_entries",
+        "n|sch|billing",
+        "n|role|authenticated_user",
+        "e|rls|billing.invoice_journal_entries"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "billing", "invoices"],
+      "writes": [
+        "s|pol|billing.invoices.invoices_caller_insert_policy",
+        "n|pol|billing.invoices.invoices_caller_insert_policy",
+        "e|pol|billing.invoices.invoices_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|billing.invoices",
+        "n|sch|billing",
+        "n|role|authenticated_user",
+        "e|rls|billing.invoices"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "billing", "invoices"],
+      "writes": [
+        "s|pol|billing.invoices.invoices_caller_update_policy",
+        "n|pol|billing.invoices.invoices_caller_update_policy",
+        "e|pol|billing.invoices.invoices_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|billing.invoices",
+        "n|sch|billing",
+        "n|role|authenticated_user",
+        "e|rls|billing.invoices"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "billing", "invoices"],
+      "writes": [
+        "s|pol|billing.invoices.invoices_caller_delete_policy",
+        "n|pol|billing.invoices.invoices_caller_delete_policy",
+        "e|pol|billing.invoices.invoices_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|billing.invoices",
+        "n|sch|billing",
+        "n|role|authenticated_user",
+        "e|rls|billing.invoices"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "ledger", "journal_entries"],
+      "writes": [
+        "s|pol|ledger.journal_entries.journal_entries_caller_insert_policy",
+        "n|pol|ledger.journal_entries.journal_entries_caller_insert_policy",
+        "e|pol|ledger.journal_entries.journal_entries_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|ledger.journal_entries",
+        "n|sch|ledger",
+        "n|role|authenticated_user",
+        "e|rls|ledger.journal_entries"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "ledger", "journal_entries"],
+      "writes": [
+        "s|pol|ledger.journal_entries.journal_entries_caller_update_policy",
+        "n|pol|ledger.journal_entries.journal_entries_caller_update_policy",
+        "e|pol|ledger.journal_entries.journal_entries_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|ledger.journal_entries",
+        "n|sch|ledger",
+        "n|role|authenticated_user",
+        "e|rls|ledger.journal_entries"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "ledger", "journal_entries"],
+      "writes": [
+        "s|pol|ledger.journal_entries.journal_entries_caller_delete_policy",
+        "n|pol|ledger.journal_entries.journal_entries_caller_delete_policy",
+        "e|pol|ledger.journal_entries.journal_entries_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|ledger.journal_entries",
+        "n|sch|ledger",
+        "n|role|authenticated_user",
+        "e|rls|ledger.journal_entries"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "billing", "lines"],
+      "writes": [
+        "s|pol|billing.lines.lines_caller_insert_policy",
+        "n|pol|billing.lines.lines_caller_insert_policy",
+        "e|pol|billing.lines.lines_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|billing.lines",
+        "n|sch|billing",
+        "n|role|authenticated_user",
+        "e|rls|billing.lines"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "billing", "lines"],
+      "writes": [
+        "s|pol|billing.lines.lines_caller_update_policy",
+        "n|pol|billing.lines.lines_caller_update_policy",
+        "e|pol|billing.lines.lines_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|billing.lines",
+        "n|sch|billing",
+        "n|role|authenticated_user",
+        "e|rls|billing.lines"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "billing", "lines"],
+      "writes": [
+        "s|pol|billing.lines.lines_caller_delete_policy",
+        "n|pol|billing.lines.lines_caller_delete_policy",
+        "e|pol|billing.lines.lines_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|billing.lines",
+        "n|sch|billing",
+        "n|role|authenticated_user",
+        "e|rls|billing.lines"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "migration", "migrations"],
+      "writes": [
+        "s|pol|migration.migrations.migrations_caller_insert_policy",
+        "n|pol|migration.migrations.migrations_caller_insert_policy",
+        "e|pol|migration.migrations.migrations_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|migration.migrations",
+        "n|sch|migration",
+        "n|role|authenticated_user",
+        "e|rls|migration.migrations"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "migration", "migrations"],
+      "writes": [
+        "s|pol|migration.migrations.migrations_caller_update_policy",
+        "n|pol|migration.migrations.migrations_caller_update_policy",
+        "e|pol|migration.migrations.migrations_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|migration.migrations",
+        "n|sch|migration",
+        "n|role|authenticated_user",
+        "e|rls|migration.migrations"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "migration", "migrations"],
+      "writes": [
+        "s|pol|migration.migrations.migrations_caller_delete_policy",
+        "n|pol|migration.migrations.migrations_caller_delete_policy",
+        "e|pol|migration.migrations.migrations_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|migration.migrations",
+        "n|sch|migration",
+        "n|role|authenticated_user",
+        "e|rls|migration.migrations"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "banking", "movement_journal_entries"],
+      "writes": [
+        "s|pol|banking.movement_journal_entries.movement_journal_entries_caller_insert_policy",
+        "n|pol|banking.movement_journal_entries.movement_journal_entries_caller_insert_policy",
+        "e|pol|banking.movement_journal_entries.movement_journal_entries_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|banking.movement_journal_entries",
+        "n|sch|banking",
+        "n|role|authenticated_user",
+        "e|rls|banking.movement_journal_entries"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "banking", "movement_journal_entries"],
+      "writes": [
+        "s|pol|banking.movement_journal_entries.movement_journal_entries_caller_update_policy",
+        "n|pol|banking.movement_journal_entries.movement_journal_entries_caller_update_policy",
+        "e|pol|banking.movement_journal_entries.movement_journal_entries_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|banking.movement_journal_entries",
+        "n|sch|banking",
+        "n|role|authenticated_user",
+        "e|rls|banking.movement_journal_entries"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "banking", "movement_journal_entries"],
+      "writes": [
+        "s|pol|banking.movement_journal_entries.movement_journal_entries_caller_delete_policy",
+        "n|pol|banking.movement_journal_entries.movement_journal_entries_caller_delete_policy",
+        "e|pol|banking.movement_journal_entries.movement_journal_entries_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|banking.movement_journal_entries",
+        "n|sch|banking",
+        "n|role|authenticated_user",
+        "e|rls|banking.movement_journal_entries"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "banking", "movements"],
+      "writes": [
+        "s|pol|banking.movements.movements_caller_insert_policy",
+        "n|pol|banking.movements.movements_caller_insert_policy",
+        "e|pol|banking.movements.movements_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|banking.movements",
+        "n|sch|banking",
+        "n|role|authenticated_user",
+        "e|rls|banking.movements"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "banking", "movements"],
+      "writes": [
+        "s|pol|banking.movements.movements_caller_update_policy",
+        "n|pol|banking.movements.movements_caller_update_policy",
+        "e|pol|banking.movements.movements_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|banking.movements",
+        "n|sch|banking",
+        "n|role|authenticated_user",
+        "e|rls|banking.movements"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "banking", "movements"],
+      "writes": [
+        "s|pol|banking.movements.movements_caller_delete_policy",
+        "n|pol|banking.movements.movements_caller_delete_policy",
+        "e|pol|banking.movements.movements_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|banking.movements",
+        "n|sch|banking",
+        "n|role|authenticated_user",
+        "e|rls|banking.movements"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "core", "contacts"],
+      "writes": [
+        "s|pol|core.contacts.contacts_caller_insert_policy",
+        "n|pol|core.contacts.contacts_caller_insert_policy",
+        "e|pol|core.contacts.contacts_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|core.contacts",
+        "n|sch|core",
+        "n|role|authenticated_user",
+        "e|rls|core.contacts"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "core", "contacts"],
+      "writes": [
+        "s|pol|core.contacts.contacts_caller_update_policy",
+        "n|pol|core.contacts.contacts_caller_update_policy",
+        "e|pol|core.contacts.contacts_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|core.contacts",
+        "n|sch|core",
+        "n|role|authenticated_user",
+        "e|rls|core.contacts"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "core", "contacts"],
+      "writes": [
+        "s|pol|core.contacts.contacts_caller_delete_policy",
+        "n|pol|core.contacts.contacts_caller_delete_policy",
+        "e|pol|core.contacts.contacts_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|core.contacts",
+        "n|sch|core",
+        "n|role|authenticated_user",
+        "e|rls|core.contacts"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "organization_contribution_rates"],
+      "writes": [
+        "s|pol|payroll.organization_contribution_rates.organization_contribution_rates_caller_insert_policy",
+        "n|pol|payroll.organization_contribution_rates.organization_contribution_rates_caller_insert_policy",
+        "e|pol|payroll.organization_contribution_rates.organization_contribution_rates_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.organization_contribution_rates",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.organization_contribution_rates"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "organization_contribution_rates"],
+      "writes": [
+        "s|pol|payroll.organization_contribution_rates.organization_contribution_rates_caller_update_policy",
+        "n|pol|payroll.organization_contribution_rates.organization_contribution_rates_caller_update_policy",
+        "e|pol|payroll.organization_contribution_rates.organization_contribution_rates_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.organization_contribution_rates",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.organization_contribution_rates"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "organization_contribution_rates"],
+      "writes": [
+        "s|pol|payroll.organization_contribution_rates.organization_contribution_rates_caller_delete_policy",
+        "n|pol|payroll.organization_contribution_rates.organization_contribution_rates_caller_delete_policy",
+        "e|pol|payroll.organization_contribution_rates.organization_contribution_rates_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.organization_contribution_rates",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.organization_contribution_rates"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "core", "payroll_settings"],
+      "writes": [
+        "s|pol|core.payroll_settings.payroll_settings_caller_insert_policy",
+        "n|pol|core.payroll_settings.payroll_settings_caller_insert_policy",
+        "e|pol|core.payroll_settings.payroll_settings_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|core.payroll_settings",
+        "n|sch|core",
+        "n|role|authenticated_user",
+        "e|rls|core.payroll_settings"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "core", "payroll_settings"],
+      "writes": [
+        "s|pol|core.payroll_settings.payroll_settings_caller_update_policy",
+        "n|pol|core.payroll_settings.payroll_settings_caller_update_policy",
+        "e|pol|core.payroll_settings.payroll_settings_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|core.payroll_settings",
+        "n|sch|core",
+        "n|role|authenticated_user",
+        "e|rls|core.payroll_settings"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "core", "payroll_settings"],
+      "writes": [
+        "s|pol|core.payroll_settings.payroll_settings_caller_delete_policy",
+        "n|pol|core.payroll_settings.payroll_settings_caller_delete_policy",
+        "e|pol|core.payroll_settings.payroll_settings_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|core.payroll_settings",
+        "n|sch|core",
+        "n|role|authenticated_user",
+        "e|rls|core.payroll_settings"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "individual_contributions"],
+      "writes": [
+        "s|pol|payroll.individual_contributions.individual_contributions_caller_insert_policy",
+        "n|pol|payroll.individual_contributions.individual_contributions_caller_insert_policy",
+        "e|pol|payroll.individual_contributions.individual_contributions_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.individual_contributions",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.individual_contributions"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "individual_contributions"],
+      "writes": [
+        "s|pol|payroll.individual_contributions.individual_contributions_caller_update_policy",
+        "n|pol|payroll.individual_contributions.individual_contributions_caller_update_policy",
+        "e|pol|payroll.individual_contributions.individual_contributions_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.individual_contributions",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.individual_contributions"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "individual_contributions"],
+      "writes": [
+        "s|pol|payroll.individual_contributions.individual_contributions_caller_delete_policy",
+        "n|pol|payroll.individual_contributions.individual_contributions_caller_delete_policy",
+        "e|pol|payroll.individual_contributions.individual_contributions_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.individual_contributions",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.individual_contributions"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "payslip_journal_entries"],
+      "writes": [
+        "s|pol|payroll.payslip_journal_entries.payslip_journal_entries_caller_insert_policy",
+        "n|pol|payroll.payslip_journal_entries.payslip_journal_entries_caller_insert_policy",
+        "e|pol|payroll.payslip_journal_entries.payslip_journal_entries_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.payslip_journal_entries",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.payslip_journal_entries"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "payslip_journal_entries"],
+      "writes": [
+        "s|pol|payroll.payslip_journal_entries.payslip_journal_entries_caller_update_policy",
+        "n|pol|payroll.payslip_journal_entries.payslip_journal_entries_caller_update_policy",
+        "e|pol|payroll.payslip_journal_entries.payslip_journal_entries_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.payslip_journal_entries",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.payslip_journal_entries"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "payslip_journal_entries"],
+      "writes": [
+        "s|pol|payroll.payslip_journal_entries.payslip_journal_entries_caller_delete_policy",
+        "n|pol|payroll.payslip_journal_entries.payslip_journal_entries_caller_delete_policy",
+        "e|pol|payroll.payslip_journal_entries.payslip_journal_entries_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.payslip_journal_entries",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.payslip_journal_entries"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "lines"],
+      "writes": [
+        "s|pol|payroll.lines.lines_caller_insert_policy",
+        "n|pol|payroll.lines.lines_caller_insert_policy",
+        "e|pol|payroll.lines.lines_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.lines",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.lines"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "lines"],
+      "writes": [
+        "s|pol|payroll.lines.lines_caller_update_policy",
+        "n|pol|payroll.lines.lines_caller_update_policy",
+        "e|pol|payroll.lines.lines_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.lines",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.lines"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "lines"],
+      "writes": [
+        "s|pol|payroll.lines.lines_caller_delete_policy",
+        "n|pol|payroll.lines.lines_caller_delete_policy",
+        "e|pol|payroll.lines.lines_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.lines",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.lines"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "organization_contributions"],
+      "writes": [
+        "s|pol|payroll.organization_contributions.organization_contributions_caller_insert_policy",
+        "n|pol|payroll.organization_contributions.organization_contributions_caller_insert_policy",
+        "e|pol|payroll.organization_contributions.organization_contributions_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.organization_contributions",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.organization_contributions"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "organization_contributions"],
+      "writes": [
+        "s|pol|payroll.organization_contributions.organization_contributions_caller_update_policy",
+        "n|pol|payroll.organization_contributions.organization_contributions_caller_update_policy",
+        "e|pol|payroll.organization_contributions.organization_contributions_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.organization_contributions",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.organization_contributions"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "organization_contributions"],
+      "writes": [
+        "s|pol|payroll.organization_contributions.organization_contributions_caller_delete_policy",
+        "n|pol|payroll.organization_contributions.organization_contributions_caller_delete_policy",
+        "e|pol|payroll.organization_contributions.organization_contributions_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.organization_contributions",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.organization_contributions"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "statutory_admin_costs"],
+      "writes": [
+        "s|pol|payroll.statutory_admin_costs.statutory_admin_costs_caller_insert_policy",
+        "n|pol|payroll.statutory_admin_costs.statutory_admin_costs_caller_insert_policy",
+        "e|pol|payroll.statutory_admin_costs.statutory_admin_costs_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.statutory_admin_costs",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.statutory_admin_costs"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "statutory_admin_costs"],
+      "writes": [
+        "s|pol|payroll.statutory_admin_costs.statutory_admin_costs_caller_update_policy",
+        "n|pol|payroll.statutory_admin_costs.statutory_admin_costs_caller_update_policy",
+        "e|pol|payroll.statutory_admin_costs.statutory_admin_costs_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.statutory_admin_costs",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.statutory_admin_costs"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "statutory_admin_costs"],
+      "writes": [
+        "s|pol|payroll.statutory_admin_costs.statutory_admin_costs_caller_delete_policy",
+        "n|pol|payroll.statutory_admin_costs.statutory_admin_costs_caller_delete_policy",
+        "e|pol|payroll.statutory_admin_costs.statutory_admin_costs_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.statutory_admin_costs",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.statutory_admin_costs"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "statutory_contributions"],
+      "writes": [
+        "s|pol|payroll.statutory_contributions.statutory_contributions_caller_insert_policy",
+        "n|pol|payroll.statutory_contributions.statutory_contributions_caller_insert_policy",
+        "e|pol|payroll.statutory_contributions.statutory_contributions_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.statutory_contributions",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.statutory_contributions"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "statutory_contributions"],
+      "writes": [
+        "s|pol|payroll.statutory_contributions.statutory_contributions_caller_update_policy",
+        "n|pol|payroll.statutory_contributions.statutory_contributions_caller_update_policy",
+        "e|pol|payroll.statutory_contributions.statutory_contributions_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.statutory_contributions",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.statutory_contributions"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "statutory_contributions"],
+      "writes": [
+        "s|pol|payroll.statutory_contributions.statutory_contributions_caller_delete_policy",
+        "n|pol|payroll.statutory_contributions.statutory_contributions_caller_delete_policy",
+        "e|pol|payroll.statutory_contributions.statutory_contributions_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.statutory_contributions",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.statutory_contributions"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "payslips"],
+      "writes": [
+        "s|pol|payroll.payslips.payslips_caller_insert_policy",
+        "n|pol|payroll.payslips.payslips_caller_insert_policy",
+        "e|pol|payroll.payslips.payslips_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.payslips",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.payslips"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "payslips"],
+      "writes": [
+        "s|pol|payroll.payslips.payslips_caller_update_policy",
+        "n|pol|payroll.payslips.payslips_caller_update_policy",
+        "e|pol|payroll.payslips.payslips_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.payslips",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.payslips"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "payslips"],
+      "writes": [
+        "s|pol|payroll.payslips.payslips_caller_delete_policy",
+        "n|pol|payroll.payslips.payslips_caller_delete_policy",
+        "e|pol|payroll.payslips.payslips_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.payslips",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.payslips"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "ledger", "period_journal_entries"],
+      "writes": [
+        "s|pol|ledger.period_journal_entries.period_journal_entries_caller_insert_policy",
+        "n|pol|ledger.period_journal_entries.period_journal_entries_caller_insert_policy",
+        "e|pol|ledger.period_journal_entries.period_journal_entries_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|ledger.period_journal_entries",
+        "n|sch|ledger",
+        "n|role|authenticated_user",
+        "e|rls|ledger.period_journal_entries"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "ledger", "period_journal_entries"],
+      "writes": [
+        "s|pol|ledger.period_journal_entries.period_journal_entries_caller_update_policy",
+        "n|pol|ledger.period_journal_entries.period_journal_entries_caller_update_policy",
+        "e|pol|ledger.period_journal_entries.period_journal_entries_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|ledger.period_journal_entries",
+        "n|sch|ledger",
+        "n|role|authenticated_user",
+        "e|rls|ledger.period_journal_entries"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "ledger", "period_journal_entries"],
+      "writes": [
+        "s|pol|ledger.period_journal_entries.period_journal_entries_caller_delete_policy",
+        "n|pol|ledger.period_journal_entries.period_journal_entries_caller_delete_policy",
+        "e|pol|ledger.period_journal_entries.period_journal_entries_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|ledger.period_journal_entries",
+        "n|sch|ledger",
+        "n|role|authenticated_user",
+        "e|rls|ledger.period_journal_entries"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "ledger", "periods"],
+      "writes": [
+        "s|pol|ledger.periods.periods_caller_insert_policy",
+        "n|pol|ledger.periods.periods_caller_insert_policy",
+        "e|pol|ledger.periods.periods_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|ledger.periods",
+        "n|sch|ledger",
+        "n|role|authenticated_user",
+        "e|rls|ledger.periods"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "ledger", "periods"],
+      "writes": [
+        "s|pol|ledger.periods.periods_caller_update_policy",
+        "n|pol|ledger.periods.periods_caller_update_policy",
+        "e|pol|ledger.periods.periods_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|ledger.periods",
+        "n|sch|ledger",
+        "n|role|authenticated_user",
+        "e|rls|ledger.periods"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "ledger", "periods"],
+      "writes": [
+        "s|pol|ledger.periods.periods_caller_delete_policy",
+        "n|pol|ledger.periods.periods_caller_delete_policy",
+        "e|pol|ledger.periods.periods_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|ledger.periods",
+        "n|sch|ledger",
+        "n|role|authenticated_user",
+        "e|rls|ledger.periods"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "positions"],
+      "writes": [
+        "s|pol|payroll.positions.positions_caller_insert_policy",
+        "n|pol|payroll.positions.positions_caller_insert_policy",
+        "e|pol|payroll.positions.positions_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.positions",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.positions"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "positions"],
+      "writes": [
+        "s|pol|payroll.positions.positions_caller_update_policy",
+        "n|pol|payroll.positions.positions_caller_update_policy",
+        "e|pol|payroll.positions.positions_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.positions",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.positions"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "positions"],
+      "writes": [
+        "s|pol|payroll.positions.positions_caller_delete_policy",
+        "n|pol|payroll.positions.positions_caller_delete_policy",
+        "e|pol|payroll.positions.positions_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.positions",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.positions"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "ledger", "posting_manual_vat_postings"],
+      "writes": [
+        "s|pol|ledger.posting_manual_vat_postings.posting_manual_vat_postings_caller_insert_policy",
+        "n|pol|ledger.posting_manual_vat_postings.posting_manual_vat_postings_caller_insert_policy",
+        "e|pol|ledger.posting_manual_vat_postings.posting_manual_vat_postings_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|ledger.posting_manual_vat_postings",
+        "n|sch|ledger",
+        "n|role|authenticated_user",
+        "e|rls|ledger.posting_manual_vat_postings"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "ledger", "posting_manual_vat_postings"],
+      "writes": [
+        "s|pol|ledger.posting_manual_vat_postings.posting_manual_vat_postings_caller_update_policy",
+        "n|pol|ledger.posting_manual_vat_postings.posting_manual_vat_postings_caller_update_policy",
+        "e|pol|ledger.posting_manual_vat_postings.posting_manual_vat_postings_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|ledger.posting_manual_vat_postings",
+        "n|sch|ledger",
+        "n|role|authenticated_user",
+        "e|rls|ledger.posting_manual_vat_postings"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "ledger", "posting_manual_vat_postings"],
+      "writes": [
+        "s|pol|ledger.posting_manual_vat_postings.posting_manual_vat_postings_caller_delete_policy",
+        "n|pol|ledger.posting_manual_vat_postings.posting_manual_vat_postings_caller_delete_policy",
+        "e|pol|ledger.posting_manual_vat_postings.posting_manual_vat_postings_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|ledger.posting_manual_vat_postings",
+        "n|sch|ledger",
+        "n|role|authenticated_user",
+        "e|rls|ledger.posting_manual_vat_postings"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "ledger", "postings"],
+      "writes": [
+        "s|pol|ledger.postings.postings_caller_insert_policy",
+        "n|pol|ledger.postings.postings_caller_insert_policy",
+        "e|pol|ledger.postings.postings_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|ledger.postings",
+        "n|sch|ledger",
+        "n|role|authenticated_user",
+        "e|rls|ledger.postings"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "ledger", "postings"],
+      "writes": [
+        "s|pol|ledger.postings.postings_caller_update_policy",
+        "n|pol|ledger.postings.postings_caller_update_policy",
+        "e|pol|ledger.postings.postings_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|ledger.postings",
+        "n|sch|ledger",
+        "n|role|authenticated_user",
+        "e|rls|ledger.postings"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "ledger", "postings"],
+      "writes": [
+        "s|pol|ledger.postings.postings_caller_delete_policy",
+        "n|pol|ledger.postings.postings_caller_delete_policy",
+        "e|pol|ledger.postings.postings_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|ledger.postings",
+        "n|sch|ledger",
+        "n|role|authenticated_user",
+        "e|rls|ledger.postings"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "salary_certificate_attributes"],
+      "writes": [
+        "s|pol|payroll.salary_certificate_attributes.salary_certificate_attributes_caller_insert_policy",
+        "n|pol|payroll.salary_certificate_attributes.salary_certificate_attributes_caller_insert_policy",
+        "e|pol|payroll.salary_certificate_attributes.salary_certificate_attributes_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.salary_certificate_attributes",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.salary_certificate_attributes"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "salary_certificate_attributes"],
+      "writes": [
+        "s|pol|payroll.salary_certificate_attributes.salary_certificate_attributes_caller_update_policy",
+        "n|pol|payroll.salary_certificate_attributes.salary_certificate_attributes_caller_update_policy",
+        "e|pol|payroll.salary_certificate_attributes.salary_certificate_attributes_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.salary_certificate_attributes",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.salary_certificate_attributes"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "salary_certificate_attributes"],
+      "writes": [
+        "s|pol|payroll.salary_certificate_attributes.salary_certificate_attributes_caller_delete_policy",
+        "n|pol|payroll.salary_certificate_attributes.salary_certificate_attributes_caller_delete_policy",
+        "e|pol|payroll.salary_certificate_attributes.salary_certificate_attributes_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.salary_certificate_attributes",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.salary_certificate_attributes"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "salary_certificates"],
+      "writes": [
+        "s|pol|payroll.salary_certificates.salary_certificates_caller_insert_policy",
+        "n|pol|payroll.salary_certificates.salary_certificates_caller_insert_policy",
+        "e|pol|payroll.salary_certificates.salary_certificates_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.salary_certificates",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.salary_certificates"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "salary_certificates"],
+      "writes": [
+        "s|pol|payroll.salary_certificates.salary_certificates_caller_update_policy",
+        "n|pol|payroll.salary_certificates.salary_certificates_caller_update_policy",
+        "e|pol|payroll.salary_certificates.salary_certificates_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.salary_certificates",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.salary_certificates"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "salary_certificates"],
+      "writes": [
+        "s|pol|payroll.salary_certificates.salary_certificates_caller_delete_policy",
+        "n|pol|payroll.salary_certificates.salary_certificates_caller_delete_policy",
+        "e|pol|payroll.salary_certificates.salary_certificates_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.salary_certificates",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.salary_certificates"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "banking", "statements"],
+      "writes": [
+        "s|pol|banking.statements.statements_caller_insert_policy",
+        "n|pol|banking.statements.statements_caller_insert_policy",
+        "e|pol|banking.statements.statements_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|banking.statements",
+        "n|sch|banking",
+        "n|role|authenticated_user",
+        "e|rls|banking.statements"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "banking", "statements"],
+      "writes": [
+        "s|pol|banking.statements.statements_caller_update_policy",
+        "n|pol|banking.statements.statements_caller_update_policy",
+        "e|pol|banking.statements.statements_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|banking.statements",
+        "n|sch|banking",
+        "n|role|authenticated_user",
+        "e|rls|banking.statements"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "banking", "statements"],
+      "writes": [
+        "s|pol|banking.statements.statements_caller_delete_policy",
+        "n|pol|banking.statements.statements_caller_delete_policy",
+        "e|pol|banking.statements.statements_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|banking.statements",
+        "n|sch|banking",
+        "n|role|authenticated_user",
+        "e|rls|banking.statements"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "statutory_admin_cost_rates"],
+      "writes": [
+        "s|pol|payroll.statutory_admin_cost_rates.statutory_admin_cost_rates_caller_insert_policy",
+        "n|pol|payroll.statutory_admin_cost_rates.statutory_admin_cost_rates_caller_insert_policy",
+        "e|pol|payroll.statutory_admin_cost_rates.statutory_admin_cost_rates_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.statutory_admin_cost_rates",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.statutory_admin_cost_rates"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "statutory_admin_cost_rates"],
+      "writes": [
+        "s|pol|payroll.statutory_admin_cost_rates.statutory_admin_cost_rates_caller_update_policy",
+        "n|pol|payroll.statutory_admin_cost_rates.statutory_admin_cost_rates_caller_update_policy",
+        "e|pol|payroll.statutory_admin_cost_rates.statutory_admin_cost_rates_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.statutory_admin_cost_rates",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.statutory_admin_cost_rates"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "statutory_admin_cost_rates"],
+      "writes": [
+        "s|pol|payroll.statutory_admin_cost_rates.statutory_admin_cost_rates_caller_delete_policy",
+        "n|pol|payroll.statutory_admin_cost_rates.statutory_admin_cost_rates_caller_delete_policy",
+        "e|pol|payroll.statutory_admin_cost_rates.statutory_admin_cost_rates_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.statutory_admin_cost_rates",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.statutory_admin_cost_rates"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "ledger", "system_accounts"],
+      "writes": [
+        "s|pol|ledger.system_accounts.system_accounts_caller_insert_policy",
+        "n|pol|ledger.system_accounts.system_accounts_caller_insert_policy",
+        "e|pol|ledger.system_accounts.system_accounts_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|ledger.system_accounts",
+        "n|sch|ledger",
+        "n|role|authenticated_user",
+        "e|rls|ledger.system_accounts"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "ledger", "system_accounts"],
+      "writes": [
+        "s|pol|ledger.system_accounts.system_accounts_caller_update_policy",
+        "n|pol|ledger.system_accounts.system_accounts_caller_update_policy",
+        "e|pol|ledger.system_accounts.system_accounts_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|ledger.system_accounts",
+        "n|sch|ledger",
+        "n|role|authenticated_user",
+        "e|rls|ledger.system_accounts"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "ledger", "system_accounts"],
+      "writes": [
+        "s|pol|ledger.system_accounts.system_accounts_caller_delete_policy",
+        "n|pol|ledger.system_accounts.system_accounts_caller_delete_policy",
+        "e|pol|ledger.system_accounts.system_accounts_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|ledger.system_accounts",
+        "n|sch|ledger",
+        "n|role|authenticated_user",
+        "e|rls|ledger.system_accounts"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "system_wage_types"],
+      "writes": [
+        "s|pol|payroll.system_wage_types.system_wage_types_caller_insert_policy",
+        "n|pol|payroll.system_wage_types.system_wage_types_caller_insert_policy",
+        "e|pol|payroll.system_wage_types.system_wage_types_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.system_wage_types",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.system_wage_types"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "system_wage_types"],
+      "writes": [
+        "s|pol|payroll.system_wage_types.system_wage_types_caller_update_policy",
+        "n|pol|payroll.system_wage_types.system_wage_types_caller_update_policy",
+        "e|pol|payroll.system_wage_types.system_wage_types_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.system_wage_types",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.system_wage_types"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "system_wage_types"],
+      "writes": [
+        "s|pol|payroll.system_wage_types.system_wage_types_caller_delete_policy",
+        "n|pol|payroll.system_wage_types.system_wage_types_caller_delete_policy",
+        "e|pol|payroll.system_wage_types.system_wage_types_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.system_wage_types",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.system_wage_types"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "core", "template_contents"],
+      "writes": [
+        "s|pol|core.template_contents.template_contents_caller_insert_policy",
+        "n|pol|core.template_contents.template_contents_caller_insert_policy",
+        "e|pol|core.template_contents.template_contents_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|core.template_contents",
+        "n|sch|core",
+        "n|role|authenticated_user",
+        "e|rls|core.template_contents"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "core", "template_contents"],
+      "writes": [
+        "s|pol|core.template_contents.template_contents_caller_update_policy",
+        "n|pol|core.template_contents.template_contents_caller_update_policy",
+        "e|pol|core.template_contents.template_contents_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|core.template_contents",
+        "n|sch|core",
+        "n|role|authenticated_user",
+        "e|rls|core.template_contents"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "core", "template_contents"],
+      "writes": [
+        "s|pol|core.template_contents.template_contents_caller_delete_policy",
+        "n|pol|core.template_contents.template_contents_caller_delete_policy",
+        "e|pol|core.template_contents.template_contents_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|core.template_contents",
+        "n|sch|core",
+        "n|role|authenticated_user",
+        "e|rls|core.template_contents"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "core", "vat_methods"],
+      "writes": [
+        "s|pol|core.vat_methods.vat_methods_caller_insert_policy",
+        "n|pol|core.vat_methods.vat_methods_caller_insert_policy",
+        "e|pol|core.vat_methods.vat_methods_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|core.vat_methods",
+        "n|sch|core",
+        "n|role|authenticated_user",
+        "e|rls|core.vat_methods"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "core", "vat_methods"],
+      "writes": [
+        "s|pol|core.vat_methods.vat_methods_caller_update_policy",
+        "n|pol|core.vat_methods.vat_methods_caller_update_policy",
+        "e|pol|core.vat_methods.vat_methods_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|core.vat_methods",
+        "n|sch|core",
+        "n|role|authenticated_user",
+        "e|rls|core.vat_methods"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "core", "vat_methods"],
+      "writes": [
+        "s|pol|core.vat_methods.vat_methods_caller_delete_policy",
+        "n|pol|core.vat_methods.vat_methods_caller_delete_policy",
+        "e|pol|core.vat_methods.vat_methods_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|core.vat_methods",
+        "n|sch|core",
+        "n|role|authenticated_user",
+        "e|rls|core.vat_methods"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "core", "vat_periods"],
+      "writes": [
+        "s|pol|core.vat_periods.vat_periods_caller_insert_policy",
+        "n|pol|core.vat_periods.vat_periods_caller_insert_policy",
+        "e|pol|core.vat_periods.vat_periods_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|core.vat_periods",
+        "n|sch|core",
+        "n|role|authenticated_user",
+        "e|rls|core.vat_periods"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "core", "vat_periods"],
+      "writes": [
+        "s|pol|core.vat_periods.vat_periods_caller_update_policy",
+        "n|pol|core.vat_periods.vat_periods_caller_update_policy",
+        "e|pol|core.vat_periods.vat_periods_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|core.vat_periods",
+        "n|sch|core",
+        "n|role|authenticated_user",
+        "e|rls|core.vat_periods"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "core", "vat_periods"],
+      "writes": [
+        "s|pol|core.vat_periods.vat_periods_caller_delete_policy",
+        "n|pol|core.vat_periods.vat_periods_caller_delete_policy",
+        "e|pol|core.vat_periods.vat_periods_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|core.vat_periods",
+        "n|sch|core",
+        "n|role|authenticated_user",
+        "e|rls|core.vat_periods"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "core", "vat_rates"],
+      "writes": [
+        "s|pol|core.vat_rates.vat_rates_caller_insert_policy",
+        "n|pol|core.vat_rates.vat_rates_caller_insert_policy",
+        "e|pol|core.vat_rates.vat_rates_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|core.vat_rates",
+        "n|sch|core",
+        "n|role|authenticated_user",
+        "e|rls|core.vat_rates"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "core", "vat_rates"],
+      "writes": [
+        "s|pol|core.vat_rates.vat_rates_caller_update_policy",
+        "n|pol|core.vat_rates.vat_rates_caller_update_policy",
+        "e|pol|core.vat_rates.vat_rates_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|core.vat_rates",
+        "n|sch|core",
+        "n|role|authenticated_user",
+        "e|rls|core.vat_rates"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "core", "vat_rates"],
+      "writes": [
+        "s|pol|core.vat_rates.vat_rates_caller_delete_policy",
+        "n|pol|core.vat_rates.vat_rates_caller_delete_policy",
+        "e|pol|core.vat_rates.vat_rates_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|core.vat_rates",
+        "n|sch|core",
+        "n|role|authenticated_user",
+        "e|rls|core.vat_rates"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "core", "vat_settings"],
+      "writes": [
+        "s|pol|core.vat_settings.vat_settings_caller_insert_policy",
+        "n|pol|core.vat_settings.vat_settings_caller_insert_policy",
+        "e|pol|core.vat_settings.vat_settings_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|core.vat_settings",
+        "n|sch|core",
+        "n|role|authenticated_user",
+        "e|rls|core.vat_settings"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "core", "vat_settings"],
+      "writes": [
+        "s|pol|core.vat_settings.vat_settings_caller_update_policy",
+        "n|pol|core.vat_settings.vat_settings_caller_update_policy",
+        "e|pol|core.vat_settings.vat_settings_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|core.vat_settings",
+        "n|sch|core",
+        "n|role|authenticated_user",
+        "e|rls|core.vat_settings"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "core", "vat_settings"],
+      "writes": [
+        "s|pol|core.vat_settings.vat_settings_caller_delete_policy",
+        "n|pol|core.vat_settings.vat_settings_caller_delete_policy",
+        "e|pol|core.vat_settings.vat_settings_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|core.vat_settings",
+        "n|sch|core",
+        "n|role|authenticated_user",
+        "e|rls|core.vat_settings"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "wage_type_contributions"],
+      "writes": [
+        "s|pol|payroll.wage_type_contributions.wage_type_contributions_caller_insert_policy",
+        "n|pol|payroll.wage_type_contributions.wage_type_contributions_caller_insert_policy",
+        "e|pol|payroll.wage_type_contributions.wage_type_contributions_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.wage_type_contributions",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.wage_type_contributions"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "wage_type_contributions"],
+      "writes": [
+        "s|pol|payroll.wage_type_contributions.wage_type_contributions_caller_update_policy",
+        "n|pol|payroll.wage_type_contributions.wage_type_contributions_caller_update_policy",
+        "e|pol|payroll.wage_type_contributions.wage_type_contributions_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.wage_type_contributions",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.wage_type_contributions"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "wage_type_contributions"],
+      "writes": [
+        "s|pol|payroll.wage_type_contributions.wage_type_contributions_caller_delete_policy",
+        "n|pol|payroll.wage_type_contributions.wage_type_contributions_caller_delete_policy",
+        "e|pol|payroll.wage_type_contributions.wage_type_contributions_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.wage_type_contributions",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.wage_type_contributions"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "wage_type_recurrences"],
+      "writes": [
+        "s|pol|payroll.wage_type_recurrences.wage_type_recurrences_caller_insert_policy",
+        "n|pol|payroll.wage_type_recurrences.wage_type_recurrences_caller_insert_policy",
+        "e|pol|payroll.wage_type_recurrences.wage_type_recurrences_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.wage_type_recurrences",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.wage_type_recurrences"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "wage_type_recurrences"],
+      "writes": [
+        "s|pol|payroll.wage_type_recurrences.wage_type_recurrences_caller_update_policy",
+        "n|pol|payroll.wage_type_recurrences.wage_type_recurrences_caller_update_policy",
+        "e|pol|payroll.wage_type_recurrences.wage_type_recurrences_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.wage_type_recurrences",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.wage_type_recurrences"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "wage_type_recurrences"],
+      "writes": [
+        "s|pol|payroll.wage_type_recurrences.wage_type_recurrences_caller_delete_policy",
+        "n|pol|payroll.wage_type_recurrences.wage_type_recurrences_caller_delete_policy",
+        "e|pol|payroll.wage_type_recurrences.wage_type_recurrences_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.wage_type_recurrences",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.wage_type_recurrences"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "wage_types"],
+      "writes": [
+        "s|pol|payroll.wage_types.wage_types_caller_insert_policy",
+        "n|pol|payroll.wage_types.wage_types_caller_insert_policy",
+        "e|pol|payroll.wage_types.wage_types_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.wage_types",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.wage_types"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "wage_types"],
+      "writes": [
+        "s|pol|payroll.wage_types.wage_types_caller_update_policy",
+        "n|pol|payroll.wage_types.wage_types_caller_update_policy",
+        "e|pol|payroll.wage_types.wage_types_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.wage_types",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.wage_types"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "wage_types"],
+      "writes": [
+        "s|pol|payroll.wage_types.wage_types_caller_delete_policy",
+        "n|pol|payroll.wage_types.wage_types_caller_delete_policy",
+        "e|pol|payroll.wage_types.wage_types_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.wage_types",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.wage_types"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "wages"],
+      "writes": [
+        "s|pol|payroll.wages.wages_caller_insert_policy",
+        "n|pol|payroll.wages.wages_caller_insert_policy",
+        "e|pol|payroll.wages.wages_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.wages",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.wages"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "wages"],
+      "writes": [
+        "s|pol|payroll.wages.wages_caller_update_policy",
+        "n|pol|payroll.wages.wages_caller_update_policy",
+        "e|pol|payroll.wages.wages_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.wages",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.wages"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "wages"],
+      "writes": [
+        "s|pol|payroll.wages.wages_caller_delete_policy",
+        "n|pol|payroll.wages.wages_caller_delete_policy",
+        "e|pol|payroll.wages.wages_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.wages",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.wages"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "working_schedules"],
+      "writes": [
+        "s|pol|payroll.working_schedules.working_schedules_caller_insert_policy",
+        "n|pol|payroll.working_schedules.working_schedules_caller_insert_policy",
+        "e|pol|payroll.working_schedules.working_schedules_caller_insert_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.working_schedules",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.working_schedules"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "working_schedules"],
+      "writes": [
+        "s|pol|payroll.working_schedules.working_schedules_caller_update_policy",
+        "n|pol|payroll.working_schedules.working_schedules_caller_update_policy",
+        "e|pol|payroll.working_schedules.working_schedules_caller_update_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.working_schedules",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.working_schedules"
+      ]
+    },
+    {
+      "statementType": "create_policy",
+      "statementTarget": ["table", "payroll", "working_schedules"],
+      "writes": [
+        "s|pol|payroll.working_schedules.working_schedules_caller_delete_policy",
+        "n|pol|payroll.working_schedules.working_schedules_caller_delete_policy",
+        "e|pol|payroll.working_schedules.working_schedules_caller_delete_policy"
+      ],
+      "reads": [
+        "n|tbl|payroll.working_schedules",
+        "n|sch|payroll",
+        "n|role|authenticated_user",
+        "e|rls|payroll.working_schedules"
+      ]
+    },
+    {
+      "statementType": "alter_policy",
+      "statementTarget": ["table", "core", "invitations"],
+      "writes": ["s|pol|core.invitations.invitations_insert_policy"],
+      "reads": ["n|tbl|core.invitations", "n|sch|core", "n|role|authenticated_user"],
+      "sqlHash": "2ea8e4dd38dc13f9"
+    },
+    {
+      "statementType": "alter_policy",
+      "statementTarget": ["table", "core", "invitations"],
+      "writes": ["s|pol|core.invitations.invitations_delete_policy"],
+      "reads": ["n|tbl|core.invitations", "n|sch|core", "n|role|authenticated_user"],
+      "sqlHash": "c0589b05bffdadc9"
+    },
+    {
+      "statementType": "alter_policy",
+      "statementTarget": ["table", "core", "memberships"],
+      "writes": ["s|pol|core.memberships.memberships_insert_policy"],
+      "reads": ["n|tbl|core.memberships", "n|sch|core", "n|role|authenticated_user"],
+      "sqlHash": "e5ebd7d3b98b65db"
+    },
+    {
+      "statementType": "alter_policy",
+      "statementTarget": ["table", "core", "memberships"],
+      "writes": ["s|pol|core.memberships.memberships_update_policy"],
+      "reads": ["n|tbl|core.memberships", "n|sch|core", "n|role|authenticated_user"],
+      "sqlHash": "623508d5cead75ff"
+    },
+    {
+      "statementType": "alter_policy",
+      "statementTarget": ["table", "core", "memberships"],
+      "writes": ["s|pol|core.memberships.memberships_delete_policy"],
+      "reads": ["n|tbl|core.memberships", "n|sch|core", "n|role|authenticated_user"],
+      "sqlHash": "1055bbcbc5bf40a2"
+    },
+    {
+      "statementType": "alter_policy",
+      "statementTarget": ["table", "core", "organizations"],
+      "writes": ["s|pol|core.organizations.organizations_update_policy"],
+      "reads": ["n|tbl|core.organizations", "n|sch|core", "n|role|authenticated_user"],
+      "sqlHash": "11eaededa6203aa6"
+    },
+    {
+      "statementType": "alter_policy",
+      "statementTarget": ["table", "core", "organizations"],
+      "writes": ["s|pol|core.organizations.organizations_insert_policy"],
+      "reads": ["n|tbl|core.organizations", "n|sch|core", "n|role|authenticated_user"],
+      "sqlHash": "bb41514afe6f516e"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "chat",
+        "name": "approvals",
+        "isRlsEnabled": true,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "chat",
+        "name": "approval_status",
+        "values": ["pending", "granted", "denied", "skipped"],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "chat",
+        "table": "approvals",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "chat",
+        "table": "approvals",
+        "name": "message_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "chat",
+        "table": "approvals",
+        "name": "status",
+        "type": "approval_status",
+        "typeSchema": "chat",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'pending'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "chat",
+        "table": "approvals",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "chat",
+        "table": "approvals",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "chat",
+        "table": "approvals",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "chat",
+        "table": "approvals",
+        "name": "approvals_message_uidx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "message_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "chat",
+        "table": "approvals",
+        "name": "approvals_message_id_messages_id_fkey",
+        "nameExplicit": false,
+        "columns": ["message_id"],
+        "schemaTo": "chat",
+        "tableTo": "messages",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "chat",
+        "table": "approvals",
+        "name": "approvals_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "accounting_settings",
+        "name": "accounting_settings_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "accounting_settings",
+        "name": "accounting_settings_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "accounting_settings",
+        "name": "accounting_settings_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "ledger",
+        "table": "accounts",
+        "name": "accounts_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "ledger",
+        "table": "accounts",
+        "name": "accounts_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "ledger",
+        "table": "accounts",
+        "name": "accounts_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "chat",
+        "table": "approvals",
+        "name": "approvals_select_policy",
+        "as": "PERMISSIVE",
+        "for": "SELECT",
+        "roles": ["authenticated_user"],
+        "using": "\"chat\".\"approvals\".\"message_id\" IN (\n    SELECT id FROM \"chat\".\"messages\"\n  WHERE conversation_id IN (\n    SELECT id FROM \"chat\".\"conversations\"\n  WHERE user_id = auth.current_user_id()\n  )\n  )",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "chat",
+        "table": "approvals",
+        "name": "approvals_insert_policy",
+        "as": "PERMISSIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "\"chat\".\"approvals\".\"message_id\" IN (\n    SELECT id FROM \"chat\".\"messages\"\n  WHERE conversation_id IN (\n    SELECT id FROM \"chat\".\"conversations\"\n  WHERE user_id = auth.current_user_id()\n  )\n  )",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "chat",
+        "table": "approvals",
+        "name": "approvals_update_policy",
+        "as": "PERMISSIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "\"chat\".\"approvals\".\"message_id\" IN (\n    SELECT id FROM \"chat\".\"messages\"\n  WHERE conversation_id IN (\n    SELECT id FROM \"chat\".\"conversations\"\n  WHERE user_id = auth.current_user_id()\n  )\n  ) AND auth.current_caller() = 'user'",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "bank_relations",
+        "name": "bank_relations_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "bank_relations",
+        "name": "bank_relations_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "bank_relations",
+        "name": "bank_relations_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "batch_exchange_rates",
+        "name": "batch_exchange_rates_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "batch_exchange_rates",
+        "name": "batch_exchange_rates_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "batch_exchange_rates",
+        "name": "batch_exchange_rates_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "batch_journal_entries",
+        "name": "batch_journal_entries_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "batch_journal_entries",
+        "name": "batch_journal_entries_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "batch_journal_entries",
+        "name": "batch_journal_entries_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "batches",
+        "name": "batches_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "batches",
+        "name": "batches_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "batches",
+        "name": "batches_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "billing_settings",
+        "name": "billing_settings_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "billing_settings",
+        "name": "billing_settings_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "billing_settings",
+        "name": "billing_settings_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "billing",
+        "table": "client_billing_settings",
+        "name": "client_billing_settings_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "billing",
+        "table": "client_billing_settings",
+        "name": "client_billing_settings_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "billing",
+        "table": "client_billing_settings",
+        "name": "client_billing_settings_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "billing",
+        "table": "clients",
+        "name": "clients_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "billing",
+        "table": "clients",
+        "name": "clients_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "billing",
+        "table": "clients",
+        "name": "clients_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "billing",
+        "table": "contacts",
+        "name": "contacts_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "billing",
+        "table": "contacts",
+        "name": "contacts_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "billing",
+        "table": "contacts",
+        "name": "contacts_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "migration",
+        "table": "datasets",
+        "name": "datasets_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "migration",
+        "table": "datasets",
+        "name": "datasets_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "migration",
+        "table": "datasets",
+        "name": "datasets_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "document_templates",
+        "name": "document_templates_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "document_templates",
+        "name": "document_templates_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "document_templates",
+        "name": "document_templates_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "bank_relations",
+        "name": "bank_relations_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "bank_relations",
+        "name": "bank_relations_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "bank_relations",
+        "name": "bank_relations_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "employees",
+        "name": "employees_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "employees",
+        "name": "employees_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "employees",
+        "name": "employees_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "employment_contributions",
+        "name": "employment_contributions_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "employment_contributions",
+        "name": "employment_contributions_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "employment_contributions",
+        "name": "employment_contributions_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "employments",
+        "name": "employments_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "employments",
+        "name": "employments_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "employments",
+        "name": "employments_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "exemption_waivers",
+        "name": "exemption_waivers_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "exemption_waivers",
+        "name": "exemption_waivers_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "exemption_waivers",
+        "name": "exemption_waivers_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "individual_contribution_amounts",
+        "name": "individual_contribution_amounts_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "individual_contribution_amounts",
+        "name": "individual_contribution_amounts_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "individual_contribution_amounts",
+        "name": "individual_contribution_amounts_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "billing",
+        "table": "invoice_journal_entries",
+        "name": "invoice_journal_entries_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "billing",
+        "table": "invoice_journal_entries",
+        "name": "invoice_journal_entries_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "billing",
+        "table": "invoice_journal_entries",
+        "name": "invoice_journal_entries_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "billing",
+        "table": "invoices",
+        "name": "invoices_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "billing",
+        "table": "invoices",
+        "name": "invoices_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "billing",
+        "table": "invoices",
+        "name": "invoices_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "ledger",
+        "table": "journal_entries",
+        "name": "journal_entries_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "ledger",
+        "table": "journal_entries",
+        "name": "journal_entries_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "ledger",
+        "table": "journal_entries",
+        "name": "journal_entries_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "billing",
+        "table": "lines",
+        "name": "lines_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "billing",
+        "table": "lines",
+        "name": "lines_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "billing",
+        "table": "lines",
+        "name": "lines_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "migration",
+        "table": "migrations",
+        "name": "migrations_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "migration",
+        "table": "migrations",
+        "name": "migrations_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "migration",
+        "table": "migrations",
+        "name": "migrations_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "banking",
+        "table": "movement_journal_entries",
+        "name": "movement_journal_entries_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "banking",
+        "table": "movement_journal_entries",
+        "name": "movement_journal_entries_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "banking",
+        "table": "movement_journal_entries",
+        "name": "movement_journal_entries_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "banking",
+        "table": "movements",
+        "name": "movements_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "banking",
+        "table": "movements",
+        "name": "movements_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "banking",
+        "table": "movements",
+        "name": "movements_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "contacts",
+        "name": "contacts_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "contacts",
+        "name": "contacts_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "contacts",
+        "name": "contacts_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "organization_contribution_rates",
+        "name": "organization_contribution_rates_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "organization_contribution_rates",
+        "name": "organization_contribution_rates_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "organization_contribution_rates",
+        "name": "organization_contribution_rates_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "payroll_settings",
+        "name": "payroll_settings_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "payroll_settings",
+        "name": "payroll_settings_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "payroll_settings",
+        "name": "payroll_settings_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "individual_contributions",
+        "name": "individual_contributions_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "individual_contributions",
+        "name": "individual_contributions_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "individual_contributions",
+        "name": "individual_contributions_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "payslip_journal_entries",
+        "name": "payslip_journal_entries_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "payslip_journal_entries",
+        "name": "payslip_journal_entries_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "payslip_journal_entries",
+        "name": "payslip_journal_entries_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "lines",
+        "name": "lines_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "lines",
+        "name": "lines_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "lines",
+        "name": "lines_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "organization_contributions",
+        "name": "organization_contributions_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "organization_contributions",
+        "name": "organization_contributions_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "organization_contributions",
+        "name": "organization_contributions_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "statutory_admin_costs",
+        "name": "statutory_admin_costs_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "statutory_admin_costs",
+        "name": "statutory_admin_costs_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "statutory_admin_costs",
+        "name": "statutory_admin_costs_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "statutory_contributions",
+        "name": "statutory_contributions_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "statutory_contributions",
+        "name": "statutory_contributions_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "statutory_contributions",
+        "name": "statutory_contributions_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "payslips",
+        "name": "payslips_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "payslips",
+        "name": "payslips_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "payslips",
+        "name": "payslips_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "ledger",
+        "table": "period_journal_entries",
+        "name": "period_journal_entries_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "ledger",
+        "table": "period_journal_entries",
+        "name": "period_journal_entries_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "ledger",
+        "table": "period_journal_entries",
+        "name": "period_journal_entries_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "ledger",
+        "table": "periods",
+        "name": "periods_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "ledger",
+        "table": "periods",
+        "name": "periods_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "ledger",
+        "table": "periods",
+        "name": "periods_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "positions",
+        "name": "positions_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "positions",
+        "name": "positions_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "positions",
+        "name": "positions_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "ledger",
+        "table": "posting_manual_vat_postings",
+        "name": "posting_manual_vat_postings_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "ledger",
+        "table": "posting_manual_vat_postings",
+        "name": "posting_manual_vat_postings_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "ledger",
+        "table": "posting_manual_vat_postings",
+        "name": "posting_manual_vat_postings_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "ledger",
+        "table": "postings",
+        "name": "postings_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "ledger",
+        "table": "postings",
+        "name": "postings_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "ledger",
+        "table": "postings",
+        "name": "postings_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "salary_certificate_attributes",
+        "name": "salary_certificate_attributes_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "salary_certificate_attributes",
+        "name": "salary_certificate_attributes_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "salary_certificate_attributes",
+        "name": "salary_certificate_attributes_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "salary_certificates",
+        "name": "salary_certificates_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "salary_certificates",
+        "name": "salary_certificates_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "salary_certificates",
+        "name": "salary_certificates_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "banking",
+        "table": "statements",
+        "name": "statements_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "banking",
+        "table": "statements",
+        "name": "statements_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "banking",
+        "table": "statements",
+        "name": "statements_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "statutory_admin_cost_rates",
+        "name": "statutory_admin_cost_rates_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "statutory_admin_cost_rates",
+        "name": "statutory_admin_cost_rates_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "statutory_admin_cost_rates",
+        "name": "statutory_admin_cost_rates_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "ledger",
+        "table": "system_accounts",
+        "name": "system_accounts_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "ledger",
+        "table": "system_accounts",
+        "name": "system_accounts_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "ledger",
+        "table": "system_accounts",
+        "name": "system_accounts_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "system_wage_types",
+        "name": "system_wage_types_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "system_wage_types",
+        "name": "system_wage_types_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "system_wage_types",
+        "name": "system_wage_types_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "template_contents",
+        "name": "template_contents_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "template_contents",
+        "name": "template_contents_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "template_contents",
+        "name": "template_contents_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "vat_methods",
+        "name": "vat_methods_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "vat_methods",
+        "name": "vat_methods_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "vat_methods",
+        "name": "vat_methods_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "vat_periods",
+        "name": "vat_periods_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "vat_periods",
+        "name": "vat_periods_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "vat_periods",
+        "name": "vat_periods_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "vat_rates",
+        "name": "vat_rates_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "vat_rates",
+        "name": "vat_rates_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "vat_rates",
+        "name": "vat_rates_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "vat_settings",
+        "name": "vat_settings_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "vat_settings",
+        "name": "vat_settings_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "vat_settings",
+        "name": "vat_settings_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "wage_type_contributions",
+        "name": "wage_type_contributions_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "wage_type_contributions",
+        "name": "wage_type_contributions_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "wage_type_contributions",
+        "name": "wage_type_contributions_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "wage_type_recurrences",
+        "name": "wage_type_recurrences_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "wage_type_recurrences",
+        "name": "wage_type_recurrences_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "wage_type_recurrences",
+        "name": "wage_type_recurrences_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "wage_types",
+        "name": "wage_types_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "wage_types",
+        "name": "wage_types_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "wage_types",
+        "name": "wage_types_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "wages",
+        "name": "wages_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "wages",
+        "name": "wages_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "wages",
+        "name": "wages_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "working_schedules",
+        "name": "working_schedules_caller_insert_policy",
+        "as": "RESTRICTIVE",
+        "for": "INSERT",
+        "roles": ["authenticated_user"],
+        "using": null,
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "working_schedules",
+        "name": "working_schedules_caller_update_policy",
+        "as": "RESTRICTIVE",
+        "for": "UPDATE",
+        "roles": ["authenticated_user"],
+        "using": "true",
+        "withCheck": "(SELECT auth.current_caller_can_write())",
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "payroll",
+        "table": "working_schedules",
+        "name": "working_schedules_caller_delete_policy",
+        "as": "RESTRICTIVE",
+        "for": "DELETE",
+        "roles": ["authenticated_user"],
+        "using": "(SELECT auth.current_caller_can_write())",
+        "withCheck": null,
+        "entityType": "policies"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "policies\u0000[\"core\",\"invitations\",\"invitations_insert_policy\"]",
+      "set": {
+        "withCheck": "\"core\".\"invitations\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role = 'admin' AND core.organization_is_not_deleted(o.deleted_at)\n) AND auth.current_caller() = 'user'"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "policies\u0000[\"core\",\"invitations\",\"invitations_delete_policy\"]",
+      "set": {
+        "using": "\"core\".\"invitations\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role = 'admin' AND core.organization_is_not_deleted(o.deleted_at)\n) AND auth.current_caller() = 'user'"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "policies\u0000[\"core\",\"memberships\",\"memberships_insert_policy\"]",
+      "set": {
+        "withCheck": "\"core\".\"memberships\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role = 'admin' AND core.organization_is_not_deleted(o.deleted_at)\n) AND auth.current_caller() = 'user'"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "policies\u0000[\"core\",\"memberships\",\"memberships_update_policy\"]",
+      "set": {
+        "using": "\"core\".\"memberships\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role = 'admin' AND core.organization_is_not_deleted(o.deleted_at)\n) AND auth.current_caller() = 'user'"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "policies\u0000[\"core\",\"memberships\",\"memberships_delete_policy\"]",
+      "set": {
+        "using": "\"core\".\"memberships\".\"organization_id\" IN (\n  SELECT m.organization_id FROM core.memberships m\n  JOIN core.organizations o ON o.id = m.organization_id\n  WHERE m.user_id = auth.current_user_id() AND m.role = 'admin' AND core.organization_is_not_deleted(o.deleted_at)\n) AND auth.current_caller() = 'user'"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "policies\u0000[\"core\",\"organizations\",\"organizations_update_policy\"]",
+      "set": {
+        "withCheck": "\"core\".\"organizations\".\"id\" IN (\n    SELECT organization_id FROM core.memberships\n    WHERE user_id = auth.current_user_id() AND role = 'admin'\n  ) AND (SELECT auth.current_caller_can_write())"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "policies\u0000[\"core\",\"organizations\",\"organizations_insert_policy\"]",
+      "set": {
+        "withCheck": "auth.current_user_id() IS NOT NULL AND (SELECT auth.current_caller_can_write())"
+      }
+    }
+  ]
+}
