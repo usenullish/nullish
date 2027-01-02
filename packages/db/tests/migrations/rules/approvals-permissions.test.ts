@@ -112,8 +112,15 @@ describe("approvals permissions", () => {
       },
     );
 
-    test.each([[ApprovalStatus.PENDING], [ApprovalStatus.GRANTED], [ApprovalStatus.DENIED]])(
-      "cannot delete an approval with status %s",
+    test("cannot delete a pending approval", async () => {
+      const rows = await deleteAs({ userId: TEST_USER_ID, approvalId });
+
+      expect(rows).toHaveLength(0);
+      expect(await statusOf(approvalId)).toBe(ApprovalStatus.PENDING);
+    });
+
+    test.each([[ApprovalStatus.GRANTED], [ApprovalStatus.DENIED]])(
+      "cannot delete an approval already %s",
       async (status) => {
         await db.update(approvals).set({ status }).where(eq(approvals.id, approvalId));
 

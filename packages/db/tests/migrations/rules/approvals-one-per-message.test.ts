@@ -48,8 +48,17 @@ describe("the approval of a message", () => {
     ({ conversationId } = message);
   });
 
-  test.each([[ApprovalStatus.PENDING], [ApprovalStatus.GRANTED], [ApprovalStatus.DENIED]])(
-    "rejects a second approval when the first one is %s",
+  test("rejects a second approval when the first one is pending", async () => {
+    const error = await db
+      .insert(approvals)
+      .values({ messageId })
+      .catch((e: unknown) => e);
+
+    expect(causeMessage(error)).toContain("approvals_message_uidx");
+  });
+
+  test.each([[ApprovalStatus.GRANTED], [ApprovalStatus.DENIED]])(
+    "rejects a second approval when the first one is already %s",
     async (status) => {
       await db.update(approvals).set({ status }).where(eq(approvals.id, approvalId));
 
