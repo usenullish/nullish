@@ -47,7 +47,7 @@ const initConversation = async ({
   const initialized = await serviceFor(userId).init({
     organizationId,
     conversationId: undefined,
-    message,
+    input: { type: "message", message },
   });
 
   if (initialized.status === "error") {
@@ -98,7 +98,7 @@ describe("ChatService", () => {
 
   describe("init", () => {
     test("creates a conversation titled with the first message and records it", async () => {
-      const { conversation, history } = await initConversation({
+      const { conversation, history, input } = await initConversation({
         userId: TEST_USER_ID,
         organizationId: orgId,
         message: "Create an invoice",
@@ -107,6 +107,7 @@ describe("ChatService", () => {
       expect(conversation.title).toBe("Create an invoice");
       expect(conversation.organizationId).toBe(orgId);
       expect(history).toEqual([]);
+      expect(input).toEqual({ type: "message", message: "Create an invoice" });
 
       const messages = await listMessages({
         userId: TEST_USER_ID,
@@ -157,7 +158,7 @@ describe("ChatService", () => {
       const continued = await serviceFor(TEST_USER_ID).init({
         organizationId: null,
         conversationId: conversation.id,
-        message: "Second",
+        input: { type: "message", message: "Second" },
       });
 
       if (continued.status === "error") {
@@ -180,7 +181,7 @@ describe("ChatService", () => {
       const initialized = await serviceFor(TEST_USER_ID).init({
         organizationId: otherOrgId,
         conversationId: undefined,
-        message: "Hello",
+        input: { type: "message", message: "Hello" },
       });
 
       expect(initialized.status).toBe("error");
@@ -190,7 +191,7 @@ describe("ChatService", () => {
       const initialized = await serviceFor(TEST_USER_ID).init({
         organizationId: null,
         conversationId: TEST_MISSING_ID,
-        message: "Hello",
+        input: { type: "message", message: "Hello" },
       });
 
       expect(initialized.status).toBe("error");
@@ -211,7 +212,7 @@ describe("ChatService", () => {
         const initialized = await serviceFor(TEST_USER_ID).init({
           organizationId: resumedIn === "org" ? orgId : null,
           conversationId: conversation.id,
-          message: "Second",
+          input: { type: "message", message: "Second" },
         });
 
         expect(initialized.status).toBe("error");
@@ -235,7 +236,7 @@ describe("ChatService", () => {
       const initialized = await serviceFor(TEST_USER_ID).init({
         organizationId: orgId,
         conversationId: conversation.id,
-        message: "Second",
+        input: { type: "message", message: "Second" },
       });
 
       expect(initialized.status).toBe("success");
@@ -251,7 +252,7 @@ describe("ChatService", () => {
       const initialized = await serviceFor(TEST_USER_ID).init({
         organizationId: null,
         conversationId: conversation.id,
-        message: "Hello",
+        input: { type: "message", message: "Hello" },
       });
 
       expect(initialized.status).toBe("error");
@@ -304,7 +305,7 @@ describe("ChatService", () => {
         const resumed = await serviceFor(TEST_USER_ID).init({
           organizationId: null,
           conversationId,
-          message,
+          input: { type: "message", message },
         });
 
         if (resumed.status === "error") {
@@ -365,6 +366,182 @@ describe("ChatService", () => {
           MessageRole.ASSISTANT,
           MessageRole.USER,
         ]);
+      });
+    });
+
+    describe("with an approval", () => {
+      const toolCalls = [
+        {
+          id: "call_1",
+          type: "function" as const,
+          function: { name: "void_invoice", arguments: '{"id":"1"}' },
+        },
+        {
+          id: "call_2",
+          type: "function" as const,
+          function: { name: "list_invoices", arguments: "{}" },
+        },
+      ];
+
+      const requestApproval = async (
+        userId: DbStoreInitArgs["userId"] = TEST_USER_ID,
+      ): Promise<{ conversationId: string; approvalId: string }> => {
+        const { conversation } = await initConversation({
+          userId,
+          organizationId: userId === TEST_USER_ID ? orgId : otherOrgId,
+          message: "Void the invoice",
+        });
+
+        const recorded = await MessageService.create({
+          ...argsFor(userId),
+          conversationId: conversation.id,
+        }).recordWithApproval({
+          message: { role: MessageRole.ASSISTANT, content: null, toolCalls },
+        });
+
+        if (recorded.status === "error") {
+          throw recorded.err;
+        }
+
+        return { conversationId: conversation.id, approvalId: recorded.result.approval.id };
+      };
+
+      const confirm = ({
+        organizationId = orgId,
+        conversationId,
+        approvalId,
+        version = 1,
+      }: {
+        organizationId?: string | null;
+        conversationId: string | undefined;
+        approvalId: string;
+        version?: number;
+      }) =>
+        serviceFor(TEST_USER_ID).init({
+          organizationId,
+          conversationId,
+          input: { type: "approval", approvalId, version },
+        });
+
+      const findStatus = async (approvalId: string) =>
+        (await db.select().from(approvals).where(eq(approvals.id, approvalId)))[0]?.status;
+
+      test("grants it and returns the saved tool calls, with a history ending with the request", async () => {
+        const { conversationId, approvalId } = await requestApproval();
+
+        const confirmed = await confirm({ conversationId, approvalId });
+
+        if (confirmed.status === "error") {
+          throw confirmed.err;
+        }
+
+        const { conversation, history, input } = confirmed.result;
+
+        expect(conversation.id).toBe(conversationId);
+        expect(input).toEqual({ type: "approval", toolCalls });
+        expect(history.map(({ role, toolCalls: calls }) => ({ role, toolCalls: calls }))).toEqual([
+          { role: MessageRole.USER, toolCalls: null },
+          { role: MessageRole.ASSISTANT, toolCalls },
+        ]);
+        expect(await findStatus(approvalId)).toBe(ApprovalStatus.GRANTED);
+      });
+
+      test("does not add a message to the conversation", async () => {
+        const { conversationId, approvalId } = await requestApproval();
+
+        await confirm({ conversationId, approvalId });
+
+        expect(await listMessages({ userId: TEST_USER_ID, conversationId })).toHaveLength(2);
+      });
+
+      test("grants it once when it is confirmed twice at the same time", async () => {
+        const { conversationId, approvalId } = await requestApproval();
+
+        const results = await Promise.all([
+          confirm({ conversationId, approvalId }),
+          confirm({ conversationId, approvalId }),
+        ]);
+
+        expect(results.map(({ status }) => status).toSorted()).toEqual(["error", "success"]);
+      });
+
+      test("refuses it without a conversation", async () => {
+        const { approvalId } = await requestApproval();
+
+        const confirmed = await confirm({ conversationId: undefined, approvalId });
+
+        expect(confirmed.status).toBe("error");
+        expect(await findStatus(approvalId)).toBe(ApprovalStatus.PENDING);
+      });
+
+      test("refuses the one of another conversation", async () => {
+        const { approvalId } = await requestApproval();
+        const { conversationId } = await requestApproval();
+
+        const confirmed = await confirm({ conversationId, approvalId });
+
+        expect(confirmed.status).toBe("error");
+        expect(await findStatus(approvalId)).toBe(ApprovalStatus.PENDING);
+      });
+
+      test("refuses it outside of the organization of the conversation", async () => {
+        const { conversationId, approvalId } = await requestApproval();
+
+        const confirmed = await confirm({ conversationId, approvalId, organizationId: null });
+
+        expect(confirmed.status).toBe("error");
+        expect(await findStatus(approvalId)).toBe(ApprovalStatus.PENDING);
+      });
+
+      test("refuses the one of another user", async () => {
+        const { conversationId, approvalId } = await requestApproval(TEST_OTHER_USER_ID);
+
+        const confirmed = await confirm({
+          conversationId,
+          approvalId,
+          organizationId: otherOrgId,
+        });
+
+        expect(confirmed.status).toBe("error");
+        expect(await findStatus(approvalId)).toBe(ApprovalStatus.PENDING);
+      });
+
+      test("refuses it once the user wrote another message", async () => {
+        const { conversationId, approvalId } = await requestApproval();
+
+        await serviceFor(TEST_USER_ID).init({
+          organizationId: orgId,
+          conversationId,
+          input: { type: "message", message: "Something else" },
+        });
+
+        const confirmed = await confirm({ conversationId, approvalId, version: 2 });
+
+        expect(confirmed.status).toBe("error");
+        expect(await findStatus(approvalId)).toBe(ApprovalStatus.SKIPPED);
+      });
+
+      test("refuses it once denied", async () => {
+        const { conversationId, approvalId } = await requestApproval();
+
+        await db
+          .update(approvals)
+          .set({ status: ApprovalStatus.DENIED })
+          .where(eq(approvals.id, approvalId));
+
+        const confirmed = await confirm({ conversationId, approvalId });
+
+        expect(confirmed.status).toBe("error");
+        expect(await findStatus(approvalId)).toBe(ApprovalStatus.DENIED);
+      });
+
+      test("refuses an outdated version", async () => {
+        const { conversationId, approvalId } = await requestApproval();
+
+        const confirmed = await confirm({ conversationId, approvalId, version: 99 });
+
+        expect(confirmed.status).toBe("error");
+        expect(await findStatus(approvalId)).toBe(ApprovalStatus.PENDING);
       });
     });
   });

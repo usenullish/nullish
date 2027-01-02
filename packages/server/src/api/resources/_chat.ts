@@ -87,7 +87,7 @@ export class ChatHandlers extends Resource {
     const initialized = await ChatService.create({ db: connection, userId }).init({
       organizationId: organizationIdOf(domain),
       conversationId,
-      message,
+      input: { type: "message", message },
     });
 
     if (initialized.status === "error") {

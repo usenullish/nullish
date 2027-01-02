@@ -35,7 +35,7 @@ const initConversation = async ({
   const initialized = await serviceFor(userId).init({
     organizationId,
     conversationId: undefined,
-    message,
+    input: { type: "message", message },
   });
 
   if (initialized.status === "error") {

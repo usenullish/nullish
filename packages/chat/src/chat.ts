@@ -23,6 +23,7 @@ import { MAX_OUTPUT_TOKENS, MAX_ROUNDS } from "./_constants";
 import { type ChatHistoryMessage, historyToConversation } from "./_history";
 import { MessageRole } from "@usenullish/nullish-schema/db";
 import { RecordsSchema } from "@usenullish/nullish-schema/records";
+import type { Services } from "@usenullish/nullish-schema/services";
 import * as z from "zod";
 
 type ChatDomain = Api["Chat"]["Client"]["ChatDomain"];
@@ -45,14 +46,10 @@ interface ChatTurn {
   toolCalls: ChatCompletionMessageFunctionToolCall[];
 }
 
-export type ChatInput =
-  | { type: "message"; message: string }
-  | { type: "approval"; toolCalls: ChatToolCalls };
-
 export interface ChatStreamArgs {
   domain: ChatDomain;
   history: ChatHistoryMessage[];
-  input: ChatInput;
+  input: Services["Chat"]["ChatInput"];
   signal?: AbortSignal;
 }
 

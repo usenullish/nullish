@@ -3,7 +3,13 @@ import { selectMany } from "@usenullish/nullish-db";
 import { DbSchema, MessageRole } from "@usenullish/nullish-schema/db";
 import { type Records, RecordsSchema } from "@usenullish/nullish-schema/records";
 import { and, eq, isNotNull, lt, ne, sql, type SQL } from "drizzle-orm";
-import { assertNonNullish, isNullish, nonNullish, type Option } from "@usenullish/nullish-common";
+import {
+  assertArrayExactlyOne,
+  assertNonNullish,
+  isNullish,
+  nonNullish,
+  type Option,
+} from "@usenullish/nullish-common";
 
 type Conversation = Records["Chat"]["Conversations"]["Select"];
 type Message = Records["Chat"]["Messages"]["Select"];
@@ -41,6 +47,23 @@ export const listMessages = async ({
     ),
     ...queryArgs,
   });
+
+export const getMessage = async ({
+  tx,
+  id,
+}: { tx: Tx } & Pick<Message, "id">): Promise<Message> => {
+  const messages = await selectMany({
+    tx,
+    table: DbSchema.Chat.Messages.MessagesSchema,
+    schema: RecordsSchema.Chat.MessagesSchema.SelectMessagesSchema,
+    where: eq(DbSchema.Chat.Messages.MessagesSchema.id, id),
+  });
+
+  assertArrayExactlyOne(messages);
+
+  const [message] = messages;
+  return message;
+};
 
 export const insertMessage = async ({
   tx,
