@@ -29,7 +29,7 @@ describe("check_approval_status_transition", () => {
     approvalId = await createApproval(db);
   });
 
-  test.each([[ApprovalStatus.GRANTED], [ApprovalStatus.DENIED]])(
+  test.each([[ApprovalStatus.GRANTED], [ApprovalStatus.DENIED], [ApprovalStatus.SKIPPED]])(
     "allows pending -> %s",
     async (status) => {
       const [row] = await setStatus(approvalId, status);
@@ -48,9 +48,15 @@ describe("check_approval_status_transition", () => {
     [ApprovalStatus.GRANTED, ApprovalStatus.PENDING],
     [ApprovalStatus.GRANTED, ApprovalStatus.GRANTED],
     [ApprovalStatus.GRANTED, ApprovalStatus.DENIED],
+    [ApprovalStatus.GRANTED, ApprovalStatus.SKIPPED],
     [ApprovalStatus.DENIED, ApprovalStatus.PENDING],
     [ApprovalStatus.DENIED, ApprovalStatus.GRANTED],
     [ApprovalStatus.DENIED, ApprovalStatus.DENIED],
+    [ApprovalStatus.DENIED, ApprovalStatus.SKIPPED],
+    [ApprovalStatus.SKIPPED, ApprovalStatus.PENDING],
+    [ApprovalStatus.SKIPPED, ApprovalStatus.GRANTED],
+    [ApprovalStatus.SKIPPED, ApprovalStatus.DENIED],
+    [ApprovalStatus.SKIPPED, ApprovalStatus.SKIPPED],
   ])("rejects %s -> %s", async (from, to) => {
     await setStatus(approvalId, from);
 
