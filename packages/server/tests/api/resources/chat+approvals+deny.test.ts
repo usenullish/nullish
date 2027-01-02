@@ -80,7 +80,7 @@ describe("deny approval", () => {
     const initialized = await ChatService.create({ db, userId: TEST_USER_ID }).init({
       organizationId: null,
       conversationId: id,
-      message,
+      input: { type: "message", message },
     });
 
     if (initialized.status === "error") {

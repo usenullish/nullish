@@ -103,6 +103,10 @@ interface Services {
       Result: z.infer<typeof ServicesSchema.PayrollSchema.PdfPayslipsStreamResultSchema>;
     };
   };
+  Chat: {
+    ChatRequestInput: z.infer<typeof ServicesSchema.ChatSchema.ChatRequestInputSchema>;
+    ChatInput: z.infer<typeof ServicesSchema.ChatSchema.ChatInputSchema>;
+  };
 }
 
 export type { Services };

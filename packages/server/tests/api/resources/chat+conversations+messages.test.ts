@@ -62,7 +62,7 @@ describe("chat conversation messages", () => {
     const initialized = await ChatService.create({ db, userId }).init({
       organizationId: null,
       conversationId: undefined,
-      message,
+      input: { type: "message", message },
     });
 
     if (initialized.status === "error") {

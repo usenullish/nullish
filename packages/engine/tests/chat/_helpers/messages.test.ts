@@ -3,12 +3,12 @@ import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
 import { asc, desc } from "drizzle-orm";
 import { DbSchema, MessageRole } from "@usenullish/nullish-schema/db";
-import { insertMessage, listMessages } from "../../../src/chat/_helpers/messages";
+import { getMessage, insertMessage, listMessages } from "../../../src/chat/_helpers/messages";
 import { DbConversations } from "../../../src/chat/records/conversations";
 import { DbCollectionMessages } from "../../../src/chat/records/messages";
 import type { DbStoreInitArgs } from "../../../src/store";
 import { envDbUrl } from "@usenullish/nullish-env";
-import { resetDb, seedUsers, TEST_USER_ID } from "../../_test-utils";
+import { resetDb, seedUsers, TEST_MISSING_ID, TEST_USER_ID } from "../../_test-utils";
 
 const client = new BunSQL(envDbUrl());
 const db = drizzle({ client });
@@ -170,6 +170,28 @@ describe("chat/_helpers/messages", () => {
       );
 
       expect(result.map(({ content }) => content)).toEqual(["First", "Second"]);
+    });
+  });
+
+  describe("getMessage", () => {
+    const get = (id: string) => db.transaction((tx) => getMessage({ tx, id }));
+
+    test("returns the message", async () => {
+      const message = await db.transaction(async (tx) =>
+        insertMessage({
+          tx,
+          conversationId: await createConversation([]),
+          values: { role: MessageRole.USER, content: "Hello" },
+        }),
+      );
+
+      expect(await get(message.id)).toEqual(message);
+    });
+
+    test("rejects an unknown message", async () => {
+      const error = await get(TEST_MISSING_ID).catch((e: unknown) => e);
+
+      expect(error).toBeInstanceOf(Error);
     });
   });
 

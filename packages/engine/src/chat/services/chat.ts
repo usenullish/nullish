@@ -1,12 +1,14 @@
 import { isNullish, type Nullish, type Result } from "@usenullish/nullish-common";
 import { ApprovalStatus, MessageRole, QUERY_MAX_PAGINATION } from "@usenullish/nullish-schema/db";
 import type { Records } from "@usenullish/nullish-schema/records";
+import type { Services } from "@usenullish/nullish-schema/services";
 import type { DbStoreInitArgs } from "../../store";
 import { DbConversations } from "../records/conversations";
 import { DbCollectionMessages } from "../records/messages";
 import { DbCollectionMessageSummaries } from "../composites/message-summaries";
 import { DbOrganizations } from "../../core/records/organizations";
 import { EngineError } from "../../errors";
+import { GrantApprovalService } from "./approval.grant";
 
 type Conversation = Records["Chat"]["Conversations"]["Select"];
 type ConversationId = Conversation["id"];
@@ -16,13 +18,19 @@ type SelectMessages = Records["Chat"]["Messages"]["Select"];
 
 type SelectOrganizations = Records["Core"]["Organizations"]["Select"];
 
+type ChatRequestInput = Services["Chat"]["ChatRequestInput"];
+
 class ConversationOrganizationNotFoundError extends EngineError {}
 class ConversationNotFoundError extends EngineError {}
 class ConversationOrganizationMismatchError extends EngineError {}
 
-export interface InitializedConversation {
+interface ResumedConversation {
   conversation: Conversation;
   history: SelectMessages[];
+}
+
+export interface InitializedConversation extends ResumedConversation {
+  input: Services["Chat"]["ChatInput"];
 }
 
 export class ChatService {
@@ -42,11 +50,11 @@ export class ChatService {
   async init({
     organizationId,
     conversationId,
-    message,
+    input,
   }: {
     organizationId: Nullish<OrganizationId>;
     conversationId: Nullish<ConversationId>;
-    message: string;
+    input: ChatRequestInput;
   }): Promise<Result<InitializedConversation>> {
     // If an organization is provided, ensure the user has the right to read it.
     const organization = await this.#getOrganizationIfProvided(organizationId);
@@ -63,8 +71,8 @@ export class ChatService {
     }
 
     return isNullish(conversationId)
-      ? await this.#create({ organizationId, message })
-      : await this.#resume({ organizationId, conversationId, message });
+      ? await this.#create({ organizationId, input })
+      : await this.#resume({ organizationId, conversationId, input });
   }
 
   async #getOrganizationIfProvided(
@@ -80,6 +88,26 @@ export class ChatService {
   }
 
   async #create({
+    organizationId,
+    input,
+  }: {
+    organizationId: Nullish<OrganizationId>;
+    input: ChatRequestInput;
+  }): Promise<Result<InitializedConversation>> {
+    if (input.type === "message") {
+      return await this.#createConversation({
+        organizationId,
+        message: input.message,
+      });
+    }
+
+    return {
+      status: "error",
+      err: new ConversationNotFoundError("An approval requires a conversation"),
+    };
+  }
+
+  async #createConversation({
     organizationId,
     message,
   }: {
@@ -107,12 +135,38 @@ export class ChatService {
   async #resume({
     organizationId,
     conversationId,
-    message,
+    input,
   }: {
     organizationId: Nullish<OrganizationId>;
     conversationId: ConversationId;
-    message: string;
+    input: ChatRequestInput;
   }): Promise<Result<InitializedConversation>> {
+    const resumed = await this.#resumeConversation({
+      organizationId,
+      conversationId,
+    });
+
+    if (resumed.status === "error") {
+      return resumed;
+    }
+
+    if (input.type === "message") {
+      return await this.#buildInitializedConversation({
+        ...resumed.result,
+        message: input.message,
+      });
+    }
+
+    return await this.#grantApproval({ ...resumed.result, approval: input });
+  }
+
+  async #resumeConversation({
+    organizationId,
+    conversationId,
+  }: {
+    organizationId: Nullish<OrganizationId>;
+    conversationId: ConversationId;
+  }): Promise<Result<ResumedConversation>> {
     const conversationResult = await DbConversations.create(this.#storeInitArgs).find({
       pKey: conversationId,
     });
@@ -156,22 +210,50 @@ export class ChatService {
       result: { data: messageSummaries },
     } = historyResult;
 
-    return await this.#buildInitializedConversation({
-      conversation,
-      history: messageSummaries.map(({ message }) => message).toReversed(),
-      message,
-    });
+    return {
+      status: "success",
+      result: {
+        conversation,
+        history: messageSummaries.map(({ message }) => message).toReversed(),
+      },
+    };
+  }
+
+  async #grantApproval({
+    conversation,
+    history,
+    approval: { approvalId, version },
+  }: ResumedConversation & {
+    approval: Extract<ChatRequestInput, { type: "approval" }>;
+  }): Promise<Result<InitializedConversation>> {
+    const granted = await GrantApprovalService.create({
+      ...this.#storeInitArgs,
+      approvalId,
+    }).grant({ conversationId: conversation.id, version });
+
+    if (granted.status === "error") {
+      return granted;
+    }
+
+    const {
+      result: { message, toolCalls },
+    } = granted;
+
+    return {
+      status: "success",
+      result: {
+        conversation,
+        history: [...history, message],
+        input: { type: "approval", toolCalls },
+      },
+    };
   }
 
   async #buildInitializedConversation({
     conversation,
     history,
     message,
-  }: {
-    conversation: Conversation;
-    history: SelectMessages[];
-    message: string;
-  }): Promise<Result<InitializedConversation>> {
+  }: ResumedConversation & { message: string }): Promise<Result<InitializedConversation>> {
     const userMessage = await this.#createUserMessage({
       conversationId: conversation.id,
       message,
@@ -181,7 +263,10 @@ export class ChatService {
       return userMessage;
     }
 
-    return { status: "success", result: { conversation, history } };
+    return {
+      status: "success",
+      result: { conversation, history, input: { type: "message", message } },
+    };
   }
 
   async #createUserMessage({
