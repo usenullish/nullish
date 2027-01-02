@@ -76,6 +76,7 @@ export const withAuthenticatedUser = <T>(
   db.transaction(async (tx) => {
     await tx.execute(sql`SET LOCAL ROLE authenticated_user`);
     await tx.execute(sql`SELECT auth.set_current_user_id(${userId})`);
+    await tx.execute(sql`SELECT auth.set_current_caller('user')`);
     return fn(tx);
   });
 
@@ -116,6 +117,7 @@ export const withAuthenticatedUserRolledBack = <T>(
   withRollback(db, async (tx) => {
     await tx.execute(sql`SET LOCAL ROLE authenticated_user`);
     await tx.execute(sql`SELECT auth.set_current_user_id(${userId})`);
+    await tx.execute(sql`SELECT auth.set_current_caller('user')`);
     return fn(tx);
   });
 

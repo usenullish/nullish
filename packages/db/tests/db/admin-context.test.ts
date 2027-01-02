@@ -74,6 +74,15 @@ describe("DbAdminContext", () => {
       expect(rows.some((row) => row.id === otherOrgId)).toBeTrue();
       expect(rows.some((row) => row.id === orgId)).toBeFalse();
     });
+
+    test("sets the user as the caller", async () => {
+      const [row] = await dbContext.execWithUser({
+        userId: TEST_USER_ID,
+        fn: (tx) => tx.execute<{ caller: string }>(sql`SELECT auth.current_caller() AS "caller"`),
+      });
+
+      expect(row?.caller).toBe("user");
+    });
   });
 
   describe("execSystem", () => {

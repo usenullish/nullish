@@ -26,6 +26,7 @@ export abstract class DbUserContext {
     return await this.#db.transaction<T>(async (tx) => {
       await tx.execute(sql`SET LOCAL ROLE authenticated_user`);
       await tx.execute(sql`SELECT auth.set_current_user_id(${this.#userId})`);
+      await tx.execute(sql`SELECT auth.set_current_caller('user')`);
       return await fn(tx);
     });
   }

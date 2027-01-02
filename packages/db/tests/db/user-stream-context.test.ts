@@ -37,6 +37,14 @@ const currentStreamId = async (tx: Pick<Tx, "execute">): Promise<unknown> => {
   return row?.streamId;
 };
 
+const currentCaller = async (tx: Pick<Tx, "execute">): Promise<unknown> => {
+  const [row] = await tx.execute<{ caller: Nullable<string> }>(
+    sql`SELECT auth.current_caller() AS "caller"`,
+  );
+
+  return row?.caller;
+};
+
 describe("DbUserStreamContext", () => {
   let orgId: string;
   let otherOrgId: string;
@@ -74,6 +82,16 @@ describe("DbUserStreamContext", () => {
     await TestContext.create({ streamId: crypto.randomUUID() }).exec(currentStreamId);
 
     expect(await currentStreamId(db)).toBeNull();
+  });
+
+  test("sets the user as the caller of the transaction", async () => {
+    expect(await TestContext.create().exec(currentCaller)).toBe("user");
+  });
+
+  test("forgets the caller once the transaction ends", async () => {
+    await TestContext.create().exec(currentCaller);
+
+    expect(await currentCaller(db)).toBeNull();
   });
 
   test("scopes queries to the user via row-level security", async () => {
