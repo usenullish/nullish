@@ -83,6 +83,12 @@ describe("auth.current_caller_can_write", () => {
     expect(await canWrite({ caller: "assistant", approvalId })).toBe(false);
   });
 
+  test("refuses the assistant with a skipped approval", async () => {
+    await setStatus(ApprovalStatus.SKIPPED);
+
+    expect(await canWrite({ caller: "assistant", approvalId })).toBe(false);
+  });
+
   test("refuses the assistant with an approval that does not exist", async () => {
     expect(await canWrite({ caller: "assistant", approvalId: crypto.randomUUID() })).toBe(false);
   });
