@@ -2,7 +2,11 @@ import { describe, expect, test } from "bun:test";
 import { EngineError } from "@usenullish/nullish-engine";
 import { EventsError } from "@usenullish/nullish-events";
 import * as z from "zod";
-import { CheckConstraint, UniqueConstraint } from "@usenullish/nullish-schema/db";
+import {
+  CheckConstraint,
+  ExclusionConstraint,
+  UniqueConstraint,
+} from "@usenullish/nullish-schema/db";
 import { ErrorCode } from "@usenullish/nullish-schema/server";
 import { toApiError } from "../../src/api/_errors";
 
@@ -102,6 +106,19 @@ describe("toApiError", () => {
       code: ErrorCode.REJECTED,
       error: "An account with this number already exists",
       constraint: UniqueConstraint.ACCOUNTS_ORG_CODE_UIDX,
+    });
+  });
+
+  test("exposes an exclusion violation of the database as rejected with its constraint", () => {
+    const err = new Error("Failed query", {
+      cause: { errno: "23P01", constraint: ExclusionConstraint.PERIODS_NO_OVERLAP },
+    });
+
+    expect(toApiError({ err, fallback: FALLBACK })).toEqual({
+      status: 422,
+      code: ErrorCode.REJECTED,
+      error: "The period overlaps another one",
+      constraint: ExclusionConstraint.PERIODS_NO_OVERLAP,
     });
   });
 

@@ -1,5 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { CheckConstraint, UniqueConstraint } from "@usenullish/nullish-schema/db";
+import {
+  CheckConstraint,
+  ExclusionConstraint,
+  UniqueConstraint,
+} from "@usenullish/nullish-schema/db";
 import { ViolationSchema } from "../../src/schemas/errors";
 
 describe("ViolationSchema", () => {
@@ -60,6 +64,27 @@ describe("ViolationSchema", () => {
   test("ignores a unique violation which is not listed", () => {
     const err = new Error("Failed query", {
       cause: { errno: "23505", constraint: "unknown_uidx", message: "Duplicate key" },
+    });
+
+    expect(ViolationSchema.safeParse(err).success).toBeFalse();
+  });
+
+  test.each(Object.values(ExclusionConstraint))(
+    "reads the exclusion violation %s without the message of the database",
+    (constraint) => {
+      const message = `conflicting key value violates exclusion constraint "${constraint}"`;
+      const err = new Error("Failed query", { cause: { errno: "23P01", constraint, message } });
+
+      const { data } = ViolationSchema.safeParse(err);
+
+      expect(data?.constraint).toBe(constraint);
+      expect(data?.message).not.toContain(constraint);
+    },
+  );
+
+  test("ignores an exclusion violation which is not listed", () => {
+    const err = new Error("Failed query", {
+      cause: { errno: "23P01", constraint: "unknown_no_overlap", message: "Conflicting key" },
     });
 
     expect(ViolationSchema.safeParse(err).success).toBeFalse();

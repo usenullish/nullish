@@ -1,9 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import { assertNonNullish } from "@usenullish/nullish-common";
-import { ApiSchema } from "@usenullish/nullish-schema/server";
+import { ApiSchema, CommonSchema } from "@usenullish/nullish-schema/server";
 import {
   ContributionPayer,
   DbSchema,
+  ExclusionConstraint,
   OrganizationContribution,
 } from "@usenullish/nullish-schema/db";
 import { OrganizationContributionRatesHandlers } from "../../../src/api/resources/_organizations+payroll+contribution-rates";
@@ -95,7 +96,11 @@ describe("organization payroll contribution rates", () => {
       body: { ...body, startOn: { __date__: "2026-06-01" } },
     });
 
-    expect(response.status).toBe(500);
+    expect(response.status).toBe(422);
+
+    const { constraint } = CommonSchema.Error.ErrorSchema.parse(await response.json());
+
+    expect(constraint).toBe(ExclusionConstraint.ORGANIZATION_CONTRIBUTION_RATES_NO_OVERLAP);
     expect(context.consoleError).toHaveBeenCalled();
   });
 });

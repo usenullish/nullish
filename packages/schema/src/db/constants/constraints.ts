@@ -155,3 +155,34 @@ export const UNIQUE_CONSTRAINT_MESSAGES: Record<UniqueConstraint, string> = {
   [UniqueConstraint.BATCH_EXCHANGE_RATES_BATCH_CURRENCY_UIDX]:
     "The payslips already have an exchange rate for this currency",
 };
+
+export enum ExclusionConstraint {
+  PERIODS_NO_OVERLAP = "periods_no_overlap",
+  VAT_PERIODS_NO_OVERLAP = "vat_periods_no_overlap",
+  EMPLOYMENTS_NO_OVERLAP = "employments_no_overlap",
+  POSITIONS_NO_OVERLAP = "positions_no_overlap",
+  WAGES_NO_OVERLAP = "wages_no_overlap",
+  PAYSLIPS_NO_OVERLAP = "payslips_no_overlap",
+  ORGANIZATION_CONTRIBUTION_RATES_NO_OVERLAP = "organization_contribution_rates_no_overlap",
+  STATUTORY_ADMIN_COST_RATES_NO_OVERLAP = "statutory_admin_cost_rates_no_overlap",
+  INDIVIDUAL_CONTRIBUTION_AMOUNTS_NO_OVERLAP = "individual_contribution_amounts_no_overlap",
+  EXEMPTION_WAIVERS_NO_OVERLAP = "exemption_waivers_no_overlap",
+}
+
+export const EXCLUSION_CONSTRAINT_MESSAGES: Record<ExclusionConstraint, string> = {
+  [ExclusionConstraint.PERIODS_NO_OVERLAP]: "The period overlaps another one",
+  [ExclusionConstraint.VAT_PERIODS_NO_OVERLAP]: "The VAT period overlaps another one",
+  [ExclusionConstraint.EMPLOYMENTS_NO_OVERLAP]:
+    "The employment overlaps another one of the employee",
+  [ExclusionConstraint.POSITIONS_NO_OVERLAP]: "The position overlaps another one of the employment",
+  [ExclusionConstraint.WAGES_NO_OVERLAP]: "The wage overlaps another one of the same wage type",
+  [ExclusionConstraint.PAYSLIPS_NO_OVERLAP]: "The payslip overlaps another one of the employment",
+  [ExclusionConstraint.ORGANIZATION_CONTRIBUTION_RATES_NO_OVERLAP]:
+    "The contribution rate overlaps another one of the same contribution",
+  [ExclusionConstraint.STATUTORY_ADMIN_COST_RATES_NO_OVERLAP]:
+    "The administration cost rate overlaps another one of the same contribution",
+  [ExclusionConstraint.INDIVIDUAL_CONTRIBUTION_AMOUNTS_NO_OVERLAP]:
+    "The contribution amount overlaps another one of the same contribution",
+  [ExclusionConstraint.EXEMPTION_WAIVERS_NO_OVERLAP]:
+    "The waiver overlaps another one of the same type",
+};
