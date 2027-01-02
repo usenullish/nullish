@@ -8,6 +8,7 @@ import * as MovementSummariesSchema from "./schemas/movement-summaries";
 import * as VatMethodSummariesSchema from "./schemas/vat-method-summaries";
 import * as DatasetSummariesSchema from "./schemas/dataset-summaries";
 import * as ChatSchema from "./schemas/chat";
+import * as MessageSummariesSchema from "./schemas/message-summaries";
 import * as SubscriptionSummariesSchema from "./schemas/subscription-summaries";
 import * as CustomPlansSchema from "./schemas/custom-plans";
 import * as ContributionRateSummariesSchema from "./schemas/contribution-rate-summaries";
@@ -32,6 +33,7 @@ const CompositesSchema = {
   VatMethodSummariesSchema,
   DatasetSummariesSchema,
   ChatSchema,
+  MessageSummariesSchema,
   SubscriptionSummariesSchema,
   CustomPlansSchema,
   ContributionRateSummariesSchema,

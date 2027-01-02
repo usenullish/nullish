@@ -1,9 +1,10 @@
 import { isNullish, type Nullish, type Result } from "@usenullish/nullish-common";
-import { MessageRole, QUERY_MAX_PAGINATION } from "@usenullish/nullish-schema/db";
+import { ApprovalStatus, MessageRole, QUERY_MAX_PAGINATION } from "@usenullish/nullish-schema/db";
 import type { Records } from "@usenullish/nullish-schema/records";
 import type { DbStoreInitArgs } from "../../store";
 import { DbConversations } from "../records/conversations";
 import { DbCollectionMessages } from "../records/messages";
+import { DbCollectionMessageSummaries } from "../composites/message-summaries";
 import { DbOrganizations } from "../../core/records/organizations";
 import { EngineError } from "../../errors";
 
@@ -138,12 +139,13 @@ export class ChatService {
       };
     }
 
-    const historyResult = await DbCollectionMessages.create({
+    const historyResult = await DbCollectionMessageSummaries.create({
       ...this.#storeInitArgs,
       foreignKeyId: conversationId,
     }).list({
       pagination: { limit: QUERY_MAX_PAGINATION, offset: 0 },
       sort: { field: "position", direction: "desc" },
+      filters: { approvalStatus: ApprovalStatus.GRANTED },
     });
 
     if (historyResult.status === "error") {
@@ -151,12 +153,12 @@ export class ChatService {
     }
 
     const {
-      result: { data: history },
+      result: { data: messageSummaries },
     } = historyResult;
 
     return await this.#buildInitializedConversation({
       conversation,
-      history: history.toReversed(),
+      history: messageSummaries.map(({ message }) => message).toReversed(),
       message,
     });
   }

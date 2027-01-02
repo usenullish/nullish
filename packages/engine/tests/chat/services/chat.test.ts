@@ -1,7 +1,13 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { SQL as BunSQL } from "bun";
-import { MessageRole, QUERY_MAX_PAGINATION } from "@usenullish/nullish-schema/db";
+import {
+  ApprovalStatus,
+  DbSchema,
+  MessageRole,
+  QUERY_MAX_PAGINATION,
+} from "@usenullish/nullish-schema/db";
 import { ChatService } from "../../../src/chat/services/chat";
 import { MessageService } from "../../../src/chat/services/message";
 import { DbCollectionMessages } from "../../../src/chat/records/messages";
@@ -18,6 +24,8 @@ import {
 
 const client = new BunSQL(envDbUrl());
 const db = drizzle({ client });
+
+const approvals = DbSchema.Chat.Approvals.ApprovalsSchema;
 
 const argsFor = (userId: DbStoreInitArgs["userId"]): DbStoreInitArgs => ({
   db: db as unknown as DbStoreInitArgs["db"],
@@ -254,6 +262,110 @@ describe("ChatService", () => {
       });
 
       expect(messages.map(({ content }) => content)).toEqual(["Private"]);
+    });
+
+    describe("history with an approval", () => {
+      const toolCalls = [
+        {
+          id: "call_1",
+          type: "function" as const,
+          function: { name: "void_invoice", arguments: "{}" },
+        },
+      ];
+
+      const requestApproval = async (): Promise<{ conversationId: string; approvalId: string }> => {
+        const { conversation } = await initConversation({
+          userId: TEST_USER_ID,
+          organizationId: null,
+          message: "Void the invoice",
+        });
+
+        const recorded = await MessageService.create({
+          ...argsFor(TEST_USER_ID),
+          conversationId: conversation.id,
+        }).recordWithApproval({
+          message: { role: MessageRole.ASSISTANT, content: null, toolCalls },
+        });
+
+        if (recorded.status === "error") {
+          throw recorded.err;
+        }
+
+        return { conversationId: conversation.id, approvalId: recorded.result.approval.id };
+      };
+
+      const resume = async ({
+        conversationId,
+        message,
+      }: {
+        conversationId: string;
+        message: string;
+      }) => {
+        const resumed = await serviceFor(TEST_USER_ID).init({
+          organizationId: null,
+          conversationId,
+          message,
+        });
+
+        if (resumed.status === "error") {
+          throw resumed.err;
+        }
+
+        return resumed.result.history.map(({ role, content }) => ({ role, content }));
+      };
+
+      test("leaves out the request the user did not answer, now and later", async () => {
+        const { conversationId } = await requestApproval();
+
+        expect(await resume({ conversationId, message: "Second" })).toEqual([
+          { role: MessageRole.USER, content: "Void the invoice" },
+        ]);
+        expect(await resume({ conversationId, message: "Third" })).toEqual([
+          { role: MessageRole.USER, content: "Void the invoice" },
+          { role: MessageRole.USER, content: "Second" },
+        ]);
+      });
+
+      test("leaves out a denied request", async () => {
+        const { conversationId, approvalId } = await requestApproval();
+
+        await db
+          .update(approvals)
+          .set({ status: ApprovalStatus.DENIED })
+          .where(eq(approvals.id, approvalId));
+
+        expect(await resume({ conversationId, message: "Second" })).toEqual([
+          { role: MessageRole.USER, content: "Void the invoice" },
+        ]);
+      });
+
+      test("keeps a granted request", async () => {
+        const { conversationId, approvalId } = await requestApproval();
+
+        await db
+          .update(approvals)
+          .set({ status: ApprovalStatus.GRANTED })
+          .where(eq(approvals.id, approvalId));
+
+        expect(await resume({ conversationId, message: "Second" })).toEqual([
+          { role: MessageRole.USER, content: "Void the invoice" },
+          { role: MessageRole.ASSISTANT, content: null },
+        ]);
+      });
+
+      test("keeps the request in the conversation", async () => {
+        const { conversationId } = await requestApproval();
+
+        await resume({ conversationId, message: "Second" });
+
+        const messages = await listMessages({ userId: TEST_USER_ID, conversationId });
+
+        expect(messages.map(({ role }) => role)).toEqual([
+          MessageRole.USER,
+          MessageRole.ASSISTANT,
+          MessageRole.USER,
+        ]);
+      });
     });
   });
 });
