@@ -1,5 +1,5 @@
 import { Eye, PencilLine } from "lucide-react";
-import type { Api } from "@usenullish/nullish-schema/server";
+import { type Api, ChatMode } from "@usenullish/nullish-schema/server";
 import { Button } from "~/ui/components/button";
 import { PromptInputAction } from "~/ui/components/prompt-input";
 import { useI18n } from "~/kit/i18n/i18n.context";
@@ -9,18 +9,18 @@ type ChatDomain = Api["Chat"]["Client"]["ChatDomain"];
 export const ChatReadOnlyToggle = ({
   domain,
   canWrite,
-  readOnly,
-  onReadOnlyChange,
+  mode,
+  onModeChange,
 }: {
   domain: ChatDomain;
   canWrite: boolean;
-  readOnly: boolean;
-  onReadOnlyChange: (readOnly: boolean) => void;
+  mode: ChatMode;
+  onModeChange: (mode: ChatMode) => void;
 }) => {
   const { i18n } = useI18n();
 
   const locked = domain.type === "unscoped" || !canWrite;
-  const writable = !locked && !readOnly;
+  const writable = !locked && mode === ChatMode.READ_WRITE;
 
   const tooltip =
     domain.type === "unscoped"
@@ -39,7 +39,7 @@ export const ChatReadOnlyToggle = ({
         disabled={locked}
         focusableWhenDisabled
         className="aria-disabled:opacity-50"
-        onClick={() => onReadOnlyChange(!readOnly)}
+        onClick={() => onModeChange(writable ? ChatMode.READ_ONLY : ChatMode.READ_WRITE)}
       >
         {writable ? <PencilLine aria-hidden="true" /> : <Eye aria-hidden="true" />}
         {writable ? i18n.chat.label.read_write : i18n.chat.label.read_only}

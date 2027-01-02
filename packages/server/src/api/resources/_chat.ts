@@ -3,7 +3,7 @@ import { getBunServer } from "hono/bun";
 import { streamSSE } from "hono/streaming";
 import { Chat, type ChatStreamEvent, MAX_CHAT_DURATION_SECONDS } from "@usenullish/nullish-chat";
 import { ChatService, MessageService } from "@usenullish/nullish-engine/chat";
-import { type Api, ApiSchema, ErrorCode } from "@usenullish/nullish-schema/server";
+import { type Api, ApiSchema, ChatMode, ErrorCode } from "@usenullish/nullish-schema/server";
 import type { Records } from "@usenullish/nullish-schema/records";
 import { MembershipRole } from "@usenullish/nullish-schema/db";
 import { Resource, type ResourceArgs, ResourceProvider } from "./_factories/resource";
@@ -109,7 +109,7 @@ export class ChatHandlers extends Resource {
     // - for a reviewer, which the database also enforces through the membership rules.
     const readOnly =
       domain.type === "unscoped" ||
-      domain.readOnly ||
+      domain.mode === ChatMode.READ_ONLY ||
       caller.user.roles?.find(({ organizationId }) => organizationId === domain.organizationId)
         ?.role === MembershipRole.REVIEWER;
 
@@ -232,7 +232,10 @@ export class ChatHandlers extends Resource {
         };
 
         for await (const $event of Chat.create({ mcp: client }).stream({
-          domain: domain.type === "organization" ? { ...domain, readOnly } : domain,
+          domain:
+            domain.type === "organization"
+              ? { ...domain, mode: readOnly ? ChatMode.READ_ONLY : domain.mode }
+              : domain,
           history,
           message,
           signal: controller.signal,

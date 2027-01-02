@@ -34,7 +34,7 @@ import {
   textAnswerWithUsage,
   toolCallAnswer,
 } from "../../../../chat/tests/_test-utils";
-import type { Api } from "@usenullish/nullish-schema/server";
+import { type Api, ChatMode } from "@usenullish/nullish-schema/server";
 import type { Records } from "@usenullish/nullish-schema/records";
 import {
   DbSchema,
@@ -209,7 +209,10 @@ describe("chat", () => {
 
     test("answers 400 when the unscoped domain asks to write", async () => {
       const response = await request({
-        body: JSON.stringify({ domain: { type: "unscoped", readOnly: false }, message: MESSAGE }),
+        body: JSON.stringify({
+          domain: { type: "unscoped", mode: ChatMode.READ_WRITE },
+          message: MESSAGE,
+        }),
       });
 
       expect(response.status).toBe(400);
@@ -369,7 +372,7 @@ describe("chat", () => {
         const response = await request({
           role,
           body: JSON.stringify({
-            domain: { type: "organization", organizationId: orgId, readOnly: false },
+            domain: { type: "organization", organizationId: orgId, mode: ChatMode.READ_WRITE },
             message: MESSAGE,
           }),
         });
@@ -409,7 +412,7 @@ describe("chat", () => {
       const response = await request({
         role: MembershipRole.REVIEWER,
         body: JSON.stringify({
-          domain: { type: "organization", organizationId: orgId, readOnly: false },
+          domain: { type: "organization", organizationId: orgId, mode: ChatMode.READ_WRITE },
           message: MESSAGE,
         }),
       });
@@ -429,7 +432,7 @@ describe("chat", () => {
       const response = await request({
         role: MembershipRole.REVIEWER,
         body: JSON.stringify({
-          domain: { type: "organization", organizationId: orgId, readOnly: false },
+          domain: { type: "organization", organizationId: orgId, mode: ChatMode.READ_WRITE },
           message: MESSAGE,
         }),
       });

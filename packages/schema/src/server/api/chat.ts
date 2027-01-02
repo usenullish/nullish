@@ -2,7 +2,7 @@ import * as z from "zod";
 import { BigIntCodec, NotEmptyStringSchema } from "@usenullish/nullish-common";
 import { OrganizationSchema } from "./organizations";
 import { RecordsSchema } from "../../records";
-import { CHAT_MESSAGE_MAX_LENGTH } from "../constants/chat";
+import { CHAT_MESSAGE_MAX_LENGTH, ChatMode } from "../constants/chat";
 
 export const ChatMessageSchema = z.strictObject({
   role: z.enum(["user", "assistant"]),
@@ -14,7 +14,7 @@ export const ChatDomainSchema = z.discriminatedUnion("type", [
   z.strictObject({
     type: z.literal("organization"),
     organizationId: OrganizationSchema.shape.id,
-    readOnly: z.boolean().default(true),
+    mode: z.enum(ChatMode).default(ChatMode.READ_ONLY),
   }),
 ]);
 

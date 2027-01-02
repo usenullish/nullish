@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { type Api, CHAT_MESSAGE_MAX_LENGTH } from "@usenullish/nullish-schema/server";
+import { type Api, CHAT_MESSAGE_MAX_LENGTH, ChatMode } from "@usenullish/nullish-schema/server";
 import { ArrowUp, LoaderCircle } from "lucide-react";
 import { cn } from "cn";
 import {
@@ -74,7 +74,7 @@ export const Chat = ({
     toChatMessages(chat?.messages ?? []),
   );
 
-  const [readOnly, setReadOnly] = useState(true);
+  const [mode, setMode] = useState(ChatMode.READ_ONLY);
 
   const [answer, setAnswer] = useState("");
   const streamedText = useRef("");
@@ -156,7 +156,9 @@ export const Chat = ({
 
     for await (const event of ChatService.create().stream({
       domain:
-        domain.type === "organization" ? { ...domain, readOnly: readOnly || !canWrite } : domain,
+        domain.type === "organization"
+          ? { ...domain, mode: canWrite ? mode : ChatMode.READ_ONLY }
+          : domain,
       conversationId,
       message: content,
     })) {
@@ -254,8 +256,8 @@ export const Chat = ({
           <ChatReadOnlyToggle
             domain={domain}
             canWrite={canWrite}
-            readOnly={readOnly}
-            onReadOnlyChange={setReadOnly}
+            mode={mode}
+            onModeChange={setMode}
           />
 
           <PromptInputAction tooltip={pending ? i18n.core.state.thinking : i18n.core.action.send}>

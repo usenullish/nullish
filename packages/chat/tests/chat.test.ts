@@ -12,7 +12,7 @@ import {
   toolCallWithoutNameAnswer,
 } from "./_test-utils";
 import { MAX_OUTPUT_TOKENS } from "../src/_constants";
-import type { Api } from "@usenullish/nullish-schema/server";
+import { type Api, ChatMode } from "@usenullish/nullish-schema/server";
 import { Chat, type ChatStreamEvent } from "../src";
 import { MessageRole } from "@usenullish/nullish-schema/db";
 
@@ -24,7 +24,7 @@ type ChatDomain = Api["Chat"]["Client"]["ChatDomain"];
 const ORGANIZATION_DOMAIN: ChatDomain = {
   type: "organization",
   organizationId: ORGANIZATION_ID,
-  readOnly: false,
+  mode: ChatMode.READ_WRITE,
 };
 
 const MESSAGE = "How many clients do I have?";
