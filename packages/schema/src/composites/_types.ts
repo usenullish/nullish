@@ -110,6 +110,10 @@ interface Composites {
   Chat: {
     Select: z.infer<typeof CompositesSchema.ChatSchema.SelectChatSchema>;
   };
+  MessageSummaries: {
+    Select: z.infer<typeof CompositesSchema.MessageSummariesSchema.SelectMessageSummariesSchema>;
+    Filter: z.infer<typeof CompositesSchema.MessageSummariesSchema.FilterMessageSummariesSchema>;
+  };
 }
 
 export type { Composites };
