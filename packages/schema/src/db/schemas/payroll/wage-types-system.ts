@@ -6,6 +6,7 @@ import { organizationIdReference } from "../core/organizations";
 import { organizationPolicies } from "../_policies";
 import { wageTypeIdReference } from "./wage-types";
 import { SystemWageTypePurpose } from "../../constants/wage-types-system";
+import { UniqueConstraint } from "../../constants/constraints";
 
 export const systemWageTypePurpose = PayrollSchema.enum(
   "system_wage_type_purpose",
@@ -22,9 +23,11 @@ export const SystemWageTypesSchema = PayrollSchema.table(
     ...auditFields(),
   },
   (table) => [
-    pg.uniqueIndex("system_wage_types_org_purpose_uidx").on(table.organizationId, table.purpose),
     pg
-      .uniqueIndex("system_wage_types_org_wage_type_uidx")
+      .uniqueIndex(UniqueConstraint.SYSTEM_WAGE_TYPES_ORG_PURPOSE_UIDX)
+      .on(table.organizationId, table.purpose),
+    pg
+      .uniqueIndex(UniqueConstraint.SYSTEM_WAGE_TYPES_ORG_WAGE_TYPE_UIDX)
       .on(table.organizationId, table.wageTypeId),
     ...organizationPolicies({
       organizationId: table.organizationId,

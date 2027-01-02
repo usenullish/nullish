@@ -9,7 +9,7 @@ import { addressFields } from "../_address";
 import { contactFields } from "../_communication";
 import { date } from "../_temporal";
 import { CivilStatus, LegalSex, ResidenceCategory } from "../../constants/employees";
-import { CheckConstraint } from "../../constants/constraints";
+import { CheckConstraint, UniqueConstraint } from "../../constants/constraints";
 
 export const legalSex = PayrollSchema.enum("legal_sex", LegalSex);
 
@@ -52,7 +52,7 @@ export const EmployeesSchema = PayrollSchema.table(
     pg.uniqueIndex("employees_organization_number_uidx").on(table.organizationId, table.number),
     pg.check("employees_number_positive", sql`${table.number} > 0`),
     pg
-      .uniqueIndex("employees_organization_social_insurance_number_uidx")
+      .uniqueIndex(UniqueConstraint.EMPLOYEES_ORGANIZATION_SOCIAL_INSURANCE_NUMBER_UIDX)
       .on(table.organizationId, table.socialInsuranceNumber),
     // AHV-Nummer. Swiss format for every organization, like the VAT number: nullish is only available
     // in Switzerland right now ;)

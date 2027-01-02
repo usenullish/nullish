@@ -9,6 +9,7 @@ import { currencyCodeReference } from "../core/currencies";
 import { currencyValue } from "../_currency";
 import { date } from "../_temporal";
 import { organizationPolicies } from "../_policies";
+import { UniqueConstraint } from "../../constants/constraints";
 
 export const StatementsSchema = BankingSchema.table(
   "statements",
@@ -41,7 +42,7 @@ export const StatementsSchema = BankingSchema.table(
       tableName: "statements",
     }),
     pg
-      .uniqueIndex("statements_bank_relation_bank_statement_uidx")
+      .uniqueIndex(UniqueConstraint.STATEMENTS_BANK_RELATION_BANK_STATEMENT_UIDX)
       .on(table.bankRelationId, table.bankStatementId),
     pg.check("statements_period", sql`${table.startOn} <= ${table.endOn}`),
   ],

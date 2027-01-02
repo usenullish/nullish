@@ -11,6 +11,7 @@ import {
   WageTypeKind,
 } from "../../constants/wage-types";
 import { wageRecurrence } from "./recurrence";
+import { UniqueConstraint } from "../../constants/constraints";
 
 export const wageTypeKind = PayrollSchema.enum("wage_type_kind", WageTypeKind);
 
@@ -47,7 +48,9 @@ export const WageTypesSchema = PayrollSchema.table(
       organizationId: table.organizationId,
       tableName: "wage_types",
     }),
-    pg.uniqueIndex("wage_types_organization_code_uidx").on(table.organizationId, table.code),
+    pg
+      .uniqueIndex(UniqueConstraint.WAGE_TYPES_ORGANIZATION_CODE_UIDX)
+      .on(table.organizationId, table.code),
   ],
 );
 

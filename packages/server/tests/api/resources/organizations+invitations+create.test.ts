@@ -20,6 +20,7 @@ import {
   DefaultTemplateLanguage,
   MembershipRole,
   type PostgresDbInstance,
+  UniqueConstraint,
 } from "@usenullish/nullish-schema/db";
 import { assertNonNullish, nonNullish, type Nullable } from "@usenullish/nullish-common";
 import type { ApiEnv } from "../../../src/api/types/api";
@@ -303,7 +304,7 @@ describe("create invitation", () => {
     expect(response.status).toBe(400);
   });
 
-  test("answers 500 to an email already invited", async () => {
+  test("answers 422 to an email already invited", async () => {
     const consoleError = spyOn(console, "error").mockImplementation(() => {});
 
     try {
@@ -311,9 +312,10 @@ describe("create invitation", () => {
 
       const response = await invite({ cookie: admin.cookie, email: "Twice@test.local" });
 
-      expect(response.status).toBe(500);
+      expect(response.status).toBe(422);
       const error = CommonSchema.Error.ErrorSchema.parse(await response.json());
-      expect(error.code).toBe(ErrorCode.UNEXPECTED);
+      expect(error.code).toBe(ErrorCode.REJECTED);
+      expect(error.constraint).toBe(UniqueConstraint.INVITATIONS_ORG_EMAIL_UIDX);
       expect(consoleError).toHaveBeenCalled();
     } finally {
       consoleError.mockRestore();

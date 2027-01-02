@@ -16,7 +16,7 @@ import {
 import { date } from "../_temporal";
 import { vatNumber, vatNumberChecks } from "../_vat";
 import { periodIdReference } from "../ledger/periods";
-import { CheckConstraint } from "../../constants/constraints";
+import { CheckConstraint, UniqueConstraint } from "../../constants/constraints";
 
 // VAT in Switzerland simplified
 // https://www.bexio.com/en-CH/mwst-vat
@@ -37,7 +37,7 @@ export const VatSettingsSchema = CoreSchema.table(
     ...auditFields(),
   },
   (table) => [
-    pg.uniqueIndex("vat_settings_org_uidx").on(table.organizationId),
+    pg.uniqueIndex(UniqueConstraint.VAT_SETTINGS_ORG_UIDX).on(table.organizationId),
     ...organizationPolicies({
       organizationId: table.organizationId,
       tableName: "vat_settings",
@@ -60,7 +60,7 @@ export const VatMethodsSchema = CoreSchema.table(
     ...auditFields(),
   },
   (table) => [
-    pg.uniqueIndex("vat_methods_period_uidx").on(table.periodId),
+    pg.uniqueIndex(UniqueConstraint.VAT_METHODS_PERIOD_UIDX).on(table.periodId),
     ...organizationPolicies({
       organizationId: table.organizationId,
       tableName: "vat_methods",
@@ -118,7 +118,9 @@ export const VatPeriodsSchema = CoreSchema.table(
       organizationId: table.organizationId,
       tableName: "vat_periods",
     }),
-    pg.uniqueIndex("vat_periods_org_start_uidx").on(table.organizationId, table.startOn),
+    pg
+      .uniqueIndex(UniqueConstraint.VAT_PERIODS_ORG_START_UIDX)
+      .on(table.organizationId, table.startOn),
     pg.check(CheckConstraint.VAT_PERIODS_END_AFTER_START, sql`${table.endOn} >= ${table.startOn}`),
   ],
 );

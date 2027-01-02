@@ -6,6 +6,7 @@ import { auditFields } from "../_audit";
 import { organizationPolicies } from "../_policies";
 import { employmentIdCascadeReference } from "./employments";
 import { organizationContribution } from "./organization-contribution-rates";
+import { UniqueConstraint } from "../../constants/constraints";
 
 /**
  * The contributions an employment is subject to, each with the code of its contract if it has one,
@@ -33,7 +34,7 @@ export const EmploymentContributionsSchema = PayrollSchema.table(
       tableName: "employment_contributions",
     }),
     pg
-      .unique("employment_contributions_unique")
+      .unique(UniqueConstraint.EMPLOYMENT_CONTRIBUTIONS_UNIQUE)
       .on(table.employmentId, table.contribution, table.code)
       .nullsNotDistinct(),
   ],

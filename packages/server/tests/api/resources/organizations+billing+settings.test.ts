@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { eq } from "drizzle-orm";
 import { assertNonNullish } from "@usenullish/nullish-common";
-import { ApiSchema } from "@usenullish/nullish-schema/server";
-import { DbSchema } from "@usenullish/nullish-schema/db";
+import { ApiSchema, CommonSchema } from "@usenullish/nullish-schema/server";
+import { DbSchema, UniqueConstraint } from "@usenullish/nullish-schema/db";
 import { BillingSettingsHandlers } from "../../../src/api/resources/_organizations+billing+settings";
 import { createBankRelation, createOrganization } from "../../../../engine/tests/_test-utils";
 import { ResourceTest, testGet, testList, testUpdate } from "./_test-utils";
@@ -66,7 +66,11 @@ describe("organization billing settings", () => {
       body: { paymentTermDays: 10 },
     });
 
-    expect(response.status).toBe(500);
+    expect(response.status).toBe(422);
+
+    const { constraint } = CommonSchema.Error.ErrorSchema.parse(await response.json());
+
+    expect(constraint).toBe(UniqueConstraint.BILLING_SETTINGS_ORG_UIDX);
     expect(context.consoleError).toHaveBeenCalled();
   });
 });

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { assertNonNullish } from "@usenullish/nullish-common";
-import { ApiSchema } from "@usenullish/nullish-schema/server";
-import { DbSchema } from "@usenullish/nullish-schema/db";
+import { ApiSchema, CommonSchema } from "@usenullish/nullish-schema/server";
+import { DbSchema, UniqueConstraint } from "@usenullish/nullish-schema/db";
 import { VatPeriodsHandlers } from "../../../src/api/resources/_organizations+vat+periods";
 import {
   createPeriod,
@@ -69,6 +69,24 @@ describe("organization VAT periods", () => {
   });
 
   testUpdate({ ...item, values: async () => ({ endOn: { __date__: "2026-03-31" } }) });
+
+  test("refuses a VAT period that starts on the same date as another one", async () => {
+    await seed(context.organizationId);
+
+    const response = await context.request({
+      path: childPath(context.organizationId),
+      method: "POST",
+      user: context.owner,
+      body: values,
+    });
+
+    expect(response.status).toBe(422);
+
+    const { constraint } = CommonSchema.Error.ErrorSchema.parse(await response.json());
+
+    expect(constraint).toBe(UniqueConstraint.VAT_PERIODS_ORG_START_UIDX);
+    expect(context.consoleError).toHaveBeenCalled();
+  });
 
   test("refuses a VAT period without a period covering it", async () => {
     const response = await context.request({

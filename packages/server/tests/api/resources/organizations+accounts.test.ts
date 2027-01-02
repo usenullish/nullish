@@ -1,7 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import { assertNonNullish } from "@usenullish/nullish-common";
-import { ApiSchema } from "@usenullish/nullish-schema/server";
-import { AccountType, DbSchema, SystemAccountPurpose } from "@usenullish/nullish-schema/db";
+import { ApiSchema, CommonSchema } from "@usenullish/nullish-schema/server";
+import {
+  AccountType,
+  DbSchema,
+  SystemAccountPurpose,
+  UniqueConstraint,
+} from "@usenullish/nullish-schema/db";
 import { AccountsHandlers } from "../../../src/api/resources/_organizations+accounts";
 import { systemAccountIdByPurpose } from "../../../../engine/tests/_test-utils";
 import { ResourceTest, testCreate, testDelete, testGet, testList, testUpdate } from "./_test-utils";
@@ -45,6 +50,25 @@ describe("organization accounts", () => {
   testUpdate({ ...item, values: async () => ({ name: "Renamed account" }) });
 
   testDelete(item);
+
+  test("refuses an account whose number already exists", async () => {
+    await seed(context.organizationId);
+
+    const response = await context.request({
+      path: childPath(context.organizationId),
+      method: "POST",
+      user: context.owner,
+      body: { code: "TEST-SEED", type: AccountType.INCOME },
+    });
+
+    expect(response.status).toBe(422);
+
+    const { error, constraint } = CommonSchema.Error.ErrorSchema.parse(await response.json());
+
+    expect(error).toBe("An account with this number already exists");
+    expect(constraint).toBe(UniqueConstraint.ACCOUNTS_ORG_CODE_UIDX);
+    expect(context.consoleError).toHaveBeenCalled();
+  });
 
   test("refuses to delete a system account", async () => {
     const accountId = await systemAccountIdByPurpose(context.db, {

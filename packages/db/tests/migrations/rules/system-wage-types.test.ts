@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
 import { SQL as BunSQL } from "bun";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { envDbUrl } from "@usenullish/nullish-env";
 import { SystemWageTypePurpose } from "@usenullish/nullish-schema/db";
@@ -47,6 +47,25 @@ describe("system wage types", () => {
         .catch((e: unknown) => e);
 
       expect(causeMessage(error)).toContain("system_wage_types_org_purpose_uidx");
+    });
+  });
+
+  describe("system_wage_types_org_wage_type_uidx", () => {
+    test("rejects a second purpose for the same wage type", async () => {
+      const { id: socialSecurityId } = await wageTypeByCode(db, organizationId, "5010");
+
+      const error = await db
+        .update(systemWageTypes)
+        .set({ wageTypeId: socialSecurityId })
+        .where(
+          and(
+            eq(systemWageTypes.organizationId, organizationId),
+            eq(systemWageTypes.purpose, SystemWageTypePurpose.OCCUPATIONAL_PENSION_CONTRIBUTION),
+          ),
+        )
+        .catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("system_wage_types_org_wage_type_uidx");
     });
   });
 

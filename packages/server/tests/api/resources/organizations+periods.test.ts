@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { ApiSchema } from "@usenullish/nullish-schema/server";
+import { ApiSchema, CommonSchema } from "@usenullish/nullish-schema/server";
+import { UniqueConstraint } from "@usenullish/nullish-schema/db";
 import { PeriodsHandlers } from "../../../src/api/resources/_organizations+periods";
 import {
   createPeriod,
@@ -50,7 +51,7 @@ describe("organization periods", () => {
 
   testUpdate({ ...item, values: async () => ({ endOn: { __date__: "2026-11-30" } }) });
 
-  test("refuses a period that overlaps another one", async () => {
+  test("refuses a period that starts on the same date as another one", async () => {
     await seed(context.organizationId);
 
     const response = await context.request({
@@ -58,6 +59,24 @@ describe("organization periods", () => {
       method: "POST",
       user: context.owner,
       body: values,
+    });
+
+    expect(response.status).toBe(422);
+
+    const { constraint } = CommonSchema.Error.ErrorSchema.parse(await response.json());
+
+    expect(constraint).toBe(UniqueConstraint.PERIODS_ORG_START_UQ);
+    expect(context.consoleError).toHaveBeenCalled();
+  });
+
+  test("refuses a period that overlaps another one", async () => {
+    await seed(context.organizationId);
+
+    const response = await context.request({
+      path: childPath(context.organizationId),
+      method: "POST",
+      user: context.owner,
+      body: { ...values, startOn: { __date__: "2026-06-01" } },
     });
 
     expect(response.status).toBe(500);
