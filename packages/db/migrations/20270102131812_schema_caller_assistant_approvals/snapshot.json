@@ -2,8 +2,8 @@
   "type": "diff",
   "version": "10",
   "dialect": "postgres",
-  "id": "416ef660-fc1e-4cbe-bf6c-17eb00b980bd",
-  "prevIds": ["4889c340-2c95-43c8-a878-9b43477c7456"],
+  "id": "e916d16d-a767-428e-b6d0-6d30a4672f00",
+  "prevIds": ["9b1bdcc9-71ba-4846-9913-49ee13f15665"],
   "footprints": [
     {
       "statementType": "create_enum",
@@ -2689,7 +2689,7 @@
       "row": {
         "schema": "chat",
         "name": "approval_status",
-        "values": ["pending", "granted", "denied"],
+        "values": ["pending", "granted", "denied", "skipped"],
         "entityType": "enums"
       }
     },
