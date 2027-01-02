@@ -256,7 +256,7 @@ export class ChatHandlers extends Resource {
               ? { ...domain, mode: readOnly ? ChatMode.READ_ONLY : domain.mode }
               : domain,
           history,
-          message,
+          input: { type: "message", message },
           signal: controller.signal,
         })) {
           const result = await streamMessages($event);

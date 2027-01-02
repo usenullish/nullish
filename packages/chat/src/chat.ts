@@ -16,7 +16,7 @@ import {
 } from "@usenullish/nullish-common";
 import { envLlmApiKey, envLlmUrl, envLlmChatModel } from "@usenullish/nullish-env";
 import { instructions } from "./_instructions";
-import { callTool, listTools } from "./_tools";
+import { callTool, type ChatTool, listTools } from "./_tools";
 import { domainArgs, domainTools } from "./_domain";
 import type { Api } from "@usenullish/nullish-schema/server";
 import { MAX_OUTPUT_TOKENS, MAX_ROUNDS } from "./_constants";
@@ -27,6 +27,7 @@ import * as z from "zod";
 
 type ChatDomain = Api["Chat"]["Client"]["ChatDomain"];
 type ChatEvent = Api["Chat"]["Client"]["ChatEvent"];
+type ChatToolCalls = NonNullable<ChatHistoryMessage["toolCalls"]>;
 
 export type ChatStreamEvent =
   | ChatEvent
@@ -44,10 +45,14 @@ interface ChatTurn {
   toolCalls: ChatCompletionMessageFunctionToolCall[];
 }
 
+export type ChatInput =
+  | { type: "message"; message: string }
+  | { type: "approval"; toolCalls: ChatToolCalls };
+
 export interface ChatStreamArgs {
   domain: ChatDomain;
   history: ChatHistoryMessage[];
-  message: string;
+  input: ChatInput;
   signal?: AbortSignal;
 }
 
@@ -70,7 +75,7 @@ export class Chat {
   async *stream({
     domain,
     history,
-    message,
+    input,
     signal,
   }: ChatStreamArgs): AsyncGenerator<ChatStreamEvent> {
     const allTools = await listTools({ mcp: this.#mcp });
@@ -88,8 +93,18 @@ export class Chat {
     const conversation: ChatCompletionMessageParam[] = [
       { role: "system", content: instructions({ domain }) },
       ...historyToConversation({ history }),
-      { role: "user", content: message },
+      ...(input.type === "message" ? [{ role: "user" as const, content: input.message }] : []),
     ];
+
+    if (input.type === "approval") {
+      yield* this.#runTools({
+        toolCalls: input.toolCalls,
+        tools,
+        allTools: allTools.result,
+        domain,
+        conversation,
+      });
+    }
 
     for (let round = 0; round < MAX_ROUNDS; round++) {
       const turn = yield* this.#streamTurn({
@@ -142,41 +157,57 @@ export class Chat {
 
       yield { type: "message", message: toolCallsMessage };
 
-      for (const { id, function: fn } of toolCalls) {
-        yield { type: "tool_call", name: fn.name };
-
-        // The model can only call the tools of the domain, even if it knows of others. The arguments
-        // injected by the domain are read from the original tool, before its schema was restricted to the domain.
-        const available = tools.some(({ name }) => name === fn.name);
-        const tool = allTools.result.find(({ name }) => name === fn.name);
-
-        const { content: result, isError } =
-          !available || isNullish(tool)
-            ? { content: "The tool is not available.", isError: true }
-            : await callTool({
-                mcp: this.#mcp,
-                name: fn.name,
-                args: fn.arguments,
-                injectedArgs: domainArgs({ tool, domain }),
-              });
-
-        yield isError
-          ? { type: "tool_error", name: fn.name, message: result }
-          : { type: "tool_result", name: fn.name };
-
-        conversation.push({ role: "tool", tool_call_id: id, content: result });
-
-        yield {
-          type: "message",
-          message: { role: MessageRole.TOOL, content: result, toolCallId: id },
-        };
-      }
+      yield* this.#runTools({ toolCalls, tools, allTools: allTools.result, domain, conversation });
     }
 
     yield {
       type: "error",
       message: "The assistant did not answer within the allowed steps.",
     };
+  }
+
+  async *#runTools({
+    toolCalls,
+    tools,
+    allTools,
+    domain,
+    conversation,
+  }: {
+    toolCalls: ChatToolCalls;
+    tools: ChatTool[];
+    allTools: ChatTool[];
+    domain: ChatDomain;
+    conversation: ChatCompletionMessageParam[];
+  }): AsyncGenerator<ChatStreamEvent> {
+    for (const { id, function: fn } of toolCalls) {
+      yield { type: "tool_call", name: fn.name };
+
+      // The model can only call the tools of the domain, even if it knows of others. The arguments
+      // injected by the domain are read from the original tool, before its schema was restricted to the domain.
+      const available = tools.some(({ name }) => name === fn.name);
+      const tool = allTools.find(({ name }) => name === fn.name);
+
+      const { content: result, isError } =
+        !available || isNullish(tool)
+          ? { content: "The tool is not available.", isError: true }
+          : await callTool({
+              mcp: this.#mcp,
+              name: fn.name,
+              args: fn.arguments,
+              injectedArgs: domainArgs({ tool, domain }),
+            });
+
+      yield isError
+        ? { type: "tool_error", name: fn.name, message: result }
+        : { type: "tool_result", name: fn.name };
+
+      conversation.push({ role: "tool", tool_call_id: id, content: result });
+
+      yield {
+        type: "message",
+        message: { role: MessageRole.TOOL, content: result, toolCallId: id },
+      };
+    }
   }
 
   // Streams the text of one model call and collects the tool calls it requests. The tool calls

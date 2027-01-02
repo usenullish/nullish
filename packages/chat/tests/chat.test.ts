@@ -41,7 +41,14 @@ describe("chat", () => {
     history = [],
   }: Partial<Pick<Parameters<Chat["stream"]>[0], "domain" | "history">> = {}): Promise<
     ChatStreamEvent[]
-  > => await Array.fromAsync(Chat.create({ mcp }).stream({ domain, history, message: MESSAGE }));
+  > =>
+    await Array.fromAsync(
+      Chat.create({ mcp }).stream({
+        domain,
+        history,
+        input: { type: "message", message: MESSAGE },
+      }),
+    );
 
   const stream = async (
     args: Partial<Pick<Parameters<Chat["stream"]>[0], "domain" | "history">> = {},
@@ -82,7 +89,7 @@ describe("chat", () => {
         Chat.create({ mcp }).stream({
           domain: ORGANIZATION_DOMAIN,
           history: [],
-          message: MESSAGE,
+          input: { type: "message", message: MESSAGE },
           signal: controller.signal,
         }),
       );
@@ -101,7 +108,7 @@ describe("chat", () => {
       for await (const event of Chat.create({ mcp }).stream({
         domain: ORGANIZATION_DOMAIN,
         history: [],
-        message: MESSAGE,
+        input: { type: "message", message: MESSAGE },
         signal: controller.signal,
       })) {
         events.push(event);
@@ -750,6 +757,130 @@ describe("chat", () => {
       const events = await streamAll();
 
       expect(events.map(({ type }) => type)).not.toContain("approval_request");
+    });
+  });
+
+  describe("granted approval", () => {
+    const toolCalls = [
+      {
+        id: "call_1",
+        type: "function" as const,
+        function: { name: "update_organization", arguments: "{}" },
+      },
+      {
+        id: "call_2",
+        type: "function" as const,
+        function: { name: "echo", arguments: JSON.stringify({ text: "hello" }) },
+      },
+    ];
+
+    const HISTORY = [
+      { role: MessageRole.USER, content: "Rename it" },
+      { role: MessageRole.ASSISTANT, content: null, toolCalls },
+    ];
+
+    const streamApproval = (approved = toolCalls): Promise<ChatStreamEvent[]> =>
+      Array.fromAsync(
+        Chat.create({ mcp }).stream({
+          domain: ORGANIZATION_DOMAIN,
+          history: HISTORY,
+          input: { type: "approval", toolCalls: approved },
+        }),
+      );
+
+    test("runs the tools, then streams the answer of the model", async () => {
+      fetchSpy = mockLlm([textAnswer("Renamed.")]);
+
+      expect(await streamApproval()).toEqual([
+        { type: "tool_call", name: "update_organization" },
+        { type: "tool_result", name: "update_organization" },
+        {
+          type: "message",
+          message: {
+            role: MessageRole.TOOL,
+            content: `update_organization ${ORGANIZATION_ID}`,
+            toolCallId: "call_1",
+          },
+        },
+        { type: "tool_call", name: "echo" },
+        { type: "tool_result", name: "echo" },
+        {
+          type: "message",
+          message: { role: MessageRole.TOOL, content: "echo: hello", toolCallId: "call_2" },
+        },
+        { type: "text", delta: "Renamed." },
+        { type: "message", message: { role: MessageRole.ASSISTANT, content: "Renamed." } },
+        { type: "done" },
+      ]);
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+    });
+
+    test("sends the results to the model without a new user message", async () => {
+      fetchSpy = mockLlm([textAnswer("Renamed.")]);
+
+      await streamApproval();
+
+      expect(requestBody(0).messages.slice(1)).toEqual([
+        { role: "user", content: "Rename it" },
+        { role: "assistant", content: null, tool_calls: toolCalls },
+        {
+          role: "tool",
+          tool_call_id: "call_1",
+          content: `update_organization ${ORGANIZATION_ID}`,
+        },
+        { role: "tool", tool_call_id: "call_2", content: "echo: hello" },
+      ]);
+    });
+
+    test("ignores an organization passed by the model", async () => {
+      fetchSpy = mockLlm([textAnswer("Renamed.")]);
+
+      await streamApproval([
+        {
+          id: "call_1",
+          type: "function",
+          function: {
+            name: "update_organization",
+            arguments: JSON.stringify({ id: "22222222-2222-4222-8222-222222222222" }),
+          },
+        },
+      ]);
+
+      expect(requestBody(0).messages.at(-1)?.content).toBe(
+        `update_organization ${ORGANIZATION_ID}`,
+      );
+    });
+
+    test("does not run a tool that is not available", async () => {
+      fetchSpy = mockLlm([textAnswer("Sorry.")]);
+      const callToolSpy = spyOn(mcp, "callTool");
+
+      const events = await streamApproval([
+        {
+          id: "call_1",
+          type: "function",
+          function: { name: "create_organization", arguments: "{}" },
+        },
+      ]);
+
+      expect(events).toContainEqual({
+        type: "tool_error",
+        name: "create_organization",
+        message: "The tool is not available.",
+      });
+      expect(callToolSpy).not.toHaveBeenCalled();
+    });
+
+    test("asks for a new approval when the model requests another change", async () => {
+      fetchSpy = mockLlm([
+        toolCallAnswer({ id: "call_3", name: "update_organization", args: "{}" }),
+      ]);
+      const callToolSpy = spyOn(mcp, "callTool");
+
+      const events = await streamApproval();
+
+      expect(events.slice(-2).map(({ type }) => type)).toEqual(["approval_request", "done"]);
+      expect(callToolSpy).toHaveBeenCalledTimes(2);
     });
   });
 
