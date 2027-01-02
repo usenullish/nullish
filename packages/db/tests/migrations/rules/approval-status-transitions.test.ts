@@ -63,6 +63,18 @@ describe("check_approval_status_transition", () => {
     const error = await setStatus(approvalId, to).catch((e: unknown) => e);
 
     expect(causeMessage(error)).toContain("Invalid approval status transition");
+
+    const [row] = await db.select().from(approvals).where(eq(approvals.id, approvalId));
+    expect(row?.status).toBe(from);
+  });
+
+  test("accepts only one of two different answers at the same time", async () => {
+    const results = await Promise.allSettled([
+      setStatus(approvalId, ApprovalStatus.GRANTED),
+      setStatus(approvalId, ApprovalStatus.DENIED),
+    ]);
+
+    expect(results.filter(({ status }) => status === "fulfilled")).toHaveLength(1);
   });
 
   test("accepts only one of two identical answers at the same time", async () => {

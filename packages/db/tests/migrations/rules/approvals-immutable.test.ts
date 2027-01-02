@@ -33,12 +33,40 @@ describe("check_approvals_immutable", () => {
     approvalId = await createApproval(db);
   });
 
-  test("rejects moving an approval to another message", async () => {
+  test("rejects moving a pending approval to another message", async () => {
     const messageId = await createMessage(db);
 
     const error = await db
       .update(approvals)
       .set({ messageId })
+      .where(eq(approvals.id, approvalId))
+      .catch((e: unknown) => e);
+
+    expect(causeMessage(error)).toContain("message_id cannot be changed once set");
+  });
+
+  test.each([[ApprovalStatus.GRANTED], [ApprovalStatus.DENIED]])(
+    "rejects moving an approval already %s to another message",
+    async (status) => {
+      await db.update(approvals).set({ status }).where(eq(approvals.id, approvalId));
+      const messageId = await createMessage(db);
+
+      const error = await db
+        .update(approvals)
+        .set({ messageId })
+        .where(eq(approvals.id, approvalId))
+        .catch((e: unknown) => e);
+
+      expect(causeMessage(error)).toContain("message_id cannot be changed once set");
+    },
+  );
+
+  test("rejects moving an approval to another message while granting it", async () => {
+    const messageId = await createMessage(db);
+
+    const error = await db
+      .update(approvals)
+      .set({ messageId, status: ApprovalStatus.GRANTED })
       .where(eq(approvals.id, approvalId))
       .catch((e: unknown) => e);
 
