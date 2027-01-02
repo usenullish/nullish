@@ -16,14 +16,20 @@ const refineAccountTypesEnums = {
 };
 
 export const SelectAccountsSchema = createSelectSchema(AccountsSchema, refineAccountTypesEnums);
-export const InsertAccountsSchema = createInsertSchema(
-  AccountsSchema,
-  refineAccountTypesEnums,
-).omit({
+
+const refineAccountFields = {
+  ...refineAccountTypesEnums,
+  parentId: SelectAccountsSchema.shape.parentId
+    .unwrap()
+    .describe("The id of the parent account, not its number")
+    .nullish(),
+};
+
+export const InsertAccountsSchema = createInsertSchema(AccountsSchema, refineAccountFields).omit({
   ...ORGANIZATION_ID_OMIT_FIELD,
   ...INSERT_OMIT_FIELDS,
 });
-export const UpdateAccountsSchema = createUpdateSchema(AccountsSchema, refineAccountTypesEnums)
+export const UpdateAccountsSchema = createUpdateSchema(AccountsSchema, refineAccountFields)
   .omit({
     ...ORGANIZATION_ID_OMIT_FIELD,
     ...UPDATE_OMIT_FIELDS,
