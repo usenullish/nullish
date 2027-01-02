@@ -28,3 +28,9 @@ export const MessagesSchema = ChatSchema.table(
     }),
   ],
 );
+
+export const messageIdCascadeReference = () =>
+  pg
+    .uuid()
+    .references(() => MessagesSchema.id, { onDelete: "cascade" })
+    .notNull();

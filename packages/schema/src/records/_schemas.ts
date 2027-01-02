@@ -30,6 +30,7 @@ import * as LlmUsagesSchema from "./schemas/metering/llm-usages";
 import * as LlmReservationsSchema from "./schemas/metering/llm-reservations";
 import * as ConversationsSchema from "./schemas/chat/conversations";
 import * as MessagesSchema from "./schemas/chat/messages";
+import * as ApprovalsSchema from "./schemas/chat/approvals";
 import * as MigrationsSchema from "./schemas/migration/migrations";
 import * as PlanRulesSchema from "./schemas/subscription/plan-rules";
 import * as PlansSchema from "./schemas/subscription/plans";
@@ -109,6 +110,7 @@ const RecordsSchema = {
   Chat: {
     ConversationsSchema,
     MessagesSchema,
+    ApprovalsSchema,
   },
   Migration: {
     MigrationsSchema,

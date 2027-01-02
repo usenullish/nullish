@@ -262,6 +262,43 @@ export const chatMessagesPolicies = ({
   ];
 };
 
+export const chatApprovalsPolicies = ({
+  messageId,
+  messagesTable,
+  conversationsTable,
+}: {
+  messageId: ExtraConfigColumn<PgColumnBaseConfig<ColumnType>>;
+  messagesTable: AnyPgTable;
+  conversationsTable: AnyPgTable;
+}) => {
+  const ownedMessage = sql`${messageId} IN (
+    SELECT id FROM ${messagesTable}
+  WHERE conversation_id IN (
+    SELECT id FROM ${conversationsTable}
+  WHERE user_id = auth.current_user_id()
+  )
+  )`;
+
+  return [
+    pg.pgPolicy(`approvals_select_policy`, {
+      for: "select",
+      to: [authenticatedUser],
+      using: ownedMessage,
+    }),
+    pg.pgPolicy(`approvals_insert_policy`, {
+      for: "insert",
+      to: [authenticatedUser],
+      withCheck: ownedMessage,
+    }),
+    pg.pgPolicy(`approvals_update_policy`, {
+      for: "update",
+      to: [authenticatedUser],
+      using: ownedMessage,
+    }),
+    // No delete policy: deleting an answered approval would allow a new one for the same message, which would run its tool calls twice
+  ];
+};
+
 export const readonlyPolicies = ({ tableName }: { tableName: string }) => [
   pg.pgPolicy(`${tableName}_select_policy`, {
     for: "select",

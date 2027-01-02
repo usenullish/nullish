@@ -50,6 +50,7 @@ import * as LlmUsagesSchema from "./schemas/metering/llm-usages";
 import * as LlmReservationsSchema from "./schemas/metering/llm-reservations";
 import * as ConversationsSchema from "./schemas/chat/conversations";
 import * as MessagesSchema from "./schemas/chat/messages";
+import * as ApprovalsSchema from "./schemas/chat/approvals";
 import * as LogsSchema from "./schemas/audit/logs";
 import * as MigrationsSchema from "./schemas/migration/migrations";
 import * as MigrationDatasetsSchema from "./schemas/migration/datasets";
@@ -132,6 +133,7 @@ const DbSchema = {
   Chat: {
     Conversations: ConversationsSchema,
     Messages: MessagesSchema,
+    Approvals: ApprovalsSchema,
   },
   Audit: {
     Logs: LogsSchema,

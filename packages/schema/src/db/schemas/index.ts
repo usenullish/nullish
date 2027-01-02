@@ -70,6 +70,7 @@ export * from "./auth/auth";
 export * from "./chat/_schema";
 export * from "./chat/conversations";
 export * from "./chat/messages";
+export * from "./chat/approvals";
 
 export * from "./metering/_schema";
 export * from "./metering/llm-usages";
