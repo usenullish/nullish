@@ -33,6 +33,7 @@ const asUser = <T>({
   db.transaction(async (tx) => {
     await tx.execute(sql`SET LOCAL ROLE authenticated_user`);
     await tx.execute(sql`SELECT auth.set_current_user_id(${userId})`);
+    await tx.execute(sql`SELECT auth.set_current_caller('user')`);
     return await fn(tx);
   });
 

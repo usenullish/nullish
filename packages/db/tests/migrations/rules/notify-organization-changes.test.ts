@@ -138,6 +138,7 @@ describe("core.notify_organization_changes on billing.clients", () => {
       db.transaction(async (tx) => {
         await tx.execute(sql`SET LOCAL ROLE authenticated_user`);
         await tx.execute(sql`SELECT auth.set_current_user_id(${TEST_USER_ID})`);
+        await tx.execute(sql`SELECT auth.set_current_caller('user')`);
         await tx.execute(sql`SELECT core.set_current_stream_id(${streamId})`);
         await tx.insert(clients).values({ organizationId, name: "Test Client" });
       }),
