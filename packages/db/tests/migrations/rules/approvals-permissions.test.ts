@@ -22,41 +22,65 @@ const db = drizzle({ client });
 
 const asUser = <T>({
   userId,
+  caller = "user",
   fn,
 }: {
   userId: Nullable<string>;
+  caller?: Nullable<string>;
   fn: (tx: Parameters<Parameters<typeof db.transaction>[0]>[0]) => Promise<T>;
 }): Promise<T> =>
   db.transaction(async (tx) => {
     await tx.execute(sql`SET LOCAL ROLE authenticated_user`);
     await tx.execute(sql`SELECT auth.set_current_user_id(${userId})`);
+    await tx.execute(sql`SELECT auth.set_current_caller(${caller})`);
     return await fn(tx);
   });
 
-const readAs = ({ userId, approvalId }: { userId: Nullable<string>; approvalId: string }) =>
+const readAs = ({
+  userId,
+  caller,
+  approvalId,
+}: {
+  userId: Nullable<string>;
+  caller?: Nullable<string>;
+  approvalId: string;
+}) =>
   asUser({
     userId,
+    caller,
     fn: (tx) => tx.select().from(approvals).where(eq(approvals.id, approvalId)),
   });
 
 const answerAs = ({
   userId,
+  caller,
   approvalId,
   status,
 }: {
   userId: Nullable<string>;
+  caller?: Nullable<string>;
   approvalId: string;
   status: ApprovalStatus;
 }) =>
   asUser({
     userId,
+    caller,
     fn: (tx) =>
       tx.update(approvals).set({ status }).where(eq(approvals.id, approvalId)).returning(),
   });
 
-const insertAs = ({ userId, messageId }: { userId: Nullable<string>; messageId: string }) =>
+const insertAs = ({
+  userId,
+  caller,
+  messageId,
+}: {
+  userId: Nullable<string>;
+  caller?: Nullable<string>;
+  messageId: string;
+}) =>
   asUser({
     userId,
+    caller,
     fn: (tx) => tx.insert(approvals).values({ messageId }).returning(),
   });
 
@@ -128,6 +152,51 @@ describe("approvals permissions", () => {
 
         expect(rows).toHaveLength(0);
         expect(await statusOf(approvalId)).toBe(status);
+      },
+    );
+  });
+
+  describe("the assistant", () => {
+    const caller = "assistant";
+
+    test("reads the approval", async () => {
+      const approvalId = await createApproval(db);
+
+      expect(await readAs({ userId: TEST_USER_ID, caller, approvalId })).toHaveLength(1);
+    });
+
+    test("creates an approval", async () => {
+      const messageId = await createMessage(db);
+
+      const [row] = await insertAs({ userId: TEST_USER_ID, caller, messageId });
+
+      expect(row?.messageId).toBe(messageId);
+      expect(row?.status).toBe(ApprovalStatus.PENDING);
+    });
+
+    test.each([[ApprovalStatus.GRANTED], [ApprovalStatus.DENIED]])(
+      "cannot answer the approval with %s",
+      async (status) => {
+        const approvalId = await createApproval(db);
+
+        const rows = await answerAs({ userId: TEST_USER_ID, caller, approvalId, status });
+
+        expect(rows).toHaveLength(0);
+        expect(await statusOf(approvalId)).toBe(ApprovalStatus.PENDING);
+      },
+    );
+  });
+
+  describe("a missing caller", () => {
+    test.each([[ApprovalStatus.GRANTED], [ApprovalStatus.DENIED]])(
+      "cannot answer the approval with %s",
+      async (status) => {
+        const approvalId = await createApproval(db);
+
+        const rows = await answerAs({ userId: TEST_USER_ID, caller: null, approvalId, status });
+
+        expect(rows).toHaveLength(0);
+        expect(await statusOf(approvalId)).toBe(ApprovalStatus.PENDING);
       },
     );
   });
