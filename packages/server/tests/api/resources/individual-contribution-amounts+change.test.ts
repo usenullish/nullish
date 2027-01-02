@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { assertNonNullish } from "@usenullish/nullish-common";
 import { ApiSchema, CommonSchema, ErrorCode } from "@usenullish/nullish-schema/server";
 import {
+  CheckConstraint,
   CivilStatus,
   ContributionPayer,
   ContributionPeriodicity,
@@ -129,16 +130,17 @@ describe("individual contribution amount change", () => {
     ]);
   });
 
-  test("answers 500 for a change starting on the amount start", async () => {
+  test("answers 422 for a change starting on the amount start", async () => {
     const { employmentId, amountId } = await seed();
 
     const response = await change({ amountId, startOn: "2026-01-01", user: context.owner });
 
-    expect(response.status).toBe(500);
+    expect(response.status).toBe(422);
 
-    const { code } = CommonSchema.Error.ErrorSchema.parse(await response.json());
+    const { code, constraint } = CommonSchema.Error.ErrorSchema.parse(await response.json());
 
-    expect(code).toBe(ErrorCode.UNEXPECTED);
+    expect(code).toBe(ErrorCode.REJECTED);
+    expect(constraint).toBe(CheckConstraint.INDIVIDUAL_CONTRIBUTION_AMOUNTS_END_AFTER_START);
     expect(context.consoleError).toHaveBeenCalled();
     expect(await amountsOf(employmentId)).toHaveLength(1);
   });

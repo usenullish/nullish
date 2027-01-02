@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { assertNonNullish } from "@usenullish/nullish-common";
-import { ApiSchema } from "@usenullish/nullish-schema/server";
-import { BatchStatus, DbSchema } from "@usenullish/nullish-schema/db";
+import { ApiSchema, CommonSchema } from "@usenullish/nullish-schema/server";
+import { BatchStatus, CheckConstraint, DbSchema } from "@usenullish/nullish-schema/db";
 import { eq } from "drizzle-orm";
 import { BatchesHandlers } from "../../../src/api/resources/_organizations+payroll+batches";
 import { ResourceTest, testCreate, testDelete, testGet, testList, testUpdate } from "./_test-utils";
@@ -111,7 +111,11 @@ describe("organization payroll batches", () => {
       body: { startOn: { __date__: "2026-05-02" }, endOn: { __date__: "2026-05-31" } },
     });
 
-    expect(response.status).toBe(500);
+    expect(response.status).toBe(422);
+
+    const { constraint } = CommonSchema.Error.ErrorSchema.parse(await response.json());
+
+    expect(constraint).toBe(CheckConstraint.BATCHES_CALENDAR_MONTH);
     expect(context.consoleError).toHaveBeenCalled();
 
     const rows = await context.db

@@ -1,7 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import { assertNonNullish } from "@usenullish/nullish-common";
-import { ApiSchema } from "@usenullish/nullish-schema/server";
-import { DbSchema, VatDeclarationBox, VatType } from "@usenullish/nullish-schema/db";
+import { ApiSchema, CommonSchema } from "@usenullish/nullish-schema/server";
+import {
+  CheckConstraint,
+  DbSchema,
+  VatDeclarationBox,
+  VatType,
+} from "@usenullish/nullish-schema/db";
 import { VatRatesHandlers } from "../../../src/api/resources/_organizations+vat+rates";
 import { ResourceTest, testCreate, testGet, testList, testUpdate } from "./_test-utils";
 
@@ -72,7 +77,11 @@ describe("organization VAT rates", () => {
       body: { ...values, type: VatType.NET_RATE_TAX, rate: 8.1, declarationBox: null },
     });
 
-    expect(response.status).toBe(500);
+    expect(response.status).toBe(422);
+
+    const { constraint } = CommonSchema.Error.ErrorSchema.parse(await response.json());
+
+    expect(constraint).toBe(CheckConstraint.NET_RATE_REQUIRED_FOR_NET_RATE_TAX);
     expect(context.consoleError).toHaveBeenCalled();
   });
 

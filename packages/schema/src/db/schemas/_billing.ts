@@ -3,6 +3,7 @@ import { type ColumnType, sql } from "drizzle-orm";
 import { ExtraConfigColumn, type PgColumnBaseConfig } from "drizzle-orm/pg-core";
 import { vatRateIdReferenceOptional } from "./core/vat";
 import { bankRelationIdReferenceOptional } from "./core/bank";
+import { CheckConstraint } from "../constants/constraints";
 
 export const billingFields = () => ({
   vatRateId: vatRateIdReferenceOptional(),
@@ -10,9 +11,9 @@ export const billingFields = () => ({
 });
 
 export const billingChecks = ({
-  tableName,
+  constraint,
   column,
 }: {
-  tableName: string;
+  constraint: CheckConstraint;
   column: ExtraConfigColumn<PgColumnBaseConfig<ColumnType>>;
-}) => [pg.check(`${tableName}_payment_term_days_non_negative`, sql`${column} >= 0`)];
+}) => [pg.check(constraint, sql`${column} >= 0`)];

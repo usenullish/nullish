@@ -11,6 +11,7 @@ import { monetaryFields } from "../_monetary";
 import { InvoiceLineType, InvoiceStatus, QUANTITY_DECIMALS } from "../../constants/invoices";
 import { sql } from "drizzle-orm";
 import { date } from "../_temporal";
+import { CheckConstraint } from "../../constants/constraints";
 
 export const invoiceStatus = BillingSchema.enum("invoice_status", InvoiceStatus);
 
@@ -81,7 +82,7 @@ export const LinesSchema = BillingSchema.table(
       organizationId: table.organizationId,
       tableName: "lines",
     }),
-    pg.check("lines_quantity_non_negative", sql`${table.quantity} >= 0`),
-    pg.check("lines_unit_price_non_negative", sql`${table.unitPrice} >= 0`),
+    pg.check(CheckConstraint.LINES_QUANTITY_NON_NEGATIVE, sql`${table.quantity} >= 0`),
+    pg.check(CheckConstraint.LINES_UNIT_PRICE_NON_NEGATIVE, sql`${table.unitPrice} >= 0`),
   ],
 );

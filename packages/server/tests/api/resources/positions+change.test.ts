@@ -1,7 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import { assertNonNullish } from "@usenullish/nullish-common";
 import { ApiSchema, CommonSchema, ErrorCode } from "@usenullish/nullish-schema/server";
-import { CivilStatus, DbSchema, LegalSex, WorkingTime } from "@usenullish/nullish-schema/db";
+import {
+  CheckConstraint,
+  CivilStatus,
+  DbSchema,
+  LegalSex,
+  WorkingTime,
+} from "@usenullish/nullish-schema/db";
 import { asc, eq } from "drizzle-orm";
 import { PositionsChangeHandlers } from "../../../src/api/resources/_positions+change";
 import { insertEmployment, ResourceTest, type TestUser, workingScheduleIdOf } from "./_test-utils";
@@ -106,16 +112,17 @@ describe("position change", () => {
     ]);
   });
 
-  test("answers 500 for a change starting on the position start", async () => {
+  test("answers 422 for a change starting on the position start", async () => {
     const { employmentId, positionId } = await seed();
 
     const response = await change({ positionId, startOn: "2026-01-01", user: context.owner });
 
-    expect(response.status).toBe(500);
+    expect(response.status).toBe(422);
 
-    const { code } = CommonSchema.Error.ErrorSchema.parse(await response.json());
+    const { code, constraint } = CommonSchema.Error.ErrorSchema.parse(await response.json());
 
-    expect(code).toBe(ErrorCode.UNEXPECTED);
+    expect(code).toBe(ErrorCode.REJECTED);
+    expect(constraint).toBe(CheckConstraint.POSITIONS_END_AFTER_START);
     expect(context.consoleError).toHaveBeenCalled();
     expect(await positionsOf(employmentId)).toHaveLength(1);
   });

@@ -11,6 +11,7 @@ import { currencyCodeReference } from "../core/currencies";
 import { employmentIdCascadeReference } from "./employments";
 import { contributionPayer } from "./contributions";
 import { ContributionPeriodicity, IndividualContribution } from "../../constants/contributions";
+import { CheckConstraint } from "../../constants/constraints";
 
 export const individualContribution = PayrollSchema.enum(
   "individual_contribution",
@@ -61,10 +62,13 @@ export const IndividualContributionAmountsSchema = PayrollSchema.table(
     }),
     pg.index("individual_contribution_amounts_employment_idx").on(table.employmentId),
     pg.check(
-      "individual_contribution_amounts_end_after_start",
+      CheckConstraint.INDIVIDUAL_CONTRIBUTION_AMOUNTS_END_AFTER_START,
       sql`${table.endOn} >= ${table.startOn}`,
     ),
-    pg.check("individual_contribution_amounts_amount_non_negative", sql`${table.amount} >= 0`),
+    pg.check(
+      CheckConstraint.INDIVIDUAL_CONTRIBUTION_AMOUNTS_AMOUNT_NON_NEGATIVE,
+      sql`${table.amount} >= 0`,
+    ),
   ],
 );
 

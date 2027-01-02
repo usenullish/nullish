@@ -16,6 +16,7 @@ import {
 import { date } from "../_temporal";
 import { vatNumber, vatNumberChecks } from "../_vat";
 import { periodIdReference } from "../ledger/periods";
+import { CheckConstraint } from "../../constants/constraints";
 
 // VAT in Switzerland simplified
 // https://www.bexio.com/en-CH/mwst-vat
@@ -92,7 +93,7 @@ export const VatRatesSchema = CoreSchema.table(
     }),
     // netRate is mandatory if type is net_rate_tax
     pg.check(
-      "net_rate_required_for_net_rate_tax",
+      CheckConstraint.NET_RATE_REQUIRED_FOR_NET_RATE_TAX,
       sql`(${table.type} = 'net_rate_tax' AND ${table.netRate} IS NOT NULL) OR (${table.type} != 'net_rate_tax' AND ${table.netRate} IS NULL)`,
     ),
   ],
@@ -118,6 +119,6 @@ export const VatPeriodsSchema = CoreSchema.table(
       tableName: "vat_periods",
     }),
     pg.uniqueIndex("vat_periods_org_start_uidx").on(table.organizationId, table.startOn),
-    pg.check("vat_periods_end_after_start", sql`${table.endOn} >= ${table.startOn}`),
+    pg.check(CheckConstraint.VAT_PERIODS_END_AFTER_START, sql`${table.endOn} >= ${table.startOn}`),
   ],
 );

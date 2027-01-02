@@ -1,7 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import { assertNonNullish } from "@usenullish/nullish-common";
 import { ApiSchema, CommonSchema, ErrorCode } from "@usenullish/nullish-schema/server";
-import { CivilStatus, DbSchema, LegalSex, WageRecurrence } from "@usenullish/nullish-schema/db";
+import {
+  CheckConstraint,
+  CivilStatus,
+  DbSchema,
+  LegalSex,
+  WageRecurrence,
+} from "@usenullish/nullish-schema/db";
 import { and, asc, eq } from "drizzle-orm";
 import { WagesChangeHandlers } from "../../../src/api/resources/_wages+change";
 import { insertEmployment, ResourceTest, type TestUser, workingScheduleIdOf } from "./_test-utils";
@@ -124,16 +130,17 @@ describe("wage change", () => {
     ]);
   });
 
-  test("answers 500 for a change starting on the wage start", async () => {
+  test("answers 422 for a change starting on the wage start", async () => {
     const { employmentId, wageId } = await seed();
 
     const response = await change({ wageId, startOn: "2026-01-01", user: context.owner });
 
-    expect(response.status).toBe(500);
+    expect(response.status).toBe(422);
 
-    const { code } = CommonSchema.Error.ErrorSchema.parse(await response.json());
+    const { code, constraint } = CommonSchema.Error.ErrorSchema.parse(await response.json());
 
-    expect(code).toBe(ErrorCode.UNEXPECTED);
+    expect(code).toBe(ErrorCode.REJECTED);
+    expect(constraint).toBe(CheckConstraint.WAGES_END_AFTER_START);
     expect(context.consoleError).toHaveBeenCalled();
     expect(await wagesOf(employmentId)).toHaveLength(1);
   });
