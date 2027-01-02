@@ -3,3 +3,9 @@ export enum MessageRole {
   ASSISTANT = "assistant",
   TOOL = "tool",
 }
+
+export enum ApprovalStatus {
+  PENDING = "pending",
+  GRANTED = "granted",
+  DENIED = "denied",
+}

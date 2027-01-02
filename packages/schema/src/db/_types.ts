@@ -85,6 +85,7 @@ interface Db {
   Chat: {
     Conversations: typeof DbSchema.Chat.Conversations.ConversationsSchema;
     Messages: typeof DbSchema.Chat.Messages.MessagesSchema;
+    Approvals: typeof DbSchema.Chat.Approvals.ApprovalsSchema;
   };
   Migration: {
     Migrations: typeof DbSchema.Migration.Migrations.MigrationsSchema;

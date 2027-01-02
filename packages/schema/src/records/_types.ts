@@ -221,6 +221,9 @@ interface Records {
       Insert: z.infer<typeof RecordsSchema.Chat.MessagesSchema.InsertMessagesSchema>;
       Filter: z.infer<typeof RecordsSchema.Chat.MessagesSchema.FilterMessagesSchema>;
     };
+    Approvals: {
+      Select: z.infer<typeof RecordsSchema.Chat.ApprovalsSchema.SelectApprovalsSchema>;
+    };
   };
   Migration: {
     Migrations: {
